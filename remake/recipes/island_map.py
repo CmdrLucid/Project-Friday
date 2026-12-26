@@ -2,7 +2,7 @@
 python3 remake/tools/build_asset.py island_map   ->  assets/island_map/Island.png (1728 x 1080, about 3 minutes; ONLY=probe = small and quick, Probe.png); shown by godot/island.gd.   LOCAL: coast, rings of the sea and the woods are
 read from the island picture in the player's own ROM (rom_island), nothing of it is in git.  Built on it: Massan_A..G (massan_homes), town_houses, guard towers, castle front, lighthouse, Mir Tower, lake shrine of room 524, pines and shrubs.
 Which place is which: Friday's places MapFridayCoords $03EADE + IslandMapLocations $029536 (inns 598 608 623 701 719 729): Massan upper right, Gumi far right, Ryuma lower right, Mercator at the bay, Verla lower left, Destel upper left.
-Our choice, not proven by the ROM: the tower left of the bay = Mir Tower, the grey thing by the pond = the lake shrine (user 2026-12-26: no dome).
+Not in the ROM table, agreed by the user 2026-12-26: the tower left of the bay = Mir Tower, the grey thing by the pond = the lake shrine (no dome).
 How: orthographic camera 40 degrees down; a point of the sea lies at screen u = x + 640, v = 400 - y * sin 40, so the coast fits the drawing exactly; trees stand where the drawing is green (hit() = way of the eye to the ground)."""
 import bpy, os, math, sys, glob, struct
 import numpy as np

@@ -9,19 +9,19 @@
     {
      "type": "doc",
      "where": "FORMATS.md:111",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V: buffer `$FF3900` (`g_VdpQueueBuffer`), write pointer `$FF1840` (long), count `$FF1128` (BYTE, number of 4-entry groups = map blocks; `A"
     },
     {
      "type": "doc",
      "where": "FRIDAY_HINTS.md:762",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- evidence: 01C5 Prospero CS_0008_1 code/script/en/characters/script_characters.asm:630-636 (needs $02.2) / CS_0008 branch $0003 code/script"
     },
     {
      "type": "doc",
      "where": "FRIDAY_HINTS.md:770",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- evidence: 016C farmer CS_007D branch $0003 code/script/en/characters/script_characters.asm:165-167 (stage 3 only): they used something str"
     }
    ],
@@ -41,7 +41,7 @@
     {
      "type": "doc",
      "where": "FRIDAY_HINTS.md:786",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- evidence: 024C CS_00A4 branch $0005 code/script/en/characters/script_characters.asm:1267-1272 / 024D (+024E) branch $0006 code/script/en/c"
     }
    ],
@@ -58,7 +58,7 @@
     {
      "type": "doc",
      "where": "FRIDAY_HINTS.md:786",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- evidence: 024C CS_00A4 branch $0005 code/script/en/characters/script_characters.asm:1267-1272 / 024D (+024E) branch $0006 code/script/en/c"
     }
    ],
@@ -74,20 +74,20 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:314",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:348",
+     "date": "2026-12-26",
      "snippet": "## 0a746. 2026-12-19 late night (Deck, Opus 5.5 lead; dummy-video runs + RAM dumps + editor pictures, NOT played): USER REPORTS after 0a745."
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:315",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:349",
+     "date": "2026-12-26",
      "snippet": "## 0a745. 2026-12-19 night (Deck, Opus 5.5 lead; dummy-video runs + RAM dumps + editor pictures, NOT played): PITS + ROOM BELOW / ABOVE (use"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:376",
-     "date": "2026-12-25",
+     "where": "INDEX.md:386",
+     "date": "2026-12-26",
      "snippet": "- **2026-11-18 late night (dev, Opus 5.5, no agents; NOT played): ROOM 182 LIGHT STRIP + FRIDAY HINTS RE-CHECK.** (1) User: 'hier verlaeuft "
     }
    ],
@@ -104,7 +104,7 @@
     {
      "type": "doc",
      "where": "FRIDAY_HINTS.md:794",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- evidence: maids 040D CS_00FC code/script/en/characters/script_characters.asm:3906-3908, 0413 CS_00FD code/script/en/characters/script_char"
     }
    ],
@@ -121,7 +121,7 @@
     {
      "type": "doc",
      "where": "FRIDAY_HINTS.md:810",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- evidence: 042D/042E butler CS_0021 branch $0013 code/script/en/characters/script_characters.asm:4061-4066 (rooms 51/55/85, stage 19+); gat"
     }
    ],
@@ -138,7 +138,7 @@
     {
      "type": "doc",
      "where": "FRIDAY_HINTS.md:834",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- evidence: 04C7/04C8 fisherman CS_011F branch $001A code/script/en/characters/script_characters.asm:4538-4542 (room 499, stage 26); gate 04"
     }
    ],
@@ -155,7 +155,7 @@
     {
      "type": "doc",
      "where": "FRIDAY_HINTS.md:874",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- evidence: 0511 Destel dwarf CS_0131 branch $001B code/script/en/characters/script_characters.asm:4958-4960 (room 726, stage 27): the well "
     }
    ],
@@ -172,7 +172,7 @@
     {
      "type": "doc",
      "where": "SOUND_PLAN.md:66",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- **What it is:** SEGA's standard Z80 init program (38 bytes at ROM `$0006AE`, uploaded by the 68K init before `InitZ80Driver $0006FA`): `xo"
     }
    ],
@@ -189,13 +189,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:976",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Flow (disassembly + call trace): `HandleGameStartInput $00FF12` loops up to $78 times (any A/B/C/START press ends it early; the old test r"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:977",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Root cause: the inline sound word `$0051` of the `trap #0` at `$00FFF4` was decoded as the instruction `ori.w #$6100,(a1)` (entry `jt_00FF"
     }
    ],
@@ -215,13 +215,13 @@
     {
      "type": "doc",
      "where": "FORMATS.md:14",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "| `$FF12DE` | g_PlaybackLock | `$00FE` = input locked (replay/cutscene) | V |"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:1350",
-     "date": "2026-12-25",
+     "where": "INDEX.md:1366",
+     "date": "2026-12-26",
      "snippet": "- RAM: Player struct `$FF5400` (X +0, Y +1, Z word +$12, FallRate +$20, JumpRate +$21, GroundHeight +$22, Action word +$2C; bits 0-3 walk, 4"
     }
    ],
@@ -240,14 +240,14 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "FORMATS.md:449",
-     "date": "2026-12-25",
+     "where": "FORMATS.md:452",
+     "date": "2026-12-26",
      "snippet": "| Edge exit (original, Destel 726 front edge -> 482) | door cells type 1..4 ($0103 = door SW at height 1), then corridor $2100 (bit 5: block"
     },
     {
      "type": "doc",
      "where": "ROOM_EDITOR_PLAN.md:144",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "cells)}]. An edge exit is built like the original (V: Destel 726 front edge to 482: door cells $0103 (type 3 = door SW, height 1), then"
     }
    ],
@@ -263,8 +263,8 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:340",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:374",
+     "date": "2026-12-26",
      "snippet": "## 0a720. 2026-12-18 evening 3 (Deck, Opus 5.5 lead, no agents; deterministic headless runs (dummy video) + isolated editor pictures, NOT pl"
     }
    ],
@@ -281,7 +281,7 @@
     {
      "type": "doc",
      "where": "TEXT_LAYER.md:19",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "4. Line breaking: the game wraps itself at x > `$0114` (`sub_22F66`); explicit `{NewLine}` / `{SoftNewLine}` stay where the translation puts"
     }
    ],
@@ -298,7 +298,7 @@
     {
      "type": "doc",
      "where": "LESSONS.md:163",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "38. **`unknowns.py scan-docs` registered room / entity ids as addresses (2026-10-15, FIXED the same day)**: the id tables ROOMS.md / ENTITIE"
     }
    ],
@@ -318,7 +318,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1105",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Fix (optional, `tools/patch_carry.py`, Options > Gameplay > Ride Objects, default Off): wrapper of `$0017EE`: if `$FF5430` points at a slo"
     }
    ],
@@ -338,7 +338,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1105",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Fix (optional, `tools/patch_carry.py`, Options > Gameplay > Ride Objects, default Off): wrapper of `$0017EE`: if `$FF5430` points at a slo"
     }
    ],
@@ -358,7 +358,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1105",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Fix (optional, `tools/patch_carry.py`, Options > Gameplay > Ride Objects, default Off): wrapper of `$0017EE`: if `$FF5430` points at a slo"
     }
    ],
@@ -378,7 +378,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:236",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V: dark rooms: `LightableRooms $008800` = 4 byte entries (room word, story flag byte offset, bit; negative word ends; 12 rooms: 368 381 38"
     }
    ],
@@ -398,7 +398,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:236",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V: dark rooms: `LightableRooms $008800` = 4 byte entries (room word, story flag byte offset, bit; negative word ends; 12 rooms: 368 381 38"
     }
    ],
@@ -418,13 +418,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:626",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Church left at replay frame 545 (room $0255 -> $0250, same in ref and rec). Fastest movers after that: $FF5700 (chicken, 2.68 px/frame ref, "
     },
     {
      "type": "doc",
      "where": "FORMATS.md:29",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Room data loading: `WarpToRoom -> LoadRoomParams -> GetTilemap` (clears the height map with `move.l #$40004000,(a1)+`), `LoadRoom $002996`"
     }
    ],
@@ -444,31 +444,31 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:614",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "`tools/rangecmp.py` on the player struct / `g_RmNum1`: at frame 160 the recompiled build is already in room $0255 (Nigel loaded from the chu"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:620",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "With `ref: SRAM loaded ...` both runs reach room $0255 (one 5-frame sample apart) and Nigel is identical until frame ~305; from frame ~340 a"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:626",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Church left at replay frame 545 (room $0255 -> $0250, same in ref and rec). Fastest movers after that: $FF5700 (chicken, 2.68 px/frame ref, "
     },
     {
      "type": "doc",
      "where": "FORMATS.md:29",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Room data loading: `WarpToRoom -> LoadRoomParams -> GetTilemap` (clears the height map with `move.l #$40004000,(a1)+`), `LoadRoom $002996`"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:47",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "| 597 ($0255) | Massan church (the save of the old replay loads here) | section 6 |"
     }
    ],
@@ -500,14 +500,14 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:314",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:348",
+     "date": "2026-12-26",
      "snippet": "## 0a746. 2026-12-19 late night (Deck, Opus 5.5 lead; dummy-video runs + RAM dumps + editor pictures, NOT played): USER REPORTS after 0a745."
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:345",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:379",
+     "date": "2026-12-26",
      "snippet": "## 0a715. 2026-12-18 afternoon (Deck, Opus 5.5 lead, no agents; headless runs + dummy-window editor pictures, NOT played): CRATES AND VASES "
     }
    ],
@@ -524,7 +524,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:167",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* R: VRAM tile slots of sprites are DYNAMIC. Every game pass `LoadSprites $00401C` -> `InitSpriteLoad $004214` restarts the allocator at til"
     }
    ],
@@ -544,31 +544,31 @@
     {
      "type": "doc",
      "where": "ACHIEVEMENTS_IDEAS.md:38",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "| Vier Herzen | $FF547E == $03FF at PlayEndCredits (only AddToMaxHealth $017848 adds) | verified |"
     },
     {
      "type": "doc",
      "where": "ACHIEVEMENTS_IDEAS.md:45",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- **Nigel starts with 4 hearts** (user's guess confirmed in the reference code: ClearGameData sets Player_CurrentHealth and Player_MaxHealth"
     },
     {
      "type": "doc",
      "where": "ACHIEVEMENTS_IDEAS.md:48",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- So the rule can be simple: **Player_MaxHealth is still `$03FF` when the ending starts.** If that search holds, no mark per save is needed "
     },
     {
      "type": "doc",
      "where": "FORMATS.md:187",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V: `g_HeightMap $FFD192` = 74 x 74 WORDS (row stride 148 bytes, size `$2AC8`), cell (x, y) at `$FFD192 + 148 * y + 2 * x`, indexed with th"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:209",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V: the two arrays `g_ForegroundBlocks $FF7C02` (layer A, plane A) and `g_BackgroundBlocks $FFA6CA` (layer B, plane B) are indexed like the"
     }
    ],
@@ -588,7 +588,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1882",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* THE difference: `onetime_jp.bin` (OneTimeEventFlags, US $01A974, read by `CheckOneTimeEventFlags $01A3D8` <- `CheckRoomFlagsToHideSprites "
     }
    ],
@@ -605,13 +605,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:2771",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Test game: slot choice skipped (GameSelectBar_Init $00EFF0), veil over start / end (EndGame Sleep 180 -> 10 frames via return address $000"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:332",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:366",
+     "date": "2026-12-26",
      "snippet": "## 0a728. 2026-12-19 (Deck, Opus 5.5 lead, no agents; dummy-video runs + editor pictures at 1280 x 800, NOT played): EDITOR UI REVIEW, all p"
     }
    ],
@@ -628,7 +628,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:167",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* R: VRAM tile slots of sprites are DYNAMIC. Every game pass `LoadSprites $00401C` -> `InitSpriteLoad $004214` restarts the allocator at til"
     }
    ],
@@ -648,7 +648,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:2821",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Back and forth: 1024 door NW (type 4) -> 1025 SW exit: arrived at 24,37 (type 6) with $FF12DE = $0511 (NW for 17 frames); he walks along t"
     }
    ],
@@ -665,7 +665,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:245",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V (2026-10-20): the intro caption ('GAMUL DATE 312 / JYPTA RUINS', 'LANDSTALKER') is drawn by 8 SPRITES (size `$0D`, tiles `$E78C..$E7C4` "
     }
    ],
@@ -685,7 +685,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1880",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* User wish: restore the Mercator castle bath scene (Kayla in the bath) that Japan has and the US / EU releases block 'with an NPC in front "
     }
    ],
@@ -702,7 +702,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1880",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* User wish: restore the Mercator castle bath scene (Kayla in the bath) that Japan has and the US / EU releases block 'with an NPC in front "
     }
    ],
@@ -719,7 +719,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1880",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* User wish: restore the Mercator castle bath scene (Kayla in the bath) that Japan has and the US / EU releases block 'with an NPC in front "
     }
    ],
@@ -736,7 +736,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1880",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* User wish: restore the Mercator castle bath scene (Kayla in the bath) that Japan has and the US / EU releases block 'with an NPC in front "
     }
    ],
@@ -779,7 +779,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:236",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V: dark rooms: `LightableRooms $008800` = 4 byte entries (room word, story flag byte offset, bit; negative word ends; 12 rooms: 368 381 38"
     }
    ],
@@ -799,31 +799,31 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1205",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* The original game draws the bar text once at menu open (DMA `$0900` words from `$FF3900` to VRAM `$A500`, seen with the QueueDMAOp log) an"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:162",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V: text box: tile buffer `$FF3900` (the same RAM as the VDP write queue buffer), 4 bpp, a 16 pixel text line = 8 pixel columns of two tile"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:197",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V (2026-12-13, HANDOFF 0a675): a ladder = ONE cell at the wall foot: $0C = ladder NE (climb toward -y; room 462 (21, 12), 461 (7, 13)), $0"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:275",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* `g_Buffer $FF2C00` (general work buffer, `$D00` bytes up to `g_ScreenBuffer $FF3900`) holds the Use list tile map while the Start menu is "
     },
     {
      "type": "doc",
-     "where": "INDEX.md:784",
-     "date": "2026-12-25",
+     "where": "INDEX.md:794",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-21 (dev, Sonnet 5.5, user: 'im Item Use Men\u00fc nach unten scrollen: Grafikm\u00fcll statt der richtigen Grafiken, im eigenen Renderer, "
     }
    ],
@@ -843,7 +843,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1881",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Compared byte for byte US / EU / JP (ROMs on the Deck + lordmir disasm `assets_packed/`): room entity records of 94 / 98 / 100 / 101 ident"
     }
    ],
@@ -860,7 +860,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1881",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Compared byte for byte US / EU / JP (ROMs on the Deck + lordmir disasm `assets_packed/`): room entity records of 94 / 98 / 100 / 101 ident"
     }
    ],
@@ -876,14 +876,14 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "FORMATS.md:496",
-     "date": "2026-12-25",
+     "where": "FORMATS.md:499",
+     "date": "2026-12-26",
      "snippet": "- V (2026-12-18, test game / Test Nigel, RAM dumps): g_Inventory $FF1040 = one NIBBLE per item id (byte id >> 1; odd ids in the HIGH nibble,"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:336",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:370",
+     "date": "2026-12-26",
      "snippet": "## 0a724. 2026-12-18 night 3 (Deck, Opus 5.5 lead, no agents; dummy-video runs + isolated editor pictures, NOT played): TEST NIGEL (user: on"
     }
    ],
@@ -913,31 +913,31 @@
     {
      "type": "doc",
      "where": "FORMATS.md:232",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V: palette: `RoomPals $11C926`, 26 bytes (13 colours, MD format 0BBB0GGG0RRR0) per palette number (entry byte 5) = colours 2..14 of palett"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:238",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V: sprite / HUD palette lines (2026-10-18, `romsprite.sprite_palettes`, `romrender.rom_cram`): all four CRAM lines are rebuilt from the RO"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:245",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V (2026-10-20): the intro caption ('GAMUL DATE 312 / JYPTA RUINS', 'LANDSTALKER') is drawn by 8 SPRITES (size `$0D`, tiles `$E78C..$E7C4` "
     },
     {
      "type": "doc",
      "where": "FORMATS.md:245",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V (2026-10-20): the intro caption ('GAMUL DATE 312 / JYPTA RUINS', 'LANDSTALKER') is drawn by 8 SPRITES (size `$0D`, tiles `$E78C..$E7C4` "
     },
     {
      "type": "doc",
-     "where": "FORMATS.md:453",
-     "date": "2026-12-25",
+     "where": "FORMATS.md:456",
+     "date": "2026-12-26",
      "snippet": "| Room kit catalogue (build/roomkit.cat, tools/roomkit_cat.py, ROM-derived) | 'LKCAT001', sections TAG + u32 length (LE): BLKS (u32 n, n x 2"
     }
    ],
@@ -957,25 +957,25 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1125",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* **Update 2 (user: 'beim Wechseln auf ein Item mit Beschreibung haengt es kurz'):** the game's text engine costs ~0.14 ms per character her"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:1125",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* **Update 2 (user: 'beim Wechseln auf ein Item mit Beschreibung haengt es kurz'):** the game's text engine costs ~0.14 ms per character her"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:162",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V: text box: tile buffer `$FF3900` (the same RAM as the VDP write queue buffer), 4 bpp, a 16 pixel text line = 8 pixel columns of two tile"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:784",
-     "date": "2026-12-25",
+     "where": "INDEX.md:794",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-21 (dev, Sonnet 5.5, user: 'im Item Use Men\u00fc nach unten scrollen: Grafikm\u00fcll statt der richtigen Grafiken, im eigenen Renderer, "
     }
    ],
@@ -995,7 +995,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1211",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Facts: `DarkenColour $0009FC` subtracts `d3` (the level) from every colour component (blue `$0E00` units, green d3 >> 4, red d3 >> 8); `Da"
     }
    ],
@@ -1054,7 +1054,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:948",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* **Freeze (log = `journalctl --user`, the launcher's stdout goes to the journal):** `func_table: RTS to $6C0002 (expected $025412, SP=$FFFF"
     }
    ],
@@ -1072,7 +1072,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:948",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* **Freeze (log = `journalctl --user`, the launcher's stdout goes to the journal):** `func_table: RTS to $6C0002 (expected $025412, SP=$FFFF"
     }
    ],
@@ -1090,7 +1090,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:948",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* **Freeze (log = `journalctl --user`, the launcher's stdout goes to the journal):** `func_table: RTS to $6C0002 (expected $025412, SP=$FFFF"
     }
    ],
@@ -1108,13 +1108,13 @@
     {
      "type": "doc",
      "where": "FORMATS.md:291",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Per pose: `GetGraphic` chain gives the frame pointer; after the piece list (2 bytes per piece, bit 7 of the second byte ends it) follows t"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:766",
-     "date": "2026-12-25",
+     "where": "INDEX.md:776",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-23 (dev, Sonnet 5.5, user: 'figuren-urspr\u00fcnge, HD an den breitbild-r\u00e4ndern - das machen'): (1) FIGURE TILE ORIGINS 62 % -> 95 % "
     }
    ],
@@ -1134,13 +1134,13 @@
     {
      "type": "doc",
      "where": "FORMATS.md:152",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Graphic `ArrowGraphic2BPP $00E076`: 4 tiles of 2bpp (8 rows of 2 bytes each), column-major 2 x 2 = one 16 x 16 UP arrow; pixel value 1 = l"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:668",
-     "date": "2026-12-25",
+     "where": "INDEX.md:678",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-28 (dev, Sonnet 5.5, user recording `rec_20261028_2054` (intro, rooms 139 / 140; replays up to frame ~1900, then drifts by one p"
     }
    ],
@@ -1160,7 +1160,7 @@
     {
      "type": "doc",
      "where": "SOUND_PLAN.md:23",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- the driver is the 8 064 byte image `SoundDriver` at ROM `$1F6000` (US ROM; code `$0000..$10A2`, data tables behind it); the 68K copies `$1"
     }
    ],
@@ -1177,7 +1177,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:648",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "**Root cause:** genrecomp `analyze.py::_scan_jump_tables` turns every run of >= 3 even ROM-range longwords into function labels, and `CODE_R"
     }
    ],
@@ -1197,7 +1197,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:648",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "**Root cause:** genrecomp `analyze.py::_scan_jump_tables` turns every run of >= 3 even ROM-range longwords into function labels, and `CODE_R"
     }
    ],
@@ -1217,19 +1217,19 @@
     {
      "type": "doc",
      "where": "FORMATS.md:134",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V: the Z80 sound driver (disassembly `code/audio/sounddrv.asm`) keeps **14 channel blocks of 32 bytes from Z80 RAM `$1300`**: YM1..YM6 (`$"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:134",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V: the Z80 sound driver (disassembly `code/audio/sounddrv.asm`) keeps **14 channel blocks of 32 bytes from Z80 RAM `$1300`**: YM1..YM6 (`$"
     },
     {
      "type": "doc",
      "where": "SOUND_PLAN.md:25",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- self modifying code: the driver patches the immediate of a few `ld b, n` instructions (Z80 `$751`, `$75A`, `$9AB`, `$9B4` = the YM registe"
     }
    ],
@@ -1249,7 +1249,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:134",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V: the Z80 sound driver (disassembly `code/audio/sounddrv.asm`) keeps **14 channel blocks of 32 bytes from Z80 RAM `$1300`**: YM1..YM6 (`$"
     }
    ],
@@ -1269,7 +1269,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:134",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V: the Z80 sound driver (disassembly `code/audio/sounddrv.asm`) keeps **14 channel blocks of 32 bytes from Z80 RAM `$1300`**: YM1..YM6 (`$"
     }
    ],
@@ -1289,7 +1289,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:134",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V: the Z80 sound driver (disassembly `code/audio/sounddrv.asm`) keeps **14 channel blocks of 32 bytes from Z80 RAM `$1300`**: YM1..YM6 (`$"
     }
    ],
@@ -1309,7 +1309,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:134",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V: the Z80 sound driver (disassembly `code/audio/sounddrv.asm`) keeps **14 channel blocks of 32 bytes from Z80 RAM `$1300`**: YM1..YM6 (`$"
     }
    ],
@@ -1329,7 +1329,7 @@
     {
      "type": "doc",
      "where": "FRIDAY_HINTS.md:706",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- evidence: $1C.0 = the old dwarf (char $142, room 406), CS_0142 code/script/en/characters/script_characters.asm:5608-5618, text opcode $14E"
     }
    ],
@@ -1346,7 +1346,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:136",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V: `pt_SFX` (58 words) is at Z80 `$1594`. The speech blip is a PSG tone-3 effect (frames with `ProcessChar_loc_23104` running = frames wit"
     }
    ],
@@ -1366,7 +1366,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:951",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Same fix removed a second bogus entry `jt_026700` inside the inline data of `bsr $025DBE` at `$0266FA` (cutscene script near `CS_00C0_9 $0"
     }
    ],
@@ -1384,13 +1384,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:980",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Not confirmed: whether the old startup log line `RTS to $00FFFC (expected $0016D2)` came from this (it is the return address after the swa"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:891",
-     "date": "2026-12-25",
+     "where": "INDEX.md:901",
+     "date": "2026-12-26",
      "snippet": "4. Startup log lines `RTS to $00FFFC (expected $0016D2)` (ResetGame calls `$8D84`, which resets SP) and"
     }
    ],
@@ -1408,7 +1408,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:218",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "The \"RTS to $001704 (expected $0016D6)\" lines were a side effect: the failed"
     }
    ],
@@ -1426,13 +1426,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:281",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "68K stack. Later `rts` pops $2324 -> \"RTS to $002324 (expected $0016FC)\", the fallback \"plain return\""
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:282",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "leaves $16FC on the stack too: **the stack leaks 4 bytes per occurrence** (SP at the idle point was"
     }
    ],
@@ -1450,7 +1450,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:471",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "$0066AC $006E20 and `RTS to $0021A4 (expected $001700)` with stack $0016B6 $0016DC $00673E; the popped value changes from run to run:"
     }
    ],
@@ -1468,13 +1468,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:211",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "## Eighth: more jump tables (intro stuck, \"RTS to $001704\")"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:218",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "The \"RTS to $001704 (expected $0016D6)\" lines were a side effect: the failed"
     }
    ],
@@ -1492,7 +1492,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:803",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Reproduced headless with `tools/inputfuzz.py` (random pad input incl. A/B/C jumps after the massan.txt prefix, 9000 frames): seed 3 at `LAND"
     }
    ],
@@ -1512,7 +1512,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:413",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "text, ScriptSleep, `dc.w 00119`, rts) ran on the interpreter, plus `RTS to $023136 (expected $00171E)` (ProcessChar"
     }
    ],
@@ -1530,7 +1530,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:135",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V: music streams live in the banked ROM window (pointer >= `$8000`), effect streams in the driver's own RAM (pointer < `$2000`, e.g. `$176"
     }
    ],
@@ -1550,7 +1550,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:135",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V: music streams live in the banked ROM window (pointer >= `$8000`), effect streams in the driver's own RAM (pointer < `$2000`, e.g. `$176"
     }
    ],
@@ -1570,13 +1570,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:2166",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Jump / landing sound (LK_JUMPSND v1, tools/patch_jumpsnd.py): sound trace ~/Project-Friday-Test/lktest/nigelmitte/snd.sh (warp Massan 592:"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:669",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:703",
+     "date": "2026-12-26",
      "snippet": "## 0a531. 2026-11-26 evening (Deck, Opus 5.5, no agents; headless, NOT played): TWO YOUTUBE COMMENTS (user forwarded a screenshot). (1) 'an "
     }
    ],
@@ -1593,7 +1593,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:252",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V (2026-11-26, LANDSTALKER_SNDTRACE): Nigel's jump sound = command $53 (`HandleJump_JumpSoundId $003FCC`), the landing thud 20 frames late"
     }
    ],
@@ -1610,7 +1610,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1635",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Water (`tools/patch_water.py`, `LK_WATER v1`, id 52): survey of all 22 animated groups with room crops (FORMATS 'AnimatedTilesetData ... W"
     }
    ],
@@ -1627,7 +1627,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1016",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Exact replay (15 / 15 checkpoints), per-frame dumps 300..1700 with `tools/entscan.py`. First hit at frame 1097 (`$FF1143 = $80`), 63 frame"
     }
    ],
@@ -1647,7 +1647,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:769",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* The strip loaders are called from 15-25 places each: `$001B7E $001C38 $001D16 $001DC6 $001E98 $001F00 $001F50 $00209E $0020B0 $002120 $002"
     }
    ],
@@ -1666,8 +1666,8 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "INDEX.md:675",
-     "date": "2026-12-25",
+     "where": "INDEX.md:685",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-28 (dev, Opus 5.5, user: 'ja' to the switch): NATIVE SOUND, OPT-IN (`LANDSTALKER_SND=native`; `tools/sndnative.c` `lk_nat_native"
     }
    ],
@@ -1684,7 +1684,7 @@
     {
      "type": "doc",
      "where": "SOUND_PLAN.md:23",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- the driver is the 8 064 byte image `SoundDriver` at ROM `$1F6000` (US ROM; code `$0000..$10A2`, data tables behind it); the 68K copies `$1"
     }
    ],
@@ -1700,20 +1700,20 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "INDEX.md:673",
-     "date": "2026-12-25",
+     "where": "INDEX.md:683",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-28 (dev, Sonnet 5.5, user: 'eigene Uhr bauen' = GitHub issue #11 PART 2: MUSIC AT NORMAL SPEED WHILE FAST FORWARDING; `tools/pat"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:676",
-     "date": "2026-12-25",
+     "where": "INDEX.md:686",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-28 (dev, Opus 5.5, user: 'sound' = SOUND STEP S0: GOLDEN TRACE + PLAN; `tools/patch_sndtrace.py` (build.sh after patch_sndsep.py"
     },
     {
      "type": "doc",
      "where": "SOUND_PLAN.md:6",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- 68K -> Z80 interface is tiny: command byte at Z80 RAM `$1FFF`, arguments `$1FFC` / `$1FFD`, bank register, bus request (FORMATS 'Sound dri"
     }
    ],
@@ -1729,20 +1729,20 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "INDEX.md:673",
-     "date": "2026-12-25",
+     "where": "INDEX.md:683",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-28 (dev, Sonnet 5.5, user: 'eigene Uhr bauen' = GitHub issue #11 PART 2: MUSIC AT NORMAL SPEED WHILE FAST FORWARDING; `tools/pat"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:676",
-     "date": "2026-12-25",
+     "where": "INDEX.md:686",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-28 (dev, Opus 5.5, user: 'sound' = SOUND STEP S0: GOLDEN TRACE + PLAN; `tools/patch_sndtrace.py` (build.sh after patch_sndsep.py"
     },
     {
      "type": "doc",
      "where": "SOUND_PLAN.md:6",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- 68K -> Z80 interface is tiny: command byte at Z80 RAM `$1FFF`, arguments `$1FFC` / `$1FFD`, bank register, bus request (FORMATS 'Sound dri"
     }
    ],
@@ -1759,31 +1759,31 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:2364",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Point 2 findings: lk_snd_idle_frame (LK_MAPMUSIC) runs Z80 + FM + PSG while the 68K waits; Genesis Plus GX has YM2612SaveContext / LoadCon"
     },
     {
      "type": "doc",
-     "where": "FORMATS.md:426",
-     "date": "2026-12-25",
+     "where": "FORMATS.md:429",
+     "date": "2026-12-26",
      "snippet": "- `<mods>/sounds/sounds.json` (2026-12-04, LK_MUSICMOD v12 / LK_MODWS v24): `{\"sounds\": {\"<number>\": {\"file\", \"volume\"}}}`; numbers = effect"
     },
     {
      "type": "doc",
-     "where": "FORMATS.md:429",
-     "date": "2026-12-25",
+     "where": "FORMATS.md:432",
+     "date": "2026-12-26",
      "snippet": "- V (reference + trace 2026-12-02): sound commands the 68K writes to Z80 `$1FFF`: 1..$2F music (40 named pieces), $30..$7A effects, $FD fade"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:559",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:593",
+     "date": "2026-12-26",
      "snippet": "## 0a606. 2026-12-03, eighth session (Deck, Opus 5.5, no agents; hidden-window / headless tests + user play): (1) GITHUB #30 follow-ups: mod"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:561",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:595",
+     "date": "2026-12-26",
      "snippet": "## 0a605. 2026-12-03, after the session end (Deck, Opus 5.5; hidden-window shots, NOT played): GITHUB #30 (paul-met, Win11): put mp3s into `"
     }
    ],
@@ -1800,31 +1800,31 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1246",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Facts: `DoVisualEffect $00E110` numbers 7 / 8 = Nole warp out / in (`HandleFloorWarpPad $0062C6` -> `loc_62EA` in room 170 `KN_CAVE_TELEPO"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:2811",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Original door of a house (room 592 A, height map + RoomExits): house cells $4300, door cell (22,29) $2000, cell in front (23,29) $0004 = t"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:135",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V: music streams live in the banked ROM window (pointer >= `$8000`), effect streams in the driver's own RAM (pointer < `$2000`, e.g. `$176"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:167",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* R: VRAM tile slots of sprites are DYNAMIC. Every game pass `LoadSprites $00401C` -> `InitSpriteLoad $004214` restarts the allocator at til"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:291",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Per pose: `GetGraphic` chain gives the frame pointer; after the piece list (2 bytes per piece, bit 7 of the second byte ends it) follows t"
     }
    ],
@@ -1843,8 +1843,8 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "FORMATS.md:451",
-     "date": "2026-12-25",
+     "where": "FORMATS.md:454",
+     "date": "2026-12-26",
      "snippet": "| Edge exits (height map types, 2026-12-12) | bottom edges (SE / SW): door cell type 2 / 3 on the last floor row, the corridor + a type 6 ce"
     }
    ],
@@ -1861,31 +1861,31 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:2166",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Jump / landing sound (LK_JUMPSND v1, tools/patch_jumpsnd.py): sound trace ~/Project-Friday-Test/lktest/nigelmitte/snd.sh (warp Massan 592:"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:2266",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- GITHUB (paul-met, read 2026-11-30, his comments of 2026-11-29 on v1.10.0; nothing posted). (1) #18 island map label '\u041c\u0435\u0440\u043a\u0430\u0442\u043e' without its "
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:615",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:649",
+     "date": "2026-12-26",
      "snippet": "## 0a569. 2026-11-30 (Deck, Opus 5.5, no agents; headless, NOT played): GITHUB (paul-met, read 2026-11-30, his comments of 2026-11-29 on v1."
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:669",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:703",
+     "date": "2026-12-26",
      "snippet": "## 0a531. 2026-11-26 evening (Deck, Opus 5.5, no agents; headless, NOT played): TWO YOUTUBE COMMENTS (user forwarded a screenshot). (1) 'an "
     },
     {
      "type": "doc",
-     "where": "INDEX.md:260",
-     "date": "2026-12-25",
+     "where": "INDEX.md:270",
+     "date": "2026-12-26",
      "snippet": "- **2026-11-30 GitHub (dev, Opus 5.5, no agents; headless, NOT played; HANDOFF 0a569):** GITHUB (paul-met, read 2026-11-30, his comments of "
     }
    ],
@@ -1902,7 +1902,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:252",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V (2026-11-26, LANDSTALKER_SNDTRACE): Nigel's jump sound = command $53 (`HandleJump_JumpSoundId $003FCC`), the landing thud 20 frames late"
     }
    ],
@@ -1919,7 +1919,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1039",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Quick save: `LANDSTALKER_QS=\"s1500,l2500\"` (executed at a GameLoop pass), `LANDSTALKER_QSREQ=\"s5000\"` (posted like a button press, refusal"
     }
    ],
@@ -1939,7 +1939,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:769",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* The strip loaders are called from 15-25 places each: `$001B7E $001C38 $001D16 $001DC6 $001E98 $001F00 $001F50 $00209E $0020B0 $002120 $002"
     }
    ],
@@ -1958,14 +1958,14 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "FORMATS.md:449",
-     "date": "2026-12-25",
+     "where": "FORMATS.md:452",
+     "date": "2026-12-26",
      "snippet": "| Edge exit (original, Destel 726 front edge -> 482) | door cells type 1..4 ($0103 = door SW at height 1), then corridor $2100 (bit 5: block"
     },
     {
      "type": "doc",
      "where": "ROOM_EDITOR_PLAN.md:145",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "corridor $2100 (blocked for NPCs only), then the warp cell $2106 (type 6) where the connection sits): HandleFloorDoorSW `$006184`-chunk"
     }
    ],
@@ -1981,8 +1981,8 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "FORMATS.md:451",
-     "date": "2026-12-25",
+     "where": "FORMATS.md:454",
+     "date": "2026-12-26",
      "snippet": "| Edge exits (height map types, 2026-12-12) | bottom edges (SE / SW): door cell type 2 / 3 on the last floor row, the corridor + a type 6 ce"
     }
    ],
@@ -1998,20 +1998,20 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "FORMATS.md:449",
-     "date": "2026-12-25",
+     "where": "FORMATS.md:452",
+     "date": "2026-12-26",
      "snippet": "| Edge exit (original, Destel 726 front edge -> 482) | door cells type 1..4 ($0103 = door SW at height 1), then corridor $2100 (bit 5: block"
     },
     {
      "type": "doc",
      "where": "LESSONS.md:789",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- (2026-12-09) Door cells need walkable floor BEHIND them (HandleFloorDoorSW fires only at SubY > 9); edge exits = door / corridor $21xx / w"
     },
     {
      "type": "doc",
      "where": "ROOM_EDITOR_PLAN.md:145",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "corridor $2100 (blocked for NPCs only), then the warp cell $2106 (type 6) where the connection sits): HandleFloorDoorSW `$006184`-chunk"
     }
    ],
@@ -2028,7 +2028,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:769",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* The strip loaders are called from 15-25 places each: `$001B7E $001C38 $001D16 $001DC6 $001E98 $001F00 $001F50 $00209E $0020B0 $002120 $002"
     }
    ],
@@ -2048,31 +2048,31 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1959",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* **Phantom pine shadow on the exit strip of room 431** (LK_PINEEXIT v1): LANDSTALKER_LIGHTING_DBG=5 listed 'catalogue: room 431 cell 43,23 "
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:1995",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Path: LT_ONLY=0..3 (box with every light) -> LT_SURFDUMP z map (wall pixels at z 24) -> LT_DUMPFILE heights: (18,19..20) '24w' = water fla"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:194",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V (2026-11-18): map exit cells carry bit 5 only (e.g. room 431 cells 43..44 x 22..23 = `$2200` / `$2206`): Nigel walks on them, NPCs do no"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:367",
-     "date": "2026-12-25",
+     "where": "INDEX.md:377",
+     "date": "2026-12-26",
      "snippet": "- **2026-11-19 (dev, Opus 5.5, no agents; GPU hidden-window shots only, NOT played): ROOM 19 HARD WALL BOX FIXED = LK_LTWATDOOR v1 + LK_LTVO"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:383",
-     "date": "2026-12-25",
+     "where": "INDEX.md:393",
+     "date": "2026-12-26",
      "snippet": "- **2026-11-18 night later (dev, Opus 5.5; user confirmed room 0 'passt jetzt'): phantom pine shadow on the exit strip of room 431 (LK_PINEE"
     }
    ],
@@ -2092,19 +2092,19 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1959",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* **Phantom pine shadow on the exit strip of room 431** (LK_PINEEXIT v1): LANDSTALKER_LIGHTING_DBG=5 listed 'catalogue: room 431 cell 43,23 "
     },
     {
      "type": "doc",
      "where": "FORMATS.md:194",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V (2026-11-18): map exit cells carry bit 5 only (e.g. room 431 cells 43..44 x 22..23 = `$2200` / `$2206`): Nigel walks on them, NPCs do no"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:383",
-     "date": "2026-12-25",
+     "where": "INDEX.md:393",
+     "date": "2026-12-26",
      "snippet": "- **2026-11-18 night later (dev, Opus 5.5; user confirmed room 0 'passt jetzt'): phantom pine shadow on the exit strip of room 431 (LK_PINEE"
     }
    ],
@@ -2124,7 +2124,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:769",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* The strip loaders are called from 15-25 places each: `$001B7E $001C38 $001D16 $001DC6 $001E98 $001F00 $001F50 $00209E $0020B0 $002120 $002"
     }
    ],
@@ -2144,7 +2144,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:769",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* The strip loaders are called from 15-25 places each: `$001B7E $001C38 $001D16 $001DC6 $001E98 $001F00 $001F50 $00209E $0020B0 $002120 $002"
     }
    ],
@@ -2164,19 +2164,19 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:769",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* The strip loaders are called from 15-25 places each: `$001B7E $001C38 $001D16 $001DC6 $001E98 $001F00 $001F50 $00209E $0020B0 $002120 $002"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:803",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Reproduced headless with `tools/inputfuzz.py` (random pad input incl. A/B/C jumps after the massan.txt prefix, 9000 frames): seed 3 at `LAND"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:2820",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Church cells (632, world cells): hall 15..23 x 50..57 $4400 on ground 1, porch 24 x 52 / 55, door cells 24 x 53..54 $2300 (610), in front "
     }
    ],
@@ -2202,25 +2202,25 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:451",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "probably a wild jump after the stack mismatches `RTS to $02539E (expected $025324)`, `$002304`, `$023136` seen in the same run -"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:472",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "$023136 -> $002304 -> $002314 -> $0021A4, i.e. stale stack contents) -> wild jump -> interpreter runs garbage at $1A85E2 -> freeze."
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:1061",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* The journal of the same session also had 3 `RTS to ... has no function; returning` lines ($002304 ScrollCameraPlus+0xC2, $023136 ProcessCh"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:1065",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* User confirmed that the Zak / Lara cutscene (CSA_00B2, table `$013ECA`) now plays without log lines ('hat funktioniert'). New `~/interp.tx"
     }
    ],
@@ -2242,13 +2242,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:470",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "return address is popped (stack imbalance; seen before the game banner as `RTS to $002314 (expected $006708)` with stack $0016B6 $0016DC"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:472",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "$023136 -> $002304 -> $002314 -> $0021A4, i.e. stale stack contents) -> wild jump -> interpreter runs garbage at $1A85E2 -> freeze."
     }
    ],
@@ -2266,7 +2266,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:769",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* The strip loaders are called from 15-25 places each: `$001B7E $001C38 $001D16 $001DC6 $001E98 $001F00 $001F50 $00209E $0020B0 $002120 $002"
     }
    ],
@@ -2286,25 +2286,25 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:280",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "2. The generated `bsr.w sub_2458` pushes its return address ($2324) and the call fails, leaving it on the"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:281",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "68K stack. Later `rts` pops $2324 -> \"RTS to $002324 (expected $0016FC)\", the fallback \"plain return\""
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:281",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "68K stack. Later `rts` pops $2324 -> \"RTS to $002324 (expected $0016FC)\", the fallback \"plain return\""
     },
     {
      "type": "doc",
-     "where": "INDEX.md:1170",
-     "date": "2026-12-25",
+     "where": "INDEX.md:1186",
+     "date": "2026-12-26",
      "snippet": "| Nigel \"walks in the air\", scene 2->3 black, repeated warp, `RTS to $002324` | failed call (`$2458`) left its return address on the 68K sta"
     }
    ],
@@ -2322,7 +2322,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:769",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* The strip loaders are called from 15-25 places each: `$001B7E $001C38 $001D16 $001DC6 $001E98 $001F00 $001F50 $00209E $0020B0 $002120 $002"
     }
    ],
@@ -2342,7 +2342,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:769",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* The strip loaders are called from 15-25 places each: `$001B7E $001C38 $001D16 $001DC6 $001E98 $001F00 $001F50 $00209E $0020B0 $002120 $002"
     }
    ],
@@ -2362,7 +2362,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:769",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* The strip loaders are called from 15-25 places each: `$001B7E $001C38 $001D16 $001DC6 $001E98 $001F00 $001F50 $00209E $0020B0 $002120 $002"
     }
    ],
@@ -2382,7 +2382,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:769",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* The strip loaders are called from 15-25 places each: `$001B7E $001C38 $001D16 $001DC6 $001E98 $001F00 $001F50 $00209E $0020B0 $002120 $002"
     }
    ],
@@ -2402,7 +2402,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:769",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* The strip loaders are called from 15-25 places each: `$001B7E $001C38 $001D16 $001DC6 $001E98 $001F00 $001F50 $00209E $0020B0 $002120 $002"
     }
    ],
@@ -2435,7 +2435,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:146",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V: the game has its own shadow sprites in `BuildEntitySpriteEntries $00437A` (tiles `$24C4` for the player / `$478C` for others, entity fl"
     }
    ],
@@ -2455,7 +2455,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:648",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "**Root cause:** genrecomp `analyze.py::_scan_jump_tables` turns every run of >= 3 even ROM-range longwords into function labels, and `CODE_R"
     }
    ],
@@ -2474,8 +2474,8 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "FORMATS.md:451",
-     "date": "2026-12-25",
+     "where": "FORMATS.md:454",
+     "date": "2026-12-26",
      "snippet": "| Edge exits (height map types, 2026-12-12) | bottom edges (SE / SW): door cell type 2 / 3 on the last floor row, the corridor + a type 6 ce"
     }
    ],
@@ -2492,7 +2492,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1039",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Quick save: `LANDSTALKER_QS=\"s1500,l2500\"` (executed at a GameLoop pass), `LANDSTALKER_QSREQ=\"s5000\"` (posted like a button press, refusal"
     }
    ],
@@ -2512,7 +2512,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:272",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* `PlayEndCredits` clears the HUD buffers (`$FF1C00`, `$800` words), loads `EndCreditFont $09FA42` (to `$FF2C00`), `EndCreditLogos $0A0033` "
     }
    ],
@@ -2532,31 +2532,31 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:284",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "3. Scene 2->3: `WarpToRoom -> LoadRoomParams -> GetTilemap` clears g_HeightMap ($FFD192, $2AC8 bytes ="
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:762",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* The room map is made of **blocks (16x16 px = 2x2 tiles)**. `BlockToTiles` ($00A748) turns one map block into **4 queue entries**: plane A "
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:768",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* `$00C37E` (d0 = x, d1 = y): `a6 = $FF7C02 + 2*x + table[y]` with `$00C3CE` = `148 * y` (0, $94, $128, ..): the room map is a 2D array of 1"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:1112",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* **Brick stub in room 632 (frames ~806-826) FIXED the same day:** it was NOT real map data. The block map is 74 x 74 words (`$FF7C02`, stri"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:21",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "| `$FFA6CA` | g_MapBackground | background layer, `$2AC8` bytes behind the foreground | V |"
     }
    ],
@@ -2569,6 +2569,23 @@
    "class_by": "hand"
   },
   {
+   "addr": "0x003200",
+   "first_seen": "2026-12-26",
+   "hits": 0,
+   "sightings": [
+    {
+     "type": "doc",
+     "where": "DEBUGGING.md:2965",
+     "date": "2026-12-26",
+     "snippet": "- Damage: `death_revive_friday` (save_20261012_2204) with `LANDSTALKER_CHEATS=1,0,3`: health never falls; without: 0 at frame 3400. Sword: `"
+    }
+   ],
+   "callers": [],
+   "notes": [],
+   "mentions": 1,
+   "class": "other"
+  },
+  {
    "addr": "0x003FFF",
    "first_seen": "2026-10-10",
    "hits": 0,
@@ -2576,13 +2593,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1229",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Facts used: the VBlank handler `HandleVBlankInterrupt $0011DE` = `RefreshVDPSpriteTable`, `ProcessQueuedVDPActions $001260` (= `ProcessVRA"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:111",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V: buffer `$FF3900` (`g_VdpQueueBuffer`), write pointer `$FF1840` (long), count `$FF1128` (BYTE, number of 4-entry groups = map blocks; `A"
     }
    ],
@@ -2602,19 +2619,19 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:2214",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Water rooms 490 / 525: light dumps via proxysurvey, overlay of water cells on the romrender picture at their height vs the water level; th"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:651",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:685",
+     "date": "2026-12-26",
      "snippet": "## 0a542. 2026-11-28 evening (Deck, Opus 5.5, no agents; GPU headless, NOT played after the fix): user: 'in 490 / 525 still strange dark spo"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:284",
-     "date": "2026-12-25",
+     "where": "INDEX.md:294",
+     "date": "2026-12-26",
      "snippet": "- **2026-11-28 evening (dev, Opus 5.5; GPU headless, NOT played): 490 / 525 DARK SPOTS ON THE WATER (user, clouds off) = filled lake cells a"
     }
    ],
@@ -2631,31 +2648,31 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:2299",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- ROOM 489: THE LIGHT EDGE BESIDE THE BOATMAN'S HUT (user: 'h\u00fctte weiter', after the test 'ja \u00fcbernehme'). (1) CAUSE: the row x 18..22, y 21"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:2811",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Original door of a house (room 592 A, height map + RoomExits): house cells $4300, door cell (22,29) $2000, cell in front (23,29) $0004 = t"
     },
     {
      "type": "doc",
-     "where": "FORMATS.md:464",
-     "date": "2026-12-25",
+     "where": "FORMATS.md:467",
+     "date": "2026-12-26",
      "snippet": "- V (2026-12-21, LK_OWNROOM v37): room file \"houses\": [{\"kit\": \"massan\" | \"destel\" | \"town\" (from 4 x 4, storeys of 48, extras sign_items / "
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:307",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:341",
+     "date": "2026-12-26",
      "snippet": "## 0a753. 2026-12-21 night (Deck, Opus lead, no agents; editor pictures + hidden-window GPU runs, NOT played): ROOM EDITOR TAB 'HOUSES' (use"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:604",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:638",
+     "date": "2026-12-26",
      "snippet": "## 0a580. 2026-12-01 afternoon (Deck, Opus 5.5, no agents; effort high; GPU hidden window + calculations, NOT played): ROOM 489: THE LIGHT E"
     }
    ],
@@ -2675,7 +2692,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:2820",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Church cells (632, world cells): hall 15..23 x 50..57 $4400 on ground 1, porch 24 x 52 / 55, door cells 24 x 53..54 $2300 (610), in front "
     }
    ],
@@ -2692,7 +2709,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:146",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V: the game has its own shadow sprites in `BuildEntitySpriteEntries $00437A` (tiles `$24C4` for the player / `$478C` for others, entity fl"
     }
    ],
@@ -2712,31 +2729,31 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:2204",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- 2026-11-28 castle left court 32 / 33: light dump: keep ($4F00 rows 28..30 x 31..39 + void) and lower left tower ($4F00 x 31..32 rows 50..5"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:2204",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- 2026-11-28 castle left court 32 / 33: light dump: keep ($4F00 rows 28..30 x 31..39 + void) and lower left tower ($4F00 x 31..32 rows 50..5"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:659",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:693",
+     "date": "2026-12-26",
      "snippet": "## 0a538. 2026-11-28 later (Deck, Opus 5.5, no agents; effort high; GPU headless only, NOT played; user OK on the keep + lower tower clay sh"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:659",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:693",
+     "date": "2026-12-26",
      "snippet": "## 0a538. 2026-11-28 later (Deck, Opus 5.5, no agents; effort high; GPU headless only, NOT played; user OK on the keep + lower tower clay sh"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:289",
-     "date": "2026-12-25",
+     "where": "INDEX.md:299",
+     "date": "2026-12-26",
      "snippet": "- **2026-11-28 later (dev, Opus 5.5; GPU headless only, NOT played): CASTLE LEFT COURT 32 / 33** keep (notched block + round corner tower + "
     }
    ],
@@ -2753,7 +2770,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:924",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* File select = two phases: (1) the bar 'Start Copy Delete' with the blinking arrow (hardware sprite 0, selector `GameSelectBarSelector $00F"
     }
    ],
@@ -2773,25 +2790,25 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1953",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* **#23 ladder flash**: ladder cells from the ROM height map (romroom.py buffer 4 + $5C94, rows of $94 bytes, low byte & $3F = $0B / $0C): r"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:248",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V (2026-10-23, `lk_rm_get` in `patch_roommodel.py`, 31 rooms): height map placement exactly as the game builds it: the whole 74 x 74 array"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:315",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* I (2026-10-24, dev, measured on room 592 house A by cutting it out of the ROM picture and aligning the house corners): the height map as `"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:791",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:825",
+     "date": "2026-12-26",
      "snippet": "## 0a465. 2026-11-18 (Deck, Opus 5.5, no agents): GITHUB #21 / #22 / #23 (paul-met). User confirmed the sprint scrolling ('Scrolling while s"
     }
    ],
@@ -2811,7 +2828,7 @@
     {
      "type": "doc",
      "where": "SOUND_PLAN.md:32",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "3. Semantics: `z80recomp.py` emits C for every reachable instruction (registers, flags, cycle counter, memory map: Z80 RAM 8 KB mirrored, YM"
     }
    ],
@@ -2828,31 +2845,31 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1190",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- **Dialogue text mirror** (`patch_owntext.py`, hooks `PrintCharDirect $0235FE`, `ClearTextboxTiles $023526`, `ScrollTextBuffer $02358E`, `D"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:244",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V (2026-10-20, own renderer HUD / text): the WHOLE window plane nametable (VRAM `$F000`, 64 words per row, 28 rows) is mirrored in RAM fro"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:787",
-     "date": "2026-12-25",
+     "where": "INDEX.md:797",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-20 (dev, Sonnet 5.5, user: 'weiter mit den Dialogen'): DIALOGUE TEXT TILES OF THE OWN RENDERER (`tools/patch_owntext.py`, `LK_OW"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:788",
-     "date": "2026-12-25",
+     "where": "INDEX.md:798",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-20 (dev, Sonnet 5.5, user: 'nehmen wir uns HUD vor, dann Dialoge'): HUD LOGIC OF THE OWN RENDERER (`tools/patch_own.py lk_o_hudb"
     },
     {
      "type": "doc",
      "where": "SOUND_PLAN.md:32",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "3. Semantics: `z80recomp.py` emits C for every reachable instruction (registers, flags, cycle counter, memory map: Z80 RAM 8 KB mirrored, YM"
     }
    ],
@@ -2872,7 +2889,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:948",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* **Freeze (log = `journalctl --user`, the launcher's stdout goes to the journal):** `func_table: RTS to $6C0002 (expected $025412, SP=$FFFF"
     }
    ],
@@ -2890,7 +2907,7 @@
     {
      "type": "doc",
      "where": "BOSS_RUSH_IDEAS.md:18",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "spinner_white, miro_2, gola, nole. It also documents that the game kills bosses by HP threshold checks in room / cutscene code (thresholds `"
     }
    ],
@@ -2907,13 +2924,13 @@
     {
      "type": "doc",
      "where": "FORMATS.md:240",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V: text from the ROM font (`romtext.py`, port of `PrintCharDirect $0235FE` / `PrintChar $023640` / `sub_2371A` / `sub_237AC` / `sub_23702`"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:244",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V (2026-10-20, own renderer HUD / text): the WHOLE window plane nametable (VRAM `$F000`, 64 words per row, 28 rows) is mirrored in RAM fro"
     }
    ],
@@ -2933,7 +2950,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:240",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V: text from the ROM font (`romtext.py`, port of `PrintCharDirect $0235FE` / `PrintChar $023640` / `sub_2371A` / `sub_237AC` / `sub_23702`"
     }
    ],
@@ -2953,7 +2970,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:240",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V: text from the ROM font (`romtext.py`, port of `PrintCharDirect $0235FE` / `PrintChar $023640` / `sub_2371A` / `sub_237AC` / `sub_23702`"
     }
    ],
@@ -2973,7 +2990,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:244",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V (2026-10-20, own renderer HUD / text): the WHOLE window plane nametable (VRAM `$F000`, 64 words per row, 28 rows) is mirrored in RAM fro"
     }
    ],
@@ -2993,7 +3010,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:244",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V (2026-10-20, own renderer HUD / text): the WHOLE window plane nametable (VRAM `$F000`, 64 words per row, 28 rows) is mirrored in RAM fro"
     }
    ],
@@ -3013,7 +3030,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:244",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V (2026-10-20, own renderer HUD / text): the WHOLE window plane nametable (VRAM `$F000`, 64 words per row, 28 rows) is mirrored in RAM fro"
     }
    ],
@@ -3033,7 +3050,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:244",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V (2026-10-20, own renderer HUD / text): the WHOLE window plane nametable (VRAM `$F000`, 64 words per row, 28 rows) is mirrored in RAM fro"
     }
    ],
@@ -3053,7 +3070,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:244",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V (2026-10-20, own renderer HUD / text): the WHOLE window plane nametable (VRAM `$F000`, 64 words per row, 28 rows) is mirrored in RAM fro"
     }
    ],
@@ -3073,7 +3090,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:244",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V (2026-10-20, own renderer HUD / text): the WHOLE window plane nametable (VRAM `$F000`, 64 words per row, 28 rows) is mirrored in RAM fro"
     }
    ],
@@ -3093,7 +3110,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:244",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V (2026-10-20, own renderer HUD / text): the WHOLE window plane nametable (VRAM `$F000`, 64 words per row, 28 rows) is mirrored in RAM fro"
     }
    ],
@@ -3113,7 +3130,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:470",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "return address is popped (stack imbalance; seen before the game banner as `RTS to $002314 (expected $006708)` with stack $0016B6 $0016DC"
     }
    ],
@@ -3131,13 +3148,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:2698",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Chests: content by g_chestCount order (cell not set yet in LookupChestContents); CheckIfChestOpened answered via g_m68k.flag_Z; custom gol"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:360",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:394",
+     "date": "2026-12-26",
      "snippet": "## 0a703. 2026-12-16 night (Deck, Opus 5.5 lead, no agents; headless runs + dummy-window editor pictures, NOT played): CHESTS IN OWN ROOMS ("
     }
    ],
@@ -3154,7 +3171,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:655",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Symptom: after opening a key door, the room change froze/went back to the old room. Log: `interp: running $0085F2`, `$0086C8` and `RTS to $5"
     }
    ],
@@ -3172,7 +3189,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:655",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Symptom: after opening a key door, the room change froze/went back to the old room. Log: `interp: running $0085F2`, `$0086C8` and `RTS to $5"
     }
    ],
@@ -3190,7 +3207,7 @@
     {
      "type": "doc",
      "where": "SOUND_PLAN.md:40",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- What the model needed to be exact (all found by the comparison, each is a GPGX behaviour, not a Z80 one): the instruction's cycles are add"
     }
    ],
@@ -3207,7 +3224,7 @@
     {
      "type": "doc",
      "where": "SOUND_PLAN.md:32",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "3. Semantics: `z80recomp.py` emits C for every reachable instruction (registers, flags, cycle counter, memory map: Z80 RAM 8 KB mirrored, YM"
     }
    ],
@@ -3224,19 +3241,19 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1884",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Fix (`LK_BATH v1`, Off = bit exact): wrapper of `CheckOneTimeEventFlags $01A3D8` (func_table_register; the original = the game's table run"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:1885",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Headless proof (scratch `~/Project-Friday-Test/lktest/kayla_bath/`): test save = the user's slot 0 with room 94, flag $12 $1E -> $0E (bit "
     },
     {
      "type": "doc",
      "where": "FORMATS.md:379",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V: `CheckFlags` (loadroomsprites.asm, from InitSprites) runs after the room's entities are placed: DoCustomRoomActions, `CheckRoomFlagsToH"
     }
    ],
@@ -3253,31 +3270,31 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1024",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Audio split: Z80 RAM channel blocks (FORMATS 'Sound driver'); first attempt marked effect channels with `ptr < $8000` for ALL zero-initial"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:135",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V: music streams live in the banked ROM window (pointer >= `$8000`), effect streams in the driver's own RAM (pointer < `$2000`, e.g. `$176"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:291",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Per pose: `GetGraphic` chain gives the frame pointer; after the piece list (2 bytes per piece, bit 7 of the second byte ends it) follows t"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:304",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- **File select Nigel sprite (V, 2026-11-04, `LANDSTALKER_BOOTCOL_DBG`):** `GameSelect_DrawNigelSprite $00F13A` uploads the pose tiles in po"
     },
     {
      "type": "doc",
-     "where": "FORMATS.md:428",
-     "date": "2026-12-25",
+     "where": "FORMATS.md:431",
+     "date": "2026-12-26",
      "snippet": "- `lang/ws_galmuri11.dat` (tools/wsfont.py, from Galmuri 11, OFL): `WSF1` + u16 rows H + u16 baseline + u32 count, records u32 code point, u"
     }
    ],
@@ -3297,19 +3314,19 @@
     {
      "type": "doc",
      "where": "FORMATS.md:153",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Sprites: SAT entries 1 and 2 in RAM (`$FF0558` up, `$FF0560` down): Y word (0 = hidden, `$98` up / `$120` down), size byte 5 (2 x 2 tiles)"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:1578",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:1612",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-16 (dev, user feedback): Keybindings page shows more rows and the SAME scroll arrows as the item list.** Start menu: 7 visible r"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:836",
-     "date": "2026-12-25",
+     "where": "INDEX.md:846",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-16 (dev, user feedback): Keybindings page shows more rows and the SAME scroll arrows as the item list.** Start menu: 7 visible r"
     }
    ],
@@ -3329,13 +3346,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1246",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Facts: `DoVisualEffect $00E110` numbers 7 / 8 = Nole warp out / in (`HandleFloorWarpPad $0062C6` -> `loc_62EA` in room 170 `KN_CAVE_TELEPO"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:776",
-     "date": "2026-12-25",
+     "where": "INDEX.md:786",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-22 (dev, Sonnet 5.5, user: 'hol bitte den rest zum eigenen renderer', swords are all fine): NOLE / KAZALT WARP, FLASHES AND THE "
     }
    ],
@@ -3355,13 +3372,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:877",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* How the game makes the band: `$001184 (HandleHBlankInterrupt)` (ROM vector $70; symbols.json had it wrongly as VBlankHandler, the VBlank v"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:54",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- (V, 2026-10-10 night) Map screen layout: lines 0-23 = window plane (HUD, reg 18 = $03), lines 24-~183 = planes A/B (map), from ~184 the HI"
     }
    ],
@@ -3381,7 +3398,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:655",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Symptom: after opening a key door, the room change froze/went back to the old room. Log: `interp: running $0085F2`, `$0086C8` and `RTS to $5"
     }
    ],
@@ -3399,7 +3416,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:655",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Symptom: after opening a key door, the room change froze/went back to the old room. Log: `interp: running $0085F2`, `$0086C8` and `RTS to $5"
     }
    ],
@@ -3417,7 +3434,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:655",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Symptom: after opening a key door, the room change froze/went back to the old room. Log: `interp: running $0085F2`, `$0086C8` and `RTS to $5"
     }
    ],
@@ -3435,7 +3452,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:215",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V: the block word has NO flags: the id is the whole low 10 bits (`$0000..$03FF`, the blockset `g_Blockset $FF5C02` holds exactly 1024 entr"
     }
    ],
@@ -3455,7 +3472,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:648",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "**Root cause:** genrecomp `analyze.py::_scan_jump_tables` turns every run of >= 3 even ROM-range longwords into function labels, and `CODE_R"
     }
    ],
@@ -3475,7 +3492,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:648",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "**Root cause:** genrecomp `analyze.py::_scan_jump_tables` turns every run of >= 3 even ROM-range longwords into function labels, and `CODE_R"
     }
    ],
@@ -3495,13 +3512,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:534",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "last write is the push of $895E itself (call stack $0188C4); no later write, yet RTS pops $00000000 at the end of sub_24A78. bus_watch compa"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:539",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Even with patch_watchfold.py the last write to $FFFFEA is the push of $895E, yet the slot reads 0 when sub_24A78 returns. So the change is n"
     }
    ],
@@ -3521,13 +3538,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:877",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* How the game makes the band: `$001184 (HandleHBlankInterrupt)` (ROM vector $70; symbols.json had it wrongly as VBlankHandler, the VBlank v"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:54",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- (V, 2026-10-10 night) Map screen layout: lines 0-23 = window plane (HUD, reg 18 = $03), lines 24-~183 = planes A/B (map), from ~184 the HI"
     }
    ],
@@ -3547,13 +3564,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:2782",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Key doors: original reference pictures need LANDSTALKER_DOORS_SHUT=1 (the test save has many doors open); positions measured from RAM (roo"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:319",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:353",
+     "date": "2026-12-26",
      "snippet": "## 0a741. 2026-12-19 evening (Deck, Opus 5.5 lead; dummy-video runs + RAM dumps, NOT played): KEY DOORS in own rooms (user). Original: type "
     }
    ],
@@ -3582,14 +3599,14 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "INDEX.md:338",
-     "date": "2026-12-25",
+     "where": "INDEX.md:348",
+     "date": "2026-12-26",
      "snippet": "- **2026-11-22 (dev, Opus 5.5, no agents; NOT played): GITHUB #23 update / #24 / #25 (paul-met).** (1) #23 EINSTEIN WHISTLE (room 564 Greenm"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:1084",
-     "date": "2026-12-25",
+     "where": "INDEX.md:1100",
+     "date": "2026-12-26",
      "snippet": "| Modern HUD / widescreen: old HUD bar + narrow picture for ~4 s after using the Einstein Whistle at the sunstone (room 564, GitHub #23 upda"
     }
    ],
@@ -3606,19 +3623,19 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:754",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Disassembly of `$002686` (called from the VBlank handler `$001184`): it flushes a queue that the game fills in RAM at **$FF3900**: count = b"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:51",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- The game draws only through a RAM queue (`$FF3900`) flushed in VBlank by `FlushVdpWriteQueue $002686`: per entry a word (VDP address low p"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:281",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* `g_DMAOpQueue $FF07D0`: 16 bytes per op, built by `QueueDMAOp` (VRAM, length in WORDS, source = RAM or ROM address), `QueueFullPaletteDMA`"
     }
    ],
@@ -3638,7 +3655,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:153",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Sprites: SAT entries 1 and 2 in RAM (`$FF0558` up, `$FF0560` down): Y word (0 = hidden, `$98` up / `$120` down), size byte 5 (2 x 2 tiles)"
     }
    ],
@@ -3658,31 +3675,31 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1953",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* **#23 ladder flash**: ladder cells from the ROM height map (romroom.py buffer 4 + $5C94, rows of $94 bytes, low byte & $3F = $0B / $0C): r"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:1953",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* **#23 ladder flash**: ladder cells from the ROM height map (romroom.py buffer 4 + $5C94, rows of $94 bytes, low byte & $3F = $0B / $0C): r"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:791",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:825",
+     "date": "2026-12-26",
      "snippet": "## 0a465. 2026-11-18 (Deck, Opus 5.5, no agents): GITHUB #21 / #22 / #23 (paul-met). User confirmed the sprint scrolling ('Scrolling while s"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:791",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:825",
+     "date": "2026-12-26",
      "snippet": "## 0a465. 2026-11-18 (Deck, Opus 5.5, no agents): GITHUB #21 / #22 / #23 (paul-met). User confirmed the sprint scrolling ('Scrolling while s"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:387",
-     "date": "2026-12-25",
+     "where": "INDEX.md:397",
+     "date": "2026-12-26",
      "snippet": "- **2026-11-18 (dev, Opus 5.5, no agents; NOT played): GITHUB #22 / #23 (paul-met) + sprint scrolling USER CONFIRMED ('Scrolling while sprin"
     }
    ],
@@ -3702,31 +3719,31 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1952",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* **#23 lithograph text box**: LANDSTALKER_LITHO_AT=1250 + A at 1400 / 1600 / 1800: before the fix only the arrow sprite at the bottom (also"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:162",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V: text box: tile buffer `$FF3900` (the same RAM as the VDP write queue buffer), 4 bpp, a 16 pixel text line = 8 pixel columns of two tile"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:162",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V: text box: tile buffer `$FF3900` (the same RAM as the VDP write queue buffer), 4 bpp, a 16 pixel text line = 8 pixel columns of two tile"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:245",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V (2026-10-20): the intro caption ('GAMUL DATE 312 / JYPTA RUINS', 'LANDSTALKER') is drawn by 8 SPRITES (size `$0D`, tiles `$E78C..$E7C4` "
     },
     {
      "type": "doc",
-     "where": "INDEX.md:387",
-     "date": "2026-12-25",
+     "where": "INDEX.md:397",
+     "date": "2026-12-26",
      "snippet": "- **2026-11-18 (dev, Opus 5.5, no agents; NOT played): GITHUB #22 / #23 (paul-met) + sprint scrolling USER CONFIRMED ('Scrolling while sprin"
     }
    ],
@@ -3746,19 +3763,19 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1527",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- RAM diff: dumps of own vs gpgx mode differed from frame 30800 at one VRAM word $9780 (ours 0x00F1, chip 0x4F00). `LANDSTALKER_OWN_VMDIFF=1"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:992",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:1026",
+     "date": "2026-12-26",
      "snippet": "## 0a234. 2026-11-01 (Deck, Opus 5.5): VDP STEP 3.5 DONE: our VDP data path is the DEFAULT (LK_VDPPORT v6; LANDSTALKER_VDP=gpgx = rollback, "
     },
     {
      "type": "doc",
-     "where": "INDEX.md:1157",
-     "date": "2026-12-25",
+     "where": "INDEX.md:1173",
+     "date": "2026-12-26",
      "snippet": "| Own VDP path (step 3.5): one VRAM word wrong in our copy after a VRAM fill (rec_20261012_2106 frame 30772, $9780; dump differs, picture co"
     }
    ],
@@ -3775,19 +3792,19 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:917",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* How the Start menu is built (all verified by disassembly + headless tests): `CheckForMenuOpen $007624` (stays on the call stack) -> item s"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:943",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* The golden selection frame is the sprite graphic `MenuCursor2BPP` (tiles $A8..$B7 in VRAM, 4x4 tiles, column-major: A8 A9 AA AB / AC AD AE"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:422",
-     "date": "2026-12-25",
+     "where": "INDEX.md:432",
+     "date": "2026-12-26",
      "snippet": "- **2026-11-13 night, late (dev, Opus 5.5; user: 'wir sind auf unserem Renderer, du solltest an keine Mega-Drive-Beschraenkung mehr gebunden"
     }
    ],
@@ -3807,7 +3824,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:925",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Implementation (patch_options.py): override of the selector when called with the mode bar's parameters: step $3C, four entries (texts at x"
     }
    ],
@@ -3827,7 +3844,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1881",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Compared byte for byte US / EU / JP (ROMs on the Deck + lordmir disasm `assets_packed/`): room entity records of 94 / 98 / 100 / 101 ident"
     }
    ],
@@ -3843,14 +3860,14 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:356",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:390",
+     "date": "2026-12-26",
      "snippet": "## 0a705. 2026-12-16 late night 2 (Deck, Opus 5.5 lead, no agents; headless runs, NOT played): MIRO (TYPE 0) IN WAVES (LK_OWNFOE v20). User:"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:356",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:390",
+     "date": "2026-12-26",
      "snippet": "## 0a705. 2026-12-16 late night 2 (Deck, Opus 5.5 lead, no agents; headless runs, NOT played): MIRO (TYPE 0) IN WAVES (LK_OWNFOE v20). User:"
     }
    ],
@@ -3867,7 +3884,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:769",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* The strip loaders are called from 15-25 places each: `$001B7E $001C38 $001D16 $001DC6 $001E98 $001F00 $001F50 $00209E $0020B0 $002120 $002"
     }
    ],
@@ -3887,31 +3904,31 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1205",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* The original game draws the bar text once at menu open (DMA `$0900` words from `$FF3900` to VRAM `$A500`, seen with the QueueDMAOp log) an"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:162",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V: text box: tile buffer `$FF3900` (the same RAM as the VDP write queue buffer), 4 bpp, a 16 pixel text line = 8 pixel columns of two tile"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:239",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V: HUD and text box without the VDP (`romhud.py`): the window plane tilemap also lives in RAM: `g_HUD_Row1..3 $FF1C00 / $FF1C80 / $FF1D00`"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:275",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* `g_Buffer $FF2C00` (general work buffer, `$D00` bytes up to `g_ScreenBuffer $FF3900`) holds the Use list tile map while the Start menu is "
     },
     {
      "type": "doc",
-     "where": "INDEX.md:784",
-     "date": "2026-12-25",
+     "where": "INDEX.md:794",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-21 (dev, Sonnet 5.5, user: 'im Item Use Men\u00fc nach unten scrollen: Grafikm\u00fcll statt der richtigen Grafiken, im eigenen Renderer, "
     }
    ],
@@ -3931,13 +3948,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:759",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Next: disassemble `$00A5F0..` to see how the column index is derived from the scroll value (a constant 40 columns / an offset to the scrol"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:761",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "### The map loader (disassembly of $00A5F0..$00A77C, user run 2026-10-10) -- how Landstalker streams the isometric map into the planes"
     }
    ],
@@ -3957,7 +3974,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:336",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V (2026-12-23, ROM bytes read): `RoomTransitionLookup $00A3D8` = ROOM VARIANTS, 6 bytes each: room word, variant word, flag byte offset (f"
     }
    ],
@@ -3974,7 +3991,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:757",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* `$FF1840` (write pointer) is read+written by `$004B14` (+1 entry), `$004C94`, and by a block at **`$00A61C / $00A630 / $00A670 / $00A6B0 /"
     }
    ],
@@ -3994,7 +4011,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:761",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "### The map loader (disassembly of $00A5F0..$00A77C, user run 2026-10-10) -- how Landstalker streams the isometric map into the planes"
     }
    ],
@@ -4014,7 +4031,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:651",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Remaining after that (data tables below $030000 decoded as code, e.g. $003BF6 $004FEA $00A9B2 $00C180 $024460 and inline-data after bsr to $"
     }
    ],
@@ -4033,14 +4050,14 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:1642",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:1676",
+     "date": "2026-12-26",
      "snippet": "- **Known open problems:** (sword-slash at the file select: FIXED 2026-10-11 night, user check open); startup `RTS to $00FFFC` line; \"functi"
     },
     {
      "type": "doc",
      "where": "LESSONS.md:69",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "3. (IN PROGRESS, fix on dev: code_ranges) Review the `check_splits` spots (123 reported on 2026-10-10, mostly `jt_*` jump-table entries near"
     }
    ],
@@ -4060,7 +4077,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:648",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "**Root cause:** genrecomp `analyze.py::_scan_jump_tables` turns every run of >= 3 even ROM-range longwords into function labels, and `CODE_R"
     }
    ],
@@ -4080,7 +4097,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1067",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Proactive scan (all `func_table_jsr/jmp/call(0xADDR, ...)` constants in `src/recomp/*.c` that are not registered): 8 targets. Seeded as va"
     }
    ],
@@ -4100,7 +4117,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1067",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Proactive scan (all `func_table_jsr/jmp/call(0xADDR, ...)` constants in `src/recomp/*.c` that are not registered): 8 targets. Seeded as va"
     }
    ],
@@ -4121,31 +4138,31 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:754",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Disassembly of `$002686` (called from the VBlank handler `$001184`): it flushes a queue that the game fills in RAM at **$FF3900**: count = b"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:924",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* File select = two phases: (1) the bar 'Start Copy Delete' with the blinking arrow (hardware sprite 0, selector `GameSelectBarSelector $00F"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:1229",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Facts used: the VBlank handler `HandleVBlankInterrupt $0011DE` = `RefreshVDPSpriteTable`, `ProcessQueuedVDPActions $001260` (= `ProcessVRA"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:51",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- The game draws only through a RAM queue (`$FF3900`) flushed in VBlank by `FlushVdpWriteQueue $002686`: per entry a word (VDP address low p"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:111",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V: buffer `$FF3900` (`g_VdpQueueBuffer`), write pointer `$FF1840` (long), count `$FF1128` (BYTE, number of 4-entry groups = map blocks; `A"
     }
    ],
@@ -4165,7 +4182,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:651",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Remaining after that (data tables below $030000 decoded as code, e.g. $003BF6 $004FEA $00A9B2 $00C180 $024460 and inline-data after bsr to $"
     }
    ],
@@ -4185,19 +4202,19 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1170",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Findings (disassembly `combat.asm`, replay `docs/replays/mercator_doors_menu_gaia.*`): `HandleAttack $015C1C` damages EVERY enemy of the r"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:267",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V: `GaiaEffect $016712` writes 41 rock sprites into the RAM sprite table (`g_VDPSpr16_Y $FF05D0`, 8 bytes each: Y word, size byte `$0F` = "
     },
     {
      "type": "doc",
-     "where": "INDEX.md:798",
-     "date": "2026-12-25",
+     "where": "INDEX.md:808",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-18 (dev, Sonnet 5.5, user recording `rec_20261018_1834` (WIDE 48 + TALL, rooms 425 / 427, replays EXACTLY with `LANDSTALKER_QUIC"
     }
    ],
@@ -4217,25 +4234,25 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1170",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Findings (disassembly `combat.asm`, replay `docs/replays/mercator_doors_menu_gaia.*`): `HandleAttack $015C1C` damages EVERY enemy of the r"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:267",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V: `GaiaEffect $016712` writes 41 rock sprites into the RAM sprite table (`g_VDPSpr16_Y $FF05D0`, 8 bytes each: Y word, size byte `$0F` = "
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:655",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:689",
+     "date": "2026-12-26",
      "snippet": "## 0a540. 2026-11-28 night (Deck, Opus 5.5, no agents; GPU headless only, NOT played): user recording rec_20261128_1023 (forest 457..459, en"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:798",
-     "date": "2026-12-25",
+     "where": "INDEX.md:808",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-18 (dev, Sonnet 5.5, user recording `rec_20261018_1834` (WIDE 48 + TALL, rooms 425 / 427, replays EXACTLY with `LANDSTALKER_QUIC"
     }
    ],
@@ -4255,19 +4272,19 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1238",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Finding 1 (FIXED): FIRE SWORD (Sword of Magic). Burning enemies (entities with `+9 = 02`, `+C = 83`) are drawn by the game as effect sprit"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:287",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V: in that state the game's sprite table holds effect entries in place of the entity's normal pieces (Fire: `$C7A4` / `$C7B4`, palette lin"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:779",
-     "date": "2026-12-25",
+     "where": "INDEX.md:789",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-22 (dev, Sonnet 5.5, user recording `rec_20261022_0602` = `docs/replays/all_swords_room166.txt` (room 166, every sword used: Gai"
     }
    ],
@@ -4287,19 +4304,19 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1170",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Findings (disassembly `combat.asm`, replay `docs/replays/mercator_doors_menu_gaia.*`): `HandleAttack $015C1C` damages EVERY enemy of the r"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:267",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V: `GaiaEffect $016712` writes 41 rock sprites into the RAM sprite table (`g_VDPSpr16_Y $FF05D0`, 8 bytes each: Y word, size byte `$0F` = "
     },
     {
      "type": "doc",
-     "where": "INDEX.md:798",
-     "date": "2026-12-25",
+     "where": "INDEX.md:808",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-18 (dev, Sonnet 5.5, user recording `rec_20261018_1834` (WIDE 48 + TALL, rooms 425 / 427, replays EXACTLY with `LANDSTALKER_QUIC"
     }
    ],
@@ -4319,25 +4336,25 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1238",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Finding 1 (FIXED): FIRE SWORD (Sword of Magic). Burning enemies (entities with `+9 = 02`, `+C = 83`) are drawn by the game as effect sprit"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:287",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V: in that state the game's sprite table holds effect entries in place of the entity's normal pieces (Fire: `$C7A4` / `$C7B4`, palette lin"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:655",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:689",
+     "date": "2026-12-26",
      "snippet": "## 0a540. 2026-11-28 night (Deck, Opus 5.5, no agents; GPU headless only, NOT played): user recording rec_20261128_1023 (forest 457..459, en"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:779",
-     "date": "2026-12-25",
+     "where": "INDEX.md:789",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-22 (dev, Sonnet 5.5, user recording `rec_20261022_0602` = `docs/replays/all_swords_room166.txt` (room 166, every sword used: Gai"
     }
    ],
@@ -4356,14 +4373,14 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:1642",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:1676",
+     "date": "2026-12-26",
      "snippet": "- **Known open problems:** (sword-slash at the file select: FIXED 2026-10-11 night, user check open); startup `RTS to $00FFFC` line; \"functi"
     },
     {
      "type": "doc",
      "where": "LESSONS.md:69",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "3. (IN PROGRESS, fix on dev: code_ranges) Review the `check_splits` spots (123 reported on 2026-10-10, mostly `jt_*` jump-table entries near"
     }
    ],
@@ -4383,19 +4400,19 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1229",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Facts used: the VBlank handler `HandleVBlankInterrupt $0011DE` = `RefreshVDPSpriteTable`, `ProcessQueuedVDPActions $001260` (= `ProcessVRA"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:281",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* `g_DMAOpQueue $FF07D0`: 16 bytes per op, built by `QueueDMAOp` (VRAM, length in WORDS, source = RAM or ROM address), `QueueFullPaletteDMA`"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:799",
-     "date": "2026-12-25",
+     "where": "INDEX.md:809",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-18 (dev, Sonnet 5.5, same recording `rec_20261018_1807`; user: 'Men\u00fc verlassen besser, aber nicht perfekt: 1. blaues breites Ban"
     }
    ],
@@ -4415,7 +4432,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:263",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V (2026-10-20): what the VDP shows in frame t+1 is the RAM at the END of the VBlank handler of frame t (`HandleVBlankInterrupt $0011DE`: s"
     }
    ],
@@ -4435,7 +4452,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:239",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V: HUD and text box without the VDP (`romhud.py`): the window plane tilemap also lives in RAM: `g_HUD_Row1..3 $FF1C00 / $FF1C80 / $FF1D00`"
     }
    ],
@@ -4455,31 +4472,31 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1859",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Kana item names in dialogue: a ProcessChar $0230CA wrapper never saw {Item} (control handlers are tail-called from its jump table after th"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:372",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V Japanese ROM ('Koutei no Zaihou'): Huffman char offsets $23C94, trees $23E8E, 8 string bank pointers $38532 (begin code $E9, controls $E"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:373",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V Japanese ROM, menus (2026-11-13): item names (64, count byte + Japanese char codes, voicing mark BEFORE the kana) at $2A43A right after "
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:851",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:885",
+     "date": "2026-12-26",
      "snippet": "## 0a430. 2026-11-13 night, later (Deck, Opus 5.5): Japanese item names (kana, from the Japanese ROM) in the DIALOGUE ({Item}, LK_JPITEMS v3"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:422",
-     "date": "2026-12-25",
+     "where": "INDEX.md:432",
+     "date": "2026-12-26",
      "snippet": "- **2026-11-13 night, late (dev, Opus 5.5; user: 'wir sind auf unserem Renderer, du solltest an keine Mega-Drive-Beschraenkung mehr gebunden"
     }
    ],
@@ -4499,19 +4516,19 @@
     {
      "type": "doc",
      "where": "FORMATS.md:116",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V (2026-12-17, disassembly loadroomsprites.asm sub_19AC8 + entity.inc; LK_OWNFOE v25 lk_fo_relocate): `InitEntityBoundsAndHeightPtr $019AC"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:356",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:390",
+     "date": "2026-12-26",
      "snippet": "## 0a705. 2026-12-16 late night 2 (Deck, Opus 5.5 lead, no agents; headless runs, NOT played): MIRO (TYPE 0) IN WAVES (LK_OWNFOE v20). User:"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:964",
-     "date": "2026-12-25",
+     "where": "INDEX.md:980",
+     "date": "2026-12-26",
      "snippet": "| Own room with 20 Miros (user 2026-12-17): the whole view jumps for 1..4 frames while walking through the crowd | the game's sprite tile up"
     }
    ],
@@ -4528,19 +4545,19 @@
     {
      "type": "doc",
      "where": "FORMATS.md:116",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V (2026-12-17, disassembly loadroomsprites.asm sub_19AC8 + entity.inc; LK_OWNFOE v25 lk_fo_relocate): `InitEntityBoundsAndHeightPtr $019AC"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:356",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:390",
+     "date": "2026-12-26",
      "snippet": "## 0a705. 2026-12-16 late night 2 (Deck, Opus 5.5 lead, no agents; headless runs, NOT played): MIRO (TYPE 0) IN WAVES (LK_OWNFOE v20). User:"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:964",
-     "date": "2026-12-25",
+     "where": "INDEX.md:980",
+     "date": "2026-12-26",
      "snippet": "| Own room with 20 Miros (user 2026-12-17): the whole view jumps for 1..4 frames while walking through the crowd | the game's sprite tile up"
     }
    ],
@@ -4557,25 +4574,25 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1893",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Friday hints fr / ko / ja: 92 each by 3 Sonnet agents (worksheets checked: ids, character sets, names from the language files); built into"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:837",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:871",
+     "date": "2026-12-26",
      "snippet": "## 0a441. 2026-11-14 night, later (Deck, Opus 5.5 + Sonnet agents): user 'do both 1 and 2 plus translate what is missing in each language's "
     },
     {
      "type": "doc",
-     "where": "INDEX.md:410",
-     "date": "2026-12-25",
+     "where": "INDEX.md:420",
+     "date": "2026-12-26",
      "snippet": "- **2026-11-14 night, later (dev, Opus 5.5 + 4 Sonnet translation agents): 2.0 LANGUAGE GAPS.** German intro captions (LK_INTRODE v1, tools/"
     },
     {
      "type": "doc",
      "where": "MOD_WORKSHOP_PLAN.md:106",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "| **German** | compiled into the program (patch_friday.py) | **already goes into `de.bin` (block `friday`, id `$E000` + number) and wins ove"
     }
    ],
@@ -4592,7 +4609,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:639",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- ASL was translated as LSL (V flag never set); ROXL/ROXR left C stale when the count is a multiple of width+1; capstone decodes `roxr.b Dx,"
     }
    ],
@@ -4612,13 +4629,13 @@
     {
      "type": "doc",
      "where": "FORMATS.md:293",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Sprite attributes the game writes by hand: the Yes / No arrow is SAT entry 2 (`$FF0560`: Y, size / link `$05`, tile word `$E524`, X), high"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:770",
-     "date": "2026-12-25",
+     "where": "INDEX.md:780",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-23 (dev, Sonnet 5.5, user: 'bei der neuesten Aufnahme fehlt der Auswahlpfeil bei Yes / No im Dialog' = `rec_20261022_2150`, Fahl"
     }
    ],
@@ -4638,7 +4655,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1067",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Proactive scan (all `func_table_jsr/jmp/call(0xADDR, ...)` constants in `src/recomp/*.c` that are not registered): 8 targets. Seeded as va"
     }
    ],
@@ -4659,13 +4676,13 @@
     {
      "type": "doc",
      "where": "FORMATS.md:245",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V (2026-10-20): the intro caption ('GAMUL DATE 312 / JYPTA RUINS', 'LANDSTALKER') is drawn by 8 SPRITES (size `$0D`, tiles `$E78C..$E7C4` "
     },
     {
      "type": "doc",
-     "where": "INDEX.md:786",
-     "date": "2026-12-25",
+     "where": "INDEX.md:796",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-20 (dev, Sonnet 5.5, user recording `rec_20261020_1841` (new game, intro, statue, owner dialogue; WIDE 16 + TALL; replays EXACTL"
     }
    ],
@@ -4685,7 +4702,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:245",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V (2026-10-20): the intro caption ('GAMUL DATE 312 / JYPTA RUINS', 'LANDSTALKER') is drawn by 8 SPRITES (size `$0D`, tiles `$E78C..$E7C4` "
     }
    ],
@@ -4705,13 +4722,13 @@
     {
      "type": "doc",
      "where": "FORMATS.md:239",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V: HUD and text box without the VDP (`romhud.py`): the window plane tilemap also lives in RAM: `g_HUD_Row1..3 $FF1C00 / $FF1C80 / $FF1D00`"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:244",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V (2026-10-20, own renderer HUD / text): the WHOLE window plane nametable (VRAM `$F000`, 64 words per row, 28 rows) is mirrored in RAM fro"
     }
    ],
@@ -4731,7 +4748,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:977",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Root cause: the inline sound word `$0051` of the `trap #0` at `$00FFF4` was decoded as the instruction `ori.w #$6100,(a1)` (entry `jt_00FF"
     }
    ],
@@ -4751,25 +4768,25 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1170",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Findings (disassembly `combat.asm`, replay `docs/replays/mercator_doors_menu_gaia.*`): `HandleAttack $015C1C` damages EVERY enemy of the r"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:2727",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Bug 1, charged Gaia swing with 20 Miros shows 'enemies spawning' (the wave sparkle) or Miros instead of the rocks (user, twice): no foreig"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:267",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V: `GaiaEffect $016712` writes 41 rock sprites into the RAM sprite table (`g_VDPSpr16_Y $FF05D0`, 8 bytes each: Y word, size byte `$0F` = "
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:351",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:385",
+     "date": "2026-12-26",
      "snippet": "## 0a709. 2026-12-17 late evening (Deck, Opus 5.5 lead; headless runs + pictures, NOT played): GAIA ROCKS WITH MANY MIROS (LK_GAIA_OVER v1),"
     }
    ],
@@ -4789,7 +4806,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1204",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Evidence: `--ram-dump` at frame 1200, ITEMINFO 0 vs 1: VRAM differs only in the window tile map (`$F420..$FA4B`), work RAM differs in `$FF"
     }
    ],
@@ -4809,7 +4826,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:758",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Other code that merely points at the queue buffer `$FF3900` (lea): `$00F578 $00F5DC $00F5F4 $00F6DC $00F6F0 $00F6F6 $00F700 $00F722` (a cl"
     }
    ],
@@ -4829,7 +4846,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:758",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Other code that merely points at the queue buffer `$FF3900` (lea): `$00F578 $00F5DC $00F5F4 $00F6DC $00F6F0 $00F6F6 $00F700 $00F722` (a cl"
     }
    ],
@@ -4849,7 +4866,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:758",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Other code that merely points at the queue buffer `$FF3900` (lea): `$00F578 $00F5DC $00F5F4 $00F6DC $00F6F0 $00F6F6 $00F700 $00F722` (a cl"
     }
    ],
@@ -4869,7 +4886,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:758",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Other code that merely points at the queue buffer `$FF3900` (lea): `$00F578 $00F5DC $00F5F4 $00F6DC $00F6F0 $00F6F6 $00F700 $00F722` (a cl"
     }
    ],
@@ -4889,13 +4906,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:2727",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Bug 1, charged Gaia swing with 20 Miros shows 'enemies spawning' (the wave sparkle) or Miros instead of the rocks (user, twice): no foreig"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:351",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:385",
+     "date": "2026-12-26",
      "snippet": "## 0a709. 2026-12-17 late evening (Deck, Opus 5.5 lead; headless runs + pictures, NOT played): GAIA ROCKS WITH MANY MIROS (LK_GAIA_OVER v1),"
     }
    ],
@@ -4915,7 +4932,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:648",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "**Root cause:** genrecomp `analyze.py::_scan_jump_tables` turns every run of >= 3 even ROM-range longwords into function labels, and `CODE_R"
     }
    ],
@@ -4935,7 +4952,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1204",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Evidence: `--ram-dump` at frame 1200, ITEMINFO 0 vs 1: VRAM differs only in the window tile map (`$F420..$FA4B`), work RAM differs in `$FF"
     }
    ],
@@ -4955,7 +4972,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:327",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V: room sprite records (`RoomSpriteData $01B932`, offset word at `$01B090 + 2 * room`, minus 1): 8 bytes; `Dialogue(+3A) = data[4..5] & $F"
     }
    ],
@@ -4972,19 +4989,19 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:610",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "44 bytes differ (`$FF80-$FFB3`,`$FFD2` = stack leftovers; `$FF0F9C-$FF0FAB`,`$FF0FDE` = small input/timer variables). `$FF0000-$FF0009` diff"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:2339",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:2384",
+     "date": "2026-12-26",
      "snippet": "6. Reference-comparison pitfalls (each cost hours): `genrecomp_ref` did not load the save (diverged at frame 160); dumps were taken at diffe"
     },
     {
      "type": "doc",
      "where": "LESSONS.md:56",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- The two cores initialise work RAM differently and keep stack leftovers (`$FF80-$FFB3`) - a stable ~44-byte difference is not a bug."
     }
    ],
@@ -5004,19 +5021,19 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:610",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "44 bytes differ (`$FF80-$FFB3`,`$FFD2` = stack leftovers; `$FF0F9C-$FF0FAB`,`$FF0FDE` = small input/timer variables). `$FF0000-$FF0009` diff"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:2339",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:2384",
+     "date": "2026-12-26",
      "snippet": "6. Reference-comparison pitfalls (each cost hours): `genrecomp_ref` did not load the save (diverged at frame 160); dumps were taken at diffe"
     },
     {
      "type": "doc",
      "where": "LESSONS.md:56",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- The two cores initialise work RAM differently and keep stack leftovers (`$FF80-$FFB3`) - a stable ~44-byte difference is not a bug."
     }
    ],
@@ -5036,7 +5053,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:610",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "44 bytes differ (`$FF80-$FFB3`,`$FFD2` = stack leftovers; `$FF0F9C-$FF0FAB`,`$FF0FDE` = small input/timer variables). `$FF0000-$FF0009` diff"
     }
    ],
@@ -5056,7 +5073,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:557",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "zeroes work RAM at the TOP ($FFE8). Not through the bus (no write16/write8 hit), so GPGX itself writes outside its own arrays (VDP control w"
     }
    ],
@@ -5076,7 +5093,7 @@
     {
      "type": "doc",
      "where": "TEXT_LAYER.md:44",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "3. DONE headless 2026-10-26 (`tools/patch_lang.py`, `LANDSTALKER_LANGBIN=<file>`, `LANDSTALKER_LANGLOG=1`): the design changed in two points"
     }
    ],
@@ -5093,25 +5110,25 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:888",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Verified headless: detector 0 non-rigid frames of 1000 (seed 5) and 2200 (seed 11, WIDE=0 and WIDE=32); work RAM TALL=1 vs TALL=0 identica"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:985",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Fix: entry of the LoadRoom path `$002824` (WarpToRoom and the file-select start both call it) -> first `UpdateSprites` pass after it -> 10"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:993",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Verified headless (WIDE 16 + TALL, save 1, warps 613 -> 610 -> 613): band complete in every visible fade-in frame of the start (432-474) a"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:1654",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:1688",
+     "date": "2026-12-26",
      "snippet": "- **Deck round 10 (2026-10-11, user played full height in Gumi, save slot 1):** R4 works but moved to R2 (right trigger, the last free shoul"
     }
    ],
@@ -5131,13 +5148,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:985",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Fix: entry of the LoadRoom path `$002824` (WarpToRoom and the file-select start both call it) -> first `UpdateSprites` pass after it -> 10"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:993",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Verified headless (WIDE 16 + TALL, save 1, warps 613 -> 610 -> 613): band complete in every visible fade-in frame of the start (432-474) a"
     }
    ],
@@ -5157,7 +5174,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:977",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Root cause: the inline sound word `$0051` of the `trap #0` at `$00FFF4` was decoded as the instruction `ori.w #$6100,(a1)` (entry `jt_00FF"
     }
    ],
@@ -5177,25 +5194,25 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:980",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Not confirmed: whether the old startup log line `RTS to $00FFFC (expected $0016D2)` came from this (it is the return address after the swa"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:423",
-     "date": "2026-12-25",
+     "where": "INDEX.md:433",
+     "date": "2026-12-26",
      "snippet": "- **2026-11-13 night, later (dev, Opus 5.5; user: 'in der japanischen Fassung haben die Items sehr wohl Kana-Namen'): (1) JAPANESE ITEM NAME"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:1088",
-     "date": "2026-12-25",
+     "where": "INDEX.md:1104",
+     "date": "2026-12-26",
      "snippet": "| A letter / kana at the line end appeared at the START of the same line (Japanese merchant '\u30d2\u30d2\u30d2', 2026-11-13; likely the same as the German"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:1088",
-     "date": "2026-12-25",
+     "where": "INDEX.md:1104",
+     "date": "2026-12-26",
      "snippet": "| A letter / kana at the line end appeared at the START of the same line (Japanese merchant '\u30d2\u30d2\u30d2', 2026-11-13; likely the same as the German"
     }
    ],
@@ -5213,7 +5230,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:977",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Root cause: the inline sound word `$0051` of the `trap #0` at `$00FFF4` was decoded as the instruction `ori.w #$6100,(a1)` (entry `jt_00FF"
     }
    ],
@@ -5233,31 +5250,31 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:789",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Result (STRIPS=2 vs STRIPS=0, WIDE=32, 27 frames of walking in all directions in Massan outside): no garbage tiles any more, black margin pi"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:980",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Not confirmed: whether the old startup log line `RTS to $00FFFC (expected $0016D2)` came from this (it is the return address after the swa"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:1642",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:1676",
+     "date": "2026-12-26",
      "snippet": "- **Known open problems:** (sword-slash at the file select: FIXED 2026-10-11 night, user check open); startup `RTS to $00FFFC` line; \"functi"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:891",
-     "date": "2026-12-25",
+     "where": "INDEX.md:901",
+     "date": "2026-12-26",
      "snippet": "4. Startup log lines `RTS to $00FFFC (expected $0016D2)` (ResetGame calls `$8D84`, which resets SP) and"
     },
     {
      "type": "doc",
      "where": "LESSONS.md:71",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "5. (DONE, user confirmed 2026-10-11 night) Sword-slash animation at file select; startup `RTS to $00FFFC` log line (not seen in current runs"
     }
    ],
@@ -5275,19 +5292,19 @@
     {
      "type": "doc",
      "where": "FORMATS.md:271",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Room 113 (`GOLA_ARENA_CINEMATIC_VARIANT`) is the arena of the final cutscene; the last cutscene action (CSA_0154, tail at `$0156F8`) runs "
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:1604",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:1638",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-15 (dev, night): QUICK SAVE / QUICK LOAD anywhere built (`tools/patch_quicksave.py`).** Pad L2 or key F9 = quick save; pad L1 HE"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:852",
-     "date": "2026-12-25",
+     "where": "INDEX.md:862",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-15 (dev, night): QUICK SAVE / QUICK LOAD anywhere built (`tools/patch_quicksave.py`).** Pad L2 or key F9 = quick save; pad L1 HE"
     }
    ],
@@ -5307,39 +5324,39 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:374",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "HandleProgressDependentDialogue (850; list of 4-byte entries + `$FFFF`, never returns to the call site: `addq.l #4,sp / rts`),"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:754",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Disassembly of `$002686` (called from the VBlank handler `$001184`): it flushes a queue that the game fills in RAM at **$FF3900**: count = b"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:977",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Root cause: the inline sound word `$0051` of the `trap #0` at `$00FFF4` was decoded as the instruction `ori.w #$6100,(a1)` (entry `jt_00FF"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:2740",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Game side (commit f15f5ed0, tools/patch_ownfoe.py + tools/ownroom_compose.c): switch = bit n of the pool $FF10A6..$FF10BF; room keys \"plat"
     },
     {
      "type": "doc",
-     "where": "FORMATS.md:51",
-     "date": "2026-12-25",
-     "snippet": "- The game draws only through a RAM queue (`$FF3900`) flushed in VBlank by `FlushVdpWriteQueue $002686`: per entry a word (VDP address low p"
+     "where": "DEBUGGING.md:2967",
+     "date": "2026-12-26",
+     "snippet": "- RAM dumps are byte swapped inside each word: address a = byte (a & $FFFF) ^ 1."
     }
    ],
    "callers": [],
    "notes": [
     "2026-10-10: mask/garbage value in docs"
    ],
-   "mentions": 29,
+   "mentions": 31,
    "class": "not-an-address",
    "class_by": "hand"
   },
@@ -5351,7 +5368,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1007",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Profile (CALLTRACE streamed through awk, no 600 MB log): 1042 functions, 6.0 M calls; 133 unnamed ran (73k calls). Named 100: Friday intro"
     }
    ],
@@ -5371,7 +5388,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1066",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Cause: `CSA_00B4` does `bsr.b $13FB2` and then falls through into the same code (`trap #0` + data word, `move.w #4,$26(a5)`, then `$13FB2:"
     }
    ],
@@ -5392,19 +5409,19 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:2585",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- The gold rain (GoldRain $015914) runs BEFORE the room change to the dialogue in every version; only US / EUR call AddGold $0177DC (13 per "
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:2586",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Implementation LK_ENDING v1 (tools/patch_ending.py): AddGold wrapper returns via func_table_rts when bus_read32(a7) == $015948 and Ending "
     },
     {
      "type": "doc",
-     "where": "INDEX.md:172",
-     "date": "2026-12-25",
+     "where": "INDEX.md:182",
+     "date": "2026-12-26",
      "snippet": "- **2026-12-10 late evening (dev, Opus 5.5; headless only, NOT played; HANDOFF 0a652): TWO ENDINGS (tools/patch_ending.py LK_ENDING v1).** O"
     }
    ],
@@ -5421,13 +5438,13 @@
     {
      "type": "doc",
      "where": "FORMATS.md:244",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V (2026-10-20, own renderer HUD / text): the WHOLE window plane nametable (VRAM `$F000`, 64 words per row, 28 rows) is mirrored in RAM fro"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:788",
-     "date": "2026-12-25",
+     "where": "INDEX.md:798",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-20 (dev, Sonnet 5.5, user: 'nehmen wir uns HUD vor, dann Dialoge'): HUD LOGIC OF THE OWN RENDERER (`tools/patch_own.py lk_o_hudb"
     }
    ],
@@ -5447,13 +5464,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1067",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Proactive scan (all `func_table_jsr/jmp/call(0xADDR, ...)` constants in `src/recomp/*.c` that are not registered): 8 targets. Seeded as va"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:1067",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Proactive scan (all `func_table_jsr/jmp/call(0xADDR, ...)` constants in `src/recomp/*.c` that are not registered): 8 targets. Seeded as va"
     }
    ],
@@ -5474,13 +5491,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:432",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "No crash. Interpreter ran $025F98, $025FB2, $017B48 (plus $003890/$027732 earlier). Same pattern as the statue (interpreted script"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:447",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "shop scripts (different layout) and non-table code such as $017B48/$017CC0 (keep seeding from the interp log)."
     }
    ],
@@ -5505,7 +5522,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:803",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Reproduced headless with `tools/inputfuzz.py` (random pad input incl. A/B/C jumps after the massan.txt prefix, 9000 frames): seed 3 at `LAND"
     }
    ],
@@ -5528,7 +5545,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:650",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "**First attempt `[0x200,0x30000)` was too strict:** the first Deck play in the new area after the church froze and the log showed `interp: r"
     }
    ],
@@ -5553,7 +5570,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:803",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Reproduced headless with `tools/inputfuzz.py` (random pad input incl. A/B/C jumps after the massan.txt prefix, 9000 frames): seed 3 at `LAND"
     }
    ],
@@ -5576,13 +5593,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:503",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "script_tables) and $017C68. Priest textbox invisible, clickable, then game ended. Fix: script_tables.py now also seeds all 429 `Jump to addr"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:504",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "targets of the disassembly's script tables (stored as `_extra_targets` in tools/script_tables.json) and $017C68."
     }
    ],
@@ -5601,8 +5618,8 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:2338",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:2383",
+     "date": "2026-12-26",
      "snippet": "5. **Bogus function start `$017CC0`** (a seed copied from the interpreter log) lay in the middle of `btst.b #6,$48(a5)` at `$017CBE`, so `$0"
     }
    ],
@@ -5620,31 +5637,31 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:436",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Interpreter ran $017CC0 and $0260DC (new). Seeded. The hut text boxes worked after seeding win10's addresses -> confirms"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:447",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "shop scripts (different layout) and non-table code such as $017B48/$017CC0 (keep seeding from the interp log)."
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:648",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "**Root cause:** genrecomp `analyze.py::_scan_jump_tables` turns every run of >= 3 even ROM-range longwords into function labels, and `CODE_R"
     },
     {
      "type": "doc",
      "where": "HANDOFF.md:68",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Done so far: timing model fixed (was ~40 frames ahead of the real core), ref-vs-rec comparison tool chain, differential instruction fuzz (fo"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:2338",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:2383",
+     "date": "2026-12-26",
      "snippet": "5. **Bogus function start `$017CC0`** (a seed copied from the interpreter log) lay in the middle of `btst.b #6,$48(a5)` at `$017CBE`, so `$0"
     }
    ],
@@ -5669,7 +5686,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:803",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Reproduced headless with `tools/inputfuzz.py` (random pad input incl. A/B/C jumps after the massan.txt prefix, 9000 frames): seed 3 at `LAND"
     }
    ],
@@ -5692,7 +5709,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:2766",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Loot crash: coredumpctl info <pid> gave the stack (fn_EB_Loot_018774 -> fn_WaitUntilVBlank_000B5E under lk_fo_callf); journalctl --user sh"
     }
    ],
@@ -5709,7 +5726,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:533",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "`LANDSTALKER_ENTRYDUMP=024A78`: both entries at depth 5, sp=$FFFFFFE8, return $01895E present (the crashing call too). `GENRECOMP_WATCH=FFFF"
     }
    ],
@@ -5729,7 +5746,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:424",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "analyzer; seed it) and `RTS to $023136 (expected $018D0A, SP=$FFFFFFF8)` with shadow stack ... $0178C8 $018CFC $012988."
     }
    ],
@@ -5747,7 +5764,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1067",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Proactive scan (all `func_table_jsr/jmp/call(0xADDR, ...)` constants in `src/recomp/*.c` that are not registered): 8 targets. Seeded as va"
     }
    ],
@@ -5768,7 +5785,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1881",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Compared byte for byte US / EU / JP (ROMs on the Deck + lordmir disasm `assets_packed/`): room entity records of 94 / 98 / 100 / 101 ident"
     }
    ],
@@ -5785,7 +5802,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1881",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Compared byte for byte US / EU / JP (ROMs on the Deck + lordmir disasm `assets_packed/`): room entity records of 94 / 98 / 100 / 101 ident"
     }
    ],
@@ -5802,7 +5819,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1881",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Compared byte for byte US / EU / JP (ROMs on the Deck + lordmir disasm `assets_packed/`): room entity records of 94 / 98 / 100 / 101 ident"
     }
    ],
@@ -5819,7 +5836,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:158",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "(`$02360C`) while the dispatcher still expects `$02365C`; with no function at"
     }
    ],
@@ -5837,7 +5854,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:158",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "(`$02360C`) while the dispatcher still expects `$02365C`; with no function at"
     }
    ],
@@ -5855,7 +5872,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:758",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Other code that merely points at the queue buffer `$FF3900` (lea): `$00F578 $00F5DC $00F5F4 $00F6DC $00F6F0 $00F6F6 $00F700 $00F722` (a cl"
     }
    ],
@@ -5875,13 +5892,13 @@
     {
      "type": "doc",
      "where": "FORMATS.md:372",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V Japanese ROM ('Koutei no Zaihou'): Huffman char offsets $23C94, trees $23E8E, 8 string bank pointers $38532 (begin code $E9, controls $E"
     },
     {
      "type": "doc",
      "where": "TEXT_LAYER.md:79",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Japanese ROM layout used: Huffman char offsets $23C94, trees $23E8E, 8 bank pointers at $38532 (string begin code $E9, controls $EA + k = "
     }
    ],
@@ -5901,13 +5918,13 @@
     {
      "type": "doc",
      "where": "FORMATS.md:372",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V Japanese ROM ('Koutei no Zaihou'): Huffman char offsets $23C94, trees $23E8E, 8 string bank pointers $38532 (begin code $E9, controls $E"
     },
     {
      "type": "doc",
      "where": "TEXT_LAYER.md:79",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Japanese ROM layout used: Huffman char offsets $23C94, trees $23E8E, 8 bank pointers at $38532 (string begin code $E9, controls $EA + k = "
     }
    ],
@@ -5927,7 +5944,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:651",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Remaining after that (data tables below $030000 decoded as code, e.g. $003BF6 $004FEA $00A9B2 $00C180 $024460 and inline-data after bsr to $"
     }
    ],
@@ -5947,7 +5964,7 @@
     {
      "type": "doc",
      "where": "MOD_WORKSHOP_PLAN.md:234",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "**IDEA: FAN TRANSLATION PATCHES (.ips) THROUGH THE WORKSHOP IMPORT (user 2026-12-02: 'Fanpatches ueber die Mod-Werkstatt direkt einspielen';"
     }
    ],
@@ -5964,7 +5981,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:917",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* How the Start menu is built (all verified by disassembly + headless tests): `CheckForMenuOpen $007624` (stays on the call stack) -> item s"
     }
    ],
@@ -5982,7 +5999,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:525",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "RTS ring (newest last): ... HandleMap done -> $0250F2 -> RunTextCmd return $025412 -> $024B7C -> $024ABC -> $024A82 (sub_24A98 -> sub_24A78)"
     }
    ],
@@ -6002,7 +6019,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:525",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "RTS ring (newest last): ... HandleMap done -> $0250F2 -> RunTextCmd return $025412 -> $024B7C -> $024ABC -> $024A82 (sub_24A98 -> sub_24A78)"
     }
    ],
@@ -6022,7 +6039,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:369",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "`GainItem` ($24AC2.., the \"Found <item>\" box) does `bsr.w ScriptSleep` followed by `dc.w 00119` (the sleep time)."
     }
    ],
@@ -6042,25 +6059,25 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:354",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- `func_table: RTS to $024B14 (expected $024B12, SP=$FFFFFF94)` at ~3540, call stack `... $024A5C $024AD0 $029046`."
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:361",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Not yet analysed. Plan: (1) look up `$024B12`/`$024B14` in the source (text/menu routine `$024A5C`), (2) replay or play to"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:371",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "printed `RTS to $024B14 (expected $024B12)`; the generator had decoded the data word as an instruction and the"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:1172",
-     "date": "2026-12-25",
+     "where": "INDEX.md:1188",
+     "date": "2026-12-26",
      "snippet": "| Item pickup / text box crash, `RTS to $024B14 (expected $024B12)`, SP garbage | scripts call helpers that read inline data after the call "
     }
    ],
@@ -6080,25 +6097,25 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:354",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- `func_table: RTS to $024B14 (expected $024B12, SP=$FFFFFF94)` at ~3540, call stack `... $024A5C $024AD0 $029046`."
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:361",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Not yet analysed. Plan: (1) look up `$024B12`/`$024B14` in the source (text/menu routine `$024A5C`), (2) replay or play to"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:371",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "printed `RTS to $024B14 (expected $024B12)`; the generator had decoded the data word as an instruction and the"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:1172",
-     "date": "2026-12-25",
+     "where": "INDEX.md:1188",
+     "date": "2026-12-26",
      "snippet": "| Item pickup / text box crash, `RTS to $024B14 (expected $024B12)`, SP garbage | scripts call helpers that read inline data after the call "
     }
    ],
@@ -6118,7 +6135,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:525",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "RTS ring (newest last): ... HandleMap done -> $0250F2 -> RunTextCmd return $025412 -> $024B7C -> $024ABC -> $024A82 (sub_24A98 -> sub_24A78)"
     }
    ],
@@ -6138,7 +6155,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:525",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "RTS ring (newest last): ... HandleMap done -> $0250F2 -> RunTextCmd return $025412 -> $024B7C -> $024ABC -> $024A82 (sub_24A98 -> sub_24A78)"
     }
    ],
@@ -6158,13 +6175,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:451",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "probably a wild jump after the stack mismatches `RTS to $02539E (expected $025324)`, `$002304`, `$023136` seen in the same run -"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:457",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "`RTS to $02539E (expected $025324)` = PickValueBasedOnFlags (call_data pick) consuming 122 bytes of inline data; the compiled caller"
     }
    ],
@@ -6182,13 +6199,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:451",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "probably a wild jump after the stack mismatches `RTS to $02539E (expected $025324)`, `$002304`, `$023136` seen in the same run -"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:457",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "`RTS to $02539E (expected $025324)` = PickValueBasedOnFlags (call_data pick) consuming 122 bytes of inline data; the compiled caller"
     }
    ],
@@ -6206,7 +6223,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:34",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "**Where the data tables live (US ROM, from landstalker-lib `offsets.hpp`; 88 of 98 addresses were already named independently by our disasse"
     }
    ],
@@ -6226,7 +6243,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:320",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Log: `no function at $02315C`, `$02317C`, then `RTS to $FF5880 (expected $022F52)`, `no function at $028214`"
     }
    ],
@@ -6244,19 +6261,19 @@
     {
      "type": "doc",
      "where": "FORMATS.md:372",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V Japanese ROM ('Koutei no Zaihou'): Huffman char offsets $23C94, trees $23E8E, 8 string bank pointers $38532 (begin code $E9, controls $E"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:422",
-     "date": "2026-12-25",
+     "where": "INDEX.md:432",
+     "date": "2026-12-26",
      "snippet": "- **2026-11-13 night, late (dev, Opus 5.5; user: 'wir sind auf unserem Renderer, du solltest an keine Mega-Drive-Beschraenkung mehr gebunden"
     },
     {
      "type": "doc",
      "where": "TEXT_LAYER.md:80",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "disassembly's '\u2573' is NewLine), main font $2B4B8 (234 glyphs, 30 bytes, same format as the US font), name tables char $2A2EA / special $2A3E4"
     }
    ],
@@ -6276,19 +6293,19 @@
     {
      "type": "doc",
      "where": "FORMATS.md:372",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V Japanese ROM ('Koutei no Zaihou'): Huffman char offsets $23C94, trees $23E8E, 8 string bank pointers $38532 (begin code $E9, controls $E"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:422",
-     "date": "2026-12-25",
+     "where": "INDEX.md:432",
+     "date": "2026-12-26",
      "snippet": "- **2026-11-13 night, late (dev, Opus 5.5; user: 'wir sind auf unserem Renderer, du solltest an keine Mega-Drive-Beschraenkung mehr gebunden"
     },
     {
      "type": "doc",
      "where": "TEXT_LAYER.md:80",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "disassembly's '\u2573' is NewLine), main font $2B4B8 (234 glyphs, 30 bytes, same format as the US font), name tables char $2A2EA / special $2A3E4"
     }
    ],
@@ -6308,25 +6325,25 @@
     {
      "type": "doc",
      "where": "FORMATS.md:372",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V Japanese ROM ('Koutei no Zaihou'): Huffman char offsets $23C94, trees $23E8E, 8 string bank pointers $38532 (begin code $E9, controls $E"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:373",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V Japanese ROM, menus (2026-11-13): item names (64, count byte + Japanese char codes, voicing mark BEFORE the kana) at $2A43A right after "
     },
     {
      "type": "doc",
-     "where": "INDEX.md:422",
-     "date": "2026-12-25",
+     "where": "INDEX.md:432",
+     "date": "2026-12-26",
      "snippet": "- **2026-11-13 night, late (dev, Opus 5.5; user: 'wir sind auf unserem Renderer, du solltest an keine Mega-Drive-Beschraenkung mehr gebunden"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:423",
-     "date": "2026-12-25",
+     "where": "INDEX.md:433",
+     "date": "2026-12-26",
      "snippet": "- **2026-11-13 night, later (dev, Opus 5.5; user: 'in der japanischen Fassung haben die Items sehr wohl Kana-Namen'): (1) JAPANESE ITEM NAME"
     }
    ],
@@ -6346,7 +6363,7 @@
     {
      "type": "doc",
      "where": "MOD_WORKSHOP_PLAN.md:234",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "**IDEA: FAN TRANSLATION PATCHES (.ips) THROUGH THE WORKSHOP IMPORT (user 2026-12-02: 'Fanpatches ueber die Mod-Werkstatt direkt einspielen';"
     }
    ],
@@ -6363,7 +6380,7 @@
     {
      "type": "doc",
      "where": "MOD_WORKSHOP_PLAN.md:234",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "**IDEA: FAN TRANSLATION PATCHES (.ips) THROUGH THE WORKSHOP IMPORT (user 2026-12-02: 'Fanpatches ueber die Mod-Werkstatt direkt einspielen';"
     }
    ],
@@ -6380,7 +6397,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:2081",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Fan patches (scratch ~/Project-Friday-Test/lktest/fanpatches): IPS on EU ROM copies (es expanded to 2.25 MB first); our Huffman port decod"
     }
    ],
@@ -6397,13 +6414,13 @@
     {
      "type": "doc",
      "where": "FORMATS.md:372",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V Japanese ROM ('Koutei no Zaihou'): Huffman char offsets $23C94, trees $23E8E, 8 string bank pointers $38532 (begin code $E9, controls $E"
     },
     {
      "type": "doc",
      "where": "TEXT_LAYER.md:80",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "disassembly's '\u2573' is NewLine), main font $2B4B8 (234 glyphs, 30 bytes, same format as the US font), name tables char $2A2EA / special $2A3E4"
     }
    ],
@@ -6423,7 +6440,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:2081",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Fan patches (scratch ~/Project-Friday-Test/lktest/fanpatches): IPS on EU ROM copies (es expanded to 2.25 MB first); our Huffman port decod"
     }
    ],
@@ -6440,7 +6457,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:649",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "`tools/code_extent.py` (descent only, no heuristics) showed: certain code lives in $000200-$02BFFF (plus a few islands: $038000, $03C000, $0"
     }
    ],
@@ -6460,7 +6477,7 @@
     {
      "type": "doc",
      "where": "MOD_WORKSHOP_PLAN.md:234",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "**IDEA: FAN TRANSLATION PATCHES (.ips) THROUGH THE WORKSHOP IMPORT (user 2026-12-02: 'Fanpatches ueber die Mod-Werkstatt direkt einspielen';"
     }
    ],
@@ -6477,31 +6494,31 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:650",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "**First attempt `[0x200,0x30000)` was too strict:** the first Deck play in the new area after the church froze and the log showed `interp: r"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:650",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "**First attempt `[0x200,0x30000)` was too strict:** the first Deck play in the new area after the church froze and the log showed `interp: r"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:651",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Remaining after that (data tables below $030000 decoded as code, e.g. $003BF6 $004FEA $00A9B2 $00C180 $024460 and inline-data after bsr to $"
     },
     {
      "type": "doc",
      "where": "LESSONS.md:62",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "## 3b. Rule: heuristic scans must be bounded (but code is not only below $030000!)"
     },
     {
      "type": "doc",
      "where": "LESSONS.md:63",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "genrecomp's address-table scan invents functions in any data. `recomp.json` carries `code_ranges` ([$200,$30000)); measure with `tools/code_"
     }
    ],
@@ -6520,14 +6537,14 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:1642",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:1676",
+     "date": "2026-12-26",
      "snippet": "- **Known open problems:** (sword-slash at the file select: FIXED 2026-10-11 night, user check open); startup `RTS to $00FFFC` line; \"functi"
     },
     {
      "type": "doc",
      "where": "LESSONS.md:69",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "3. (IN PROGRESS, fix on dev: code_ranges) Review the `check_splits` spots (123 reported on 2026-10-10, mostly `jt_*` jump-table entries near"
     }
    ],
@@ -6547,7 +6564,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:649",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "`tools/code_extent.py` (descent only, no heuristics) showed: certain code lives in $000200-$02BFFF (plus a few islands: $038000, $03C000, $0"
     }
    ],
@@ -6567,13 +6584,13 @@
     {
      "type": "doc",
      "where": "FORMATS.md:372",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V Japanese ROM ('Koutei no Zaihou'): Huffman char offsets $23C94, trees $23E8E, 8 string bank pointers $38532 (begin code $E9, controls $E"
     },
     {
      "type": "doc",
      "where": "TEXT_LAYER.md:79",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Japanese ROM layout used: Huffman char offsets $23C94, trees $23E8E, 8 bank pointers at $38532 (string begin code $E9, controls $EA + k = "
     }
    ],
@@ -6593,13 +6610,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1327",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* **ROM comparison** (byte for byte against the US ROM `landstalker.md`, SHA-1 `24345e29...`): Europe `9fbadc86...` 6874 bytes different (he"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:1172",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:1206",
+     "date": "2026-12-26",
      "snippet": "## 0a120. 2026-10-26 (Deck, Sonnet 5.5, on `dev`): MULTI-ROM / LANGUAGES PLAN (user: 'step 1 Unterstuetzung Europa-ROM und Sprachversionen f"
     }
    ],
@@ -6616,7 +6633,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:649",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "`tools/code_extent.py` (descent only, no heuristics) showed: certain code lives in $000200-$02BFFF (plus a few islands: $038000, $03C000, $0"
     }
    ],
@@ -6635,8 +6652,8 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:653",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:687",
+     "date": "2026-12-26",
      "snippet": "## 0a541. 2026-11-28 night, later (Deck, Opus 5.5, no agents; NOT played): GITHUB #21 / #18 comments of paul-met (2026-11-28, he plays v1.9."
     }
    ],
@@ -6652,8 +6669,8 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:653",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:687",
+     "date": "2026-12-26",
      "snippet": "## 0a541. 2026-11-28 night, later (Deck, Opus 5.5, no agents; NOT played): GITHUB #21 / #18 comments of paul-met (2026-11-28, he plays v1.9."
     }
    ],
@@ -6670,13 +6687,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:649",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "`tools/code_extent.py` (descent only, no heuristics) showed: certain code lives in $000200-$02BFFF (plus a few islands: $038000, $03C000, $0"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:650",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "**First attempt `[0x200,0x30000)` was too strict:** the first Deck play in the new area after the church froze and the log showed `interp: r"
     }
    ],
@@ -6695,14 +6712,14 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:1642",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:1676",
+     "date": "2026-12-26",
      "snippet": "- **Known open problems:** (sword-slash at the file select: FIXED 2026-10-11 night, user check open); startup `RTS to $00FFFC` line; \"functi"
     },
     {
      "type": "doc",
      "where": "LESSONS.md:69",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "3. (IN PROGRESS, fix on dev: code_ranges) Review the `check_splits` spots (123 reported on 2026-10-10, mostly `jt_*` jump-table entries near"
     }
    ],
@@ -6722,13 +6739,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:649",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "`tools/code_extent.py` (descent only, no heuristics) showed: certain code lives in $000200-$02BFFF (plus a few islands: $038000, $03C000, $0"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:650",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "**First attempt `[0x200,0x30000)` was too strict:** the first Deck play in the new area after the church froze and the log showed `interp: r"
     }
    ],
@@ -6748,7 +6765,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:325",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V: entity `+2B` BehavCmd (low byte of the word at `+2A`), `+2A` BehavParam; `OnTick $0178FE` dispatches `jmp loc_17918(pc, cmd * 4)` = 4 b"
     }
    ],
@@ -6765,13 +6782,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1327",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* **ROM comparison** (byte for byte against the US ROM `landstalker.md`, SHA-1 `24345e29...`): Europe `9fbadc86...` 6874 bytes different (he"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:1172",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:1206",
+     "date": "2026-12-26",
      "snippet": "## 0a120. 2026-10-26 (Deck, Sonnet 5.5, on `dev`): MULTI-ROM / LANGUAGES PLAN (user: 'step 1 Unterstuetzung Europa-ROM und Sprachversionen f"
     }
    ],
@@ -6787,8 +6804,8 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:1172",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:1206",
+     "date": "2026-12-26",
      "snippet": "## 0a120. 2026-10-26 (Deck, Sonnet 5.5, on `dev`): MULTI-ROM / LANGUAGES PLAN (user: 'step 1 Unterstuetzung Europa-ROM und Sprachversionen f"
     }
    ],
@@ -6804,8 +6821,8 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:1172",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:1206",
+     "date": "2026-12-26",
      "snippet": "## 0a120. 2026-10-26 (Deck, Sonnet 5.5, on `dev`): MULTI-ROM / LANGUAGES PLAN (user: 'step 1 Unterstuetzung Europa-ROM und Sprachversionen f"
     }
    ],
@@ -6822,13 +6839,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1327",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* **ROM comparison** (byte for byte against the US ROM `landstalker.md`, SHA-1 `24345e29...`): Europe `9fbadc86...` 6874 bytes different (he"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:1172",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:1206",
+     "date": "2026-12-26",
      "snippet": "## 0a120. 2026-10-26 (Deck, Sonnet 5.5, on `dev`): MULTI-ROM / LANGUAGES PLAN (user: 'step 1 Unterstuetzung Europa-ROM und Sprachversionen f"
     }
    ],
@@ -6845,7 +6862,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:649",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "`tools/code_extent.py` (descent only, no heuristics) showed: certain code lives in $000200-$02BFFF (plus a few islands: $038000, $03C000, $0"
     }
    ],
@@ -6865,7 +6882,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:650",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "**First attempt `[0x200,0x30000)` was too strict:** the first Deck play in the new area after the church froze and the log showed `interp: r"
     }
    ],
@@ -6885,13 +6902,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:649",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "`tools/code_extent.py` (descent only, no heuristics) showed: certain code lives in $000200-$02BFFF (plus a few islands: $038000, $03C000, $0"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:650",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "**First attempt `[0x200,0x30000)` was too strict:** the first Deck play in the new area after the church froze and the log showed `interp: r"
     }
    ],
@@ -6911,13 +6928,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1327",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* **ROM comparison** (byte for byte against the US ROM `landstalker.md`, SHA-1 `24345e29...`): Europe `9fbadc86...` 6874 bytes different (he"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:1172",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:1206",
+     "date": "2026-12-26",
      "snippet": "## 0a120. 2026-10-26 (Deck, Sonnet 5.5, on `dev`): MULTI-ROM / LANGUAGES PLAN (user: 'step 1 Unterstuetzung Europa-ROM und Sprachversionen f"
     }
    ],
@@ -6934,7 +6951,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1327",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* **ROM comparison** (byte for byte against the US ROM `landstalker.md`, SHA-1 `24345e29...`): Europe `9fbadc86...` 6874 bytes different (he"
     }
    ],
@@ -6951,7 +6968,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1257",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Facts: `DecompressLZ77Gfx $004AB2` (a0 = compressed block in the ROM, a1 = RAM destination, a1 = end of the output on return) is the loade"
     }
    ],
@@ -6971,7 +6988,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:650",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "**First attempt `[0x200,0x30000)` was too strict:** the first Deck play in the new area after the church froze and the log showed `interp: r"
     }
    ],
@@ -6991,7 +7008,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:649",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "`tools/code_extent.py` (descent only, no heuristics) showed: certain code lives in $000200-$02BFFF (plus a few islands: $038000, $03C000, $0"
     }
    ],
@@ -7011,7 +7028,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:650",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "**First attempt `[0x200,0x30000)` was too strict:** the first Deck play in the new area after the church froze and the log showed `interp: r"
     }
    ],
@@ -7031,7 +7048,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:649",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "`tools/code_extent.py` (descent only, no heuristics) showed: certain code lives in $000200-$02BFFF (plus a few islands: $038000, $03C000, $0"
     }
    ],
@@ -7051,19 +7068,19 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:2266",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- GITHUB (paul-met, read 2026-11-30, his comments of 2026-11-29 on v1.10.0; nothing posted). (1) #18 island map label '\u041c\u0435\u0440\u043a\u0430\u0442\u043e' without its "
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:615",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:649",
+     "date": "2026-12-26",
      "snippet": "## 0a569. 2026-11-30 (Deck, Opus 5.5, no agents; headless, NOT played): GITHUB (paul-met, read 2026-11-30, his comments of 2026-11-29 on v1."
     },
     {
      "type": "doc",
-     "where": "INDEX.md:260",
-     "date": "2026-12-25",
+     "where": "INDEX.md:270",
+     "date": "2026-12-26",
      "snippet": "- **2026-11-30 GitHub (dev, Opus 5.5, no agents; headless, NOT played; HANDOFF 0a569):** GITHUB (paul-met, read 2026-11-30, his comments of "
     }
    ],
@@ -7080,7 +7097,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:650",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "**First attempt `[0x200,0x30000)` was too strict:** the first Deck play in the new area after the church froze and the log showed `interp: r"
     }
    ],
@@ -7100,7 +7117,7 @@
     {
      "type": "doc",
      "where": "MOD_WORKSHOP_PLAN.md:234",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "**IDEA: FAN TRANSLATION PATCHES (.ips) THROUGH THE WORKSHOP IMPORT (user 2026-12-02: 'Fanpatches ueber die Mod-Werkstatt direkt einspielen';"
     }
    ],
@@ -7117,19 +7134,19 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:610",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "44 bytes differ (`$FF80-$FFB3`,`$FFD2` = stack leftovers; `$FF0F9C-$FF0FAB`,`$FF0FDE` = small input/timer variables). `$FF0000-$FF0009` diff"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:2339",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:2384",
+     "date": "2026-12-26",
      "snippet": "6. Reference-comparison pitfalls (each cost hours): `genrecomp_ref` did not load the save (diverged at frame 160); dumps were taken at diffe"
     },
     {
      "type": "doc",
      "where": "LESSONS.md:582",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- (2026-11-22) --ram-dump files are byte-swapped in 16-bit pairs: read address A at offset (A - $FF0000) ^ 1 (wrong reads sent a debug of th"
     }
    ],
@@ -7149,7 +7166,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:610",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "44 bytes differ (`$FF80-$FFB3`,`$FFD2` = stack leftovers; `$FF0F9C-$FF0FAB`,`$FF0FDE` = small input/timer variables). `$FF0000-$FF0009` diff"
     }
    ],
@@ -7169,19 +7186,19 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:2266",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- GITHUB (paul-met, read 2026-11-30, his comments of 2026-11-29 on v1.10.0; nothing posted). (1) #18 island map label '\u041c\u0435\u0440\u043a\u0430\u0442\u043e' without its "
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:615",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:649",
+     "date": "2026-12-26",
      "snippet": "## 0a569. 2026-11-30 (Deck, Opus 5.5, no agents; headless, NOT played): GITHUB (paul-met, read 2026-11-30, his comments of 2026-11-29 on v1."
     },
     {
      "type": "doc",
-     "where": "INDEX.md:260",
-     "date": "2026-12-25",
+     "where": "INDEX.md:270",
+     "date": "2026-12-26",
      "snippet": "- **2026-11-30 GitHub (dev, Opus 5.5, no agents; headless, NOT played; HANDOFF 0a569):** GITHUB (paul-met, read 2026-11-30, his comments of "
     }
    ],
@@ -7198,7 +7215,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:903",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Verified headless: WIDE=0: 30 RAM dumps (incl. VRAM) byte-identical to the build before. WIDE=48 TALL=1, 1200 screenshots (seed 26): the c"
     }
    ],
@@ -7218,7 +7235,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:610",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "44 bytes differ (`$FF80-$FFB3`,`$FFD2` = stack leftovers; `$FF0F9C-$FF0FAB`,`$FF0FDE` = small input/timer variables). `$FF0000-$FF0009` diff"
     }
    ],
@@ -7238,7 +7255,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:283",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* VDP register shadow `$FF0FB0 + 2 n` (word `$80xx`, the value is the LOW byte at `$FF0FB1 + 2 n`): reg 1 display (`$40`), 5 sprite table, 7"
     }
    ],
@@ -7258,31 +7275,31 @@
     {
      "type": "doc",
      "where": "ACHIEVEMENTS_IDEAS.md:26",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "| Brueckenbauer | $FF1002 bit 2 | landstalker-lib + room action test |"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:2235",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Quick save soft-lock (rec_20261129_1838, room 449 road crew): ROAD_CREW_THANKS_DONE $FF1018.3 at frame 1590, $FF1001.0 1800 (input locked,"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:2236",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- LK_QSTATE v1 (499264a, headless, NOT played): quick save = real save state at a GameLoop pass start ('.qs<slot>' beside the .srm, fallback"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:624",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:658",
+     "date": "2026-12-26",
      "snippet": "## 0a561. 2026-11-29 (Deck, Opus 5.5 lead + Sonnet doc agent; headless replays, NOT played): LK_QSTATE v1 = QUICK SAVE AS A REAL SAVE STATE "
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:624",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:658",
+     "date": "2026-12-26",
      "snippet": "## 0a561. 2026-11-29 (Deck, Opus 5.5 lead + Sonnet doc agent; headless replays, NOT played): LK_QSTATE v1 = QUICK SAVE AS A REAL SAVE STATE "
     }
    ],
@@ -7299,7 +7316,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:969",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* User: opening the leftmost chest of room 224 (tile 12.22, 'Found Lithograph.') and pressing a button shows, in the original, a full-screen"
     }
    ],
@@ -7319,31 +7336,31 @@
     {
      "type": "doc",
      "where": "ACHIEVEMENTS_IDEAS.md:27",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "| Ehrengast | $FF1012 bit 4 (flag $94) | verified (the game's progress table scriptflagcheck.asm) |"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:1884",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Fix (`LK_BATH v1`, Off = bit exact): wrapper of `CheckOneTimeEventFlags $01A3D8` (func_table_register; the original = the game's table run"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:1884",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Fix (`LK_BATH v1`, Off = bit exact): wrapper of `CheckOneTimeEventFlags $01A3D8` (func_table_register; the original = the game's table run"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:383",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V (2026-11-20, replays rec_20261119_2244 / rec_20261120_0537): `$FF1012` = 03 after the Duke intro, 06 after the maid's banquet announceme"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:757",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:791",
+     "date": "2026-12-26",
      "snippet": "## 0a482. 2026-11-20 (Deck, Opus 5.5, no agents; dev): user recording rec_20261119_2244 (Mercator castle, ends in room 94). (1) SPRINT IN CU"
     }
    ],
@@ -7360,7 +7377,7 @@
     {
      "type": "doc",
      "where": "ACHIEVEMENTS_IDEAS.md:30",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "| Lila Juwel | $FF1017 bit 6 | landstalker-lib + FRIDAY_HINTS |"
     }
    ],
@@ -7377,13 +7394,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:2235",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Quick save soft-lock (rec_20261129_1838, room 449 road crew): ROAD_CREW_THANKS_DONE $FF1018.3 at frame 1590, $FF1001.0 1800 (input locked,"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:1010",
-     "date": "2026-12-25",
+     "where": "INDEX.md:1026",
+     "date": "2026-12-26",
      "snippet": "| Quick load after a quick save during the room 449 road crew scene: the road stays blocked, the bears talk as if done (soft-lock; YouTube v"
     }
    ],
@@ -7400,7 +7417,7 @@
     {
      "type": "doc",
      "where": "ACHIEVEMENTS_IDEAS.md:32",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "| Marley | $FF1028 bit 0 (flag $140) | verified |"
     }
    ],
@@ -7417,7 +7434,7 @@
     {
      "type": "doc",
      "where": "ACHIEVEMENTS_IDEAS.md:31",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "| Seeschrein | $FF102A bit 5 (flag $155) | verified |"
     }
    ],
@@ -7434,13 +7451,13 @@
     {
      "type": "doc",
      "where": "ACHIEVEMENTS_IDEAS.md:34",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "| Lebenskraft | 73 chest ids with content $3E + the 7 shop sold bits $FF102C bits 0..5, 7 (LifestockSoldFlags $009D18); Kazalt's shop (747) "
     },
     {
      "type": "doc",
-     "where": "INDEX.md:174",
-     "date": "2026-12-25",
+     "where": "INDEX.md:184",
+     "date": "2026-12-26",
      "snippet": "- **2026-12-10 night (dev, Opus 5.5 + Sonnet research; hidden window / headless, NOT played; HANDOFF 0a650): OWN ACHIEVEMENTS (LK_ACH v1).**"
     }
    ],
@@ -7457,13 +7474,13 @@
     {
      "type": "doc",
      "where": "FORMATS.md:235",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* V (2026-10-18, lit state): `SetRoomPal $002D64` (called only from `LoadRoomParams`, i.e. at every room LOAD, so the Start menu close that "
     },
     {
      "type": "doc",
-     "where": "INDEX.md:795",
-     "date": "2026-12-25",
+     "where": "INDEX.md:805",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-18 (dev, Sonnet 5.5, user: 'Raum 389 (aktueller Quicksave), dunkler Raum: die Laterne ist im Inventar, benutzt bleibt der Raum i"
     }
    ],
@@ -7476,14 +7493,31 @@
    "class_by": "hand"
   },
   {
+   "addr": "0xFF1041",
+   "first_seen": "2026-12-26",
+   "hits": 0,
+   "sightings": [
+    {
+     "type": "doc",
+     "where": "HANDOFF.md:209",
+     "date": "2026-12-26",
+     "snippet": "## 0a833. 2026-12-26 session 18 (Deck, lead alone, CLASSIC game, beside another session that works on the remake landscape in `lktest/arbeit"
+    }
+   ],
+   "callers": [],
+   "notes": [],
+   "mentions": 1,
+   "class": "ram"
+  },
+  {
    "addr": "0xFF1050",
    "first_seen": "2026-11-22",
    "hits": 0,
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:725",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:759",
+     "date": "2026-12-26",
      "snippet": "## 0a498. 2026-11-22 (Deck, Opus 5.5, no agents; dev): GITHUB #23 update / #24 / #25 (paul-met; user: 'Schau dir das Update von Issue 23 an "
     }
    ],
@@ -7499,9 +7533,26 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:631",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:665",
+     "date": "2026-12-26",
      "snippet": "## 0a554. 2026-11-29 night (Deck, Opus 5.5, no agents; headless warp tests, NOT played): KEY COMFORT 'wie Zelda' (user): LK_AUTOKEY v1 (tool"
+    }
+   ],
+   "callers": [],
+   "notes": [],
+   "mentions": 1,
+   "class": "ram"
+  },
+  {
+   "addr": "0xFF1096",
+   "first_seen": "2026-12-26",
+   "hits": 0,
+   "sightings": [
+    {
+     "type": "doc",
+     "where": "DEBUGGING.md:2968",
+     "date": "2026-12-26",
+     "snippet": "- Open a chest headless: `LANDSTALKER_WARP=599:16.08,19.08` (Massan, chest at 14,19; chest id 180 = byte $FF1096, clear it before the warp),"
     }
    ],
    "callers": [],
@@ -7516,8 +7567,8 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "FORMATS.md:476",
-     "date": "2026-12-25",
+     "where": "FORMATS.md:479",
+     "date": "2026-12-26",
      "snippet": "- V RAM marks per run (travel with the save; the never-used tail of g_ChestOpenFlags, cleared by New Game): `$FF10A0` = $A5 run tracked from"
     }
    ],
@@ -7534,25 +7585,25 @@
     {
      "type": "doc",
      "where": "ACHIEVEMENTS_IDEAS.md:42",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- PER-SAVE MARKS (run started with our build / easier difficulty used / Quick Load used / Game Over seen): $FF10A0..$FF10BF = tail of g_Ches"
     },
     {
      "type": "doc",
-     "where": "FORMATS.md:476",
-     "date": "2026-12-25",
+     "where": "FORMATS.md:479",
+     "date": "2026-12-26",
      "snippet": "- V RAM marks per run (travel with the save; the never-used tail of g_ChestOpenFlags, cleared by New Game): `$FF10A0` = $A5 run tracked from"
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:475",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:509",
+     "date": "2026-12-26",
      "snippet": "## 0a650. 2026-12-10 night (Deck, Opus 5.5 lead + 1 Sonnet research agent; headless / hidden-window only, NOT played by the user): OWN ACHIE"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:174",
-     "date": "2026-12-25",
+     "where": "INDEX.md:184",
+     "date": "2026-12-26",
      "snippet": "- **2026-12-10 night (dev, Opus 5.5 + Sonnet research; hidden window / headless, NOT played; HANDOFF 0a650): OWN ACHIEVEMENTS (LK_ACH v1).**"
     }
    ],
@@ -7568,20 +7619,26 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "FORMATS.md:476",
-     "date": "2026-12-25",
+     "where": "FORMATS.md:479",
+     "date": "2026-12-26",
      "snippet": "- V RAM marks per run (travel with the save; the never-used tail of g_ChestOpenFlags, cleared by New Game): `$FF10A0` = $A5 run tracked from"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:174",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:209",
+     "date": "2026-12-26",
+     "snippet": "## 0a833. 2026-12-26 session 18 (Deck, lead alone, CLASSIC game, beside another session that works on the remake landscape in `lktest/arbeit"
+    },
+    {
+     "type": "doc",
+     "where": "INDEX.md:184",
+     "date": "2026-12-26",
      "snippet": "- **2026-12-10 night (dev, Opus 5.5 + Sonnet research; hidden window / headless, NOT played; HANDOFF 0a650): OWN ACHIEVEMENTS (LK_ACH v1).**"
     }
    ],
    "callers": [],
    "notes": [],
-   "mentions": 2,
+   "mentions": 3,
    "class": "ram"
   },
   {
@@ -7591,20 +7648,26 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "FORMATS.md:476",
-     "date": "2026-12-25",
+     "where": "DEBUGGING.md:2966",
+     "date": "2026-12-26",
+     "snippet": "- Off = as before: RAM dumps every 20 frames, 5000 frames, against the build before (same two replays: death, mercator_doors): only $FF10A2."
+    },
+    {
+     "type": "doc",
+     "where": "FORMATS.md:479",
+     "date": "2026-12-26",
      "snippet": "- V RAM marks per run (travel with the save; the never-used tail of g_ChestOpenFlags, cleared by New Game): `$FF10A0` = $A5 run tracked from"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:174",
-     "date": "2026-12-25",
+     "where": "INDEX.md:184",
+     "date": "2026-12-26",
      "snippet": "- **2026-12-10 night (dev, Opus 5.5 + Sonnet research; hidden window / headless, NOT played; HANDOFF 0a650): OWN ACHIEVEMENTS (LK_ACH v1).**"
     }
    ],
    "callers": [],
    "notes": [],
-   "mentions": 2,
+   "mentions": 3,
    "class": "ram"
   },
   {
@@ -7615,31 +7678,31 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:2740",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Game side (commit f15f5ed0, tools/patch_ownfoe.py + tools/ownroom_compose.c): switch = bit n of the pool $FF10A6..$FF10BF; room keys \"plat"
     },
     {
      "type": "doc",
      "where": "ENEMY_SWAP_PLAN.md:194",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "loop step; cleared -> cells restored, gates hidden (X / Y $7F, Flags1 bit 0), bit \"clear_flag\" set at $FF10A6.. (unused tail of"
     },
     {
      "type": "doc",
      "where": "ENEMY_SWAP_PLAN.md:214",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* User: 'like the RPG Maker: switches on / off'; floor switches you jump on (brown, then red) that act in this or OTHER rooms. Switch n = bi"
     },
     {
      "type": "doc",
-     "where": "FORMATS.md:476",
-     "date": "2026-12-25",
+     "where": "FORMATS.md:479",
+     "date": "2026-12-26",
      "snippet": "- V RAM marks per run (travel with the save; the never-used tail of g_ChestOpenFlags, cleared by New Game): `$FF10A0` = $A5 run tracked from"
     },
     {
      "type": "doc",
-     "where": "FORMATS.md:478",
-     "date": "2026-12-25",
+     "where": "FORMATS.md:481",
+     "date": "2026-12-26",
      "snippet": "- (2026-12-18, LK_OWNFOE v29) Own room file keys for SWITCHES (switch n = bit n of the saved pool $FF10A6..$FF10BF, same numbers as clear_fl"
     }
    ],
@@ -7656,31 +7719,31 @@
     {
      "type": "doc",
      "where": "ACHIEVEMENTS_IDEAS.md:42",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- PER-SAVE MARKS (run started with our build / easier difficulty used / Quick Load used / Game Over seen): $FF10A0..$FF10BF = tail of g_Ches"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:2740",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Game side (commit f15f5ed0, tools/patch_ownfoe.py + tools/ownroom_compose.c): switch = bit n of the pool $FF10A6..$FF10BF; room keys \"plat"
     },
     {
      "type": "doc",
      "where": "ENEMY_SWAP_PLAN.md:214",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* User: 'like the RPG Maker: switches on / off'; floor switches you jump on (brown, then red) that act in this or OTHER rooms. Switch n = bi"
     },
     {
      "type": "doc",
-     "where": "FORMATS.md:476",
-     "date": "2026-12-25",
+     "where": "FORMATS.md:479",
+     "date": "2026-12-26",
      "snippet": "- V RAM marks per run (travel with the save; the never-used tail of g_ChestOpenFlags, cleared by New Game): `$FF10A0` = $A5 run tracked from"
     },
     {
      "type": "doc",
-     "where": "FORMATS.md:478",
-     "date": "2026-12-25",
+     "where": "FORMATS.md:481",
+     "date": "2026-12-26",
      "snippet": "- (2026-12-18, LK_OWNFOE v29) Own room file keys for SWITCHES (switch n = bit n of the saved pool $FF10A6..$FF10BF, same numbers as clear_fl"
     }
    ],
@@ -7696,8 +7759,8 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:362",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:396",
+     "date": "2026-12-26",
      "snippet": "## 0a702. 2026-12-16 evening (Deck, Opus 5.5 lead, no agents; headless runs + pictures, NOT played): ROOM CLEARED, STAGE 1 (LK_OWNFOE v14) +"
     }
    ],
@@ -7713,14 +7776,14 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:626",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:660",
+     "date": "2026-12-26",
      "snippet": "## 0a559. 2026-11-29 (Deck, Opus 5.5, no agents; headless map shots, NOT played): WORLD MAP step 2 = LK_WMAP v1 (tools/patch_worldmap.py, bu"
     },
     {
      "type": "doc",
      "where": "LESSONS.md:669",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- (2026-11-29) The game's room visited bits run 0..641 ($FF10C0..$FF1110, 109 bits shared by several rooms): a bound of 512 hid most of Merc"
     }
    ],
@@ -7737,7 +7800,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1216",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Analysis aid (removed again, re-add if needed): print per room load `(x, y)` = `$FF1124 / $FF1125`, `hsA / vsA`, the vote `bu / bv`. At a "
     }
    ],
@@ -7757,7 +7820,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:192",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "\"no function at $00427C\", then garbage return addresses ($FF11E0...) and a black"
     }
    ],
@@ -7777,7 +7840,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:903",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Verified headless: WIDE=0: 30 RAM dumps (incl. VRAM) byte-identical to the build before. WIDE=48 TALL=1, 1200 screenshots (seed 26): the c"
     }
    ],
@@ -7796,8 +7859,8 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "HANDOFF.md:360",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:394",
+     "date": "2026-12-26",
      "snippet": "## 0a703. 2026-12-16 night (Deck, Opus 5.5 lead, no agents; headless runs + dummy-window editor pictures, NOT played): CHESTS IN OWN ROOMS ("
     }
    ],
@@ -7814,7 +7877,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1204",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Evidence: `--ram-dump` at frame 1200, ITEMINFO 0 vs 1: VRAM differs only in the window tile map (`$F420..$FA4B`), work RAM differs in `$FF"
     }
    ],
@@ -7834,7 +7897,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1204",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Evidence: `--ram-dump` at frame 1200, ITEMINFO 0 vs 1: VRAM differs only in the window tile map (`$F420..$FA4B`), work RAM differs in `$FF"
     }
    ],
@@ -7854,7 +7917,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:153",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- Sprites: SAT entries 1 and 2 in RAM (`$FF0558` up, `$FF0560` down): Y word (0 = hidden, `$98` up / `$120` down), size byte 5 (2 x 2 tiles)"
     }
    ],
@@ -7874,19 +7937,19 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:2266",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- GITHUB (paul-met, read 2026-11-30, his comments of 2026-11-29 on v1.10.0; nothing posted). (1) #18 island map label '\u041c\u0435\u0440\u043a\u0430\u0442\u043e' without its "
     },
     {
      "type": "doc",
-     "where": "HANDOFF.md:615",
-     "date": "2026-12-25",
+     "where": "HANDOFF.md:649",
+     "date": "2026-12-26",
      "snippet": "## 0a569. 2026-11-30 (Deck, Opus 5.5, no agents; headless, NOT played): GITHUB (paul-met, read 2026-11-30, his comments of 2026-11-29 on v1."
     },
     {
      "type": "doc",
-     "where": "INDEX.md:260",
-     "date": "2026-12-25",
+     "where": "INDEX.md:270",
+     "date": "2026-12-26",
      "snippet": "- **2026-11-30 GitHub (dev, Opus 5.5, no agents; headless, NOT played; HANDOFF 0a569):** GITHUB (paul-met, read 2026-11-30, his comments of "
     }
    ],
@@ -7903,7 +7966,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:836",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Result headless (build checksum see verify_build): seeds 13/9/7 x WIDE 0/32/48, 161 RAM dumps each: player, camera, room and queue count IDE"
     }
    ],
@@ -7923,13 +7986,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:880",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Invisible to the game: the extra entries pass through the RAM behind the game's queue end (up to $FF50A0 with kv=4); with TALL that RAM is"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:993",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Verified headless (WIDE 16 + TALL, save 1, warps 613 -> 610 -> 613): band complete in every visible fade-in frame of the start (432-474) a"
     }
    ],
@@ -7949,7 +8012,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:993",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Verified headless (WIDE 16 + TALL, save 1, warps 613 -> 610 -> 613): band complete in every visible fade-in frame of the start (432-474) a"
     }
    ],
@@ -7969,7 +8032,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:836",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Result headless (build checksum see verify_build): seeds 13/9/7 x WIDE 0/32/48, 161 RAM dumps each: player, camera, room and queue count IDE"
     }
    ],
@@ -7989,7 +8052,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1204",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Evidence: `--ram-dump` at frame 1200, ITEMINFO 0 vs 1: VRAM differs only in the window tile map (`$F420..$FA4B`), work RAM differs in `$FF"
     }
    ],
@@ -8009,7 +8072,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:803",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Reproduced headless with `tools/inputfuzz.py` (random pad input incl. A/B/C jumps after the massan.txt prefix, 9000 frames): seed 3 at `LAND"
     }
    ],
@@ -8029,7 +8092,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:880",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Invisible to the game: the extra entries pass through the RAM behind the game's queue end (up to $FF50A0 with kv=4); with TALL that RAM is"
     }
    ],
@@ -8049,7 +8112,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:621",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "struct (e.g. $FF5403 08/0A, $FF5417 B8/BA) remains = input phase: the reference applies the pad state at the START of each frame (recomp_inp"
     }
    ],
@@ -8069,7 +8132,7 @@
     {
      "type": "doc",
      "where": "SPRINT_IDEAS.md:40",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- **(2026-10-30 late) SPRINT STEP 2 = ANIMATION BUILT (user: 'Sprint-Animation fertig machen und an den Sprint haengen').** `tools/patch_spr"
     }
    ],
@@ -8086,7 +8149,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:83",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Slot layout (V, 2026-10-30 + 2026-11-15, disassembly of `GetSaveSlotAddress $001580` / `SaveGame $001592` / `LoadSavedGame $0015C2` / `Ver"
     }
    ],
@@ -8103,7 +8166,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:298",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V Per frame (room number new at frame 1212, display on 1267): 1212..1221 tileset LZ77 into the buffer from `$FF7C1E` (~3.4 KB per frame), "
     }
    ],
@@ -8124,7 +8187,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:298",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V Per frame (room number new at frame 1212, display on 1267): 1212..1221 tileset LZ77 into the buffer from `$FF7C1E` (~3.4 KB per frame), "
     }
    ],
@@ -8145,7 +8208,7 @@
     {
      "type": "doc",
      "where": "FORMATS.md:298",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V Per frame (room number new at frame 1212, display on 1267): 1212..1221 tileset LZ77 into the buffer from `$FF7C1E` (~3.4 KB per frame), "
     }
    ],
@@ -8166,13 +8229,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:637",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "high RAM through absolute short addressing (e.g. the height map at $FFD192, variables above $FF8000) read garbage from ROM. Prime suspect fo"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:1174",
-     "date": "2026-12-25",
+     "where": "INDEX.md:1190",
+     "date": "2026-12-26",
      "snippet": "| NPCs ignore obstacles; reads of high RAM ($FF8000+) via `($XXXX).w` return ROM bytes; CMPM/BCD/ASL/ROX/MOVEM wrong | generator treated abs"
     }
    ],
@@ -8192,19 +8255,19 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1112",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* **Brick stub in room 632 (frames ~806-826) FIXED the same day:** it was NOT real map data. The block map is 74 x 74 words (`$FF7C02`, stri"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:163",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "- V: the block map is 74 x 74 words (`$FF7C02`, stride 148, background layer at `+$2AC8`); block addresses outside `$FF7C02..$FFA6C9` read t"
     },
     {
      "type": "doc",
      "where": "LESSONS.md:178",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "52. **Extra full-height strips read past the 74 x 74 block map:** check block addresses against `$FF7C02..$FFA6C9` before trusting them (gar"
     }
    ],
@@ -8224,7 +8287,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:1112",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* **Brick stub in room 632 (frames ~806-826) FIXED the same day:** it was NOT real map data. The block map is 74 x 74 words (`$FF7C02`, stri"
     }
    ],
@@ -8244,13 +8307,13 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:285",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "up to $FFFC59) with `move.l #$40004000,(a1)+`. The leaked stack had reached $FFFC2A, so live return"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:23",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "The game's own symbolic RAM names are in `code/include/ram.inc` of the lordmir disassembly (check it before inventing names). Stack overrun "
     }
    ],
@@ -8270,25 +8333,25 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:285",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "up to $FFFC59) with `move.l #$40004000,(a1)+`. The leaked stack had reached $FFFC2A, so live return"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:627",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Entities are 0x80-byte structs (two 0x40 halves with identical position fields). Height map ($FFD192-$FFFC59) is IDENTICAL in ref and rec ->"
     },
     {
      "type": "doc",
      "where": "FORMATS.md:22",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "| `$FFD192` | g_HeightMap | height map, `$2AC8` bytes, up to `$FFFC59` | V |"
     },
     {
      "type": "doc",
-     "where": "INDEX.md:1170",
-     "date": "2026-12-25",
+     "where": "INDEX.md:1186",
+     "date": "2026-12-26",
      "snippet": "| Nigel \"walks in the air\", scene 2->3 black, repeated warp, `RTS to $002324` | failed call (`$2458`) left its return address on the 68K sta"
     }
    ],
@@ -8307,8 +8370,8 @@
    "sightings": [
     {
      "type": "doc",
-     "where": "INDEX.md:745",
-     "date": "2026-12-25",
+     "where": "INDEX.md:755",
+     "date": "2026-12-26",
      "snippet": "- **2026-10-23 (dev, Opus 5.5, user: 'ja' = SEAMLESS STEP 2: TIME-FREE ROOM LOAD; `tools/patch_own.py` (LK_SEAMWALK v3, LK_NCGUARD v1 in bus"
     }
    ],
@@ -8329,7 +8392,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:903",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Verified headless: WIDE=0: 30 RAM dumps (incl. VRAM) byte-identical to the build before. WIDE=48 TALL=1, 1200 screenshots (seed 26): the c"
     }
    ],
@@ -8349,7 +8412,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:546",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "`rtsdump` (stack words from sp-$14 = $FFFFD8): sixteen zero words, i.e. a stack range is blank, not just the return slot. `LANDSTALKER_GUARD"
     }
    ],
@@ -8369,25 +8432,25 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:547",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "(`armed` message absent although ENTRYDUMP showed $0001895E at $FFFFE8) -> the guard read the wrong place (fixed: uses the map's read16 hand"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:550",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "win27: `guard: watching $FFFFE8 for 0001895E (now 00000000, map base=0x..., read16=(nil))` and it never armed although ENTRYDUMP read $00018"
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:555",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "`guard: $FFFFE8 0001895E -> 00000000; previous bus access $C00004; call stack (11): $0016B6 $0016DC $0178C8 $0188C4 $024A78 $024A98 $024B48 "
     },
     {
      "type": "doc",
      "where": "DEBUGGING.md:575",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Host backtrace of the write that turned $FFFFE8 from 895E0001 into 00000001: `vdp_68k_ctrl_w -> vdp_reg_w -> m68k_set_irq_delay` (GPGX) exec"
     }
    ],
@@ -8407,7 +8470,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:539",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Even with patch_watchfold.py the last write to $FFFFEA is the push of $895E, yet the slot reads 0 when sub_24A78 returns. So the change is n"
     }
    ],
@@ -8427,7 +8490,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:880",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "* Invisible to the game: the extra entries pass through the RAM behind the game's queue end (up to $FF50A0 with kv=4); with TALL that RAM is"
     }
    ],
@@ -8447,7 +8510,7 @@
     {
      "type": "doc",
      "where": "DEBUGGING.md:571",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "snippet": "Also found: patch_watchfold.py printed `watch: write16 $FFFFFE` spam (and slowed the game) when GENRECOMP_WATCH is unset (s_watch=0xFFFFFFFF"
     }
    ],
