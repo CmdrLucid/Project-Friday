@@ -1506,8 +1506,8 @@ func _wake(d: Dictionary) -> void:
 	else: _buds(d)
 	if d.look.get("worm", false): _hide(d)
 
-func _power(d: Dictionary) -> int:
-	return d.stats[1] * 128 if d.kind == "foe" else super(d)
+func _power(d: Dictionary) -> int:      # CalculateEnemyDamageOutput $0165D2: attack x Player_Defence, $100 with the first clothes = whole hearts (halved until 2026-12-26 by a wrong guess; user: full for all enemies)
+	return d.stats[1] * 256 if d.kind == "foe" else super(d)
 
 func _down(d: Dictionary) -> bool:
 	return d.act in ["Go_Down", "Under", "Come_Up", "Asleep", "Wakes", "Dozes"] or d.kind == "foe" and Minds.safe(d) or super(d)
