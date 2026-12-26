@@ -5535,8 +5535,8 @@
     ["thieves_things/Dark_Mouth.glb",496,269,16,180,1.2],
     ["outdoor_things/Palace_Column.glb",568,152,16,0,1],
     ["outdoor_things/Palace_Column.glb",568,184,16,0,1],
-    ["town_things/Pale_Slab.glb",600,152,16,0,1],
-    ["town_things/Pale_Slab.glb",600,184,16,0,1]
+    ["castle_front/Pale_Slab.glb",600,152,16,0,1],
+    ["castle_front/Pale_Slab.glb",600,184,16,0,1]
   ],
   "exits": [
     {"to":562,"at":[184.0,926],"dir":[0,-1],"zone":[172.0,918,24,60],"z":16},

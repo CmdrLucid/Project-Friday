@@ -209,6 +209,11 @@ func tick(g) -> void:
 			_done(g, "")
 		"exit":                           # exit:n = the door to room n, found by himself; exit:n,k = the how manieth of several
 			var nth := int(arg.get_slice(",", 1)) if arg.contains(",") else 0
+			if "spec" in g:                  # a house: its one door
+				var o: Array = g.spec.get("out", {}).get("rect", [])
+				if o.is_empty(): _done(g, "FAIL no door ")
+				else: jobs[0] = "door:%.2f,%.2f" % [(o[0] + o[2] / 2.0) / 16.0, (o[1] + o[3] / 2.0) / 16.0]
+				return
 			for e in g.data.exits:
 				if int(e.to) == int(arg.get_slice(",", 0)):
 					nth -= 1
