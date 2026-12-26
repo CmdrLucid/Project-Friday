@@ -2679,12 +2679,15 @@
     ["massan_square/Fence.glb",296,40,32,180,1.0],
     ["massan_square/FenceB.glb",312,40,32,180,1.0],
     ["massan_square/Steps.glb",256,304,-64,0,1.0],
-    ["massan_square/Sacred_Tree.glb",72,344,0,0,1.0],
-    ["massan_square/Sacred_Tree.glb",72,360,0,130,1.0],
     ["swamp_things/Cave_Arch_Ochre.glb",61,352,0,90,1.0],
     ["thieves_things/Dark_Mouth.glb",44,352,0,270,1.2]
   ],
+  "trees": [
+    {"i":0,"at":[72,360,0],"flag":"47.7"},
+    {"i":1,"at":[72,344,0],"flag":"48.0"}
+  ],
   "exits": [
+    {"to":804,"at":[70,352],"dir":[1,0],"zone":[30,334,34,36],"z":0},
     {"to":424,"at":[352,738],"dir":[0,-1],"zone":[332,730,40,60],"z":0}
   ],
   "people": [

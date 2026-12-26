@@ -176,7 +176,7 @@ func _build_training() -> Array:
 		if (number == 175 or data.style == "mir" or not data.get("runs", []).is_empty()) and not _meshes(n).is_empty():      # bent: every wall has its own place
 			var bb: AABB = _meshes(n)[0].get_aabb()
 			walls[part.substr(4)].at = (_at(0, 0, 0) + bb.position + bb.size / 2.0) / CELL
-	if cave != null and data.get("area", "") == "mine":      # built without walls: only their sides, for the gates (marks.gd)
+	if cave != null and data.get("area", "") in ["mine", "klein"]:      # built without walls: only their sides, for the gates (marks.gd)
 		for s in _door_sides(): walls[s] = {"parts": [], "seen": 1.0, "to": Vector3.ZERO, "at": Vector3.ZERO}
 	if cave != null:
 		for w in walls.values() if not cave.keeps(number, assets_base) else []:      # the cave takes their place, their doors stay (marks.gd)
