@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); Rz = lambda a: Matrix.Rotatio
 def build(g):
     D = g["D"]
     if "tree" in D: clearing(g)
-    elif "climb" in D: inside(g)
+    elif not D.get("helga"): inside(g)
     else:
         q = importlib.util.spec_from_file_location("area_helga", os.path.join(HERE, "helga.py")); m = importlib.util.module_from_spec(q); q.loader.exec_module(m); m.build(g)
 

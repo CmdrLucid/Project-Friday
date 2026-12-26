@@ -2606,7 +2606,7 @@
     ["massan_square/Shrub.glb",104,152,0,0,1],
     ["massan_square/Pine.glb",184,152,0,16,1],
     ["massan_square/Pine.glb",152,152,0,270,1],
-    ["tibor_things/Forest_Tree.glb",248,184,0,113,1.0],
+    ["game/near/trees/Forest_Tree.glb",248,184,0,113,1.0],
     ["massan_square/Pine.glb",168,168,0,60,1],
     ["massan_square/Shrub.glb",104,168,0,180,1],
     ["massan_square/Pine.glb",184,168,0,113,1],

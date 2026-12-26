@@ -2,20 +2,22 @@ extends "res://areas/mine.gd"
 # TIBOR, THE TREES OF HIS SONS AND HELGA'S TUNNELS (facts, flags and state: remake/lib/areas/tibor.md, rooms: remake/lib/areas/tibor.py).
 #   533, 510 .. 513, 534 .. 539   the clearings: the trunk is shut or open (TileSwap 1).  533 opens once the lithograph has been seen (4.1), a son once Tibor is healed (36.7) AND both of the pair have been found
 #   808 .. 815                    inside Tibor: lifts between the floors (HandleFloorElevator $006388 up, HandleFloorPit $00634A down), the knight of 809 = his pain, afterwards nobody fights here any more
-#   479, 785 .. 802               Helga's cellar and tunnels, Nigel is a dog there (areas/tibor_dog.gd has what the dog is)
+#   479, 785 .. 802               Helga's cellar and tunnels, Nigel is a dog there (what the dog is: acts.gd _into_dog)
 const TREE_AT := Vector2(300, 280)          # middle of the trunk; its doorway looks to the east, on cell (20, 17)
 const DOORWAY := Vector2(328, 280)
 const HEALED := "36.7"
 const PAIR := {510: "35.1", 511: "35.0", 512: "35.3", 534: "35.2", 537: "35.5", 539: "35.4", 513: "35.7", 536: "35.6", 535: "37.1", 538: "37.0"}      # found flag of the partner; the own one: data.found
+const HELGAS := ["07CD", "07CE", "07CF", "07D0", "07D1", "07D2"]
 const TIBORS := ["07D4", "07D5", "07D6", "07D7", "07D8", "07D9", "07DA", "07DB", "07DC"]
 
 func _init() -> void:
 	super()
 	key_door = "shrine_movers/Door_Shrine.glb"
+	LIES_MORE[207] = ["saturn_stone", "ost_things/Ring_Saturn.glb", "Found the Saturn Stone.", 1.0]      # 192 + item $0F, on the table of 479
 	fighters.merge({32: "monsters/Ghost_Gray.glb", 31: "monsters/Knight_Gold.glb", 143: "monsters/Bone_Heap.glb"}, true)
 
 func _is_tree() -> bool: return data.has("tree")
-func _is_inside() -> bool: return data.has("climb")
+func _is_inside() -> bool: return data.has("climb") and not data.has("helga")
 func _room_vars() -> Array: return super() + ["trunks", "tree_open"]
 
 func _music_piece() -> String:              # room music 7: RoomMusicLUT $002A32 [7] = $1D SND_MusicTreeWarp
@@ -58,7 +60,7 @@ func _build_training() -> Array:
 	var items := super()
 	if _is_tree():
 		for open in [false, true]:
-			var n := _model(assets_base, {"file": "tibor_things/%s_%s.glb" % [data.tree, "Open" if open else "Closed"]})
+			var n := _model(assets_base, {"file": "game/near/trees/%s_%s.glb" % [data.tree, "Open" if open else "Closed"]})
 			if n == null: continue
 			world.add_child(n)
 			n.position = _at(TREE_AT.x, TREE_AT.y, 0.0)
@@ -157,28 +159,52 @@ func _into_trunk() -> bool:                 # he walks west into the doorway
 	return false
 
 func _condition(n: int, d: Dictionary) -> bool:
+	if n == 1 and number == 802 and int(d.i) == 0:      # TA_01 counts every figure; here only she treads on it
+		var h := _her_at(d.pos)
+		return not h.is_empty() and h.get("hop", -1) < 0 and Vector2(h.pos.x - d.pos.x, h.pos.y - d.pos.y).length() < 11.0
 	if n == 112: return grounded and walk_left == 0 and leaving == "" and Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0)) == Vector2i(20, 17) and sin(facing) < -0.7      # TA_70: before the trunk, looking at it
 	return super(n, d)
 
-func _speaker(id: String) -> String: return "Tibor\n" if id in TIBORS else super(id)
+func _speaker(id: String) -> String: return "Tibor\n" if id in TIBORS else "Helga\n" if id in HELGAS else "Friday\n" if id == "07D3" else super(id)
 
 func _run(d: Dictionary) -> void:           # HiCutscene n = scene 256 + n
 	var prog: Array = d.script if d.has("script") else d.get("prog", [])
-	if int(d.get("pc", 0)) < prog.size() and prog[d.pc][0] == "HiCutscene" and int(prog[d.pc][1]) in [10, 11]:
+	if int(d.get("pc", 0)) < prog.size() and prog[d.pc][0] == "HiCutscene" and int(prog[d.pc][1]) in [10, 11, 38, 39, 40, 41]:
 		if talk_mode != "": return
 		var n := int(prog[d.pc][1])
 		d.pc += 1
 		d.left = -1.0
 		print("tibor: scene %d, healed %s, lithograph %s" % [256 + n, _flag(HEALED), _flag("4.1")])
-		_say_then((["07D7"] if _flag(HEALED) else ["07D5", "07D6"] if _flag("4.1") else ["07D4"]) if n == 10 else ["07D8", "07D9", "07DA", "07DB", "07DC"], {})      # CSA_010A, CSA_010B
+		match n:
+			10: _say_then(["07D7"] if _flag(HEALED) else ["07D5", "07D6"] if _flag("4.1") else ["07D4"], {})      # CSA_010A
+			11: _say_then(["07D8", "07D9", "07DA", "07DB", "07DC"], {})      # CSA_010B
+			38: _say_then(["07CD", "07CE", "07CF"], d)      # CSA_0126 .. 0128: Helga in her cave
+			39: _say_then(["07D0", "07D1"], d)
+			40: _say_then(["07D2"], slot.get(3, {}))
+			41:                                    # CSA_0129: her spell is broken
+				_no_dog()
+				_friday_is_out()
+				friday_out = true
+				_say_then(["07D3"], {})
 		return
 	super(d)
+
+# ---- 802: she jumps on the wrong switch, the ball that was meant for him bounces on her head --------------------------------------------------------------------------------
+func _her_at(p: Vector3) -> Dictionary:
+	for q in people: if q.type == 63 and absf(q.pos.x - p.x) < 14.0 and absf(q.pos.y - p.y) < 14.0: return q
+	return {}
+func _under(d: Dictionary, p: Vector3) -> float:
+	var g := super(d, p)
+	if number == 802 and d.type == 74:
+		var h := _her_at(p)
+		if not h.is_empty(): g = maxf(g, h.pos.z + h.tall)
+	return g
 
 # ---- inside ---------------------------------------------------------------------------------------------------------------------------------------------------
 const ELEVATOR := 0x0F
 func _exits() -> void:
 	if _is_tree() and _into_trunk(): return
-	if _is_inside() or number in [785, 787, 792, 797]: if _lift_up(): return
+	if _lift_up(): return
 	super()
 
 func _lift_up() -> bool:                    # on a lift, higher than the walls of the room (g_RoomMaxHeight), over a cell of the elevator's kind: the room above

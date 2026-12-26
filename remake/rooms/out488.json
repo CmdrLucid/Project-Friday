@@ -3286,7 +3286,7 @@
     ["massan_square/Pine.glb",552,584,128,254,0.95],
     ["massan_square/Pine.glb",568,568,128,210,0.95],
     ["massan_square/Pine.glb",584,568,128,263,0.95],
-    ["tibor_things/Forest_Tree.glb",408,488,128,272,1.0],
+    ["game/near/trees/Forest_Tree.glb",408,488,128,272,1.0],
     ["harbour_things/Pier_Straight.glb",512,176,128,0,1]
   ],
   "exits": [

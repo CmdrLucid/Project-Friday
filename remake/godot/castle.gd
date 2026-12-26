@@ -9,7 +9,7 @@ const LINES := {58: ["0621"], 61: ["05EA", "05EB"], 62: ["05EF", "05F0", "05F1",
 	82: ["0623", "0625", "0626"], 84: ["062B"], 90: ["0630", "0631"], 92: ["0643", "0644"], 93: ["0645"], 96: ["0646", "0647", "0648", "0649", "064A"], 97: ["064B", "064C", "064D", "064E"], 100: ["065B"], 101: ["065C"], 221: ["075F", "0760"]}      # 221: Verla, room 723: the sword they found lies in the well
 const DUKE := {156: ["06A5", "06A6"], 158: ["06A7", "06A8"], 159: ["06A9", "06AA", "06AB", "06AC"], 160: ["06AD", "06AE", "06AF", "06B0", "06B1", "06B2", "06B3", "06B4"], 161: ["06B5", "06B6", "06B7"], 162: ["06B8", "06B9"], 163: ["06BA", "06BB"]}      # 53, back from Mir's tower: the duke drops them all
 const PIT := Rect2(256, 224, 64, 64)      # 53: the floor before the throne that opens (TileSwap 1)
-const WHO := {"Kayla": ["06AD", "06AE", "06AF", "06B0", "06B3", "06B4", "06B7"], "Wally": ["06B1", "06B5"], "Ink": ["06B2", "06B6"], "Linda": ["05F3", "05F4", "05F5", "05F6", "05F9", "05FC", "05FD", "05FE", "05FF", "0600"], "friday": ["05F7", "05F8", "05FA", "05FB", "0601", "0602", "0629", "062A", "062C", "062F", "064F", "0650", "0651", "0653", "0654", "0655", "0656", "0658", "0659", "065A"],
+const WHO := {"Helga": ["07CC"], "Marty": ["07CB"], "Kayla": ["06AD", "06AE", "06AF", "06B0", "06B3", "06B4", "06B7"], "Wally": ["06B1", "06B5"], "Ink": ["06B2", "06B6"], "Linda": ["05F3", "05F4", "05F5", "05F6", "05F9", "05FC", "05FD", "05FE", "05FF", "0600"], "friday": ["05F7", "05F8", "05FA", "05FB", "0601", "0602", "0629", "062A", "062C", "062F", "064F", "0650", "0651", "0653", "0654", "0655", "0656", "0658", "0659", "065A"],
 	"arthur": ["0603", "0604", "0605", "0607", "0608", "060A", "060B", "060C", "060D", "060E", "060F", "0610", "0611", "0613", "0622", "0623", "0624", "0625", "0626"], "julie": ["0606", "0609"], "nigel": ["0612", "0652", "0657"], "Butler": ["0614", "0615", "0616"],
 	"Duke": ["06A7", "06A8", "06A9", "06AA", "06AB", "06AC", "06B8", "06B9", "06BB", "0617", "0618", "0619", "061A", "061B", "061C", "061D", "061E", "061F", "0632", "0633", "0634", "0635", "0636", "0637", "0638", "0639", "063A", "063B", "063C", "063D", "063E", "063F", "0640", "0641", "0642", "0643", "0644", "0646", "0649", "064A", "064B", "064C", "064D", "064E"],
 	"kayla": ["0627", "0628", "062D", "062E"], "ludwig": ["0645", "0647", "0648"], "Maid": ["0620", "0621", "062B", "0630", "0631", "065B"], "Guard": ["065C"], "Fortune teller": ["05EA", "05EB", "05EC", "05ED"], "Shopkeeper": []}
@@ -71,6 +71,7 @@ func _ready() -> void:
 	song_label.visible = false
 	cl.add_child(song_label)
 	_shape_here()
+	_helga_door()
 	if version == 628 and _flag("38.2"): held = true      # the keeper comes to him (PlaybackInput of the original: he waits)
 	if version == 629 and journey.has("again_at"):
 		held = true
@@ -333,7 +334,32 @@ func _her() -> void:                      # she comes out of the pack for a scen
 		_friday_is_out()
 		friday_out = false
 
+# ---- 480: Helga (CSA_0124: the dog warns him, she laughs; CSA_0125: he is a dog; TileSwap 1: the hatch opens and she goes down; 39.6).  The door behind him is shut from 39.4 until she is beaten (39.7); area tibor ----
+var shut_door: Node3D
+func _command(c: Array, d: Dictionary) -> bool:
+	if number == 480 and c[0] == "HiCutscene":
+		print("dog: scene %d" % (256 + int(c[1])))
+		if int(c[1]) == 36: _says(["07CB", "07CC"], "")
+		elif int(c[1]) == 37: _into_dog()
+		return false
+	return super(c, d)
+func _helga_door() -> void:
+	if number != 480 or not _flag("39.4") or _flag("39.7"): return
+	spec.out.flag = "39.7"
+	shut_door = _model(_assets(), {"file": "wall_openings/Door_Castle.glb"})
+	if shut_door:
+		world.add_child(shut_door)
+		shut_door.position = _at(spec.inner[2] - 2.0, 120.0, 0.0)
+		shut_door.rotation.y = -PI / 2
+
 func _tile_swap(n: int, d: Dictionary) -> void:
+	if number == 480 and n == 1:
+		var h := _model(_assets(), {"file": "kerker_things/Hatch_Open.glb"})
+		if h:
+			world.add_child(h)
+			h.position = _at(96.0, 168.0, 0.0)
+		_play("gate")
+		return
 	if version != 53 or n != 1:
 		super(n, d)
 		return

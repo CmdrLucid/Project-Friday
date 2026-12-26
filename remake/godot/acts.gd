@@ -9,7 +9,7 @@ var PEOPLE := {2: ["massan_contrast/massan_villager/Massan.glb", 32], 71: ["mass
 	107: ["game/near/townsfolk/Woman_Blond.glb", 32], 79: ["game/near/townsfolk/Woman_Brown.glb", 32], 12: ["game/near/townsfolk/Woman_Red.glb", 32], 11: ["game/near/townsfolk/Man_Red.glb", 32], 50: ["game/near/castle_folk/Soldier.glb", 34], 52: ["game/near/castle_folk/Dexter.glb", 34],
 	110: ["game/near/castle_folk/Arthur.glb", 34], 112: ["game/near/duke/Duke.glb", 34], 133: ["game/near/castle_folk/Zak.glb", 38], 82: ["game/near/ink/Ink.glb", 27], 106: ["game/near/wally/Wally.glb", 33], 111: ["game/near/castle_folk/Kayla_Bath.glb", 20], 81: ["", 16],
 	3: ["game/near/townsfolk/Boy.glb", 22], 13: ["game/near/townsfolk/Girl.glb", 22], 121: ["game/near/townsfolk/Sailor.glb", 32], 122: ["game/near/pockets/Pockets.glb", 32], 119: ["game/near/monsters/Golem_Green.glb", 36], 35: ["game/near/monsters/Mummy_White.glb", 32], 37: ["game/near/monsters/Mummy_Red.glb", 32], 118: ["game/near/castle_folk/Lara.glb", 30], 105: ["game/near/kayla/Kayla.glb", 32], 80: ["game/near/townsfolk/Man_Brown.glb", 32], 115: ["game/near/townsfolk/Old_Man_Yellow.glb", 30], 147: ["game/near/monsters/Golem_White.glb", 36],
-	48: ["game/near/castle_folk/Dwarf.glb", 34], 72: ["game/near/castle_folk/Dwarf_Woman.glb", 34], 132: ["game/near/castle_folk/Gnome.glb", 34], 53: ["nole_things/Raft.glb", 8], 158: ["game/near/duke/Duke.glb", 34]}      # Destel; the duke on his rafts (488, 525)
+	63: ["game/near/townsfolk/Old_Woman.glb", 28], 48: ["game/near/castle_folk/Dwarf.glb", 34], 72: ["game/near/castle_folk/Dwarf_Woman.glb", 34], 132: ["game/near/castle_folk/Gnome.glb", 34], 53: ["nole_things/Raft.glb", 8], 158: ["game/near/duke/Duke.glb", 34]}      # Destel; the duke on his rafts (488, 525)
 const AREAS := ["thieves", "kerker", "mir", "verla", "ost", "destel", "brunnen", "see", "mine", "tibor"]      # remake/lib/areas/__init__.py
 var data := {}                        # of the room (route.gd, dungeon.gd)
 var number := 0
@@ -598,6 +598,7 @@ static var story_book = null
 func _take_journey() -> void:
 	super()
 	var known: Dictionary = journey.get("flags", {})
+	if journey.has("from_save"): known.erase("as_dog")      # a journey that is read in again: he is himself (there the shape is no flag, only in the memory)
 	if known.has("story"):
 		if not known.has("road"):             # saved before the landslide was there: whoever is beyond it has the way free
 			known["road"] = true
@@ -662,8 +663,16 @@ func _story_talk(room: int) -> bool:       # what the people say now; the table 
 				e = a[1]
 				break
 		now[int(k)] = e
+	_quest_talk(room, now)
 	talk_table = now
 	return true
+
+# Helga's quest is a chapter of its own (GetFlagProgress, third list: 36.4, 39.4, 39.7): the girl in the shape of a dog in Massan (CS_0004), her Marty in the hut (CS_003C); area tibor
+func _quest_talk(room: int, now: Dictionary) -> void:
+	if room == 592 and _flag("36.4"): now[4] = {"lines": ["01AE", "01AF", "01B0", "01B1", "01B2", "01B3"], "set": ["39.4"]}
+	if room != 480: return
+	if _flag("36.4"): now[1] = {"lines": ["04C5" if _flag("39.7") else "04C4" if _flag("39.4") else "04C6"]}
+	if _flag("39.7"): now[2] = {"lines": ["01B5", "01B6", "01B7"]} if _flag("28.2") else {"lines": ["01B4"], "set": ["28.2"]}
 
 func _set_flag(k: String) -> void:
 	super(k)
@@ -1026,13 +1035,47 @@ func _note(jump: bool, slash: bool) -> void:
 var sham: Node3D                          # the figure of Pockets he wears
 var sham_ap: AnimationPlayer
 func _shape_here() -> void:
+	if journey.get("flags", {}).has("as_dog"):
+		_look_like_dog()
+		return
 	if not journey.get("flags", {}).has("3.4"): return
 	if number == 454: _real_again()
 	else: _look_like_pockets()
 
-func _look_like_pockets() -> void:
+func _look_like_pockets() -> void: _wear("game/near/pockets/Pockets.glb")
+
+# Helga makes a dog of him (480, CSA_0125) until she is beaten (802, CSA_0129).  g_LockPlayerActions = 7: he picks nothing up, has no sword, no menu; he walks, jumps, opens chests, treads on switches and speaks as ever.
+# Out of that part of the island he cannot get: the door of the hut is shut until 39.7.
+func _as_dog() -> bool: return sham != null and journey.get("flags", {}).has("as_dog")
+func _look_like_dog() -> void:
+	_wear("game/near/massan_animals/Dog.glb")
+	without_her = true
+	if fly_mode != "": _call_friday()
+func _into_dog() -> void:
+	var f: String = preload("res://where.gd").assets().path_join("sounds/voice_5b.wav")      # SND_DogTransform
+	if FileAccess.file_exists(f):
+		var pl := AudioStreamPlayer.new()
+		pl.stream = _wav(f)
+		add_child(pl)
+		pl.play()
+	print("dog: Nigel is a dog")
+	_set_flag("as_dog")
+	_look_like_dog()
+func _no_dog() -> void:
+	print("dog: Nigel is himself again")
+	if journey.has("flags"): journey.flags.erase("as_dog")
+	if sham != null: sham.queue_free()
+	sham = null
+	sham_ap = null
+	without_her = false
+	hero.visible = true
+func _open_menu() -> void: if not _as_dog(): super()
+func _quick(item: String) -> void: if not _as_dog(): super(item)
+func _friday_button() -> void: if not _as_dog(): super()
+
+func _wear(file: String) -> void:
 	if sham != null: return
-	sham = _model(preload("res://where.gd").assets(), {"file": "game/near/pockets/Pockets.glb"})
+	sham = _model(preload("res://where.gd").assets(), {"file": file})
 	if sham == null: return
 	world.add_child(sham)
 	sham_ap = _find_player(sham)
@@ -1049,7 +1092,7 @@ func _real_again() -> void:
 func _wear_shape() -> void:
 	if sham == null: return
 	hero.visible = false
-	sham.visible = lying == ""
+	sham.visible = lying == "" and (not "safe" in self or int(get("safe")) <= 0 or int(get("safe")) > 999 or int(get("safe")) % 6 < 3 or not _as_dog())
 	sham.transform = hero.transform
 	var fast := Vector2(pos.x - prev_pos.x, pos.y - prev_pos.y).length()
 	var want := "Walk" if fast > 0.2 else "Stand"

@@ -61,7 +61,7 @@ def box(file):
     return min(a["min"][0] for a in A), max(a["max"][0] for a in A), min(a["min"][2] for a in A), max(a["max"][2] for a in A)
 # ---- the things of the rooms on the land, by their real triangles (user 2026-12-25: rock through the inn, bushes in crates, stones and the well, grass on a floor of stone): a box round a model says nothing about where it stands
 SOFT = ("Pine.glb", "Shrub.glb", "Tulip", "Flower", "Reeds", "Reed_", "Stumps", "Sea_", "Sand_", "Raft.glb", "Bed_", "Stair_Posts")      # no body: other plants, water
-NATURE = ("Rock_", "Cave_", "Gate_Recess", "Cliff", "_Tree.glb", "Bridge.glb", "Boardwalk", "Pier_", "Ship", "Jetty", "Dead_Tree", "Stone_Face", "Dark_Mouth", "Waterfall")      # rock may stand in rock, bridges and piers hang over the ground
+NATURE = ("Forest_Large", "Rock_", "Cave_", "Gate_Recess", "Cliff", "_Tree.glb", "Bridge.glb", "Boardwalk", "Pier_", "Ship", "Jetty", "Dead_Tree", "Stone_Face", "Dark_Mouth", "Waterfall")      # rock may stand in rock, bridges and piers hang over the ground
 FLOOR = ("Church_Path", "Paving", "Pale_Slab", "Cobble", "Quay", "Bridge_Apron", "City_Gate", "Guard_Gate", "Castle_Court", "Well_", "Slab_")      # their lowest part is a floor of stone
 TALL = {"pine": 34.0, "shrub": 15.0, "rock": 6.0}
 def house(file): return not any(w in file for w in SOFT + NATURE)      # ground may not come up inside
@@ -189,7 +189,7 @@ def main(name, PART_=None):
                 if spot[m][0] < spot[n][1] + 2 * GROW and spot[n][0] < spot[m][1] + 2 * GROW and spot[m][2] < spot[n][3] + 2 * GROW and spot[n][2] < spot[m][3] + 2 * GROW: todo.append(m); rest.remove(m)
         PART_ = todo; LEFT_ = len(rest); inner = (min(spot[n][2] for n in PART_) - GROW, max(spot[n][3] for n in PART_) + GROW + 1, min(spot[n][0] for n in PART_) - GROW, max(spot[n][1] for n in PART_) + GROW + 1); print("landscape: made new round the rooms", PART_, "still to do: %d" % LEFT_, flush=True)
     plant = lambda file: file.endswith(("Pine.glb", "Shrub.glb")); things = {(n, int(i[1] // 16), int(i[2] // 16)) for n in R for i in D[n]["items"] if plant(i[0])}; bushes = set(); lone = set(); climbs = []; solid = set(); holes = set(); steps = []      # cells he stands on above the ground: with their bush, without anything in the list, trunks of big trees
-    trunk = lambda n, x, y: any(i[0].endswith(("_Tree.glb", "Bear.glb")) and math.hypot(i[1] - x * 16 - 8, i[2] - y * 16 - 8) < (53 if "Tree" in i[0] else 12) for i in D[n]["items"]); bridged = lambda n, x, y: any(any(w in i[0] for w in ("Bridge", "Boardwalk", "Pier", "Raft_Dock")) and math.hypot(i[1] - x * 16 - 8, i[2] - y * 16 - 8) < (60 if "Boardwalk" in i[0] else 40) for i in D[n]["items"])
+    trunk = lambda n, x, y: any(i[0].endswith(("_Tree.glb", "Bear.glb")) and math.hypot(i[1] - x * 16 - 8, i[2] - y * 16 - 8) < (53 if "Tree" in i[0] else 12) for i in D[n]["items"]) or any("trees/Forest_" in i[0] and math.hypot(i[1] - 36 - x * 16 - 8, i[2] - 36 - y * 16 - 8) < (53 if "Tree.glb" in i[0] else 90) for i in D[n]["items"]); bridged = lambda n, x, y: any(any(w in i[0] for w in ("Bridge", "Boardwalk", "Pier", "Raft_Dock")) and math.hypot(i[1] - x * 16 - 8, i[2] - y * 16 - 8) < (60 if "Boardwalk" in i[0] else 40) for i in D[n]["items"])
     POND = {n: ponds(D[n], C[n], BOX[n], n in MOAT) for n in R if n not in COAST | GARDEN}; print("landscape: cells of ponds inside the rooms:", {n: len(v) for n, v in POND.items() if v})
     COVER = {n: kept_covered(D[n]) for n in R}      # cells where a thing stands: what he can stand on there is that thing, no rock and no bush (terrace of the inn: rock went through it; stone rows of the castle, crates, the well: bushes in them; user 2026-12-25)
     for n in R:
@@ -222,7 +222,7 @@ def main(name, PART_=None):
     for n in R:                      # big buildings that reach beyond the map of their room (castle, city walls): level ground under them; ships: free water
         for i in D[n]["items"]:
             f = i[0]; ship = "Ship" in f or "Pier_" in f; a, b, c, d = box(f)
-            if not ship and (max(b - a, d - c) * i[5] < 30 or any(w in f for w in ("_Tree", "Boardwalk", "Bridge", "Rock_", "Cave_", "Gate_Recess", "Reeds", "Stumps", "Sea_", "Tulip", "Flower", "Pine", "Shrub", "Sand_", "Dock", "Raft", "Fountain"))): continue
+            if not ship and (max(b - a, d - c) * i[5] < 30 or any(w in f for w in ("_Tree", "Forest_Large", "Boardwalk", "Bridge", "Rock_", "Cave_", "Gate_Recess", "Reeds", "Stumps", "Sea_", "Tulip", "Flower", "Pine", "Shrub", "Sand_", "Dock", "Raft", "Fountain"))): continue
             w, v = math.cos(math.radians(i[4])), math.sin(math.radians(i[4])); X, Y = i[1] + P[n][0], i[2] + P[n][1]; r_ = max(abs(a), abs(b), abs(c), abs(d)) * i[5] + 16
             for y in range(int((Y - r_) // 16), int((Y + r_) // 16) + 1):
                 for x in range(int((X - r_) // 16), int((X + r_) // 16) + 1):
@@ -519,7 +519,7 @@ def main(name, PART_=None):
     for x, y in sorted(lone):
         if (x, y) not in taken: taken.add((x, y)); plants["shrub"].append([x * 16 + 8, y * 16 + 8, 0, rnd.randint(0, 359), 1.0, 2])
     for y, x in np.argwhere(park & (cells_off < 1.6)):      # a row of little firs closes the park (one sees that it goes no further there: on hedges he can jump), hedges only where firs would hide him
-        if any(known[y + b, x + a] and kind[y + b, x + a] != "w" for a, b in near8): low_ = hides((y, x)); plants["shrub" if low_ else "pine"].append([(x + x0) * 16 + 8, (y + y0) * 16 + 8, 0, 0, 1.0 if low_ else .74]); busy[y, x] = True
+        if any(y + b < known.shape[0] and x + a < known.shape[1] and known[y + b, x + a] and kind[y + b, x + a] != "w" for a, b in near8): low_ = hides((y, x)); plants["shrub" if low_ else "pine"].append([(x + x0) * 16 + 8, (y + y0) * 16 + 8, 0, 0, 1.0 if low_ else .74]); busy[y, x] = True
     for n in R:                      # two or three more of ours in each room, far from each other
         if n in GARDEN: continue
         spots = [q for q, v in core.items() if v[3] == n and v[1] == "g" and not v[2] and q not in taken]; rnd.shuffle(spots); mine = [q for q in single if core[q][3] == n]

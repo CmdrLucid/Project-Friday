@@ -35,6 +35,12 @@
   ],
   "passes": 24
  },
+ "ways": [
+  {"rect": [81, 158, 30, 17], "z": [-6, 8], "dir": [0, 1], "room": 0, "dun": 479, "flag": "39.6"}
+ ],
+ "arrive": {
+  "dun479": {"at": [96, 168], "z": 0, "dir": [0, -1], "passes": 16}
+ },
  "people": [
   {
    "file": "townsfolk/Old_Woman.glb",
@@ -100,6 +106,7 @@
  },
  "windows": [],
  "pieces": [
+  {"when": "39.6", "file": "kerker_things/Hatch_Open.glb", "x": 96, "y": 168, "z": 0, "yaw": 0},
   {"file": "town_furniture/Bed.glb", "x": 96.0, "y": 88.0, "yaw": 0},
   {"file": "town_furniture/Table_Long.glb", "x": 144.0, "y": 72.0, "yaw": 0, "stretch": [1.0, 1.1, 1.0]},
   {"file": "town_furniture/Bookcase.glb", "x": 192.0, "y": 72.0, "yaw": 0, "stretch": [2.0, 1, 1]},
