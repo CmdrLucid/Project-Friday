@@ -189,7 +189,6 @@ var was_full := false
 var dressed: Array = []               # [mesh, surface, its own paint]
 var paints: Array[BaseMaterial3D] = []
 var whoosh := AudioStreamPlayer.new()
-var kindle := AudioStreamPlayer.new()
 static var made := {}                 # one shader each for all places
 
 static func _look(name: String, blend := "blend_mix") -> ShaderMaterial:
@@ -245,9 +244,6 @@ func _init() -> void:
 	whoosh.stream = _roar(0.75, 1.0)
 	whoosh.volume_db = -9.0
 	add_child(whoosh)
-	kindle.stream = _roar(0.42, 0.45)
-	kindle.volume_db = -12.0
-	add_child(kindle)
 
 func _roar(long: float, deep: float) -> AudioStreamWAV:      # fire that flares up: soft noise, made here, not from the game
 	var n := int(22050 * long)
@@ -312,9 +308,8 @@ func tick(skel: Skeleton3D, on: bool, full: bool, drawn: bool, cutting: bool, gr
 		if last_tip == Vector3.INF or last_tip.distance_to(tip) > 60.0 * s:
 			last_tip = tip
 			last_foot = foot
-		if full and not was_full:             # the charge is there: it flares up once, also in the scabbard
+		if full and not was_full:             # the charge is there: it flares up once, also in the scabbard; no sound (user 2026-12-26)
 			for i in 12: _add(foot.lerp(tip, chance.randf() * (1.0 if drawn else 0.25)) + _ball() * 0.8 * s, _ball() * 0.22 * s + Vector3.UP * 0.16 * s, chance.randf_range(16, 34), chance.randf_range(0.35, 0.7) * s, true, 1.0, 0.004 * s)
-			kindle.play()
 		if cutting:
 			if not was_cutting: stroke += 1
 			var mid: Vector3 = skel.global_position

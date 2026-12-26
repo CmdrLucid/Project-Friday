@@ -47,9 +47,10 @@ var shake_t := 0.0
 var impact: Impact
 const Impact := preload("res://impact.gd")
 # Narrow escape (user 2026-12-22, own idea): he rolls or jumps back and the attack goes through the place he just left (or through him while nothing
-# can hurt him), at most NARROW passes after the dodge began. Then the enemies are slow, he is not, and his next stroke that hits counts double.
+# can hurt him), at most NARROW passes after the dodge began. Then his next stroke that hits counts double (first sword) or the blade takes half of its charge (Magic Sword).
+# The slow time of the enemies that belonged to it is off (user 2026-12-26); SLOW_LONG = 72 passes brings it back.
 const NARROW := 18
-const SLOW_LONG := 72                 # passes, the rest of the dodge included
+const SLOW_LONG := 0                  # passes, the rest of the dodge included
 const SLOW_BY := 3                    # one pass of an enemy in so many of Nigel
 const READY_LONG := 100               # so long the double hit waits
 var dodge_at := Vector3.ZERO
@@ -368,13 +369,15 @@ func _narrow(d: Dictionary) -> void:
 	if not feel.narrow or dodge_since > NARROW or slow > 0 or safe > 0 or leaving != "":
 		return
 	dodge_since = 999
+	if _magic_sword():                     # with it no slow time and no double hit, the blade takes the fire at once (user 2026-12-26): two escapes fill it
+		if int(journey.get("golden", 0)) <= 0: journey.charge = mini(CHARGED, _charge() + ESCAPE_FILLS)
+		if testing: print("training: pass %d narrow escape from type %d, charge %d" % [pass_no, d.type, _charge()])
+		return
 	slow = SLOW_LONG
 	slow_k = 0
 	ready_left = READY_LONG
 	ready_id = -1
 	focus.start()
-	if feel.hit:
-		frozen = maxi(frozen, 3)
 	if testing:
 		print("training: pass %d narrow escape from type %d" % [pass_no, d.type])
 
@@ -615,6 +618,7 @@ func _poison_works() -> void:
 const Fire := preload("res://fire.gd")
 const CHARGED := 12800
 const BOOST := 1.75
+const ESCAPE_FILLS := 6400            # a narrow escape: half of the charge = 200 passes of waiting
 const BURNS := 52
 var blaze: Node3D
 var fire_id := -1                     # the stroke that carries the charge
@@ -656,10 +660,11 @@ func _tint_arc(mi: MeshInstance3D) -> void:      # the trail of the blade is red
 	var j := int(mi.name.right(1))
 	var own: Color = ARC_LOOK[j][0]
 	var on := _magic_sword()
-	var great := on and fire_id == stroke_id
-	var c := own.lerp(Color(1.0, 0.16, 0.03) if j % 2 == 0 else Color(1.0, 0.34, 0.07), 0.0 if not on else 1.0 if great else 0.85)
+	var c := own.lerp(Color(1.0, 0.05, 0.01) if j == 4 else Color(1.0, 0.10, 0.015) if j % 2 == 0 else Color(1.0, 0.26, 0.04), 1.0 if on else 0.0)
 	mi.material_override.set_shader_parameter("col", Vector3(c.r, c.g, c.b))
-	mi.material_override.set_shader_parameter("strength", ARC_LOOK[j][1] * (0.85 if great else 0.62 if on else 1.0))
+	mi.material_override.set_shader_parameter("strength", 1.25 if on and j == 4 else 1.7 if on else ARC_LOOK[j][1])
+	mi.material_override.set_shader_parameter("dense", 2.6 if on else 1.0)
+	mi.material_override.set_shader_parameter("opacity", minf(0.96, ARC_LOOK[j][2] * (1.3 if on else 1.0)))      # red is darker to the eye than the white of the first sword: denser (user 2026-12-26: 'etwas schlechter zu sehen')
 
 func _strike() -> void:
 	var now := "Stab" if stab_f >= 0.0 else "Air" if cut != "" and air_stroke else cut

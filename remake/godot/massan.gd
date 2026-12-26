@@ -1474,12 +1474,14 @@ uniform vec3 col;
 uniform float strength;
 uniform float opacity;
 uniform bool wash;
+uniform float dense = 1.0;            // the red trail of the Magic Sword: the band is denser
 float ease_ramp(float a, float b, float t) { return mix(a, b, t * t * (3.0 - 2.0 * t)); }
 void fragment() {
 	float o = opacity;
 	if (wash) {   // Blender colour ramp (EASE) across the band: 0 -> 0, 0.42 -> 0.054, 0.8 -> 0.151, 1 -> 0.265
 		float y = 1.0 - UV.y;
 		o = y < 0.42 ? ease_ramp(0.0, 0.054, y / 0.42) : y < 0.8 ? ease_ramp(0.054, 0.151, (y - 0.42) / 0.38) : ease_ramp(0.151, 0.265, (y - 0.8) / 0.2);
+		o *= dense;
 	}
 	ALBEDO = col * strength;
 	ALPHA = o;

@@ -167,6 +167,21 @@ func tick(g) -> void:
 			else: roam_low = 0
 			if roam_low == 25: print("robot: NO GROUND in room %d at (%.1f, %.1f, %.0f), came from %s" % [g.number, at.x / 16.0, at.y / 16.0, g.pos.z, str(g.get("came_from"))])
 			if n >= int(arg.get_slice(",", 0)): _done(g, "")
+		"evade":                          # evade:passes  aims at and goes to the nearest enemy and rolls away when it strikes (narrow escapes: 'narrow escape' in the log)
+			var best = null
+			for f in g._fighters():
+				if g._out(f) or f.get("health", 1) <= 0: continue
+				if best == null or Vector2(f.pos.x, f.pos.y).distance_to(at) < Vector2(best.pos.x, best.pos.y).distance_to(at): best = f
+			if best == null or n >= int(arg):
+				_done(g, "")
+				return
+			var to := Vector2(best.pos.x, best.pos.y) - at
+			stuck = maxi(0, stuck - 1)
+			if g.lock_script.size() != 2: g.lock_script = PackedStringArray(["0", "999999999"])      # a roll needs a target
+			if stuck == 0 and to.length() < 60.0 and (best.act == "Jump" and best.f >= g.WINDUP - 10.0 + n / 60 % 5 * 3 and best.f < g.WINDUP + 12.0 or best.act == "Attack" and best.f >= float(8 + n / 60 % 5 * 5)): stuck = 60      # the moment differs, one of them is right
+			if stuck == 60: print("robot: rolls, type %d %s f %.0f, %.0f away, lock %s roll %.0f" % [best.type, best.act, best.f, to.length(), not g.lock.is_empty(), g.roll_f])
+			if stuck > 54: g.script_steps = [[9, 1.0, 0.0, 5]]
+			else: _steps(g, to if to.length() > 26.0 else Vector2.ZERO, 0)
 		"wait":
 			_steps(g, Vector2.ZERO, 0)
 			if n >= int(arg): _done(g, "")
