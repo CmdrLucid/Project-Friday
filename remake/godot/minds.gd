@@ -34,7 +34,7 @@ static func tick(g, d: Dictionary) -> void:      # every pass, whatever it does
 	if not d.has("wisp") or not d.wisp.visible: return
 	var w: Node3D = d.wisp
 	d.wisp_f += 1
-	d.wisp_at += Vector3(d.wisp_dir.x, d.wisp_dir.y, 0.0) * 1.9
+	d.wisp_at += Vector3(d.wisp_dir.x, d.wisp_dir.y, 0.0) * 3.0
 	var p: Vector3 = d.wisp_at
 	w.position = g._at(p.x, p.y, p.z)
 	w.scale = Vector3.ONE * (1.0 + 0.16 * sin(d.wisp_f * 0.6))

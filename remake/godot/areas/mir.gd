@@ -4,7 +4,7 @@ extends "res://dungeon.gd"
 # monsters, Miro who looks like Nigel, the priest's goods and the two fights at the top.
 
 const LOOK := {   # as OTHER in route.gd: units per pass, distance he strikes from, reach ahead / to the sides, height, sees him from
-	0: {"pace": 0.95, "from": 34.0, "front": 36.0, "side": 15.0, "high": 32.0, "notice": 999.0},       # Miro
+	0: {"pace": 0.75, "from": 34.0, "front": 36.0, "side": 15.0, "high": 32.0, "notice": 999.0},       # Miro
 	124: {"pace": 1.1, "from": 0.0, "front": 0.0, "side": 0.0, "high": 40.0, "notice": 999.0}}         # Mir
 const LIFT_UP := {755: [751, 178.0], 759: [764, 160.0]}      # RoomClimbDestination $00A35A: standing on the lift, higher than the walls (g_RoomMaxHeight): the room above
 const HIS := "game/near/castle_folk/Mir.glb"
@@ -636,6 +636,7 @@ func _miro(d: Dictionary, to: Vector2) -> void:
 				d.act = "Strike"
 				d.f = 0.0
 				d.n = 3
+				d.round = 0
 				return
 			if d.wait == 0 and (far > 72.0 and far < 116.0 and dice.randf() < 0.014 or far > 40.0 and far < 66.0 and dice.randf() < 0.026):
 				d.act = "Leap"
@@ -660,21 +661,22 @@ func _miro(d: Dictionary, to: Vector2) -> void:
 			elif d.f == 38.0:
 				_play("sword")
 				d.act = "Strike"
-				d.f = 4.0
-				d.n = 1
+				d.f = 2.0
+				d.n = 0                           # one stroke out of the leap
+				d.round = 0
 			d.face = lerp_angle(d.face, atan2(d.hop_way.x, d.hop_way.y), 0.3)
-		"Strike":
-			if d.f < 6.0: d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.3)
-			if d.f == 5.0: _play("sword")
-			if d.f == 10.0: _hits(d, 36.0, 14.0)
-			if d.f >= 30.0:
-				d.n -= 1
+		"Strike":                                  # three rounds of 56 passes there (behaviour $181: stand 16, go after him 40): he stays at Nigel's heels, strikes as soon as a blow can harm, again and again
+			d.round = int(d.get("round", 0)) + 1
+			d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.3 if d.f < 6.0 or d.f > 21.0 else 0.05)
+			if d.f == 3.0: _play("sword")
+			if d.f == 7.0: _hits(d, 36.0, 14.0)
+			if d.round % 75 > 21 and d.f > 16.0 and far > 26.0: d.walking = _step_boss(d, to.normalized() * LOOK[0].pace)
+			if d.f >= 28.0 and safe == 0 and far < 40.0 and d.n > 0: d.f = 0.0
+			if d.f >= 30.0 and d.n <= 0 or d.round >= 225 or far > 90.0 and d.f > 30.0:
 				d.back_n = maxi(0, int(d.get("back_n", 0)) - 1)
-				if d.n > 0 and far < 44.0: d.f = 0.0
-				else:
-					d.act = "Walk"
-					d.wait = 46
-			elif d.f > 18.0 and far > 30.0: _step_boss(d, to.normalized() * 0.8)
+				d.act = "Walk"
+				d.f = 2.0
+				d.wait = 12
 		"Hit":
 			if d.f >= 20.0:
 				d.act = "Walk"
@@ -690,32 +692,57 @@ func _hits(d: Dictionary, front: float, side: float) -> void:
 
 # Mir (EnemyAI_Mir_A $1ABF36): nearer than 96 he draws back, farther than 112 he comes closer; between the two he stops, lifts his hand and sends a ball of fire after 15 passes, 30 long
 # (in the original along one of the four directions).  Beaten when 28 of his 128 are gone (condition 68).
+# How he runs (EB_B33, loc_183C2): straight along one of the four directions, on until it is blocked, then along the other one that leads away; in a corner he is caught and does not cast: there Nigel reaches him.
+# Own: after three blows in the corner he shoots out of it past Nigel (there he trembles to and fro and gets out by chance).
+func _mir_runs(d: Dictionary, to: Vector2) -> void:
+	var ways := [Vector2(-signf(to.x) if to.x != 0.0 else 1.0, 0.0), Vector2(0.0, -signf(to.y) if to.y != 0.0 else 1.0)]
+	if d.get("run", Vector2.ZERO) == ways[1]: ways.reverse()
+	for w in ways:
+		var was: Vector3 = d.pos
+		if _step_boss(d, w * MIR_PACE) and (d.pos.x != was.x or d.pos.y != was.y):
+			d.run = w
+			d.walking = true
+			d.blows = 0
+			return
+	if int(d.get("blows", 0)) < 3: return
+	for w in [-ways[1], -ways[0]] if absf(to.x) > absf(to.y) == (ways[0].x != 0.0) else [-ways[0], -ways[1]]:      # first the way that does not lead straight into him
+		if _step_boss(d, w * MIR_PACE):
+			d.run = w
+			d.dash = 34
+			d.blows = 0
+			return
+
+const MIR_PACE := 3.0                 # speed 4 there, twice as fast as Nigel (watched 2026-12-26; 1.15 until then)
 func _mir(d: Dictionary, to: Vector2) -> void:
 	var near := maxf(absf(to.x), absf(to.y))
 	match d.act:
 		"Stand", "Walk":
 			d.act = "Walk"
 			d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.14)
-			if near < 96.0 and d.get("corner", 0) < 50:
-				var away := -to.normalized()
-				var side := Vector2(-away.y, away.x) * (1.0 if int(d.i + pass_no / 240) % 2 else -1.0)
-				d.walking = _step_boss(d, (away + side * 0.35).normalized() * 1.15)
-				d.corner = int(d.get("corner", 0)) + (0 if d.walking else 4)
-			elif near > 112.0: d.walking = _step_boss(d, to.normalized() * 1.15)
+			if int(d.get("dash", 0)) > 0:         # out of the corner, past him
+				d.dash = int(d.dash) - 1
+				d.walking = _step_boss(d, d.run * MIR_PACE)
+				if not d.walking: d.dash = 0
+			elif near < 96.0: _mir_runs(d, to)
+			elif near > 112.0: d.walking = _step_boss(d, to.normalized() * MIR_PACE)
 			else:
 				d.act = "Cast"
 				d.f = 0.0
 				d.corner = 0
 		"Cast":
-			d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.2)
-			if d.f == 20.0: _fire(d, to)
-			if d.f >= 46.0: d.act = "Walk"
+			if d.f <= 14.0: d.aim = _straight(to)      # he turns to the line on which the ball will fly: it can be seen before
+			d.face = lerp_angle(d.face, atan2(d.aim.x, d.aim.y), 0.3)
+			if d.f == 20.0: _fire(d, d.aim)
+			if d.f >= 41.0: d.act = "Walk"
 		"Hit":
 			if d.f >= 20.0: d.act = "Walk"
 
+func _straight(to: Vector2) -> Vector2:      # $1AC010: only along the four directions, also when Nigel stands beside that line (watched: who stands 13 beside it is never hit)
+	return Vector2(signf(to.x), 0.0) if absf(to.x) > absf(to.y) else Vector2(0.0, signf(to.y))
+
 var fire: Array[Dictionary] = []
 func _fire(d: Dictionary, to: Vector2) -> void:
-	var way := to.normalized()
+	var way := _straight(to)
 	var n := MeshInstance3D.new()
 	var m := SphereMesh.new()
 	m.radius = 4.4
@@ -737,20 +764,22 @@ func _fire(d: Dictionary, to: Vector2) -> void:
 	n.add_child(l)
 	world.add_child(n)
 	_play("magic")
-	fire.append({"node": n, "pos": Vector3(d.pos.x + way.x * 14.0, d.pos.y + way.y * 14.0, d.floor + 20.0), "way": way, "f": 0, "from": d})
+	var ball := d.duplicate()
+	ball.stats = [d.stats[0], 3, d.stats[2]]      # AttackStrength $0300 of the ball ($1AC0EC), Mir himself has 2
+	fire.append({"of": d, "node": n, "pos": Vector3(d.pos.x + way.x * 14.0, d.pos.y + way.y * 14.0, d.floor + 20.0), "way": way, "f": 0, "from": ball})
 
 func _move_fire() -> void:
 	if slow_k != 0 or talk_mode != "": return
 	for s in fire.duplicate():
 		s.f += 1
-		s.pos += Vector3(s.way.x, s.way.y, 0) * 3.0 * TEMPO
+		s.pos += Vector3(s.way.x, s.way.y, 0) * 4.0 * TEMPO
 		var t = _cell_top(s.pos.x, s.pos.y)
 		var hit: bool = absf(s.pos.x - pos.x) < 11.0 and absf(s.pos.y - pos.y) < 11.0 and pos.z < s.pos.z + 4.0 and s.pos.z < pos.z + 34.0
 		if hit and _untouchable():
 			_narrow(s.from)
 			hit = false
 		if hit: _hurt(s.from)
-		if s.f > 130 or t == null or t > s.pos.z or hit or s.from.act == "Beaten":
+		if s.f > 130 or t == null or t > s.pos.z or hit or s.of.act == "Beaten":
 			impact.dust(Vector3(s.pos.x - ORIGIN.x, FLOOR + s.pos.z - 8.0, s.pos.y - ORIGIN.y))
 			s.node.queue_free()
 			fire.erase(s)
@@ -762,6 +791,7 @@ func _act(d: Dictionary, what: String) -> void:
 	if d.get("boss", "") != "":
 		if d.act in ["Beaten", "Script"] and what == "Hit": return
 		if d.act in ["Leap", "Back"] and what == "Hit": return      # nothing stops him in the air
+		if what == "Hit" and d.boss == "mir": d.blows = int(d.get("blows", 0)) + 1
 		d.act = "Walk" if what == "Stand" else what
 		d.f = 0.0
 		d.hop_t = -1.0 if what == "Hit" else d.hop_t
