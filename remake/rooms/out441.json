@@ -1224,6 +1224,11 @@
     ["massan_square/Pine.glb",69.4886112558657,264.88703831655357,32,48,1.09],
     ["massan_square/Pine.glb",72.06499957836164,294.3431791886566,32,226,1.05],
     ["game/near/massan_homes/Massan_A.glb",72,104,32,0,1],
+    ["ost_things/Fire_Ring.glb",200,104,32,0,0.8],
+    ["ost_things/Field_Helga.glb",80,168,32,0,0.84],
+    ["ost_things/Cloth_Blue.glb",50,141.5,32,0,1],
+    ["ost_things/Cloth_Blue.glb",92,141.5,32,0,1],
+    ["ost_things/Cloth_Blue.glb",109.5,130,32,90,1],
     ["small_things/Skull.glb",243.2,57.6,32,200,1.6]
   ],
   "exits": [

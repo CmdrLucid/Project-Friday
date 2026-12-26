@@ -4633,6 +4633,6 @@
   "bridge": [],
   "extra_cells": [],
   "fixed": [
-    {"kind":"chest","at":[304,368,80],"dir":0,"content":62,"nr":171,"shows":"foes"}
+    {"kind":"chest","at":[304,376,80],"dir":0,"content":62,"nr":171,"shows":"foes"}
   ]
 }
