@@ -342,6 +342,40 @@ func _buttons() -> Array:
 # Whom he has beaten stays away until he has been two rooms further.
 static var books := {}                 # room -> {"data", "cells", "state"}, read once
 var came_from := 0
+# He must never hang in the air (user 2026-12-26: 'springen und springen, komme nur immer hoeher'): where no cell of the room he is counted in lies under him he could stand on nothing and jump on.
+# First the neighbour whose ground it is takes over, else he is back where he last stood.
+var good_at := Vector3.INF
+var no_ground := 0
+func _never_in_the_air() -> void:
+	if scape == null or leaving != "" or held or walk_left > 0: return
+	if _ground_at(pos.x, pos.y, pos.z + 0.5, true) != null:
+		no_ground = 0
+		if grounded: good_at = pos
+		return
+	# a corner of him against a bank beside him is no hole: at the next jump he is above it.  A hole is: no cell under a corner at any height, or he has already climbed by it
+	if _ground_at(pos.x, pos.y, 998.0, true) != null and (good_at == Vector3.INF or pos.z < good_at.z + 40.0):
+		no_ground = 0
+		return
+	no_ground += 1
+	if no_ground < 6: return
+	no_ground = 0
+	var w: Vector3 = pos + scape.shift(number)
+	for to in scape.info.rooms:
+		var n := int(to)
+		if n == number or not _built(n) or sham != null and n in OUT_OF_TOWN or n == 31 and _gate_shut(): continue
+		var q: Vector3 = w - scape.shift(n)
+		if absf(q.x) > 1600.0 or absf(q.y) > 1600.0: continue
+		var c = _book(n).cells.get(Vector2i(floori(q.x / 16.0), floori(q.y / 16.0)))
+		if c != null and not c[1] and c[0] <= q.z + 20.0 and books[n].get("beyond", {}).get(Vector2i(floori(q.x / 16.0), floori(q.y / 16.0)), n) == n:
+			print("route: over the ground of %d, counted in %d" % [n, number])
+			came_from = 0
+			_move_on(n)
+			return
+	if good_at != Vector3.INF:
+		print("route: no ground in %d at (%.0f, %.0f), back to (%.0f, %.0f)" % [number, pos.x, pos.y, good_at.x, good_at.y])
+		pos = good_at
+		prev_pos = pos
+		jump_i = -1
 var came_at := Vector2.INF
 var go_on := 0                         # the room he is about to enter
 var folk := {}                         # room -> [{"nodes", "ap", "e", "foe", "k"}]
@@ -357,9 +391,57 @@ func _book(n: int) -> Dictionary:
 		var d = JSON.parse_string(FileAccess.get_file_as_string(_out_path(n)))
 		books[n] = {"data": d}
 	if not books[n].has("cells") or books[n].state != _state_of(n):
-		books[n].state = _state_of(n)
-		books[n].cells = _cells_of(n, books[n].data)
+		_raw(n)
+		books[n].cells = _shared(n)
 	return books[n]
+
+func _raw(n: int) -> Dictionary:       # what the room itself knows of the ground
+	if not books.has(n): books[n] = {"data": JSON.parse_string(FileAccess.get_file_as_string(_out_path(n)))}
+	if not books[n].has("raw") or books[n].state != _state_of(n):
+		books[n].state = _state_of(n)
+		books[n].raw = _cells_of(n, books[n].data)
+		books[n].line = books[n].get("beyond", {}).duplicate()
+		books[n].line_soft = books[n].get("soft", {}).duplicate()
+		for k in books: if n in books[k].get("with", []): books[k].erase("cells")      # who shares its ground reads it again
+	return books[n].raw
+
+# Round every border both rooms know the same ground (user 2026-12-26: 'unsichtbare Wand', then up into the sky jump by jump): the strip of the neighbour in rooms/insel.walk is narrow and in some 900 cells the neighbour itself had no ground there.
+# Only near places where one can cross anyway (buckets of 8 cells and those round them, more than the 110 units of _over_the_border), so no new way comes into being.
+func _shared(n: int) -> Dictionary:
+	var out: Dictionary = books[n].raw.duplicate()
+	if scape == null or not scape.has(n): return out
+	var own: Array = scape.info.rooms[str(n)]
+	var line: Dictionary = books[n].get("line", {})      # the strip as the file has it
+	var with := {}
+	for e in books[n].data.exits: if scape.has(int(e.to)): with[int(e.to)] = true
+	for k in line: if scape.has(line[k]): with[line[k]] = true
+	books[n].beyond = line.duplicate()
+	books[n].soft = books[n].get("line_soft", {}).duplicate()
+	books[n]["with"] = with.keys()
+	for m in with:
+		if m == n or m in [31, 32] or n in [31, 32] or not FileAccess.file_exists(_out_path(m)): continue      # the castle: gate and guards decide, as in tools/landscape.py
+		var theirs := _raw(m)
+		var other: Array = scape.info.rooms[str(m)]
+		var by := Vector2i(roundi((other[0] - own[0]) / 16.0), roundi((other[1] - own[1]) / 16.0))
+		var dz: float = other[2] - own[2]
+		var near := {}
+		var mark := func(c: Vector2i) -> void:
+			var b := Vector2i(c.x >> 3, c.y >> 3)
+			if near.has(b) and near[b]: return
+			for y in range(-1, 2): for x in range(-1, 2): if not near.has(b + Vector2i(x, y)): near[b + Vector2i(x, y)] = false
+			near[b] = true
+		var line_m: Dictionary = books[m].get("line", {})
+		for k in line: if line[k] == m: mark.call(k)
+		for k in line_m: if line_m[k] == n: mark.call(k + by)
+		for e in books[n].data.exits: if int(e.to) == m: mark.call(Vector2i(floori(e.at[0] / 16.0), floori(e.at[1] / 16.0)))
+		for k in theirs:
+			var c: Vector2i = k + by
+			if out.has(c) or not near.has(Vector2i(c.x >> 3, c.y >> 3)): continue
+			out[c] = [theirs[k][0] + dz, theirs[k][1]]
+			var whose: int = line_m.get(k, m)
+			if whose != n: books[n].beyond[c] = whose
+			if books[m].get("line_soft", {}).has(k): books[n].soft[c] = true
+	return out
 
 func _cells_of(n: int, d: Dictionary) -> Dictionary:
 	var out := {}
@@ -469,6 +551,7 @@ func _physics_process(dt: float) -> void:
 		take_jobs()
 		_settle_in()
 		_look_beyond()
+		_never_in_the_air()
 	_tend_doors()
 	super(dt)
 	_stopped_at_gate()
@@ -539,6 +622,7 @@ func _move_on(to: int) -> void:
 	FLOOR += by.z
 	pos -= by
 	prev_pos -= by
+	good_at -= by
 	cam_z -= by.z
 	lock_at -= by
 	dodge_at -= by
