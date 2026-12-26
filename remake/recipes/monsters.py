@@ -8,6 +8,7 @@ from manual_monsters import knight, lizard, skeleton, giant               # draw
 from manual_monsters2 import golem, mummy, ninja, unicorn
 
 
+# OLD, not used any more: quake_moves.py (2026-12-26) writes Quake_Grey / _Gold now
 # ---- QUAKE (types 167 grey, 171 gold; graphic $0A): horned skull mask, broad as a gate, left forearm a pile of stone blocks he smashes on the ground, short rod in the right --------------------------------------------------------------------------------
 def quake(name, a_, al, ad, cl, cld, bone):
     start(hip=(3.4, 1.0, 17.0), knee=(5.0, -1.4, 10.6), ankle=(5.0, 1.2, 3.6), shoulder=(9.6, -.8, 30.4), elbow=(12.8, .4, 23.2), wrist=(12.8, -3.0, 17.0), neck=(0, -3.0, 33), waist=(0, .9, 21), hips=(0, 1.0, 17.4))
@@ -84,8 +85,8 @@ if __name__ == '__main__':
     go('Golem_Green', golem, '2a8464', '52b08c', '14493a', 'ff3a20')
     go('Golem_White', golem, 'b0a4a0', 'd8cec8', '6c6260', 'ff5a20')
     go('Golem_Gold', golem, 'c08a26', 'ecbc58', '6e4a10', 'ff3a20')
-    go('Quake_Grey', quake, '8b8e96', 'bcbfc6', '3c3e46', '9a7c5a'*0+'74767e', '44464e', 'e8e2d0')
-    go('Quake_Gold', quake, 'd8a468', 'f6d8a4', '8a5a2c', 'f0d0a0', '9a6a3a', 'fff0d0')
+    if 'old_quake' in sys.argv: go('Quake_Grey', quake, '8b8e96', 'bcbfc6', '3c3e46', '9a7c5a'*0+'74767e', '44464e', 'e8e2d0')
+    if 'old_quake' in sys.argv: go('Quake_Gold', quake, 'd8a468', 'f6d8a4', '8a5a2c', 'f0d0a0', '9a6a3a', 'fff0d0')
     go('Unicorn_Blue', unicorn, '5a86cc', '8ab4f0', '2c4a80', '3a3a44', '8a8a96', '7a7c84', 'b0b2ba', '3a3c44', 'c98a2a')
     go('Unicorn_Red', unicorn, 'd0401c', 'f4754a', '7a1c0a', '8a3c18', 'd87a3c', 'c06a30', 'eca058', '5a2c10', '3a9a62')
     go('Unicorn_Green', unicorn, '76b030', 'a8dc60', '3f6816', '8a4c1c', 'd08a40', 'a86a2c', 'd89c50', '5a3414', 'b8501c')

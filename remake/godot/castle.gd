@@ -39,6 +39,7 @@ var song_label: Label
 
 func _fit_spec() -> void:
 	if spec.has("shop") and spec.shop.has("needs") and not _flag(str(spec.shop.needs)): spec.erase("shop")      # 695: closed until then
+	if number == 627: _lantern()
 	for l in spec.get("later", []):
 		if _flag(l.flag):
 			version = int(l.room)
@@ -71,6 +72,11 @@ func _ready() -> void:
 	song_label.visible = false
 	cl.add_child(song_label)
 	_shape_here()
+	if version == 628 and _flag("38.2"): held = true      # the keeper comes to him (PlaybackInput of the original: he waits)
+	if version == 629 and journey.has("again_at"):
+		held = true
+		veil.color = Color(1, 1, 1, veil.color.a)
+		_put_flag(1, 0, true)
 	if journey.get("faint", false): _in_bed("called")
 	elif journey.get("morning", false): _in_bed("morning")
 
@@ -365,6 +371,9 @@ func _fall_through() -> void:
 		_leave(Areas.scene(40), Vector2.ZERO)
 
 func _scene(n: int, d: Dictionary) -> void:
+	if n in [206, 207, 208]:
+		_light_scene(n, d)
+		return
 	if n == 157 and version == 53 or DUKE.has(n):
 		print("story: scene %d in room %d" % [n, version])
 		if n == 157:
@@ -617,6 +626,7 @@ func _up_again() -> void:
 var again_done := false
 func _physics_process(dt: float) -> void:
 	_show_gift()
+	_show_stone()
 	if not again_done:
 		again_done = true
 		if journey.has("again_at"):
@@ -641,3 +651,52 @@ func _physics_process(dt: float) -> void:
 func _process(dt: float) -> void:
 	super(dt)
 	_wear_shape()
+
+# ---- the lantern of the lighthouse of Ryuma (627; without the Sun Stone 628, from 32.5; with it again 629, from 38.1): CSA_00CE, 00CF, 00D0 ------------------------------
+# He comes up with the stone out of the Greenmaze (38.2): the keeper walks to him, takes it, sets it into the lantern; white light, it burns again (38.1).  Now the sailor of Mercator sails to Verla (areas/out_verla.gd).
+func _lantern() -> void:
+	if _flag("38.1"):
+		version = 629
+		spec.people = []
+		spec.chests = [{"x": 280, "y": 152, "z": 0, "yaw": 0, "item": "life_stock"}]      # chest 184
+		spec.solid = [[17, 9, 16]]
+	elif _flag("32.5"):
+		version = 628
+		spec.people = []
+		for p in spec.pieces: if str(p.file).ends_with("Lantern_Room.glb"): p.file = "sun_lantern/Lantern_Room_Broken.glb"
+
+var stone: Node3D
+var stone_f := -1
+func _light_scene(n: int, d: Dictionary) -> void:
+	print("story: scene %d in room %d" % [n, version])
+	match n:
+		206:                                  # he holds it up; then the keeper has it
+			texts["0740"] = {"t": str(texts.get("0740", {}).get("t", "")).replace("{Item}", "Sun Stone")}
+			stone = _model(_assets(), {"file": "sun_lantern/Sun_Stone.glb"})
+			if stone:
+				world.add_child(stone)
+				stone_f = 0
+				_play("found")
+			_say_lines(["0740"], d, func(): stone_f = 1000)
+		207: _say_lines(["0741"], d, func():
+				var bag: Dictionary = journey.get("bag", {})
+				bag.erase("sun_stone")
+				journey.bag = bag
+				_set_flag("38.1")
+				_play("secret")
+				veil.color = Color(1, 1, 1, 0)
+				if stone: stone.visible = false
+				_stay_here())
+		208: _say_lines(["0742", "0743"], d, func(): held = false)
+
+func _show_stone() -> void:
+	if stone == null or stone_f < 0: return
+	stone_f += 1
+	var keeper: Dictionary = slot.get(0, {})
+	if stone_f < 1000 or keeper.is_empty():      # over Nigel's head
+		stone.position = _at(pos.x, pos.y, pos.z + lerpf(26.0, 38.0, smoothstep(0.0, 24.0, float(stone_f))))
+		stone.scale = Vector3.ONE * 0.62 * maxf(0.02, smoothstep(0.0, 18.0, float(stone_f)))
+	else:                                     # before the keeper's chest, he carries it to the lantern
+		var to := _at(keeper.pos.x + sin(keeper.face) * 9.0, keeper.pos.y + cos(keeper.face) * 9.0, keeper.pos.z + 12.0)
+		stone.position = stone.position.lerp(to, clampf(float(stone_f - 1000) / 20.0, 0.15, 1.0))
+	stone.rotation.y += 0.03

@@ -18,6 +18,8 @@ Keep style C and its soft diorama materials with a more mature adventure atmosph
 - Units: 1 unit = 1 pixel of the original = 1/16 of a map cell; game coordinates x east, y south, z up (`landstalker/docs/FORMATS.md`, 'Height map = a real height field'). In Blender y = NORTH (game y negated), so nothing is mirrored and the GLB comes out x east, y up, z south.
 - (Before style C) two ways to make an asset: (a) PROJECTION of the original pixels (`tools/rom_picture.py` cuts plane A of a room out of the user's ROM, optionally Scale2x; the recipe maps every vertex to U = x - y + 1184, V = (x + y) / 2 - z): exact from the game camera, hidden sides mirrored; (b) own generated pixel textures (`lib/blx.py`, `blx.PIXEL` = stepped light, no anti-aliasing, outlines). Previews: `blx.game_view` = the game's own 2:1 projection, so a render can be laid next to the original.
 
+- THE ISLAND AFTER A CHANGE OF AN OUTDOOR ROOM (2026-12-26): **`LAND.md`** = `tools/rooms.py install`, then `tools/land.sh auto` (about a minute a room, not half an hour), what its lines mean, when the whole island is needed.
+
 ## Tools
 - SEVERAL SESSIONS AT ONCE (2026-12-24): `AREAS.md` (one area = own files, own worktree), `tools/slot.py` (places for Blender, Godot, the game).
 - Blender (Flatpak) headless: `python3 remake/tools/build_asset.py <name>` runs `remake/recipes/<name>.py` with `remake/lib/blx.py` (pixel texture generator, mesh builder with planar 1 texel = 1 unit UVs, EEVEE preview renders, GLB export) -> `~/.landstalker_remake/assets/<name>/` (`<name>.glb`, `preview_*.png`).

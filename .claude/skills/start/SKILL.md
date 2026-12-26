@@ -17,7 +17,7 @@ Counterpart at the end of a session: `/sitzung-beenden`.
    - sections `3. How the user works` + `3a` (Deck rules) once per session.
 3. `docs/LESSONS.md`: sections 1-3 and the LAST ~15 entries of section 9 (the Contents block names their lines; newest at the end).
 4. `docs/INDEX.md`: the Status block (section 1) only, the newest entries first (lines in the Contents block); the rest on demand (bug catalog, tool cheat sheet, debug playbook).
-5. Only when the topic needs it: `docs/DEBUGGING_INDEX.md` -> the matching part of `DEBUGGING.md`; idea files (`HUD_IDEAS.md`, `SPRINT_IDEAS.md`, `BOSS_RUSH_IDEAS.md`, `RENDERER_IDEAS.md`, `TIMING_PLAN.md`); for the remake `remake/README.md` + `remake/ASSETS.md`.
+5. Only when the topic needs it: `docs/DEBUGGING_INDEX.md` -> the matching part of `DEBUGGING.md`; idea files (`HUD_IDEAS.md`, `SPRINT_IDEAS.md`, `BOSS_RUSH_IDEAS.md`, `RENDERER_IDEAS.md`, `TIMING_PLAN.md`); for the remake `remake/README.md` + `remake/ASSETS.md`; for outdoor rooms / the island ALWAYS `remake/LAND.md` (one command, a minute, instead of a whole build).
 6. Names / ids: `python3 tools/sym.py <addr|text>`, `docs/ROOMS.md` / `ENTITIES.md` / `ITEMS.md` / `FLAGS.md`. Never read `symbols.json` whole.
 
 ## 2. Check the state

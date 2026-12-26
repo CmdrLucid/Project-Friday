@@ -130,15 +130,17 @@ static func move(g, d: Dictionary, to: Vector2) -> bool:
 			if d.f >= 24.0:
 				g._act(d, "Stand")
 				d.wait = 4
-		"Leap":
-			d.air = true
-			var u: float = d.f / g.LEAP_LONG
-			d.pos.z = g.LEAP_HIGH * 4.0 * u * (1.0 - u)
-			g._slide(d, d.dir * TIME)
-			if u >= 1.0:
-				d.pos.z = 0.0
+		"Leap":      # look.leap = [passes in the air, height, passes it stays down after landing] for one with a jump of its own (Quake)
+			var own: Array = d.look.get("leap", [g.LEAP_LONG, g.LEAP_HIGH, 0.0])
+			var u: float = minf(1.0, d.f / own[0])
+			d.air = u < 1.0
+			d.pos.z = own[1] * 4.0 * u * (1.0 - u)
+			if u < 1.0: g._slide(d, d.dir * TIME)
+			if d.f == own[0]:
 				g._play("land")
 				g.impact.dust(g._at(d.pos.x, d.pos.y, d.floor))
+			if d.f >= own[0] + own[2]:
+				d.pos.z = 0.0
 				g._act(d, "Stand")
 				d.wait = 6
 		"Pounce":
