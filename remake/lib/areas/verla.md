@@ -46,11 +46,12 @@ Flags are written as in the remake: byte.bit in DECIMAL (`docs/FLAGS.md` has the
 Well_Verla, Thunder_Sword, Cave_Arch_High (mouth of a cave in a high cliff, 459 463 470; `recipes/verla_things.py`).
 
 ## Checked
-- `roam:4000` twice in each of the 14 outdoor rooms: no 'no ground in', no 'over the ground', no script error. `NO GROUND` (25 passes) four times: 474 at 33.1, 3.4, 459 at 12.6, 10.1, 711 at 21.9, 35.1: he lands on the slope of a bank between two levels, walking does not free him, a jump does. General (route.gd `_ground_at`), not of these rooms.
+- `roam:4000` twice in each of the 14 outdoor rooms and 458, on the last land build: no script error, no 'over the ground'. Before the merge of 950b13dc ('steps up on a bank') `NO GROUND` in 459 (33.6, 18.9: caught for good), 467, 474, 529, 543, and once a rescue loop in 458 at the border to 457; after the merge 459 467 474 529 711 458 again: nothing any more. The trial land has no 457: look at that border again on the whole island.
 - No way round over the land: from 458 nobody gets to Verla but through 466, nobody to the ledge of chest 137 but over the platforms, nobody up from 463 to 528.
 
 ## Open
 - 461: hedges stand where the original has pines (they would hide him); from the way he can jump over one hedge at 22, 28 and leave out the switch. By the cells of the ROM that jump is possible there too; not tried in the original.
+- 470: the piece of cliff round the cave mouth stands a little loose at its right edge.
 - 468: the stairs lie in the shadow of the cliff and are hard to see from the usual camera.
 - 529: the hole is a pit of earth, in the original a square shaft of grey stone; belongs to the mines (260), leads nowhere yet.
 - Before 38.1 he may walk on to the pier and the empty ship of Mercator (as in the original), but nobody sails.
