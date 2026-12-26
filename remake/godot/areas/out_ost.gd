@@ -108,7 +108,11 @@ func _add_people(base: String) -> void:
 	to_come = []
 	fought = false
 	ladders = []
-	for l in data.get("ladders", []): ladders.append({"x": float(l.x), "y": float(l.y), "dir": [int(l.dx), int(l.dy)], "low": float(l.low), "top": float(l.top), "vine": true, "edge": float(l.get("edge", 10.0))})
+	for l in data.get("ladders", []):      # "dx" / "dy" = a vine of the Greenmaze, "dir" = a real ladder (711, out of the well)
+		var way: Array = l.dir if l.has("dir") else [l.dx, l.dy]
+		var e := {"x": float(l.x), "y": float(l.y), "dir": [int(way[0]), int(way[1])], "low": float(l.low), "top": float(l.top), "edge": float(l.get("edge", 10.0))}
+		if not l.has("dir"): e["vine"] = true
+		ladders.append(e)
 	pits = {}
 	for q in data.get("pits", []): for c in q.cells: pits[Vector2i(int(c[0]), int(c[1]))] = int(q.to)
 	super(base)
