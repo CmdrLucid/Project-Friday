@@ -50,7 +50,9 @@ func _read_room() -> void:
 			floor_kind[k] = 7
 			data.fall = 5
 		cells[k] = [c[2] * 16.0 if floor_kind[k] != 7 else -72.0, int(c[3]) != 0]
+	var opened := {}
 	for q in Cavern.walk(number, _out_path(1).get_base_dir().get_base_dir()):      # drawn floor that was shut in the original
+		opened[Vector2i(int(q[0]), int(q[1]))] = true
 		cells[Vector2i(int(q[0]), int(q[1]))] = [float(q[2]) * 16.0, false]
 		floor_kind[Vector2i(int(q[0]), int(q[1]))] = 0
 	var out := []
@@ -67,7 +69,7 @@ func _read_room() -> void:
 			for k in 4:                       # the floor of the way through the wall and beyond it, for the last steps in the dark
 				for c in q:
 					var at := Vector2i(int(c[0]), int(c[1])) + Vector2i(-to) * (k + 1 if e.side in ["N", "W"] else k)
-					if not cells.has(at) or cells[at][1]:
+					if not cells.has(at) or cells[at][1] or opened.has(at) and cells[at][0] > float(e.z) + 8.0:      # the way through a door goes before a wall opened by the cave (338 north)
 						cells[at] = [float(e.z), false]
 						passage[at] = float(e.z)
 		var zone := r.grow_individual(-2.0 if to.x != 0 else 0.0, -2.0 if to.y != 0 else 0.0, -2.0 if to.x != 0 else 0.0, -2.0 if to.y != 0 else 0.0)

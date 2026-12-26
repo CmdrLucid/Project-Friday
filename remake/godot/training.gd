@@ -632,13 +632,13 @@ func _boots_heal() -> void:
 # Our own: with the combo a charged stroke always counts as a whole one of the original, also the first two that else count half.
 const Fire := preload("res://fire.gd")
 const CHARGED := 12800
-const BOOST := 1.75
+const KINDS_OF_SWORD := {"magic_sword": ["fire", 1.75], "thunder_sword": ["bolt", 2.0], "ice_sword": ["ice", 1.5]}      # MagicSwordBoost $0165C8 by the number of the sword: $1C0 $180 $200 $140
 const ESCAPE_FILLS := 6400            # a narrow escape: half of the charge = 200 passes of waiting
 const BURNS := 52
 var blaze: Node3D
 var fire_id := -1                     # the stroke that carries the charge
 var fire_dress := ""
-func _magic_sword() -> bool: return journey.get("sword", "") == "magic_sword"
+func _magic_sword() -> bool: return KINDS_OF_SWORD.has(journey.get("sword", ""))      # a sword that takes a charge
 func _charge() -> int: return int(journey.get("charge", 0))
 
 func _swing_begins() -> void:
@@ -652,8 +652,10 @@ func _fire_works() -> void:
 		if not on: return
 		blaze = Fire.new()
 		world.add_child(blaze)
+		blaze.skeleton = func() -> Node3D: return _foe_model(preload("res://where.gd").assets().path_join("game/near/monsters/Skeleton_White.glb"))
 	if fire_dress != journey.get("sword", "") + worn:
 		fire_dress = journey.get("sword", "") + worn
+		if on: blaze.be(KINDS_OF_SWORD[journey.sword][0])
 		blaze.dress(hero, on)
 	var cutting := cut != "" or stab_f >= 0.0
 	var swings: bool = stab_f >= 6.0 and stab_f < 18.0 or cut != "" and stab_f < 0.0 and cut_f > CUTS[cut]["arc"].x - 1.0 and cut_f < CUTS[cut]["arc"].y      # the blade is on its way, not on the way out of the scabbard
@@ -675,7 +677,8 @@ func _tint_arc(mi: MeshInstance3D) -> void:      # the trail of the blade is red
 	var j := int(mi.name.right(1))
 	var own: Color = ARC_LOOK[j][0]
 	var on := _magic_sword()
-	var c := own.lerp(Color(1.0, 0.05, 0.01) if j == 4 else Color(1.0, 0.10, 0.015) if j % 2 == 0 else Color(1.0, 0.26, 0.04), 1.0 if on else 0.0)
+	var hue: Array = {"thunder_sword": [Color(0.42, 0.40, 1.0), Color(0.30, 0.26, 1.0), Color(0.62, 0.62, 1.0)], "ice_sword": [Color(0.40, 0.80, 1.0), Color(0.26, 0.68, 0.95), Color(0.62, 0.92, 1.0)]}.get(journey.get("sword", ""), [Color(1.0, 0.05, 0.01), Color(1.0, 0.10, 0.015), Color(1.0, 0.26, 0.04)])
+	var c := own.lerp(hue[0] if j == 4 else hue[1] if j % 2 == 0 else hue[2], 1.0 if on else 0.0)
 	mi.material_override.set_shader_parameter("col", Vector3(c.r, c.g, c.b))
 	mi.material_override.set_shader_parameter("strength", 1.25 if on and j == 4 else 1.7 if on else ARC_LOOK[j][1])
 	mi.material_override.set_shader_parameter("dense", 2.6 if on else 1.0)
@@ -715,7 +718,7 @@ func _strike() -> void:
 			if testing: print("training: pass %d %s parried by type %d" % [pass_no, now, d.type])
 			continue
 		var burning := fire_id == stroke_id and _magic_sword()
-		d.health -= roundi(_stroke_power(d) * (maxf(1.0, s.share) * BOOST if burning else s.share) * (2.0 if twice else 1.0))
+		d.health -= roundi(_stroke_power(d) * (maxf(1.0, s.share) * KINDS_OF_SWORD[journey.sword][1] if burning else s.share) * (2.0 if twice else 1.0))
 		d.since = 0
 		var away := to.normalized() if to.length() > 1.0 else ahead
 		hits += 1

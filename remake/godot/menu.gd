@@ -367,8 +367,9 @@ const LINES := ["Sword", "Breast", "Boots", "Ring"]
 var eq := 1                           # the row he is in: 0 swords, 1 harnesses, 2 boots
 const BOOTS := {"": "Leather Boots", "healing_boots": "Healing Boots"}
 func _has_boots(x: int) -> bool: return x == 0 or x == 1 and int(g.journey.get("bag", {}).get("healing_boots", 0)) > 0
-const SWORDS := {"": "Broad Sword", "magic_sword": "Magic Sword"}
-func _has_sword(x: int) -> bool: return x == 0 or x == 1 and int(g.journey.get("bag", {}).get("magic_sword", 0)) > 0
+const SWORDS := {"": "Broad Sword", "magic_sword": "Magic Sword", "thunder_sword": "Thunder Sword", "ice_sword": "Ice Sword"}
+const SWORD_HUES := [Color.WHITE, Color(1.6, 0.52, 0.40), Color(0.75, 0.75, 1.7), Color(0.70, 1.25, 1.45)]
+func _has_sword(x: int) -> bool: return x == 0 or x < SWORDS.size() and int(g.journey.get("bag", {}).get(SWORDS.keys()[x], 0)) > 0
 func _paint_equip(ci: Control) -> Rect2:
 	var goal := Rect2()
 	var own := _armours()
@@ -389,7 +390,7 @@ func _paint_equip(ci: Control) -> Rect2:
 			ci.draw_style_box(s, r)
 			if inside and y == eq and x == at[1] - 1: goal = r
 			if not has: ci.draw_circle(r.get_center(), 5.0, Color(0.55, 0.45, 0.85, 0.40), true, -1, true)
-			elif y == 0 and g.hud and g.hud.icons.has("Sword"): ci.draw_texture_rect(g.hud.icons["Sword"], r.grow(-4), false, Color(1.6, 0.52, 0.40) if x == 1 else Color.WHITE)
+			elif y == 0 and g.hud and g.hud.icons.has("Sword"): ci.draw_texture_rect(g.hud.icons["Sword"], r.grow(-4), false, SWORD_HUES[x])
 			elif y == 1 and x > 0: _icon(ci, g.ARMOURS[_slots()[x]].file, r.grow(-8))
 			elif y == 3: _icon(ci, "destel_things/%s_Stone.glb" % ("Moon" if g.journey.get("ring", "") == "moon_stone" else "Mars"), r.grow(-8))
 			elif y == 2 and x == 1: _icon(ci, "brunnen_things/Healing_Boots.glb", r.grow(-8))
@@ -437,7 +438,7 @@ func _help() -> String:
 	if page == 0:
 		var l := _mine()
 		return THINGS[l[at[0]]][2] if at[0] < l.size() else ""
-	if page == 1 and eq == 0: return ["The sword he came with", "Burns the enemy when charged"][at[1] - 1] if at[1] <= 2 and _has_sword(at[1] - 1) else "Not found yet"
+	if page == 1 and eq == 0: return ["The sword he came with", "Burns the enemy when charged", "Strikes the enemy with lightning when charged", "Locks the enemy in ice when charged"][at[1] - 1] if at[1] <= 4 and _has_sword(at[1] - 1) else "Not found yet"
 	if page == 1 and eq == 2: return ["What Nigel set out in", "Heal Nigel while he walks"][at[1] - 1] if at[1] <= 2 and _has_boots(at[1] - 1) else "Not found yet"
 	if page == 1 and not _slots()[at[1] - 1] in _armours(): return "Not found yet"
 	if page == 1: return ARMOUR_NAMES[_shown_armour()][1] if _shown_armour() != "" else "What Nigel set out in"
@@ -542,7 +543,7 @@ func _in_equip(k: String) -> void:      # so far there is only one sword, no rin
 			if eq < 2: eq += 1
 			else: inside = false
 		"ok" when eq == 0:
-			if at[1] <= 2 and _has_sword(at[1] - 1):
+			if at[1] <= 4 and _has_sword(at[1] - 1):
 				g.journey.sword = SWORDS.keys()[at[1] - 1]
 				g.journey.charge = 0          # as the original: the charge begins anew (inventory1.asm)
 				Look.sound(get_tree(), "select")

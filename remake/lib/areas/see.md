@@ -20,3 +20,5 @@ Assets: `see_rooms/`, `see_things/`, `cavern/dun291 ..`.  Build `skripte/bau_see
 - No walls in the middle of a room where the original has none (first trial of 315 338): only the outer walls are built.
 - The dashed line of gold along the deep is left out, here and in the waterfall shrine (dungeon_rooms.py GOLD empty): new floors of 176 179 180 181 lie in `lktest/aussen/brunnen/wasserfall_neu`, to be copied to the live `dungeon_rooms/` with the merge.
 - Rooms joined and in the look of the other shrines.
+- Doors (tool of the session, every way out, headless): 159 ways; all without a gate pass. The rest have a gate that is shut on purpose (riddle or one way). Found by it: the cave opened wall cells behind the doors 315 W, 338 N, 350 W (step in the doorway); the way through a door goes first now (dungeon.gd `_read_room`).
+- Swords (fire.gd `kind`): fire = Magic Sword 1.75, bolt = Thunder Sword 2.0, ice = Ice Sword 1.5 (MagicSwordBoost). Hits after the original's pictures: skeleton and black shape by turns in branched lightning (a drawn jagged wreath was turned down: 'does not look like lightning'), crystals of ice that grow round him and burst.

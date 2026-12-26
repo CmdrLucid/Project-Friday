@@ -1557,14 +1557,14 @@ func _slide(d: Dictionary, v: Vector2) -> bool:
 		return false
 	var top := -999.0
 	for o in [Vector2(-HALF, -HALF), Vector2(HALF, -HALF), Vector2(-HALF, HALF), Vector2(HALF, HALF)]:
-		var t = _cell_top(x + o.x, y + o.y)
+		var t = _foe_top(x + o.x, y + o.y)
 		if t == null or t - d.floor > FOE_UP or t - d.floor < -FOE_DOWN or absf(t - d.floor) > 0.01 and not _climbs(d):
 			return false
 		top = maxf(top, t)
 	for e in data.exits:                  # the passages stay free
 		if Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).grow(34.0).has_point(Vector2(x, y)):
 			return false
-	if _npc_at(x, y, z, d) != null:
+	if _npc_at(x, y, maxf(z, top) if top > d.floor else z, d) != null:
 		return false
 	d.pos.x = x
 	d.pos.y = y
@@ -1578,6 +1578,9 @@ func _slide(d: Dictionary, v: Vector2) -> bool:
 const FOE_UP := 24.0                  # one step and a half: what they jump
 const FOE_DOWN := 48.0
 const HOP := 16.0
+func _foe_top(x: float, y: float): return _cell_top(x, y)      # what an enemy can stand on; areas/brunnen.gd: vases and crates too
+func _foe_cell(c: Vector2i): return _foe_top(c.x * 16.0 + 8.0, c.y * 16.0 + 8.0)
+func _foe_aim(c: Vector2i) -> Vector2: return Vector2(c.x * 16.0 + 8.0, c.y * 16.0 + 8.0)
 func _climbs(d: Dictionary) -> bool:      # only after him, not while strolling about: nobody falls down by chance
 	return d.push.length() < 0.6 and (d.get("chase", false) or d.kind == "slime" and absf(pos.z - d.floor) > 6.0) and d.act in ["Walk", "Jump"]
 
@@ -1604,12 +1607,12 @@ func _spread() -> void:
 	for n in range(1, 26):
 		var next := []
 		for q in edge:
-			var z = _cell_top(q.x * 16.0 + 8.0, q.y * 16.0 + 8.0)
+			var z = _foe_cell(q)
 			if z == null: z = pos.z
 			for s in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 				var o: Vector2i = q + s
 				if ways.has(o): continue
-				var t = _cell_top(o.x * 16.0 + 8.0, o.y * 16.0 + 8.0)
+				var t = _foe_cell(o)
 				if t == null or z - t > FOE_UP or t - z > FOE_DOWN: continue      # from there to here
 				ways[o] = n
 				next.append(o)
@@ -1621,14 +1624,15 @@ func _by_steps(d: Dictionary, to: Vector2) -> Vector2:      # where to go while 
 	var c := Vector2i(floori(d.pos.x / 16.0), floori(d.pos.y / 16.0))
 	if not ways.has(c): return to.normalized() * 400.0 if absf(pos.z - d.floor) > 26.0 else to
 	var best: Vector2i = c
-	var here = _cell_top(d.pos.x, d.pos.y)
+	var here = _foe_top(d.pos.x, d.pos.y)
 	for s in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 		var o: Vector2i = c + s
 		if ways.get(o, 999) < ways[best]:
-			var t = _cell_top(o.x * 16.0 + 8.0, o.y * 16.0 + 8.0)
+			var t = _foe_cell(o)
 			if t != null and here != null and t - here <= FOE_UP and here - t <= FOE_DOWN: best = o
 	if best == c: return to
-	var way := Vector2(best.x * 16.0 + 8.0 - d.pos.x, best.y * 16.0 + 8.0 - d.pos.y)
+	var aim := _foe_aim(best)
+	var way := Vector2(aim.x - d.pos.x, aim.y - d.pos.y)
 	return way.normalized() * maxf(ways[c] * 16.0, 60.0)
 
 func _move_foe(d: Dictionary, to: Vector2) -> void:

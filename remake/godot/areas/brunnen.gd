@@ -209,6 +209,7 @@ func _add_thing(base: String, e: Dictionary) -> void:
 
 func _update_npcs() -> void:
 	super()
+	_step_moved()
 	if number == 274:                         # crates lie on a grid of 8 there: nearly over a hole is over it
 		for w in things:
 			if w.type != 22 or w.act != "" or w.pos.z < 130.0: continue
@@ -229,11 +230,38 @@ func _update_npcs() -> void:
 func _alive() -> int:                       # those who are on their way down from their niches count too, else the gate would open at once; before the plate they do not, as in the original: the chest of 284 falls down as a bait
 	return super() + (foes.filter(func(f): return f.has("perch")).size() if temp.has("1.0") else 0)
 
-# 289: the ledge is 32 high, his jump 28 (there too: measured 2026-12-26): the vase is the step up, but it is also what holds the switch above.  OURS: from the edge he can reach down for it.
-func _lift_ahead() -> Dictionary:
-	var w := super()
-	if not w.is_empty() or number != 289 or sham != null or pos.z < 127.0: return w
-	for q in _liftables():
-		var to := Vector2(q.pos.x - pos.x, q.pos.y - pos.y)
-		if q.act == "" and q.pos.z < pos.z - 20.0 and to.length() < 30.0 and to.normalized().dot(Vector2(sin(facing), cos(facing))) > 0.6: return q
+# 289 (user 2026-12-26, and so the program of the original): the ledge is 32 high, his jump 28: he sets the vase before it as a step.  The enemies come up after him the same way (sub_18360 behind FollowJump: whatever is at most $10
+# high in front of them they jump on, a thing as well as a floor), and one of THEM treads on the switch: the platform to the door is there as long as he stands on it.
+var steps_were := []
+func _steps_now() -> Array: return things.filter(func(w): return w.lift and w.on and w.act == "" and w.tall <= 16.5)
+func _foe_top(x: float, y: float):
+	var t = super(x, y)
+	if t == null: return t
+	for w in _steps_now():
+		if absf(x - w.pos.x) <= w.half and absf(y - w.pos.y) <= w.half and w.pos.z >= t - 1.0: t = maxf(t, w.pos.z + w.tall)
+	return t
+func _step_in(c: Vector2i) -> Dictionary:
+	for w in _steps_now():
+		if floori(w.pos.x / 16.0) == c.x and floori(w.pos.y / 16.0) == c.y: return w
 	return {}
+func _foe_cell(c: Vector2i):
+	var w := _step_in(c)
+	return super(c) if w.is_empty() else w.pos.z + w.tall
+func _foe_aim(c: Vector2i) -> Vector2:
+	var w := _step_in(c)
+	return super(c) if w.is_empty() else Vector2(w.pos.x, w.pos.y)
+func _step_moved() -> void:                 # the way over a vase is another one once it stands elsewhere; who stood on it comes down
+	var now := _steps_now().map(func(w): return Vector3i(w.pos))
+	if now == steps_were: return
+	steps_were = now
+	ways_at = Vector2i(999, 999)
+	for d in foes:
+		if not d.has("floor") or d.has("perch") or _out(d): continue
+		var top := -999.0
+		for o in [Vector2(-HALF, -HALF), Vector2(HALF, -HALF), Vector2(-HALF, HALF), Vector2(HALF, HALF)]:
+			var t = _foe_top(d.pos.x + o.x, d.pos.y + o.y)
+			if t != null: top = maxf(top, t)
+		if top < -900.0 or top > d.floor - 1.0: continue
+		d.hop_from = d.floor - top
+		d.hop_n = 0
+		d.floor = top

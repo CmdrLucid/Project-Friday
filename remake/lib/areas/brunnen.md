@@ -25,7 +25,7 @@ NOT tested: the whole well in one run, chests of 275 279 280; no pictures of the
 - Items: pictures of graphic $23 need InvItemPal $007896.
 
 ## Ours, not as the original
-- 289: from the ledge he reaches down for the vase (`_lift_ahead`): it is the step up and also what holds the switch above; how the original means it was not found.
+- 289 (user 2026-12-26, checked in sub_18360): he sets the vase before the ledge as a step; the enemies follow him over it (whatever is at most 16 high they jump on, things too: brunnen.gd `_foe_top`), one of them treads on the switch, the platform to the door stays as long as he stands there. Tested: lizard and knight come up, lizard on the switch, through to 287.
 - Quake: flinches at most every 150 passes, also strikes one or two steps up or down; the stun lasts half as long.
 - Healing Boots: chosen in the menu (page Equip, row Boots, `journey.boots`); only then they heal (one heart every 341 passes of walking; there 256, he walks faster there) and are seen on Nigel (`godot/shoes.gd`: a second mesh of his own boot surfaces in the colours of the item).
 - Pockets jumps from his ledge down into the passage and is gone.

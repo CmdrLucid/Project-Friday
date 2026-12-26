@@ -2,6 +2,7 @@ extends "res://massan.gd"
 # A place Nigel can leave for another one (2026-12-22): walks him through the passage, fades to black and changes the scene.
 # What has to survive the change (where he comes from, hearts, music position, the rest of a test script) travels as meta data of the root.
 # village.gd = Massan with the cave open, training.gd = the training ground behind it. massan.gd itself is unchanged.
+const GAUGED := ["magic_sword", "thunder_sword", "ice_sword"]      # swords that take a charge
 const FADE := 14                      # passes to black (24 until 2026-12-26: shorter changes of room)
 const Hud := preload("res://hud.gd")
 var hud: Control
@@ -219,7 +220,7 @@ func _quick(item: String) -> void:
 		else: _play("move")
 		return
 	if item == "golden_statue":              # ItemUseGoldenStatue: 600 passes with a full charge; without a sword that can be charged it is not wasted
-		if journey.get("sword", "") != "magic_sword":
+		if not GAUGED.has(journey.get("sword", "")):
 			_play("move")
 			return
 		journey.golden = 600
@@ -322,7 +323,7 @@ func _physics_process(dt: float) -> void:
 	if hud:
 		var v := _hud_values()
 		hud.show_values(v[0], v[1], v[2])
-		hud.show_sword(journey.get("sword", "") == "magic_sword", float(journey.get("charge", 0)) / 12800.0)
+		hud.show_sword(str(journey.get("sword", "")), float(journey.get("charge", 0)) / 12800.0)
 		hud.show_poison(int(journey.poison.left) if journey.has("poison") else 0)
 		hud.show_items(int(journey.get("bag", {}).get(_slot(0), 0)), HUD_PICS.get(_slot(1), _slot(1)), HUD_PICS.get(_slot(0), _slot(0)), int(journey.get("bag", {}).get(_slot(1), 0)))
 	if walk_left > 0:

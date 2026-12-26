@@ -30,12 +30,20 @@ func _ready() -> void:
 			img.generate_mipmaps()
 			icons[n] = ImageTexture.create_from_image(img)
 
-var sword_on := false                  # the Magic Sword in his hand
+var sword_on := false                  # a sword that takes a charge in his hand
+var sword_kind := ""
+const GAUGES := {"magic_sword": [Color(1.0, 0.35, 0.10), Color(0.86, 0.10, 0.14), Color(1.0, 0.52, 0.48), Color(0.95, 0.24, 0.16), Color(1.6, 0.52, 0.40)],      # glow, blade, its light, stone, disc
+	"thunder_sword": [Color(0.45, 0.42, 1.0), Color(0.32, 0.28, 0.92), Color(0.66, 0.68, 1.0), Color(0.22, 0.78, 0.40), Color(0.75, 0.75, 1.7)],
+	"ice_sword": [Color(0.40, 0.80, 1.0), Color(0.16, 0.56, 0.84), Color(0.62, 0.90, 1.0), Color(0.40, 0.80, 1.0), Color(0.70, 1.25, 1.45)]}
 var charge := 0.0                      # 0 .. 1
 var full_t := 0.0                      # passes since it is full, for the glow and the flash
 var gain := 0.0                        # 1 .. 0: a narrow escape has just filled a piece
 var gain_from := 0.0
-func show_sword(on: bool, much: float) -> void:
+func show_sword(which: String, much: float) -> void:
+	var on := GAUGES.has(which)
+	if on and which != sword_kind:
+		sword_kind = which
+		sword_on = false                    # drawn anew, no flash for the change
 	if on and much - charge > 0.05 and sword_on:      # a leap, not the slow growing
 		gain = 1.0
 		gain_from = charge
@@ -63,17 +71,18 @@ func _gauge(o: Vector2) -> void:
 		p.append_array([Vector2(minf(end, a + long - 20.0) + grow * 0.4, y + h + grow), Vector2(a - grow, y + h + grow)])
 		return p
 	var full := sword_on and charge >= 1.0
+	var hue: Array = GAUGES.get(sword_kind, GAUGES.magic_sword)
 	if full:                               # a glow round the blade that breathes (no flames on it: user 2026-12-26)
 		var beat := 0.5 + 0.5 * sin(full_t * 0.12)
-		for i in 4: draw_colored_polygon(shape.call(4.0 + i * 3.0, 1.0), Color(1.0, 0.35, 0.10, 0.10 + 0.05 * beat))
+		for i in 4: draw_colored_polygon(shape.call(4.0 + i * 3.0, 1.0), Color(hue[0], 0.10 + 0.05 * beat))
 	draw_colored_polygon(shape.call(3.0, 1.0), dark)
 	draw_colored_polygon(shape.call(0.0, 1.0), Color(0.26, 0.23, 0.32))
 	draw_line(Vector2(a + 4, y - 1.5), Vector2(a + long - 16, y - 1.5), Color(0.40, 0.37, 0.48), 2.0, true)
 	if sword_on and charge > 0.012:
-		draw_colored_polygon(shape.call(0.0, charge), Color(0.86, 0.10, 0.14))
+		draw_colored_polygon(shape.call(0.0, charge), hue[1])
 		var end := a + long * charge - (7.0 if charge > 0.93 else 2.0)
 		if end > a + 6.0:
-			draw_line(Vector2(a + 2, y - 0.5), Vector2(end, y - 0.5), Color(1.0, 0.52, 0.48), 7.0, true)
+			draw_line(Vector2(a + 2, y - 0.5), Vector2(end, y - 0.5), hue[2], 7.0, true)
 			draw_line(Vector2(a + 2, y - 1.0), Vector2(end - 1, y - 1.0), Color(1.0, 0.95, 0.90), 3.0, true)
 	if gain > 0.0 and charge > gain_from:      # the piece he has won shines white
 		var x0 := a + long * gain_from
@@ -92,7 +101,7 @@ func _gauge(o: Vector2) -> void:
 	draw_circle(Vector2(o.x + 5.6, y - 1.8), 2.2, bright, true, -1, true)
 	draw_polyline(PackedVector2Array([Vector2(a - 1, y - 20), Vector2(a - 6, y - 14), Vector2(a - 6, y + 14), Vector2(a - 1, y + 20)]), gold_, 8.5, true)
 	draw_polyline(PackedVector2Array([Vector2(a - 3, y - 18), Vector2(a - 8, y - 13), Vector2(a - 8, y + 10)]), bright, 2.0, true)
-	draw_circle(Vector2(a - 6, y), 4.4, Color(0.95, 0.24, 0.16) if sword_on else Color(0.55, 0.32, 0.72), true, -1, true)
+	draw_circle(Vector2(a - 6, y), 4.4, hue[3] if sword_on else Color(0.55, 0.32, 0.72), true, -1, true)
 	draw_circle(Vector2(a - 7.2, y - 1.4), 1.4, Color(1, 0.9, 0.9), true, -1, true)
 
 var poison := 0                       # how many hearts it will still take
@@ -199,7 +208,7 @@ func _draw() -> void:
 	var mid := Vector2(vw - 142.0, 138.0)
 	var step := DISC * 2.25               # user 2026-12-22: a little apart, the discs must not touch
 	var lift := -DISC * 0.75              # user 2026-12-22: left and right a little higher
-	_disc(mid + Vector2(-step, lift), "Sword", "X", -1, Color(1.6, 0.52, 0.40) if sword_on else Color.WHITE)
+	_disc(mid + Vector2(-step, lift), "Sword", "X", -1, GAUGES[sword_kind][4] if sword_on else Color.WHITE)
 	_disc(mid + Vector2(step, lift), second, ">", second_n if second == "EkeEke" or second_n > 1 else -1)             # Quick 2, d-pad right (place.gd _slot): the Idol Stone while it is needed
 	_disc(mid + Vector2(0, -step), first, "^", eke if first != "" else -1)         # Quick 1, d-pad up (place.gd QUICK), dim when none is left
 	# ---- golds and, in the shrines, keys: bottom right, no box.  As the modern HUD of the classic game (patch_modernhud.py LK_MHBAG, patch_autokey.py; user 2026-12-25): the last digits stand exactly below each other, right of them the money bag / the lying key ----
