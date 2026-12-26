@@ -498,6 +498,7 @@ void fragment() { ALBEDO = vec3(0.0); ALPHA = 0.0; }
 """
 func _put_item(k: int, i: Array) -> void:
 	super(k, i)
+	if k == 638 and _flag("14.1") and str(i[0]).ends_with("Fountain_Lady.glb") and scape.parts.has(k): _no_jet(scape.parts[k].get_child(-1))
 	if k != 638 or not str(i[0]).ends_with("Fountain_Dry.glb") or not scape.parts.has(k): return
 	var m := MeshInstance3D.new()              # the water of the land lies in the basin as well: a lid that is not seen keeps it out of the picture (drawn before the water, only its depth)
 	var p := PlaneMesh.new()
@@ -511,6 +512,17 @@ func _put_item(k: int, i: Array) -> void:
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	scape.parts[k].get_child(-1).add_child(m)
 	m.position.y = 40.5
+
+func _no_jet(lady: Node3D) -> void:       # no water runs any more: her jet (material flow_stream, flow.gd) and its rings go
+	for n in lady.find_children("*", "GeometryInstance3D", true, false): if not str(n.name).begins_with("Fountain"): n.visible = false
+	for m: MeshInstance3D in lady.find_children("*", "MeshInstance3D", true, false):
+		var none := StandardMaterial3D.new()
+		none.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		none.albedo_color = Color(0, 0, 0, 0)
+		for n in m.mesh.get_surface_count():
+			var mat := m.mesh.surface_get_material(n)
+			if mat != null and mat.resource_name == "flow_stream":
+				m.set_surface_override_material(n, none)
 
 func _back_door() -> void:                  # 638: he pushes against it
 	if number != 638 or _flag("7.6") or leaving != "" or walk_left > 0 or talk_mode != "" or not grounded: return

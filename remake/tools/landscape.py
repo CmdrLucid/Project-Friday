@@ -144,7 +144,7 @@ def main(name):
                 if not b and top > h and k != "w": (solid if (x, y) in COVER[n] else bushes if item else lone if not trunk(n, x, y) else solid).add(q)
             elif (x, y) in way: core.setdefault(q, (SEA - 26, "w", True, n) if bridged(n, x, y) and n in SWAMP | {493, 641} else (16.0 * way[(x, y)] + T[n][2], "d", False, n))
             elif k != "w" and BOX[n][0] <= x <= BOX[n][1] and BOX[n][2] <= y <= BOX[n][3]: core.setdefault(q, (16.0 * h + T[n][2], k, True, n)); holes.add(q)      # a hole in the map inside the room is its rock or its lawn
-            elif k == "w" and (x, y) in POND.get(n, ()): core.setdefault(q, (SEA - (58 if [x, y] in D[n].get("deep", []) else 26), "w", True, n))      # a pond, or the moat of the town: the water of the original, shore on the cell
+            elif k == "w" and (x, y) in POND.get(n, ()): core.setdefault(q, (SEA - 26, "w", True, n))      # a pond, or the moat of the town: the water of the original, shore on the cell
             else: (ringw if k == "w" else ringl).setdefault(q, n)
         for e in D[n].get("skip", []):      # an opening in the rock (cave arch, gate): behind the edge the ground stays low, the model has its own back
             a, b = (e[0], e[1]), (e[2], e[3]); ka, kb = [(c[0] + T[n][0], c[1] + T[n][1]) for c in (a, b)]; va, vb = core.get(ka), core.get(kb)
@@ -618,6 +618,8 @@ def main(name):
     print("landscape: reeds %d, dead trees %d" % (len(plants["reed"]), len(plants["dead"])))
     lift = lambda X, Y: float(field[at(X, Y)]); plants = {k: [[q[0], q[1], round(q[2] + lift(q[0], q[1]), 1), q[3], q[4]] for q in v] for k, v in plants.items()}
     step = 16; low = field[step // 2::step, step // 2::step]; level = dict(x=x0 * 16, y=y0 * 16, res=step * RES, w=low.shape[1], h=low.shape[0], data=[round(float(v), 2) for v in low.ravel()]); green = small_((marsh & (cells_off < 40)).astype(np.float32), 3)[step // 2::step, step // 2::step]; level["swamp"] = [round(float(v), 2) for v in green.ravel()]
+    for n in R:                      # "deep" cells of a basin that runs dry later (638, the fountain): the land lies below the floor of its model, also under the statue
+        for x, y in D[n].get("deep", []): a, b = (y + T[n][1] - y0) * K, (x + T[n][0] - x0) * K; h[a:a + K, b:b + K] = np.minimum(h[a:a + K, b:b + K], SEA - 58)
     exact = h; sunk = L_.stone & ~L_.flat; under = ND.binary_erosion(L_.house | sunk, iterations=2) | ND.binary_erosion(sunk); h = np.where(L_.flat & ~sunk & ~L_.house, L_.foot, h); h = np.where(sunk, np.minimum(h, L_.foot - 1.2), h); h = np.where(under, np.minimum(h, L_.foot - 7), h)      # below floors and houses the land lies deeper: no blade of grass and no earth comes through the paving
     h = h + field
     full_ = np.pad(h, ((0, ty * TX + 1 - S[0]), (0, tx * TX + 1 - S[1])), mode="edge"); lows, highs = [[round(float(f(full_[y * TX:(y + 1) * TX + 1, x * TX:(x + 1) * TX + 1])), 1) for y in range(ty) for x in range(tx)] for f in (np.min, np.max)]
