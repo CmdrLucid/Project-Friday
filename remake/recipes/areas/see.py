@@ -4,6 +4,7 @@ import importlib.util, math, os
 import numpy as np
 from mathutils import Matrix, Vector as V3
 import cavekit as C
+import shrinekit as S
 from joinery import own, plain, gold
 from gameprop import Paint, material
 from groundkit import tilenoise
@@ -31,6 +32,13 @@ def build(g):
                 for i in range(3):
                     if side == "W": P.box(16 * x1 - 5 * (i + 1), 16 * x1 - 5 * i, -16 * y1 + .4, -16 * y0 - .4, z - 4, z + 12.6 - 4.2 * i, .6, C.edge_mat(P, i), "y", 32)
                     else: P.box(16 * x0 + .4, 16 * x1 - .4, -16 * y1 + 5 * i, -16 * y1 + 5 * (i + 1), z - 4, z + 12.6 - 4.2 * i, .6, C.edge_mat(P, i), "x", 32)
+            if ROOM == 310:                                  # a ring of thorns of steel round the hole, one on every shut cell
+                s = own(P, "shrine_spike", S._spike)
+                for x, y in [c[:2] for c in D["cells"] if c[3]]:
+                    m = V3((16 * x + 8, -16 * y - 8, 31.6)); R = [m + V3((4.0 * math.cos(math.tau * k / 8), 4.0 * math.sin(math.tau * k / 8), 0)) for k in range(8)]; t = m + V3((0, 0, 10))
+                    for k in range(8): P.face([R[k], R[(k + 1) % 8], t], [(k / 8, .02), ((k + 1) / 8, .02), ((k + .5) / 8, .98)], s)
+            if ROOM == 340: C.stone_face(P, Matrix.Translation((16 * 12 - .4, -16 * 13, 0)) @ Rz(-math.pi / 2), 32.0, 32.0, 112.0)      # the back of the stair tower
+            for x, y, z in [c[:3] for c in D["cells"] if c[4] == 0x2E]: P.box(16 * x + 2, 16 * x + 14, -16 * y - 14, -16 * y - 2, 16 * z - .4, 16 * z + .7, .3, gold(P), "x", 16)      # 342: two plates of gold before the goddess
             if ROOM == 338: T.falling(P, 11 * 16, 21 * 16 + 3, -110, 60, 116, 0, pool=False)
         real(P, marks)
     T.build(dict(g, save=save))

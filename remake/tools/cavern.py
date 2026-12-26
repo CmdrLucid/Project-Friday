@@ -197,13 +197,21 @@ def main(n):
     for w in ways:               # fire only where somebody would set it: a pair beside every way in and out (user: so many stones just right for a torch are not natural)
         for k in (-1, 1):
             o_ = k * (w["wide"] / 2 + 17); bx_, by_, bw_, bh_ = w["box"]; line.append({"N": (w["x"] + o_, by_ * 16 - 12), "S": (w["x"] + o_, (by_ + bh_) * 16 + 14), "W": (bx_ * 16 - 12, w["y"] + o_), "E": ((bx_ + bw_) * 16 + 14, w["y"] + o_)}[w["side"]] + (w["z"],))
-    for x, y, z_ in line:
+    pairs = len(line)
+    if 291 <= n <= 354:          # the lake shrine: where the original has a light in its wall there is no wall here but the cave: a bowl of fire on a post at the same place (user 2026-12-26: 'die Fackeln fehlen'; the candles hung in the air)
+        for m_, (ox, oy, oz) in (G or {n: (0, 0, 0)}).items():
+            for c in json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % m_))).get("candles", []):
+                q = ((c[2] + ox) * 16, (c[1] + oy) * 16 - 13) if c[0] == "N" else ((c[1] + ox) * 16 - 13, (c[2] + oy) * 16)
+                if all(math.hypot(q[0] - o[0], q[1] - o[1]) > 30 for o in line): line.append(q + (round((c[3] - 18) / 16) * 16 + oz,))
+    for k_, (x, y, z_) in enumerate(line):
         i, j = min(S[0] - 1, int((y - y0 * 16) / RES)), min(S[1] - 1, int((x - x0 * 16) / RES))
-        if Kn[i, j] or dk[i, j] > 40 or any(math.hypot(x - q["x"], y - q["y"]) < 62 for q in falls): continue
-        top = z_ + 3; d = np.hypot(X - x, Y - y) * (1 + .12 * small); m = smooth(15, 9, d); h = h * (1 - m) + top * m; posts.append([x, y, round(float(top), 1)])
+        if Kn[i, j] or dk[i, j] > (40 if k_ < pairs else 400) or any(math.hypot(x - q["x"], y - q["y"]) < (62 if k_ < pairs else 34) for q in falls):
+            if k_ >= pairs: print("  no light at", round(x), round(y), "floor" if Kn[i, j] else "fall")
+            continue
+        top = z_ + 3; d = np.hypot(X - x, Y - y) * (1 + .12 * small); m = smooth(15, 9, d); h = h * (1 - m) + top * m; posts.append([x, y, round(float(top), 1)] + [1] * (k_ >= pairs))
     # the room itself: under its own floor; pits go down into the dark
     inn = np.where(big(planks) > .5, LAKE - 40.0, np.where(big(hole) > .5, LAKE - 138.0, big(hc) - (18.0 if keep and _flows(n) else 6.0 if keep else 5.0))); out = smooth(1, 7, dk); h = np.where(Kn, inn, h * out + np.where(big(hole)[iy, ix] > .5, np.minimum(h, LAKE - 48), np.minimum(h, hn - 6)) * (1 - out)); post_ = np.zeros(S, bool)
-    for x, y, _ in posts: post_ |= np.hypot(X - x, Y - y) < 17
+    for x, y, *_ in posts: post_ |= np.hypot(X - x, Y - y) < 17
     h = np.where(~post_ & (dk > 0) & (dk < 60) & front & (h > hn - 4), hn - 4, h)      # nothing before the camera stands higher than the floor beside it
     gy, gx = np.gradient(h, RES); slope = np.hypot(gx, gy); at = lambda x, y: (min(S[0] - 1, max(0, int((y - y0 * 16) / RES))), min(S[1] - 1, max(0, int((x - x0 * 16) / RES))))
     pick = lambda mask, k, apart: _pick(np.argwhere(mask), k, apart / RES, r); place = lambda y, x: (round((x + .5) * RES + x0 * 16, 1), round((y + .5) * RES + y0 * 16, 1)); behind = G_back if G else (left > -30) | (over > -30)

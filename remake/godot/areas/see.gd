@@ -52,20 +52,7 @@ func _update_label() -> void:
 	super()
 	if label != null and label.text != "": label.text = label.text.replace("Brunnen", "Seeschrein")
 
-func _build_training() -> Array:
-	var items := super()
-	_candle_row()
-	return items
-func _set_up_beside() -> void:
-	super()
-	_candle_row()
-func _candle_row() -> void:                # as thieves.gd _candles
-	for c in data.get("candles", []):
-		var n := _model(assets_base, {"file": "thieves_things/Wall_Candle.glb"})
-		if n == null: return
-		n.position = _at(c[2] * 16.0, c[1] * 16.0, c[3]) if c[0] == "N" else _at(c[1] * 16.0, c[2] * 16.0, c[3])
-		n.rotation.y = 0.0 if c[0] == "N" else PI / 2
-		world.add_child(n)
+# the lights of the original's walls are bowls of fire on posts now: tools/cavern.py
 
 # ---- things ------------------------------------------------------------------------------------------------------------------------------
 func _add_thing(base: String, e: Dictionary) -> void:

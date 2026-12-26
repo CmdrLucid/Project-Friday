@@ -67,6 +67,7 @@ def read(n, out, R, D):
     try: O.read(n, out, R, D)
     finally: O.WAY, T.DIR, T.water, T.GREEN = old; D.roomgraph.read = real
     for e in out["exits"]: e["to"] = 523 if e["to"] == 524 else e["to"]      # out before the shrine, with or without the bridge of lava
+    if n in (301, 332, 351): out["cells"] = [c for c in out["cells"] if not (c[0] in (13, 14) and c[1] in (13, 14))]      # the hole in the middle of the crossing: shut in the map, open in the picture
     out["steps"] = []; ex = []
     for e in out["exits"]:
         k = tuple(e["cells"][0]); near = [q for q in ((k[0] + a, k[1] + b) for a in (-1, 0, 1) for b in (-1, 0, 1)) if full.get(q, {}).get("ft") == 5]

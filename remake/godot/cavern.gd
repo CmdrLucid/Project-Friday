@@ -397,6 +397,7 @@ func build(owner_: Node) -> void:
 		if n == null: continue
 		root.add_child(n)
 		n.position = g._at(p[0], p[1], p[2])
+		if p.size() > 3: continue        # one of a row along the edge: its own small light is enough
 		for l in n.find_children("*", "OmniLight3D", true, false): l.omni_range += 3.5
 		for l in n.get_children(): if "strong" in l: l.strong *= 2.1
 
