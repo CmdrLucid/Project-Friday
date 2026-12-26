@@ -23,6 +23,9 @@ LOOKS = {
                   ambient=[.78, .74, .60], sun=[1.0, .93, .78], shaft=[1.0, .90, .60], mist=[.26, .30, .20], caps=[[.60, .75, .12], [.90, .55, .10], [.30, .75, .35]], dust=[1.0, .92, .55], tint=[1.12, 1.02, .78]),
     "nole": dict(keep=0, low=170, far=.8, falls=1, posts=1, glow=34, crystals=1, vines=16, shafts=2, deep_c=[.050, .020, .080], mid_c=[.100, .040, .140], swell_c=[.170, .070, .200], glint_c=[1.0, .70, .95], up_c=[.42, .16, .46], fog=[.075, .036, .062], roof=[.105, .052, .082], dark=[.022, .011, .019],
                  ambient=[.80, .66, .66], sun=[1.0, .86, .72], shaft=[1.0, .78, .58], mist=[.36, .20, .32], caps=[[.85, .25, .95], [.45, .30, 1.0], [1.0, .55, .20]], dust=[1.0, .70, .85], tint=[1.22, .92, .74]),
+    # the well of Destel: wet blue stone, green moss, water that glows far below
+    "well": dict(keep=0, low=130, far=.8, falls=1, posts=1, glow=26, vines=54, shafts=3, deep_c=[.008, .046, .092], mid_c=[.016, .096, .170], swell_c=[.034, .160, .240], glint_c=[.55, .88, 1.0], up_c=[.06, .30, .42], fog=[.028, .056, .078], roof=[.036, .066, .078], dark=[.008, .014, .020],
+                 ambient=[.64, .78, .96], sun=[.88, .95, 1.0], shaft=[.72, .92, 1.0], mist=[.20, .30, .36], caps=[[.20, .75, .85], [.30, .85, .55], [.35, .50, 1.0]], dust=[.65, .95, 1.0], tint=[.86, 1.04, 1.10]),
     "mir": dict(keep=1, inside=1, dye=[.050, .135, .340], hewn=1, cut=1, low=190, far=1.5, cloud=1, falls=0, posts=0, glow=0, vines=0, shafts=1, wisps=9,      # INSIDE a huge tower one climbs (user: no moon, no sky): its masonry goes up into the dark, violet haze in the depth
                 deep_c=[.02, .03, .08], mid_c=[.04, .06, .14], swell_c=[.06, .09, .20], glint_c=[.6, .7, 1.0], up_c=[.16, .18, .50], fog=[.036, .040, .100], roof=[.012, .012, .034], dark=[.010, .010, .034],
                 ambient=[.62, .66, .96], sun=[.76, .82, 1.0], shaft=[.7, .7, 1.0], mist=[.30, .33, .58], caps=[[.6, .3, 1.0], [.3, .5, 1.0], [.9, .3, .9]], dust=[.80, .75, 1.0], tint=[1.0, 1.0, 1.0])}
@@ -32,6 +35,7 @@ def look_of(n):
     if 184 <= n <= 225: return "thieves"
     if 144 <= n <= 169: return "nole"
     if 750 <= n <= 784: return "mir"
+    if 270 <= n <= 290: return "well"
     return None
 ALL = [n for n in range(785) if look_of(n)]
 # Rooms that lie beside each other on one level share ONE cave (user 2026-12-25: 174 -> 175 'ein Weg ins Leere, und dann geht es 1:1 weiter auf Boden'): room -> where it lies in the common map (cells, units).  Not possible where the rooms of the original lie over each other (180 / 181 / 178)
@@ -241,7 +245,7 @@ def main(n):
         li = np.clip(.62 + (-gx - gy) * .3 / np.sqrt(1 + slope ** 2), .15, 1.2)[..., None]; col = np.where((h < LAKE)[..., None], np.array([20, 110, 130]), np.array([120, 140, 120])); col = np.where((Kn)[..., None], np.array([210, 200, 160]), col); Image.fromarray(np.clip(col * li, 0, 255).astype(np.uint8)).save(os.environ["SHOW"] % n)
 def _drawn(n, D, bridges=False):      # what is drawn as floor beside a way but was shut in the map of the original: he may walk there (user 2026-12-25: 'alle Flaechen, die aussehen, als koennte man sie begehen').  Only cells wholly covered by level floor of the model, next to a way of the same height, no farther than three cells
     import struct
-    f = os.path.join(ASSETS, "dungeon_rooms", "Dun%d_Floor.glb" % n)
+    f = os.path.join(ASSETS, "brunnen_rooms" if look_of(n) == "well" else "dungeon_rooms", "Dun%d_Floor.glb" % n)
     if not os.path.exists(f): return []
     b = open(f, "rb").read(); l = struct.unpack("<I", b[12:16])[0]; j = json.loads(b[20:20 + l]); B = b[28 + l:]; C = {(c[0], c[1]): c for c in D["cells"]}; top = {}; wood = {}
     def arr(i, ty, k):

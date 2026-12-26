@@ -11,7 +11,7 @@ const PAGES := ["Use", "Equip", "Options"]
 const THINGS := {
 	"ekeeke": ["EkeEke", "massan_items/EkeEke.glb", "Restores HP, Friday revives you"], "dahl": ["Dahl", "room_things/Dahl.glb", "Restores HP completely"],
 	"detox_grass": ["Detox Grass", "room_things/Detox_Grass.glb", "Cures poison"], "golden_statue": ["Golden Statue", "room_things/Golden_Statue.glb", "Fills the sword meter for a while"],
-	"restoration": ["Restoration", "destel_things/Restoration.glb", "Cures every bad condition"], "gaia_statue": ["Statue of Gaia", "room_things/Gaia_Statue.glb", "Earthquake hits monsters nearby"], "key": ["Key", "shrine_key/Key.glb", "Opens locked doors"],
+	"mind_repair": ["Mind Repair", "brunnen_things/Mind_Repair.glb", "Cures confusion"], "restoration": ["Restoration", "destel_things/Restoration.glb", "Cures every bad condition"], "gaia_statue": ["Statue of Gaia", "room_things/Gaia_Statue.glb", "Earthquake hits monsters nearby"], "key": ["Key", "shrine_key/Key.glb", "Opens locked doors"],
 	"idol_stone": ["Idol Stone", "gumi_things/Idol_Stone.glb", "Opens the Swamp Shrine door"], "garlic": ["Garlic", "mir_things/Garlic.glb", "Makes Miro run from Nigel"],
 	"armlet": ["Armlet", "kerker_things/Armlet.glb", "Breaks the Mir Tower barrier"], "red_jewel": ["Red Jewel", "mir_things/Purple_Jewel.glb", "Jewel for the Gola Eye"],
 	"purple_jewel": ["Purple Jewel", "mir_things/Purple_Jewel.glb", "Jewel for the Gola Eye"], "lithograph": ["Lithograph", "thieves_things/Lithograph.glb", "Shows where the 5 jewels are"],
@@ -371,7 +371,7 @@ func _paint_equip(ci: Control) -> Rect2:
 	var own := _armours()
 	for y in 4:
 		var o := Vector2(84, 122 + y * 118)
-		var name: String = [SWORDS[g.journey.get("sword", "")], ARMOUR_NAMES[_shown_armour()][0], "Leather Boots", {"mars_stone": "Mars Stone", "moon_stone": "Moon Stone"}.get(g.journey.get("ring", ""), "None")][y]
+		var name: String = [SWORDS[g.journey.get("sword", "")], ARMOUR_NAMES[_shown_armour()][0], "Healing Boots" if int(g.journey.get("bag", {}).get("healing_boots", 0)) > 0 else "Leather Boots", {"mars_stone": "Mars Stone", "moon_stone": "Moon Stone"}.get(g.journey.get("ring", ""), "None")][y]
 		for j in name.split(" ").size(): Look.text(ci, o + Vector2(0, 42 + j * 30), name.split(" ")[j], 2.0)
 		for x in 5:
 			var r := Rect2(o + Vector2(168 + x * 108, 0), Vector2(100, 100))
@@ -389,6 +389,7 @@ func _paint_equip(ci: Control) -> Rect2:
 			elif y == 0 and g.hud and g.hud.icons.has("Sword"): ci.draw_texture_rect(g.hud.icons["Sword"], r.grow(-4), false, Color(1.6, 0.52, 0.40) if x == 1 else Color.WHITE)
 			elif y == 1 and x > 0: _icon(ci, g.ARMOURS[_slots()[x]].file, r.grow(-8))
 			elif y == 3: _icon(ci, "destel_things/%s_Stone.glb" % ("Moon" if g.journey.get("ring", "") == "moon_stone" else "Mars"), r.grow(-8))
+			elif y == 2 and int(g.journey.get("bag", {}).get("healing_boots", 0)) > 0: _icon(ci, "brunnen_things/Healing_Boots.glb", r.grow(-8))
 			else: _leather(ci, r, y)
 	return goal
 

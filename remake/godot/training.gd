@@ -441,6 +441,7 @@ func _update_npcs() -> void:
 	focus.tick(slow > 0, ready_left > 0 and ready_id < 0, skel, ARC_SHADER)
 	_move_bags()
 	_poison_works()
+	_boots_heal()
 	_heal_or_fall()
 
 # ---- money bags ------------------------------------------------------------------------------------------------------
@@ -611,6 +612,19 @@ func _poison_works() -> void:
 		if testing: print("training: pass %d poison, hearts %.2f, %d to come" % [pass_no, health / 256.0, journey.poison.left])
 	journey.poison.n = int(journey.poison.n) + 1
 	if int(journey.poison.left) <= 0: journey.erase("poison")
+
+# The Healing Boots (Quake's treasure, room 288): a heart every 256 passes he walks (combat.asm, g_StepCounter; not while he is poisoned); here he walks slower, so 341.  There is no choice of boots yet: he wears them once he has them
+var heal_n := 0
+func _boots_heal() -> void:
+	if int(journey.get("bag", {}).get("healing_boots", 0)) <= 0 or journey.has("poison") or leaving != "" or talk_mode != "" or walk_left > 0 or health <= 0 or not grounded or Vector2(pos.x - prev_pos.x, pos.y - prev_pos.y).length() < 0.3: return
+	heal_n += 1
+	if heal_n < 341: return
+	heal_n = 0
+	var v := _hud_values()
+	if v[0] < v[1]:
+		_set_life(minf(v[1], v[0] + 1.0))
+		_play("heal")
+		if testing: print("training: pass %d the boots heal, hearts %.2f" % [pass_no, health / 256.0])
 
 # ---- the Magic Sword (gift of Kado, room 477; user 2026-12-26) -----------------------------------------------------------------
 # As the original: the charge grows by $20 in every pass up to $3200 (IncrementSwordCharge $017858: 400 passes), every stroke takes all of it; a stroke with the full charge does x $1C0 / $100 of

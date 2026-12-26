@@ -495,7 +495,7 @@ func _mouth(q: Array) -> void:
 	root.add_child(l)
 
 func _neighbour(q: Array) -> void:       # the room beside this one, where it lies: its floor (people and things come when he is there)
-	var n: Node3D = g._model(g.assets_base, {"file": "dungeon_rooms/Dun%d_Floor.glb" % int(q[0])})
+	var n: Node3D = g._model(g.assets_base, {"file": "%s/Dun%d_Floor.glb" % [preload("res://areas.gd").folder(int(q[0])), int(q[0])]})
 	if n == null: return
 	root.add_child(n)
 	n.position = g._at(q[1], q[2], q[3])

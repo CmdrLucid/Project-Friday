@@ -7,10 +7,11 @@ const LIST := {
 	"verla": [[462, 462], [466, 466], [722, 722]],
 	"ost": [[645, 645], [574, 591]],
 	"destel": [[522, 522], [546, 555]],
+	"brunnen": [[270, 290]],
 }
 const PARTS := {"kerker": {"crypt": [646, 659]}}      # a part of an area that may be opened by itself: OPEN takes the name of the area or of the part
 const OUT := {}                       # outdoor rooms with a scene of their own (none since 2026-12-25)
-const OPEN := ["thieves", "kerker", "mir", "ost", "verla", "destel"]
+const OPEN := ["thieves", "kerker", "mir", "ost", "verla", "destel", "brunnen"]
 
 const PLAYED := {83: [84, "32.5"], 78: [79, "32.5"], 63: [64, "32.5"]}     # rooms of the castle that become rooms with enemies: [number, flag]
 static func played(rooms: String, n: int, flag: Callable) -> int:      # 0 = still the house
@@ -23,7 +24,7 @@ static func area(n: int) -> String:
 				return a
 	return ""
 
-static func folder(n: int) -> String: return "ost_rooms" if area(n) == "ost" else "dungeon_rooms"      # where the floor and the walls of a room lie (area ost: recipes/ost_rooms.py)
+static func folder(n: int) -> String: return {"ost": "ost_rooms", "brunnen": "brunnen_rooms"}.get(area(n), "dungeon_rooms")      # where the floor and the walls of a room lie (area ost: recipes/ost_rooms.py)
 
 static func scene(n: int) -> String:
 	var a := area(n)
