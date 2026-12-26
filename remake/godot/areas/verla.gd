@@ -7,6 +7,7 @@ func _init() -> void:
 	super()
 	forms[98] = "road_things/Landslide_Rock"
 	fighters[56] = "monsters/Mushroom_Black.glb"
+	fighters[31] = "monsters/Knight_Gold.glb"
 	PEOPLE[FAIRY] = ["friday/anim02/Friday.glb", 14]
 
 func _add_person(base: String, e: Dictionary) -> void:
@@ -81,8 +82,13 @@ func _arrive_here() -> void:
 
 # ---- what the fairies and Friday say (CSA_014A, CSA_014B) ---------------------------------------------------------------------
 func _condition(n: int, d: Dictionary) -> bool:
+	if n == 99: return floori(pos.y / 16.0) <= 14 and grounded and walk_left == 0
 	if n == 128: return not rail.is_empty() and pos.z > float(rail.top) - 60.0      # TA_80: he climbs out again
 	return super(n, d)
+
+func _scene(n: int, d: Dictionary) -> void:
+	if n == 215: _says(["074F"], "")
+	else: super(n, d)
 
 func _run(d: Dictionary) -> void:          # HiCutscene n = scene 256 + n
 	if number == 462 and d.pc < d.prog.size() and d.prog[d.pc][0] == "HiCutscene":
@@ -93,3 +99,37 @@ func _run(d: Dictionary) -> void:          # HiCutscene n = scene 256 + n
 		elif n == 75 and not _flag("56.4"): _says(["084B"], "")
 		return
 	super(d)
+
+# ---- 722 while the golden knight holds it: the house with its furniture (rooms/room722.json), the fight begins two steps inside (TA_63, CSA_00D7), then 38.4 -------------------------------------------------------
+func _music_piece() -> String: return "1" if number == 722 else super()
+func _build_training() -> Array:
+	var items := super()
+	if number != 722: return items
+	var j = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/room722.json"))
+	for p in j.pieces if j is Dictionary else []:
+		var n := _model(assets_base, {"file": p.file})
+		if n == null: continue
+		world.add_child(n)
+		n.position = _at(p.x, p.y, p.get("z", 0.0))
+		n.rotation.y = deg_to_rad(p.yaw)
+		n.scale = Vector3(p.stretch[0], p.stretch[1], p.stretch[2]) if p.has("stretch") else Vector3.ONE * float(p.get("size", 1.0))
+		if p.has("wall"): on_walls.append([n, p.wall])
+	return items
+
+func _add_fighter(base: String, e: Dictionary) -> void:
+	super(base, e)
+	if int(e.type) != 31 or foes.is_empty(): return
+	var d: Dictionary = foes[-1]
+	d.script = e.prog
+	d.pc = 0
+	d.rooted = false
+
+func _move_foe(d: Dictionary, to: Vector2) -> void:
+	var led: bool = d.has("script") and not d.script.is_empty()
+	super(d, to)
+	if led and d.script.is_empty(): d.calm = false      # from now on he fights
+
+func _pack() -> Dictionary:
+	var j := super()
+	if number == 722: j.from = "room722"      # out by the door of the house
+	return j

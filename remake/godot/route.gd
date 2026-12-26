@@ -15,6 +15,7 @@ const OTHER := {   # units per pass, distance he strikes from, reach ahead / to 
 	57: {"pace": 0.75, "from": 38.0, "front": 48.0, "side": 18.0, "high": 40.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.9}, "strikes": GIANT},
 	29: {"pace": 0.75, "from": 32.0, "front": 46.0, "side": 15.0, "high": 34.0, "notice": 220.0, "see": [96.0, 16.0, 48.0], "rate": {"Attack": 1.7}, "strikes": KNIGHT},
 	30: {"pace": 0.75, "from": 32.0, "front": 46.0, "side": 15.0, "high": 34.0, "notice": 220.0, "see": [96.0, 16.0, 48.0], "rate": {"Attack": 1.7}, "strikes": WHITE_KNIGHT},
+	31: {"pace": 0.75, "from": 32.0, "front": 46.0, "side": 15.0, "high": 34.0, "notice": 220.0, "see": [96.0, 16.0, 48.0], "rate": {"Attack": 1.7}, "strikes": WHITE_KNIGHT},      # golden (722)
 	35: {"pace": 0.75, "from": 25.0, "front": 38.0, "side": 17.0, "high": 32.0, "notice": 150.0, "see": [112.0, 48.0, 48.0], "rate": {"Attack": 1.85}, "strikes": MUMMY},
 	36: {"pace": 0.75, "from": 25.0, "front": 38.0, "side": 17.0, "high": 32.0, "notice": 260.0, "see": [112.0, 48.0, 48.0], "rate": {"Attack": 1.85}, "strikes": GREEN_MUMMY},
 	38: {"pace": 0.75, "from": 32.0, "front": 44.0, "side": 14.0, "high": 34.0, "notice": 190.0, "see": [96.0, 48.0, 64.0], "mind": "unicorn", "strikes": []},

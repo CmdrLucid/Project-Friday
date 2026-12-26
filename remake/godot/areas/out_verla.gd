@@ -164,6 +164,13 @@ func _carried(to: int, at: Vector3) -> void:
 
 func _scene_clock() -> Array: return super() + [isle.f if isle != null else 0, her_t]      # the map counts by itself: the scene does not stand still
 
+func _leave(scene: String, dir: Vector2) -> void:      # the golden knight has the house 722 until he is beaten (38.4)
+	if to_room == 722 and not _flag("38.4") and not _flag("40.0") and _dun_built(722):
+		to_room = 0
+		to_dun = 722
+		scene = Areas.scene(722)
+	super(scene, dir)
+
 func _leave_sound() -> String: return "" if land_at.size() > 0 else super()
 func _pack() -> Dictionary:
 	var j := super()
