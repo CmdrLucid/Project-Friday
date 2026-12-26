@@ -251,3 +251,30 @@ func _act(d: Dictionary, what: String) -> void:
 	super(d, what)
 
 func _reach_up() -> float: return 40.0       # 323 330: he sets the balls and the crate on the heads of the golems (36 high), there the load leaves his hands above his own head
+
+# 331: four plates in pits, three worms and he himself.  There they wander till they fall into one, and none jumps out again; here they come after him under the ground, so he leads them over the pits:
+# one falls into each and stays on its plate.
+const PIT := 20.0
+func _climbs(d: Dictionary) -> bool: return super(d) if number != 331 else d.floor > PIT and d.push.length() < 0.6
+func _door_room() -> float: return 34.0 if number != 331 else 6.0      # else the four passages shut the ways to the pits
+func _pit_plate(x: float, y: float) -> Dictionary:
+	for t in things: if t.type == 81 and absf(t.pos.x - x) < 24.0 and absf(t.pos.y - y) < 24.0: return t
+	return {}
+func _slide(d: Dictionary, v: Vector2) -> bool:
+	if number != 331 or not d.has("floor"): return super(d, v)
+	var p := _pit_plate(d.pos.x + v.x, d.pos.y + v.y)
+	if d.floor < PIT:                       # it lies on its plate
+		if not p.is_empty():
+			d.pos.x = move_toward(d.pos.x, p.pos.x, 0.5)
+			d.pos.y = move_toward(d.pos.y, p.pos.y, 0.5)
+		return false
+	var taken := not p.is_empty() and foes.any(func(o): return o != d and not _out(o) and o.get("floor", 99.0) < PIT and _pit_plate(o.pos.x, o.pos.y) == p)
+	if taken:                               # round it
+		var off := Vector2(d.pos.x - p.pos.x, d.pos.y - p.pos.y)
+		if off.dot(v) <= 0.0: v = (off if off.length() > 1.0 else -v).normalized().rotated(1.2) * v.length()
+	elif not p.is_empty() and _cell_top(d.pos.x, d.pos.y) == 16.0: v = Vector2(p.pos.x - d.pos.x, p.pos.y - d.pos.y).limit_length(maxf(v.length(), 0.5))      # over the edge already: it goes down
+	var went: bool = super(d, v)
+	if taken and d.has("new_floor"):        # three came over it together: only the first one falls in
+		d.erase("new_floor")
+		d.erase("hop_n")
+	return went

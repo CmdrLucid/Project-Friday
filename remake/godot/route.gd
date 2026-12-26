@@ -1562,7 +1562,7 @@ func _slide(d: Dictionary, v: Vector2) -> bool:
 			return false
 		top = maxf(top, t)
 	for e in data.exits:                  # the passages stay free
-		if Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).grow(34.0).has_point(Vector2(x, y)):
+		if Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).grow(_door_room()).has_point(Vector2(x, y)):
 			return false
 	if _npc_at(x, y, maxf(z, top) if top > d.floor else z, d) != null:
 		return false
@@ -1578,6 +1578,7 @@ func _slide(d: Dictionary, v: Vector2) -> bool:
 const FOE_UP := 24.0                  # one step and a half: what they jump
 const FOE_DOWN := 48.0
 const HOP := 16.0
+func _door_room() -> float: return 34.0      # so far from a passage the enemies stay
 func _foe_top(x: float, y: float): return _cell_top(x, y)      # what an enemy can stand on; areas/brunnen.gd: vases and crates too
 func _foe_cell(c: Vector2i): return _foe_top(c.x * 16.0 + 8.0, c.y * 16.0 + 8.0)
 func _foe_aim(c: Vector2i) -> Vector2: return Vector2(c.x * 16.0 + 8.0, c.y * 16.0 + 8.0)

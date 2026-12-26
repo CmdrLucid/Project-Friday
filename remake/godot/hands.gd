@@ -62,7 +62,7 @@ func _chest_ahead() -> Dictionary:
 	var front := Vector2(pos.x, pos.y) + Vector2(sin(facing), cos(facing)) * 16.0
 	for c in chests:
 		var p: Vector3 = c.at.pos
-		if c.box.state != "empty" and c.box.visible and absf(p.x - front.x) < 14.0 and absf(p.y - front.y) < 14.0 and absf(pos.z - p.z) < 8.0 and grounded:
+		if c.box.state != "empty" and c.box.visible and absf(p.x - front.x) < 14.0 and absf(p.y - front.y) < 14.0 and pos.z < p.z + 14.0 and pos.z + 33.0 > p.z and grounded:      # as CheckOpenChest $007052: his body and the chest overlap in height, so from a step below too (275); at 32 below there he has to hop for it (314 335), here he need not
 			return c
 	return {}
 
