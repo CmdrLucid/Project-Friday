@@ -26,6 +26,8 @@ var stuck := 0
 var last := Vector2.INF
 var talk_n := 0
 var strict := false
+var roam_way := Vector2.ZERO
+var roam_low := 0
 var hasty := OS.get_environment("LANDSTALKER_GODOT_HASTY") != ""      # go / way jump at once when he hangs before a step (the runs of Mir Tower), else after a moment (all others)
 var god := false
 var hunt: Array = []
@@ -155,6 +157,16 @@ func tick(g) -> void:
 		"slash":                          # one stroke of the sword
 			_steps(g, Vector2.ZERO, 2 if n < 3 else 0)
 			if n > 40: _done(g, "")
+		"roam":                           # roam:passes,seed  runs and jumps about at random and tells where the ground is missing under him (test for borders and holes)
+			if n <= 1:
+				seed(int(arg.get_slice(",", 1)) + 1)
+				roam_low = 0
+			if n % 45 == 1: roam_way = Vector2.from_angle(randi_range(0, 7) * PI / 4)
+			_steps(g, roam_way, 1 if randi() % 28 == 0 else 0)
+			if g._ground_at(g.pos.x, g.pos.y, g.pos.z + 0.5, true) == null: roam_low += 1
+			else: roam_low = 0
+			if roam_low == 25: print("robot: NO GROUND in room %d at (%.1f, %.1f, %.0f), came from %s" % [g.number, at.x / 16.0, at.y / 16.0, g.pos.z, str(g.get("came_from"))])
+			if n >= int(arg.get_slice(",", 0)): _done(g, "")
 		"wait":
 			_steps(g, Vector2.ZERO, 0)
 			if n >= int(arg): _done(g, "")
