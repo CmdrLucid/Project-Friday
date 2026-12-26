@@ -148,22 +148,6 @@
     "until": []
    },
    {
-    "item": "anti_paralyze",
-    "file": "klein_things/Anti_Paralyze.glb",
-    "x": 280,
-    "y": 184,
-    "z": 16.1,
-    "yaw": 0,
-    "size": 0.9,
-    "deal": "sale",
-    "price": 100,
-    "when": [
-     "42.4",
-     "42.3"
-    ],
-    "until": []
-   },
-   {
     "item": "mind_repair",
     "file": "brunnen_things/Mind_Repair.glb",
     "x": 256,
@@ -181,7 +165,7 @@
    },
    {
     "item": "oracle_stone",
-    "file": "klein_things/Oracle_Stone.glb",
+    "file": "klein_things/Bunny_Chan.glb",
     "x": 256,
     "y": 184,
     "z": 16.1,
@@ -198,7 +182,7 @@
    },
    {
     "item": "short_cake",
-    "file": "klein_things/Short_Cake.glb",
+    "file": "klein_things/Bunny_Suit.glb",
     "x": 280,
     "y": 184,
     "z": 16.1,
@@ -232,7 +216,7 @@
    },
    {
     "item": "spell_book",
-    "file": "klein_things/Spell_Book.glb",
+    "file": "klein_things/Pink_Book.glb",
     "x": 304,
     "y": 184,
     "z": 16.1,

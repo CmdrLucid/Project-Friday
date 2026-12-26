@@ -201,16 +201,26 @@ func _draw() -> void:
 			draw_circle(c, r + 1.5, Color(0.12, 0.02, 0.18, 0.8 * (1.0 - u)), true, -1, true)
 			draw_circle(c, r, Color(0.72, 0.36, 0.95, 1.0 - u * u), true, -1, true)
 			draw_circle(c - Vector2(r, r) * 0.3, r * 0.3, Color(1, 0.9, 1, 1.0 - u), true, -1, true)
-	_gauge(Vector2(20, 22 + Look.hearts_high(life_max, 3.6) + 34.0))
+	if not no_sword: _gauge(Vector2(20, 22 + Look.hearts_high(life_max, 3.6) + 34.0))
 	# ---- discs, top right (modern HUD: sword left, the item beside it) ----
 	var vw := get_viewport_rect().size.x
 	# the triangle of the modern HUD (patch_modernhud.py: sword left, Quick 1 on top, Quick 2 right, 16 px apart at radius 10)
 	var mid := Vector2(vw - 142.0, 138.0)
 	var step := DISC * 2.25               # user 2026-12-22: a little apart, the discs must not touch
 	var lift := -DISC * 0.75              # user 2026-12-22: left and right a little higher
+	if no_sword: _draw_golds(); return
 	_disc(mid + Vector2(-step, lift), "Sword", "X", -1, GAUGES[sword_kind][4] if sword_on else Color.WHITE)
 	_disc(mid + Vector2(step, lift), second, ">", second_n if second == "EkeEke" or second_n > 1 else -1)             # Quick 2, d-pad right (place.gd _slot): the Idol Stone while it is needed
 	_disc(mid + Vector2(0, -step), first, "^", eke if first != "" else -1)         # Quick 1, d-pad up (place.gd QUICK), dim when none is left
+	_draw_golds()
+
+var no_sword := false                  # Nigel is a dog (Helga, acts.gd _as_dog): no sword, no quick things (user 2026-12-27)
+func show_dog(on: bool) -> void:
+	if on != no_sword:
+		no_sword = on
+		queue_redraw()
+
+func _draw_golds() -> void:
 	# ---- golds and, in the shrines, keys: bottom right, no box.  As the modern HUD of the classic game (patch_modernhud.py LK_MHBAG, patch_autokey.py; user 2026-12-25): the last digits stand exactly below each other, right of them the money bag / the lying key ----
 	var vs := get_viewport_rect().size      # the control's own size is not set under a CanvasLayer at once
 	var end := vs.x - 76.0                  # here every number ends, the picture begins 8 further

@@ -99,7 +99,41 @@ def ticket():
     for x, y in ((2.2, -1.4), (4.6, -2.0)): slab(P, [(x - 1.3, y), (x, y - 1.7), (x + 1.3, y), (x, y + 1.7)], .3, .8, rd, T)
     for y in (1.4, 2.6): P.tube([T @ V3((1.2, y, .5)), T @ V3((6.2, y, .5))], .22, dk, 6)
     return P
-L = dict(Buyer_Card=medal, Anti_Paralyze=pot, Spell_Book=book, Death_Statue=idol, Oracle_Stone=egg, Short_Cake=cake, Casino_Ticket=ticket)
+# ---- the three wares that are other things in the Japanese version (user 2026-12-27: 'nimm die Items aus der japanischen Version'; landstalker/docs/TEXT_LAYER.md section 9).  The pictures there show a pin-up and a bunny girl: here a plain cover with a heart, a rabbit and folded clothes
+def pinkbook():
+    P = Piece("Pink_Book", 36); pk = plain(P, "pink_cover", (238, 112, 150), .42, 0, .05, 871); dp = plain(P, "pink_deep", (206, 40, 84), .42, 0, .05, 872); pg = plain(P, "pink_pages", (236, 230, 216), .92, 0, .05, 873); ln = plain(P, "pink_page_line", (176, 168, 156), .95, 0, .04, 874); wh = plain(P, "pink_white", (250, 244, 240), .5, 0, .03, 875)
+    T = Matrix.Translation((0, 0, .2)) @ Rz(-24) @ Rx(-7); W, D, H = 6.4, 2.6, 16.5
+    P.box(-W + .3, W - .4, -D + .5, D - .5, .4, H - .4, .1, pg, "z", 16, M=T)
+    [P.box(W - .42, W - .32, y, y + .14, .7, H - .7, .02, ln, "z", 16, M=T) for y in np.arange(-D + .8, D - .7, .55)]; [P.box(-W + .6, W - .7, y, y + .14, H - .42, H - .32, .02, ln, "x", 16, M=T) for y in np.arange(-D + .8, D - .7, .55)]
+    for y in (-D, D - .5): P.box(-W, W, y, y + .5, 0, H, .2, pk, "z", 16, M=T)
+    P.box(-W - .35, -W + .5, -D, D, 0, H, .35, dp, "z", 16, M=T); P.box(-W + .6, W - .25, -D - .1, -D + .1, H - 3.6, H - .8, .05, wh, "x", 16, M=T); [P.box(x, x + 1.1, -D - .2, -D, H - 2.9, H - 1.5, .05, dp, "x", 16, M=T) for x in (-4.6, -2.8, -1.0, .8, 2.6)]
+    hp = [(3.55 * math.sin(t) ** 3, .222 * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))) for t in [tau * i / 48 for i in range(48)]][::-1]
+    M = T @ Matrix.Translation((.2, -D - .02, 6.6)) @ Rx(90); slab(P, hp, 0, .4, wh, M); slab(P, [(x * .8, y * .8) for x, y in hp], .4, .65, dp, M)
+    return P
+def rabbit():
+    P = Piece("Bunny_Chan", 48); fu = plain(P, "bunny_fur", (244, 240, 232), .62, 0, .05, 881); pk = plain(P, "bunny_pink", (240, 160, 170), .6, 0, .04, 882); bk = plain(P, "bunny_black", (34, 32, 42), .35, 0, .05, 883); rd = plain(P, "bunny_red", (214, 36, 34), .35, 0, .04, 884); si = plain(P, "bunny_silver", (196, 202, 210), .22, .6, .02, 885); gd = plain(P, "bunny_gold", (222, 166, 48), .3, .5, .03, 886); gl = plain(P, "bunny_juice", (250, 150, 40), .12, 0, 0, 887)
+    P.lathe((0, 0, 0), [(.05, 0), (5.2, 0), (5.5, .5), (5.2, 1.2), (4.4, 1.6), (.05, 1.6)], gd, 40); [P.blob((x, -1.0, 2.4), 1.5, fu, (.95, 1.6, .65), 18, 12) for x in (-1.6, 1.6)]
+    P.lathe((0, 0, 1.9), [(.05, 0), (2.4, .1), (3.3, 1.5), (3.4, 3.2), (2.7, 5.4), (1.9, 7.0), (.05, 7.3)], fu, 32); P.lathe((0, 0, 1.9), [(3.42, 2.6), (3.52, 3.2), (2.86, 5.4), (2.08, 6.9)], bk, 32); [P.blob((0, -2.95 + .28 * i, 5.4 + 1.05 * i), .32, gd, (1, .7, 1), 10, 8) for i in range(3)]
+    P.blob((0, 3.2, 4.0), 1.25, fu, (1, 1, 1), 14, 10); P.blob((0, -.2, 11.9), 3.5, fu, (1.05, .95, .95), 28, 20); [P.blob((x, -3.0, 11.0), 1.35, fu, (1, .8, .8), 16, 10) for x in (-.85, .85)]; P.blob((0, -4.0, 11.7), .5, pk, (1.2, .7, .8), 12, 8)
+    for x in (-1.5, 1.5): P.blob((x, -3.15, 12.7), .62, bk, (.8, .5, 1.2), 14, 10); P.blob((x + .16, -3.45, 13.0), .18, fu, (1, .6, 1), 8, 6)
+    for sg in (-1, 1):
+        q = [V3((sg * (1.3 + .9 * t + .5 * t * t), .1 + .5 * t, 14.6 + 6.4 * t)) for t in np.linspace(0, 1, 9)]; r = [.95 * math.sin(math.pi * (.18 + .76 * i / 8)) + .22 for i in range(9)]; P.tube(q, r, fu, 14); P.blob(q[-1], r[-1], fu, (1, 1, 1), 12, 8); P.tube([a + V3((0, -.62, 0)) for a in q[1:-1]], [v * .55 for v in r[1:-1]], pk, 10)
+        P.blob((sg * .95, -2.5, 8.6), .85, rd, (1.15, .55, .8), 14, 10)
+    P.blob((0, -2.7, 8.6), .45, rd, (1, 1, 1), 10, 8); P.tube([V3((-2.0, -.3, 7.8)), V3((-3.8, -1.0, 7.6)), V3((-5.0, -1.8, 9.2)), V3((-5.3, -2.0, 10.6))], [.85, .8, .75, .8], fu, 12); P.tube([V3((2.0, -.3, 7.8)), V3((3.6, -.6, 6.4)), V3((3.4, -1.8, 5.2))], [.85, .8, .85], fu, 12)
+    P.lathe((-5.3, -2.0, 11.2), [(.05, 0), (2.6, 0), (3.1, .45), (2.9, .5), (2.5, .2), (.05, .2)], si, 32); P.lathe((-5.3, -2.0, 11.4), [(.05, 0), (.9, 0), (.16, .2), (.16, 1.2), (.9, 1.9), (1.15, 3.2), (1.05, 3.2), (.8, 2.0)], si, 20); P.lathe((-5.3, -2.0, 13.3), [(.05, 0), (.8, 0), (.98, .9), (.05, .9)], gl, 20)
+    return P
+def bunnysuit():
+    P = Piece("Bunny_Suit", 54); vi = plain(P, "suit_violet", (74, 34, 128), .38, 0, .07, 891); dv = plain(P, "suit_fold", (48, 20, 88), .5, 0, .07, 892); wh = plain(P, "suit_white", (242, 242, 246), .7, 0, .05, 893); pk = plain(P, "suit_pink", (238, 168, 182), .7, 0, .04, 894); rd = plain(P, "suit_red", (208, 34, 40), .4, 0, .04, 895)
+    T = Rz(-14)                                          # neatly folded, collar and bow tie on top, the head band with the ears stands behind it, the tail beside it
+    for k, (w, d, z) in enumerate(((7.2, 5.4, 0), (7.0, 5.2, 1.9), (6.7, 5.0, 3.7))): P.box(-w, w, -d, d, z, z + 1.95, .85, (vi, dv, vi)[k], "x", 16, M=T)
+    P.tube([T @ V3((2.9 * math.cos(tau * i / 36), -1.6 + 2.3 * math.sin(tau * i / 36), 6.15)) for i in range(37)], .62, wh, 12)
+    for sg in (-1, 1): P.blob(T @ V3((sg * 1.25, -4.1, 6.4)), 1.15, rd, (1.2, .7, .75), 16, 10); P.box(sg * 5.0 - .9, sg * 5.0 + .9, -4.4, -.6, 5.6, 6.3, .3, wh, "y", 16, M=T)
+    P.blob(T @ V3((0, -4.3, 6.4)), .55, rd, (1, 1, 1), 12, 8); P.blob(T @ V3((8.6, -3.6, 1.7)), 1.75, wh, (1, 1, .95), 20, 14); [P.blob(T @ V3((8.6 + 1.3 * math.cos(a) * math.cos(b), -3.6 + 1.3 * math.sin(a) * math.cos(b), 1.8 + 1.3 * math.sin(b))), .62, wh, (1, 1, 1), 8, 6) for a in np.linspace(0, tau, 8)[:-1] for b in (0, .8)]
+    P.tube([T @ V3((4.0 * math.cos(math.pi * i / 20), 2.9, 5.5 + 4.0 * math.sin(math.pi * i / 20))) for i in range(21)], .45, vi, 12)
+    for sg in (-1, 1):
+        q = [T @ V3((sg * (1.7 + 1.9 * t + .7 * t * t), 2.9 + .3 * t, 9.0 + 8.2 * t)) for t in np.linspace(0, 1, 10)]; r = [1.25 * math.sin(math.pi * (.16 + .78 * i / 9)) + .2 for i in range(10)]; P.tube(q, r, wh, 14); P.blob(q[-1], r[-1], wh, (1, 1, 1), 12, 8); P.tube([a + V3((0, -.85, 0)) for a in q[1:-1]], [v * .55 for v in r[1:-1]], pk, 10)
+    return P
+L = dict(Pink_Book=pinkbook, Bunny_Chan=rabbit, Bunny_Suit=bunnysuit, Buyer_Card=medal, Anti_Paralyze=pot, Spell_Book=book, Death_Statue=idol, Oracle_Stone=egg, Short_Cake=cake, Casino_Ticket=ticket)
 for n, f in L.items():
     if ONLY and n not in ONLY.split(","): continue
     P = f(); o = P.build(38); G.export(o, P.name); objs.append(o)

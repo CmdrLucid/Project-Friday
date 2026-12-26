@@ -7,13 +7,13 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path
 import furnish as F, castle_rooms_data as castle, klein_rooms_data as KD, roomgraph, furnish_log as L
 castle.R.update(KD.R); F.ROOMS.update(KD.R); K = "klein_things/"
 WARE = {213: ("mind_repair", "brunnen_things/Mind_Repair", .8), 220: ("anti_paralyze", K + "Anti_Paralyze", .9), 237: ("dahl", "room_things/Dahl", .75), 238: ("restoration", "destel_things/Restoration", .8),
-        228: ("spell_book", K + "Spell_Book", .8), 246: ("short_cake", K + "Short_Cake", .75), 240: ("oracle_stone", K + "Oracle_Stone", .8), 236: ("death_statue", K + "Death_Statue", .8)}
+        228: ("spell_book", K + "Pink_Book", .8), 246: ("short_cake", K + "Bunny_Suit", .75), 240: ("oracle_stone", K + "Bunny_Chan", .8), 236: ("death_statue", K + "Death_Statue", .8)}
 MEDICINE = (213, 220, 237, 238)      # 42.3 set (he said drugstore), else the odd goods: CustomRoomActions1 $019B62 for room $0295
 P = lambda f, x, y, z=0, yaw=0, **k: dict({"file": f + ".glb", "x": x, "y": y, "yaw": yaw}, **({"z": z} if z else {}), **k)
 def goods(n, when, until, deal, price):
     out = []
     for e in roomgraph.read(F.ROMB)["entities"][n]:
-        if e["type"] not in WARE: continue
+        if e["type"] not in WARE or price and e["type"] == 220: continue      # Anti Paralyze is not sold as long as the remake knows no paralysis (user 2026-12-27)
         t = e["type"]; name, f, s = WARE[t]; med = t in MEDICINE; x, y = 16 * (e["x"] - 12) + 8 + 8 * bool(e["half_x"]), 16 * (e["y"] - 12) + 8 + 8 * bool(e["half_y"])
         out.append(dict(item=name, file=f + ".glb", x=x, y=y, z=round(16 * F.pic(n)[3][(e["x"] - 12, e["y"] - 12)]["h"] + .1, 1), yaw=0, size=s, deal=deal, price=F.w16(0x29304 + 4 * (t - 192) + 2) if price else 0, when=when + (["42.3"] if med else []), until=until + ([] if med else ["42.3"])))
     return out

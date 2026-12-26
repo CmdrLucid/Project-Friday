@@ -263,7 +263,7 @@
    },
    {
     "item": "spell_book",
-    "file": "klein_things/Spell_Book.glb",
+    "file": "klein_things/Pink_Book.glb",
     "x": 472,
     "y": 392,
     "z": 0.1,
@@ -282,7 +282,7 @@
    },
    {
     "item": "short_cake",
-    "file": "klein_things/Short_Cake.glb",
+    "file": "klein_things/Bunny_Suit.glb",
     "x": 472,
     "y": 416,
     "z": 0.1,
@@ -301,7 +301,7 @@
    },
    {
     "item": "oracle_stone",
-    "file": "klein_things/Oracle_Stone.glb",
+    "file": "klein_things/Bunny_Chan.glb",
     "x": 472,
     "y": 440,
     "z": 0.1,

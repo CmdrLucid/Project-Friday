@@ -16,13 +16,13 @@ const THINGS := {
 	"armlet": ["Armlet", "kerker_things/Armlet.glb", "Breaks the Mir Tower barrier"], "red_jewel": ["Red Jewel", "mir_things/Purple_Jewel.glb", "Jewel for the Gola Eye"],
 	"purple_jewel": ["Purple Jewel", "mir_things/Purple_Jewel.glb", "Jewel for the Gola Eye"], "lithograph": ["Lithograph", "thieves_things/Lithograph.glb", "Shows where the 5 jewels are"],
 	"gola_eye": ["Eye of Gola", "", "For the goddess under the bridge"],
-	"anti_paralyze": ["Anti Paralyze", "klein_things/Anti_Paralyze.glb", "Cures paralysis"], "short_cake": ["Short Cake", "klein_things/Short_Cake.glb", "Very good, or very bad"], "spell_book": ["Spell Book", "klein_things/Spell_Book.glb", "Nobody can read it"],
-	"death_statue": ["Death Statue", "klein_things/Death_Statue.glb", "Better left alone"], "oracle_stone": ["Oracle Stone", "klein_things/Oracle_Stone.glb", "It keeps silent"],
+	"anti_paralyze": ["Anti Paralyze", "klein_things/Anti_Paralyze.glb", "Cures paralysis"], "short_cake": ["Bunny Suit", "klein_things/Bunny_Suit.glb", "A present for Friday: she loves it or not"], "spell_book": ["Pink Book", "klein_things/Pink_Book.glb", "Not for children"],
+	"death_statue": ["Death Statue", "klein_things/Death_Statue.glb", "Something baffling happens"], "oracle_stone": ["Bunny-chan", "klein_things/Bunny_Chan.glb", "Tells how much of the island you know"],
 	"buyer_card": ["Buyer Card", "klein_things/Buyer_Card.glb", "Opens the storehouse at the docks"], "casino_ticket": ["Casino Ticket", "klein_things/Casino_Ticket.glb", "One visit to the Casino Arthurlier"],
 	"safety_pass": ["Safety Pass", "", "Allows entry to Mercator"],
 	"axe_magic": ["Axe Magic", "", "Lets the sword cut sacred trees"], "whistle": ["Einstein Whistle", "", "Lets Nigel talk with dogs"],
 	"sun_stone": ["Sun Stone", "sun_lantern/Sun_Stone.glb", "The light of the lighthouse"], "saturn_stone": ["Saturn Stone", "", "A magic ring"]}
-const USABLE := ["ekeeke", "dahl", "idol_stone", "garlic", "detox_grass", "restoration", "golden_statue", "gaia_statue", "whistle", "short_cake"]      # what place.gd _quick knows; the others tell that nothing happens
+const USABLE := ["ekeeke", "dahl", "idol_stone", "garlic", "detox_grass", "restoration", "golden_statue", "gaia_statue", "whistle", "short_cake", "spell_book", "oracle_stone", "death_statue"]      # what place.gd _quick knows; the others tell that nothing happens
 const WORLD := ["idol_stone", "garlic", "gaia_statue", "whistle"]                         # work on the world: the menu closes first
 const ARMOUR_NAMES := {"": ["Leather Breast", ""], "steel_breast": ["Steel Breast", "Takes 1/10 off every blow"], "chrome_breast": ["Chrome Breast", "Takes 1/5 off every blow"],
 	"shell_breast": ["Shell Breast", "Takes 3/10 off every blow"], "hyper_breast": ["Hyper Breast", "Takes half off every blow"]}
@@ -535,7 +535,8 @@ func _in_use(k: String) -> void:
 				g._quick(id)
 			else:
 				g._quick(id)
-				_tell("%s used" % THINGS[id][0])
+				_tell(g.item_says if g.item_says != "" else "%s used" % THINGS[id][0])
+				g.item_says = ""
 
 func _in_equip(k: String) -> void:      # so far there is only one sword, no ring: swords, armours and boots can be chosen
 	match k:

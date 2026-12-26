@@ -127,7 +127,7 @@ func _stick() -> Vector2:
 
 func _pack() -> Dictionary:
 	var j := {"feel": feel}
-	for k in ["chests", "bag", "life", "gold", "bought", "hearts", "armour", "own", "ring", "sword", "charge", "golden", "boots", "quick", "time", "flags"]:   # flags = what has happened for good (swamp_gate); opened chests, things found, life stocks: until the game is closed (no saving yet)
+	for k in ["chests", "bag", "life", "gold", "bought", "hearts", "armour", "own", "ring", "sword", "charge", "golden", "boots", "seen", "quick", "time", "flags"]:   # flags = what has happened for good (swamp_gate); opened chests, things found, life stocks: until the game is closed (no saving yet)
 		if journey.has(k):
 			j[k] = journey[k]
 	if music and music.playing:
@@ -230,13 +230,8 @@ func _quick(item: String) -> void:
 		journey.bag = bag
 		_play("magic")
 		return
-	if item == "short_cake":                 # PostUseShortcake: one time in two all hearts and nine EkeEke, else hardly a heart and none
-		var luck := randi() % 2 == 1
-		_set_life(_hud_values()[1] if luck else 255.0 / 256.0)
-		bag.ekeeke = 9 if luck else 0
-		bag.short_cake = int(bag.short_cake) - 1
-		journey.bag = bag
-		_play("heal" if luck else "poison")
+	if item in ["short_cake", "spell_book", "oracle_stone", "death_statue"]:
+		_odd_thing(item, bag)
 		return
 	if not item in Menu.USABLE: _play("move")      # nothing happens
 	if item == "ekeeke":
@@ -247,6 +242,53 @@ func _quick(item: String) -> void:
 		journey.bag = bag
 		_play("heal")
 		print("quick: EkeEke eaten, %d left" % bag.ekeeke)
+
+# ---- the odd goods of the wholesaler, as the Japanese version has them (user 2026-12-27; names and lines: landstalker/docs/TEXT_LAYER.md section 9; the bag keeps the names of the western version) ----
+# spell_book = Pink Book, oracle_stone = Bunny-chan, short_cake = the bunny suit.  item_says = what the menu or the screen says about it.
+var item_says := ""
+const LUCKY := ["ekeeke", "golden_statue", "gaia_statue", "dahl", "detox_grass", "mind_repair", "restoration", "casino_ticket"]      # DeathStatueItemBonus $0089E0
+func _odd_thing(item: String, bag: Dictionary) -> void:
+	var last := true                       # it is used up
+	var sound := "heal"
+	match item:
+		"short_cake":                      # PostUseShortcake: one time in two all hearts and nine EkeEke, else hardly a heart and none
+			var luck := randi() % 2 == 1
+			_set_life(_hud_values()[1] if luck else 255.0 / 256.0)
+			bag.ekeeke = 9 if luck else 0
+			sound = "heal" if luck else "poison"
+			item_says = "Friday loves the suit!" if luck else "Friday is furious!"
+		"spell_book":                      # ItemUseSpellbook: read once, then it is gone
+			sound = "poison"
+			item_says = "It only made Nigel dizzy ..."
+		"oracle_stone":                    # ItemUseOracleStone, share of the rooms he has been in (sub_DBC4 $00DBC4: + 3, of 642); he keeps it
+			last = false
+			sound = "found"
+			item_says = "Bunny-chan: you know %d%% of this island!" % mini(100, (journey.get("seen", {}).size() + 3) * 100 / 642)
+		"death_statue":                    # ItemUseDeathStatue: of 20 numbers 8 a bad condition (the remake has the poison), 4 all hearts, 8 nine pieces of one thing
+			var n := randi() % 20
+			item_says = "Something totally baffling happened!"
+			if n < 8:
+				sound = "poison"
+				if has_method("_poisoned"): call("_poisoned")
+			elif n < 12: _set_life(_hud_values()[1])
+			else:
+				var gift: String = LUCKY[n - 12]
+				bag[gift] = 1 if gift == "casino_ticket" else 9
+	if last: bag[item] = int(bag[item]) - 1
+	journey.bag = bag
+	_play(sound)
+	print("quick: %s, %s" % [item, item_says])
+	if get_children().any(func(c): return c is Menu and not c.is_queued_for_deletion()): return      # the menu says it
+	if has_method("_say"): call("_say", item_says)
+	item_says = ""
+
+func _been_here() -> void:                # every room counts once (SetRoomVisited $00293C)
+	var n := int(get("number")) if "number" in self else 0
+	if n <= 0: return
+	var seen: Dictionary = journey.get("seen", {})
+	if not seen.has(str(n)):
+		seen[str(n)] = 1
+		journey.seen = seen
 
 func _process(dt: float) -> void:
 	super(dt)
@@ -324,6 +366,7 @@ func _shoes() -> void:
 
 func _physics_process(dt: float) -> void:
 	super(dt)
+	_been_here()
 	_shoes()
 	if worn != journey.get("armour", ""):
 		var own: Array = journey.get("own", [])      # every armour he ever wore stays his (menu.gd)
@@ -335,6 +378,7 @@ func _physics_process(dt: float) -> void:
 		var v := _hud_values()
 		hud.show_values(v[0], v[1], v[2])
 		hud.show_sword(str(journey.get("sword", "")), float(journey.get("charge", 0)) / 12800.0)
+		hud.show_dog(journey.get("flags", {}).has("as_dog"))
 		hud.show_poison(int(journey.poison.left) if journey.has("poison") else 0)
 		hud.show_items(int(journey.get("bag", {}).get(_slot(0), 0)), HUD_PICS.get(_slot(1), _slot(1)), HUD_PICS.get(_slot(0), _slot(0)), int(journey.get("bag", {}).get(_slot(1), 0)))
 	if walk_left > 0:
