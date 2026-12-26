@@ -82,12 +82,13 @@ def points(file):
     P = np.concatenate(out); P = np.unique(np.round(P), axis=0) if len(P) > 4000 else P; _points[file] = P[:, [0, 2, 1]].astype(np.float32); return _points[file]
 def covered(d):
     """cells of a room of which a quarter or more is taken by something solid that rises above the ground"""
-    hit = {}
+    seen = []; far = 1 << 20
     for i in d["items"]:
         if not house(i[0]): continue
         Q = points(i[0]); a = math.radians(i[4]); c, s_ = math.cos(a) * i[5], math.sin(a) * i[5]; Q = Q[Q[:, 2] * i[5] > 5]
-        for x, y in set(zip(((Q[:, 0] * c + Q[:, 1] * s_ + i[1]) // RES).astype(int).tolist(), ((-Q[:, 0] * s_ + Q[:, 1] * c + i[2]) // RES).astype(int).tolist())): hit.setdefault((x // K, y // K), set()).add((x, y))
-    return {q for q, v in hit.items() if len(v) >= 4}
+        seen.append(np.unique((((Q[:, 0] * c + Q[:, 1] * s_ + i[1]) // RES).astype(np.int64) + far) * 2 * far + ((-Q[:, 0] * s_ + Q[:, 1] * c + i[2]) // RES).astype(np.int64) + far))
+    if not seen: return set()
+    t = np.unique(np.concatenate(seen)); q, n = np.unique(np.stack([(t // (2 * far) - far) // K, (t % (2 * far) - far) // K]), axis=1, return_counts=True); return set(map(tuple, q[:, n >= 4].T.tolist()))
 def ponds(d, cells, box, moat):
     """water inside a room that is not joined with its edge (630: the pond in the meadow became a mound of earth, user 2026-12-25); with `moat` all water inside"""
     W = {(x, y) for x, y, k, _ in d["ground"] if k == "w" and (x, y) not in cells and box[0] <= x <= box[1] and box[2] <= y <= box[3]}; out = set(); seen = set()
@@ -529,13 +530,17 @@ def main(name):
     print("landscape: plants moved out of rock or air %d, left out %d; bushes of the rooms right at a bank %d" % (moved, gone, len(tight)), tight[:10])
     # blocked ground must look blocked: beside a way, at the same height, there stands a bush, a tree, a stone or a house, no open meadow that is an unseen wall
     full = (L_.thing | L_.stone).reshape(H, K, W, K).any((1, 3))
-    def bare():                      # blocked cells that look open
-        trunk = np.array([q[:2] for k in plants for q in plants[k]]).reshape(-1, 2); mark = np.ones(S, bool); mark[np.clip(((trunk[:, 1] / 16 - y0) * K).astype(int), 0, S[0] - 1), np.clip(((trunk[:, 0] / 16 - x0) * K).astype(int), 0, S[1] - 1)] = False; dt = ND.distance_transform_edt(mark) * RES
-        for y in range(1, H - 1):
-            for x in range(1, W - 1):
-                if not known[y, x] or not wall[y, x] or full[y, x] or kind[y, x] in ("w", "o"): continue
-                i = (y * K + K // 2, x * K + K // 2)
-                if dt[i] > (12.5 if nearest[y, x] in GATED | GARDEN else 7.5) and h[i] > SEA + 1.5 and slope[i[0] - 1:i[0] + 1, i[1] - 1:i[1] + 1].max() < .8 and any(known[y + b, x + a] and not wall[y + b, x + a] and abs(h[(y + b) * K + K // 2, (x + a) * K + K // 2] - h[i]) < 17 for a, b in near8): yield y, x
+    ctr = lambda a, dy=0, dx=0: a[K // 2 + dy::K, K // 2 + dx::K][:H, :W]; hmid = ctr(h); level_ = (hmid > SEA + 1.5) & (np.maximum.reduce([ctr(slope, a, b) for a in (-1, 0) for b in (-1, 0)]) < .8) & ~full & ~np.isin(kind, ["w", "o"]); strict = np.isin(nearest, list(GATED | GARDEN))
+    def bare():                      # blocked cells that look open: no plant within 7.5 units (12.5 in the gated rooms) and walkable ground at the same height beside them
+        trunk = np.array([q[:2] for k in plants for q in plants[k]]).reshape(-1, 2); mark = np.zeros((S[0] + 8, S[1] + 8), bool); mark[4 + np.clip(((trunk[:, 1] / 16 - y0) * K).astype(int), 0, S[0] - 1), 4 + np.clip(((trunk[:, 0] / 16 - x0) * K).astype(int), 0, S[1] - 1)] = True
+        near_, wide_n = np.zeros((H, W), bool), np.zeros((H, W), bool)
+        for a in range(-3, 4):
+            for b in range(-3, 4):
+                d = math.hypot(a, b) * RES
+                if d <= 12.5: v = mark[4 + K // 2 + a::K, 4 + K // 2 + b::K][:H, :W]; wide_n |= v; near_ |= v & (d <= 7.5)
+        beside = np.zeros((H, W), bool); go = known & ~wall
+        for a, b in near8: beside[1:-1, 1:-1] |= go[1 + b:H - 1 + b, 1 + a:W - 1 + a] & (np.abs(hmid[1 + b:H - 1 + b, 1 + a:W - 1 + a] - hmid[1:-1, 1:-1]) < 17)
+        return list(map(tuple, np.argwhere(known & wall & level_ & beside & ~np.where(strict, wide_n, near_)).tolist()))
     # shut cells that look like open meadow: he may walk there; only in rooms with a gate and in the garden a bush stands there as before (stones stood there in rows, user 2026-12-26)
     first = []; opened = set(won); filled = 0
     for again in range(14):

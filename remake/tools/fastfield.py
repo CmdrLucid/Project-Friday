@@ -29,15 +29,22 @@ def sample(a, rows, cols, order=1, mode="nearest"):
 def terraces(hn, levels, K, curl, rounder, shore_, SEA, some_round, smooth, TILE=32, PAD=4):
     """the rounded steps of the rooms: for every height the cells at least so high, softened and cut again.  Only near a step does anything change: each tile goes through the heights that occur in it, the ones below are full steps"""
     H, W = hn.shape; out = np.empty((H * K, W * K)); assert PAD * K >= int(4 * 3.4 + .5)
+    top, bot = ND.maximum_filter(hn, 2 * PAD + 1, mode="nearest"), ND.minimum_filter(hn, 2 * PAD + 1, mode="nearest"); G = ND.gaussian_filter
     def one(y, x):
-        a0, b0, a1, b1 = max(0, y - PAD), max(0, x - PAD), min(H, y + TILE + PAD), min(W, x + TILE + PAD); c = hn[a0:a1, b0:b1]; w = (slice(a0 * K, a1 * K), slice(b0 * K, b1 * K)); lo, hi = c.min(), c.max()
-        cu, ro, sh = curl[w], rounder[w], shore_[w]; hw = np.full(cu.shape, float(levels[0]))
+        y1, x1 = min(H, y + TILE), min(W, x + TILE); t, u = top[y:y1, x:x1], bot[y:y1, x:x1]; hw = np.full(((y1 - y) * K, (x1 - x) * K), float(levels[0])); lo, hi = u.min(), t.max()
         for a, b in zip(levels, levels[1:]):
             if lo >= b - .01: hw += b - a; continue
             if hi < b - .01: break
-            m0 = np.kron(c >= b - .01, np.ones((K, K))); G = ND.gaussian_filter; m = G(m0, 1.35); m = m + (G(m0, 2.6) - m) * ro if some_round else m; m = m + (G(m0, 3.4) - m) * sh if a < SEA <= b else m; m = np.clip(m + .85 * cu * m * (1 - m), 0, 1); step = b - a
-            hw += step * (smooth(.20 + .20 * sh, .80 - .20 * sh, m) if a < SEA <= b else smooth(.20, .80, m)) if step <= 40 else step * smooth(.40, .60, m)
-        y1, x1 = min(H, y + TILE), min(W, x + TILE); out[y * K:y1 * K, x * K:x1 * K] = hw[(y - a0) * K:(y1 - a0) * K, (x - b0) * K:(x1 - b0) * K]
+            step = b - a; edge = (u < b - .01) & (t >= b - .01); r, c = np.flatnonzero(edge.any(1)), np.flatnonzero(edge.any(0)); add = np.where(u >= b - .01, step, 0.0).repeat(K, 0).repeat(K, 1)
+            if len(r):      # the box round the cells near this step, with a rim as wide as the softest brush
+                p0, p1, q0, q1 = y + r[0], y + r[-1] + 1, x + c[0], x + c[-1] + 1; a0, a1, b0, b1 = max(0, p0 - PAD), min(H, p1 + PAD), max(0, q0 - PAD), min(W, q1 + PAD)
+                w = (slice(p0 * K, p1 * K), slice(q0 * K, q1 * K)); v = (slice((p0 - a0) * K, (p1 - a0) * K), slice((q0 - b0) * K, (q1 - b0) * K)); ro, sh = rounder[w], shore_[w]
+                m0 = (hn[a0:a1, b0:b1] >= b - .01).astype(float).repeat(K, 0).repeat(K, 1); m = G(m0, 1.35)[v]
+                if some_round and ro.any(): m = m + (G(m0, 2.6)[v] - m) * ro
+                if a < SEA <= b: m = m + (G(m0, 3.4)[v] - m) * sh
+                m = np.clip(m + .85 * curl[w] * m * (1 - m), 0, 1); add[(p0 - y) * K:(p1 - y) * K, (q0 - x) * K:(q1 - x) * K] = step * (smooth(.20 + .20 * sh, .80 - .20 * sh, m) if a < SEA <= b else smooth(.20, .80, m)) if step <= 40 else step * smooth(.40, .60, m)
+            hw += add
+        out[y * K:y1 * K, x * K:x1 * K] = hw
     _all(one, [(y, x) for y in range(0, H, TILE) for x in range(0, W, TILE)]); return out
 if __name__ == "__main__":
     import time

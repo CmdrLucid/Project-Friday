@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1127
-  - 831 entries, newest at the END; the last 12: 1115 (2026-12-26, remake) Do not say 'as in the orig...; 1116 (2026-12-26, tools) A test aid that takes a lis...; 1117 (2026-12-26, remake) Fire: many small flame car...; 1118 (2026-12-26, remake) A child of world is scaled...; 1119 (2026-12-26, remake) Before / behind a figure i...; 1120 (2026-12-26, remake) A new thing Nigel owns or...; 1121 (2026-12-26, remake) Opened meadows can lead ro...; 1122 (2026-12-26, remake) Two rooms that meet must k...; 1123 (2026-12-26, remake) A test whose every number...; 1124 (2026-12-26, remake) Helpers that build neighbo...; 1125 (2026-12-26, remake) Helpers whose area scripts...; 1126 (2026-12-26, remake) LANDSTALKER_GODOT_START co...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1128
+  - 832 entries, newest at the END; the last 12: 1116 (2026-12-26, tools) A test aid that takes a lis...; 1117 (2026-12-26, remake) Fire: many small flame car...; 1118 (2026-12-26, remake) A child of world is scaled...; 1119 (2026-12-26, remake) Before / behind a figure i...; 1120 (2026-12-26, remake) A new thing Nigel owns or...; 1121 (2026-12-26, remake) Opened meadows can lead ro...; 1122 (2026-12-26, remake) Two rooms that meet must k...; 1123 (2026-12-26, remake) A test whose every number...; 1124 (2026-12-26, remake) Helpers that build neighbo...; 1125 (2026-12-26, remake) Helpers whose area scripts...; 1126 (2026-12-26, remake) LANDSTALKER_GODOT_START co...; 1127 (2026-12-26, remake) Slow land build: 23 of 42...
 
 <!-- /TOC -->
 
@@ -1124,3 +1124,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-26, remake) Helpers that build neighbouring areas each place their own side: after a merge compare the places of the rooms (cells that overlap, `world.py positions` 'round ways that do not close') before the land is built (519 / 484 lay on each other).
 - (2026-12-26, remake) Helpers whose area scripts extend each other may read the SAME key of a room file in two forms (ladders dx / dir): after a merge grep every key they both read, and start the robot in every room that has it. The missing key stops `_add_people` in the middle, people and trees are gone without a crash.
 - (2026-12-26, remake) LANDSTALKER_GODOT_START counts in CELLS; with units he stands far off the map and every walk 'passes' with the same numbers.
+- (2026-12-26, remake) Slow land build: 23 of 42 minutes were ONE line (every height of the rooms softened the whole map). Sample which line is at work (`zeit.py`) before cutting corners, and keep the old result: a speed-up is done when the files are equal byte for byte.
