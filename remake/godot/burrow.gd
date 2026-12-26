@@ -8,6 +8,9 @@ var bits: Array = []
 var last := Vector3.INF
 var up := 0.0                         # 0 level ground .. 1 full heap
 var t := 0.0
+var was := Vector3.INF
+var now := Vector3.INF
+var busy := 0.0
 static var earth: Array = []
 
 func _init() -> void:
@@ -52,16 +55,24 @@ func still(at: Vector3) -> void:            # a mound in a room next to his: it 
 	humps.clear()
 	for b in bits: b.node.queue_free()
 	bits.clear()
+	now = Vector3.INF
 	heap.position = Vector3.ZERO
 	heap.scale = Vector3.ONE
 	heap.visible = true
+
+func _process(_dt: float) -> void:
+	if heap.visible and now != Vector3.INF: heap.position = was.lerp(now, Engine.get_physics_interpolation_fraction())
 
 func step(at: Vector3, under: bool, way: Vector3) -> void:      # once per pass; under = it is on its way
 	t += 1.0
 	up = move_toward(up, 1.0 if under else 0.0, 0.07)
 	heap.visible = up > 0.01
-	heap.position = at + Vector3(0, -7.0 * (1.0 - up), 0) + (Vector3(sin(t * 0.9), 0.0, cos(t * 1.1)) * 0.35 if under else Vector3.ZERO)
-	heap.scale = Vector3(1.0 + 0.06 * sin(t * 0.55), 1.0 + 0.10 * sin(t * 0.7 + 1.0), 1.0 + 0.06 * cos(t * 0.5))
+	# no shaking (user 2026-12-26: 'zittert der Haufen stark'; it swung nine times a second): the earth only swells slowly, more while it travels; _process draws it between two passes
+	was = now if now != Vector3.INF and now.distance_to(at) < 12.0 else at + Vector3(0, -7.0 * (1.0 - up), 0)
+	now = at + Vector3(0, -7.0 * (1.0 - up), 0)
+	busy = move_toward(busy, 1.0 if way.length() > 0.1 else 0.0, 0.05)
+	var swell := (0.012 + 0.022 * busy) * sin(t * 0.085)
+	heap.scale = Vector3(1.0 - swell, 1.0 + 1.6 * swell, 1.0 - swell)
 	if under and (last == Vector3.INF or last.distance_to(at) > 5.0):
 		last = at
 		var n := Node3D.new()

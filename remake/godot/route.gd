@@ -150,7 +150,7 @@ func _ground_at(x: float, y: float, z: float, airborne: bool):
 	for d in npcs if _on_heads() else []:
 		if absf(x - d.pos.x) < 15.0 and absf(y - d.pos.y) < 15.0 and z >= d.pos.z + d.height: g = maxf(g, d.pos.z + d.height)
 	for d in things:                       # as in acts.gd
-		if d.on and d.act == "" and absf(x - d.pos.x) < d.half + HALF and absf(y - d.pos.y) < d.half + HALF and d.pos.z + d.tall <= z + 4.01 and d.pos.z < z + 0.01: g = maxf(g, d.pos.z + d.tall)
+		if d.on and d.act == "" and absf(x - d.pos.x) < d.half + HALF and absf(y - d.pos.y) < d.half + HALF and d.pos.z + d.tall <= z + d.get("step", 4.0) + 0.01 and d.pos.z < z + 0.01: g = maxf(g, d.pos.z + d.tall)
 	return g
 
 const BANK := 17.0
@@ -1610,6 +1610,7 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 		"Attack":
 			var rate := _rate(d, "Attack")
 			var at := ceilf(d.hit_at / rate)
+			if d.f == maxf(1.0, at - 7.0) and not d.get("with", "") in ["hop", "leap"]: _play("sword")      # the swing of the weapon; not Nigel's sound of landing (user 2026-12-26: cyclops with their clubs)
 			if d.f < at * 0.65:
 				d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.16 * rate)
 			if d.get("with", "") in ["hop", "leap"]:      # the sabre comes down out of a jump, without Nigel's sound of jumping (user 2026-12-26)
@@ -1623,7 +1624,6 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 			elif d.get("with", "") == "step" and d.f < at + 4.0: _slide(d, Vector2(sin(d.face), cos(d.face)) * d.look.pace)
 			if d.f == at:
 				if d.act == "Attack":
-					if not d.get("with", "") in ["hop", "leap"]: _play("land")
 					var box := {"back": 0.0, "front": d.look.front, "side": d.look.side}
 					if d.type == 57:
 						_blow(0, 0.035, 0.2, 0.4, 0.1)
