@@ -6,8 +6,8 @@ Scripts (lktest/aussen/klein/skripte): bau.sh N .. (each build in a folder of it
 ## State
 | rooms | state |
 |---|---|
-| 803 .. 807 cave behind Massan | built; robot in several runs, not one: 592 <-> 804 both ways, falls 804 -> 803 -> 805, ladders 805 -> 803 -> 804 and down, all five switches with their blocks, fight 806, gates, 805 <-> 806 <-> 807, both chests, plank and ladder of 807, boots.  Not seen: pictures of the running game, frame rate |
-| 532 tunnel 425 - Greenmaze 569 | built; robot: both ways out and in, vine rolled down (33.0), up it again, shut from below before that, the board read |
+| 803 .. 807 cave behind Massan | built; one run of the robot from the trees of 592 over all five switches to 806, a second one from there to the boots: 592 <-> 804 both ways, falls 804 -> 803 -> 805, ladders 805 -> 803 -> 804 and down, all five switches with their blocks, fight 806, gates, 805 <-> 806 <-> 807, both chests, plank and ladder of 807, boots.  Compared in pictures of the running game.  Frame rate not measured |
+| 532 tunnel 425 - Greenmaze 569 | built; robot: both ways out and in, vine rolled down (33.0), up it again, shut from below before that, the board read; compared in pictures |
 
 | 703 660 (661) wholesaler at the docks, 695 698 the closed shop | built, compared in pictures of the running game (660 703); robot: whole side quest (below), all four goods of the one kind, one of the other, carrying a ware out, goods of the new shop bought, 660 empty after 38.1 |
 | 663 .. 666 Casino Arthurlier | rooms, ways, people, bar built and compared in pictures; robot: down the well and up the rope, all three doors both ways, nobody gets past before 42.5, no way without ticket, ticket used up, board read.  The three GAMES are not built (user) |
@@ -63,3 +63,8 @@ Tools of its own: lib/klein_rooms_data.py, recipes/klein_shells.py, tools/furnis
 ## New models (wait for the user's OK)
 klein_things/: Buyer_Card, Anti_Paralyze, Spell_Book, Death_Statue, Oracle_Stone, Short_Cake, Casino_Ticket (recipe klein_things.py, after the item pictures).  klein_rooms/: Room660 663 664 665 666 703.
 The place with the mirror in 806 (part of Dun806_Floor).
+
+## Land (2026-12-26, own asset folder)
+`land.sh auto` after the merge of dev: 592 made new without a finding (seam 0.1 at most); 630 482 726 529 were made new as well (630: only the "at" of the well; the others were changed on dev).  Random walks 592 630 641: 0 everywhere.  The live island needs the same `land.sh auto` after the merge.
+Contact sheet original | remake: lktest/aussen/klein/AKTUELL_klein.png.  NOT tested: a real pad, frame rate, the three rooms 663 .. 666 with a camera turned round, the quest played in one go with saving between its steps, 695 with an EkeEke full bag.
+To the live assets: folders klein_rooms, klein_things, files cavern/dun803 .. 807, rooms/dun532 dun803 .. 807 and the room cells (rooms.py install), story_klein.json.
