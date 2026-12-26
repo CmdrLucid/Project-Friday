@@ -127,7 +127,7 @@ func _stick() -> Vector2:
 
 func _pack() -> Dictionary:
 	var j := {"feel": feel}
-	for k in ["chests", "bag", "life", "gold", "bought", "hearts", "armour", "own", "ring", "sword", "charge", "golden", "quick", "time", "flags"]:   # flags = what has happened for good (swamp_gate); opened chests, things found, life stocks: until the game is closed (no saving yet)
+	for k in ["chests", "bag", "life", "gold", "bought", "hearts", "armour", "own", "ring", "sword", "charge", "golden", "boots", "quick", "time", "flags"]:   # flags = what has happened for good (swamp_gate); opened chests, things found, life stocks: until the game is closed (no saving yet)
 		if journey.has(k):
 			j[k] = journey[k]
 	if music and music.playing:
@@ -270,6 +270,7 @@ func _armour_share() -> float:
 
 func _wear(what: String) -> void:
 	worn = what
+	if testing: print("harness: '%s', boots '%s'" % [worn, shod])
 	if hero == null:
 		return
 	if harness:

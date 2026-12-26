@@ -41,6 +41,7 @@ func _physics_process(dt: float) -> void:
 	var kind: int = floor_kind.get(Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0)), 0)
 	if not grounded: return
 	if kind == LAVA and pos.z < 1.0:
+		if _lava_proof(): return
 		_hurt({"pos": pos, "type": -16, "kind": "thing", "stats": [0, 5, 0]})
 		if safe_at != Vector3.INF:
 			pos = safe_at

@@ -54,7 +54,7 @@ func _physics_process(dt: float) -> void:
 	if floor_kind.get(c, 0) != LAVA or pos.z > float(cells[c][0]) + 1.0:
 		if floor_kind.get(c, 0) != LAVA: safe_on = pos
 		return
-	if journey.get("boots", "") == "fireproof_boots": return
+	if _lava_proof(): return
 	_hurt({"pos": pos, "type": -16, "kind": "thing", "stats": [0, 5, 0]})      # HandleLava: strength $0500, and he is thrown back to where he stood
 	if safe_on != Vector3.INF and health > 0:
 		pos = safe_on
