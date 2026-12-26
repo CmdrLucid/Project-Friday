@@ -22,6 +22,12 @@ func _fill_part(k: int) -> void:
 		var by: Vector3 = scape.shift(k)
 		n.position = _at(f.at[0] + by.x, f.at[1] + by.y, f.at[2] + by.z) - scape.root.position
 		groves[[k, int(f.i)]] = n
+	if k == 564 and not _stone_gone():
+		stone = _model(assets_base, {"file": "sun_lantern/Sun_Stone.glb"})
+		if stone != null:
+			scape.parts[k].add_child(stone)
+			var on: Vector3 = scape.shift(k)
+			stone.position = _at(STONE.x + on.x, STONE.y + on.y, STONE.z + on.z) - scape.root.position
 	var gone := {}
 	for h in _story_of(k).get("hide", []): if _hidden_by(h): gone[int(h[0])] = true
 	for t in _things_of(k):
@@ -308,7 +314,23 @@ func _idea() -> void:                         # 564, before the trees (CSA_00C8)
 		return
 	_says_on(["071F", "0720", "0721", "0722", "0723", "0724", "0725"], {}, func(): _set_flag("36.6"))
 
+# The Sun Stone (type 222) lies between its pillars in the open until he picks it up; with it in the bag its program sets flag 38.2 (condition 96)
+const STONE := Vector3(568, 168, 16)
+var stone: Node3D
+func _stone_gone() -> bool: return _flag("38.2") or int(journey.get("bag", {}).get("sun_stone", 0)) > 0
+func _pick_stone() -> bool:
+	if number != 564 or _stone_gone() or talk_mode != "" or held or not grounded: return false
+	var front := Vector2(pos.x, pos.y) + Vector2(sin(facing), cos(facing)) * 12.0
+	if front.distance_to(Vector2(STONE.x, STONE.y)) > 13.0 or absf(pos.z - STONE.z) > 18.0: return false
+	_gets("sun_stone")
+	texts["found_sun_stone"] = {"t": "Found Sun Stone."}
+	if stone != null and is_instance_valid(stone):      # up over his head as out of a chest, there it stays until the message is read
+		stone.global_position = world.to_global(_at(pos.x, pos.y, pos.z + 38.0))
+	_says_on(["found_sun_stone"], {}, func(): if stone != null and is_instance_valid(stone): stone.visible = false)
+	return true
+
 func _try_talk() -> void:
+	if _pick_stone(): return
 	super()
 	if number == 560 and not talk_npc.is_empty() and int(talk_npc.get("i", -1)) == 1 and not _flag("36.4") and talk_mode != "": _whistle(talk_npc)
 

@@ -505,9 +505,14 @@ func _over_the_border() -> int:        # the neighbouring room whose land he has
 	if books.has(number) and books[number].get("beyond", {}).has(c):
 		var to: int = books[number].beyond[c]
 		if to == came_from and Vector2(pos.x, pos.y).distance_to(came_at) < 110.0: return 0      # just come from there: the two rooms do not always agree on the border, he would go to and fro on one spot (454 / 633)
-		if data.exits.any(func(e): return int(e.to) == to and Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).grow(14.0).has_point(Vector2(pos.x, pos.y))): return 0      # in the passage itself its middle counts
+		if data.exits.any(func(e): return int(e.to) == to and (Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).grow(14.0).has_point(Vector2(pos.x, pos.y)) or _before(e))): return 0      # in the passage itself its middle counts
 		if scape.has(to) and _built(to) and not (sham != null and to in OUT_OF_TOWN): return to
 	return 0
+
+func _before(e: Dictionary) -> bool:      # on the way to the middle of the passage (its room side, up to seven cells): 564 / 572 the strip of the land gave that piece to the neighbour, he went over, back and over again
+	var by := Vector2(pos.x, pos.y) - Vector2(e.at[0], e.at[1])
+	var dir := Vector2(e.dir[0], e.dir[1])
+	return by.dot(dir) > -10.0 and by.dot(dir) < 112.0 and absf(by.dot(Vector2(-dir.y, dir.x))) < 34.0
 
 func carry_free() -> bool: return true      # hands.gd
 
