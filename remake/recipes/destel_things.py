@@ -313,6 +313,15 @@ def straw_seat():
         for i in range(int(R * 5)): w = tau * i / int(R * 5); P.tube([V3(((R + e) * math.cos(w + e * .05), (R + e) * math.sin(w + e * .05), 1.0 + 1.16 * math.cos(e * 1.2))) for e in (-.8, 0, .8)], .16, plain(P, "straw_c", (120, 84, 28), .9, 0, .1, 149), 5)
     P.blob((0, 0, .9), 1.2, plain(P, "straw_b", (186, 140, 44), .85, 0, .2, 148), (1, 1, .8), 12, 8); return P
 L["Straw_Seat"] = straw_seat
+def mars_stone():
+    """item 13, lies on the terrace of 483 (icon read enlarged): a heavy golden ring that stands upright, four claws, a round stone, red as fire"""
+    P = Piece("Mars_Stone", 13); au = plain(P, "ring_gold", (222, 158, 44), .28, .8, .07, 161); st = plain(P, "ring_stone", (188, 32, 14), .12, 0, .16, 162, glow=((230, 40, 10), .5)); hi = plain(P, "ring_teal", (24, 150, 120), .3, 0, .08, 163)
+    P.tube([V3((4.9 * math.cos(a), 0, 5.6 + 4.9 * math.sin(a))) for a in np.linspace(0, tau, 41)[:-1]], 1.0, au, 12, closed=True)
+    P.lathe((0, 0, 9.8), [(.02, 0), (2.4, .1), (3.1, .7), (3.3, 1.5), (3.0, 2.0), (.02, 2.0)], au, 24); P.blob((0, 0, 12.3), 2.8, st, (1, 1, .8), 22, 14)
+    for k in range(4): w = tau * (k + .5) / 4; P.tube([V3((3.0 * math.cos(w), 3.0 * math.sin(w), 10.6)), V3((3.1 * math.cos(w), 3.1 * math.sin(w), 12.4)), V3((2.2 * math.cos(w), 2.2 * math.sin(w), 14.0))], .42, au, 8)
+    for q in (-1, 1): P.blob((q * 3.6, 0, 9.6), .95, hi, n=12, m=8)
+    return P
+L["Mars_Stone"] = mars_stone
 L["Restoration"] = restoration
 L["Ledge_517"] = ledge
 for n, f in L.items():

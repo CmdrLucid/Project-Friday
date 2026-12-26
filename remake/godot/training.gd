@@ -591,6 +591,7 @@ func _parried(_d: Dictionary) -> bool: return false      # route.gd: knights
 # ---- poison (AddStatusEffect $01776C, ProcessPlayerStatus $016602): a heart at the first step and then every 128 passes in which he walks, eight times; Detox Grass or a priest takes it away -----
 const POISON_STEP := 170              # passes of walking (128 there)
 func _poisoned() -> void:
+	if journey.get("ring", "") == "mars_stone": return      # the ring of 483 keeps poison away, as in AddStatusEffect
 	journey.poison = {"left": 8, "n": 0}
 	_play("poison")
 	_blow(4, 0.05, 0.4, 0.5, 0.2)

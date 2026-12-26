@@ -4,7 +4,7 @@ extends "res://route.gd"
 # A thing he can lift is a Dictionary with node, pos, half, tall and act ("" = stands by itself, "held", "flies"); dungeon.gd moves it when it stands.
 const Chest := preload("res://chest.gd")
 const ITEMS := {"ekeeke": {"file": "massan_items/EkeEke.glb", "text": "Found EkeEke."}, "life_stock": {"file": "massan_items/Life_Stock.glb", "text": "Found Life Stock."}, "key": {"file": "shrine_key/Key.glb", "text": "Found a key."},
-	"armlet": {"file": "kerker_things/Armlet.glb", "text": "Found the Armlet."}, "gold": {"file": "money_bag/MoneyBag.glb", "text": "Found %d golds."}, "detox_grass": {"file": "room_things/Detox_Grass.glb", "text": "Found Detox Grass."}, "gaia_statue": {"file": "room_things/Gaia_Statue.glb", "text": "Found the Statue of Gaia."},
+	"armlet": {"file": "kerker_things/Armlet.glb", "text": "Found the Armlet."}, "gold": {"file": "money_bag/MoneyBag.glb", "text": "Found %d golds."}, "detox_grass": {"file": "room_things/Detox_Grass.glb", "text": "Found Detox Grass."}, "mars_stone": {"file": "destel_things/Mars_Stone.glb", "text": "Found the Mars Stone."}, "gaia_statue": {"file": "room_things/Gaia_Statue.glb", "text": "Found the Statue of Gaia."},
 	"golden_statue": {"file": "room_things/Golden_Statue.glb", "text": "Found the Golden Statue."}, "lithograph": {"file": "thieves_things/Lithograph.glb", "text": "Found the Lithograph."}, "dahl": {"file": "room_things/Dahl.glb", "text": "Found Dahl."}}
 const GOLDS := {58: 5, 59: 20, 60: 50, 61: 200}      # GoldAmounts $007116
 const CONTENT := {0: "ekeeke", 18: "detox_grass", 19: "gaia_statue", 20: "golden_statue", 31: "armlet", 39: "lithograph", 45: "dahl", 50: "key", 62: "life_stock"}

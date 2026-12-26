@@ -3589,6 +3589,7 @@
   "bridge": [],
   "extra_cells": [],
   "fixed": [
-    {"kind":"chest","at":[456,-184,80],"dir":0,"content":62,"nr":157}
+    {"kind":"chest","at":[456,-184,80],"dir":0,"content":62,"nr":157},
+    {"kind":"lying","at":[216,552,64],"item":"mars_stone"}
   ]
 }

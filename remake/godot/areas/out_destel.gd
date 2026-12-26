@@ -124,8 +124,28 @@ func _add_people(base: String) -> void:
 	super(base)
 	if number == 525 or number == 488: _ready_rafts()
 
+func _remember(c: Dictionary, how: String) -> void:
+	super(c, how)
+	if not str(c.key).begins_with("lying/") or how != "empty": return
+	c.at.on = false
+	if c.box.item == "mars_stone": journey.ring = "mars_stone"      # there is only one ring yet: he wears it at once
+
 func _fix(base: String, f: Dictionary, nr: int) -> void:
 	var kind := str(f.kind)
+	if kind == "lying":                       # a thing that lies about: X takes it like the content of a chest
+		super(base, {"kind": "body", "at": f.at, "half": 5.0, "tall": 4.0}, nr)
+		var one := _model(base, {"file": ITEMS[f.item].file})
+		var box := Chest.new()
+		world.add_child(box)
+		var key := "lying/%d/%d" % [number, nr]
+		var gone: bool = journey.get("chests", {}).get(key, "") == "empty"
+		box.setup_bare(one if one else Node3D.new(), f.item, gone)
+		box.position = _at(f.at[0], f.at[1], f.at[2])
+		slot[nr].node = box
+		if gone: slot[nr].on = false
+		chests.append({"at": slot[nr], "box": box, "key": key, "gold": 0})
+		texts["found_" + f.item] = {"t": ITEMS[f.item].text}
+		return
 	if not kind in ["mover", "sink", "lever", "shy", "statue"]:
 		super(base, f, nr)
 		return
