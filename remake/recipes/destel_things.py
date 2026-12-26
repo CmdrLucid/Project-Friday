@@ -321,6 +321,17 @@ def mars_stone():
     for k in range(4): w = tau * (k + .5) / 4; P.tube([V3((3.0 * math.cos(w), 3.0 * math.sin(w), 10.6)), V3((3.1 * math.cos(w), 3.1 * math.sin(w), 12.4)), V3((2.2 * math.cos(w), 2.2 * math.sin(w), 14.0))], .42, au, 8)
     for q in (-1, 1): P.blob((q * 3.6, 0, 9.6), .95, hi, n=12, m=8)
     return P
+def vine_shaft():
+    """545: the hole one climbs out of from the old cave under Destel (room 290): darkness on its ground, a thick green vine with leaves up its corner, tied over the edge with pale rope.  Origin = middle of the hole, 32 above it the edge"""
+    P = Piece("Vine_Shaft", 54); r = np.random.default_rng(54); P.box(-15.6, 15.6, -15.6, 15.6, .3, .6, .05, dark(P)); v = plain(P, "vine_stem", (46, 118, 48), .7, 0, .2, 171); lf = [plain(P, "vine_leaf_%d" % k, c, .75, 0, .16, 172 + k) for k, c in enumerate(((58, 148, 58), (34, 108, 44)))]; ro = plain(P, "vine_rope", (214, 196, 160), .9, 0, .16, 175)
+    line = [V3((-9.5 + 1.2 * math.sin(z * .35), 9.5 + 1.2 * math.cos(z * .28), z)) for z in np.linspace(0, 30, 21)] + [V3((-11.5, 11.5, 34)), V3((-15.5, 15.0, 36.0)), V3((-20, 19, 34.6)), V3((-24, 23, 32.6))]
+    P.tube(line, 1.7, v, 10); P.tube([q + V3((1.5 * math.cos(i * 1.1), 1.5 * math.sin(i * 1.1), 0)) for i, q in enumerate(line[:21])], .8, lf[1], 8)
+    for k in range(44):
+        q = line[int(r.integers(1, 22))]; a = r.uniform(0, tau); d = V3((math.cos(a), math.sin(a), r.uniform(-.5, .3))); L_ = r.uniform(3.2, 5.0); sd = d.cross(V3((0, 0, 1))).normalized(); m = lf[k % 2]; b = q + d * 1.4; t = b + d * L_; c = b + d * L_ * .5
+        P.face([b, c + sd * L_ * .34, t, c - sd * L_ * .34], [(.5, 0), (1, .5), (.5, 1), (0, .5)], m); P.face([c - sd * L_ * .34, t, c + sd * L_ * .34, b], [(0, .5), (.5, 1), (1, .5), (.5, 0)], m)
+    for k in range(3): P.tube([line[22] + V3((2.6 * math.cos(w) * .7, 2.6 * math.cos(w) * .7, 2.6 * math.sin(w))) + V3((-1.2 * k, 1.1 * k, 0)) for w in np.linspace(0, tau, 17)[:-1]], .75, ro, 8, closed=True)
+    return P
+L["Vine_Shaft"] = vine_shaft
 L["Mars_Stone"] = mars_stone
 L["Restoration"] = restoration
 L["Ledge_517"] = ledge
