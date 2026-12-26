@@ -1,0 +1,167 @@
+{
+ "note": "seeded by tools/furnish_klein.py from lib/klein_rooms_data.py",
+ "title": "The Casino Arthurlier: the race",
+ "shell": "klein_rooms/Room665",
+ "inner": [
+  16,
+  64,
+  784,
+  192
+ ],
+ "dist": 18,
+ "lower": 16,
+ "runs": [
+  [
+   "E",
+   784,
+   64,
+   192
+  ],
+  [
+   "N",
+   64,
+   16,
+   784
+  ],
+  [
+   "S",
+   192,
+   16,
+   784
+  ],
+  [
+   "W",
+   16,
+   64,
+   192
+  ]
+ ],
+ "ways": [
+  {
+   "rect": [
+    789,
+    112,
+    25,
+    32
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    1,
+    0
+   ],
+   "room": 663
+  }
+ ],
+ "arrive": {
+  "room663": {
+   "at": [
+    760,
+    128
+   ],
+   "z": 0,
+   "dir": [
+    -1,
+    0
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   760,
+   128
+  ],
+  "z": 0,
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 16
+ },
+ "people": [
+  {
+   "file": "townsfolk/Woman_Blond.glb",
+   "x": 768,
+   "y": 72,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 0
+  },
+  {
+   "file": "monsters/Skeleton_White.glb",
+   "x": 680,
+   "y": 72,
+   "z": 8,
+   "face": -90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": -1
+  },
+  {
+   "file": "monsters/Knight_Teal.glb",
+   "x": 680,
+   "y": 104,
+   "z": 8,
+   "face": -90,
+   "mode": "stand",
+   "tall": 36,
+   "speed": 0,
+   "talk": -1
+  },
+  {
+   "file": "monsters/Golem_Green.glb",
+   "x": 680,
+   "y": 136,
+   "z": 8,
+   "face": -90,
+   "mode": "stand",
+   "tall": 36,
+   "speed": 0,
+   "talk": -1
+  },
+  {
+   "file": "monsters/Mummy_White.glb",
+   "x": 680,
+   "y": 168,
+   "z": 8,
+   "face": -90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": -1
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "0819",
+    "081A",
+    "081B"
+   ]
+  }
+ },
+ "still": 0.3,
+ "windows": [],
+ "game": "race",
+ "pieces": [
+  {"file": "lamps/Lamp_Jewel.glb", "x": 87.0, "y": 64.6, "z": 48.5, "yaw": 0, "wall": "r1"},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 215.0, "y": 64.6, "z": 48.5, "yaw": 0, "wall": "r1"},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 343.0, "y": 64.6, "z": 48.5, "yaw": 0, "wall": "r1"},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 471.0, "y": 64.6, "z": 48.5, "yaw": 0, "wall": "r1"},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 599.0, "y": 64.6, "z": 48.5, "yaw": 0, "wall": "r1"},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 727.0, "y": 64.6, "z": 48.5, "yaw": 0, "wall": "r1"},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 775.0, "y": 64.6, "z": 48.5, "yaw": 0, "wall": "r1"},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 16.6, "y": 100.0, "z": 46.0, "yaw": 90, "wall": "r3"},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 16.6, "y": 148.0, "z": 46.0, "yaw": 90, "wall": "r3"},
+  {"file": "thieves_things/Platform_Plank.glb", "x": 696, "y": 72, "yaw": 0, "z": 8.1},
+  {"file": "thieves_things/Platform_Plank.glb", "x": 696, "y": 104, "yaw": 0, "z": 8.1},
+  {"file": "thieves_things/Platform_Plank.glb", "x": 696, "y": 136, "yaw": 0, "z": 8.1},
+  {"file": "thieves_things/Platform_Plank.glb", "x": 696, "y": 168, "yaw": 0, "z": 8.1}]
+}

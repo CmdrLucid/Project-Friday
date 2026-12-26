@@ -1,0 +1,244 @@
+{
+ "note": "seeded by tools/furnish_klein.py from lib/klein_rooms_data.py",
+ "title": "Below the well",
+ "shell": "klein_rooms/Room663",
+ "inner": [
+  64,
+  144,
+  96,
+  768
+ ],
+ "dist": 16,
+ "town": 630,
+ "runs": [
+  [
+   "E",
+   96,
+   144,
+   768
+  ],
+  [
+   "N",
+   144,
+   64,
+   96
+  ],
+  [
+   "S",
+   768,
+   64,
+   96
+  ],
+  [
+   "W",
+   64,
+   144,
+   768
+  ]
+ ],
+ "ways": [
+  {
+   "rect": [
+    34,
+    368,
+    25,
+    32
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    -1,
+    0
+   ],
+   "room": 664
+  },
+  {
+   "rect": [
+    34,
+    512,
+    25,
+    32
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    -1,
+    0
+   ],
+   "room": 665
+  },
+  {
+   "rect": [
+    34,
+    656,
+    25,
+    32
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    -1,
+    0
+   ],
+   "room": 666
+  }
+ ],
+ "arrive": {
+  "room664": {
+   "at": [
+    88,
+    384
+   ],
+   "z": 0,
+   "dir": [
+    1,
+    0
+   ],
+   "passes": 16
+  },
+  "room665": {
+   "at": [
+    88,
+    528
+   ],
+   "z": 0,
+   "dir": [
+    1,
+    0
+   ],
+   "passes": 16
+  },
+  "room666": {
+   "at": [
+    88,
+    672
+   ],
+   "z": 0,
+   "dir": [
+    1,
+    0
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   80,
+   176
+  ],
+  "dir": [
+   0,
+   1
+  ],
+  "passes": 0
+ },
+ "people": [
+  {
+   "file": "townsfolk/Man_Brown.glb",
+   "x": 80,
+   "y": 328,
+   "z": 0,
+   "face": 180,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 1,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "081D"
+   ]
+  },
+  "1": {
+   "lines": [
+    "0145"
+   ]
+  },
+  "2": {
+   "lines": [
+    "0146"
+   ]
+  },
+  "3": {
+   "lines": [
+    "0147"
+   ]
+  }
+ },
+ "still": 0.12,
+ "windows": [],
+ "ladder": {
+  "x": 66,
+  "y": 152,
+  "dir": [
+   -1,
+   0
+  ],
+  "low": 0,
+  "top": 190,
+  "vine": true
+ },
+ "out": {
+  "rect": [
+   64,
+   136,
+   32,
+   32
+  ],
+  "z": [
+   96,
+   400
+  ],
+  "dir": [
+   -1,
+   0
+  ],
+  "scene": "res://route.tscn",
+  "at": [
+   104,
+   152,
+   0.0
+  ]
+ },
+ "rope": [
+  92,
+  148
+ ],
+ "signs": [
+  [
+   4,
+   22,
+   1
+  ],
+  [
+   4,
+   31,
+   2
+  ],
+  [
+   4,
+   40,
+   3
+  ]
+ ],
+ "pieces": [
+  {"file": "lamps/Wall_Candles.glb", "x": 64.6, "y": 214.0, "z": 37.0, "yaw": 90, "wall": "r3"},
+  {"file": "lamps/Wall_Candles.glb", "x": 64.6, "y": 278.0, "z": 37.0, "yaw": 90, "wall": "r3"},
+  {"file": "lamps/Wall_Candles.glb", "x": 64.6, "y": 486.0, "z": 37.0, "yaw": 90, "wall": "r3"},
+  {"file": "lamps/Wall_Candles.glb", "x": 64.6, "y": 630.0, "z": 37.0, "yaw": 90, "wall": "r3"},
+  {"file": "lamps/Wall_Candles.glb", "x": 64.6, "y": 342.0, "z": 37.0, "yaw": 90, "wall": "r3"},
+  {"file": "lamps/Wall_Candles.glb", "x": 64.6, "y": 422.0, "z": 37.0, "yaw": 90, "wall": "r3"},
+  {"file": "lamps/Wall_Candles.glb", "x": 64.6, "y": 566.0, "z": 37.0, "yaw": 90, "wall": "r3"},
+  {"file": "lamps/Wall_Candles.glb", "x": 64.6, "y": 710.0, "z": 37.0, "yaw": 90, "wall": "r3"},
+  {"file": "room_things/Note_Framed.glb", "x": 64.4, "y": 360, "z": 17, "yaw": 90},
+  {"file": "room_things/Note_Framed.glb", "x": 64.4, "y": 504, "z": 17, "yaw": 90},
+  {"file": "room_things/Note_Framed.glb", "x": 64.4, "y": 648, "z": 17, "yaw": 90}]
+}
