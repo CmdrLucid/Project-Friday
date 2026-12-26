@@ -1,0 +1,234 @@
+{
+ "note": "seeded by tools/furnish_destel.py from lib/destel_rooms_data.py",
+ "title": "The shop behind the water fall",
+ "shell": "destel_rooms/Room517",
+ "inner": [
+  112,
+  96,
+  256,
+  256
+ ],
+ "dist": 17,
+ "windows": [],
+ "town": 478,
+ "out": {
+  "rect": [
+   90,
+   94,
+   17,
+   36
+  ],
+  "z": [
+   60,
+   100
+  ],
+  "dir": [
+   -1,
+   0
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   97,
+   112
+  ],
+  "z": 64,
+  "dir": [
+   1,
+   0
+  ],
+  "passes": 18
+ },
+ "ways": [
+  {
+   "rect": [
+    126,
+    266,
+    20,
+    30
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "room": 516
+  }
+ ],
+ "arrive": {
+  "room516": {
+   "at": [
+    136.0,
+    280
+   ],
+   "dir": [
+    0,
+    -1
+   ],
+   "passes": 24
+  }
+ },
+ "ladder": {
+  "x": 120,
+  "y": 129.2,
+  "dir": [
+   0,
+   -1
+  ],
+  "top": 64
+ },
+ "people": [
+  {
+   "file": "game/near/castle_folk/Gnome.glb",
+   "x": 216,
+   "y": 168,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "051B"
+   ]
+  }
+ },
+ "shop": {
+  "hello": [
+   "00F9"
+  ],
+  "bye": [
+   "00FA"
+  ],
+  "thief": [
+   "00FB"
+  ],
+  "counter": [
+   192,
+   176,
+   48,
+   32
+  ],
+  "wares": [
+   {
+    "item": "life_stock",
+    "file": "massan_items/Life_Stock.glb",
+    "x": 248,
+    "y": 216,
+    "z": 0.1,
+    "yaw": 0,
+    "size": 0.85,
+    "deal": "sale",
+    "price": 300,
+    "once": true
+   },
+   {
+    "item": "ekeeke",
+    "file": "massan_items/EkeEke.glb",
+    "x": 120,
+    "y": 224,
+    "z": 0.1,
+    "yaw": 0,
+    "size": 0.85,
+    "deal": "sale",
+    "price": 15
+   },
+   {
+    "item": "detox_grass",
+    "file": "room_things/Detox_Grass.glb",
+    "x": 120,
+    "y": 200,
+    "z": 0.1,
+    "yaw": 0,
+    "size": 0.85,
+    "deal": "sale",
+    "price": 20
+   },
+   {
+    "item": "dahl",
+    "file": "room_things/Dahl.glb",
+    "x": 120,
+    "y": 176,
+    "z": 0.1,
+    "yaw": 0,
+    "size": 0.75,
+    "deal": "sale",
+    "price": 300
+   },
+   {
+    "item": "restoration",
+    "file": "destel_things/Restoration.glb",
+    "x": 120,
+    "y": 152,
+    "z": 0.1,
+    "yaw": 0,
+    "size": 0.8,
+    "deal": "sale",
+    "price": 200
+   }
+  ],
+  "deals": {
+   "sale": {
+    "show": [
+     "00A1"
+    ],
+    "ask": [
+     "00A2"
+    ],
+    "yes": [
+     "00A3"
+    ],
+    "poor": [
+     "00A4"
+    ],
+    "no": [
+     "00A5"
+    ]
+   }
+  }
+ },
+ "solid": [
+  [
+   9,
+   7,
+   64
+  ],
+  [
+   9,
+   6,
+   64
+  ],
+  [
+   9,
+   5,
+   64
+  ]
+ ],
+ "pieces": [
+  {"file": "destel_things/Plank_Bed.glb", "x": 240, "y": 104.5, "yaw": 0, "stretch": [1, 1, 1]},
+  {"file": "massan_furniture/Shelf.glb", "x": 200, "y": 104.2, "yaw": 0},
+  {"file": "massan_deco/Flower_Vase.glb", "x": 190, "y": 103, "z": 34.1, "yaw": 0},
+  {"file": "massan_deco/Flask_Blue.glb", "x": 208, "y": 104, "z": 34.1, "yaw": 0},
+  {"file": "massan_inn_church/Counter.glb", "x": 216, "y": 192, "yaw": 0, "stretch": [0.8, 1, 1]},
+  {"file": "destel_things/Ledge_517.glb", "x": 0, "y": 0, "yaw": 0},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 112.4, "y": 150, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 112.4, "y": 210, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 112.4, "y": 240, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Mask.glb", "x": 112.4, "y": 176, "z": 34, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Mask.glb", "x": 112.4, "y": 192, "z": 34, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Shield_Round.glb", "x": 112.4, "y": 214, "z": 16, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Shield_Round.glb", "x": 112.4, "y": 230, "z": 16, "yaw": 90, "wall": "W"},
+  {"file": "massan_household/Spear_Short.glb", "x": 114.0, "y": 200, "z": 0, "yaw": 90, "wall": "W"},
+  {"file": "massan_household/Spear_Short.glb", "x": 114.0, "y": 184, "z": 0, "yaw": 90, "wall": "W"},
+  {"file": "massan_household/Spear_Short.glb", "x": 114.0, "y": 160, "z": 0, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 176, "y": 96.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 200, "y": 96.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 226, "y": 96.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 176, "y": 96.4, "z": 22, "yaw": 0, "wall": "N"},
+  {"file": "destel_things/Hide_Grey.glb", "x": 238, "y": 96.4, "z": 42, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Axe.glb", "x": 172, "y": 96.4, "z": 4, "yaw": 0, "wall": "N"}]
+}

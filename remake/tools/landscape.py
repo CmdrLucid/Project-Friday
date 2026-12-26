@@ -23,11 +23,11 @@ GARDEN = {31, 32}                 # the garden of the castle (user 2026-12-25: '
 MOAT = {630, 633, 638}                 # the moat of the castle runs along the edge of the room: exact shores there (the drawbridge hung over them)
 SWAMP = {431, 436, 432, 433}      # shallow green water with reeds, ends in the hills
 GATED = {601, 31, 32, 493, 641, 431, 432, 433, 436, 429, 430}      # a guard, the castle, quays, the swamp, the climb to Kado (one could walk round the wall over the meadow, user 2026-12-26): only the ways of the room there
-HARD = (TOWN - {454}) | GARDEN | {493}      # walls, streets, quays: no belt of our own (see "belt") along these rooms, straight ways
+HARD = (TOWN - {454}) | GARDEN | {493}; NARROW, STEPS = set(), set()      # walls, streets, quays: no belt of our own (see "belt") along these rooms, straight ways
 # per room: what lies beside it where the rooms of the original just end.  Letters = land on these sides, the others fall to the sea; "" or missing = as its ring says
 PIERS = {493, 641}                # rooms with a pier over open water: its boards are a model, no earth under them
 SIDES = {438: "WEN", 439: "WN", 427: "W", 434: "W", 435: "W", 428: "W", 437: "W", 429: "WEN", 430: "WEN", 442: "WEN"}
-# areas built by helpers (remake/AREAS.md 'Outdoor areas 2'): remake/rooms/land_<area>.json = {"rooms": [..], "sea": {"-114.0": [rooms]}, "coast": [], "town": [], "garden": [], "moat": [], "swamp": [], "gated": [], "piers": [], "stairs": [], "maze": [], "exact": [], "sides": {"room": "WEN"}, "same": {"484": 1}}
+# areas built by helpers (remake/AREAS.md 'Outdoor areas 2'): remake/rooms/land_<area>.json = {"rooms": [..], "sea": {"-114.0": [rooms]}, "coast": [], "town": [], "garden": [], "moat": [], "swamp": [], "gated": [], "piers": [], "stairs": [], "maze": [], "exact": [], "narrow": [rooms whose ways under a cliff are no ramps], "steps": [rooms made of terraces: no ramps on their own map at all], "sides": {"room": "WEN"}, "same": {"484": 1}}
 STAIRS = set()                    # stairs cut into a cliff ("stairs" of land_<area>.json): the ramp over their steps is made from the heights of the way alone, else the rock on one side and the drop on the other tilt it (468, 2026-12-26)
 MAZE = set()                     # "maze": the Greenmaze: every pine of the room stays on its cell, close together (they ARE the walls); the game opens a window through them round the line of sight (landscape.gd TREE)
 EXACT = set()                    # "exact" (and every "maze" room): stairs of single cells stay stairs there, no ramps (567 571: the soft ramp took a step out of the middle of a stair, the next one was too high)
@@ -35,7 +35,7 @@ import glob as _glob
 for _f in sorted(_glob.glob(os.path.join(HERE, "..", "rooms", "land_*.json"))):
     _j = json.load(open(_f))
     for _v, _r in _j.get("sea", {}).items(): LANDS["insel"]["sea"].update({int(n): float(_v) for n in _r if os.path.exists(os.path.join(HERE, "..", "rooms", "out%d.json" % int(n)))})
-    for _k, _s in (("coast", COAST), ("town", TOWN), ("garden", GARDEN), ("moat", MOAT), ("swamp", SWAMP), ("gated", GATED), ("piers", PIERS), ("maze", MAZE), ("exact", EXACT)): _s.update(int(n) for n in _j.get(_k, []))
+    for _k, _s in (("coast", COAST), ("town", TOWN), ("garden", GARDEN), ("moat", MOAT), ("swamp", SWAMP), ("gated", GATED), ("piers", PIERS), ("maze", MAZE), ("exact", EXACT), ("narrow", NARROW), ("steps", STEPS)): _s.update(int(n) for n in _j.get(_k, []))
     SIDES.update({int(k): v for k, v in _j.get("sides", {}).items()})
     STAIRS.update(int(n) for n in _j.get("stairs", []))
 HARD = (TOWN - {454}) | GARDEN | {493}
@@ -57,7 +57,7 @@ def box(file):
     b = open(p, "rb").read(); j = json.loads(b[20:20 + struct.unpack("<I", b[12:16])[0]]); A = [j["accessors"][q["attributes"]["POSITION"]] for m in j["meshes"] for q in m["primitives"]]
     return min(a["min"][0] for a in A), max(a["max"][0] for a in A), min(a["min"][2] for a in A), max(a["max"][2] for a in A)
 # ---- the things of the rooms on the land, by their real triangles (user 2026-12-25: rock through the inn, bushes in crates, stones and the well, grass on a floor of stone): a box round a model says nothing about where it stands
-SOFT = ("Pine.glb", "Shrub.glb", "Tulip", "Flower", "Reeds", "Reed_", "Stumps", "Sea_", "Sand_", "Raft.glb")      # no body: other plants, water
+SOFT = ("Pine.glb", "Shrub.glb", "Tulip", "Flower", "Reeds", "Reed_", "Stumps", "Sea_", "Sand_", "Raft.glb", "Bed_", "Stair_Posts")      # no body: other plants, water
 NATURE = ("Rock_", "Cave_", "Gate_Recess", "Cliff", "_Tree.glb", "Bridge.glb", "Boardwalk", "Pier_", "Ship", "Jetty", "Dead_Tree", "Stone_Face", "Dark_Mouth", "Waterfall")      # rock may stand in rock, bridges and piers hang over the ground
 FLOOR = ("Church_Path", "Paving", "Pale_Slab", "Cobble", "Quay", "Bridge_Apron", "City_Gate", "Guard_Gate", "Castle_Court", "Well_", "Slab_")      # their lowest part is a floor of stone
 TALL = {"pine": 34.0, "shrub": 15.0, "rock": 6.0}
@@ -159,6 +159,10 @@ def main(name):
         for (x, y), v in C[n].items():      # piers over open water (493): nothing of ours comes near
             q = (x + T[n][0], y + T[n][1])
             if (x, y) not in g and n in (493, 543): core.setdefault(q, (SEA - 26, "w", True, n))
+    for n in R:                      # "lake" of a room file: [x from, x to, y from, y to] in its cells = open water beyond its map, as deep as the sea (Destel: 488 .. 525; its surface is a sheet of its own, godot/areas/out_destel.gd "pools")
+        for q in D[n].get("lake", []):
+            for y in range(q[2], q[3] + 1):
+                for x in range(q[0], q[1] + 1): core.setdefault((x + T[n][0], y + T[n][1]), (SEA - 26, "w", True, n))
     for n in R:                      # big buildings that reach beyond the map of their room (castle, city walls): level ground under them; ships: free water
         for i in D[n]["items"]:
             f = i[0]; ship = "Ship" in f or "Pier_" in f; a, b, c, d = box(f)
@@ -381,6 +385,9 @@ def main(name):
             q = (y + b, x + a)
             if known[q] and not wall[q] and kind[q] == "d" and 8 < abs(hc[q] - hc[y, x]) < 17 and core[(x + x0, y + y0)][3] not in {31, 32} | MAZE | EXACT: ramp[y, x] = ramp[q] = True
     ramp = ND.binary_dilation(ramp, np.ones((3, 3)), iterations=1) & ~(L_.thing | L_.stone).reshape(H, K, W, K).any((1, 3)); hi_, lo_ = ND.maximum_filter(np.where(known & ~wall, hc, -1e9), 3), ND.minimum_filter(np.where(known & ~wall, hc, 1e9), 3); ramp &= hi_ - lo_ < 17
+    for y, x in np.argwhere(ramp) if NARROW else ():      # a way right under a high wall keeps its steps: smoothed, the wall would come down over it (505, 508: he hung there)
+        v = core.get((x + x0, y + y0)); w_ = (slice(max(0, y - 2), y + 3), slice(max(0, x - 2), x + 3)); l_ = (slice(max(0, y - 1), y + 2), slice(max(0, x - 1), x + 2))
+        if v and v[3] in STEPS and (x + x0 - T[v[3]][0], y + y0 - T[v[3]][1]) in C[v[3]] or v and v[3] in NARROW and (np.where(known[w_] & wall[w_], hc[w_], -1e9).max() > hc[y, x] + 40 or np.where(known[l_], hc[l_], 1e9).min() < hc[y, x] - 40): ramp[y, x] = False
     r_ = np.clip(1.7 * ND.gaussian_filter(big(ramp), 2.2), 0, 1); hr = ND.gaussian_filter(np.where(np.abs(h - ND.gaussian_filter(h, 5)) < 14, h, ND.gaussian_filter(h, 5)), 4.2)
     if STAIRS & set(R):
         lane = big(known & ~wall & np.isin(nearest, list(STAIRS)) & (kind == "d")).astype(np.float32); own = ND.gaussian_filter(lane, 3.4); near_l = np.isin(nearest, list(STAIRS)); near_l = big(near_l) > .5; hr = np.where(near_l & (own > .02), ND.gaussian_filter(lane * big(hc), 3.4) / np.maximum(own, .02), hr)

@@ -1,0 +1,101 @@
+{
+ "note": "seeded by tools/furnish_destel.py from lib/destel_rooms_data.py",
+ "title": "The inn of Destel, the beds",
+ "shell": "destel_rooms/Room730",
+ "inner": [
+  32,
+  32,
+  240,
+  112
+ ],
+ "dist": 17,
+ "windows": [],
+ "ways": [
+  {
+   "rect": [
+    46,
+    122,
+    20,
+    30
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "room": 729
+  }
+ ],
+ "arrive": {
+  "room729": {
+   "at": [
+    56.0,
+    136
+   ],
+   "dir": [
+    0,
+    -1
+   ],
+   "passes": 24
+  }
+ },
+ "in": {
+  "at": [
+   56.0,
+   136
+  ],
+  "dir": [
+   0,
+   -1
+  ],
+  "passes": 24
+ },
+ "people": [
+  {
+   "file": "game/near/pockets/Pockets.glb",
+   "x": 168,
+   "y": 88,
+   "z": 0,
+   "face": -90,
+   "mode": "stroll",
+   "tall": 32,
+   "speed": 1,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "0192"
+   ]
+  }
+ },
+ "pieces": [
+  {"file": "destel_things/Plank_Bed.glb", "x": 48, "y": 56.5, "yaw": 0},
+  {"file": "destel_things/Plank_Bed.glb", "x": 128, "y": 56.5, "yaw": 0},
+  {"file": "destel_things/Plank_Bed.glb", "x": 208, "y": 56.5, "yaw": 0},
+  {"file": "massan_furniture/Low_Shelf_3.glb", "x": 88, "y": 40.4, "yaw": 0},
+  {"file": "massan_furniture/Low_Shelf_3.glb", "x": 168, "y": 40.4, "yaw": 0},
+  {"file": "massan_furniture/Sack.glb", "x": 102, "y": 42, "z": 16.1, "yaw": 0, "stretch": [0.8, 0.8, 0.8]},
+  {"file": "massan_deco/Wooden_Figure.glb", "x": 72, "y": 40, "z": 16.1, "yaw": 0},
+  {"file": "massan_deco/Flask_Blue.glb", "x": 82, "y": 41, "z": 16.1, "yaw": 0},
+  {"file": "massan_deco/Bowl.glb", "x": 160, "y": 41, "z": 16.1, "yaw": 0},
+  {"file": "massan_inn_church/Mat_Bedroom.glb", "x": 136, "y": 96, "yaw": 0, "stretch": [1, 1, 0.6]},
+  {"file": "massan_furniture/Jar.glb", "x": 232, "y": 41, "yaw": 20},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 32.4, "y": 46, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 32.4, "y": 66, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 32.4, "y": 97, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 32.4, "y": 68, "z": 20.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Painted_Cloth.glb", "x": 32.4, "y": 56, "z": 31, "yaw": 90, "wall": "W"},
+  {"file": "destel_things/Hide_Grey.glb", "x": 48, "y": 32.4, "z": 53, "yaw": 0, "wall": "N"},
+  {"file": "destel_things/Hide_Grey.glb", "x": 128, "y": 32.4, "z": 53, "yaw": 0, "wall": "N"},
+  {"file": "destel_things/Hide_Grey.glb", "x": 208, "y": 32.4, "z": 53, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 36, "y": 32.4, "z": 29, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 76, "y": 32.4, "z": 32.6, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 228, "y": 32.4, "z": 29, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Mask.glb", "x": 88, "y": 32.4, "z": 45, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Shield_Round.glb", "x": 104, "y": 32.4, "z": 45, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Painted_Cloth.glb", "x": 120, "y": 32.4, "z": 31, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Mask.glb", "x": 168, "y": 32.4, "z": 40, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Mask.glb", "x": 184, "y": 32.4, "z": 40, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Shield_Round.glb", "x": 168, "y": 32.4, "z": 24, "yaw": 0, "wall": "N"}]
+}

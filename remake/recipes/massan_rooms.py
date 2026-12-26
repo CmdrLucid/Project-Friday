@@ -17,10 +17,11 @@ G.start(); V3 = Vector
 SPECS = {"Room593": dict(inner=(32, 32, 144, 144), posts={"N": (36.2, (140, 34)), "W": (35.2, 84, 140.5), "S": (36, 88, 140), "E": ((36, 34), 140)}, door=("E", 80, 96), windows=(("W", 97, 111, 16, 40),), out=34),
          "Room594": dict(inner=(32, 32, 144, 128), posts={"N": (36.2, 140), "W": (35.2, 124.5), "S": (36, 88, 140), "E": (36, 124)}, door=("E", 64, 80), windows=(("W", 97, 111, 24, 48), ("W", 49, 63, 24, 48)), out=34),      # also 599
          "Room595": dict(inner=(32, 32, 144, 144), posts={"N": ((36.2, 32), (51.7, 32), 108.6, 140), "W": ((35.2, 32), 140.5), "S": (36, 88, 140), "E": (36, 140)}, door=("E", 80, 96), windows=(("W", 81, 95, 24, 48), ("N", 81, 95, 24, 48)), out=34)}
-def at_map(X0, Y0, w, h, posts, windows=(), **more):
+def at_map(X0, Y0, w, h, posts, windows=(), **more_):
     """numbers counted from the corner of the floor -> height map units"""
     o = {"N": X0, "S": X0, "W": Y0, "E": Y0}; sh = lambda s, t: (t[0] + o[s], t[1]) if isinstance(t, tuple) else t + o[s]; r = dict(inner=(X0, Y0, X0 + w, Y0 + h), posts={s: tuple(sh(s, t) for t in v) for s, v in posts.items()}, windows=tuple((s, a + o[s], b + o[s], c, d) for s, a, b, c, d in windows))
-    for k, v in more.items(): r[k] = (v[0], v[1] + o[v[0]], v[2] + o[v[0]]) + tuple(v[3:]) if k in ("door", "niche") else (v[0] + X0, v[1] + Y0, v[2] + X0, v[3] + Y0) if k == "hole" else v
+    if "more" in more_: r["more"] = tuple((s, a + o[s], b + o[s]) for s, a, b in more_.pop("more"))
+    for k, v in more_.items(): r[k] = (v[0], v[1] + o[v[0]], v[2] + o[v[0]]) + tuple(v[3:]) if k in ("door", "niche") else (v[0] + X0, v[1] + Y0, v[2] + X0, v[3] + Y0) if k == "hole" else v
     return r
 SPECS["Room596"] = at_map(192, 192, 112, 96, {"N": ((108, 16),), "W": ((3.2, 50), 92.5), "S": (4, 56, 108), "E": (4, 92)}, (("W", 33, 47, 24, 48),), door=("E", 48, 64), out=34)          # shop
 SPECS["Room597"] = at_map(192, 208, 112, 160, {"N": (3.6, 28.6, 83.4, 108.4), "W": ((3.0, 16), (156.4, 16)), "S": (4, 36, 108), "E": (4, 80, 156)}, tuple(("W", b, b + 14, 24, 48) for b in (129, 97, 65, 33)), door=("S", 64, 80), out=34, niche=("N", 32, 80, 16))      # church
@@ -31,6 +32,7 @@ SPECS["Room604"] = at_map(208, 208, 112, 112, {"N": (3.6, 108.5), "W": (3.2, 108
 SPECS["Room605"] = at_map(32, 32, 112, 112, {"N": (4.2, 108.5), "W": (3.2, 108.5), "S": (4, 56, 108), "E": (4, 108)}, (("W", 81, 95, 24, 48), ("N", 65, 79, 24, 48)), door=("E", 48, 64), out=34)
 SPECS["Room606"] = at_map(32, 32, 112, 112, {"N": (4.2, 108.5), "W": (3.2, 108.5), "S": (4, 108), "E": (4, 56, 108)}, (("W", 17, 31, 24, 48), ("N", 33, 47, 24, 48), ("N", 81, 95, 24, 48)), door=("S", 48, 64), out=34)
 SPECS["Room499"] = at_map(48, 48, 112, 112, {"N": (4.2, 108.5), "W": (3.2, 108.5), "S": (4, 108), "E": (4, 56, 108)}, (), door=("S", 64, 80), out=34)      # the fisherman's hut on the shore of Verla (468), 2026-12-26
+if os.environ.get("DESTEL_ROOMS"): import destel_rooms_data; SPECS = destel_rooms_data.shells(at_map)      # recipes/destel_rooms.py: "more" = openings to other rooms, "stone" = walls of rough stones
 ONLY = [r for r in os.environ.get("ROOMS", "").split(",") if r]      # build only these, e.g. ROOMS=Room598
 TOP, DOOR, PITCH = 80.0, 36.0, 8.0
 
@@ -49,19 +51,24 @@ def wall(name, side, spec, seed):
     x0, y0, x1, y1 = spec["inner"]; P = Piece(name + "_Wall" + side, seed); g = P.rng; r = 4.25; over = 1.6      # hardly past the corner: with the next wall hidden a longer end looks like more room beside the furniture (user: the shelf stands right in the corner)
     # at(t, depth, z): t along the wall (game x or y), depth > 0 = into the room
     at = {"N": lambda t, d, z: (t, -(y0 + d), z), "S": lambda t, d, z: (t, -(y1 - d), z), "W": lambda t, d, z: (x0 + d, -t, z), "E": lambda t, d, z: (x1 - d, -t, z)}[side]
-    a, b = (x0, x1) if side in "NS" else (y0, y1); door = spec["door"][1:] if spec.get("door") and spec["door"][0] == side else None; niche = spec["niche"][1:] if spec.get("niche") and spec["niche"][0] == side else None
+    a, b = spec.get("span", {}).get(side) or ((x0, x1) if side in "NS" else (y0, y1)); door = spec["door"][1:] if spec.get("door") and spec["door"][0] == side else None; niche = spec["niche"][1:] if spec.get("niche") and spec["niche"][0] == side else None
     cuts = ([(door[0] - 1.5, door[1] + 1.5, 0, DOOR)] if door else []) + [w[1:] for w in spec.get("windows", ()) if w[0] == side]
+    more = [m[1:] for m in spec.get("more", ()) if m[0] == side]; cuts += [(m0 - 1.5, m1 + 1.5, 0, DOOR) for m0, m1 in more]
     if niche: cuts.append((niche[0] - 7.0, niche[1] + 7.0, 0, 99))
     for i in range(8):
         z = PITCH * (i + 0.5); parts = [(a - over, b + over)]
         for c0, c1, lo, hi in cuts:
             if lo < z < hi: parts = [q for p0, p1 in parts for q in (((p0, c0), (c1, p1)) if p0 < c0 < p1 else ((p0, p1),))]
+        if side in spec.get("stone", ""): continue
         for p, q in parts: log(P, at(p + g.uniform(-.6, .6) * (p < a), 0.25 - r, z), at(q + g.uniform(-.6, .6) * (q > b), 0.25 - r, z), r * g.uniform(0.985, 1.02), "log")
     sh = P.m("shade")                                  # dark core, so that no light falls through the joints
     panels = [(a - 1, b + 1, 0.3, 74.0)]
     for c0, c1, lo, hi in cuts:
         panels = [n for p, q, l, h in panels for n in (((p, c0 - 0.5, l, h), (c1 + 0.5, q, l, h), (c0 - 0.5, c1 + 0.5, l, lo), (c0 - 0.5, c1 + 0.5, hi + 1.0 if lo == 0 else hi, h)) if p < c0 < q else ((p, q, l, h),)) if n[3] - n[2] > 0.5]
     for p, q, lo, hi in panels:
+        if side in spec.get("stone", ""):
+            from joinery import own; from stonemaps import field_stones; rock = own(P, "destel_rock", lambda: field_stones("destel_rock", (128, 106, 88), (40, 32, 28), 8.0, 121, spread=.3, flat=.85))
+            u, v = at(p, -2 * r, lo), at(q, 0.4, hi); P.box(min(u[0], v[0]), max(u[0], v[0]), min(u[1], v[1]), max(u[1], v[1]), lo, hi, 0.1, rock, "z", 48); continue
         u, v = at(p, -r - 0.7, lo), at(q, -r + 0.7, hi); P.box(min(u[0], v[0]), max(u[0], v[0]), min(u[1], v[1]), max(u[1], v[1]), lo, hi, 0.1, sh)
     def beams(at, a, b):
         log(P, at(a, 0.9 - r, 68.4), at(b, 0.9 - r, 68.4), 4.7, "log", 16); log(P, at(a - 1, 1.2 - r, 76.0), at(b + 1, 1.2 - r, 76.0), 4.9, "log", 16)
@@ -75,7 +82,7 @@ def wall(name, side, spec, seed):
         t, z = t if isinstance(t, tuple) else (t, 0.05); log(P, at(t, 0.2, z), at(t, 0.2, 66.0), 3.1, "tan" if side in "NW" else "log", 14, 0.2)
     for k, w in enumerate(spec.get("windows", ())):     # same order as "windows" in remake/godot/rooms/room<N>.json: the leaves carry the number of their window
         if w[0] == side: window(P, at, *w[1:], k)
-    if door:                                            # posts and lintel, both sides of the wall
+    for door in ([door] if door else []) + more:         # posts and lintel, both sides of the wall
         for t in (door[0] - 2.6, door[1] + 2.6):
             for d in (0.4, -2 * r + 0.4): log(P, at(t, d, 0.05), at(t, d, DOOR + 5.5), 2.7, "tan", 14, 0.15)
         for d in (0.9, -2 * r - 0.1): log(P, at(door[0] - 9.5, d, DOOR + 3.2), at(door[1] + 9.5, d, DOOR + 3.2), 3.3, "tan", 14, 0.2)

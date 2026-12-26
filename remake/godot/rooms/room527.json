@@ -1,0 +1,69 @@
+{
+ "note": "seeded by tools/furnish_destel.py from lib/destel_rooms_data.py",
+ "title": "The hermit's bed",
+ "shell": "destel_rooms/Room527",
+ "inner": [
+  48,
+  48,
+  128,
+  144
+ ],
+ "dist": 17,
+ "windows": [],
+ "ways": [
+  {
+   "rect": [
+    78,
+    154,
+    20,
+    30
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "room": 526
+  }
+ ],
+ "arrive": {
+  "room526": {
+   "at": [
+    88.0,
+    168
+   ],
+   "dir": [
+    0,
+    -1
+   ],
+   "passes": 24
+  }
+ },
+ "in": {
+  "at": [
+   88.0,
+   168
+  ],
+  "dir": [
+   0,
+   -1
+  ],
+  "passes": 24
+ },
+ "people": [],
+ "talk": {},
+ "pieces": [
+  {"file": "massan_furniture/Shelf.glb", "x": 57, "y": 76, "yaw": 90},
+  {"file": "massan_deco/Stone_Idol.glb", "x": 57, "y": 66, "z": 34.1, "yaw": 60},
+  {"file": "massan_deco/Bowl.glb", "x": 57, "y": 78, "z": 34.1, "yaw": 0},
+  {"file": "massan_stone/Boulder.glb", "x": 57, "y": 108, "yaw": 0, "stretch": [0.8, 0.8, 0.8]},
+  {"file": "massan_furniture/Sack.glb", "x": 74, "y": 58, "yaw": 20},
+  {"file": "massan_furniture/Straw_Bed.glb", "x": 112, "y": 72.5, "yaw": 0},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 48.4, "y": 62, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 48.4, "y": 104, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Painted_Cloth.glb", "x": 48.4, "y": 120, "z": 32, "yaw": 90, "wall": "W"},
+  {"file": "massan_household/Spear_Short.glb", "x": 50.0, "y": 134, "z": 0, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 60, "y": 48.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 100, "y": 48.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 68, "y": 48.4, "z": 29, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Fringe_Hanging.glb", "x": 112, "y": 48.4, "z": 41, "yaw": 0, "wall": "N"}]
+}

@@ -124,7 +124,7 @@ func _stick() -> Vector2:
 
 func _pack() -> Dictionary:
 	var j := {"feel": feel}
-	for k in ["chests", "bag", "life", "gold", "bought", "hearts", "armour", "own", "sword", "charge", "golden", "quick", "time", "flags"]:   # flags = what has happened for good (swamp_gate); opened chests, things found, life stocks: until the game is closed (no saving yet)
+	for k in ["chests", "bag", "life", "gold", "bought", "hearts", "armour", "own", "ring", "sword", "charge", "golden", "quick", "time", "flags"]:   # flags = what has happened for good (swamp_gate); opened chests, things found, life stocks: until the game is closed (no saving yet)
 		if journey.has(k):
 			j[k] = journey[k]
 	if music and music.playing:
@@ -187,6 +187,8 @@ func _set_flag(k: String) -> void:
 func _use_idol() -> bool:               # route.gd: before the gate in 433
 	return false
 
+func _gaia() -> bool: return false     # the caves of the lake (areas/destel.gd); enemies nearby: still missing
+
 func _quick(item: String) -> void:
 	var bag: Dictionary = journey.get("bag", {})
 	if item == "" or int(bag.get(item, 0)) <= 0:
@@ -201,14 +203,20 @@ func _quick(item: String) -> void:
 		journey.bag = bag
 		_play("heal")
 		print("quick: Dahl drunk, %d left" % bag.dahl)
-	if item == "detox_grass":                # ItemUseDetoxGrass $008718
+	if item in ["detox_grass", "restoration"]:      # ItemUseDetoxGrass $008718; ItemUseRestoration: all three conditions, of which the remake knows the poison
 		if not journey.has("poison"):
 			_play("move")
 			return
 		journey.erase("poison")
-		bag.detox_grass = int(bag.detox_grass) - 1
+		bag[item] = int(bag[item]) - 1
 		journey.bag = bag
 		_play("heal")
+		return
+	if item == "gaia_statue":                # ItemUseGaiaStatue: it is only used up where something happens
+		if _gaia():
+			bag.gaia_statue = int(bag.gaia_statue) - 1
+			journey.bag = bag
+		else: _play("move")
 		return
 	if item == "golden_statue":              # ItemUseGoldenStatue: 600 passes with a full charge; without a sword that can be charged it is not wasted
 		if journey.get("sword", "") != "magic_sword":

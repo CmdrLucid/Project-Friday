@@ -8,7 +8,7 @@ extends "res://room.gd"
 # Prices: ItemProperties $029304 x the factor of the shop / 16 (ShopTable). Texts: lang/en_tone.json. Rooms: "shop" in rooms/room<N>.json.
 # X lifts, sets down and talks. Nigel's clips PickUp, Carry, CarryWalk, CarryJump, PutDown (palms03, putdown01, carryjump01) hold the carried at the bone "Load base".
 const NAMES := {"ekeeke": "EkeEke", "life_stock": "Life Stock", "register": "the Hotel Register", "map": "the Island Map",
-	"detox_grass": "Detox Grass", "gaia_statue": "the Statue of Gaia", "golden_statue": "the Golden Statue", "steel_breast": "the Steel Breast", "dahl": "Dahl",
+	"detox_grass": "Detox Grass", "gaia_statue": "the Statue of Gaia", "golden_statue": "the Golden Statue", "steel_breast": "the Steel Breast", "dahl": "Dahl", "restoration": "Restoration",
 	"record": "the Record Book", "detox": "the Detox Book", "anticurse": "the Anti-Curse Book", "awakening": "the Book of Awakening"}
 const DEALS := {   # message ids: show = lifted, ask = on the counter, yes, poor = not enough golds, no, after
 	"sale": {"show": ["0050"], "ask": ["0051"], "yes": ["0052"], "poor": ["0053"], "no": ["0054"]},

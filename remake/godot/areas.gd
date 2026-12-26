@@ -6,10 +6,11 @@ const LIST := {
 	"mir": [[750, 784]],
 	"verla": [[462, 462], [466, 466], [722, 722]],
 	"ost": [[645, 645], [574, 591]],
+	"destel": [[522, 522], [546, 555]],
 }
 const PARTS := {"kerker": {"crypt": [646, 659]}}      # a part of an area that may be opened by itself: OPEN takes the name of the area or of the part
 const OUT := {}                       # outdoor rooms with a scene of their own (none since 2026-12-25)
-const OPEN := ["thieves", "kerker", "mir", "ost"]
+const OPEN := ["thieves", "kerker", "mir", "ost", "verla", "destel"]
 
 const PLAYED := {83: [84, "32.5"], 78: [79, "32.5"], 63: [64, "32.5"]}     # rooms of the castle that become rooms with enemies: [number, flag]
 static func played(rooms: String, n: int, flag: Callable) -> int:      # 0 = still the house
