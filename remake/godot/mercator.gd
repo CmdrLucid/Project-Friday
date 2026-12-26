@@ -41,7 +41,7 @@ func _next_message() -> void:
 		f.call()
 		return
 	for a in said.get("act", []):              # a talk that starts a scene (the girl at the fountain and Julie have no line of their own, only that)
-		if int(a) in [41, 57, 250]: _scene(int(a), who)
+		if int(a) in [41, 57, 109, 250]: _scene(int(a), who)
 
 func _number(line: String, n: int) -> void:
 	texts[line] = {"t": str(texts.get(line, {}).get("t", "")).replace("{Number}", str(n))}
@@ -91,6 +91,11 @@ func _scene(n: int, d: Dictionary) -> void:
 				_play("gold")
 				_lines(["05E6"], {}, func(): _lines(["05E7"], d, func(): _lines(["05E8"], slot.get(2, d)))))
 		66: _lines(["05E9"], d)
+		109:                                  # 642: the sailor before the storehouse; with the Buyer Card (42.2) he makes room (20.5, then his program)
+			_lines(["0666" if _flag("42.3") else "0667", "0668"], d, func(): _put_flag(1, 0, true))
+		110:                                  # CSA_006E: aside, not where Nigel stands
+			d.dir = posmod(roundi((PI - facing) / (PI / 2.0)), 4) ^ 1
+			_play("throw")
 		134:                                  # it throws him back
 			_play("throw")
 			_lines(["067F"], {}, func():
@@ -102,6 +107,13 @@ func _scene(n: int, d: Dictionary) -> void:
 				_bag("armlet", -1)
 				_play("magic" if sfx.has("magic") else "secret"))
 		_: super(n, d)
+
+func _add_person(base: String, e: Dictionary) -> void:
+	if number == 641 and int(e.type) == 121 and e.get("talk") != null and int(e.talk) == 7 and _flag("20.5"):      # DoCustomRoomActions _Next10: he stands beside the steps from then on
+		e = e.duplicate()
+		e.x = 296
+		e.y = 232
+	super(base, e)
 
 var blown := 0
 func _update_npcs() -> void:

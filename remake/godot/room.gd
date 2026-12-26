@@ -614,6 +614,7 @@ func _window(m: MeshInstance3D, side: String) -> void:
 
 func _build_doorway() -> void:
 	# daylight in the door opening, seen only from inside (it belongs to the wall with the door)
+	if spec.out.has("at"): return            # up a rope (663): no door
 	var o: Array = spec.out.rect
 	var to := Vector2(spec.out.dir[0], spec.out.dir[1])
 	var side: String = {Vector2(1, 0): "E", Vector2(-1, 0): "W", Vector2(0, 1): "S", Vector2(0, -1): "N"}[to]
@@ -881,6 +882,7 @@ func _pack() -> Dictionary:
 	if falling: j.fall = [pos.x, pos.y]
 	if spec.has("town"):                  # back into the town outside (route.gd)
 		j.out = int(spec.town)
+	if to_room == 0 and to_dun < 0 and spec.get("out", {}).has("at"): j.at = spec.out.at      # he comes up beside the well (663)
 	j.hearts = journey.get("hearts", 4.0)
 	return j
 

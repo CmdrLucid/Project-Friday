@@ -11,10 +11,11 @@ const LIST := {
 	"see": [[291, 354]],
 	"mine": [[227, 269], [471, 471]],
 	"tibor": [[510, 513], [533, 539], [808, 815], [479, 479], [785, 802]],
+	"klein": [[532, 532], [803, 807]],
 }
 const PARTS := {"kerker": {"crypt": [646, 659]}}      # a part of an area that may be opened by itself: OPEN takes the name of the area or of the part
 const OUT := {}                       # outdoor rooms with a scene of their own (none since 2026-12-25)
-const OPEN := ["thieves", "kerker", "mir", "ost", "verla", "destel", "brunnen", "see", "mine", "tibor"]
+const OPEN := ["thieves", "kerker", "mir", "ost", "verla", "destel", "brunnen", "see", "mine", "tibor", "klein"]
 
 const PLAYED := {83: [84, "32.5"], 78: [79, "32.5"], 63: [64, "32.5"]}     # rooms of the castle that become rooms with enemies: [number, flag]
 static func played(rooms: String, n: int, flag: Callable) -> int:      # 0 = still the house
@@ -27,7 +28,7 @@ static func area(n: int) -> String:
 				return a
 	return ""
 
-static func folder(n: int) -> String: return {"ost": "ost_rooms", "brunnen": "brunnen_rooms", "see": "see_rooms", "mine": "mine_rooms", "tibor": "tibor_rooms"}.get(area(n), "dungeon_rooms")      # where the floor and the walls of a room lie (area ost: recipes/ost_rooms.py)
+static func folder(n: int) -> String: return {"ost": "ost_rooms", "brunnen": "brunnen_rooms", "see": "see_rooms", "mine": "mine_rooms", "tibor": "tibor_rooms", "klein": "klein_rooms"}.get(area(n), "dungeon_rooms")      # where the floor and the walls of a room lie (area ost: recipes/ost_rooms.py)
 
 static func form(n: int) -> int: return 510 if n in [511, 512, 513, 534, 535, 536, 537, 538, 539] else n      # the ten trees of Tibor's sons stand on one and the same ground (area tibor): one model
 

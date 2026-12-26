@@ -9,6 +9,7 @@ extends "res://room.gd"
 # X lifts, sets down and talks. Nigel's clips PickUp, Carry, CarryWalk, CarryJump, PutDown (palms03, putdown01, carryjump01) hold the carried at the bone "Load base".
 const NAMES := {"ekeeke": "EkeEke", "life_stock": "Life Stock", "register": "the Hotel Register", "map": "the Island Map",
 	"detox_grass": "Detox Grass", "gaia_statue": "the Statue of Gaia", "golden_statue": "the Golden Statue", "steel_breast": "the Steel Breast", "dahl": "Dahl", "restoration": "Restoration",
+	"mind_repair": "Mind Repair", "anti_paralyze": "Anti Paralyze", "spell_book": "the Spell Book", "short_cake": "Short Cake", "oracle_stone": "the Oracle Stone", "death_statue": "the Death Statue",
 	"record": "the Record Book", "detox": "the Detox Book", "anticurse": "the Anti-Curse Book", "awakening": "the Book of Awakening"}
 const DEALS := {   # message ids: show = lifted, ask = on the counter, yes, poor = not enough golds, no, after
 	"sale": {"show": ["0050"], "ask": ["0051"], "yes": ["0052"], "poor": ["0053"], "no": ["0054"]},
@@ -95,7 +96,7 @@ func _ready() -> void:
 	deals.merge(spec.shop.get("deals", {}), true)
 	var base: String = preload("res://where.gd").assets()
 	for e in spec.shop.wares:
-		if journey.get("bought", []).has(_ware_key(e)) or e.has("when") and not _flag(str(e.when)):      # when = only from this flag of the story on (719)
+		if journey.get("bought", []).has(_ware_key(e)) or not _on_sale(e):      # when = only from this flag of the story on (719)
 			continue
 		var n := _model(base, {"file": e.file})
 		if n == null:
@@ -126,7 +127,11 @@ func _ready() -> void:
 		add_child(pl)
 		sfx["rest"] = pl
 		rest_long = int(pl.stream.get_length() * 60.0) + 20
-	greeted = not (journey.get("from", "").begins_with("massan") or journey.get("from", "").begins_with("out"))       # only when he comes in from outside
+	greeted = not (spec.shop.get("rooms", false) or journey.get("from", "").begins_with("massan") or journey.get("from", "").begins_with("out"))       # only when he comes in from outside
+
+func _on_sale(e: Dictionary) -> bool:      # "when" = only from this flag (or these) of the story on, "until" = up to then (660 695)
+	var those := func(k: String) -> Array: return e[k] if e.get(k) is Array else [e[k]] if e.has(k) else []
+	return those.call("when").all(func(f): return _flag(str(f))) and not those.call("until").any(func(f): return _flag(str(f)))
 
 func _assets() -> String:
 	return preload("res://where.gd").assets()
@@ -636,6 +641,10 @@ func _deal_done() -> void:                # the keeper has said everything about
 			rest_f = 0
 		"map":
 			_show_map()
+		"order":                              # 660: nothing is paid, it is sent to the closed shop (695); all four of them ordered = 42.4 (TA_6A)
+			w.act = "given"
+			w.f = 0.0
+			if not wares.any(func(q): return q.get("deal", "") == "order" and q.act in ["lies", "held"]): _set_flag("42.4")
 	print("room %d: %s for %d golds, %d left, bag %s, life stocks %d" % [number, w.item, w.price, journey.gold, journey.get("bag", {}), journey.get("life", 0)])
 
 func _home(w: Dictionary) -> void:
@@ -720,9 +729,9 @@ func _update_rest() -> void:              # HandleInnStay: dark, the inn's piece
 func _leave(scene: String, dir: Vector2) -> void:
 	if not going.is_empty():
 		return                               # she is still speaking
-	if spec.has("shop") and (load_act == "hold" or to_room == 0):
+	if spec.has("shop") and (load_act == "hold" or to_room == 0 or spec.shop.get("rooms", false)):      # rooms = the way out of the shop leads into another room of the house (660)
 		going = [scene, dir]
-		_keeper_says(spec.shop.thief if load_act == "hold" else spec.shop.bye)
+		_keeper_says(spec.shop.thief if load_act == "hold" else spec.shop.bye_when[1] if spec.shop.has("bye_when") and _flag(spec.shop.bye_when[0]) else spec.shop.bye)
 		return
 	super(scene, dir)
 

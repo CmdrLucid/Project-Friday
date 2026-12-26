@@ -19,7 +19,7 @@ const PARTS := {"Oiled calfskin": [STEEL, STEEL, 0.45], "Cognac toe": [GREEN, LI
 const BLUE := Color(0.385, 0.385, 0.910)
 const PALE := Color(0.575, 0.575, 0.980)
 const NIGHT := Color(0.157, 0.070, 0.360)
-const FIRE := {"Oiled calfskin": [BLUE, BLUE, 0.45], "Cognac toe": [PALE, PALE, 0.28], "Bridle leather": [NIGHT, NIGHT, 0.60], "Rubbed edges": [PALE, PALE, 0.45], "sole": [NIGHT, NIGHT, 0.70],
+const FIRE := {"Oiled calfskin": [BLUE, BLUE, 0.45], "Cognac toe": [PALE, PALE, 0.28], "Bridle leather": [NIGHT, NIGHT, 0.60], "Rubbed edges": [PALE, PALE, 0.45], "sole": [NIGHT, NIGHT, 0.70], "rubber": [NIGHT, NIGHT, 0.70],
 	"lace": [LACE, LACE, 0.70], "steel": [LIGHT, LIGHT, 0.35], "gun": [BLUE, BLUE, 0.40]}
 const NAME := "HealingBoots"
 static var none: ShaderMaterial

@@ -1050,8 +1050,10 @@ func _pack() -> Dictionary:
 	if stay: j.at = [pos.x, pos.y, facing]
 	if to_room != 0:
 		j.room = to_room
+		if not shaft_at.is_empty(): j.fall = shaft_at
 	return j
 
+var shaft_at: Array = []                  # where he lands in the room below a shaft
 func _joined(_e: Dictionary) -> bool: return false      # dungeon.gd: the room beside this one is there already
 func _exits() -> void:
 	if door_wait >= 0: return
@@ -1122,13 +1124,18 @@ func _exits() -> void:
 			elif not told:
 				told = true
 				print("route: house %d is not built yet" % int(h.room))
-	for q in data.get("shafts", []):      # down the well (RoomFallDestination $00A1A8: 630 -> 663, back up by the rope); 663 is not built yet: then he stands in the dark and climbs out again
+	for q in data.get("shafts", []):      # down the well (RoomFallDestination $00A1A8: 630 -> 663, back up by the rope); 663 is a house room; where nothing is built he stands in the dark and climbs out again
 		if not grounded or absf(pos.z - float(q.floor)) > 0.5: continue
 		in_exit = true
 		if not armed or leaving != "" or walk_left > 0: continue
 		if _dun_built(int(q.to)):
 			to_dun = int(q.to)
 			_leave(Areas.scene(to_dun), Vector2.ZERO)
+		elif q.has("at") and FileAccess.file_exists("res://rooms/room%d.json" % int(q.to)):
+			to_out = 0
+			to_room = int(q.to)
+			shaft_at = q.at
+			_leave("res://room.tscn", Vector2.ZERO)
 		elif not told:
 			told = true
 			_say("Hier geht es spaeter weiter (Raum %d)." % int(q.to))

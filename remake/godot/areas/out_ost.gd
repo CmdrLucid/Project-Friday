@@ -429,7 +429,7 @@ func _pack() -> Dictionary:
 	falls_to = -1
 	return j
 
-# ---- sacred trees (75): only a sword with the Axe Magic cuts them (460 the way north, 570 the way south); those of 564 are felled by Cutter; flags 46.5 46.6 47.2 .. 47.6 (table SacredTreeFlags) ------------------------------
+# ---- sacred trees (75): only a sword with the Axe Magic cuts them (460 the way north, 570 the way south, 592 the cave of Massan); those of 564 are felled by Cutter; flags 46.5 46.6 47.2 .. 47.6 (table SacredTreeFlags) ------------------------------
 const TREE := "massan_square/Sacred_Tree.glb"
 var groves := {}                            # [room, number] -> its picture in the land
 func _tree_flag(k: int, f: Dictionary) -> bool: return _flag(str(f.flag)) or k == 564 and _flag("38.0") and not held
@@ -467,7 +467,7 @@ func _felling() -> void:                    # Cutter swings his axe: one tree af
 
 func _strike() -> void:                    # the stroke of the sword meets a sacred tree
 	super()
-	if stroke_cut == "" or int(journey.get("bag", {}).get("axe_magic", 0)) <= 0 or not number in [460, 570]: return
+	if stroke_cut == "" or int(journey.get("bag", {}).get("axe_magic", 0)) <= 0 or not number in [460, 570, 592]: return
 	var ahead := Vector2(sin(facing), cos(facing))
 	for d in things:
 		if d.type != 75 or d.gone or absf(d.pos.z - pos.z) > 30.0: continue

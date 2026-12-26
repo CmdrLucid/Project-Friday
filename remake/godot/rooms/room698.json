@@ -97,6 +97,41 @@
   }
  },
  "windows": [],
+ "later": [
+  {
+   "flag": "42.4",
+   "room": 698,
+   "people": [
+    {
+     "file": "townsfolk/Boy.glb",
+     "x": 72,
+     "y": 88,
+     "z": 0,
+     "face": 90,
+     "mode": "stand",
+     "tall": 22,
+     "speed": 0,
+     "talk": 1
+    }
+   ],
+   "talk": {
+    "0": {
+     "lines": [
+      "02CD",
+      "02CE",
+      "02CF",
+      "02D0",
+      "02D1"
+     ]
+    },
+    "1": {
+     "lines": [
+      "02EB"
+     ]
+    }
+   }
+  }
+ ],
  "pieces": [
   {"file": "town_furniture/Hearth.glb", "x": 40.0, "y": 72.0, "yaw": 90},
   {"file": "town_furniture/Bed.glb", "x": 56.0, "y": 176.0, "yaw": 90},

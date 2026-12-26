@@ -614,6 +614,9 @@ func _poison_works() -> void:
 	if int(journey.poison.left) <= 0: journey.erase("poison")
 
 # The Healing Boots (Quake's treasure, room 288): a heart every 256 passes he walks (combat.asm, g_StepCounter; not while he is poisoned); here he walks slower, so 341.  Only while he wears them (menu, page Equip, row Boots: journey.boots)
+# The Fireproof Boots (cave of Massan, room 807): as HandleLava $006446, floor $29 does nothing to him while he wears them.  All floors of lava one can step on: 251 263 264 (areas/mine.gd), 522 (areas/destel.gd)
+func _lava_proof() -> bool: return journey.get("boots", "") == "fireproof_boots"
+
 var heal_n := 0
 func _boots_heal() -> void:
 	if journey.get("boots", "") != "healing_boots" or journey.has("poison") or leaving != "" or talk_mode != "" or walk_left > 0 or health <= 0 or not grounded or Vector2(pos.x - prev_pos.x, pos.y - prev_pos.y).length() < 0.3: return

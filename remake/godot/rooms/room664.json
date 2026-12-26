@@ -1,0 +1,127 @@
+{
+ "note": "seeded by tools/furnish_klein.py from lib/klein_rooms_data.py",
+ "title": "The Casino Arthurlier: roulette",
+ "shell": "klein_rooms/Room664",
+ "inner": [
+  32,
+  64,
+  304,
+  208
+ ],
+ "dist": 17,
+ "lower": 16,
+ "runs": [
+  [
+   "E",
+   304,
+   64,
+   208
+  ],
+  [
+   "N",
+   64,
+   32,
+   304
+  ],
+  [
+   "S",
+   208,
+   32,
+   304
+  ],
+  [
+   "W",
+   32,
+   64,
+   208
+  ]
+ ],
+ "ways": [
+  {
+   "rect": [
+    309,
+    112,
+    25,
+    32
+   ],
+   "z": [
+    -8,
+    12
+   ],
+   "dir": [
+    1,
+    0
+   ],
+   "room": 663
+  }
+ ],
+ "arrive": {
+  "room663": {
+   "at": [
+    280,
+    128
+   ],
+   "z": 0,
+   "dir": [
+    -1,
+    0
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   280,
+   128
+  ],
+  "z": 0,
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 16
+ },
+ "people": [
+  {
+   "file": "townsfolk/Woman_Blond.glb",
+   "x": 288,
+   "y": 72,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "0809",
+    "080A",
+    "080B"
+   ]
+  }
+ },
+ "still": 0.3,
+ "lift": [
+  {
+   "item": "ball",
+   "file": "room_things/Ball.glb",
+   "x": 104,
+   "y": 136,
+   "z": 0,
+   "yaw": 0
+  }
+ ],
+ "windows": [],
+ "game": "roulette",
+ "pieces": [
+  {"file": "lamps/Lamp_Jewel.glb", "x": 103.0, "y": 64.6, "z": 48.5, "yaw": 0, "wall": "r1"},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 231.0, "y": 64.6, "z": 48.5, "yaw": 0, "wall": "r1"},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 295.0, "y": 64.6, "z": 48.5, "yaw": 0, "wall": "r1"},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 32.6, "y": 100.0, "z": 46.0, "yaw": 90, "wall": "r3"},
+  {"file": "lamps/Lamp_Jewel.glb", "x": 32.6, "y": 164.0, "z": 46.0, "yaw": 90, "wall": "r3"},
+  {"file": "lamps/Brazier_Tall.glb", "x": 184, "y": 73, "z": 0, "yaw": 0},
+  {"file": "room_things/Ball.glb", "x": 104, "y": 136, "yaw": 0, "z": 0.1}]
+}

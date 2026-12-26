@@ -1,0 +1,371 @@
+{
+ "note": "seeded by tools/furnish_klein.py from lib/klein_rooms_data.py",
+ "title": "The wholesaler at the docks",
+ "shell": "klein_rooms/Room660",
+ "inner": [
+  304,
+  304,
+  480,
+  480
+ ],
+ "dist": 17,
+ "town": 641,
+ "runs": [
+  [
+   "E",
+   480,
+   304,
+   480
+  ],
+  [
+   "N",
+   304,
+   352,
+   480
+  ],
+  [
+   "N",
+   384,
+   304,
+   352
+  ],
+  [
+   "S",
+   480,
+   304,
+   480
+  ],
+  [
+   "W",
+   304,
+   384,
+   480
+  ],
+  [
+   "W",
+   352,
+   304,
+   384
+  ]
+ ],
+ "ways": [
+  {
+   "rect": [
+    352,
+    296,
+    32,
+    24
+   ],
+   "z": [
+    64,
+    100
+   ],
+   "dir": [
+    0,
+    -1
+   ],
+   "room": 703
+  }
+ ],
+ "arrive": {
+  "room703": {
+   "at": [
+    368,
+    344
+   ],
+   "z": 48,
+   "dir": [
+    0,
+    1
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   368,
+   344
+  ],
+  "z": 48,
+  "dir": [
+   0,
+   1
+  ],
+  "passes": 16
+ },
+ "people": [],
+ "talk": {},
+ "still": 0.4,
+ "windows": [],
+ "solid": [
+  [
+   24,
+   19,
+   32
+  ],
+  [
+   24,
+   20,
+   20
+  ],
+  [
+   24,
+   21,
+   20
+  ],
+  [
+   29,
+   19,
+   16
+  ],
+  [
+   29,
+   20,
+   16
+  ],
+  [
+   29,
+   21,
+   16
+  ]
+ ],
+ "later": [
+  {
+   "flag": "38.1",
+   "room": 660,
+   "people": [],
+   "talk": {}
+  },
+  {
+   "flag": "20.0",
+   "room": 661,
+   "people": [
+    {
+     "file": "townsfolk/Sailor.glb",
+     "x": 328,
+     "y": 400,
+     "z": 0,
+     "face": 90,
+     "mode": "stand",
+     "tall": 32,
+     "speed": 0,
+     "talk": 0
+    }
+   ],
+   "talk": {
+    "0": {
+     "lines": [
+      "03EE"
+     ]
+    }
+   }
+  }
+ ],
+ "shop": {
+  "hello": [
+   "079A"
+  ],
+  "bye": [
+   "079B"
+  ],
+  "bye_when": [
+   "42.4",
+   [
+    "079C"
+   ]
+  ],
+  "thief": [
+   "07A1"
+  ],
+  "counter": [
+   336,
+   384,
+   16,
+   64
+  ],
+  "rooms": true,
+  "wares": [
+   {
+    "item": "mind_repair",
+    "file": "brunnen_things/Mind_Repair.glb",
+    "x": 472,
+    "y": 392,
+    "z": 0.1,
+    "yaw": 0,
+    "size": 0.8,
+    "deal": "order",
+    "price": 0,
+    "when": [
+     "20.0",
+     "42.3"
+    ],
+    "until": [
+     "38.1",
+     "42.4"
+    ]
+   },
+   {
+    "item": "anti_paralyze",
+    "file": "klein_things/Anti_Paralyze.glb",
+    "x": 472,
+    "y": 416,
+    "z": 0.1,
+    "yaw": 0,
+    "size": 0.9,
+    "deal": "order",
+    "price": 0,
+    "when": [
+     "20.0",
+     "42.3"
+    ],
+    "until": [
+     "38.1",
+     "42.4"
+    ]
+   },
+   {
+    "item": "dahl",
+    "file": "room_things/Dahl.glb",
+    "x": 472,
+    "y": 440,
+    "z": 0.1,
+    "yaw": 0,
+    "size": 0.75,
+    "deal": "order",
+    "price": 0,
+    "when": [
+     "20.0",
+     "42.3"
+    ],
+    "until": [
+     "38.1",
+     "42.4"
+    ]
+   },
+   {
+    "item": "restoration",
+    "file": "destel_things/Restoration.glb",
+    "x": 472,
+    "y": 464,
+    "z": 0.1,
+    "yaw": 0,
+    "size": 0.8,
+    "deal": "order",
+    "price": 0,
+    "when": [
+     "20.0",
+     "42.3"
+    ],
+    "until": [
+     "38.1",
+     "42.4"
+    ]
+   },
+   {
+    "item": "spell_book",
+    "file": "klein_things/Spell_Book.glb",
+    "x": 472,
+    "y": 392,
+    "z": 0.1,
+    "yaw": 0,
+    "size": 0.8,
+    "deal": "order",
+    "price": 0,
+    "when": [
+     "20.0"
+    ],
+    "until": [
+     "38.1",
+     "42.4",
+     "42.3"
+    ]
+   },
+   {
+    "item": "short_cake",
+    "file": "klein_things/Short_Cake.glb",
+    "x": 472,
+    "y": 416,
+    "z": 0.1,
+    "yaw": 0,
+    "size": 0.75,
+    "deal": "order",
+    "price": 0,
+    "when": [
+     "20.0"
+    ],
+    "until": [
+     "38.1",
+     "42.4",
+     "42.3"
+    ]
+   },
+   {
+    "item": "oracle_stone",
+    "file": "klein_things/Oracle_Stone.glb",
+    "x": 472,
+    "y": 440,
+    "z": 0.1,
+    "yaw": 0,
+    "size": 0.8,
+    "deal": "order",
+    "price": 0,
+    "when": [
+     "20.0"
+    ],
+    "until": [
+     "38.1",
+     "42.4",
+     "42.3"
+    ]
+   },
+   {
+    "item": "death_statue",
+    "file": "klein_things/Death_Statue.glb",
+    "x": 472,
+    "y": 464,
+    "z": 0.1,
+    "yaw": 0,
+    "size": 0.8,
+    "deal": "order",
+    "price": 0,
+    "when": [
+     "20.0"
+    ],
+    "until": [
+     "38.1",
+     "42.4",
+     "42.3"
+    ]
+   }
+  ],
+  "deals": {
+   "order": {
+    "show": [
+     "079D"
+    ],
+    "ask": [
+     "079E"
+    ],
+    "yes": [
+     "079F"
+    ],
+    "poor": [
+     "079F"
+    ],
+    "no": [
+     "07A0"
+    ]
+   }
+  }
+ },
+ "pieces": [
+  {"file": "town_furniture/Bookcase_Long.glb", "x": 312.0, "y": 416.0, "yaw": 90},
+  {"file": "town_furniture/Drawers.glb", "x": 392.0, "y": 312.0, "yaw": 0, "stretch": [0.333, 1.0, 0.9]},
+  {"file": "lamps/Wall_Candles.glb", "x": 352.6, "y": 374.0, "z": 37.0, "yaw": 90, "wall": "r5"},
+  {"file": "lamps/Wall_Candles.glb", "x": 304.6, "y": 470.0, "z": 37.0, "yaw": 90, "wall": "r4"},
+  {"file": "small_things/Barrel.glb", "x": 393, "y": 330, "z": 0, "yaw": 20},
+  {"file": "small_things/Barrel.glb", "x": 393, "y": 347, "z": 0, "yaw": 80},
+  {"file": "shrine_movers/Crate_Iron.glb", "x": 472, "y": 312, "z": 0, "yaw": 0},
+  {"file": "shrine_movers/Crate_Iron.glb", "x": 472, "y": 328, "z": 0, "yaw": 0},
+  {"file": "shrine_movers/Crate_Iron.glb", "x": 472, "y": 344, "z": 0, "yaw": 0}]
+}

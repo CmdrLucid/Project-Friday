@@ -1,0 +1,106 @@
+"""AREA KLEIN, its things (2026-12-26).   python3 remake/tools/build_asset.py klein_things [ONLY=Short_Cake]
+The wares of the wholesaler at the docks (661) and of the shop he fills (695), and what opens doors; every form and colour read on the item picture of the menu (graphic $23, frame = number of the item, palette InvItemPal $007896; lktest/aussen/klein/skripte/gegenstand.py):
+Buyer_Card (25) a gold medal on a red ribbon, Anti_Paralyze (28) brown pot with a cloth over its lid and a label, Spell_Book (36) black book with violet signs, Death_Statue (44) golden idol with two bent arms, Oracle_Stone (48) dark violet egg with a light in it,
+Short_Cake (54) a slice with cream, layers and a strawberry, Casino_Ticket (22) brown card with a pearl and two red marks.   Origin = middle of the foot on the ground, front = -y."""
+import math, os, sys
+import numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "lib"))
+import gameprop as G
+from homeprops import Piece, tau
+from joinery import plain
+from mathutils import Vector as V3, Matrix
+G.start(); G.SMALL = True; objs = []; ONLY = os.environ.get("ONLY", ""); Rx = lambda a: Matrix.Rotation(math.radians(a), 4, "X"); Rz = lambda a: Matrix.Rotation(math.radians(a), 4, "Z")
+def slab(P, pts, z0, z1, s, M=None, top=None):
+    """a plate of any outline (counter clockwise), standing between z0 and z1"""
+    M = M or Matrix.Identity(4); a = [M @ V3((x, y, z0)) for x, y in pts]; b = [M @ V3((x, y, z1)) for x, y in pts]; n = len(pts); uv = [(x / 16, y / 16) for x, y in pts]
+    P.face(b, uv, top or s); P.face(a[::-1], uv[::-1], s); L = 0.0
+    for i in range(n): j = (i + 1) % n; d = math.dist(pts[i], pts[j]); P.face([a[i], a[j], b[j], b[i]], [(L / 16, z0 / 16), ((L + d) / 16, z0 / 16), ((L + d) / 16, z1 / 16), (L / 16, z1 / 16)], s); L += d
+def medal():
+    P = Piece("Buyer_Card", 25); go = plain(P, "medal_gold", (222, 160, 26), .30, .55, .03, 801); br = plain(P, "medal_bronze", (156, 92, 22), .42, .45, .04, 802); lt = plain(P, "medal_light", (250, 214, 92), .28, .5, .02, 803); rd = plain(P, "medal_red", (206, 34, 26), .82, 0, .10, 804); dr = plain(P, "medal_red_dark", (128, 22, 26), .85, 0, .10, 805)
+    M = Matrix.Translation((0, 0, 12.2)) @ Rx(90)      # the disc stands upright, its face to the front
+    P.rings([(M @ V3((0, 0, z)), r, (M @ V3((0, 0, 1)) - M.translation).normalized()) for r, z in ((.05, -1.0), (5.6, -1.0), (6.2, -.7), (6.35, 0), (6.2, .7), (5.7, 1.1), (5.2, 1.1), (4.9, .6), (.05, .6))], br, 40) if False else None
+    ring = lambda r, z: [M @ V3((r * math.cos(tau * i / 48), r * math.sin(tau * i / 48), z)) for i in range(49)]; prof = [(.05, -1.1), (5.4, -1.1), (6.1, -.8), (6.4, 0), (6.1, .8), (5.5, 1.15), (4.95, 1.05), (4.7, .45), (.05, .45)]
+    P.grid([ring(r, z) for r, z in prof], [[(i / 48, k / len(prof)) for i in range(49)] for k in range(len(prof))], br); P.tube(ring(5.5, 1.05), .42, lt, 10); P.tube(ring(5.95, .55), .35, go, 8)
+    P.grid([ring(r, z) for r, z in ((4.5, .45), (4.3, .95), (3.6, 1.35), (2.2, 1.6), (.05, 1.7))], [[(i / 48, k / 5) for i in range(49)] for k in range(5)], go)
+    for a, r in ((205, 1.9), (25, 1.75)): c = M @ V3((1.6 * math.cos(math.radians(a)), 1.6 * math.sin(math.radians(a)), 1.55)); P.blob(c, r, lt, (1, .32, 1), 18, 12)      # the head struck on it, two soft forms
+    for sg, c, y in ((-1, rd, .4), (1, dr, .9)):         # ribbon: two tails, cut in at the end, a fold where they cross
+        for k in range(6):
+            pass
+        w = 2.3; pts = [(0, 8.2), (-w * .4 * sg, 7.6), (sg * 1.8, 4.2), (sg * 3.6, 1.0)]; n = 9; g = []
+        for i in range(n + 1):
+            t = i / n; x = sg * (0.8 + 4.6 * t ** 1.15); z = 8.0 - 7.4 * t; b = .5 * math.sin(t * 7); g.append([V3((x - w * (1 - .1 * t), y + b, z + .9 * t)), V3((x, y + b + .25, z + (1.3 * t if i == n else 0))), V3((x + w * (1 - .1 * t), y + b, z - .5 * t))])
+        uv = [[(k / 2, i / n) for k in range(3)] for i in range(n + 1)]; P.grid(g, uv, c); P.grid([[q + V3((0, .35, 0)) for q in r][::-1] for r in g], uv, c)
+    P.blob((0, .2, 7.0), 1.0, dr, (2.6, 1.0, 1.3), 18, 12); return P
+def pot():
+    P = Piece("Anti_Paralyze", 28); cl = plain(P, "pot_clay", (158, 100, 34), .5, 0, .10, 811); gl = plain(P, "pot_glow", (216, 160, 44), .32, 0, .05, 812); li = plain(P, "pot_linen", (186, 206, 200), .9, 0, .08, 813); ed = plain(P, "pot_linen_edge", (92, 142, 132), .9, 0, .08, 814); st = plain(P, "pot_string", (112, 78, 30), .85, 0, .1, 815); pa = plain(P, "pot_paper", (206, 210, 202), .9, 0, .05, 816); ink = plain(P, "pot_ink", (52, 82, 82), .8, 0, .05, 817)
+    P.lathe((0, 0, 0), [(.05, 0), (4.4, 0), (5.4, .5), (6.9, 2.4), (7.5, 4.8), (7.1, 7.0), (5.6, 8.6), (4.8, 9.4), (4.8, 10.4), (.05, 10.4)], cl, 44); P.blob((4.9, -4.3, 5.2), 1.3, gl, (.9, .55, 1.5), 16, 12)
+    n = 72; skirt = lambda r, z, w: [V3(((r + w * math.cos(9 * tau * i / n)) * math.cos(tau * i / n), (r + w * math.cos(9 * tau * i / n)) * math.sin(tau * i / n), z + .5 * w * math.sin(9 * tau * i / n + 1))) for i in range(n + 1)]
+    rows = [skirt(*q) for q in ((7.2, 9.6, .85), (6.4, 10.2, .6), (5.0, 11.1, .15), (5.1, 11.7, 0), (5.7, 12.4, 0), (5.9, 13.6, 0), (5.5, 14.8, 0), (4.0, 15.5, 0), (1.6, 15.8, 0), (.05, 15.85, 0))]; P.grid(rows, [[(i / 24, k / 6) for i in range(n + 1)] for k in range(len(rows))], li); P.tube(rows[0], .32, ed, 8)
+    P.tube([V3((5.15 * math.cos(tau * i / 40), 5.15 * math.sin(tau * i / 40), 11.3)) for i in range(41)], .5, st, 10); [P.tube([V3((sg * .4, -5.2, 11.3)), V3((sg * 1.6, -5.9, 12.0)), V3((sg * 2.4, -5.8, 11.0)), V3((sg * .5, -5.3, 11.1))], .28, st, 8) for sg in (-1, 1)]
+    lab = lambda x, z, k=.1: V3((math.sin(x / 7.4) * (np.interp(z, (2.4, 4.8, 7.0), (6.9, 7.5, 7.1)) + k), -math.cos(x / 7.4) * (np.interp(z, (2.4, 4.8, 7.0), (6.9, 7.5, 7.1)) + k), z))
+    X = np.linspace(-6, 2.6, 11); P.grid([[lab(x, z, .14) for x in X] for z in (3.1, 4.0, 4.9, 5.8, 6.7)], [[(x / 9, z / 9) for x in X] for z in (3.1, 4.0, 4.9, 5.8, 6.7)], pa)
+    for z, a, b in ((5.9, -5, -.6), (5.9, .2, 1.8), (4.9, -5, -3), (4.9, -2.3, 1.6), (3.9, -5, .4)): P.tube([lab(x, z, .22) for x in np.linspace(a, b, 6)], .22, ink, 6)
+    return P
+def book():
+    P = Piece("Spell_Book", 36); bk = plain(P, "spell_cover", (34, 28, 40), .55, 0, .10, 821); ed = plain(P, "spell_edge", (150, 96, 34), .45, .35, .06, 822); pg = plain(P, "spell_pages", (196, 210, 204), .92, 0, .06, 823); gr = plain(P, "spell_page_line", (120, 150, 146), .95, 0, .05, 824); vi = plain(P, "spell_sign", (112, 62, 190), .35, .1, .03, 825, ((120, 70, 230), .5)); lt = plain(P, "spell_light", (206, 190, 240), .35, 0, .03, 826)
+    T = Matrix.Translation((0, 0, 0)) @ Rz(-14); W, D, H = 7.0, 9.0, 5.2
+    P.box(-W + .7, W - .5, -D + .6, D - .6, .7, H - .7, .15, pg, "x", 16, M=T); [P.box(W - .52, W - .42, -D + .7, D - .7, z, z + .16, .02, gr, "x", 16, M=T) for z in (1.4, 2.1, 2.8, 3.5)]; [P.box(-W + .9, W - .6, -D + .52, -D + .62, z, z + .16, .02, gr, "x", 16, M=T) for z in (1.4, 2.1, 2.8, 3.5)]
+    for z in (0, H - .9): P.box(-W, W, -D, D, z, z + .9, .35, bk, "x", 16, M=T)
+    P.box(-W - .5, -W + .7, -D, D, 0, H, .55, bk, "y", 16, M=T); [P.box(-W - .75, -W + .6, y - .5, y + .5, -.02, H + .15, .3, ed, "y", 16, M=T) for y in (-6, -2, 2, 6)]
+    for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)): slab(P, [(sx * W + sx * .12, sy * D + sy * .12), (sx * (W - 2.6), sy * D + sy * .12), (sx * W + sx * .12, sy * (D - 2.6))][::1 if sx * sy > 0 else -1], H - .95, H + .18, ed, T)
+    z = H + .1; ring = lambda r, n=40, a=0, c=(0, -1.2): [T @ V3((c[0] + r * math.cos(tau * i / n + a), c[1] + r * math.sin(tau * i / n + a), z)) for i in range(n + 1)]
+    P.tube(ring(3.7), .3, vi, 8); star = [T @ V3((3.5 * math.sin(tau * 2 * i / 5), -1.2 + 3.5 * math.cos(tau * 2 * i / 5), z)) for i in range(6)]; P.tube(star, .24, vi, 8); P.blob(T @ V3((0, -1.2, z)), .8, lt, (1, 1, .4), 14, 8)
+    for y, a, b in ((5.6, -3.6, 3.6), (4.3, -2.2, 2.2)): P.tube([T @ V3((a + (b - a) * i / 8, y + .25 * math.sin(i * 2.4), z)) for i in range(9)], .26, vi, 8)
+    return P
+def idol():
+    P = Piece("Death_Statue", 44); go = plain(P, "idol_gold", (214, 146, 28), .30, .55, .05, 831); lt = plain(P, "idol_light", (248, 206, 84), .28, .5, .03, 832); dk = plain(P, "idol_dark", (46, 26, 12), .8, 0, .05, 833); br = plain(P, "idol_brown", (132, 78, 20), .42, .4, .05, 834)
+    P.lathe((0, 0, 0), [(.05, 0), (6.4, 0), (6.9, .7), (6.8, 1.7), (5.6, 2.8), (4.4, 4.2), (3.7, 6.4), (3.5, 9.0), (3.7, 12.0), (4.2, 14.6), (4.3, 16.6), (3.6, 18.4), (2.0, 19.4), (.05, 19.6)], go, 40); P.tube([V3((6.75 * math.cos(tau * i / 40), 6.75 * math.sin(tau * i / 40), 1.1)) for i in range(41)], .45, lt, 8)
+    for x in (-1.5, 1.5): P.blob((x, -3.75, 14.6), 1.0, dk, (.85, .55, 1.35), 16, 12); P.tube([V3((x + 1.35 * math.cos(tau * i / 24), -4.0 - .05 * abs(math.sin(tau * i / 24)), 14.6 + 1.9 * math.sin(tau * i / 24))) for i in range(25)], .3, lt, 8)
+    P.blob((0, -3.65, 10.4), 1.0, dk, (1.15, .55, 1.9), 16, 12); P.tube([V3((1.6 * math.cos(tau * i / 24), -3.95, 10.4 + 2.35 * math.sin(tau * i / 24))) for i in range(25)], .3, lt, 8); P.blob((0, -4.2, 12.9), .7, go, (.8, .9, 1), 12, 8)
+    for sg in (-1, 1):                                    # the arms: out of the shoulder, up, over and down beside the head, thick at the hand
+        Q = [V3((sg * 3.2, 0, 8.6)), V3((sg * 5.6, -.3, 9.4)), V3((sg * 7.4, -.4, 11.6)), V3((sg * 8.1, -.4, 14.6)), V3((sg * 7.4, -.4, 17.2)), V3((sg * 5.6, -.3, 18.4)), V3((sg * 4.4, -.2, 18.0))]; q = [Q[0]]
+        for a, b, c, d in zip([Q[0]] + Q, Q, Q[1:], Q[2:] + [Q[-1]]): q += [.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3) for t in (.25, .5, .75, 1)]
+        P.tube(q, [1.75 - .55 * math.sin(math.pi * i / (len(q) - 1)) for i in range(len(q))], go, 14); P.blob(q[-1], 1.9, lt, (1, 1, .9), 16, 12)
+    for z in (4.6, 5.8): P.tube([V3((np.interp(z, (4.2, 6.4), (4.45, 3.75)) * math.cos(tau * i / 40), np.interp(z, (4.2, 6.4), (4.45, 3.75)) * math.sin(tau * i / 40), z)) for i in range(41)], .3, br, 8)
+    return P
+def egg():
+    P = Piece("Oracle_Stone", 48); s = plain(P, "oracle_stone", (44, 22, 92), .10, .1, .02, 841); b = plain(P, "oracle_light", (118, 122, 246), .12, 0, 0, 842, ((110, 120, 255), 1.1)); w = plain(P, "oracle_core", (232, 238, 250), .12, 0, 0, 843, ((226, 234, 255), 1.6)); d = plain(P, "oracle_foot", (30, 24, 44), .55, .2, .05, 844); t = plain(P, "oracle_rim", (92, 138, 148), .35, .5, .04, 845)
+    n = 44; prof = [(6.6 * math.sin(math.pi * k / 26) * (1 - .20 * (k / 26 - .5)), 9.4 - 8.6 * math.cos(math.pi * k / 26)) for k in range(27)]; P.lathe((0, 0, .4), [(max(r, .02), z) for r, z in prof], s, n)
+    at = lambda u, v: (lambda q: V3((q[0], q[1], q[2] + .4)))((lambda r, z, a: (r * math.sin(a), -r * math.cos(a), z))(*[np.interp(v, [q[1] for q in prof], [q[0] for q in prof]) + .06, v, u]))
+    eye = lambda r: [at(.38 + r * math.cos(tau * i / 32) / 5.8, 13.0 + r * math.sin(tau * i / 32)) for i in range(33)]
+    P.grid([eye(r) for r in (2.9, 2.2, 1.5)], [[(i / 32, k / 3) for i in range(33)] for k in range(3)], b); P.grid([eye(r) for r in (1.5, .8, .02)], [[(i / 32, k / 3) for i in range(33)] for k in range(3)], w); P.tube(eye(2.95), .22, t, 8)
+    P.lathe((0, 0, 0), [(.05, 0), (4.9, 0), (5.3, .6), (4.6, 1.5), (4.3, 2.4), (3.4, 2.6), (.05, 2.0)], d, 36); P.tube([V3((4.35 * math.cos(tau * i / 40), 4.35 * math.sin(tau * i / 40), 2.4)) for i in range(41)], .35, t, 8); return P
+def cake():
+    P = Piece("Short_Cake", 54); sp = plain(P, "cake_sponge", (222, 158, 48), .92, 0, .16, 851); cr = plain(P, "cake_cream", (244, 240, 230), .55, 0, .03, 852); rd = plain(P, "cake_berry", (228, 40, 26), .30, 0, .05, 853); sd = plain(P, "cake_seed", (246, 208, 96), .5, 0, 0, 854); gn = plain(P, "cake_leaf", (44, 158, 32), .6, 0, .08, 855); cb = plain(P, "cake_brown", (170, 104, 34), .9, 0, .14, 856)
+    R = 17.0; a0, a1 = math.radians(66), math.radians(114); tip = (0.0, -8.6); arc = [(R * math.cos(a0 + (a1 - a0) * i / 14), tip[1] + R * math.sin(a0 + (a1 - a0) * i / 14)) for i in range(15)]
+    def out(k):                                          # outline of the slice, k outwards
+        c = (0, 1.5); return [(c[0] + (x - c[0]) * (1 + k / 8), c[1] + (y - c[1]) * (1 + k / 8)) for x, y in [tip] + arc]
+    slab(P, out(0), 0, 1.0, cb); slab(P, out(0), 1.0, 4.4, sp); slab(P, out(.12), 4.4, 5.9, cr); slab(P, out(0), 5.9, 9.0, sp); slab(P, out(.2), 9.0, 10.9, cr)
+    q = out(.22); L = q + [q[0]]
+    for a, b in zip(L, L[1:]):                           # soft rounded edge of the cream, drops that hang down
+        P.tube([V3((a[0], a[1], 10.5)), V3((b[0], b[1], 10.5))], .75, cr, 10); P.blob((*b, 10.5), .76, cr, (1, 1, 1), 10, 8)
+    for s in (0, 1):                                     # cut berries between the layers, seen on both faces of the cut
+        A, B = (V3((*tip, 5.1)), V3((*arc[0 if s == 0 else -1], 5.1)))
+        for t in (.22, .48, .74): p = A.lerp(B, t); P.blob(p, 1.15, rd, (1, 1, .62), 14, 10)
+    for i in range(1, 15, 2): P.blob((arc[i][0] * .93, arc[i][1] * .93, 11.3), 1.35, cr, (1, 1, .85), 14, 10); P.blob((arc[i][0] * .93, arc[i][1] * .93, 12.4), .75, cr, (1, 1, 1), 10, 8)
+    P.blob((0.4, .6, 11.0), 2.6, cr, (1, 1, .5), 18, 12); P.lathe((0.4, .6, 11.4), [(.05, 0), (1.7, .2), (2.5, 1.3), (2.45, 2.4), (1.7, 3.9), (.8, 4.9), (.05, 5.2)], rd, 28)
+    for k in range(16): t = k * 2.4; z = .9 + 3.2 * (k / 16); r = np.interp(z, (.2, 1.3, 2.4, 3.9, 4.9), (1.75, 2.52, 2.47, 1.72, .82)); P.blob((.4 + r * math.cos(t), .6 + r * math.sin(t), 11.4 + z), .22, sd, (1, 1, 1.4), 6, 5)
+    for a in (150, 205):                                 # two leaves of mint beside it
+        M = Matrix.Translation((-1.6, .9, 11.6)) @ Rz(a) @ Matrix.Rotation(math.radians(-28), 4, "Y"); g = []
+        for i in range(8): t = i / 7; w = 1.5 * math.sin(math.pi * min(1, t * .92 + .06)); x = 5.2 * t; z = 1.0 * math.sin(math.pi * t); g.append([M @ V3((x, -w, z + .5 * (w > .1))), M @ V3((x, 0, z)), M @ V3((x, w, z + .5 * (w > .1)))])
+        uv = [[(k / 2, i / 7) for k in range(3)] for i in range(8)]; P.grid(g, uv, gn); P.grid([r[::-1] for r in g], uv, gn)
+    return P
+def ticket():
+    P = Piece("Casino_Ticket", 22); br = plain(P, "ticket_brown", (146, 100, 26), .85, 0, .12, 861); dk = plain(P, "ticket_dark", (92, 58, 16), .85, 0, .10, 862); pe = plain(P, "ticket_pearl", (206, 210, 214), .22, .2, 0, 863); vi = plain(P, "ticket_violet", (56, 26, 96), .5, 0, .03, 864); rd = plain(P, "ticket_red", (232, 42, 22), .5, 0, .04, 865)
+    T = Matrix.Translation((0, 0, 5.4)) @ Rx(-62) @ Rz(-16) @ Matrix.Translation((0, 0, 0)); T = Matrix.Translation((0, 1.0, 6.4)) @ Rx(62) @ Rz(-16); W, H = 8.6, 5.6
+    pts = [(-W, -H + 1), (-W + 1, -H), (W - 1, -H), (W, -H + 1), (W, -1.3), (W - 1.3, 0), (W, 1.3), (W, H - 1), (W - 1, H), (-W + 1, H), (-W, H - 1), (-W, 1.3), (-W + 1.3, 0), (-W, -1.3)]; slab(P, pts, -.45, .45, br, T)
+    q = [(x * .86, y * .78) for x, y in ((-W, -H), (W, -H), (W, H), (-W, H), (-W, -H))]; P.tube([T @ V3((x, y, .45)) for x, y in q], .22, dk, 6)
+    P.grid([[T @ V3((-3.4 + r * math.cos(tau * i / 32), .5 + r * math.sin(tau * i / 32), z)) for i in range(33)] for r, z in ((3.3, .46), (3.1, .75), (2.6, .8))], [[(i / 32, k / 3) for i in range(33)] for k in range(3)], vi); c = T @ V3((-3.4, .5, .9)); P.blob(c, 2.45, pe, (1, 1, 1), 22, 16)
+    for x, y in ((2.2, -1.4), (4.6, -2.0)): slab(P, [(x - 1.3, y), (x, y - 1.7), (x + 1.3, y), (x, y + 1.7)], .3, .8, rd, T)
+    for y in (1.4, 2.6): P.tube([T @ V3((1.2, y, .5)), T @ V3((6.2, y, .5))], .22, dk, 6)
+    return P
+L = dict(Buyer_Card=medal, Anti_Paralyze=pot, Spell_Book=book, Death_Statue=idol, Oracle_Stone=egg, Short_Cake=cake, Casino_Ticket=ticket)
+for n, f in L.items():
+    if ONLY and n not in ONLY.split(","): continue
+    P = f(); o = P.build(38); G.export(o, P.name); objs.append(o)
+G.group_sheet(objs, "klein" if not ONLY else "probe", float(os.environ.get("WIDE", "150")), (1800, 700), ((0, 30),), samples=16, gap=6, rows=1)

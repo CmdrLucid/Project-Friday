@@ -36,6 +36,9 @@ LOOKS["mine"] = dict(keep=0, dry=1, lava=.30, low=210, far=.8, falls=0, posts=1,
                      ambient=[.98, .76, .54], sun=[1.0, .86, .62], dust=[1.0, .62, .28], tint=[1.78, 1.06, .60])
 LOOKS["lava"] = dict(LOOKS["mine"], lava=1.0, low=62, moss=0, up_c=[1.9, .50, .06], fog=[.130, .040, .016], roof=[.150, .046, .020], dark=[.030, .008, .004], ambient=[1.0, .70, .52], sun=[1.0, .80, .58], dust=[1.0, .46, .12], tint=[1.75, .86, .50])
 WELL_LEVEL = {283: -9.0, 289: -7.0}      # here the ground water is the water of the room itself: it goes on under the edge without a step
+# the cave behind Massan (803 .. 807, area klein): the green stone of the waterfall shrine, quiet: still water, no falls; the two shafts one falls through (803 804) lie high over the dark
+LOOKS["grotto"] = dict(LOOKS["well"], glow=8, vines=22, moss=.75, deep_c=[.004, .030, .034], mid_c=[.010, .060, .066], swell_c=[.022, .100, .100], glint_c=[.40, .70, .66], up_c=[.04, .18, .12], fog=[.016, .032, .026], roof=[.016, .028, .020], dark=[.006, .011, .008], ambient=[.58, .72, .64], sun=[.86, .94, .84], tint=[.96, 1.06, .92], caps=[[.18, .66, .40], [.50, .70, .16], [.16, .50, .60]])
+WELL_LEVEL.update({805: -10.0, 803: 170.0, 804: 170.0})
 LAVA_FLOOR = (251, 263, 264)      # here one stands on the lava itself: it lies as high as the lowest floor
 def look_of(n):
     if n in (236, 249, 251, 252, 263, 264, 267): return "lava"
@@ -46,8 +49,9 @@ def look_of(n):
     if 144 <= n <= 169: return "nole"
     if 750 <= n <= 784: return "mir"
     if 270 <= n <= 290: return "well"
+    if 803 <= n <= 807: return "grotto"
     return None
-ALL = [n for n in range(785) if look_of(n) and n not in (260, 261)] + list(range(291, 355))
+ALL = [n for n in range(785) if look_of(n) and n not in (260, 261)] + list(range(291, 355)) + list(range(803, 808))
 # Rooms that lie beside each other on one level share ONE cave (user 2026-12-25: 174 -> 175 'ein Weg ins Leere, und dann geht es 1:1 weiter auf Boden'): room -> where it lies in the common map (cells, units).  Not possible where the rooms of the original lie over each other (180 / 181 / 178)
 # Where they lie: tools/dungeon_joins.py (2026-12-26); no more than four to a cave, all of them are set up when he comes in
 # 159 + 161 would fit, but 159 lies 96 higher right between 161 and the camera
@@ -67,7 +71,8 @@ GROUPS = [{174: (0, 0, 0), 175: (22, -17, 16)}, {177: (0, 0, 0), 178: (-27, -5, 
           # the mines of Verla (2026-12-26).  Not 263 + 264: the one lies 80 above the other and both have a floor of lava
           {227: (0, 0, 0), 228: (8, 1, 0), 229: (14, -9, 0), 238: (-4, -7, 160)}, {230: (0, 0, 0), 231: (15, -18, 128), 234: (42, -16, 128)}, {232: (0, 0, 0), 233: (24, -8, 0)}, {240: (0, 0, 0), 241: (24, -10, 0), 244: (49, 0, 0), 242: (37, -30, -32)},
           {243: (0, 0, 0), 245: (-13, -19, 0)}, {237: (0, 0, 0), 248: (0, 6, -160)}, {246: (0, 0, 0), 247: (14, 13, 0)}, {249: (0, 0, 0), 252: (22, -22, 0)}, {253: (0, 0, 0), 254: (18, -18, 112), 255: (8, -35, 160), 256: (10, 3, 0)},
-          {257: (0, 0, 0), 258: (1, 19, 32)}, {268: (0, 0, 0), 269: (-10, -17, 48)}]
+          {257: (0, 0, 0), 258: (1, 19, 32)}, {268: (0, 0, 0), 269: (-10, -17, 48)},
+          {805: (0, 0, 0), 806: (27, -7, 0)}]
 OUTSIDE = {177: "E"}      # the way in from outdoors: solid rock on that side too, he has just come through it (user 2026-12-25), with a tunnel and daylight at its end
 # Built rooms (swamp shrine, crypt, tower) keep their own walls and vaults: no common cave, each is set up beside the other with all it has (2026-12-26); where they lie follows from their doors (lay)
 # Not 649: which landing stage the ferryman of 647 waits at depends on where he comes from (kerker.gd _spawn_foes)
