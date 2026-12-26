@@ -56,4 +56,6 @@ One line per point; done only with a check in motion (LESSONS). M = agent Mercat
 | L | all | orcs too slow; worms do not vanish into the ground and spit bubbles; mushrooms without spores; skeletons without lunge and jump attack (without Nigel's jump sound) | LIVE (2026-12-26): as in the original, see HANDOFF 0a834; wait for his look |
 | L | all | Codex's enemy figures shall replace the old ones, with animations | LIVE (skeleton, lizard, ninja, golem in three colours, unicorn, spectre, corpse); all colours since the same evening; wait for his look |
 | L | 427 (458) | the first mushrooms between Massan and Gumi are false ones but count as enemies | LIVE: all three of 427 and three of 458 harmless |
-| L | all | the rest of the enemies as in the original, poison of the red mushroom, the other colours in the new form ('mach die offenen Punkte') | LIVE (2026-12-26): HANDOFF 0a835; wait for his look, above all whether unicorns (48) are too hard |
+| L | inns 598 608 623 701 | the island map: our island in HD, name of the place, Friday hovers where he is | LIVE (2026-12-26, island.gd); places and sizes agreed, wait for his play test |
+| later | Mercator harbour | the same map on the voyage to Verla | ready (island.gd voyage), connected when Verla exists |
+| L | all | the rest of the enemies as in the original, poison of the red mushroom, the other colours in the new form ('mach die offenen Punkte') | LIVE (2026-12-26): HANDOFF 0a836; wait for his look, above all whether unicorns (48) are too hard |

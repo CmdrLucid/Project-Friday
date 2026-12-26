@@ -25,6 +25,7 @@ var deals := DEALS                    # the texts of this keeper: "deals" in roo
 # what flies against a wall, furniture or a person bursts if it is a vase. It is back when he enters the room again.
 const Shards := preload("res://vase.gd")
 const Impact := preload("res://impact.gd")
+const Island := preload("res://island.gd")
 const FLY_NEAR := [8, 4, 4, 4, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1]      # SpeedTable of the ROM, units per pass; first part = stick at rest
 const FLY_FAR := [8, 8, 8, 8, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1]
 const THROW_FROM := 12.0              # clip Throw: wind-up, the hands let go at 28, arms down at 44
@@ -644,6 +645,16 @@ func _home(w: Dictionary) -> void:
 	_place_ware(w)
 
 func _show_map() -> void:
+	if Island.INNS.has(number) and Island.there():      # the map of the original with Friday over the place (island.gd)
+		var isle := Island.new()
+		var over := CanvasLayer.new()
+		over.layer = 90
+		over.add_child(isle)
+		add_child(over)
+		isle.open(Island.INNS[number])
+		sheet = isle
+		sheet.set_meta("ware", deal_ware)
+		return
 	var img := Image.load_from_file(preload("res://where.gd").assets() + "/massan_items/Map_face.png")
 	if img == null:
 		_home(deal_ware)
@@ -673,15 +684,18 @@ func _show_map() -> void:
 	sheet.set_meta("ware", deal_ware)
 
 func _update_sheet() -> void:
-	var f: int = sheet.get_meta("f") + 1
-	sheet.set_meta("f", f)
-	sheet.modulate.a = minf(1.0, f / 14.0)
+	var isle := sheet as Island
+	var f: int = isle.f + 1 if isle else sheet.get_meta("f") + 1
+	if isle == null:
+		sheet.set_meta("f", f)
+		sheet.modulate.a = minf(1.0, f / 14.0)
 	var press := false
 	if testing:
 		press = f > 60
 	else:
 		press = Pad.pressed(JOY_BUTTON_X) or Pad.pressed(JOY_BUTTON_A) or Pad.pressed(JOY_BUTTON_B) or Input.is_key_pressed(KEY_T) or Input.is_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_ENTER)
-	if f > 30 and press:
+	if isle: isle.step(press)
+	if isle.done if isle else (f > 30 and press):
 		_home(sheet.get_meta("ware"))
 		sheet.get_parent().queue_free()
 		sheet = null
