@@ -5,7 +5,7 @@ every picture moved out of the .glb into ONE shared folder OUT/textures/<md5>.<e
 Measured 2026-12-25: 357 MB of pictures inside 1434 room files, only 13 MB of them different.  No .blend, nothing else; the pictures stay byte for byte the same.
 In git since 2026-12-26 as remake/room_models/ (user: the room package becomes part of the one package with everything else, no extra file, 'daher auch hoch'): dungeon_rooms town_rooms castle_rooms
 massan_rooms ost_rooms destel_rooms.  On a fresh machine copy the contents of remake/room_models/ into the asset folder.  Every new version of a room stays in the history of git for good: refresh it for a
-release or a finished area, not after every build.  NOT in git: outdoor_ground (ground straight from the height map of the ROM), the built island (landscape/)."""
+release or a finished area, not after every build.  The finished island lies beside them (remake/room_models/landscape/insel.*, a copy of <assets>/landscape).  NOT in git: outdoor_ground (the height map of the ROM unchanged)."""
 import glob, hashlib, json, os, struct, sys
 
 def pack(src, dst, tex):
