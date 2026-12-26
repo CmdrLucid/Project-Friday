@@ -230,6 +230,14 @@ func _quick(item: String) -> void:
 		journey.bag = bag
 		_play("magic")
 		return
+	if item == "short_cake":                 # PostUseShortcake: one time in two all hearts and nine EkeEke, else hardly a heart and none
+		var luck := randi() % 2 == 1
+		_set_life(_hud_values()[1] if luck else 255.0 / 256.0)
+		bag.ekeeke = 9 if luck else 0
+		bag.short_cake = int(bag.short_cake) - 1
+		journey.bag = bag
+		_play("heal" if luck else "poison")
+		return
 	if not item in Menu.USABLE: _play("move")      # nothing happens
 	if item == "ekeeke":
 		# ItemUseEkeEke / EkeEkeHealthRecover $0086FA: half the max life, at least 10 hearts, then SND_HealthRecover2 $5A (used even when full, as there)

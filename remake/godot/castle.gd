@@ -38,6 +38,7 @@ var show_what := ""
 var song_label: Label
 
 func _fit_spec() -> void:
+	if spec.has("shop") and spec.shop.has("needs") and not _flag(str(spec.shop.needs)): spec.erase("shop")      # 695: closed until then
 	for l in spec.get("later", []):
 		if _flag(l.flag):
 			version = int(l.room)
@@ -243,11 +244,15 @@ func _condition(n: int, d: Dictionary) -> bool:
 		42: return in_ and c.x <= 10 and c.y in [5, 6]
 	return super(n, d)
 
+const Klein := preload("res://klein_house.gd")      # the closed shop and the wholesaler of Mercator, the casino
+func _person_ahead() -> bool: return Klein.sign_ahead(self) != "" or super()
 func _try_talk() -> void:
 	last_npc = {}
+	if Klein.read_sign(self): return
 	super()
 	if talk_npc.is_empty() and (last_npc.is_empty() or not talk_entry.get("lines", []).is_empty()): return      # who has no line of his own, only a scene (Arthur in 83), was forgotten here: his scene never came
 	var who: Dictionary = last_npc if talk_npc.is_empty() else talk_npc
+	if Klein.talk(self, who): return
 	if number == 477:
 		_kado(who)
 		return

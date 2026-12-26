@@ -70,6 +70,204 @@
  "people": [],
  "talk": {},
  "windows": [],
+ "later": [
+  {
+   "flag": "42.4",
+   "room": 697,
+   "people": [
+    {
+     "file": "townsfolk/Man_Brown.glb",
+     "x": 216,
+     "y": 264,
+     "z": 0,
+     "face": 90,
+     "mode": "stand",
+     "tall": 32,
+     "speed": 0,
+     "talk": 0
+    }
+   ],
+   "talk": {
+    "0": {
+     "lines": [
+      "02E8"
+     ]
+    }
+   }
+  }
+ ],
+ "shop": {
+  "needs": "42.4",
+  "hello": [
+   "00B7",
+   "00B8"
+  ],
+  "bye": [
+   "00B9"
+  ],
+  "thief": [
+   "00C0"
+  ],
+  "counter": [
+   240,
+   240,
+   16,
+   96
+  ],
+  "wares": [
+   {
+    "item": "restoration",
+    "file": "destel_things/Restoration.glb",
+    "x": 328,
+    "y": 184,
+    "z": 16.1,
+    "yaw": 0,
+    "size": 0.8,
+    "deal": "sale",
+    "price": 200,
+    "when": [
+     "42.4",
+     "42.3"
+    ],
+    "until": []
+   },
+   {
+    "item": "dahl",
+    "file": "room_things/Dahl.glb",
+    "x": 304,
+    "y": 184,
+    "z": 16.1,
+    "yaw": 0,
+    "size": 0.75,
+    "deal": "sale",
+    "price": 300,
+    "when": [
+     "42.4",
+     "42.3"
+    ],
+    "until": []
+   },
+   {
+    "item": "anti_paralyze",
+    "file": "klein_things/Anti_Paralyze.glb",
+    "x": 280,
+    "y": 184,
+    "z": 16.1,
+    "yaw": 0,
+    "size": 0.9,
+    "deal": "sale",
+    "price": 100,
+    "when": [
+     "42.4",
+     "42.3"
+    ],
+    "until": []
+   },
+   {
+    "item": "mind_repair",
+    "file": "brunnen_things/Mind_Repair.glb",
+    "x": 256,
+    "y": 184,
+    "z": 16.1,
+    "yaw": 0,
+    "size": 0.8,
+    "deal": "sale",
+    "price": 80,
+    "when": [
+     "42.4",
+     "42.3"
+    ],
+    "until": []
+   },
+   {
+    "item": "oracle_stone",
+    "file": "klein_things/Oracle_Stone.glb",
+    "x": 256,
+    "y": 184,
+    "z": 16.1,
+    "yaw": 0,
+    "size": 0.8,
+    "deal": "sale",
+    "price": 1500,
+    "when": [
+     "42.4"
+    ],
+    "until": [
+     "42.3"
+    ]
+   },
+   {
+    "item": "short_cake",
+    "file": "klein_things/Short_Cake.glb",
+    "x": 280,
+    "y": 184,
+    "z": 16.1,
+    "yaw": 0,
+    "size": 0.75,
+    "deal": "sale",
+    "price": 200,
+    "when": [
+     "42.4"
+    ],
+    "until": [
+     "42.3"
+    ]
+   },
+   {
+    "item": "death_statue",
+    "file": "klein_things/Death_Statue.glb",
+    "x": 328,
+    "y": 184,
+    "z": 16.1,
+    "yaw": 0,
+    "size": 0.8,
+    "deal": "sale",
+    "price": 500,
+    "when": [
+     "42.4"
+    ],
+    "until": [
+     "42.3"
+    ]
+   },
+   {
+    "item": "spell_book",
+    "file": "klein_things/Spell_Book.glb",
+    "x": 304,
+    "y": 184,
+    "z": 16.1,
+    "yaw": 0,
+    "size": 0.8,
+    "deal": "sale",
+    "price": 100,
+    "when": [
+     "42.4"
+    ],
+    "until": [
+     "42.3"
+    ]
+   }
+  ],
+  "deals": {
+   "sale": {
+    "show": [
+     "00BA"
+    ],
+    "ask": [
+     "00BC"
+    ],
+    "yes": [
+     "00BD"
+    ],
+    "poor": [
+     "00BE"
+    ],
+    "no": [
+     "00BF"
+    ]
+   }
+  }
+ },
  "pieces": [
   {"file": "town_furniture/Shop_Counter.glb", "x": 240.0, "y": 288.0, "yaw": 90},
   {"file": "wall_things/Spear_Rack_Wall.glb", "x": 176.4, "y": 248.5, "z": 3.8, "yaw": 90, "wall": "W"},

@@ -10,7 +10,7 @@ const LIST := {
 	"brunnen": [[270, 290]],
 	"see": [[291, 354]],
 	"mine": [[227, 269], [471, 471]],
-	"klein": [[532, 532], [663, 666], [803, 807]],
+	"klein": [[532, 532], [803, 807]],
 }
 const PARTS := {"kerker": {"crypt": [646, 659]}}      # a part of an area that may be opened by itself: OPEN takes the name of the area or of the part
 const OUT := {}                       # outdoor rooms with a scene of their own (none since 2026-12-25)

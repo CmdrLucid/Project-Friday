@@ -1,6 +1,6 @@
 """Area 'klein' in Blender: build(g) is called by recipes/dungeon_rooms.py (through klein_rooms.py), rooms: lib/areas/klein.py.
 803 .. 807  only floors, the very stone of the waterfall shrine (cavekit.py): a cave stands round them; ladders of iron; 806 the place with the mirror (measured on the picture: disc 12 x 40, middle x 407, y 113, steps of dark rock behind it, olive carpet)
-532         as the tunnels of the woods (areas/ost.py)        663 .. 666 the casino (areas/klein_casino.py)"""
+532         as the tunnels of the woods (areas/ost.py)"""
 import importlib.util, math, os
 from mathutils import Matrix, Vector as V3
 import cavekit as C, thieveskit as TK, gameprop as G
@@ -40,7 +40,6 @@ def build(g):
             if P.name.endswith("_Floor"): K.tablet(P, Matrix.Translation((0, -176, 0)), 424, 80 + 22)      # the board he can read, over the ledge (cell 26, 11)
             real(P, marks)
         return part("ost").build(dict(g, save=signed))
-    if ROOM < 800: return part("klein_casino").build(g)
     S = part("see"); T, D, H, real = S.T, g["D"], g["H"], g["save"]; face_, rim_ = C.stone_face, C.rim
     T.RIVER.update({805: ((38, 21), (0, 1))})
     C.rim = lambda P, a, b, z, seed=0, golden=False: rim_(P, a, b, z, seed, False)

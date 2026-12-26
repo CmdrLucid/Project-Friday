@@ -7,6 +7,7 @@ read(rom, room) -> {dialogue index: {"lines": [...], "yes": [...], "no": [...], 
 import json, os, struct, sys
 ROM = os.environ.get("R_ROM") or os.path.expanduser("~/Documents/NonSteamGames/landstalker/landstalker.md")
 ROOMS, CHARS, SCRIPT, MSG0 = 0x256D6, 0x25B0E, 0x277F6, 0x4D
+SECOND = {}      # the second line of the story (GetFlagProgress: word 1xx of a stage list -> flag number): only area klein fills it (257: 20.0, 258: 42.2, 259: 42.4), for the others the list is read as before
 
 class Talk:
     def __init__(self, rom, stage=None, flags=None): self.flags = flags; self.asked = []; self.marks = []; self.rom = rom; self.stage = stage; self.calls = {0x252B0: "stage", 0x25D96: "flag", 0x25DEA: "ask"}; self.calls[self.find_settalk()] = "once"; self.odd = []
@@ -55,7 +56,9 @@ class Talk:
                     L = []; c = b
                     while self.w(c) != 0xFFFF: L.append((self.w(c), self.w(c + 2))); c += 4
                     r["stages"] = [q[0] for q in L]
-                    if self.stage is not None and L: L = L[max([i for i, q in enumerate(L) if q[0] <= self.stage] or [0]):]      # the story has got further here
+                    if SECOND and self.flags is not None and any(q[0] in SECOND for q in L):      # the last entry that holds counts
+                        self.asked += [SECOND[q[0]] for q in L if q[0] in SECOND and q[0] != 257 and SECOND[q[0]] not in self.asked]; ok = [q for q in L if (q[0] <= (self.stage or 0) if q[0] < 256 else q[0] == 257 and (self.stage or 0) >= 20 or SECOND.get(q[0]) in self.flags)]; L = ok[-1:] or L[:1]
+                    elif self.stage is not None and L: L = L[max([i for i, q in enumerate(L) if q[0] <= self.stage] or [0]):]      # the story has got further here
                     for i, (st, v) in enumerate(L):                    # a first entry that only starts a scene (no scenes in the remake yet): what he says afterwards
                         q = self.cmd(b, v, deep)
                         if q["lines"] or q.get("again") or {57} & set(q.get("act", [])) or self.marks and "act" in q or i == len(L) - 1:

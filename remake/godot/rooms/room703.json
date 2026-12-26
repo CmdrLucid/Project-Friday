@@ -1,0 +1,112 @@
+{
+ "note": "seeded by tools/furnish_klein.py from lib/klein_rooms_data.py",
+ "title": "The storehouse at the docks",
+ "shell": "klein_rooms/Room703",
+ "inner": [
+  96,
+  32,
+  128,
+  192
+ ],
+ "dist": 14,
+ "town": 641,
+ "lower": 32,
+ "runs": [
+  [
+   "E",
+   128,
+   32,
+   192
+  ],
+  [
+   "N",
+   32,
+   96,
+   128
+  ],
+  [
+   "S",
+   192,
+   96,
+   128
+  ],
+  [
+   "W",
+   96,
+   32,
+   192
+  ]
+ ],
+ "out": {
+  "rect": [
+   133,
+   48,
+   25,
+   16
+  ],
+  "z": [
+   -8,
+   12
+  ],
+  "dir": [
+   1,
+   0
+  ],
+  "scene": "res://route.tscn",
+  "run": 0
+ },
+ "in": {
+  "at": [
+   104,
+   56
+  ],
+  "z": 0,
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 16
+ },
+ "ways": [
+  {
+   "rect": [
+    96,
+    178,
+    32,
+    36
+   ],
+   "z": [
+    -44,
+    -20
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "room": 660
+  }
+ ],
+ "arrive": {
+  "room660": {
+   "at": [
+    112,
+    144
+   ],
+   "z": 0,
+   "dir": [
+    0,
+    -1
+   ],
+   "passes": 16
+  }
+ },
+ "people": [],
+ "talk": {},
+ "still": 0.4,
+ "windows": [],
+ "pieces": [
+  {"file": "lamps/Wall_Candles.glb", "x": 96.6, "y": 54.0, "z": 21.0, "yaw": 90, "wall": "r3"},
+  {"file": "lamps/Wall_Candles.glb", "x": 96.6, "y": 102.0, "z": 21.0, "yaw": 90, "wall": "r3"},
+  {"file": "lamps/Wall_Candles.glb", "x": 96.6, "y": 150.0, "z": 21.0, "yaw": 90, "wall": "r3"},
+  {"file": "lamps/Wall_Candles.glb", "x": 117.5, "y": 32.6, "z": 20.2, "yaw": 0, "wall": "r1"}]
+}
