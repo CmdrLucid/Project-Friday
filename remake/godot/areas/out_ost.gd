@@ -14,6 +14,14 @@ func _things_of(k: int) -> Array:
 
 func _fill_part(k: int) -> void:
 	super(k)
+	for f in _book(k).data.get("trees", []):
+		if _tree_flag(k, f): continue
+		var n := _model(assets_base, {"file": TREE})
+		if n == null: continue
+		scape.parts[k].add_child(n)
+		var by: Vector3 = scape.shift(k)
+		n.position = _at(f.at[0] + by.x, f.at[1] + by.y, f.at[2] + by.z) - scape.root.position
+		groves[[k, int(f.i)]] = n
 	var gone := {}
 	for h in _story_of(k).get("hide", []): if _hidden_by(h): gone[int(h[0])] = true
 	for t in _things_of(k):
@@ -91,10 +99,18 @@ var mud := {}
 func _add_people(base: String) -> void:
 	mud = {}
 	for c in data.get("mud", []): mud[Vector2i(int(c[0]), int(c[1]))] = true
+	to_come = []
+	fought = false
+	ladders = []
+	for l in data.get("ladders", []): ladders.append({"x": float(l.x), "y": float(l.y), "dir": [int(l.dx), int(l.dy)], "low": float(l.low), "top": float(l.top), "vine": true, "edge": float(l.get("edge", 10.0))})
+	pits = {}
+	for q in data.get("pits", []): for c in q.cells: pits[Vector2i(int(c[0]), int(c[1]))] = int(q.to)
 	super(base)
+	_add_trees(base)
 
 func _update_npcs() -> void:
 	super()
+	_update_maze()
 	if not mud.is_empty() and grounded and talk_mode == "" and pos.z < 1.0 and mud.has(Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))):
 		_hurt({"pos": pos + Vector3(sin(facing), cos(facing), 0) * 4.0, "type": -16, "kind": "thing", "stats": [0, 1, 0]})
 
@@ -132,3 +148,276 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 			if d.f >= GHOST_AGAIN and d.f < ORC_AGAIN: d.f = ORC_AGAIN
 		elif not heaps_.is_empty(): return
 	super(d, to)
+
+# ---- the Greenmaze ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+# Flags of the original (g_AdditionalFlags): 34.0 the dance of the gnomes (563), 34.1 34.2 the one that jumps out (560, 562), 34.4 34.5 the two on the ledge (567: he pushes him off, then the hint), 34.6 hint (567),
+# 34.7 the one nobody sees (567: Restoration); 36.0 the hurt dog got an EkeEke, 36.1 36.2 36.3 he leads the way (560), 36.4 whistle from Cutter, 36.5 Cutter is gone from his place, 36.6 Friday's idea with the whistle (564),
+# 38.0 the whistle was heard, Cutter fells the four trees; 38.2 the Sun Stone is his; 40.5 Kayla, Ink and Wally lost in the maze (567); 13.4 13.5 all enemies of 565 / 568 beaten; 50.6 the switch of 566 stays down
+const WHISTLE_AT := Rect2(35, 18, 4, 4)      # 564, cells: before the trees (ItemUseEinsteinWhistle: x $2F .. $32, y $1E .. $21)
+const RANDOM_1 := ["0708", "0709", "070A", "070B"]
+const RANDOM_2 := ["070C", "070D", "070E", "070F"]
+var pits := {}                              # cells of a hole in the ground -> room below
+var falls_to := -1
+var spins := {}                             # gnome -> passes of its turn: they come and go spinning
+
+func _ready() -> void:
+	PEOPLE.merge({132: ["game/near/castle_folk/Gnome.glb", 22], 77: ["massan_animals/Dog.glb", 10], 146: ["", 16]}, true)
+	super()
+
+func _cell() -> Vector2i: return Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
+func _condition(n: int, d: Dictionary) -> bool:
+	var c := _cell()
+	var in_: bool = walk_left == 0 and leaving == "" and talk_mode == ""
+	match n:
+		80: return in_ and c.y == 30 and c.x in [26, 27, 28]      # 563 (the original asks for one cell of the lane; here he may walk beside it)
+		81: return in_ and c.x == 26 and c.y in [33, 34, 35] and pos.x >= 26 * 16 + 8      # 560
+		82: return in_ and c.x >= 32 and c.y == 25              # 562
+		83: return in_ and c == Vector2i(22, 25) and pos.y >= 25 * 16 + 7 and grounded      # 567, on the ledge
+		84: return in_ and c.x == 43 and c.y in [8, 9, 10] and pos.z > 80.0      # 567
+		85: return in_ and c == Vector2i(43, 13) and pos.x >= 43 * 16 + 6
+		86: return in_ and c.x in [34, 35, 36] and c.y in [9, 10]      # 560, before the hurt dog
+		87: return not (c.x in range(27, 47) and c.y in [9, 10])
+		88: return vel.length() > 0.1
+		89: return in_ and c.x == 23 and c.y in [9, 10]
+		90: return in_ and c.y == 18 and c.x in [17, 18, 19]
+		94: return in_ and c.x == 35 and c.y in range(18, 22)
+		95: return range(4).all(func(k): return temp.has("1.%d" % k))
+		96: return int(journey.get("bag", {}).get("sun_stone", 0)) > 0
+		100: return in_ and c.x == 21 and c.y in [47, 48]
+	return super(n, d)
+
+func _command(c: Array, d: Dictionary) -> bool:
+	match c[0]:
+		"SpinAppear", "SpinDisappear":
+			var come: bool = c[0] == "SpinAppear"
+			if not spins.has(d.i):
+				spins[d.i] = 0
+				if come: _play("magic" if sfx.has("magic") else "secret")
+				if d.has("node"): d.node.visible = true
+			spins[d.i] += 1
+			var u: float = spins[d.i] / 36.0
+			d.face += 0.5 * (1.0 - u if come else u)
+			if d.has("node"): d.node.scale = Vector3.ONE * clampf(u if come else 1.0 - u, 0.02, 1.0)
+			if u < 1.0: return true
+			spins.erase(d.i)
+			if d.has("node"):
+				d.node.scale = Vector3.ONE
+				d.node.visible = come
+			if come: d.face = atan2(DIRS[int(d.dir)].x, DIRS[int(d.dir)].y)
+			return false
+	return super(c, d)
+
+func _playback(n: int) -> void:              # ways of Nigel's that the original has recorded (InputPlayback $01086A: 41 = 98 units south, 18 east; 43 = 50 south; 44 = 18 east, 34 south)
+	var to: Vector2 = {41: Vector2(18, 98), 43: Vector2(0, 50), 44: Vector2(18, 34)}.get(n, Vector2.INF)
+	if to == Vector2.INF:
+		super(n)
+		return
+	if n == 43:                               # the push: over the edge
+		pushed = 26
+		return
+	walk_to = Vector2(pos.x, pos.y) + to
+	if n == 44:
+		walk_to = Vector2(minf(walk_to.x, 38.5 * 16.0), clampf(walk_to.y, 20.0 * 16.0, 21.5 * 16.0))
+		walk_face = PI
+
+var pushed := 0
+func _says_on(lines: Array, d: Dictionary, then := Callable(), more := {}) -> void: call("_lines", lines, d, then, more)      # mercator.gd
+func _chain(parts: Array, end := Callable()) -> void:      # what several say one after the other: [lines, number of the speaker (-1 = Friday, Nigel, a voice)] or a Callable
+	if parts.is_empty():
+		if end.is_valid(): end.call()
+		return
+	var p = parts[0]
+	var rest := parts.slice(1)
+	if p is Callable:
+		p.call()
+		_chain(rest, end)
+		return
+	_says_on(p[0], slot.get(int(p[1]), {}) if int(p[1]) >= 0 else {}, func(): _chain(rest, end))
+
+func _scene(n: int, d: Dictionary) -> void:
+	var me := int(d.get("i", -1))
+	match n:
+		184: _says_on(["06ED", "06EE"], d)
+		185: _says_on(["06EF", "06F0", "06F1"], d)
+		186: _says_on([RANDOM_1[chance.randi_range(0, 3)]], d)
+		187: _says_on([RANDOM_2[chance.randi_range(0, 3)]], d)
+		189: _says_on(["0710"], d)
+		190: _says_on(["0711", "0712"], d)
+		191: _says_on(["0713", "0714", "0715"], d)
+		192: _says_on(["0716", "0717", "0718"], d)
+		193:                                  # he stands in the hedge and is not seen
+			texts["071C"] = {"t": str(texts.get("071C", {}).get("t", "")).replace("{Item}", "Restoration")}
+			if int(journey.get("bag", {}).get("restoration", 0)) >= 9: _chain([[["0719", "071A", "071B"], -1], [["071E"], -1]])
+			else: _chain([[["0719", "071A", "071B"], -1], [["071C"], -1], _gets.bind("restoration"), [["071D"], -1]])
+		194: _hurt_dog(d)
+		195: _says_on(["06F6", "06F7"], {})
+		196: _chain([[["06F8"], me], [["06F9"], -1]])
+		197: _says_on(["06FD"], d)
+		198: _whistle(d)
+		200: _idea()
+		201: _says_on(["072D"], {})
+		202: _chain([[["072E"], 8], [["072F", "0730"], 7]])
+		203: _chain([[["0731"], 7], [["0732"], 8], [["0733"], 7], [["0734"], -1], [["0735"], 8]])
+		224: _chain([[["076A", "076B", "076C"], me], _whip.bind(d), [["076D"], 12], [["076E"], 13], [["076F"], me]])
+		_: super(n, d)
+
+func _gets(item: String) -> void:
+	_bag(item, 1)
+	_play("found")
+
+func _whip(d: Dictionary) -> void:
+	_play("sword")
+	if d.get("ap") and d.ap.has_animation("Whip"):
+		d.ap.play("Whip", 0.1)
+		d.clip = "Whip"
+
+func _hurt_dog(d: Dictionary) -> void:        # CSA_00C2, CS_00A5: yes, or no and once more; without an EkeEke in the bag she sends him to get one
+	for l in ["06F4", "06FC"]: texts[l] = {"t": str(texts.get(l, {}).get("t", "")).replace("{Item}", "EkeEke")}
+	facing = atan2(d.pos.x - pos.x, d.pos.y - pos.y)
+	var ask := {"yes": [], "no": []}
+	_says_on(["06F2", "06F3", "06F4"], {}, func():
+		if talk_yes:
+			_heal_dog(d)
+			return
+		_says_on(["06FA"], {}, _second_answer.bind(d), ask), ask)
+
+func _second_answer(d: Dictionary) -> void:
+	if talk_yes: _heal_dog(d)
+	else: _says_on(["06FB"], {})
+
+func _heal_dog(d: Dictionary) -> void:
+	if int(journey.get("bag", {}).get("ekeeke", 0)) <= 0:
+		_says_on(["06FC"], {})
+		return
+	_says_on(["06F5"], {}, func():
+		_bag("ekeeke", -1)
+		_play("heal")
+		_set_flag("36.0")
+		_vanish(d))
+
+func _whistle(_d: Dictionary) -> void:         # Cutter gives Nigel the whistle (CSA_00C6)
+	texts["0702"] = {"t": str(texts.get("0702", {}).get("t", "")).replace("{Item}", "Einstein Whistle")}
+	_chain([[["06FE"], 1], [["06FF"], -1], [["0700"], 1], [["0701"], -1], [["0702"], 1], _gets.bind("whistle"), [["0703"], 1], [["0704"], -1], [["0705", "0706"], 8], [["0707"], 1]], func():
+		_set_flag("36.4")
+		_put_flag(1, 0, true))
+
+func _idea() -> void:                         # 564, before the trees (CSA_00C8): only who has the whistle gets the idea
+	texts["071F"] = {"t": str(texts.get("071F", {}).get("t", "")).replace("{Item}", "Sun Stone")}
+	if int(journey.get("bag", {}).get("whistle", 0)) <= 0:
+		_says_on(["071F", "0720", "0726"], {})
+		return
+	_says_on(["071F", "0720", "0721", "0722", "0723", "0724", "0725"], {}, func(): _set_flag("36.6"))
+
+func _try_talk() -> void:
+	super()
+	if number == 560 and not talk_npc.is_empty() and int(talk_npc.get("i", -1)) == 1 and not _flag("36.4") and talk_mode != "": _whistle(talk_npc)
+
+func _quick(item: String) -> void:
+	if item != "whistle":
+		super(item)
+		return
+	if int(journey.get("bag", {}).get("whistle", 0)) <= 0: return
+	if number != 564 or _flag("38.0") or not WHISTLE_AT.has_point(Vector2(_cell())) or talk_mode != "" or held:
+		_play("move")
+		return
+	held = true
+	_play("whistle" if sfx.has("whistle") else "secret")      # there the picture changes to Cutter's place (560) while they speak; here they are only heard, in the distance
+	get_tree().create_timer(1.6).timeout.connect(func(): _says_on(["0727", "0728", "0729", "072A", "072B", "072C"], {}, func():
+		_set_flag("38.0")
+		_come_running()))
+
+func _come_running() -> void:                 # Cutter and Einstein were hidden until now: their programs wait for the flag
+	for i in [7, 8]: if slot.has(i) and slot[i].has("node"): slot[i].node.visible = true
+
+func _update_maze() -> void:
+	_wait_for_chests()
+	if number == 564: _felling()
+	if pushed > 0:
+		pushed -= 1
+		pos.y += 2.0
+		if pushed == 0: _play("hurt")
+
+# enemies that stay beaten for good once all of them are down ("foes_until": flag set by a program of the room: 565, 568), chests that come only then (571) or with a switch (566)
+func _alive() -> int: return super() + coming.size()      # who still has to take his place counts as well
+func _book(n: int) -> Dictionary:
+	var b: Dictionary = super(n)
+	if b.data is Dictionary and b.data.has("foes_until") and _flag(str(b.data.foes_until)) and not b.data.foes.is_empty() and n != number: b.data.foes = []
+	return b
+
+var to_come: Array = []                     # [base, entry, number] of chests that are not there yet
+var fought := false
+func _fix(base: String, f: Dictionary, nr: int) -> void:
+	if f.has("shows") and not (str(f.shows) != "foes" and _flag(str(f.shows))):
+		to_come.append([base, f, nr])
+		return
+	super(base, f, nr)
+
+func _wait_for_chests() -> void:
+	if to_come.is_empty() or talk_mode != "": return
+	if _alive() > 0: fought = true
+	for q in to_come.duplicate():
+		if _flag(str(q[1].shows)) if str(q[1].shows) != "foes" else fought and _alive() == 0:
+			to_come.erase(q)
+			super._fix(q[0], q[1], q[2])
+			_play("secret")
+
+func _exits() -> void:
+	if not pits.is_empty() and leaving == "" and walk_left == 0 and grounded and rail.is_empty() and pits.has(_cell()) and pos.z <= float(cells[_cell()][0]) + 0.5:
+		var to: int = pits[_cell()]
+		if _dun_built(to):
+			falls_to = to
+			to_dun = to
+			_leave(Areas.scene(to), Vector2.ZERO)
+			return
+	super()
+
+func _pack() -> Dictionary:
+	var j := super()
+	if falls_to >= 0: j.fall = [pos.x, pos.y]
+	falls_to = -1
+	return j
+
+# ---- sacred trees (75): only a sword with the Axe Magic cuts them (460 the way north, 570 the way south); those of 564 are felled by Cutter; flags 46.5 46.6 47.2 .. 47.6 (table SacredTreeFlags) ------------------------------
+const TREE := "massan_square/Sacred_Tree.glb"
+var groves := {}                            # [room, number] -> its picture in the land
+func _tree_flag(k: int, f: Dictionary) -> bool: return _flag(str(f.flag)) or k == 564 and _flag("38.0") and not held
+func _add_trees(_base: String) -> void:
+	for f in data.get("trees", []):
+		if _tree_flag(number, f): continue
+		var p := Vector3(f.at[0], f.at[1], f.at[2])
+		var d := {"kind": "thing", "i": 300 + int(f.i), "type": 75, "pos": p, "prev": p, "home": p, "half": 8.0, "tall": 64.0, "height": 64.0, "dir": 0, "face": 0.0, "speed": 0.0, "prog": [["Pause", 0]], "pc": 0, "left": -1.0, "on": true, "show": 1.0, "gone": false, "foe": false, "stats": [1, 0, 0],
+			"grav": false, "fall": 0, "act": "", "lift": false, "door": false, "lock": str(f.flag), "pressed": false, "flash": 0, "talk": -1, "talking": false, "mode": "thing", "tree": int(f.i)}
+		things.append(d)
+		slot[d.i] = d
+
+func _fell_tree(d: Dictionary) -> void:
+	if d.gone: return
+	d.on = false
+	d.gone = true
+	_set_flag(d.lock)
+	_play("smash")
+	var n: Node3D = groves.get([number, d.tree])
+	if n != null and is_instance_valid(n):
+		var t := create_tween()
+		t.tween_property(n, "rotation:x", 1.45, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		t.tween_property(n, "scale", Vector3.ONE * 0.02, 0.5)
+		t.tween_callback(func(): if is_instance_valid(n): n.visible = false)
+
+var felling := -1.0
+func _felling() -> void:                    # Cutter swings his axe: one tree after the other falls (programs 475 .. 478: 0, 45, 90, 135 passes after his flag)
+	if felling < 0.0:
+		if temp.has("1.1") and not _flag("47.5"): felling = 0.0
+		return
+	felling += TEMPO
+	for q in [[5, 0.0], [4, 45.0], [3, 90.0], [2, 135.0]]:
+		if felling > q[1] and slot.has(300 + q[0]): _fell_tree(slot[300 + q[0]])
+	if felling > 140.0: felling = -1.0
+
+func _strike() -> void:                    # the stroke of the sword meets a sacred tree
+	super()
+	if stroke_cut == "" or int(journey.get("bag", {}).get("axe_magic", 0)) <= 0 or not number in [460, 570]: return
+	var ahead := Vector2(sin(facing), cos(facing))
+	for d in things:
+		if d.type != 75 or d.gone or absf(d.pos.z - pos.z) > 30.0: continue
+		var to := Vector2(d.pos.x - pos.x, d.pos.y - pos.y)
+		if to.dot(ahead) > 0.0 and to.dot(ahead) < 40.0 and absf(to.cross(ahead)) < 16.0: _fell_tree(d)

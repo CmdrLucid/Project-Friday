@@ -583,7 +583,7 @@ func _add_person(base: String, e: Dictionary) -> void:
 const STAGES := [["4.2", 5], ["2.5", 4], ["2.4", 3], ["0.0", 2], ["2.0", 1]]      # scriptflagcheck.asm
 const SCENES := {1: ["0538", "0539"], 2: ["053A", "053B"], 3: ["054A", "054B", "054C"], 4: ["054D"], 5: ["054E", "054F"], 6: ["0550", "0551"], 9: ["0553", "0554"], 11: ["0555"], 12: ["0556", "0557"], 13: ["0558", "0559"], 14: ["055A", "055B"], 15: ["055C"], 17: ["052D"], 21: ["055F"], 33: ["056D", "056E"], 34: ["056F", "0570"], 18: ["052E"], 19: ["052F"], 28: ["0530"], 128: ["0531"], 29: ["0532", "0533", "0534"], 284: ["07FE", "07FF", "0800", "0801", "0802", "0803", "0804"]}      # message numbers (lang/en_tone.json)
 const FREE_WALK := ["2.0", "2.1", "0.0", "2.2", "2.3", "2.4", "2.5", "4.2", "4.4", "2.6"]      # 4.2 the mayor of Massan has thanked him, 4.4 Pockets seen in Gumi, 2.6 the landslide is cleared
-const HER_LINES := ["0560", "0563", "0566", "0569", "0579", "052D", "0531", "0534", "0536", "0540", "0548", "054D", "054E", "0800", "0801", "0803"]      # her lines: she comes out of the pack for them (user 2026-12-24)
+const HER_LINES := ["0560", "0563", "0566", "0569", "0579", "052D", "0531", "0534", "0536", "0540", "0548", "054D", "054E", "0800", "0801", "0803", "06F2", "06F5", "06F6", "06F9", "06FA", "06FB", "06FC", "06FF", "0701", "0704", "071F", "0721", "0722", "0723", "0726", "072D", "0734"]      # her lines: she comes out of the pack for them (user 2026-12-24)
 var friday_out := false                   # she came for a talk and goes home after it
 var friday_t := 0
 var walk_to := Vector2.INF                # a scene walks Nigel there
