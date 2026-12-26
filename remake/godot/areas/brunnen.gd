@@ -224,7 +224,7 @@ func _update_npcs() -> void:
 	boots = {}
 	_give("healing_boots")
 	_play("found")
-	_say("Found the Healing Boots. They heal Nigel while he walks.")
+	_say("Found the Healing Boots. Put on, they heal Nigel while he walks.")
 
 func _alive() -> int:                       # those who are on their way down from their niches count too, else the gate would open at once; before the plate they do not, as in the original: the chest of 284 falls down as a bait
 	return super() + (foes.filter(func(f): return f.has("perch")).size() if temp.has("1.0") else 0)

@@ -300,8 +300,19 @@ func _wear(what: String) -> void:
 				own.disable_receive_shadows = true
 				m.set_surface_override_material(i, own)
 
+var shod := false                      # wears the Healing Boots
+var shod_on: Node3D                    # the figure they are on
+func _shoes() -> void:
+	var want: bool = journey.get("boots", "") == "healing_boots"
+	if hero == null or want == shod and (shod_on == hero or not want): return
+	shod = want
+	shod_on = hero
+	var n: int = preload("res://shoes.gd").dress(hero, want)
+	if testing: print("boots: healing %s, %d parts" % [want, n])
+
 func _physics_process(dt: float) -> void:
 	super(dt)
+	_shoes()
 	if worn != journey.get("armour", ""):
 		var own: Array = journey.get("own", [])      # every armour he ever wore stays his (menu.gd)
 		for a in [worn, journey.get("armour", "")]:

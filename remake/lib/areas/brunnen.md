@@ -27,11 +27,11 @@ NOT tested: the whole well in one run, chests of 275 279 280; no pictures of the
 ## Ours, not as the original
 - 289: from the ledge he reaches down for the vase (`_lift_ahead`): it is the step up and also what holds the switch above; how the original means it was not found.
 - Quake: flinches at most every 150 passes, also strikes one or two steps up or down; the stun lasts half as long.
-- Healing Boots: worn as soon as he has them (no choice of boots in the menu yet), one heart every 341 passes of walking (there 256, he walks faster there).
+- Healing Boots: chosen in the menu (page Equip, row Boots, `journey.boots`); only then they heal (one heart every 341 passes of walking; there 256, he walks faster there) and are seen on Nigel (`godot/shoes.gd`: a second mesh of his own boot surfaces in the colours of the item).
 - Pockets jumps from his ledge down into the passage and is gone.
 
 ## Shared files changed
 areas.gd, acts.gd (AREAS), cavern.gd / cavern.py (folder, look "well"), hands.gd (content 21), menu.gd (Mind Repair, picture and name of the boots), training.gd (_boots_heal), areas/thieves_out.gd (_arrive_here: up a vine out of a shaft), rooms/out726.json (shaft of the well).
 
 ## Waits for the user
-Models Healing_Boots (cut like the boots on Nigel's model, his wish) and Mind_Repair (swinging sides): corrected after his marks, not confirmed; colours of the rooms; difficulty of Quake (about 6 hearts a blow in leather, values of the ROM).
+Models Healing_Boots and Mind_Repair: OK of the user 2026-12-26 ("1 ja"); Quake stays as strong as in the ROM (his word);

@@ -613,10 +613,10 @@ func _poison_works() -> void:
 	journey.poison.n = int(journey.poison.n) + 1
 	if int(journey.poison.left) <= 0: journey.erase("poison")
 
-# The Healing Boots (Quake's treasure, room 288): a heart every 256 passes he walks (combat.asm, g_StepCounter; not while he is poisoned); here he walks slower, so 341.  There is no choice of boots yet: he wears them once he has them
+# The Healing Boots (Quake's treasure, room 288): a heart every 256 passes he walks (combat.asm, g_StepCounter; not while he is poisoned); here he walks slower, so 341.  Only while he wears them (menu, page Equip, row Boots: journey.boots)
 var heal_n := 0
 func _boots_heal() -> void:
-	if int(journey.get("bag", {}).get("healing_boots", 0)) <= 0 or journey.has("poison") or leaving != "" or talk_mode != "" or walk_left > 0 or health <= 0 or not grounded or Vector2(pos.x - prev_pos.x, pos.y - prev_pos.y).length() < 0.3: return
+	if journey.get("boots", "") != "healing_boots" or journey.has("poison") or leaving != "" or talk_mode != "" or walk_left > 0 or health <= 0 or not grounded or Vector2(pos.x - prev_pos.x, pos.y - prev_pos.y).length() < 0.3: return
 	heal_n += 1
 	if heal_n < 341: return
 	heal_n = 0
