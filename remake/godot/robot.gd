@@ -185,6 +185,16 @@ func tick(g) -> void:
 		"wait":
 			_steps(g, Vector2.ZERO, 0)
 			if n >= int(arg): _done(g, "")
+		"recorded":                       # writes the journey as the Record Book does, forgets everything, reads the file and is in the same inside room again: what a save keeps
+			var j: Dictionary = g._pack()
+			for k in ["feel", "music", "steps", "from"]: j.erase(k)
+			j.dun = g.number
+			var f := FileAccess.open(g.SAVE_FILE, FileAccess.WRITE)
+			f.store_string(JSON.stringify(j, "  "))
+			f.close()
+			_done(g, "")
+			g.get_tree().root.set_meta("journey", JSON.parse_string(FileAccess.get_file_as_string(g.SAVE_FILE)))
+			g.get_tree().change_scene_to_file.call_deferred(g.scene_file_path)
 		"ride":                           # ride:n  stands still on a lift until he is in another room (at most n passes)
 			_steps(g, Vector2.ZERO, 0)
 			if n >= int(arg): _done(g, "FAIL ")
