@@ -23,7 +23,7 @@ Helpers and trials work in an asset folder of their own: `land.sh auto FOLDER` (
 ## What it prints
 - `made new round the rooms [..]`: are these the rooms you changed? Others beside them = somebody else changed those files; harmless.
 - `at the seam old and new differ by ..`: 0.5 at most = nothing to be seen. Much more = the change reaches far (rocks at the edge of a room higher or lower): it is blended over 16 cells; look at a picture of the seam, build whole if a hill looks cut.
-- `CHECK cells where he would stand on air`: a cell whose bush is missing. Known since before: 433 (7,7), 463 (25,4), 482 (11,25), 641 (45,14). New ones are yours.
+- `CHECK cells where he would stand on air`: a cell whose bush is missing and no thing carries him. Must be 0 (since 2026-12-26 night); new ones are yours. Causes so far: a rock face or a cave arch reaches into the cell; a `skip` row (opening in the rock) one cell too wide takes the ground away (482).
 - `CHECK .. plants where they block him` must be 0; `in rock`: a few are normal (100 on the whole island).
 - the comparison at the end: heights and paint must differ only where you wanted it. Our own loose trees and bushes near the changed room stand a little differently each time (they are drawn by lot); those of the rooms stay.
 
