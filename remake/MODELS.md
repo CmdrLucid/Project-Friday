@@ -1025,3 +1025,8 @@ FINAL = with material, approved by the user.
 
 ## Kado's hut and the Magic Sword (`remake/recipes/kado.py`, 2026-12-26, wait for the user's OK)
 - Spear_Pair, Sword_Rack, Shield_Gem = his wall in room 477 (positions read on the ROM picture); Magic_Sword 30 high = what he gives; Step_Stone = the grey stones before the hut (442). House_Ryuma_Kado in `town_houses.py` (numbers of `proxy_houses_442.py`).
+
+## Codex's figures of 2026-12-26 (`remake/tools/codex_faces.py`, `gola_moves.py`; user: 'soweit uebernehmen ausser Kayla und den Herzog')
+- Faces worked over, bones / rest pose / face shapes unchanged, so our clips went in as they are: Man_Red Man_Blue Man_Brown Cook Sailor Woman_Red Woman_Blond Woman_Brown Old_Man_Yellow OldMan Lara Dwarf Nigel; new bodies on the old bones: Old_Woman, Spinner_Red / _White. Light versions (about 18000 instead of 30000 triangles), Nigel with all of his. Old files: `lktest/sicherung/codex_2026-12-26`. NOT taken: Kayla, Duke.
+- Gola = a whole dragon now (44 bones; before a neck with a head): Stand, Attack, Breath, Hit made new in `gola_moves.py` without Blender; stands in no room of the remake yet. In no picture run of the game seen so far (headless day): look at them when pictures are allowed again.
+

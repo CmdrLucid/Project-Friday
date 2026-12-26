@@ -1,4 +1,4 @@
-extends "res://outside.gd"
+extends "res://areas/out_destel.gd"
 # MERCATOR OUTDOORS AFTER THE ORIGINAL (user 2026-12-26: 'der Story-Ablauf in Mercator ist noch nicht richtig ... check mit dem Original').  Who stands where when, and what everybody does, comes from the ROM
 # (tools/story_rooms.py -> rooms/story.json, played by acts.gd); here are the versions of the rooms, the places that start something (TA_1B .. TA_3B) and the scenes (CSA_0028 .. CSA_0042, 0086, 0087 of dialogueactions.asm).
 #   454  the two guards at the town gate: no pass (flag 4.3, from the mayor of Ryuma) = they send him away; with it one of them wants 200 golds, yes or no, then the gate is his (4.7)

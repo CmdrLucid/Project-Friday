@@ -20,8 +20,14 @@ def links():
             same = [q for q in d["exits"] if q.get("to") == b and q["dir"] == e["dir"]]; k = same.index(e); q = sorted(back, key=lambda q: (q["at"][1], q["at"][0]))[min(sorted(range(len(same)), key=lambda i: (same[i]["at"][1], same[i]["at"][0])).index(k), len(back) - 1)]      # two ways between the same rooms: in their order
             L[a].append((b, (e["at"][0] - q["at"][0], e["at"][1] - q["at"][1], e["z"] - q["z"])))
     return L
+# lands that no way under the open sky joins with the rest: the first room of each has its place by hand, after the island map (HD map of the inns: Verla south west, Destel north west, the lake shrine
+# below the volcano, the Greenmaze in the north between Mercator and Massan).  Room -> [x, y, z]; also from remake/rooms/land_<area>.json "anchors"
+ANCHORS = {}
+for _f in sorted(glob.glob(os.path.join(GIT, "land_*.json"))): ANCHORS.update({int(k): v for k, v in json.load(open(_f)).get("anchors", {}).items()})
 def positions():
     L = links(); P = {START: (0, 0, 0)}; todo = [START]; open_ = []
+    for n, v in ANCHORS.items():
+        if n in L or os.path.exists(os.path.join(GIT, "out%d.json" % n)): P[n] = tuple(v); todo.append(n)
     while todo:
         a = todo.pop(0)
         for b, s in L[a]:

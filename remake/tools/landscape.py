@@ -26,6 +26,14 @@ GATED = {601, 31, 32, 493, 641, 431, 432, 433, 436}      # a guard, the castle, 
 HARD = (TOWN - {454}) | GARDEN | {493}      # walls, streets, quays: no belt of our own (see "belt") along these rooms, straight ways
 # per room: what lies beside it where the rooms of the original just end.  Letters = land on these sides, the others fall to the sea; "" or missing = as its ring says
 SIDES = {438: "WEN", 439: "WN", 427: "W", 434: "W", 435: "W", 428: "W", 437: "W", 429: "WEN", 430: "WEN", 442: "WEN"}
+# areas built by helpers (remake/AREAS.md 'Outdoor areas 2'): remake/rooms/land_<area>.json = {"rooms": [..], "sea": {"-114.0": [rooms]}, "coast": [], "town": [], "garden": [], "moat": [], "swamp": [], "gated": [], "sides": {"room": "WEN"}, "same": {"484": 1}}
+import glob as _glob
+for _f in sorted(_glob.glob(os.path.join(HERE, "..", "rooms", "land_*.json"))):
+    _j = json.load(open(_f))
+    for _v, _r in _j.get("sea", {}).items(): LANDS["insel"]["sea"].update({int(n): float(_v) for n in _r if os.path.exists(os.path.join(HERE, "..", "rooms", "out%d.json" % int(n)))})
+    for _k, _s in (("coast", COAST), ("town", TOWN), ("garden", GARDEN), ("moat", MOAT), ("swamp", SWAMP), ("gated", GATED)): _s.update(int(n) for n in _j.get(_k, []))
+    SIDES.update({int(k): v for k, v in _j.get("sides", {}).items()})
+HARD = (TOWN - {454}) | GARDEN | {493}
 def fbm(shape, size, seed, octaves=5, gain=.5, ridged=False):
     """soft random field about -1 .. 1 (ridged: 0 .. 1 with sharp crests); size = texels of the largest swell"""
     r = np.random.default_rng(seed); out = np.zeros(shape); amp = 1.0; tot = 0

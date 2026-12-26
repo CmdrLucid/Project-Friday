@@ -405,7 +405,7 @@ func _over_the_border() -> int:        # the neighbouring room whose land he has
 	var c := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))      # over the meadow, beside the way
 	if books.has(number) and books[number].get("beyond", {}).has(c):
 		var to: int = books[number].beyond[c]
-		if to == came_from and Vector2(pos.x, pos.y).distance_to(came_at) < 40.0: return 0      # just come from there: the two rooms do not always agree on the border, he would go to and fro on one spot (454 / 633)
+		if to == came_from and Vector2(pos.x, pos.y).distance_to(came_at) < 110.0: return 0      # just come from there: the two rooms do not always agree on the border, he would go to and fro on one spot (454 / 633)
 		if data.exits.any(func(e): return int(e.to) == to and Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).grow(14.0).has_point(Vector2(pos.x, pos.y))): return 0      # in the passage itself its middle counts
 		if scape.has(to) and _built(to) and not (sham != null and to in OUT_OF_TOWN): return to
 	return 0

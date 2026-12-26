@@ -19,6 +19,7 @@ PEOPLE.update({t: ("townsfolk/%s.glb" % f, h) for t, f, h in ((3, "Boy", 22), (1
 FOES = {4: "orc", 5: "orc", 6: "orc", 60: "slime", 61: "slime", 62: "slime", 7: "monsters/Worm_Green.glb", 8: "monsters/Worm_Red.glb", 54: "monsters/Mushroom_Green.glb", 55: "monsters/Mushroom_Red.glb", 41: "monsters/Skeleton_White.glb", 57: "monsters/Giant_Violet.glb"}
 FIGURES_OF = {601: 603, 449: 0}                # Gumi after the rescue; the scene at the boulder is over
 SHOWN = {429, 430, 442, 637, 457, 426, 431, 432, 433, 436, 424, 425, 427, 434, 435, 440, 428, 437, 601, 453, 452, 449, 445, 446, 451, 450, 448, 447, 455, 456, 454, 633, 630, 438, 439, 610, 31, 32, 638, 636, 641, 183, 464, 465, 475, 458}      # rooms under the open sky: no house doors
+for _f in sorted(__import__('glob').glob(os.path.join(HERE, '..', 'rooms', 'land_*.json'))): SHOWN |= set(json.load(open(_f)).get('rooms', []))      # the areas of the helpers (landscape.py)
 SAME = {434: 427, 435: 427, 438: 427, 439: 427, 437: 428, 452: 453, 448: 450, 456: 446}      # one map, one ground
 
 def landing(G, items, E, rnd):
