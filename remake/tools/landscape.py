@@ -25,15 +25,17 @@ SWAMP = {431, 436, 432, 433}      # shallow green water with reeds, ends in the 
 GATED = {601, 31, 32, 493, 641, 431, 432, 433, 436}      # a guard, the castle, quays, the swamp: only the ways of the room there
 HARD = (TOWN - {454}) | GARDEN | {493}      # walls, streets, quays: no belt of our own (see "belt") along these rooms, straight ways
 # per room: what lies beside it where the rooms of the original just end.  Letters = land on these sides, the others fall to the sea; "" or missing = as its ring says
+PIERS = {493, 641}                # rooms with a pier over open water: its boards are a model, no earth under them
 SIDES = {438: "WEN", 439: "WN", 427: "W", 434: "W", 435: "W", 428: "W", 437: "W", 429: "WEN", 430: "WEN", 442: "WEN"}
-# areas built by helpers (remake/AREAS.md 'Outdoor areas 2'): remake/rooms/land_<area>.json = {"rooms": [..], "sea": {"-114.0": [rooms]}, "coast": [], "town": [], "garden": [], "moat": [], "swamp": [], "gated": [], "sides": {"room": "WEN"}, "same": {"484": 1}}
+# areas built by helpers (remake/AREAS.md 'Outdoor areas 2'): remake/rooms/land_<area>.json = {"rooms": [..], "sea": {"-114.0": [rooms]}, "coast": [], "town": [], "garden": [], "moat": [], "swamp": [], "gated": [], "piers": [], "sides": {"room": "WEN"}, "same": {"484": 1}}
 import glob as _glob
 for _f in sorted(_glob.glob(os.path.join(HERE, "..", "rooms", "land_*.json"))):
     _j = json.load(open(_f))
     for _v, _r in _j.get("sea", {}).items(): LANDS["insel"]["sea"].update({int(n): float(_v) for n in _r if os.path.exists(os.path.join(HERE, "..", "rooms", "out%d.json" % int(n)))})
-    for _k, _s in (("coast", COAST), ("town", TOWN), ("garden", GARDEN), ("moat", MOAT), ("swamp", SWAMP), ("gated", GATED)): _s.update(int(n) for n in _j.get(_k, []))
+    for _k, _s in (("coast", COAST), ("town", TOWN), ("garden", GARDEN), ("moat", MOAT), ("swamp", SWAMP), ("gated", GATED), ("piers", PIERS)): _s.update(int(n) for n in _j.get(_k, []))
     SIDES.update({int(k): v for k, v in _j.get("sides", {}).items()})
 HARD = (TOWN - {454}) | GARDEN | {493}
+if 543 in PIERS: HARD |= {543}
 def fbm(shape, size, seed, octaves=5, gain=.5, ridged=False):
     """soft random field about -1 .. 1 (ridged: 0 .. 1 with sharp crests); size = texels of the largest swell"""
     r = np.random.default_rng(seed); out = np.zeros(shape); amp = 1.0; tot = 0
@@ -140,7 +142,7 @@ def main(name):
                 else: core[q] = (16.0 * (h if b else min(h, top)) + T[n][2], k if k != "r" else "g", b or top > h, n)
                 if item and not b and k != "w" and top - h == 1 and any(C[n].get((x + a, y + c), (0, 1))[0] == top + 1 and not C[n][(x + a, y + c)][1] for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1))): core[q] = (16.0 * top + T[n][2], "g", False, n); climbs.append((n, x, y)); h = top; item = False      # the way leads on up from here: a step, no bush (458: two bushes stood on the first step up to the chest, user 2026-12-26)
                 if not b and top > h and k != "w": (solid if (x, y) in COVER[n] else bushes if item else lone if not trunk(n, x, y) else solid).add(q)
-            elif (x, y) in way: core.setdefault(q, (SEA - 26, "w", True, n) if bridged(n, x, y) and n in SWAMP | {493, 641} else (16.0 * way[(x, y)] + T[n][2], "d", False, n))
+            elif (x, y) in way: core.setdefault(q, (SEA - 26, "w", True, n) if bridged(n, x, y) and n in SWAMP | PIERS else (16.0 * way[(x, y)] + T[n][2], "d", False, n))
             elif k != "w" and BOX[n][0] <= x <= BOX[n][1] and BOX[n][2] <= y <= BOX[n][3]: core.setdefault(q, (16.0 * h + T[n][2], k, True, n)); holes.add(q)      # a hole in the map inside the room is its rock or its lawn
             elif k == "w" and (x, y) in POND.get(n, ()): core.setdefault(q, (SEA - 26, "w", True, n))      # a pond, or the moat of the town: the water of the original, shore on the cell
             else: (ringw if k == "w" else ringl).setdefault(q, n)
@@ -152,7 +154,7 @@ def main(name):
             for i in (0, 1): core[(up[0] + d[0] * i + T[n][0], up[1] + d[1] * i + T[n][1])] = (low, "o", True, n)      # o = opening: nothing grows there
         for (x, y), v in C[n].items():      # piers over open water (493): nothing of ours comes near
             q = (x + T[n][0], y + T[n][1])
-            if (x, y) not in g and n in (493,): core.setdefault(q, (SEA - 26, "w", True, n))
+            if (x, y) not in g and n in (493, 543): core.setdefault(q, (SEA - 26, "w", True, n))
     for n in R:                      # big buildings that reach beyond the map of their room (castle, city walls): level ground under them; ships: free water
         for i in D[n]["items"]:
             f = i[0]; ship = "Ship" in f or "Pier_" in f; a, b, c, d = box(f)

@@ -14,6 +14,7 @@ func _add_people(base: String) -> void:
 	super(base)
 	var k := 200                          # slots of our own, behind those of the original
 	for f in data.get("fixed", []):
+		if f.has("flag") and not _flag(str(f.flag)): continue      # only from this flag of the story on (712: the sword in the well of the freed town)
 		if on_the_way and f.kind == "chest": late.append(_fix.bind(base, f, k))      # one after the other in the next passes, their pictures stand there already
 		else: _fix(base, f, k)
 		k += 1
