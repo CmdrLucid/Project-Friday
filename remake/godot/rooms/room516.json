@@ -6,7 +6,7 @@
   0,
   80,
   48,
-  192
+  160
  ],
  "dist": 17,
  "windows": [],
@@ -14,7 +14,7 @@
  "out": {
   "rect": [
    14,
-   202,
+   170,
    20,
    30
   ],
@@ -27,7 +27,7 @@
  "in": {
   "at": [
    24.0,
-   216
+   184
   ],
   "dir": [
    0,
@@ -67,5 +67,5 @@
  "talk": {},
  "pieces": [
   {"file": "massan_stone/Boulder.glb", "x": 9, "y": 92, "yaw": 0},
-  {"file": "massan_stone/Boulder.glb", "x": 39, "y": 150, "yaw": 0, "stretch": [0.7, 0.7, 0.7]}]
+  {"file": "massan_stone/Boulder.glb", "x": 38, "y": 134, "yaw": 0, "stretch": [0.7, 0.7, 0.7]}]
 }

@@ -21,7 +21,7 @@ def shells(at_map):
         "Room526": at_map(48, 48, 112, 112, {"N": (4.2, 28, 60, 84, 108.5), "W": (3.2, 24, 108.5), "S": (4, 108), "E": (4, 56, 108)}, (), door=("S", 48, 64), out=34, more=(("N", 64, 80),), stone="W"),
         "Room527": at_map(48, 48, 80, 96, {"N": (4.2, 76), "W": (3.2, 92), "S": (4, 76), "E": (4, 92)}, (), door=("S", 32, 48), out=34, stone="NW"),
         "Room517": at_map(112, 96, 144, 160, {"N": (50, 66, 84, 140), "W": (35, 80, 156.5), "S": (4, 72, 140), "E": (4, 80, 156)}, (), door=("S", 16, 32), out=34, stone="NW", span={"N": (160, 256), "W": (128, 256)}),      # the corner between them is the ledge he comes in on (destel_things/Ledge_517)
-        "Room516": at_map(0, 80, 48, 112, {"N": (4.2, 44), "W": (3.2, 108), "S": (4, 44), "E": (4, 108)}, (), door=("S", 16, 32), out=34, more=(("E", 0, 32),), stone="NWES"),
+        "Room516": at_map(0, 80, 48, 80, {"N": (4.2, 44), "W": (3.2, 76), "S": (4, 44), "E": (4, 76)}, (), door=("S", 16, 32), out=34, more=(("E", 0, 32),), stone="NWES"),
     }
 jars = lambda *q: [P(H + "Jar", x, y, yaw=k * 120 + 20) for k, (x, y) in enumerate(q)]
 seats = lambda *q: [P(T + "Straw_Seat", x, y, .2, k * 47) for k, (x, y) in enumerate(q)]
@@ -57,7 +57,7 @@ ROOMS = {
  517: dict(title="The shop behind the water fall", inner=(112, 96, 256, 256), door=("S", 128, 144), windows=[], F=[P(H + "Straw_Bed", 240, 104.5, yaw=0, stretch=[1, 1, 1]), P(H + "Shelf", 200, 104.2), P(D + "Flower_Vase", 190, 103, 34.1), P(D + "Flask_Blue", 208, 104, 34.1), P(I + "Counter", 216, 192, stretch=[.8, 1, 1])], rope=dict(W=(150, 210, 240), N=(176, 200, 226)),
       W=[("Mask", 176, 34), ("Mask", 192, 34), ("Shield_Round", 214, 16), ("Shield_Round", 230, 16), ("Spear_Short", 200, 0), ("Spear_Short", 184, 0), ("Spear_Short", 160, 0)], N=[("Paper_Note", 176, 22), ("Hide_Grey", 238, 42), ("Axe", 172, 4)], to=[dict(room=516, side="S", a=128, b=144)], ladder=dict(x=120, y=129.2, dir=[0, -1], top=64), solid=[[9, 7, 64], [9, 6, 64], [9, 5, 64]], extra=[P(T + "Ledge_517", 0, 0)],
       out={"rect": [90, 94, 17, 36], "z": [60, 100], "dir": [-1, 0], "scene": "res://route.tscn"}, enter={"at": [97, 112], "z": 64, "dir": [1, 0], "passes": 18}, town=478),
- 516: dict(title="Behind the water fall", inner=(0, 80, 48, 192), door=("S", 16, 32), windows=[], F=[P("massan_stone/Boulder", 9, 92), P("massan_stone/Boulder", 39, 150, stretch=[.7, .7, .7])], rope=dict(W=(), N=()), W=[], N=[], town=481, to=[dict(room=517, side="E", a=80, b=112)]),
+ 516: dict(title="Behind the water fall", inner=(0, 80, 48, 160), door=("S", 16, 32), windows=[], F=[P("massan_stone/Boulder", 9, 92), P("massan_stone/Boulder", 38, 134, stretch=[.7, .7, .7])], rope=dict(W=(), N=()), W=[], N=[], town=481, to=[dict(room=517, side="E", a=80, b=112)]),
 }
 ROOMS[491] = dict(ROOMS[735], title="The boatman's house")
 TOWN = {491: 489, 526: 503}      # everything else: 726
