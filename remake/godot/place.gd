@@ -201,12 +201,12 @@ func _quick(item: String) -> void:
 		journey.bag = bag
 		_play("heal")
 		print("quick: Dahl drunk, %d left" % bag.dahl)
-	if item == "detox_grass":                # ItemUseDetoxGrass $008718
+	if item in ["detox_grass", "restoration"]:      # ItemUseDetoxGrass $008718; ItemUseRestoration: all three conditions, of which the remake knows the poison
 		if not journey.has("poison"):
 			_play("move")
 			return
 		journey.erase("poison")
-		bag.detox_grass = int(bag.detox_grass) - 1
+		bag[item] = int(bag[item]) - 1
 		journey.bag = bag
 		_play("heal")
 		return

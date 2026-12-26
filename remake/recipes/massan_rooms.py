@@ -31,7 +31,7 @@ SPECS["Room600"] = at_map(192, 192, 208, 128, {"N": (3.8, (44, 16), (52, 16), (1
 SPECS["Room604"] = at_map(208, 208, 112, 112, {"N": (3.6, 108.5), "W": (3.2, 108.5), "S": (4, 108), "E": (4, 56, 108)}, (("W", 49, 63, 24, 48), ("N", 49, 63, 24, 48), ("N", 81, 95, 24, 48)), door=("S", 48, 64), out=34)
 SPECS["Room605"] = at_map(32, 32, 112, 112, {"N": (4.2, 108.5), "W": (3.2, 108.5), "S": (4, 56, 108), "E": (4, 108)}, (("W", 81, 95, 24, 48), ("N", 65, 79, 24, 48)), door=("E", 48, 64), out=34)
 SPECS["Room606"] = at_map(32, 32, 112, 112, {"N": (4.2, 108.5), "W": (3.2, 108.5), "S": (4, 108), "E": (4, 56, 108)}, (("W", 17, 31, 24, 48), ("N", 33, 47, 24, 48), ("N", 81, 95, 24, 48)), door=("S", 48, 64), out=34)
-import destel_rooms_data; SPECS.update(destel_rooms_data.shells(at_map))      # Destel (2026-12-26): "more" = openings to other rooms, "stone" = walls of rough stones
+if os.environ.get("DESTEL_ROOMS"): import destel_rooms_data; SPECS = destel_rooms_data.shells(at_map)      # recipes/destel_rooms.py: "more" = openings to other rooms, "stone" = walls of rough stones
 ONLY = [r for r in os.environ.get("ROOMS", "").split(",") if r]      # build only these, e.g. ROOMS=Room598
 TOP, DOOR, PITCH = 80.0, 36.0, 8.0
 
@@ -50,7 +50,7 @@ def wall(name, side, spec, seed):
     x0, y0, x1, y1 = spec["inner"]; P = Piece(name + "_Wall" + side, seed); g = P.rng; r = 4.25; over = 1.6      # hardly past the corner: with the next wall hidden a longer end looks like more room beside the furniture (user: the shelf stands right in the corner)
     # at(t, depth, z): t along the wall (game x or y), depth > 0 = into the room
     at = {"N": lambda t, d, z: (t, -(y0 + d), z), "S": lambda t, d, z: (t, -(y1 - d), z), "W": lambda t, d, z: (x0 + d, -t, z), "E": lambda t, d, z: (x1 - d, -t, z)}[side]
-    a, b = (x0, x1) if side in "NS" else (y0, y1); door = spec["door"][1:] if spec.get("door") and spec["door"][0] == side else None; niche = spec["niche"][1:] if spec.get("niche") and spec["niche"][0] == side else None
+    a, b = spec.get("span", {}).get(side) or ((x0, x1) if side in "NS" else (y0, y1)); door = spec["door"][1:] if spec.get("door") and spec["door"][0] == side else None; niche = spec["niche"][1:] if spec.get("niche") and spec["niche"][0] == side else None
     cuts = ([(door[0] - 1.5, door[1] + 1.5, 0, DOOR)] if door else []) + [w[1:] for w in spec.get("windows", ()) if w[0] == side]
     more = [m[1:] for m in spec.get("more", ()) if m[0] == side]; cuts += [(m0 - 1.5, m1 + 1.5, 0, DOOR) for m0, m1 in more]
     if niche: cuts.append((niche[0] - 7.0, niche[1] + 7.0, 0, 99))
@@ -66,9 +66,8 @@ def wall(name, side, spec, seed):
         panels = [n for p, q, l, h in panels for n in (((p, c0 - 0.5, l, h), (c1 + 0.5, q, l, h), (c0 - 0.5, c1 + 0.5, l, lo), (c0 - 0.5, c1 + 0.5, hi + 1.0 if lo == 0 else hi, h)) if p < c0 < q else ((p, q, l, h),)) if n[3] - n[2] > 0.5]
     for p, q, lo, hi in panels:
         if side in spec.get("stone", ""):
-            from stonemaps import field_stones
-            if "destel_rock" not in P.names: P.custom(material("destel_rock", np.ones((4, 4, 3)) * 90.0)) if False else P.custom(field_stones("destel_rock", (128, 106, 88), (40, 32, 28), 8.0, 121, spread=.3, flat=.85))
-            u, v = at(p, -2 * r, lo), at(q, 0.4, hi); P.box(min(u[0], v[0]), max(u[0], v[0]), min(u[1], v[1]), max(u[1], v[1]), lo, hi, 0.1, P.names.index("destel_rock"), "z", 48); continue
+            from joinery import own; from stonemaps import field_stones; rock = own(P, "destel_rock", lambda: field_stones("destel_rock", (128, 106, 88), (40, 32, 28), 8.0, 121, spread=.3, flat=.85))
+            u, v = at(p, -2 * r, lo), at(q, 0.4, hi); P.box(min(u[0], v[0]), max(u[0], v[0]), min(u[1], v[1]), max(u[1], v[1]), lo, hi, 0.1, rock, "z", 48); continue
         u, v = at(p, -r - 0.7, lo), at(q, -r + 0.7, hi); P.box(min(u[0], v[0]), max(u[0], v[0]), min(u[1], v[1]), max(u[1], v[1]), lo, hi, 0.1, sh)
     def beams(at, a, b):
         log(P, at(a, 0.9 - r, 68.4), at(b, 0.9 - r, 68.4), 4.7, "log", 16); log(P, at(a - 1, 1.2 - r, 76.0), at(b + 1, 1.2 - r, 76.0), 4.9, "log", 16)

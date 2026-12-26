@@ -248,6 +248,32 @@ L = {"House_Destel_" + k: (lambda k=k, h=h: House("House_Destel_" + k, h).build(
 L.update(Inn_Destel=front, Well_Destel=well, Stair_Posts=posts, Lake_Shrine=shrine);
 if os.path.exists(os.path.join(HERE, "..", "rooms", "out523.json")): L["Lava_Bridge"] = lava_bridge
 L.update({"Bed_%dx%d" % q: (lambda q=q: bed("Bed_%dx%d" % q, *q)) for q in ((80, 80), (80, 112), (64, 96), (48, 128), (176, 64), (96, 64), (32, 144))})
+def ledge():
+    """517, the shop behind the water fall: the rock he comes in on (64 above the floor), the wall behind it and the ladder down.  Origin = corner of the room's map (0, 0), Blender x = game x, y = minus game y"""
+    P = Piece("Ledge_517", 41); r = own(P, "destel_rock", lambda: field_stones("destel_rock", (128, 106, 88), (40, 32, 28), 8.0, 121, spread=.3, flat=.85)); e = plain(P, "destel_ledge", (92, 62, 34), .95, 0, .3, 122); d = dark(P); ir = plain(P, "ladder_iron", (150, 152, 156), .45, .6, .08, 123)
+    P.box(82, 160, -128, -88, -4, 62.5, 1.2, r, "z", 48); P.box(82, 160, -127.6, -96, 62, 64, .8, e, "z", 48)                    # the block and the trodden ground on it
+    P.box(82, 164, -96, -87, 62, 136, 1.0, r, "z", 48); P.box(100, 111.5, -134, -128, 62, 84, 1.0, r, "z", 48); P.box(82, 112, -136, -127.8, -4, 136, 1.0, r, "z", 48) ; P.box(82, 112, -128, -96, 118, 136, 1.0, r, "z", 48)      # the passage in the rock
+    P.box(80, 83, -128, -96, 63, 119, .2, d, "z", 48)
+    for x in (112.6, 127.4): P.tube([V3((x, -129.2, 0)), V3((x, -129.2, 74)), V3((x, -127.6, 78)), V3((x, -125.4, 79))], 1.0, ir, 10)
+    for k in range(1, 13): P.tube([V3((112.6, -129.2, 5.0 * k)), V3((127.4, -129.2, 5.0 * k))], .75, ir, 8)
+    return P
+def restoration():
+    """item 46, icon read enlarged: a dark round pod in four pale pointed husks, brown at the tips, a green eye with an orange middle on its front"""
+    P = Piece("Restoration", 46); hk = plain(P, "resto_husk", (214, 178, 134), .75, 0, .16, 131); tip = plain(P, "resto_tip", (126, 72, 34), .75, 0, .14, 132); pod = plain(P, "resto_pod", (44, 48, 42), .45, 0, .12, 133); eye = plain(P, "resto_eye", (24, 168, 128), .3, 0, .05, 134); mid = plain(P, "resto_mid", (206, 104, 30), .4, 0, .05, 135)
+    P.blob((0, 0, 6.2), 5.4, pod, (1, 1, .92), 20, 14)
+    for k, (an, L, up) in enumerate(((.6, 8.6, 9.5), (2.0, 8.2, 11.5), (3.5, 8.8, 8.5), (5.1, 8.0, 10.5))):
+        d = V3((math.cos(an), math.sin(an), 0)); t = V3((-d.y, d.x, 0)); rows = []; N = 8
+        for i in range(N + 1):
+            u = i / N; r = 5.7 * math.sin(.35 + 1.25 * min(1, u * 1.35)) if u < .74 else 5.7 + (L - 5.7) * (u - .74) / .26; z = 1.0 + up * u ** 1.1; w = 4.3 * math.sin(math.pi * min(1, .18 + u * .82)) + .05
+            rows.append([d * (r - .9 * (v * v) * (1 - u)) + t * w * v + V3((0, 0, z)) for v in (-1, -.5, 0, .5, 1)])
+        for a, b, m in ((0, 6, hk), (6, N, tip)):
+            R = rows[a:b + 1]; U = [[(j / 4, i / N) for j in range(5)] for i in range(len(R))]
+            P.grid(R, U, m); P.grid([[q - d * .5 for q in r_] for r_ in R], U, m, True)
+
+    P.blob((0, -4.9, 7.4), 2.3, eye, (1.15, .45, .75), 16, 10); P.blob((0, -5.75, 7.4), 1.0, mid, (1.1, .4, .9), 12, 8)
+    return P
+L["Restoration"] = restoration
+L["Ledge_517"] = ledge
 for n, f in L.items():
     if ONLY and n not in ONLY.split(","): continue
     P = f(); o = P.build(38); G.export(o, P.name); objs.append(o)

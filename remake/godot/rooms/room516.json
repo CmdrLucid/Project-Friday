@@ -1,0 +1,71 @@
+{
+ "note": "seeded by tools/furnish_destel.py from lib/destel_rooms_data.py",
+ "title": "Behind the water fall",
+ "shell": "destel_rooms/Room516",
+ "inner": [
+  0,
+  80,
+  48,
+  192
+ ],
+ "dist": 17,
+ "windows": [],
+ "town": 481,
+ "out": {
+  "rect": [
+   14,
+   202,
+   20,
+   30
+  ],
+  "dir": [
+   0,
+   1
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   24.0,
+   216
+  ],
+  "dir": [
+   0,
+   -1
+  ],
+  "passes": 24
+ },
+ "ways": [
+  {
+   "rect": [
+    58,
+    78,
+    30,
+    36
+   ],
+   "dir": [
+    1,
+    0
+   ],
+   "room": 517
+  }
+ ],
+ "arrive": {
+  "room517": {
+   "at": [
+    72,
+    96.0
+   ],
+   "dir": [
+    -1,
+    0
+   ],
+   "passes": 24
+  }
+ },
+ "people": [],
+ "talk": {},
+ "pieces": [
+  {"file": "massan_stone/Boulder.glb", "x": 9, "y": 92, "yaw": 0},
+  {"file": "massan_stone/Boulder.glb", "x": 39, "y": 150, "yaw": 0, "stretch": [0.7, 0.7, 0.7]}]
+}

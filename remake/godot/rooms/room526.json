@@ -1,0 +1,187 @@
+{
+ "note": "seeded by tools/furnish_destel.py from lib/destel_rooms_data.py",
+ "title": "The hermit of the rocks",
+ "shell": "destel_rooms/Room526",
+ "inner": [
+  48,
+  48,
+  160,
+  160
+ ],
+ "dist": 17,
+ "windows": [],
+ "town": 503,
+ "out": {
+  "rect": [
+   94,
+   170,
+   20,
+   30
+  ],
+  "dir": [
+   0,
+   1
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   104.0,
+   184
+  ],
+  "dir": [
+   0,
+   -1
+  ],
+  "passes": 24
+ },
+ "ways": [
+  {
+   "rect": [
+    110,
+    22,
+    20,
+    22
+   ],
+   "dir": [
+    0,
+    -1
+   ],
+   "room": 527
+  }
+ ],
+ "arrive": {
+  "room527": {
+   "at": [
+    120.0,
+    41
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "passes": 18
+  }
+ },
+ "people": [
+  {
+   "file": "game/near/castle_folk/Dwarf.glb",
+   "x": 88,
+   "y": 56,
+   "z": 0,
+   "face": 0,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "051C"
+   ]
+  }
+ },
+ "shop": {
+  "hello": [
+   "00FC"
+  ],
+  "bye": [
+   "00E4"
+  ],
+  "thief": [
+   "00E5"
+  ],
+  "counter": [
+   64,
+   64,
+   32,
+   16
+  ],
+  "wares": [
+   {
+    "item": "life_stock",
+    "file": "massan_items/Life_Stock.glb",
+    "x": 56,
+    "y": 88,
+    "z": 0.1,
+    "yaw": 0,
+    "size": 0.85,
+    "deal": "sale",
+    "price": 900,
+    "once": true
+   },
+   {
+    "item": "golden_statue",
+    "file": "room_things/Golden_Statue.glb",
+    "x": 56,
+    "y": 152,
+    "z": 16.1,
+    "yaw": 0,
+    "size": 0.75,
+    "deal": "sale",
+    "price": 237
+   },
+   {
+    "item": "gaia_statue",
+    "file": "room_things/Gaia_Statue.glb",
+    "x": 152,
+    "y": 88,
+    "z": 0.1,
+    "yaw": 0,
+    "size": 0.8,
+    "deal": "sale",
+    "price": 237
+   },
+   {
+    "item": "dahl",
+    "file": "room_things/Dahl.glb",
+    "x": 56,
+    "y": 128,
+    "z": 16.1,
+    "yaw": 0,
+    "size": 0.75,
+    "deal": "sale",
+    "price": 356
+   }
+  ],
+  "deals": {
+   "sale": {
+    "show": [
+     "0099"
+    ],
+    "ask": [
+     "009A"
+    ],
+    "yes": [
+     "009B"
+    ],
+    "poor": [
+     "009C"
+    ],
+    "no": [
+     "009D"
+    ]
+   }
+  }
+ },
+ "pieces": [
+  {"file": "massan_inn_church/Counter.glb", "x": 80, "y": 72, "yaw": 0, "stretch": [0.8, 1, 1]},
+  {"file": "massan_furniture/Plank_Bench_5.glb", "x": 56.5, "y": 136, "yaw": 90, "stretch": [0.55, 1, 1]},
+  {"file": "massan_inn_church/Mat_64.glb", "x": 104, "y": 112, "yaw": 0},
+  {"file": "massan_deco/Flower_Vase.glb", "x": 68, "y": 72, "z": 16.1, "yaw": 0},
+  {"file": "massan_furniture/Jar.glb", "x": 152, "y": 57, "yaw": 20},
+  {"file": "massan_furniture/Jar.glb", "x": 152, "y": 74, "yaw": 140},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 48.4, "y": 62, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 48.4, "y": 72, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 48.4, "y": 76.4, "z": 24.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Painted_Cloth.glb", "x": 48.4, "y": 112, "z": 28, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Painted_Cloth.glb", "x": 48.4, "y": 128, "z": 28, "yaw": 90, "wall": "W"},
+  {"file": "massan_household/Spear_Short.glb", "x": 50.0, "y": 86, "z": 0, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 95, "y": 48.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 129, "y": 48.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 145, "y": 48.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Fringe_Hanging.glb", "x": 60.3, "y": 48.4, "z": 41, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Metal_Plate.glb", "x": 88, "y": 48.4, "z": 16, "yaw": 0, "wall": "N"}]
+}

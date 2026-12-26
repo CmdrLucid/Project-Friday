@@ -1,0 +1,224 @@
+{
+ "note": "seeded by tools/furnish_destel.py from lib/destel_rooms_data.py",
+ "title": "The inn of Destel",
+ "shell": "destel_rooms/Room729",
+ "inner": [
+  192,
+  192,
+  288,
+  320
+ ],
+ "dist": 17,
+ "windows": [],
+ "town": 726,
+ "out": {
+  "rect": [
+   222,
+   330,
+   20,
+   30
+  ],
+  "dir": [
+   0,
+   1
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   232.0,
+   344
+  ],
+  "dir": [
+   0,
+   -1
+  ],
+  "passes": 24
+ },
+ "ways": [
+  {
+   "rect": [
+    254,
+    166,
+    20,
+    22
+   ],
+   "dir": [
+    0,
+    -1
+   ],
+   "room": 730
+  }
+ ],
+ "arrive": {
+  "room730": {
+   "at": [
+    264.0,
+    185
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "passes": 18
+  }
+ },
+ "people": [
+  {
+   "file": "game/near/castle_folk/Dwarf.glb",
+   "x": 200,
+   "y": 296,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 1,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "050B"
+   ]
+  }
+ },
+ "shop": {
+  "hello": [
+   "00E6"
+  ],
+  "bye": [
+   "00A0"
+  ],
+  "thief": [
+   "00A6"
+  ],
+  "counter": [
+   208,
+   272,
+   16,
+   48
+  ],
+  "wares": [
+   {
+    "item": "register",
+    "file": "massan_items/Hotel_Register.glb",
+    "x": 200,
+    "y": 224,
+    "z": 16.1,
+    "yaw": 20,
+    "size": 1,
+    "deal": "night",
+    "price": 20
+   },
+   {
+    "item": "ekeeke",
+    "file": "massan_items/EkeEke.glb",
+    "x": 200,
+    "y": 200,
+    "z": 16.1,
+    "yaw": 0,
+    "size": 0.85,
+    "deal": "sale",
+    "price": 15
+   },
+   {
+    "item": "map",
+    "file": "massan_items/Island_Map.glb",
+    "x": 200,
+    "y": 248,
+    "z": 0.1,
+    "yaw": 0,
+    "size": 1,
+    "deal": "map",
+    "price": 0
+   }
+  ],
+  "deals": {
+   "sale": {
+    "show": [
+     "00A1"
+    ],
+    "ask": [
+     "00A2"
+    ],
+    "yes": [
+     "00A3"
+    ],
+    "poor": [
+     "00A4"
+    ],
+    "no": [
+     "00A5"
+    ]
+   },
+   "night": {
+    "show": [
+     "00A7"
+    ],
+    "ask": [
+     "00A8"
+    ],
+    "yes": [
+     "00A9"
+    ],
+    "after": [
+     "00AA"
+    ],
+    "poor": [
+     "00AB"
+    ],
+    "no": [
+     "00AC"
+    ]
+   },
+   "map": {
+    "show": [
+     "00AD"
+    ],
+    "ask": [
+     "00AE"
+    ],
+    "yes": [],
+    "poor": [],
+    "no": []
+   }
+  }
+ },
+ "chests": [
+  {
+   "item": "life_stock",
+   "x": 200,
+   "y": 312,
+   "z": 0,
+   "yaw": 90
+  }
+ ],
+ "solid": [
+  [
+   12,
+   19,
+   14
+  ]
+ ],
+ "pieces": [
+  {"file": "massan_furniture/Plank_Bench_5.glb", "x": 200.5, "y": 216, "yaw": 90, "stretch": [0.62, 1, 1]},
+  {"file": "massan_inn_church/Counter.glb", "x": 216, "y": 296, "yaw": 90, "stretch": [0.8, 1, 1]},
+  {"file": "massan_inn_church/Mat_64.glb", "x": 240, "y": 280, "yaw": 0, "stretch": [1, 1, 1]},
+  {"file": "massan_deco/Desk_Bell.glb", "x": 216, "y": 304, "z": 16.1, "yaw": 0},
+  {"file": "massan_deco/Flower_Vase.glb", "x": 216, "y": 280, "z": 16.1, "yaw": 0},
+  {"file": "massan_deco/Paper_Note.glb", "x": 192.4, "y": 212, "z": 20.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 192.4, "y": 308, "z": 28.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Mask.glb", "x": 192.4, "y": 232, "z": 32, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Mask.glb", "x": 192.4, "y": 248, "z": 32, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Metal_Plate.glb", "x": 192.4, "y": 280, "z": 30, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Hide_Grey.glb", "x": 192.4, "y": 208, "z": 52, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Hide_Grey.glb", "x": 192.4, "y": 240, "z": 52, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Hide_Grey.glb", "x": 192.4, "y": 304, "z": 52, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 196, "y": 192.4, "z": 28.6, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Painted_Cloth.glb", "x": 215.8, "y": 192.4, "z": 58, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Shield_Round.glb", "x": 216, "y": 192.4, "z": 34, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Shield_Round.glb", "x": 232, "y": 192.4, "z": 34, "yaw": 0, "wall": "N"},
+  {"file": "massan_household/Spear_Short.glb", "x": 214, "y": 194.0, "z": 0, "yaw": 0, "wall": "N"},
+  {"file": "massan_household/Spear_Short.glb", "x": 228, "y": 194.0, "z": 0, "yaw": 0, "wall": "N"}]
+}
