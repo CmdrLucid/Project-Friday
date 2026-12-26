@@ -23,7 +23,7 @@ runtime). `lordmir/landstalker_disasm` = documentation only (labels), `lordmir/l
 Details/evidence for every item below: [DEBUGGING.md](DEBUGGING.md) (chronological log, sections referenced as "DBG §").
 
 ## 1. Status (update this block every session)
-- **2026-12-26 session 20 (HANDOFF 0a840, 3D remake, robot, not played yet): borders share their ground (no more climbing into the sky), sword wishes, no slow time; outdoor areas east / Verla / Destel built and merged on the local branch `lead/aussen`, not live yet.**
+- **2026-12-26 session 20 (HANDOFF 0a840, 3D remake, robot, not played yet): borders share their ground (no more climbing into the sky), sword wishes, no slow time; outdoor areas east / Verla / Destel built and merged on the branch `lead/aussen` (on GitHub), not live yet.**
 - **2026-12-26 session 16, part 4 (HANDOFF 0a839, 3D remake, robot + pictures, not played yet): Magic Sword with charge, fire and gauge; the way to Kado (429 430 442) and his hut 477.**
 - **2026-12-26 session 17, part 4 (HANDOFF 0a838, 3D remake, both fights watched in the original, robot fights, not played yet): Mir as fast as in the original and caught in corners, Miro strikes at Nigel's heels.**
 - **2026-12-26 session 17, part 3 (HANDOFF 0a836, 3D remake, robot + films, not played yet): knight, mummy, giant, unicorn, chest monster and spectre fight as in the original; poison with cure; all colours of Codex's figures.**
