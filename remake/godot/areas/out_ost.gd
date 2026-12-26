@@ -112,6 +112,7 @@ func _add_people(base: String) -> void:
 	pits = {}
 	for q in data.get("pits", []): for c in q.cells: pits[Vector2i(int(c[0]), int(c[1]))] = int(q.to)
 	super(base)
+	if number == 561: talk_table[0] = {"lines": ["04B4"]}      # Old Gol, the keeper (his words hang on the Sun Stone: _gol)
 	_add_trees(base)
 
 func _update_npcs() -> void:
@@ -314,6 +315,15 @@ func _idea() -> void:                         # 564, before the trees (CSA_00C8)
 		return
 	_says_on(["071F", "0720", "0721", "0722", "0723", "0724", "0725"], {}, func(): _set_flag("36.6"))
 
+func _gol(d: Dictionary) -> void:              # CS_003A: first who he is (flag 26.7), then his hint about the woods; with the stone in the bag he offers his place
+	for l in ["04B2", "04BA", "04BB"]: texts[l] = {"t": str(texts.get(l, {}).get("t", "")).replace("{Item}", "Sun Stone")}
+	if int(journey.get("bag", {}).get("sun_stone", 0)) > 0 or _flag("38.2"):
+		_says_on(["04BB", "04BC"], d)
+		return
+	var first := ["04B4"] if _flag("26.7") else ["04B0", "04B1", "04B2", "04B3", "04B4"]
+	_set_flag("26.7")
+	_says_on(first, d, Callable(), {"yes": ["04B5", "04B6", "04B7", "04B8", "04B9", "04BA"], "no": ["04BA"]})
+
 # The Sun Stone (type 222) lies between its pillars in the open until he picks it up; with it in the bag its program sets flag 38.2 (condition 96)
 const STONE := Vector3(568, 168, 16)
 var stone: Node3D
@@ -332,6 +342,7 @@ func _pick_stone() -> bool:
 func _try_talk() -> void:
 	if _pick_stone(): return
 	super()
+	if number == 561 and not talk_npc.is_empty() and int(talk_npc.get("talk", -1)) == 0 and talk_mode != "": _gol(talk_npc)
 	if number == 560 and not talk_npc.is_empty() and int(talk_npc.get("i", -1)) == 1 and not _flag("36.4") and talk_mode != "": _whistle(talk_npc)
 
 func _quick(item: String) -> void:
@@ -357,7 +368,7 @@ func _update_maze() -> void:
 	if number == 564: _felling()
 	if pushed > 0:
 		pushed -= 1
-		pos.y += 2.0
+		pos.y = minf(pos.y + 2.0, 455.0)          # into the lower lane, not into the hedge behind it
 		if pushed == 0: _play("hurt")
 
 # enemies that stay beaten for good once all of them are down ("foes_until": flag set by a program of the room: 565, 568), chests that come only then (571) or with a switch (566)

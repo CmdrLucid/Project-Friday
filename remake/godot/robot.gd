@@ -11,7 +11,7 @@ extends RefCounted
 #   kill:n       only number n of the room               slash   one stroke of the sword      throw   jumps and throws what he carries
 #   strict       from now on the first FAIL closes the game
 #   god          nothing hurts him any more, also in the next rooms      mortal       takes it back
-#   fight:n      goes to the nearest enemy and strikes, with the real buttons, until all are down (at most n passes, 3000)      life:n   so many hearts more than the four of the start      use:n   the quick button n (place.gd QUICK)
+#   fight:n      goes to the nearest enemy and strikes, with the real buttons, until all are down (at most n passes, 3000)      life:n   so many hearts more than the four of the start      use:n   the quick button n (place.gd QUICK)      quick:item   uses this thing
 #   poison       he is poisoned from now on
 #   film:name,n,k   k pictures, one every n passes, also in the middle of scenes
 #   when:i,x,y,z,r   waits until thing i is that near to a place (cells, z in units; r in units) and keeps still: platforms, balls; several at once with +
@@ -252,6 +252,9 @@ func tick(g) -> void:
 		"use":                            # what lies on the quick button n (0 up, 1 = the thing of the place), as if pressed
 			g._quick(g._slot(int(arg)))
 			_done(g, "")
+		"quick":                          # quick:item  uses it as if it lay on a quick button
+			g._quick(arg)
+			_done(g, "")
 		"fight":
 			var best = null
 			for f in g._fighters():
@@ -312,16 +315,22 @@ func _road(g, goal: Vector2i) -> Array:      # cells from where he is to the goa
 	if "data" in g: for h in g.data.get("houses", []): if h.has("cell"): doors.append(Rect2(h.cell[0] * 16.0, h.cell[1] * 16.0, 16.0, 16.0).grow(3.0))      # not into a house on the way
 	var here := Vector2i(floori(g.pos.x / 16.0), floori(g.pos.y / 16.0))
 	var from := {here: here}
+	var tops := {}                        # bushes and stones he gets on to by a jump (walk map of the land)
+	if "scape" in g and g.scape != null: for c in g.scape.walk.get(str(g.number), {}).get("set", []): if int(c[3]) != 0: tops[Vector2i(int(c[0]), int(c[1]))] = true
 	var line := [here] if g.cells.has(here) else []
 	while not line.is_empty() and not from.has(goal):
 		var c: Vector2i = line.pop_front()
 		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var q: Vector2i = c + d
-			if from.has(q) or not g.cells.has(q) or g.cells[q][1] or g.cells[q][0] < -40.0 or g.cells[q][0] > g.cells[c][0] + 17.0 or q != goal and (kinds.get(q, 0) in [5, 6, 7, 8] or doors.any(func(r): return r.has_point(Vector2(q) * 16.0 + Vector2(8, 8)))): continue
+			if from.has(q) or not g.cells.has(q) or g.cells[q][1] and not tops.has(q) or g.cells[q][0] < -40.0 or g.cells[q][0] > g.cells[c][0] + 17.0 or q != goal and (kinds.get(q, 0) in [5, 6, 7, 8] or doors.any(func(r): return r.has_point(Vector2(q) * 16.0 + Vector2(8, 8)))): continue
 			if g.things.any(func(t): return t.on and not t.gone and t.half > 0.0 and t.has("node") and absf(t.pos.x - q.x * 16.0 - 8.0) < t.half + 5.0 and absf(t.pos.y - q.y * 16.0 - 8.0) < t.half + 5.0 and t.speed == 0.0 and t.pos.z + t.tall > g.cells[q][0] + 17.0): continue
 			from[q] = c
 			line.append(q)
-	if not from.has(goal) or not g.cells.has(here): return []
+	if not from.has(goal) or not g.cells.has(here):
+		var best := here
+		for q in from: if (q - goal).length() < (best - goal).length(): best = q
+		print("robot: the way ends at %s (z %s), %d cells reached" % [best, g.cells.get(best), from.size()])
+		return []
 	var road := [goal]
 	while road[0] != here: road.push_front(from[road[0]])
 	return road
