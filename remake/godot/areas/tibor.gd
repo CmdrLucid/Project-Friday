@@ -167,27 +167,17 @@ func _condition(n: int, d: Dictionary) -> bool:
 
 func _speaker(id: String) -> String: return "Tibor\n" if id in TIBORS else "Helga\n" if id in HELGAS else "Friday\n" if id == "07D3" else super(id)
 
-func _run(d: Dictionary) -> void:           # HiCutscene n = scene 256 + n
-	var prog: Array = d.script if d.has("script") else d.get("prog", [])
-	if int(d.get("pc", 0)) < prog.size() and prog[d.pc][0] == "HiCutscene" and int(prog[d.pc][1]) in [10, 11, 38, 39, 40, 41]:
-		if talk_mode != "": return
-		var n := int(prog[d.pc][1])
-		d.pc += 1
-		d.left = -1.0
-		print("tibor: scene %d, healed %s, lithograph %s" % [256 + n, _flag(HEALED), _flag("4.1")])
-		match n:
-			10: _say_then(["07D7"] if _flag(HEALED) else ["07D5", "07D6"] if _flag("4.1") else ["07D4"], {})      # CSA_010A
-			11: _say_then(["07D8", "07D9", "07DA", "07DB", "07DC"], {})      # CSA_010B
-			38: _say_then(["07CD", "07CE", "07CF"], d)      # CSA_0126 .. 0128: Helga in her cave
-			39: _say_then(["07D0", "07D1"], d)
-			40: _say_then(["07D2"], slot.get(3, {}))
-			41:                                    # CSA_0129: her spell is broken
-				_no_dog()
-				_friday_is_out()
-				friday_out = true
-				_say_then(["07D3"], {})
-		return
-	super(d)
+func _spoken(n: int, d: Dictionary) -> void:           # HiCutscene n = scene 256 + n
+	print("tibor: scene %d, healed %s, lithograph %s" % [256 + n, _flag(HEALED), _flag("4.1")])
+	match n:
+		10: _say_then(["07D7"] if _flag(HEALED) else ["07D5", "07D6"] if _flag("4.1") else ["07D4"], {})      # CSA_010A
+		11: _say_then(["07D8", "07D9", "07DA", "07DB", "07DC"], {})      # CSA_010B
+		38: _say_then(["07CD", "07CE", "07CF"], d)      # CSA_0126 .. 0128: Helga in her cave
+		39: _say_then(["07D0", "07D1"], d)
+		40: _say_then(["07D2"], slot.get(3, {}))
+		41:                                            # CSA_0129: her spell is broken
+			_no_dog()
+			_say_then(["07D3"], {})
 
 # ---- 802: she jumps on the wrong switch, the ball that was meant for him bounces on her head --------------------------------------------------------------------------------
 func _her_at(p: Vector3) -> Dictionary:
@@ -199,6 +189,19 @@ func _under(d: Dictionary, p: Vector3) -> float:
 		var h := _her_at(p)
 		if not h.is_empty(): g = maxf(g, h.pos.z + h.tall)
 	return g
+
+func _command(c: Array, d: Dictionary) -> bool:
+	if c[0] == "HiCutscene" and int(c[1]) in [10, 11, 38, 39, 40, 41]:      # the program goes on when all is said (nothing moves meanwhile: acts.gd _update_acts)
+		d.said = not d.get("said", false)
+		if d.said: _spoken(int(c[1]), d)
+		return d.said
+	if c[0] in ["MoveDownTimed", "MoveUpTimed"]:      # 797: so many passes, whatever is in the way does not stop the clock (EB_MoveDownTimed)
+		if d.left < 0.0: d.left = float(c[1])
+		var part := minf(_tempo(), d.left)
+		_shift(d, Vector3(0, 0, d.speed * part * (1.0 if c[0] == "MoveUpTimed" else -1.0)))
+		d.left -= part
+		return d.left > 0.001
+	return super(c, d)
 
 # ---- inside ---------------------------------------------------------------------------------------------------------------------------------------------------
 const ELEVATOR := 0x0F
