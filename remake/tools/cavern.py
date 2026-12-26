@@ -37,7 +37,7 @@ def look_of(n):
     if 750 <= n <= 784: return "mir"
     if 270 <= n <= 290: return "well"
     return None
-ALL = [n for n in range(785) if look_of(n)]
+ALL = [n for n in range(785) if look_of(n)] + list(range(291, 355))
 # Rooms that lie beside each other on one level share ONE cave (user 2026-12-25: 174 -> 175 'ein Weg ins Leere, und dann geht es 1:1 weiter auf Boden'): room -> where it lies in the common map (cells, units).  Not possible where the rooms of the original lie over each other (180 / 181 / 178)
 # Where they lie: tools/dungeon_joins.py (2026-12-26); no more than four to a cave, all of them are set up when he comes in
 # 159 + 161 would fit, but 159 lies 96 higher right between 161 and the camera
@@ -45,7 +45,15 @@ GROUPS = [{174: (0, 0, 0), 175: (22, -17, 16)}, {177: (0, 0, 0), 178: (-27, -5, 
           {144: (0, 0, 0), 146: (-9, -18, -144), 157: (-11, 16, -192)}, {149: (0, 0, 0), 151: (-25, 13, 64)}, {153: (0, 0, 0), 155: (-8, 15, 16), 156: (5, 17, 48)},
           {184: (0, 0, 0), 187: (31, 0, 64), 190: (-11, 0, 0), 191: (-18, 1, 0)}, {188: (0, 0, 0), 189: (-2, -14, 32)}, {194: (0, 0, 0), 195: (-9, -22, -16)}, {196: (0, 0, 0), 197: (-18, 2, 16), 198: (-32, -9, 16), 200: (-4, -8, 48)},
           {199: (0, 0, 0), 201: (0, 1, 0), 202: (0, 2, 32)}, {203: (0, 0, 0), 204: (-23, 17, 64), 205: (-27, 5, 112), 212: (-3, 10, 48)}, {206: (0, 0, 0), 217: (-18, 4, 112), 218: (-44, 0, 176), 221: (-62, 3, 288)},
-          {210: (0, 0, 0), 213: (-14, 0, 0), 214: (-28, 0, 0)}, {215: (0, 0, 0), 216: (-10, -17, 48)}]
+          {210: (0, 0, 0), 213: (-14, 0, 0), 214: (-28, 0, 0)}, {215: (0, 0, 0), 216: (-10, -17, 48)},
+          # the lake shrine (2026-12-26): nearly all of it lies door to door on one map (dungeon_joins.py); cut into squares of four
+          {297: (0, 0, 0), 301: (14, 0, 0), 294: (14, 14, 0), 291: (14, -14, 0)}, {293: (0, 0, 0), 295: (-1, 13, 16)}, {296: (0, 0, 0), 299: (0, -14, 0), 298: (14, -14, 32)},
+          {292: (0, 0, 0), 300: (-14, 0, 0)}, {302: (0, 0, 0), 305: (0, -14, 0), 306: (14, 0, -32), 308: (0, 28, -32)}, {303: (0, 0, 0), 307: (0, 14, 0)},
+          {319: (0, 0, 0), 322: (14, 0, 0)}, {325: (0, 0, 0), 326: (14, 0, 0), 309: (28, 0, 0), 310: (42, 0, 0)}, {312: (0, 0, 0), 313: (14, 0, 0), 314: (28, 1, 0)},
+          {311: (0, 0, 0), 316: (0, 14, 0), 315: (-12, 16, 16), 318: (-14, 28, 0)}, {317: (0, 0, 0), 320: (0, 14, 0), 324: (14, 0, 0), 321: (14, 14, 0)}, {327: (0, 0, 0), 323: (0, 14, 0)},
+          {328: (0, 0, 0), 331: (0, 14, -32), 349: (14, 0, -32), 332: (14, 14, -32)}, {335: (0, 0, 0), 353: (14, 14, 0)}, {336: (0, 0, 0), 337: (14, 0, 32), 343: (0, 14, 64), 354: (14, 14, 64)},
+          {338: (0, 0, 0), 341: (0, 14, 0), 342: (14, 14, 0)}, {339: (0, 0, 0), 352: (0, -14, 0), 340: (14, 0, 0), 329: (14, -14, 0)}, {333: (0, 0, 0), 346: (0, 14, 0)},
+          {334: (0, 0, 0), 351: (-14, 0, 0), 347: (0, -14, 0), 330: (-14, -14, 0)}, {348: (0, 0, 0), 350: (-2, 12, -16)}]
 OUTSIDE = {177: "E"}      # the way in from outdoors: solid rock on that side too, he has just come through it (user 2026-12-25), with a tunnel and daylight at its end
 # Built rooms (swamp shrine, crypt, tower) keep their own walls and vaults: no common cave, each is set up beside the other with all it has (2026-12-26); where they lie follows from their doors (lay)
 # Not 649: which landing stage the ferryman of 647 waits at depends on where he comes from (kerker.gd _spawn_foes)
@@ -245,7 +253,7 @@ def main(n):
         li = np.clip(.62 + (-gx - gy) * .3 / np.sqrt(1 + slope ** 2), .15, 1.2)[..., None]; col = np.where((h < LAKE)[..., None], np.array([20, 110, 130]), np.array([120, 140, 120])); col = np.where((Kn)[..., None], np.array([210, 200, 160]), col); Image.fromarray(np.clip(col * li, 0, 255).astype(np.uint8)).save(os.environ["SHOW"] % n)
 def _drawn(n, D, bridges=False):      # what is drawn as floor beside a way but was shut in the map of the original: he may walk there (user 2026-12-25: 'alle Flaechen, die aussehen, als koennte man sie begehen').  Only cells wholly covered by level floor of the model, next to a way of the same height, no farther than three cells
     import struct
-    f = os.path.join(ASSETS, "brunnen_rooms" if look_of(n) == "well" else "dungeon_rooms", "Dun%d_Floor.glb" % n)
+    f = os.path.join(ASSETS, "brunnen_rooms" if look_of(n) == "well" else "see_rooms" if 291 <= n <= 354 else "dungeon_rooms", "Dun%d_Floor.glb" % n)
     if not os.path.exists(f): return []
     b = open(f, "rb").read(); l = struct.unpack("<I", b[12:16])[0]; j = json.loads(b[20:20 + l]); B = b[28 + l:]; C = {(c[0], c[1]): c for c in D["cells"]}; top = {}; wood = {}
     def arr(i, ty, k):

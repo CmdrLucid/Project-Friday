@@ -1,0 +1,249 @@
+extends "res://areas/brunnen.gd"
+# THE LAKE SHRINE FROM INSIDE (rooms 291 .. 354; facts, flags and state: remake/lib/areas/see.md, rooms: remake/lib/areas/see.py).  The programs of the original run in acts.gd; warp plates are Mir's (mir.gd: 305 - 334),
+# plates, enemies that wait and the goddess come from the well (brunnen.gd).  Here: golems of stone one can stand on (they are things, not people), the four that carry him round (301 332 351), balls on their heads (323),
+# guards that wake with a flag (306 339), the unicorns and the duke on their way (308 293 333), the three unicorns (346), the duke's fight and Zak (348), things that lie about (318 333 344), the Record Book (305).
+const STONE := {119: 1119, 146: 1146, 147: 1147, 148: 1148, 139: 1119}      # a golem that is no enemy: a thing of its own number
+const GOLEM := {1119: "game/near/monsters/Golem_Green", 1146: "game/near/monsters/Golem_Green", 1147: "game/near/monsters/Golem_White", 1148: "game/near/monsters/Golem_Gold"}
+const LIES := {192: ["ekeeke", "massan_items/EkeEke.glb", "Found EkeEke.", 0.62], 194: ["ice_sword", "see_things/Ice_Sword.glb", "Found the Ice Sword.", 1.0], 203: ["shell_breast", "nigel_armours/Shell_Breast.glb", "Found the Shell Breast.", 0.9],
+	227: ["record", "massan_items/Book_Record.glb", "", 0.9]}
+const LOOK_SEE := {
+	40: {"pace": 0.75, "from": 32.0, "front": 44.0, "side": 14.0, "high": 34.0, "notice": 260.0, "see": [160.0, 160.0, 160.0], "mind": "unicorn", "strikes": []},
+	45: {"pace": 0.75, "from": 32.0, "front": 30.0, "side": 14.0, "high": 28.0, "notice": 190.0, "see": [128.0, 128.0, 128.0], "strikes": [["Pounce", -36.0, 36.0, 36.0, 0.4, ""]]},
+	24: {"pace": 0.75, "from": 26.0, "front": 34.0, "side": 15.0, "high": 30.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.6}, "strikes": [["Attack", 56.0, 64.0, 32.0, 0.037, "leap"], ["Flee", 48.0, 56.0, 32.0, 0.012, ""], ["Attack", 0.0, 27.0, 14.0, 1.0, [["step", 0.4], ["", 1.0]]]]},
+	8: {"pace": 0.75, "from": 24.0, "front": 34.0, "side": 13.0, "high": 26.0, "notice": 150.0, "see": [80.0, 40.0, 40.0], "rate": {"Attack": 1.5}, "worm": true, "strikes": [["Attack", 24.0, 40.0, 20.0, 0.012, ""], ["Attack", 0.0, 25.0, 13.0, 1.0, ""]]},
+	147: {"pace": 0.6, "from": 32.0, "front": 42.0, "side": 17.0, "high": 36.0, "notice": 220.0, "see": [160.0, 96.0, 96.0], "rate": {"Attack": 1.3}, "strikes": [["Attack", 0.0, 36.0, 16.0, 1.0, ""]]},
+	# EnemyAI_Duke: from 80 .. 112 away a leap with the sword (86 of 1000), nearer he guards (125 of 1000: nothing harms him), at 40 he strikes, half of the time out of a hop
+	112: {"pace": 0.9, "from": 34.0, "front": 44.0, "side": 14.0, "high": 34.0, "notice": 400.0, "see": [400.0, 400.0, 400.0], "rate": {"Attack": 1.6}, "strikes": [["Attack", 72.0, 112.0, 16.0, 0.086, "leap"], ["Block", 0.0, 80.0, 16.0, 0.03, ""], ["Attack", 0.0, 40.0, 14.0, 1.0, [["hop", 0.5], ["", 1.0]]]]}}
+const DUKE := 112
+var finds: Array = []
+var priest_said := false
+
+func _init() -> void:
+	super()
+	for t in STONE: PEOPLE.erase(t)
+	for t in GOLEM: forms[t] = GOLEM[t]
+	forms.merge({114: "shrine_movers/Platform_Stone", 22: "shrine_movers/Crate_Iron"}, true)
+	fighters.merge({6: "orc", 8: "monsters/Worm_Red.glb", 24: "monsters/Ninja_Red.glb", 30: "monsters/Knight_White.glb", 40: "monsters/Unicorn_Green.glb", 45: "monsters/Mimic_Brown.glb", 56: "monsters/Mushroom_Black.glb", 60: "slime", 130: "slime",
+		131: "slime", 146: "monsters/Golem_Green.glb", 147: "monsters/Golem_White.glb", 148: "monsters/Golem_Gold.glb", 112: "duke/Duke.glb"}, true)
+
+func _room_vars() -> Array: return super() + ["finds"]
+
+func _read_room() -> void:
+	super()
+	for e in data.things:
+		var t := int(e.type)
+		if STONE.has(t) and not e.foe and not _wakes_later(e): e.type = STONE[t]
+		if t == 139: e.type = STONE[t] if not e.foe else 1119
+	if number == 348 and _flag("42.5"): data.things = []
+
+func _wakes_later(e: Dictionary) -> bool: return e.prog.any(func(c): return c[0] == "MakeHostile")
+
+func _build_environment() -> void:
+	super()
+	if cave != null: return
+	for n in get_children():                 # the light of the waterfall shrine
+		if n is WorldEnvironment:
+			n.environment.ambient_light_color = Color(0.60, 0.70, 0.82)
+			n.environment.ambient_light_energy = 0.46
+		elif n is DirectionalLight3D: n.light_color = Color(0.90, 0.95, 1.0)
+
+func _update_label() -> void:
+	super()
+	if label != null and label.text != "": label.text = label.text.replace("Brunnen", "Seeschrein")
+
+func _build_training() -> Array:
+	var items := super()
+	_candle_row()
+	return items
+func _set_up_beside() -> void:
+	super()
+	_candle_row()
+func _candle_row() -> void:                # as thieves.gd _candles
+	for c in data.get("candles", []):
+		var n := _model(assets_base, {"file": "thieves_things/Wall_Candle.glb"})
+		if n == null: return
+		n.position = _at(c[2] * 16.0, c[1] * 16.0, c[3]) if c[0] == "N" else _at(c[1] * 16.0, c[2] * 16.0, c[3])
+		n.rotation.y = 0.0 if c[0] == "N" else PI / 2
+		world.add_child(n)
+
+# ---- things ------------------------------------------------------------------------------------------------------------------------------
+func _add_thing(base: String, e: Dictionary) -> void:
+	var t := int(e.type)
+	if LIES.has(t):
+		_lay_out(base, e)
+		return
+	super(base, e)
+	if not slot.has(int(e.i)): return
+	var d: Dictionary = slot[int(e.i)]
+	if GOLEM.has(t) and d.has("node"):       # as hewn: he stands still, one may stand on his head
+		d.face = atan2(DIRS[int(e.dir)].x, DIRS[int(e.dir)].y)
+		var ap := _find_player(d.node)
+		if ap and ap.has_animation("Stand"):
+			ap.play("Stand")
+			ap.seek(0.0, true)
+			ap.pause()
+	if t == 19 and e.lift: d.merge({"lift": true, "grav": true}, true)
+
+func _lay_out(base: String, e: Dictionary) -> void:
+	var g: Array = LIES[int(e.type)]
+	var key := "see_%d_%d" % [int(data.get("base", number)), int(e.i)]
+	if _flag(key) or g[0] == "shell_breast" and g[0] in journey.get("own", []) or g[0] == "ice_sword" and _bag("ice_sword") > 0: return
+	var n := _model(base, {"file": g[1]})
+	if n == null: return
+	world.add_child(n)
+	n.scale = Vector3.ONE * g[3]
+	n.position = _at(e.x, e.y, e.z)
+	finds.append({"node": n, "at": Vector3(e.x, e.y, e.z), "what": g, "key": key})
+
+func _update_npcs() -> void:
+	super()
+	if talk_mode != "" or held or not grounded or leaving != "" or walk_left > 0: return
+	for q in finds:
+		if Vector2(pos.x - q.at.x, pos.y - q.at.y).length() > 14.0 or absf(pos.z - q.at.z) > 20.0:
+			q.erase("asked")
+			continue
+		if q.what[0] == "record":              # the Record Book of the dead priest: the journey is written down
+			if q.get("asked", false): return
+			q.asked = true
+			_ask_words("Record your journey in the book?", func(yes: bool):
+				if yes: _record())
+			return
+		finds.erase(q)
+		q.node.queue_free()
+		_play("found")
+		if q.what[0] == "shell_breast":
+			var own: Array = journey.get("own", [])
+			own.append("shell_breast")
+			journey.own = own
+		else: _give(q.what[0])
+		_set_flag(q.key)
+		_say(q.what[2])
+		print("see: took %s" % q.what[0])
+		return
+
+# ---- conditions ------------------------------------------------------------------------------------------------------------------------------
+func _condition(n: int, d: Dictionary) -> bool:
+	match n:
+		45: return grounded and things.any(func(q): return q.on and q.type != 81 and _rides(q))      # TA_2D: he stands on something that moves
+		6: return not _on_top(d)
+		107: return not rival_.is_empty() and rival_.health < 100 * 256
+		108: return true
+	return super(n, d)
+
+func _command(c: Array, d: Dictionary) -> bool:
+	if c[0] == "NudgeUp":                     # 292: the stone in the middle comes up a little and closes the hole
+		if d.pos.z >= d.home.z + 0.9: return false
+		_shift(d, Vector3(0, 0, 0.25))
+		return true
+	return super(c, d)
+
+func _run(d: Dictionary) -> void:          # HiCutscene n = scene 256 + n
+	var prog: Array = d.script if d.has("script") else d.get("prog", [])
+	if int(d.get("pc", 0)) < prog.size() and prog[d.pc][0] == "HiCutscene" and int(prog[d.pc][1]) in [12, 63, 64, 65, 66]:
+		if talk_mode != "": return
+		var n := int(prog[d.pc][1])
+		d.pc += 1
+		d.left = -1.0
+		match n:
+			12:                                    # CSA_010C: whoever is an enemy in this room is none any more (304)
+				for f in foes: f.calm = true
+			63: _say_then(["0835", "0836", "0837", "0838"], d)
+			64: _say_then(["0839"], d)
+			65: _say_then(["083A", "083B", "083C", "083D", "083E"], d)
+			66: _say_then(["083F", "0840"], d)
+		return
+	super(d)
+
+# ---- enemies ---------------------------------------------------------------------------------------------------------------------------------
+func _add_fighter(base: String, e: Dictionary) -> void:
+	if int(e.type) == 40 and number != 346:      # the unicorns of the scenes walk as people
+		_add_person(base, e)
+		return
+	if int(e.type) == DUKE and not e.foe:
+		_add_person(base, e)
+		return
+	var before := foes.size()
+	super(base, e)
+	if foes.size() == before: return
+	var d: Dictionary = foes[-1]
+	if LOOK_SEE.has(d.type) or d.type in [146, 148]:
+		d.look = LOOK_SEE.get(d.type, LOOK_SEE[147])
+		d.height = d.look.high
+	if d.has("perch"):                        # 306 339: they stand on the floor like statues until the flag comes, and again when it goes
+		var g = _cell_top(e.x, e.y)
+		if g != null and absf(float(g) - float(e.z)) < 2.0:
+			d.erase("perch")
+			d.calm = true
+			d.asleep = "%d.%d" % [e.prog[0][1], e.prog[0][2]]
+	if d.type == DUKE: _duke_ready(d)
+
+func _is_set(f: String) -> bool: return temp.has(f) or _flag(f)
+func _move_foe(d: Dictionary, to: Vector2) -> void:
+	if d.has("asleep"):
+		var on := _is_set(d.asleep)
+		if d.calm == on:
+			d.calm = not on
+			_act(d, "Stand")
+			d.wait = 10
+		if not on:
+			d.prev = d.pos
+			return
+	if d.get("spared", false): return
+	super(d, to)
+	if d.type == DUKE and d.act == "Attack" and d.f == 1.0: _play("sword")
+
+func _down(d: Dictionary) -> bool: return d.get("asleep", "") != "" and d.calm or d.get("spared", false) or super(d)
+
+# ---- 348: the duke; beaten below 100 of his strength he gives in, Zak carries Nigel and Friday away from him: Mir's room (CSA_00F2 .. 00F6), flag 42.5 ----------------------------------------
+var rival_ := {}
+var duel := -1
+func _duke_ready(d: Dictionary) -> void:
+	rival_ = d
+	d.calm = true
+	duel = 0
+
+func _fell(d: Dictionary) -> void:
+	if d.get("type", 0) == DUKE and d.has("look"):
+		d.health = maxi(d.health, 256)
+		return
+	super(d)
+
+func _physics_process(dt: float) -> void:
+	super(dt)
+	if number != 348 or duel < 0 or rival_.is_empty() or leaving != "" or walk_left > 0 or talk_mode != "": return
+	if duel == 0:
+		duel = 1
+		rival_.face = atan2(pos.x - rival_.pos.x, pos.y - rival_.pos.y)
+		_say_then(["0779", "077A"], {}, func(): duel = 2)
+	elif duel == 2:
+		duel = 3
+		rival_.calm = false
+		rival_.chase = true
+		print("see: the duke fights, health %d" % (int(rival_.health) / 256))
+	elif duel == 3 and rival_.health < 100 * 256:
+		duel = 4
+		rival_.calm = true
+		rival_.spared = true
+		rival_.act = "Stand"
+		rival_.f = 0.0
+		held = true
+		for c in things: if c.type == 18: c.grav = true      # his chests come down (57.5)
+		_say_then(["077B"], {}, func(): duel = 5)
+	elif duel == 5:
+		duel = 6
+		_say_then(["077C", "077D", "077E", "077F"], {}, func(): duel = 7)
+	elif duel == 7:
+		duel = 8
+		held = false
+		_set_flag("42.5")
+		_set_life(_hud_values()[1])
+		print("see: the duke is beaten, on to Mir")
+		journey.see_end = true
+		to_dun = 784
+		_leave(Areas.scene(784), Vector2.ZERO)
+
+func _act(d: Dictionary, what: String) -> void:
+	if d.get("type", 0) == DUKE and d.has("look") and what == "Hit":      # a boss, as Quake: no stroke stops his own, and he flinches only now and then
+		if d.act in ["Attack", "Block"] or pass_no - int(d.get("flinched", -999)) < 150: return
+		d.flinched = pass_no
+	super(d, what)

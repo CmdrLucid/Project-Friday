@@ -172,10 +172,15 @@ func _pack() -> Dictionary:
 			break
 		n -= 1
 	if thrown: j.thrown = true
+	if sent_out: j.at = [168.0, 264.0, 0.0]
+	if journey.has("see_end"): j.see_end = true
 	return j
 
 func _arrive_here() -> void:
 	on_pad = true
+	if number == 784 and journey.has("see_end"):      # Mir has fetched him out of the lake shrine (348, CSA_00F6)
+		_arrive(Vector2(184, 200), Vector2(0, -1), 0)
+		return
 	if journey.has("rise"):                 # up out of the floor on the lift
 		var f: Array = journey.rise
 		journey.erase("rise")
@@ -513,8 +518,24 @@ func _quick(item: String) -> void:
 		_say("Der Knoblauch riecht streng. Hier nuetzt er nichts.")
 
 # ---- one pass --------------------------------------------------------------------------------------------------------------------------------------------------------------
+var sent_out := false
+func _after_the_lake() -> void:             # his thanks, the Axe Magic, and he stands before the tower (475)
+	journey.erase("see_end")
+	var mir := {}
+	for q in people: if q.type == 124: mir = q
+	_say_then(["0780", "0781", "0782", "0783", "0784", "0785"], mir, func():
+		if _bag("axe_magic") == 0: _give("axe_magic")
+		_play("found")
+		_say_then(["0786", "0787", "0788", "0789"], mir, func():
+			sent_out = true
+			to_out = 475
+			to_dun = -1
+			_play("warp")
+			_leave("res://route.tscn", Vector2.ZERO)))
+
 func _update_npcs() -> void:
 	super()
+	if number == 784 and journey.has("see_end") and talk_mode == "" and leaving == "" and walk_left == 0 and dark < 0.1: _after_the_lake()
 	_update_warp()
 	_update_goods()
 	_move_fire()
