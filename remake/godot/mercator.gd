@@ -6,13 +6,15 @@ extends "res://areas/out_destel.gd"
 #   638  the place at the fountain: turned away at the castle (25.0) and at Madame Yard's (24.6) he meets the girl there (5.4, acts.gd); she talks, Arthur comes out, bribes his guard and goes to Madame Yard's (5.5).
 #        Then a guest at Madame Yard's (680) tells of the fortune teller (5.6), and only then she works her spell (685, castle.gd)
 #   641  the harbour: until the night at the castle is over (20.0) an old man stands on the pier, no merchant, no sailors
+#   610  Ryuma: from 32.5 on the people of 611; its lighthouse is dark until the Sun Stone is back (38.1), see castle.gd _lantern
 #        its dark version (643, from 32.5 until 38.1) is NO night: the Sun Stone of the lighthouse in Ryuma is stolen, the light is missing (user 2026-12-26).  Only its people are played so far, the darkness is not built
 #   475  the magic whirlwind before Mir's tower: only with the armlet (31) in, once the duke has sent him there (20.6); it is gone for good then (22.4)
 const VERSIONS := {630: [[632, "32.5"], [631, "20.0"]], 633: [[635, "32.5"], [634, "20.0"]], 641: [[644, "38.1"], [643, "32.5"], [642, "20.0"]]}      # table $00A3D8, latest first
 func _chapter(n: int) -> int:
+	if n == 610 and _flag("32.5") and not _story_of(611).is_empty(): return 611      # Ryuma: 611 from 32.5 on (table $00A3D8)
 	for v in VERSIONS.get(n, []): if _flag(v[1]) and not _story_of(v[0]).is_empty(): return v[0]
 	return super(n)
-func _all_played(n: int) -> bool: return not _story_of(n).is_empty() and (VERSIONS.has(n) or n in [454, 638]) or super(n)
+func _all_played(n: int) -> bool: return n == 610 and _chapter(n) == 611 or not _story_of(n).is_empty() and (VERSIONS.has(n) or n in [454, 638]) or super(n)
 
 # ---- what is said, and what comes after it ------------------------------------------------------------------------------
 var then_do := Callable()
@@ -188,3 +190,13 @@ func _set_flag(k: String) -> void:
 	super(k)
 	if k == "22.4" and is_instance_valid(wind):          # it dies down
 		for n in wind.get_children(): create_tween().tween_property(n.material_override, "shader_parameter/gone", 1.0, 1.4)
+
+# ---- the lighthouse of Ryuma: no light while the Sun Stone is stolen -------------------------------------------------------------------------------------
+func _items_of(k: int) -> Array:
+	var list: Array = super(k)
+	if k != 610 or not _flag("32.5") or _flag("38.1"): return list
+	return list.map(func(i):
+		if not str(i[0]).ends_with("big_things/Lighthouse.glb"): return i
+		var o: Array = i.duplicate()
+		o[0] = "big_things/Lighthouse_Dark.glb"
+		return o)
