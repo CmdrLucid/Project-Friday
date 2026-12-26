@@ -41,6 +41,12 @@ func _over_the_border() -> int:
 		if by.dot(way) > -8.0 and absf(by.dot(way.orthogonal())) < maxf(minf(e.zone[2], e.zone[3]) / 2.0, 24.0) + 20.0: return 0
 	return to
 
+func _arrive_here() -> void:
+	if number == 461 and str(journey.get("from", "")) == "dun462" and not journey.has("at"):      # up the ladder out of the fairies' cave: one cell of room beside the hole, the wood begins right behind it
+		_arrive(Vector2(456, 521), Vector2(1, 0), 10)
+		return
+	super()
+
 func _add_people(base: String) -> void:
 	for f in folk.get(number, []).filter(func(f): return f.foe and int(f.k) >= 500): _let_go(f)      # knights he ran away from: they come again from the beginning
 	if folk.has(number): folk[number] = folk[number].filter(func(f): return not (f.foe and int(f.k) >= 500))
