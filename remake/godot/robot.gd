@@ -189,6 +189,7 @@ func tick(g) -> void:
 			var j: Dictionary = g._pack()
 			for k in ["feel", "music", "steps", "from"]: j.erase(k)
 			j.dun = g.number
+			j.from_save = true
 			var f := FileAccess.open(g.SAVE_FILE, FileAccess.WRITE)
 			f.store_string(JSON.stringify(j, "  "))
 			f.close()

@@ -343,6 +343,9 @@ func _command(c: Array, d: Dictionary) -> bool:
 		elif int(c[1]) == 37: _into_dog()
 		return false
 	return super(c, d)
+func _run(d: Dictionary) -> void:
+	if number == 480 and int(d.get("pc", 0)) == 0 and (walk_left > 0 or pos.x > 204.0): return      # first he is inside, then the door falls shut behind him
+	super(d)
 func _helga_door() -> void:
 	if number != 480 or not _flag("39.4") or _flag("39.7"): return
 	spec.out.flag = "39.7"
