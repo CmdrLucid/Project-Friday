@@ -58,12 +58,12 @@ def clearing(g):
 
 # ---- inside the trunk ------------------------------------------------------------------------------------------------------------------------------------------------
 BARK = [(14, 5, 6), (40, 15, 13), (78, 32, 25), (118, 54, 42), (156, 86, 66)]
-def bark_mat(P):
+def bark_mat(P, name="tb_bark"):
     def make():
         n = 512; y, x = np.mgrid[0:n, 0:n] / n; a, h = tau * x, tau * y; s = a * 9 + 1.6 * np.sin(h + .54 * np.sin(3 * a)) + .8 * np.sin(4 * a + 2 * h) + .25 * np.sin(3 * h + 5 * a); rings = .35 * np.sin(s * 2 + h) + .27 * np.cos(s * 4 - h) + .18 * np.sin(s * 6 + 5 * h)
         b = .50 + .20 * np.sin(s) + .10 * np.cos(2 * s - .54) + .12 * rings - .34 * np.exp(-(np.sin(.5 * s + .5 * h + .45 * np.sin(3 * s)) ** 2) / .05) + np.random.default_rng(126).normal(0, .03, x.shape); t = np.clip(b, 0, 1)
-        return G.material("tb_bark", np.stack([np.interp(t, np.linspace(0, 1, 5), c) for c in zip(*BARK)], 2), .9, normal=b * 5)
-    return own(P, "tb_bark", make)
+        return G.material(name, np.stack([np.interp(t, np.linspace(0, 1, 5), c) for c in zip(*BARK)], 2), .9, normal=b * 5)
+    return own(P, name, make)
 def board(P): return own(P, "tb_board", lambda: G.wood("tb_board", (196, 128, 36), 4, 41, 512, .75, 1.5))
 def log_(P): return own(P, "tb_log", lambda: G.wood("tb_log", (206, 144, 50), 4, 43, 256, .7, 1.4))
 def under(P): return own(P, "tb_under", lambda: G.wood("tb_under", (34, 19, 8), 4, 45, 256, .9, 1.2))
@@ -162,8 +162,8 @@ def wall(g, k, r):
         return min(w, 7.5)
     n = int(L / 4); m_ = int((top - z0) / 7); rag = lambda x: top + 7 * noise(x + u0, 0, 11) + 5 * noise(x + u0, 40, 4); rows = [[V3((L * i / n, -out(L * i / n, zz), zz)) for i in range(n + 1) for zz in (z0 + (rag(L * i / n) - z0) * j / m_,)] for j in range(m_ + 1)]
     P.grid([[M @ p for p in q] for q in rows], [[((p.x + u0) / 96, p.z / 128) for p in q] for q in rows], s)
-    h_, day = hollow(P), plain(P, "tb_day", (226, 214, 160), 1.0, 0, 0, 94, ((226, 214, 160), .8))
+    lip, h_, day = bark_mat(P, "th_edge_bark"), plain(P, "th_edge_hollow", (5, 3, 3), 1.0, 0, 0, 91), plain(P, "th_edge_day", (226, 214, 160), 1.0, 0, 0, 94, ((226, 214, 160), .8))
     for m, z, hw, to in doors:                           # a knot hole grown open: a dark arch, a lip of bark round it
         A = [(m + hw * math.cos(t), z + 24 + (12 if hw < 13 else 15) * math.sin(t)) for t in np.linspace(0, math.pi, 13)]; q = [(m - hw, z - .5), (m + hw, z - .5)] + A; P.face([M @ V3((x, -3.4, zz)) for x, zz in q], [(0, 0)] * len(q), day if to == 533 else h_)
-        P.tube([M @ V3((x + 1.2 * noise(x, zz, 3), -4.0, zz)) for x, zz in [(m + hw + 1.0, z - 8), (m + hw + .6, z + 10)] + [(x + (x - m) * .06, zz + .6) for x, zz in A] + [(m - hw - .6, z + 10), (m - hw - 1.0, z - 8)]], [3.4, 2.8] + [2.4 + .5 * math.sin(i * 2.1) for i in range(13)] + [2.8, 3.4], s, 10, vlen=48)
+        P.tube([M @ V3((x + 1.2 * noise(x, zz, 3), -4.0, zz)) for x, zz in [(m + hw + 1.0, z - 8), (m + hw + .6, z + 10)] + [(x + (x - m) * .06, zz + .6) for x, zz in A] + [(m - hw - .6, z + 10), (m - hw - 1.0, z - 8)]], [3.4, 2.8] + [2.4 + .5 * math.sin(i * 2.1) for i in range(13)] + [2.8, 3.4], lip, 10, vlen=48)      # th_edge: marks.gd leaves these parts standing when the wall fades before the lens
     save = g["save"]; save(P)
