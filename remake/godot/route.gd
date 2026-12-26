@@ -350,7 +350,15 @@ func _never_in_the_air() -> void:
 		return
 	# a corner of him against a bank beside him is no hole: at the next jump he is above it.  A hole is: no cell under a corner at any height, or he has already climbed by it
 	if _ground_at(pos.x, pos.y, 998.0, true) != null and (good_at == Vector3.INF or pos.z < good_at.z + 40.0):
+		no_ground += 1
+		if no_ground < 6 or not grounded: return
 		no_ground = 0
+		var top := -1e9                    # walking does not free him there, every step is barred (user 2026-12-26: 'laeuft auf der Stelle'): he steps up on the bank, if it is no higher than a jump
+		for d in [Vector2(-HALF, -HALF), Vector2(HALF, -HALF), Vector2(-HALF, HALF), Vector2(HALF, HALF)]:
+			top = maxf(top, cells[Vector2i(floori((pos.x + d.x) / 16.0), floori((pos.y + d.y) / 16.0))][0])
+		if top > pos.z and top <= pos.z + 28.0:
+			print("route: up on the bank in %d at (%.0f, %.0f), %.0f to %.0f" % [number, pos.x, pos.y, pos.z, top])
+			pos.z = top
 		return
 	no_ground += 1
 	if no_ground < 6: return
