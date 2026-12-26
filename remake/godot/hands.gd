@@ -181,6 +181,7 @@ func _try_talk() -> void:
 func _lay_spot(_p: Vector2, _w: Dictionary) -> Variant:      # height at which the thing would stand there, null = no room (dungeon.gd)
 	return null
 
+func _reach_up() -> float: return REACH_UP      # areas: the heads of the golems in the lake shrine
 func _lay_down() -> void:
 	facing = roundf(facing / (PI / 2.0)) * PI / 2.0
 	# As in the original he lets go of it before him and it lies on whatever is below, also with its edge only: so stairs are built (user 2026-12-24).  From on top of one thing to the next: what finds nothing below falls.
@@ -188,7 +189,7 @@ func _lay_down() -> void:
 	for o in _liftables():                # nearly over the middle of another one: exactly
 		if not is_same(o, carry) and o.act == "" and absf(o.pos.x - p.x) < 2.6 and absf(o.pos.y - p.y) < 2.6: p = Vector2(o.pos.x, o.pos.y)
 	var z: Variant = _lay_spot(p, carry)
-	if z == null or z - pos.z > REACH_UP:
+	if z == null or z - pos.z > _reach_up():
 		return
 	if z - pos.z < -4.0:
 		z = pos.z

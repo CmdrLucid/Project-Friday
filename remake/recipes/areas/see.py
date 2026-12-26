@@ -1,5 +1,5 @@
 """Area 'see' in Blender: build(g) is called by recipes/dungeon_rooms.py (through see_rooms.py): the Lake Shrine (lib/areas/see.py).  The very stone of the waterfall shrine (cavekit.py), walls and floors as in the green rooms of the
-thieves' hideout (areas/thieves.py); besides: bars of gold along the edges of the deep, olive carpets with a golden border, hatches with a stair."""
+thieves' hideout (areas/thieves.py); besides: olive carpets with a golden border, hatches with a stair."""
 import importlib.util, math, os
 import numpy as np
 from mathutils import Matrix, Vector as V3
@@ -21,7 +21,7 @@ def build(g):
     for r in D["runs"]:
         if ROOM == 348: r[7] = "F"                          # the room of the duke: hewn walls
     def face(P, M, L, z0, z1, u=0.0): deep[0] = z0 < 16.0 * min(H.values()) - 40 or z1 - z0 >= 14; FACE(P, M, L, z0, z1, u)
-    def rim(P, a, b, z, seed=0, golden=False): RIM(P, a, b, z, seed, bool(D["gold"]) and deep[0])
+    def rim(P, a, b, z, seed=0, golden=False): RIM(P, a, b, z, seed, False)      # the original has a dashed line of gold along the deep; in 3D it looked odd (user 2026-12-26: "lass diese gestrichelte Linie weg", the waterfall shrine too)
     C.stone_face, C.rim = face, rim; T.RIVER.update({338: ((13, 20), (0, 1)), 342: ((11, 11), (1, 0))})
     def save(P, marks=()):
         if P.name.endswith("_Floor"):

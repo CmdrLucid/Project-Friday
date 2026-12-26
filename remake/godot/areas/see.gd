@@ -2,8 +2,8 @@ extends "res://areas/brunnen.gd"
 # THE LAKE SHRINE FROM INSIDE (rooms 291 .. 354; facts, flags and state: remake/lib/areas/see.md, rooms: remake/lib/areas/see.py).  The programs of the original run in acts.gd; warp plates are Mir's (mir.gd: 305 - 334),
 # plates, enemies that wait and the goddess come from the well (brunnen.gd).  Here: golems of stone one can stand on (they are things, not people), the four that carry him round (301 332 351), balls on their heads (323),
 # guards that wake with a flag (306 339), the unicorns and the duke on their way (308 293 333), the three unicorns (346), the duke's fight and Zak (348), things that lie about (318 333 344), the Record Book (305).
-const STONE := {119: 1119, 146: 1146, 147: 1147, 148: 1148, 139: 1119}      # a golem that is no enemy: a thing of its own number
-const GOLEM := {1119: "game/near/monsters/Golem_Green", 1146: "game/near/monsters/Golem_Green", 1147: "game/near/monsters/Golem_White", 1148: "game/near/monsters/Golem_Gold"}
+const STONE := {119: 188, 146: 189, 147: 190, 148: 191, 139: 188}      # a golem that is no enemy: a thing of its own number
+const GOLEM := {188: "game/near/monsters/Golem_Green", 189: "game/near/monsters/Golem_Green", 190: "game/near/monsters/Golem_White", 191: "game/near/monsters/Golem_Gold"}
 const LIES := {192: ["ekeeke", "massan_items/EkeEke.glb", "Found EkeEke.", 0.62], 194: ["ice_sword", "see_things/Ice_Sword.glb", "Found the Ice Sword.", 1.0], 203: ["shell_breast", "nigel_armours/Shell_Breast.glb", "Found the Shell Breast.", 0.9],
 	227: ["record", "massan_items/Book_Record.glb", "", 0.9]}
 const LOOK_SEE := {
@@ -21,6 +21,7 @@ var priest_said := false
 func _init() -> void:
 	super()
 	for t in STONE: PEOPLE.erase(t)
+	PEOPLE[40] = ["game/near/monsters/Unicorn_Green.glb", 34]      # the unicorn troopers of the scenes
 	for t in GOLEM: forms[t] = GOLEM[t]
 	forms.merge({114: "shrine_movers/Platform_Stone", 22: "shrine_movers/Crate_Iron"}, true)
 	fighters.merge({6: "orc", 8: "monsters/Worm_Red.glb", 24: "monsters/Ninja_Red.glb", 30: "monsters/Knight_White.glb", 40: "monsters/Unicorn_Green.glb", 45: "monsters/Mimic_Brown.glb", 56: "monsters/Mushroom_Black.glb", 60: "slime", 130: "slime",
@@ -33,7 +34,7 @@ func _read_room() -> void:
 	for e in data.things:
 		var t := int(e.type)
 		if STONE.has(t) and not e.foe and not _wakes_later(e): e.type = STONE[t]
-		if t == 139: e.type = STONE[t] if not e.foe else 1119
+		if t == 139: e.type = STONE[t] if not e.foe else 188
 	if number == 348 and _flag("42.5"): data.things = []
 
 func _wakes_later(e: Dictionary) -> bool: return e.prog.any(func(c): return c[0] == "MakeHostile")
@@ -176,6 +177,7 @@ func _add_fighter(base: String, e: Dictionary) -> void:
 			d.calm = true
 			d.asleep = "%d.%d" % [e.prog[0][1], e.prog[0][2]]
 	if d.type == DUKE: _duke_ready(d)
+	if d.type == 40: d.calm = false            # 346: three unicorns come down from the ceiling and fight at once
 
 func _is_set(f: String) -> bool: return temp.has(f) or _flag(f)
 func _move_foe(d: Dictionary, to: Vector2) -> void:
@@ -247,3 +249,5 @@ func _act(d: Dictionary, what: String) -> void:
 		if d.act in ["Attack", "Block"] or pass_no - int(d.get("flinched", -999)) < 150: return
 		d.flinched = pass_no
 	super(d, what)
+
+func _reach_up() -> float: return 40.0       # 323 330: he sets the balls and the crate on the heads of the golems (36 high), there the load leaves his hands above his own head
