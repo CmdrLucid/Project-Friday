@@ -586,7 +586,7 @@ func _draw_foe(d: Dictionary, p: Vector3) -> void:
 # ---- fighting ----------------------------------------------------------------------------------------------------------
 func _parried(_d: Dictionary) -> bool: return false      # route.gd: knights
 
-# ---- poison (AddStatusEffect $017770, ProcessPlayerStatus $016602): a heart at the first step and then every 128 passes in which he walks, eight times; Detox Grass or a priest takes it away -----
+# ---- poison (AddStatusEffect $01776C, ProcessPlayerStatus $016602): a heart at the first step and then every 128 passes in which he walks, eight times; Detox Grass or a priest takes it away -----
 const POISON_STEP := 170              # passes of walking (128 there)
 func _poisoned() -> void:
 	journey.poison = {"left": 8, "n": 0}

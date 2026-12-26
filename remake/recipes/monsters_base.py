@@ -74,7 +74,7 @@ def slash(mv, k=1., T_=(12, 22, 31, 40, 62), low=0., out=0.):
 
 
 def thrust(mv, k=1., up=.43):
-    """the thrust of the original (EnemyAI_Skeleton1 $1A937A state $22, EnemyAI_Unicorn1 $1A8B3E state $23): out of nowhere, arm and sabre in one line, the other side far behind (user 2026-12-26: 'ihren ploetzlichen Ausfallschritt').
+    """the thrust of the original (EnemyAI_Skeleton1 $1A937A state $22, EnemyAI_Unicorn1 $1A8B40 state $23): out of nowhere, arm and sabre in one line, the other side far behind (user 2026-12-26: 'ihren ploetzlichen Ausfallschritt').
     The hand stays in line with the forearm (user: 'sieht nicht richtig aus von Handgelenk zu Schwertposition')"""
     r = mv.r; h = r.L/10.6; g = lambda *q: tuple(V(q)*h); L_ = lambda *q: tuple(mv.l+V(q)*h); fl, fr = r.BASE['fl'], r.BASE['fr']
     out = dict(g=g(.6, -9.9, -1.9), d=(.05, -.90, up), rp=(-.8, .3, -.6), chest=(mv.stoop+.20, 0, .46), hip=(0, -2.6*k, -3.3*k), fl=(fl[0]+.3, fl[1]-6.6*k, 0, 0, 0), fr=(fr[0]-.2, fr[1]+3.4*k, 0, -.2, 0), edge=(.1, .5, -1), head=(-.34, 0, -.36), l=L_(1.6, 4.6, 1.4))

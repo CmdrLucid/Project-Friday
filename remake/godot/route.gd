@@ -1649,7 +1649,7 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 				if _untouchable():
 					d.done = true
 					_narrow(d)
-				elif d.type != 54 and not journey.has("poison") and dice.randf() < 0.4:      # EnemyAI_Mushroom2 $1AAE70: poison instead of harm, 40 of 100
+				elif d.type != 54 and not journey.has("poison") and dice.randf() < 0.4:      # EnemyAI_Mushroom2 $1AAB60: poison instead of harm, 40 of 100
 					d.done = true
 					_poisoned()
 				elif _hurt(d): d.done = true

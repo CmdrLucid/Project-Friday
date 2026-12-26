@@ -1,4 +1,4 @@
-"""MUMMY, UNWOUND (enemies 35 36 37; EnemyAI_Mummy1 $1A7B0E state $22, pose $500): it falls into a heap of its own bandages, lies in wait and winds itself up again when Nigel is near.   python3 remake/tools/build_asset.py mummy_heap   (ONLY=Name)
+"""MUMMY, UNWOUND (enemies 35 36 37; EnemyAI_Mummy1 $1A7B08 state $22, pose $500): it falls into a heap of its own bandages, lies in wait and winds itself up again when Nigel is near.   python3 remake/tools/build_asset.py mummy_heap   (ONLY=Name)
 A flat pile of loops of bandage, a few ends lie about; about 22 wide, 6 high.  Heap_White / Heap_Green / Heap_Red: colours of recipes/monsters.py mummy.  Origin = middle on the ground."""
 import math, os, sys
 import numpy as np

@@ -201,7 +201,7 @@ func _quick(item: String) -> void:
 		journey.bag = bag
 		_play("heal")
 		print("quick: Dahl drunk, %d left" % bag.dahl)
-	if item == "detox_grass":                # ItemUseDetoxGrass $00871A
+	if item == "detox_grass":                # ItemUseDetoxGrass $008718
 		if not journey.has("poison"):
 			_play("move")
 			return

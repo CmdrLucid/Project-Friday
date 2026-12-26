@@ -379,3 +379,4 @@
 - L2947: Remake session 12, 2026-12-24: four areas by three agents (thieves, crypt + dungeon, Mir Tower), shrines at the right speed (dev, Godot 4.7.2, no change in the original game)
 - L2955: Session 14, 2026-12-25 (Deck, Opus lead; remake + packaging + title choice)
 - L2964: Cheats and Russian revision 3 (session 18, 2026-12-26, classic, headless; source checksum 64776bd5ca)
+- L2972: Enemies of the original watched for the remake (session 17, 2026-12-26; remake only, no change in the classic game, no new build)

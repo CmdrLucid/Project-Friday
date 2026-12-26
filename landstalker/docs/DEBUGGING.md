@@ -2968,3 +2968,10 @@ Build md5 7383debda2, verify_build 244 ok, LK_OWNROOM v42, LK_OWNROOM_LATE v6. T
 - Open a chest headless: `LANDSTALKER_WARP=599:16.08,19.08` (Massan, chest at 14,19; chest id 180 = byte $FF1096, clear it before the warp), pad UP+LEFT (0005) at 1040..1070, A (0040) at 1090; contents = entity +$36 (`LANDSTALKER_ACHPOKE=1000:FF55B6=0300` = Thunder Sword). Sword owned before or not: quantity 1 afterwards.
 - `LANDSTALKER_POKE` alone changed nothing in the menu replay (cause not looked into); `LANDSTALKER_ACHPOKE` (words, at most 8) works.
 - Build trap: `func_table_init` stands early in func_table.c; a module that uses menu / item info code belongs at the END of the file with a prototype before it. patch_uiwide.py needs the first lines of `lk_opt_page` unchanged.
+
+## Enemies of the original watched for the remake (session 17, 2026-12-26; remake only, no change in the classic game, no new build)
+- Tool: `~/Project-Friday-Test/lktest/gegner/arbeit/original.py NAME ROOM X Y Z TYPE [FRAMES]` (player_game.py: blank save, warp beside the enemy, `--ram-dump` per frame, picture every second frame) -> log of place, distance, state, pose, speed, hits; `original_hieb.py` = the same with sword strokes, `streifen.py` = picture strip.
+- Rooms used: 450 worm, 20 mushroom, 475 skeleton, 464 orc, 79 knight, 756 mummy, 48 unicorn (dark), 754 mimic, 446 giant, 463 / 556 spectre, 782 Miro, 784 Mir.
+- `LANDSTALKER_POKE`: the text is copied into 256 letters, what stands behind is lost without a word (Miro's skeletons lived on until the list was shorter). Maybe also the cause of 'changed nothing' above.
+- 99 hearts for a long watch: `600:FF547E:63,600:FF543E:63`.
+- Remake checks (robot, headless + films): about 25 fight rooms without script errors; Miro beaten with 14 hearts, Mir with 20 (with 14 not), four unicorns too hard for a robot with 8 hearts that never dodges. NOT played by the user.

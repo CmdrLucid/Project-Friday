@@ -184,7 +184,7 @@ def mummy(name, cl, cld, cll, hand, glow):
     r = finish(name, F, None, dict(Glow='Head'), {'Body': .7}, None, neck=(26.0, 2.0))
     mv = Moves(r, .10, None, 1.8, .7, .35, .3, l=(1.6, -5.6, -10.2), rr=(-1.0, -9.2, -7.6), breath=.7, wide=.8, low=.6)
     A = mv.keys('Attack', [(0, {}, 's'), (18, dict(r=(-1.6, -2.6, 11.0), rp=(-1, .2, .1), chest=(-.12, 0, -.20), hip=(0, .9, -1.0)), 's'), (30, dict(r=(-1.4, -2.0, 11.4), rp=(-1, .2, .1), chest=(-.15, 0, -.24), hip=(0, 1.1, -1.1)), 's'), (38, dict(r=(1.0, -11.6, -3.8), rp=(-1, .3, -.2), chest=(.34, 0, .24), hip=(0, -1.8, -1.6), fr=(-4.2, -2.4, 0, 0, 0)), 'i'), (46, dict(r=(1.4, -10.2, -6.8), rp=(-1, .3, -.2), chest=(.38, 0, .28), hip=(0, -1.9, -1.9), fr=(-4.2, -2.4, 0, 0, 0)), 'o'), (72, {}, 's')])
-    G_ = dict(r=(1.4, -11.4, -2.0), rp=(-1, .3, -.3), l=(-1.4, -11.4, -2.0), lp=(1, .3, -.3), chest=(.30, 0, 0), hip=(0, -1.6, -1.2), head=(-.20, 0, 0))      # Grab: both arms round him (EnemyAI_Mummy1 $1A7B0E state $24: sucks a little life as long as he stays)
+    G_ = dict(r=(1.4, -11.4, -2.0), rp=(-1, .3, -.3), l=(-1.4, -11.4, -2.0), lp=(1, .3, -.3), chest=(.30, 0, 0), hip=(0, -1.6, -1.2), head=(-.20, 0, 0))      # Grab: both arms round him (EnemyAI_Mummy1 $1A7B08 state $24: sucks a little life as long as he stays)
     mv.run([A, mv.keys('Grab', [(0, {}, 's'), (10, G_, 'i'), (22, dict(G_, chest=(.36, .05, .06)), 's'), (34, dict(G_, chest=(.36, -.05, -.06)), 's'), (46, G_, 's'), (60, {}, 's')]), mv.hit()], (28, 39), marks=dict(hit_at=38/60))
 
 
