@@ -17,7 +17,24 @@ const OTHER := {   # units per pass, distance he strikes from, reach ahead / to 
 	38: {"pace": 0.75, "from": 32.0, "front": 44.0, "side": 14.0, "high": 34.0, "notice": 190.0, "see": [96.0, 48.0, 64.0], "mind": "unicorn", "strikes": []},
 	44: {"pace": 0.75, "from": 32.0, "front": 30.0, "side": 14.0, "high": 28.0, "notice": 190.0, "see": [128.0, 128.0, 128.0], "strikes": MIMIC},
 	149: {"pace": 0.75, "from": 24.0, "front": 32.0, "side": 14.0, "high": 26.0, "notice": 230.0, "see": [96.0, 32.0, 48.0], "rate": {"Attack": 1.45}, "strikes": SPECTRE},
-	7: {"pace": 0.75, "from": 24.0, "front": 34.0, "side": 13.0, "high": 26.0, "notice": 150.0, "see": [80.0, 40.0, 40.0], "rate": {"Attack": 1.5}, "worm": true, "strikes": [["Attack", 24.0, 40.0, 20.0, 0.012, ""], ["Attack", 0.0, 25.0, 13.0, 1.0, ""]]}}
+	7: {"pace": 0.75, "from": 24.0, "front": 34.0, "side": 13.0, "high": 26.0, "notice": 150.0, "see": [80.0, 40.0, 40.0], "rate": {"Attack": 1.5}, "worm": true, "strikes": [["Attack", 24.0, 40.0, 20.0, 0.012, ""], ["Attack", 0.0, 25.0, 13.0, 1.0, ""]]},
+	# the woods and the Greenmaze (area ost, 2026-12-26): second kinds of the same families (the AI differs in chances only), lizard, ninja, hooded mage and ghost after EnemyAI_Lizard2, _Ninja1, _Reaper1, _Ghost1
+	56: {"pace": 0.75, "from": 24.0, "front": 32.0, "side": 15.0, "high": 28.0, "notice": 130.0, "see": [80.0, 16.0, 32.0], "rate": {"Attack": 1.5}, "strikes": BLACK_MUSHROOM},
+	42: {"pace": 0.75, "from": 30.0, "front": 40.0, "side": 14.0, "high": 30.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.5}, "strikes": SKELETON},
+	58: {"pace": 0.75, "from": 38.0, "front": 48.0, "side": 18.0, "high": 40.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.9}, "strikes": GIANT},
+	39: {"pace": 0.75, "from": 32.0, "front": 44.0, "side": 14.0, "high": 34.0, "notice": 190.0, "see": [96.0, 48.0, 64.0], "mind": "unicorn", "strikes": []},
+	150: {"pace": 0.75, "from": 24.0, "front": 32.0, "side": 14.0, "high": 26.0, "notice": 230.0, "see": [96.0, 32.0, 48.0], "rate": {"Attack": 1.45}, "strikes": SPECTRE},
+	27: {"pace": 0.75, "from": 30.0, "front": 40.0, "side": 16.0, "high": 32.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.65}, "strikes": LIZARD},
+	23: {"pace": 0.75, "from": 26.0, "front": 34.0, "side": 15.0, "high": 30.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.6}, "strikes": NINJA},
+	136: {"pace": 0.75, "from": 26.0, "front": 32.0, "side": 14.0, "high": 32.0, "notice": 260.0, "see": [256.0, 256.0, 256.0], "rate": {"Attack": 1.5}, "strikes": MAGE},
+	137: {"pace": 0.75, "from": 26.0, "front": 32.0, "side": 14.0, "high": 32.0, "notice": 260.0, "see": [256.0, 256.0, 256.0], "rate": {"Attack": 1.5}, "strikes": MAGE},
+	32: {"pace": 0.75, "from": 20.0, "front": 24.0, "side": 12.0, "high": 20.0, "notice": 170.0, "see": [160.0, 160.0, 160.0], "rate": {"Attack": 1.6}, "strikes": GHOST},
+	143: {"pace": 0.0, "from": 0.0, "front": 0.0, "side": 0.0, "high": 12.0, "notice": 0.0, "see": [0.0, 0.0, 0.0], "strikes": []}}      # the heap of bones the ghosts come out of (areas/out_ost.gd)
+const BLACK_MUSHROOM := [["Spore", 0.0, 32.0, 32.0, 0.037, ""], ["Attack", 48.0, 56.0, 16.0, 0.012, "leap"], ["Attack", 0.0, 25.0, 12.0, 1.0, ""]]
+const LIZARD := [["Attack", 48.0, 80.0, 16.0, 0.018, "leap"], ["Attack", 48.0, 64.0, 16.0, 0.025, "step"], ["Attack", 0.0, 32.0, 14.0, 1.0, [["", 0.5], ["hop", 1.0]]]]
+const NINJA := [["Attack", 56.0, 64.0, 32.0, 0.037, "leap"], ["Flee", 48.0, 56.0, 32.0, 0.012, ""], ["Attack", 0.0, 27.0, 14.0, 1.0, [["step", 0.4], ["", 1.0]]]]
+const MAGE := [["Vanish", -100.0, 256.0, 128.0, 0.012, ""], ["Cast", 40.0, 112.0, 16.0, 0.03, ""], ["Attack", 0.0, 26.0, 12.0, 0.8, ""]]
+const GHOST := [["Attack", 0.0, 22.0, 11.0, 1.0, ""]]
 const MUSHROOM := [["Spore", 24.0, 32.0, 16.0, 0.05, ""], ["Attack", 0.0, 25.0, 12.0, 1.0, ""]]
 const SKELETON := [["Rush", 96.0, 144.0, 16.0, 0.037, ""], ["Attack", 48.0, 64.0, 16.0, 0.037, "leap"], ["Lunge", 40.0, 72.0, 11.0, 0.037, ""], ["Attack", 0.0, 32.0, 12.0, 1.0, [["", 0.6], ["hop", 1.0]]]]
 const KNIGHT := [["Block", 0.0, 42.0, 20.0, 0.15, ""], ["Flee", 48.0, 56.0, 8.0, 0.025, ""], ["Attack", 0.0, 34.0, 12.0, 1.0, [["hop", 0.3], ["", 1.0]]]]

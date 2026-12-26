@@ -719,6 +719,8 @@ func _setup_story(base: String, room: int) -> void:      # after the room has it
 	for t in s.things:
 		if int(t.type) == ROCK:
 			_add_rock(base, t)
+		elif not PEOPLE.has(int(t.type)):          # outdoors things with a program (areas/out_ost.gd)
+			if not gone.has(int(t.i)): _story_thing(base, t)
 		elif not gone.has(int(t.i)):
 			# everybody in a scene stands on the ground, as in the original: the duke left over the stairs in the air (user 2026-12-25).  Not those a program lifts itself (Fara at the stake)
 			t.grav = not t.prog.any(func(c): return c[0] in ["MoveUpRelative", "MoveDownRelative", "MoveUpAbs", "MoveDownAbs", "MoveToZ"]) and not int(t.type) in [53, 66, 111]
@@ -732,6 +734,8 @@ func _setup_story(base: String, room: int) -> void:      # after the room has it
 		journey.flags.erase("24.3")
 	_story_talk(room)
 	print("story: room %d, stage %d, %d play, %d hidden" % [room, _stage(), people.size(), gone.size()])
+
+func _story_thing(_base: String, _t: Dictionary) -> void: pass      # areas/out_ost.gd
 
 func _add_rock(base: String, e: Dictionary) -> void:
 	var p := Vector3(e.x, e.y, e.z)
