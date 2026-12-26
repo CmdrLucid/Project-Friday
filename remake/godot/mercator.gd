@@ -6,6 +6,7 @@ extends "res://outside.gd"
 #   638  the place at the fountain: turned away at the castle (25.0) and at Madame Yard's (24.6) he meets the girl there (5.4, acts.gd); she talks, Arthur comes out, bribes his guard and goes to Madame Yard's (5.5).
 #        Then a guest at Madame Yard's (680) tells of the fortune teller (5.6), and only then she works her spell (685, castle.gd)
 #   641  the harbour: until the night at the castle is over (20.0) an old man stands on the pier, no merchant, no sailors
+#        its dark version (643, from 32.5 until 38.1) is NO night: the Sun Stone of the lighthouse in Ryuma is stolen, the light is missing (user 2026-12-26).  Only its people are played so far, the darkness is not built
 #   475  the magic whirlwind before Mir's tower: only with the armlet (31) in, once the duke has sent him there (20.6); it is gone for good then (22.4)
 const VERSIONS := {630: [[632, "32.5"], [631, "20.0"]], 633: [[635, "32.5"], [634, "20.0"]], 641: [[644, "38.1"], [643, "32.5"], [642, "20.0"]]}      # table $00A3D8, latest first
 func _chapter(n: int) -> int:
