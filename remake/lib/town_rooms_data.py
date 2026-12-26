@@ -81,6 +81,14 @@ room(698, town=630, title="Behind the closed shop", style="brick", inner=(2, 2, 
 room(699, town=630, title="The church of Mercator", like=613)
 room(667, town=630, title="House at the wall", style="brick", inner=(1, 3, 7, 7), base=1, out=("E", 6, 6), F=["Drawers_Books 5,3 5,6 E =1,1,.66", "Low_Box 6,3 7,4 S", "Bookcase_Long 3,3 4,3 S"], shelf=[("N", 32, 62, 63)],
      when=[("until", "20.0", "kerker_things/Hatch_Shut.glb", 32, 112, 0, 0), ("when", "20.0", "kerker_things/Hatch_Open.glb", 32, 112, 0, 0)], ways=[dict(dun=646, flag="20.0", at=(32, 112), z=0, dir=(0, -1), zone=(17, 102, 47, 128), zz=(-6, 8))])
+# ---- Verla (2026-12-26): the maps of the houses of Mercator and Ryuma again in the olive bricks of the bar; own: 717 behind the shop, 722 ---------------------------------------------------------------------
+room(713, town=711, title="House in Verla", like=691, style="green", other={693: 715}); room(715, town=711, title="House in Verla, bedroom", like=693, style="green", other={691: 713})
+room(719, town=711, title="The shop of Verla", like=695, other={698: 717})
+room(717, town=711, title="Behind the shop of Verla", style="green", inner=(1, 0, 7, 9), dist=17, F=["Drawers 1,0 1,2 E", "Bookcase_Long 1,3 1,4 E =1,1,.8", "Bed 1,7 2,9 S", "Table_Small 6,4 7,5 S"], rugs=[("green", 66, 50, 126, 142)], X=[("sculptures/Knight.glb", 120, 9, 0, 0, 1)],
+     ways=[dict(room=719, at=(112, 32), z=0, dir=(-1, 0), zone=(134, 16, 166, 48), door=("E", 1, 2))])
+room(721, town=711, title="The church of Verla", like=613)
+room(722, town=711, title="House in Verla", style="green", inner=(6, 4, 13, 15), out=("S", 9, 9), dist=18, F=["Hearth 6,4 8,4 S", "Drawers 6,6 6,7 E =1,1,1", "Glass_Cabinet 6,8 6,9 E", "Bookcase_Long 10,4 10,5 E =1,1,.7", "Bed 11,4 13,5 E", "Table_Long 8,11 11,13 S"], rugs=[("green", 114, 130, 207, 239)], shelf=[("N", 97, 159, 63)])
+room(724, town=711, title="House in Verla", like=620, style="green")
 for n, k in list(R.items()):
     if "like" in k:
         o = k.pop("other", {}); new = dict(R[k.pop("like")]); new.update(k); R[n] = new

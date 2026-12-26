@@ -1,0 +1,100 @@
+{
+ "note": "made by tools/furnish.py from lib/town_rooms_data.py and the user's ROM; do not edit by hand",
+ "title": "House in Verla, bedroom",
+ "shell": "town_rooms/Room715",
+ "inner": [
+  16,
+  0,
+  112,
+  128
+ ],
+ "dist": 15.5,
+ "town": 711,
+ "ways": [
+  {
+   "rect": [
+    118,
+    96,
+    32,
+    16
+   ],
+   "z": [
+    -6,
+    6
+   ],
+   "dir": [
+    1,
+    0
+   ],
+   "room": 713
+  }
+ ],
+ "arrive": {
+  "room713": {
+   "at": [
+    104,
+    104
+   ],
+   "z": 0,
+   "dir": [
+    -1,
+    0
+   ],
+   "passes": 16
+  }
+ },
+ "in": {
+  "at": [
+   104,
+   104
+  ],
+  "z": 0,
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 16
+ },
+ "people": [],
+ "talk": {},
+ "later": [
+  {
+   "flag": "40.0",
+   "room": 716,
+   "people": [
+    {
+     "file": "townsfolk/Man_Red.glb",
+     "x": 56,
+     "y": 56,
+     "z": 0,
+     "face": 90,
+     "mode": "stroll",
+     "tall": 32,
+     "speed": 1,
+     "talk": 0
+    }
+   ],
+   "talk": {
+    "0": {
+     "lines": [
+      "04E2"
+     ]
+    }
+   }
+  }
+ ],
+ "windows": [],
+ "pieces": [
+  {"file": "town_furniture/Bed.glb", "x": 40.0, "y": 112.0, "yaw": 90},
+  {"file": "town_furniture/Bookcase_Long.glb", "x": 64.0, "y": 8.0, "yaw": 0},
+  {"file": "small_things/Stool.glb", "x": 24.0, "y": 24.0, "yaw": 0},
+  {"file": "room_things/Window_Three.glb", "x": 16.4, "y": 77.0, "z": 21.0, "yaw": 90, "wall": "W"},
+  {"file": "room_things/Vent_Strip.glb", "x": 88.0, "y": 0.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Vent_Strip.glb", "x": 104.0, "y": 0.4, "z": 63.0, "yaw": 0, "wall": "N"},
+  {"file": "room_things/Vent_Strip.glb", "x": 16.4, "y": 56.0, "z": 62.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Flower_Vase.glb", "x": 19, "y": 22.5, "z": 14.1, "yaw": 329},
+  {"file": "massan_deco/Paper_Note.glb", "x": 108.0, "y": 0.4, "z": 25.5, "yaw": 0, "wall": "N"},
+  {"file": "town_furniture/Wood_Box.glb", "x": 80.1, "y": 7.6, "z": 48.1, "yaw": 0},
+  {"file": "massan_deco/Paper_Note.glb", "x": 16.4, "y": 36.0, "z": 21.5, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 16.4, "y": 100.0, "z": 21.5, "yaw": 90, "wall": "W"}]
+}

@@ -43,6 +43,7 @@ func _fit_spec() -> void:
 			version = int(l.room)
 			spec.people = l.people
 			spec.talk = l.talk
+			if l.has("shop"): spec.shop.merge(l.shop, true)      # 719: the keeper is well again
 			break
 
 func _story_talk(_room: int) -> bool: return super(number)      # all versions of a room share their list of speakers
