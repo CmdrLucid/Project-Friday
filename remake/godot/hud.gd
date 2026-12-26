@@ -30,6 +30,16 @@ func _ready() -> void:
 			img.generate_mipmaps()
 			icons[n] = ImageTexture.create_from_image(img)
 
+var poison := 0                       # how many hearts it will still take
+var flash := 0.0                      # violet over the picture when it bites
+var poison_t := 0.0
+func show_poison(n: int) -> void:
+	if n == 0 and poison == 0 and flash <= 0.0: return
+	poison = n
+	poison_t += 1.0 / 60.0
+	flash = maxf(0.0, flash - 0.05)
+	queue_redraw()
+
 func show_values(now: float, most: int, golds: int) -> void:
 	if is_equal_approx(now, life) and most == life_max and golds == gold:
 		return
@@ -102,9 +112,21 @@ func _text(at: Vector2, t: String, size: int, col := TEXT) -> void:
 	draw_string(font, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
 
 func _draw() -> void:
+	if flash > 0.0: draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color(0.55, 0.20, 0.75, 0.30 * flash))
 	# ---- life, top left: no box (user 2026-12-23), the tiers of the classic game (look.gd) ----
 	var w := Look.hearts(self, Vector2(22, 20), 3.6, life, life_max)
-	_text(Vector2(22 + w + 14.0, 22 + Look.hearts_high(life_max, 3.6) / 2.0 + 7.0), "%d/%d" % [ceili(life - 0.001), life_max], 26)
+	var at := Vector2(22 + w + 14.0, 22 + Look.hearts_high(life_max, 3.6) / 2.0 + 7.0)
+	var said := "%d/%d" % [ceili(life - 0.001), life_max]
+	_text(at, said, 26, Color(0.80, 0.52, 1.0) if poison > 0 else TEXT)
+	if poison > 0:                         # poisoned: violet bubbles rise behind the number
+		var x := at.x + font.get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x + 16.0
+		for i in 3:
+			var u := fposmod(poison_t * 0.55 + i * 0.37, 1.0)
+			var c := Vector2(x + i * 9.0 + 2.0 * sin(poison_t * 3.0 + i * 2.0), at.y + 2.0 - 24.0 * u)
+			var r := (3.0 + 2.2 * (i % 2)) * (0.6 + 0.5 * u)
+			draw_circle(c, r + 1.5, Color(0.12, 0.02, 0.18, 0.8 * (1.0 - u)), true, -1, true)
+			draw_circle(c, r, Color(0.72, 0.36, 0.95, 1.0 - u * u), true, -1, true)
+			draw_circle(c - Vector2(r, r) * 0.3, r * 0.3, Color(1, 0.9, 1, 1.0 - u), true, -1, true)
 	# ---- discs, top right (modern HUD: sword left, the item beside it) ----
 	var vw := get_viewport_rect().size.x
 	# the triangle of the modern HUD (patch_modernhud.py: sword left, Quick 1 on top, Quick 2 right, 16 px apart at radius 10)

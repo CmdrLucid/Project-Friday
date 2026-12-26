@@ -4,10 +4,6 @@ extends "res://dungeon.gd"
 # monsters, Miro who looks like Nigel, the priest's goods and the two fights at the top.
 
 const LOOK := {   # as OTHER in route.gd: units per pass, distance he strikes from, reach ahead / to the sides, height, sees him from
-	35: {"pace": 0.75, "from": 25.0, "front": 32.0, "side": 14.0, "high": 32.0, "notice": 150.0},      # mummy
-	38: {"pace": 0.78, "from": 32.0, "front": 44.0, "side": 14.0, "high": 34.0, "notice": 190.0},      # unicorn
-	44: {"pace": 0.95, "from": 24.0, "front": 30.0, "side": 14.0, "high": 28.0, "notice": 190.0},      # chest that is a monster
-	149: {"pace": 0.95, "from": 22.0, "front": 26.0, "side": 16.0, "high": 26.0, "notice": 230.0},     # spectre
 	0: {"pace": 0.95, "from": 34.0, "front": 36.0, "side": 15.0, "high": 32.0, "notice": 999.0},       # Miro
 	124: {"pace": 1.1, "from": 0.0, "front": 0.0, "side": 0.0, "high": 40.0, "notice": 999.0}}         # Mir
 const LIFT_UP := {755: [751, 178.0], 759: [764, 160.0]}      # RoomClimbDestination $00A35A: standing on the lift, higher than the walls (g_RoomMaxHeight): the room above
@@ -263,6 +259,16 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 		return
 	if d.has("box"):                          # still a chest
 		if _wakes(d, to): _open_up(d)
+		return
+	if d.type == 44 and d.act in ["Stand", "Walk"] and d.chase and to.length() > 128.0:      # far away it is a chest again ($1A9B9E)
+		var hp: int = d.health
+		var ahead := Vector2(sin(d.face), cos(d.face))
+		for k in 4: if DIRS[k].dot(ahead) > 0.7: d.dir_nr = k
+		_disguise(assets_base, d, {"dir": d.dir_nr})
+		d.health = hp
+		d.chase = false
+		d.struck = -1
+		_act(d, "Stand")
 		return
 	super(d, to)
 	if d.type == 149 and d.has("node") and not _out(d): d.pos.z = d.floor + 7.0 + 3.0 * sin(d.f * 0.09 + d.i)      # it hovers

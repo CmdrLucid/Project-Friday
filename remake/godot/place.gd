@@ -201,6 +201,15 @@ func _quick(item: String) -> void:
 		journey.bag = bag
 		_play("heal")
 		print("quick: Dahl drunk, %d left" % bag.dahl)
+	if item == "detox_grass":                # ItemUseDetoxGrass $00871A
+		if not journey.has("poison"):
+			_play("move")
+			return
+		journey.erase("poison")
+		bag.detox_grass = int(bag.detox_grass) - 1
+		journey.bag = bag
+		_play("heal")
+		return
 	if not item in Menu.USABLE: _play("move")      # nothing happens
 	if item == "ekeeke":
 		# ItemUseEkeEke / EkeEkeHealthRecover $0086FA: half the max life, at least 10 hearts, then SND_HealthRecover2 $5A (used even when full, as there)
@@ -285,6 +294,7 @@ func _physics_process(dt: float) -> void:
 	if hud:
 		var v := _hud_values()
 		hud.show_values(v[0], v[1], v[2])
+		hud.show_poison(int(journey.poison.left) if journey.has("poison") else 0)
 		hud.show_items(int(journey.get("bag", {}).get(_slot(0), 0)), HUD_PICS.get(_slot(1), _slot(1)), HUD_PICS.get(_slot(0), _slot(0)), int(journey.get("bag", {}).get(_slot(1), 0)))
 	if walk_left > 0:
 		walk_left -= 1

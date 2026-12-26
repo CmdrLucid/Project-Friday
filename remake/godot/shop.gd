@@ -15,7 +15,7 @@ const DEALS := {   # message ids: show = lifted, ask = on the counter, yes, poor
 	"night": {"show": ["0078"], "ask": ["0079"], "yes": ["007A"], "poor": ["007C"], "no": ["007D"], "after": ["007B"]},
 	"map": {"show": ["007E"], "ask": ["007F"], "yes": [], "poor": [], "no": []},
 	# the church books (shoptable_specialitems: Detox / Anti-Curse / Awakening book, HandleStatusCure $024F60; Record book, RequestGameSaveMsg ..
-	# ConfirmGameStopMsg). The remake knows no poison, curse or hallucination yet: the priest says what the original says then (no treatment needed).
+	# ConfirmGameStopMsg). The remake knows poison (training.gd _poisoned, 2026-12-26), no curse and no hallucination yet: else the priest says what the original says then (no treatment needed).
 	"detox": {"show": ["005C"], "ask": ["0065"]}, "curse": {"show": ["0066"], "ask": ["006A"]}, "awake": {"show": ["006B"], "ask": ["006F"]},
 	"record": {"show": ["0070"], "ask": ["0071"], "yes": ["0072", "0073"], "poor": ["0072", "0073"], "no": ["0074"]},
 	"continue": {"ask": ["0075"], "yes": ["0076"], "no": ["0077"]}}
@@ -36,6 +36,7 @@ var throw_f := -1.0
 var throw_far := false
 var heaps: Array = []
 var puff: Node3D
+const CURE := 10
 const BOOKS := ["detox", "curse", "awake", "record"]
 const PURSE := 200                    # golds at the start, until enemies leave their money bags
 const ARM := 15.0                   # from his middle to the ware
@@ -510,6 +511,10 @@ func _ask(w: Dictionary) -> void:
 	var t: Dictionary = deals[w.deal]
 	deal = w.deal
 	deal_count = 1
+	if w.deal == "detox" and journey.has("poison"):      # HandleStatusCure $024F60; the book costs 10 in ItemProperties, 10 is what he asks
+		w.price = CURE
+		_keeper_says(["005D", "005E"], w, {"yes": ["005F", "0060", "0061"] if journey.gold >= CURE else ["0062", "0064"], "no": ["0063", "0064"]})
+		return
 	# Buy Quantity as in our original build (tools/patch_buyqty.py, user 2026-12-22: here too): after Yes he says how many,
 	# at most min(room left in the bag, golds / price, 9); never for the Life Stock (one heart each) or the inn and the map
 	count_max = 1
@@ -594,6 +599,10 @@ func _deal_done() -> void:                # the keeper has said everything about
 		return
 	if what in BOOKS:
 		_home(w)                              # the book goes back on its bench
+		if what == "detox" and journey.has("poison") and talk_yes and journey.gold >= CURE:
+			_pay(CURE)
+			journey.erase("poison")
+			_play("heal")
 		if what == "record" and talk_yes:
 			_save_game()
 			deal = "continue"

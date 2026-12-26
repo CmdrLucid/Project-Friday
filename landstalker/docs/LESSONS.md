@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1107
-  - 811 entries, newest at the END; the last 12: 1095 (2026-12-25, remake) The robot command act goes...; 1096 (2026-12-26, remake) A small trial land (probe)...; 1097 (2026-12-26, remake) Test joined rooms door by...; 1098 (2026-12-26, remake) Rock and lens: compute for...; 1099 (2026-12-26, remake) What was built to fade int...; 1100 (2026-12-26, remake) Slow although the graphics...; 1101 (2026-12-26, classic) A translator's change tha...; 1102 (2026-12-26, remake) How an enemy fights: read...; 1103 (2026-12-26, remake) Curved blade: measure wher...; 1104 (2026-12-26, remake) Clouds, spores, dust: soft...; 1105 (2026-12-26, remake) Robot god keeps safe above...; 1106 (2026-12-26, remake) Trial assets: cp -al of th...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1109
+  - 813 entries, newest at the END; the last 12: 1097 (2026-12-26, remake) Test joined rooms door by...; 1098 (2026-12-26, remake) Rock and lens: compute for...; 1099 (2026-12-26, remake) What was built to fade int...; 1100 (2026-12-26, remake) Slow although the graphics...; 1101 (2026-12-26, classic) A translator's change tha...; 1102 (2026-12-26, remake) How an enemy fights: read...; 1103 (2026-12-26, remake) Curved blade: measure wher...; 1104 (2026-12-26, remake) Clouds, spores, dust: soft...; 1105 (2026-12-26, remake) Robot god keeps safe above...; 1106 (2026-12-26, remake) Trial assets: cp -al of th...; 1107 (2026-12-26, remake) After the last change of c...; 1108 (2026-12-26, remake) New colours of a figure bu...
 
 <!-- /TOC -->
 
@@ -1104,3 +1104,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-26, remake) Clouds, spores, dust: soft billboards + fine dust, no little spheres (user: 'feste Blasen').
 - (2026-12-26, remake) Robot `god` keeps `safe` above 0 and enemies that wait for that never strike: test fights with `life:90`.
 - (2026-12-26, remake) Trial assets: `cp -al` of the asset folder + `cp --remove-destination` for the new files; never let Blender write into the linked copy (it would change the live file).
+- (2026-12-26, remake) After the last change of code run ALL fight rooms once more and grep the logs for SCRIPT ERROR: the robot reported 'all down' although the unicorn threw an error in every pass.
+- (2026-12-26, remake) New colours of a figure built by a script: run the script again with other colours; recolouring the finished picture is only good for figures of one material (golem).

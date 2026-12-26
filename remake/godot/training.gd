@@ -241,7 +241,7 @@ func _ready() -> void:
 	cl.add_child(row)
 	_setup_arc(base)
 	_setup_audio(base)
-	for name in ["foe_hit", "foe_die", "hurt", "gold", "found", "heal"]:   # the original effects $67 (EnemyHit1), $66 (EnemyDie1), $61 (NigelHit1), $6A (PickupMoney), tools/game_sounds.py
+	for name in ["foe_hit", "foe_die", "hurt", "gold", "found", "heal", "clang", "poison", "throw", "magic"]:   # the original effects $67 (EnemyHit1), $66 (EnemyDie1), $61 (NigelHit1), $6A (PickupMoney), tools/game_sounds.py
 		var w := base.path_join("sounds/%s.wav" % name)
 		if FileAccess.file_exists(w):
 			var pl := AudioStreamPlayer.new()
@@ -435,6 +435,7 @@ func _update_npcs() -> void:
 		ready_id = -1
 	focus.tick(slow > 0, ready_left > 0 and ready_id < 0, skel, ARC_SHADER)
 	_move_bags()
+	_poison_works()
 	_heal_or_fall()
 
 # ---- money bags ------------------------------------------------------------------------------------------------------
@@ -583,6 +584,28 @@ func _draw_foe(d: Dictionary, p: Vector3) -> void:
 		d.node.scale = Vector3.ONE * (smoothstep(0.0, 26.0, d.f) * 0.98 + 0.02 if d.act == "Born" else 1.0)
 
 # ---- fighting ----------------------------------------------------------------------------------------------------------
+func _parried(_d: Dictionary) -> bool: return false      # route.gd: knights
+
+# ---- poison (AddStatusEffect $017770, ProcessPlayerStatus $016602): a heart at the first step and then every 128 passes in which he walks, eight times; Detox Grass or a priest takes it away -----
+const POISON_STEP := 170              # passes of walking (128 there)
+func _poisoned() -> void:
+	journey.poison = {"left": 8, "n": 0}
+	_play("poison")
+	_blow(4, 0.05, 0.4, 0.5, 0.2)
+	if testing: print("training: pass %d poisoned" % pass_no)
+
+func _poison_works() -> void:
+	if not journey.has("poison") or leaving != "" or talk_mode != "" or walk_left > 0 or health <= 0 or Vector2(pos.x - prev_pos.x, pos.y - prev_pos.y).length() < 0.3: return
+	if int(journey.poison.n) % POISON_STEP == 0:
+		health = maxi(0, health - 256)
+		journey.poison.left = int(journey.poison.left) - 1
+		_play("poison")
+		if hud: hud.flash = 1.0
+		_show_hearts()
+		if testing: print("training: pass %d poison, hearts %.2f, %d to come" % [pass_no, health / 256.0, journey.poison.left])
+	journey.poison.n = int(journey.poison.n) + 1
+	if int(journey.poison.left) <= 0: journey.erase("poison")
+
 func _strike() -> void:
 	var now := "Stab" if stab_f >= 0.0 else "Air" if cut != "" and air_stroke else cut
 	var f := stab_f if stab_f >= 0.0 else cut_f
@@ -608,6 +631,13 @@ func _strike() -> void:
 		if to.dot(ahead) < s.back or to.dot(ahead) > s.front or absf(to.cross(ahead)) > s.side or absf(d.pos.z - pos.z) > 30.0:
 			continue
 		d.struck = stroke_id
+		if _parried(d):
+			_play("clang")
+			hits += 1
+			var back := to.normalized() if to.length() > 1.0 else ahead
+			impact.burst(Vector3(d.pos.x - back.x * 9.0 - ORIGIN.x, FLOOR + d.pos.z + 20.0, d.pos.y - back.y * 9.0 - ORIGIN.y), Vector3(-back.x, 0, -back.y), 1.3)
+			if testing: print("training: pass %d %s parried by type %d" % [pass_no, now, d.type])
+			continue
 		d.health -= roundi(_stroke_power(d) * s.share * (2.0 if twice else 1.0))
 		d.since = 0
 		var away := to.normalized() if to.length() > 1.0 else ahead
@@ -743,6 +773,7 @@ func _heal_or_fall() -> void:
 			print("training: pass %d EkeEke eaten, %d left" % [pass_no, journey.bag.ekeeke])
 	if health <= 0 and leaving == "":
 		# practice: no game over, Nigel starts again at the cave with full hearts
+		journey.erase("poison")
 		leaving = scene_file_path         # the same place again (orcs.gd too)
 		left = 0
 		health = _max_hearts() * 256

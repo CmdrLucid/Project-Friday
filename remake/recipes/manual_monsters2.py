@@ -81,7 +81,7 @@ def unicorn(name, sk, skl, skd, mane_, manel, arm_, arml, armd, brass):
     info['like'] = (28, 12); info['face'] = (0, -7, 29.5); info['facew'] = 19
     r = finish(name, F, sword, dict(Metal_Chest='Chest', Hair=lambda g, p: (lambda q: {'Head': q, 'Chest': 1-q})(step(22.5, 29.5, p.z))), {}, {'Metal_': (.45, .42)}, neck=(26.4, 3.0), wmetal={'Metal_': (.55, .32)}, blade=(0, 1, 0))
     mv = Moves(r, .10, ((-1.4, -5.8, -5.8), (-.12, -.30, .95), (-.8, .7, -.4)), 1.0, .4, .8, .5, l=tuple(r.L0['.L']+V((-.2, -1.6, 1.0))), edge=(0, -1, .1), wide=.8, low=.7)
-    mv.run([slash(mv, 1.05), mv.hit()], (20, 31), marks=dict(hit_at=31/60)); blade_check(r); blade_check(r, 'Attack', 22)
+    mv.run([slash(mv, 1.05), thrust(mv, up=.66), mv.hit()], (20, 31), marks=dict(hit_at=31/60)); blade_check(r); blade_check(r, 'Attack', 22); wrist(r, 'Lunge', (7, 13, 20, 30))
 
 
 # ---- NINJA (types 23 to 25): crouched in a loose dark robe, small smooth skull for a mask, spiked bowl on the crown, bone balls on the knees, bone toe caps, wound forearms, very long thin sword --------------------------------------
@@ -184,7 +184,8 @@ def mummy(name, cl, cld, cll, hand, glow):
     r = finish(name, F, None, dict(Glow='Head'), {'Body': .7}, None, neck=(26.0, 2.0))
     mv = Moves(r, .10, None, 1.8, .7, .35, .3, l=(1.6, -5.6, -10.2), rr=(-1.0, -9.2, -7.6), breath=.7, wide=.8, low=.6)
     A = mv.keys('Attack', [(0, {}, 's'), (18, dict(r=(-1.6, -2.6, 11.0), rp=(-1, .2, .1), chest=(-.12, 0, -.20), hip=(0, .9, -1.0)), 's'), (30, dict(r=(-1.4, -2.0, 11.4), rp=(-1, .2, .1), chest=(-.15, 0, -.24), hip=(0, 1.1, -1.1)), 's'), (38, dict(r=(1.0, -11.6, -3.8), rp=(-1, .3, -.2), chest=(.34, 0, .24), hip=(0, -1.8, -1.6), fr=(-4.2, -2.4, 0, 0, 0)), 'i'), (46, dict(r=(1.4, -10.2, -6.8), rp=(-1, .3, -.2), chest=(.38, 0, .28), hip=(0, -1.9, -1.9), fr=(-4.2, -2.4, 0, 0, 0)), 'o'), (72, {}, 's')])
-    mv.run([A, mv.hit()], (28, 39), marks=dict(hit_at=38/60))
+    G_ = dict(r=(1.4, -11.4, -2.0), rp=(-1, .3, -.3), l=(-1.4, -11.4, -2.0), lp=(1, .3, -.3), chest=(.30, 0, 0), hip=(0, -1.6, -1.2), head=(-.20, 0, 0))      # Grab: both arms round him (EnemyAI_Mummy1 $1A7B0E state $24: sucks a little life as long as he stays)
+    mv.run([A, mv.keys('Grab', [(0, {}, 's'), (10, G_, 'i'), (22, dict(G_, chest=(.36, .05, .06)), 's'), (34, dict(G_, chest=(.36, -.05, -.06)), 's'), (46, G_, 's'), (60, {}, 's')]), mv.hit()], (28, 39), marks=dict(hit_at=38/60))
 
 
 # ---- GOLEM = 'Taurus Golem' (types 146 to 148; statues 119, 139, 163, 164): a BULL of polished boulders: ball shoulders higher than the head, horns, broad snout, round breast and belly, arms to the knees, huge striped toes ------------
@@ -493,4 +494,5 @@ def spectre(name, g, gl, gd, glow):
         for n, s in SIDES.items(): L['Arm'+n] = rz(-s*(.10*sin(2*a)+op))@ry(-s*.10*sin(2*a+.6)); L['Claw'+n] = rx(.10*sin(2*a-.6)-.7*op)@rz(s*.5*op)
         return c.pose(L)
     def cut(f): p = step(0, 18, f)*(1-step(24, 30, f)); q = step(24, 30, f)*(1-step(42, 66, f)); return mv(f, 66, -.25*p+.40*q, -.6*p+.70*q, -.10*p+.95*q, (0, 2*p-6*q, 1.5*p-1.0*q))
-    ship(c, [('Stand', 120, lambda f: mv(f, 120)), ('Walk', 80, lambda f: mv(f, 80, .24, -.1)), ('Hit', 26, lambda f: mv(0, 26, -.35*sin(pi*f/26), -.4*sin(pi*f/26), 0, (0, 2.5*sin(pi*f/26), 0))), ('Attack', 66, cut)], size=(300, 290), width=42, centre=(0, -1, 14), marks=dict(hit_at=29/60), pictures=[('a', 'Stand', 0, -28, 10), ('b', 'Stand', 40, 150, 14), ('c', 'Walk', 25, 60, 8), ('d0', 'Attack', 20, 40, 10), ('d1', 'Attack', 32, 40, 10)])
+    def cast(f): p = step(0, 40, f)*(1-step(58, 62, f)); q = step(58, 62, f)*(1-step(72, 92, f)); return mv(f, 92, -.18*p+.22*q, .95*p-.3*q, .5*p+.2*q, (.12*p*sin(f*1.9), 1.5*p-3*q, 2.0*p))      # EnemyAI_Spectre1 $1AD352 state $22: spreads its claws, trembles, lets the shot go at 60
+    ship(c, [('Stand', 120, lambda f: mv(f, 120)), ('Walk', 80, lambda f: mv(f, 80, .24, -.1)), ('Hit', 26, lambda f: mv(0, 26, -.35*sin(pi*f/26), -.4*sin(pi*f/26), 0, (0, 2.5*sin(pi*f/26), 0))), ('Attack', 66, cut), ('Cast', 92, cast)], size=(300, 290), width=42, centre=(0, -1, 14), marks=dict(hit_at=29/60), pictures=[('a', 'Stand', 0, -28, 10), ('b', 'Stand', 40, 150, 14), ('c', 'Walk', 25, 60, 8), ('d0', 'Attack', 20, 40, 10), ('d1', 'Attack', 32, 40, 10)])

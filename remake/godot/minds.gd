@@ -1,0 +1,283 @@
+extends RefCounted
+# What the enemies of the original can do beside walking and striking (EnemyAI_* read and watched frame by frame in the running original, 2026-12-26; user: 'mach die offenen Punkte').  g = the place (route.gd), d = the enemy.
+#   Block          knights: only while Nigel strikes, the blade across, nothing hurts them (EnemyAI_Knight1 $1A6EE4 state $22)
+#   Unwind Heap Rise   mummies fall into a heap of bandages, lie in wait and wind themselves up again when he is within 48 (EnemyAI_Mummy1 $1A7B0E state $22)
+#   Grab           mummies: arms round him, a quarter of a heart every 40 passes there as long as he stays before them (state $24)
+#   Guard Dodge    unicorns: sway three or four cells away while he looks at them; jump back from his stroke (EnemyAI_Unicorn1 $1A8B3E states $20 $22)
+#   Pounce OnHead  chests with a mouth jump on his head and bite, a heart every 30 passes there, until he walks out from under them (EnemyAI_Mimic1 $1A9B52 states $21 $23)
+#   Vanish Hidden Appear  spectres go out of sight, come up to him and are there again;  Cast: a shot (EnemyAI_Spectre1 $1AD352)
+#   Leap           a jump over two cells (giants, orcs.gd has its own)
+const TIME := 0.75
+const OWN := ["Block", "Unwind", "Grab", "Pounce", "Vanish", "Cast", "Leap", "Flee", "Rush"]
+const FREE := ["Block", "Unwind", "Vanish", "Flee"]      # no strikes: they do not wait for the others
+const Spores := preload("res://spores.gd")
+const DOWN := 32.0                    # passes until a mummy lies there (24 there)
+const UP := 22.0
+const FADE := 12.0
+const ON_HEAD := 15.0                 # so high its feet are when the mouth has his head: the legs hang down on him
+
+static func striking(g) -> bool: return g.cut != "" or g.stab_f >= 0.0
+static func looks_at(g, to: Vector2) -> bool: return absf(angle_difference(g.facing, atan2(-to.x, -to.y))) < 0.87
+
+static func safe(d: Dictionary) -> bool:      # no target now
+	return d.act in ["Heap", "Hidden", "Dodge"] or d.act in ["Unwind", "Vanish"] and d.f > 6.0 or d.act in ["Rise", "Appear"] and d.f < 8.0
+
+static func drain(g, d: Dictionary, n: int) -> void:      # RemoveHealth: neither his armour nor the time after a hit helps
+	g.health = maxi(0, g.health - n)
+	g._play("hurt")
+	g._show_hearts()
+	g._blow(0, 0.03, 0.4, 0.3, 0.12)
+	if g.testing: print("pass %d drained by type %d, hearts %.2f" % [g.pass_no, d.type, g.health / 256.0])
+
+static func tick(g, d: Dictionary) -> void:      # every pass, whatever it does
+	if d.has("shy"): d.shy = maxi(0, int(d.shy) - 1)
+	if not d.has("wisp") or not d.wisp.visible: return
+	var w: Node3D = d.wisp
+	d.wisp_f += 1
+	d.wisp_at += Vector3(d.wisp_dir.x, d.wisp_dir.y, 0.0) * 1.9
+	var p: Vector3 = d.wisp_at
+	w.position = g._at(p.x, p.y, p.z)
+	w.scale = Vector3.ONE * (1.0 + 0.16 * sin(d.wisp_f * 0.6))
+	var floor_ = g._cell_top(p.x, p.y)
+	var hit: bool = absf(p.x - g.pos.x) < 11.0 and absf(p.y - g.pos.y) < 11.0 and p.z > g.pos.z - 4.0 and p.z < g.pos.z + 34.0
+	if hit and g._untouchable():
+		g._narrow(d)
+		hit = false
+	elif hit: g._hurt(d)
+	if hit or d.wisp_f > 110 or floor_ == null or floor_ > p.z:
+		g.impact.dust(w.position)
+		w.visible = false
+
+static func _wisp(g, d: Dictionary) -> void:
+	if not d.has("wisp"):
+		if Spores.shader == null:
+			Spores.shader = Shader.new()
+			Spores.shader.code = Spores.SHADER
+		var n := Node3D.new()
+		for e in [[9.0, Color(0.55, 0.62, 1.0, 0.55)], [5.0, Color(0.80, 0.86, 1.0, 0.9)], [2.6, Color(1.4, 1.4, 1.5, 1.0)]]:
+			var mm := MultiMesh.new()
+			var q := QuadMesh.new()
+			q.size = Vector2(2.0, 2.0)
+			var m := ShaderMaterial.new()
+			m.shader = Spores.shader
+			q.material = m
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_colors = true
+			mm.mesh = q
+			mm.instance_count = 1
+			mm.set_instance_transform(0, Transform3D(Basis().scaled(Vector3.ONE * e[0]), Vector3.ZERO))
+			mm.set_instance_color(0, e[1])
+			var i := MultiMeshInstance3D.new()
+			i.multimesh = mm
+			i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			n.add_child(i)
+		g.world.add_child(n)
+		d.wisp = n
+	d.wisp_f = 0
+	d.wisp_dir = Vector2(sin(d.face), cos(d.face))
+	d.wisp_at = Vector3(d.pos.x + d.wisp_dir.x * 12.0, d.pos.y + d.wisp_dir.y * 12.0, d.floor + 16.0)
+	d.wisp.position = g._at(d.wisp_at.x, d.wisp_at.y, d.wisp_at.z)
+	d.wisp.visible = true
+	g._play("magic")
+
+static func _gone(g, d: Dictionary) -> void: g.npcs.erase(d)
+static func _back(g, d: Dictionary) -> void: if not d in g.npcs: g.npcs.append(d)
+static func _turn(d: Dictionary, to: Vector2, k := 0.14) -> void: d.face = lerp_angle(d.face, atan2(to.x, to.y), k)
+
+static func can(g, d: Dictionary, what: String) -> bool:      # besides distance and dice
+	if what == "Block": return striking(g) and looks_at(g, Vector2(g.pos.x - d.pos.x, g.pos.y - d.pos.y))
+	if what == "Cast": return not d.has("wisp") or not d.wisp.visible
+	return true
+
+# true = that is all it does in this pass
+static func move(g, d: Dictionary, to: Vector2) -> bool:
+	var far := to.length()
+	match d.act:
+		"Block":
+			_turn(d, to, 0.2)
+			if d.f == 2.0 and g.testing: print("pass %d foe %d: Block" % [g.pass_no, d.type])
+			if d.f >= 23.0 / TIME: g._act(d, "Stand")
+		"Unwind":
+			if d.f >= DOWN:
+				_gone(g, d)
+				g._act(d, "Heap")
+		"Heap":
+			if g._awake(d, to, 48.0, 48.0, 48.0) and maxf(absf(to.x), absf(to.y)) < 48.0 and far > 17.0 and g._npc_at(d.pos.x, d.pos.y, d.floor, d) == null:
+				_back(g, d)
+				d.face = atan2(to.x, to.y)
+				g._act(d, "Rise")
+		"Rise":
+			if d.f >= UP:
+				g._act(d, "Stand")
+				d.wait = 2
+		"Grab":
+			var a: Vector2 = g._ahead(d, to)
+			var held: bool = d.f >= 10.0 and a.x > -4.0 and a.x < 27.0 and a.y < 15.0 and absf(g.pos.z - d.floor) < 20.0 and not g._untouchable()
+			if d.f < 10.0: _turn(d, to, 0.25)
+			elif d.f == 10.0 and not held or d.f > 10.0 and not held:
+				g._act(d, "Stand")
+				d.wait = 24
+			elif int(d.f - 10.0) % 53 == 0:
+				drain(g, d, 64)
+				if d.f == 10.0: g._play("throw")
+		"Guard":
+			_turn(d, to, 0.2)
+			if d.f >= 21.0: g._act(d, "Stand")
+		"Dodge":
+			if d.f == 1.0 and g.testing: print("pass %d foe %d: Dodge" % [g.pass_no, d.type])
+			if d.f < 21.0: g._slide(d, -Vector2(sin(d.face), cos(d.face)) * 1.5)
+			d.walk_f -= 1.5 / float(d.get("stride", 0.42)) * 0.5
+			if d.f >= 24.0:
+				g._act(d, "Stand")
+				d.wait = 4
+		"Leap":
+			d.air = true
+			var u: float = d.f / g.LEAP_LONG
+			d.pos.z = g.LEAP_HIGH * 4.0 * u * (1.0 - u)
+			g._slide(d, d.dir * TIME)
+			if u >= 1.0:
+				d.pos.z = 0.0
+				g._play("land")
+				g.impact.dust(g._at(d.pos.x, d.pos.y, d.floor))
+				g._act(d, "Stand")
+				d.wait = 6
+		"Pounce":
+			if d.f < 9.0:
+				_turn(d, to, 0.3)
+				return true
+			var u: float = (d.f - 9.0) / 32.0
+			var top: float = g.pos.z - d.floor + ON_HEAD
+			d.air = true
+			d.pos.z = maxf(0.0, top * u + 4.0 * 38.0 * u * (1.0 - u))
+			var step := to.limit_length(1.7)
+			if d.pos.z > g.pos.z - d.floor + 26.0 or far < 22.0 and u > 0.5:      # over him: nothing in its way
+				d.pos.x += step.x
+				d.pos.y += step.y
+			else: g._slide(d, step)
+			if u > 0.8 and far < 11.0 and d.pos.z < top + 14.0:
+				if g._untouchable():
+					g._narrow(d)
+					_fall_off(g, d)
+				elif g.leaving == "":
+					_gone(g, d)
+					g._act(d, "OnHead")
+			elif u >= 1.0: _fall_off(g, d)
+		"OnHead":
+			d.pos.z = g.pos.z - d.floor + ON_HEAD + 1.2 * absf(sin(d.f * 0.35))
+			d.air = true
+			if int(d.f) % 40 == 1: drain(g, d, 256)
+			if far > 13.0 or not g.grounded or g._untouchable() or g.leaving != "" or g.health <= 0: _fall_off(g, d)
+		"Vanish":
+			if d.f >= FADE:
+				_gone(g, d)
+				d.node.visible = false
+				g._act(d, "Hidden")
+		"Hidden":
+			_turn(d, to, 0.3)
+			if far > 26.0: g._slide(d, to.normalized() * TIME * 1.3)
+			if d.f >= 40.0 and far > 18.0 and g._npc_at(d.pos.x, d.pos.y, d.floor, d) == null:
+				_back(g, d)
+				d.node.visible = true
+				g._act(d, "Appear")
+		"Appear":
+			_turn(d, to, 0.3)
+			if d.f >= FADE:
+				g._act(d, "Stand")
+				d.wait = 6
+		"Cast":
+			if d.f < 50.0: _turn(d, to, 0.1)
+			if d.f == 60.0: _wisp(g, d)
+			if d.f >= 92.0:
+				g._act(d, "Stand")
+				d.wait = 10
+		_: return false
+	return true
+
+static func _fall_off(g, d: Dictionary) -> void:
+	var away := Vector2(d.pos.x - g.pos.x, d.pos.y - g.pos.y)
+	d.push = (away.normalized() if away.length() > 1.0 else Vector2(sin(g.facing), cos(g.facing))) * 16.0
+	_back(g, d)
+	g._act(d, "Stand")
+	d.wait = 34
+
+static func guards(g, d: Dictionary, to: Vector2) -> void:      # his stroke comes: the knight parries, the unicorn jumps back
+	if g.safe > 0 or not striking(g) or not looks_at(g, to) or to.length() > 48.0: return
+	var a: Vector2 = g._ahead(d, to)
+	if a.x < 0.0 or a.y > 20.0: return
+	if d.look.get("mind", "") == "unicorn":
+		if int(d.get("shy", 0)) == 0 and g.dice.randf() < 0.2:
+			d.shy = 90
+			g._act(d, "Dodge")
+	elif not d.look.strikes.is_empty() and d.look.strikes[0][0] == "Block" and g.dice.randf() < 0.15 * TIME:
+		g._act(d, "Block")
+
+# the unicorn thinks about where he looks (EnemyAI_Unicorn1 sub_1A8B9A, sub_1A8C1E, sub_1A8C9E); true = done for this pass
+static func unicorn(g, d: Dictionary, to: Vector2) -> bool:
+	var far := to.length()
+	var a: Vector2 = g._ahead(d, to)
+	var eye := looks_at(g, to)
+	d.burst = maxi(0, int(d.get("burst", 0)) - 1)
+	if g.safe > 0: return false
+	if far < 42.0 and a.x > 0.0 and a.y < 16.0 and eye and striking(g):
+		if int(d.get("shy", 0)) == 0 and g.dice.randf() < 0.2:      # there he jumps back nearly every time: own, so that a stroke gets through now and then
+			d.shy = 90
+			g._act(d, "Dodge")
+			return true
+		return false
+	if far < 40.0 and a.x > 0.0 and a.y < 13.0 and g._striking() < g.AT_ONCE and (eye or far < 32.0):
+		d["with"] = "" if far > 30.0 else "still"
+		g._act(d, "Lunge")
+		if g.testing: print("foe %d: Lunge %s from %.0f" % [d.type, d["with"], far])
+		return true
+	if far > 48.0 and far < 64.0 and eye and d.burst == 0:
+		if g.dice.randf() < 0.2:
+			g._act(d, "Guard")
+			return true
+		d.burst = 21
+	return false
+
+# ---- what is seen ----------------------------------------------------------------------------------------------------------------------------------------------------
+static func clip(act: String) -> String:
+	return {"Unwind": "Stand", "Heap": "Stand", "Rise": "Stand", "Guard": "Stand", "Dodge": "Walk", "Leap": "Walk", "Pounce": "Attack", "OnHead": "Attack", "Vanish": "Stand", "Hidden": "Stand", "Appear": "Stand"}.get(act, act)
+
+static func frame(act: String, now: float) -> float:      # of the clip, -1 = as usual
+	match act:
+		"Grab": return minf(now, 10.0) if now < 10.0 else 10.0 + fposmod(now - 10.0, 36.0)
+		"Pounce": return minf(now * 0.75, 30.0)
+		"OnHead": return 32.0 + 8.0 * sin(now * 0.35)
+		"Guard": return 45.0 + 45.0 * sin(now * 0.3)
+	return -1.0
+
+static func _fade(d: Dictionary, k: float) -> void:
+	if not d.has("parts"): d.parts = d.node.find_children("*", "GeometryInstance3D", true, false)
+	for m in d.parts: m.transparency = 1.0 - k
+
+const HEAPS := {35: "White", 36: "Green", 37: "Red"}
+static func draw(g, d: Dictionary, p: Vector3) -> bool:      # true = the size of the figure is set here
+	if d.act in ["Vanish", "Appear"]: _fade(d, clampf(1.0 - d.f / FADE if d.act == "Vanish" else d.f / FADE, 0.0, 1.0))
+	elif d.has("parts") and d.act != "Hidden": _fade(d, 1.0)
+	if not HEAPS.has(d.type): return false
+	var k := 0.0                              # 0 = it stands, 1 = the heap
+	match d.act:
+		"Unwind": k = d.f / DOWN
+		"Heap": k = 1.0
+		"Rise": k = 1.0 - d.f / UP
+	if k <= 0.0:
+		if d.has("heap"): d.heap.visible = false
+		return false
+	if not d.has("heap"):
+		d.heap = g._model(g.assets_base, {"file": "mummy_heap/Heap_%s.glb" % HEAPS[d.type]})
+		if d.heap == null:
+			d.erase("heap")
+			return false
+		g.world.add_child(d.heap)
+	k = clampf(k, 0.0, 1.0)
+	var low := smoothstep(0.0, 0.85, k)
+	d.node.visible = k < 0.9
+	d.node.scale = Vector3(1.0 + 0.25 * low, maxf(1.0 - low, 0.04), 1.0 + 0.25 * low)      # it turns while the bandages run down
+	d.node.rotation.y = d.face + 5.0 * low
+	d.heap.visible = k > 0.15
+	d.heap.position = g._at(p.x, p.y, d.floor)
+	d.heap.rotation.y = d.face - 2.0 * (1.0 - k)
+	d.heap.scale = Vector3.ONE * maxf(0.05, smoothstep(0.1, 0.95, k)) * (1.0 + (0.03 * sin(d.f * 0.08) if d.act == "Heap" else 0.0))
+	return true

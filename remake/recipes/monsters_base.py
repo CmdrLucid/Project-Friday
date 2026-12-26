@@ -73,6 +73,22 @@ def slash(mv, k=1., T_=(12, 22, 31, 40, 62), low=0., out=0.):
                               (T_[3], dict(g=g(4.2, -7.6, -5.0+low), d=(.80, -.42, -.25), rp=(-.9, .3, -.7), chest=(mv.stoop+.28, 0, .44), hip=(0, -1.8*k, -1.8*k), fl=F, edge=(.2, .4, -1), head=(-.18, 0, -.28), l=L_(.9, 4.0, 1.6)), 'o'), (T_[4], {}, 's')])
 
 
+def thrust(mv, k=1., up=.43):
+    """the thrust of the original (EnemyAI_Skeleton1 $1A937A state $22, EnemyAI_Unicorn1 $1A8B3E state $23): out of nowhere, arm and sabre in one line, the other side far behind (user 2026-12-26: 'ihren ploetzlichen Ausfallschritt').
+    The hand stays in line with the forearm (user: 'sieht nicht richtig aus von Handgelenk zu Schwertposition')"""
+    r = mv.r; h = r.L/10.6; g = lambda *q: tuple(V(q)*h); L_ = lambda *q: tuple(mv.l+V(q)*h); fl, fr = r.BASE['fl'], r.BASE['fr']
+    out = dict(g=g(.6, -9.9, -1.9), d=(.05, -.90, up), rp=(-.8, .3, -.6), chest=(mv.stoop+.20, 0, .46), hip=(0, -2.6*k, -3.3*k), fl=(fl[0]+.3, fl[1]-6.6*k, 0, 0, 0), fr=(fr[0]-.2, fr[1]+3.4*k, 0, -.2, 0), edge=(.1, .5, -1), head=(-.34, 0, -.36), l=L_(1.6, 4.6, 1.4))
+    return mv.keys('Lunge', [(0, {}, 's'), (7, dict(g=g(-1.6, -3.6, -6.4), d=(.05, -.80, .60), chest=(mv.stoop-.12, 0, -.34), hip=(0, 1.3*k, -1.5*k), edge=(.1, .2, -1), head=(-.04, 0, .24), l=L_(-.6, -1.2, 1.6)), 's'), (13, out, 'i'), (30, dict(out, hip=(0, -2.9*k, -3.5*k)), 's'), (48, {}, 's')])
+
+
+def wrist(r, clip, frames):
+    """prints how far hand and blade stand off the forearm"""
+    for f in frames:
+        r.show(clip, f+1); bpy.context.view_layer.update(); q = {n: r.rig.pose.bones[n].matrix@r.rig.data.bones[n].matrix_local.inverted() for n in ('Fore.R', 'Hand.R', 'Weapon')}
+        S, E, W = r.arm['.R']; a = (q['Fore.R'].to_3x3()@(W-E)).normalized(); h = (q['Hand.R'].to_3x3()@info['hands']['.R'][0]).normalized(); b = (q['Weapon'].to_3x3()@r.hands['.R'][1]).normalized()
+        print('WRIST', r.name, clip, f, 'hand off the forearm %.0f, blade off the forearm %.0f' % (degrees(a.angle(h)), degrees(a.angle(b))), flush=True)
+
+
 def flap(r, m, z, yf, yb):
     """tongues of cloth: hang down, give way to the thigh and knee that comes forward (back)"""
     h = m['Hips']; inv = h.inverted(); f, b = 0., 0.

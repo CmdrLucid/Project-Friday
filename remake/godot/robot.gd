@@ -12,6 +12,7 @@ extends RefCounted
 #   strict       from now on the first FAIL closes the game
 #   god          nothing hurts him any more, also in the next rooms      mortal       takes it back
 #   fight:n      goes to the nearest enemy and strikes, with the real buttons, until all are down (at most n passes, 3000)      life:n   so many hearts more than the four of the start      use:n   the quick button n (place.gd QUICK)
+#   poison       he is poisoned from now on
 #   film:name,n,k   k pictures, one every n passes, also in the middle of scenes
 #   when:i,x,y,z,r   waits until thing i is that near to a place (cells, z in units; r in units) and keeps still: platforms, balls; several at once with +
 #   menu         opens the menu (menu.gd, LANDSTALKER_GODOT_MENU = presses)
@@ -188,6 +189,9 @@ func tick(g) -> void:
 		"mortal":
 			god = false
 			if "safe" in g: g.safe = 0
+			_done(g, "")
+		"poison":                         # poisoned from now on (training.gd)
+			g.journey.poison = {"left": 8, "n": 0}
 			_done(g, "")
 		"life":
 			g.journey.life = int(arg)
