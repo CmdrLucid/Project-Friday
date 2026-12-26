@@ -7,11 +7,15 @@ const WELL_GHOST := 34
 const QUAKE := 167
 const BOOTS := 199
 const STUN := 129.0 / 0.75              # InputPlayback 8: he stands still for 129 passes there
+const QUAKE_AIR := 32.0               # passes of his leap (24 there)
+const QUAKE_BACK := 32.0              # so far a stroke throws him back
 const LOOK_HERE := {
 	34: {"pace": 0.75, "from": 20.0, "front": 24.0, "side": 12.0, "high": 20.0, "notice": 300.0, "see": [300.0, 300.0, 300.0], "rate": {"Attack": 1.6}, "strikes": [["Attack", 0.0, 22.0, 11.0, 1.0, ""]]},
 	59: {"pace": 0.75, "from": 38.0, "front": 48.0, "side": 18.0, "high": 40.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.9}, "strikes": [["Leap", 64.0, 88.0, 32.0, 0.008, ""], ["Attack", 32.0, 56.0, 16.0, 0.004, "step"], ["Attack", 0.0, 40.0, 16.0, 1.0, [["", 0.7], ["slow", 1.0]]]]},
-	# EnemyAI_StoneWarrior: 48 .. 128 away now and then a blow on the ground, near him half blows, half leaps; both shake the ground
-	167: {"pace": 0.75, "from": 40.0, "front": 46.0, "side": 18.0, "high": 46.0, "notice": 260.0, "see": [160.0, 160.0, 160.0], "rate": {"Attack": 1.0}, "strikes": [["Attack", 48.0, 128.0, 128.0, 0.008, ""], ["Leap", 0.0, 42.0, 18.0, 0.5, ""], ["Attack", 0.0, 42.0, 18.0, 1.0, ""]]}}
+	# EnemyAI_StoneWarrior (read and watched in the running original 2026-12-26): he stands until Nigel is 96 before, 32 behind or 48 beside him, then follows for good; 48 .. 128 away 7 of 1000 a blow on the ground,
+	# near and before him half leaps, half blows.  Struck while he walks he is thrown back 32 and leaps at Nigel at once; in the air nothing harms him, and who is under him is hurt.
+	167: {"pace": 0.75, "from": 40.0, "front": 48.0, "side": 18.0, "high": 46.0, "notice": 260.0, "see": [96.0, 32.0, 48.0], "rate": {"Attack": 1.0}, "leap": [QUAKE_AIR, 28.0, 28.0],
+		"strikes": [["Attack", 48.0, 128.0, 128.0, 0.007, ""], ["Leap", 0.0, 42.0, 18.0, 0.5, ""], ["Attack", 0.0, 42.0, 18.0, 1.0, ""]]}}
 var stun := 0.0
 var blessed := false
 
@@ -100,13 +104,16 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 	if d.type == WELL_GHOST and d.act == "Gone" and d.f >= 70.0 and d.f < ORC_AGAIN: d.f = ORC_AGAIN      # CheckRespawnGhost: their maker stands out of reach, so they come for ever
 	var was: String = d.act
 	super(d, to)
-	if d.type == QUAKE: _quakes(d, was)
+	if d.type == QUAKE: _quakes(d, was, to)
 
 func _show_foe(d: Dictionary, now: float) -> void:
 	super(d, now)
 	if d.has("perch") and d.has("node"): d.node.position = _at(lerpf(d.prev.x, d.pos.x, now), lerpf(d.prev.y, d.pos.y, now), lerpf(d.prev.z, d.pos.z, now))
 
-func _down(d: Dictionary) -> bool: return d.has("perch") or d.type == QUAKE and d.act == "Leap" or super(d)      # in the air nothing harms him (Flags4 bit 0)
+# route.gd halves the harm of every enemy (a guess of 2026-12-22, 'Nigel has no armour here'; wrong: with his first clothes Player_Defence is $100 = all of it).  Quake strikes as hard as there (user 2026-12-26: 'Haelfte ist zu wenig')
+func _power(d: Dictionary) -> int: return d.stats[1] * 256 if d.get("type", 0) == QUAKE else super(d)
+
+func _down(d: Dictionary) -> bool: return d.has("perch") or d.type == QUAKE and d.act == "Leap" and d.f < QUAKE_AIR or super(d)      # in the air nothing harms him (Flags4 bit 0)
 
 func _begin(d: Dictionary, to: Vector2) -> bool:      # his arena goes down in steps of 16: he strikes at Nigel one or two steps above or below him too (there the box of the blow is 128 high)
 	if d.type != QUAKE or absf(pos.z - d.floor) > 34.0: return super(d, to)
@@ -118,16 +125,32 @@ func _begin(d: Dictionary, to: Vector2) -> bool:      # his arena goes down in s
 
 func _act(d: Dictionary, what: String) -> void:
 	if d.get("type", 0) == QUAKE and d.has("look"):
-		if what == "Hit":                      # a boss: once he has raised his arm no stroke stops him, and he does not flinch from one stroke after the other (a robot had nailed him to the spot until he fell)
-			if d.act in ["Attack", "Leap"] or pass_no - int(d.get("flinched", -999)) < 150: return
-			d.flinched = pass_no
+		if what == "Hit":                      # neither a stroke of his nor a leap is stopped by one of Nigel's
+			if d.act in ["Attack", "Leap"]:
+				d.push = Vector2.ZERO
+				return
+			d.push = Vector2(d.pos.x - pos.x, d.pos.y - pos.y).normalized() * QUAKE_BACK
 		if testing and what in ["Attack", "Leap", "Hit"]: print("quake: %s, health %d" % [what, int(d.health) / 256])
 	super(d, what)
 
-func _quakes(d: Dictionary, was: String) -> void:
-	if was == "Leap" and d.act == "Stand": _quake()
+func _struck_look(d: Dictionary) -> void:
+	if d.get("type", 0) != QUAKE or d.act == "Hit" or d.act == "Fall": super(d)
+
+func _quakes(d: Dictionary, was: String, to: Vector2) -> void:
+	if was == "Hit" and d.act == "Stand" and leaving == "":      # the answer to every stroke that threw him back
+		d.dir = to.normalized() if to.length() > 1.0 else Vector2(sin(d.face), cos(d.face))
+		d.face = atan2(d.dir.x, d.dir.y)
+		_act(d, "Leap")
+	if d.act == "Leap":
+		if d.f == QUAKE_AIR: _quake()
+		if d.f > 4.0 and d.f <= QUAKE_AIR and not d.done and absf(d.pos.x - pos.x) < 21.0 and absf(d.pos.y - pos.y) < 21.0 and pos.z < d.pos.z + d.height and d.pos.z < pos.z + 30.0:
+			if _untouchable():
+				d.done = true
+				_narrow(d)
+			elif _hurt(d): d.done = true
 	if d.act != "Attack" or d.f != ceilf(d.hit_at): return
 	_quake()
+	impact.dust(_at(d.pos.x + sin(d.face) * 40.0, d.pos.y + cos(d.face) * 40.0, d.floor))
 	if grounded and safe == 0 and not _untouchable() and Vector2(d.pos.x - pos.x, d.pos.y - pos.y).length() < 220.0: stun = STUN * 0.5      # half as long as there: here he strikes faster
 	if testing: print("quake: the ground shakes, stun %d" % int(stun))
 

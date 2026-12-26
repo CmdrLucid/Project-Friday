@@ -1,0 +1,6 @@
+#!/bin/bash
+# room_walk.sh ROOM x,y   -- a random walk of 2500 passes in an outdoor room, without a window; x,y in CELLS of the room.  ASSETS= OUT= FLAGS= as variables.  Good = 0 everywhere; a middle x,y of a room: remake/tools/room_middle.py ROOM ..
+P=$(cd "$(dirname "$0")/../.." && pwd); A=${ASSETS:-$HOME/.landstalker_remake/assets}; D=${OUT:-$HOME/Project-Friday-Test/lktest/walk}; n=$1; mkdir -p $D/s$n $D/d$n; cd $P
+F="${FLAGS:-0.0,2.0,2.1,2.2,2.4,2.5,0.6,2.6,4.2,2.7,4.0,4.3,4.7}"; t=$(date +%s)
+LANDSTALKER_REMAKE_ASSETS=$A LANDSTALKER_REMAKE_DATA=$D/d$n LANDSTALKER_GODOT_AREAS=1 LANDSTALKER_GODOT_SAVES=$D/s$n LANDSTALKER_GODOT_FLAGS="$F" LANDSTALKER_GODOT_OUT=$n LANDSTALKER_GODOT_MODS=/tmp/none LANDSTALKER_GODOT_START=$2 LANDSTALKER_GODOT_ROBOTDIR=$D LANDSTALKER_GODOT_ROBOT="god;wait:30;roam:2500,1;say;end" python3 $P/remake/tools/slot.py headless timeout 420 ~/.local/bin/godot --headless --path remake/godot res://route.tscn --disable-vsync --fixed-fps 60 > $D/ro$n.log 2>&1; c=$?
+f=$D/ro$n.log; echo "$n: Ende $c, $(( $(date +%s) - t )) s, Zeilen $(wc -l < $f), Luft $(grep -c 'NO GROUND' $f), ohne Boden $(grep -c 'no ground in' $f), ueber dem Boden $(grep -c 'over the ground' $f), Wechsel $(grep -c 'on into' $f), Fehler $(grep -cE 'SCRIPT ERR|Parse Error|Failed to load' $f)"; rm -rf $D/s$n $D/d$n

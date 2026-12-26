@@ -18,7 +18,7 @@ Flags are written as in the remake: byte.bit in DECIMAL (`docs/FLAGS.md` has the
 ## Flags (who sets them)
 | flag | set by | effect |
 |---|---|---|
-| 38.1 | lighthouse repaired with the Sun Stone (NOT built, lead) | 641 -> 644: the sailor before the pier asks; 493 -> 494: people on the ship |
+| 38.1 | lighthouse repaired with the Sun Stone (built 2026-12-26: castle.gd rooms 627 / 628 / 629, scenes 206 .. 208, needs 38.2; mercator.gd: dark tower and people of Ryuma from 32.5) | 641 -> 644: the sailor before the pier asks; 493 -> 494: people on the ship |
 | 27.1, 43.4 | sailor of 641 says yes (scene 209 = CSA_00D1) | he steps aside (WaitFlagSet 43.4 in his program) |
 | 40.4 | voyage (scene 210 = CSA_00D2) | 493 -> 496: no ship any more, nobody aboard; second overworld music ($12) everywhere (LoadRoomMusic $0029E8) |
 | 38.3 | the three white knights of 711 are beaten | they do not come again |

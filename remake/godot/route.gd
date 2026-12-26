@@ -1961,7 +1961,7 @@ func _show_foe(d: Dictionary, now: float) -> void:
 	if d.kind != "foe":
 		super(d, now)
 		return
-	var clip: String = "Stand" if d.act in ["Born", "Gone", "Under", "Asleep", "Wakes", "Dozes"] else "Hit" if d.act == "Fall" else "Walk" if d.act == "Rush" else Minds.clip(d.act)
+	var clip: String = "Stand" if d.act in ["Born", "Gone", "Under", "Asleep", "Wakes", "Dozes"] else "Hit" if d.act == "Fall" else "Walk" if d.act == "Rush" else "Leap" if d.act == "Leap" and d.long.has("Leap") else Minds.clip(d.act)
 	if not d.long.has(clip):
 		clip = "Stand"
 	var f: float = fposmod(now, d.long.Stand) if clip == "Stand" else fposmod(d.walk_f, d.long.Walk) if clip == "Walk" else minf(maxf(now - EARTH_FIRST, 0.0) if clip == "Come_Up" else now * _rate(d, clip), d.long[clip] - 0.5)
