@@ -248,10 +248,6 @@ func _try_talk() -> void:
 	if talk_npc.is_empty() and (last_npc.is_empty() or not talk_entry.get("lines", []).is_empty()): return      # who has no line of his own, only a scene (Arthur in 83), was forgotten here: his scene never came
 	var who: Dictionary = last_npc if talk_npc.is_empty() else talk_npc
 	var acts: Array = talk_entry.get("act", []).map(func(v): return int(v))
-	if number == 680 and who.talk == 1 and not _flag("5.6") and not _flag("3.4"):      # 'members only': outside they praise the fortune teller now
-		then_do = func():
-			_set_flag("5.5")
-			_set_flag("5.6")
 	if number == 680 and who.talk == 0 and sham != null: acts = [62]
 	if number == 685 and who.talk == 0 and _flag("5.6") and not _flag("3.4") and not _flag("3.5"): acts = [61]
 	if version == 52 and who.get("type", 0) == 79 and not temp.has("1.0"): acts = [80]      # the maid at the door

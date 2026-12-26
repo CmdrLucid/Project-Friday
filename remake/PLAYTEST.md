@@ -58,3 +58,10 @@ One line per point; done only with a check in motion (LESSONS). M = agent Mercat
 | L | 427 (458) | the first mushrooms between Massan and Gumi are false ones but count as enemies | LIVE: all three of 427 and three of 458 harmless |
 | L | inns 598 608 623 701 | the island map: our island in HD, name of the place, Friday hovers where he is | LIVE (2026-12-26, island.gd); places and sizes agreed, wait for his play test |
 | later | Mercator harbour | the same map on the voyage to Verla | ready (island.gd voyage), connected when Verla exists |
+| L | outdoors, everywhere | walks on the spot without an obstacle; level ground he cannot enter | LIVE (2026-12-26): meadow beside the ways is ground; bushes may need a jump; wait for his play test |
+| L | outdoors, everywhere | rows of stones, stone on the way, untidy sand banks, dark strip (446), sand on the way (451), meadow in the sand | LIVE as rules for the whole land; wait for his look |
+| L | 458 (464) | plants in the way to the chest | LIVE, robot jumps to both chests |
+| L | Mercator, Ryuma | slabs sunk beside a house and before the church; firs beside the woman at Fahl's window gone | LIVE |
+| L | Mercator, story | guards do not ask for the pass, wrong triggers (fortune teller, Madame Yard, fountain 638 with Arthur), merchant and ship too early, no whirlwind before Mir's tower | LIVE after the original (mercator.gd), whole chain played by the robot; wait for his play test |
+| L | 638, 636 | statue turned round | LIVE: looks at the viewer as drawn, those of 636 mirrored |
+| later | 639 640 645 | back court, tunnel to the Greenmaze | not built |

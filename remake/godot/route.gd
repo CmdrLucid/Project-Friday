@@ -83,6 +83,7 @@ func _ready() -> void:
 	_place_hero()
 	target = _hero_point()
 	_update_camera()
+	if scape != null and OS.get_environment("LANDSTALKER_GODOT_WALKCHECK") != "": _walk_check(OS.get_environment("LANDSTALKER_GODOT_WALKCHECK"))
 	_shape_here()
 	print("route: room %d, %d people, %d enemies" % [number, people.size(), foes.size()])
 
@@ -95,7 +96,35 @@ func _guarded(x: float, y: float) -> bool:
 	return false
 
 func _ground_at(x: float, y: float, z: float, airborne: bool):
-	return null if _guarded(x, y) and not _guarded(pos.x, pos.y) else super(x, y, z, airborne)
+	if _guarded(x, y) and not _guarded(pos.x, pos.y): return null
+	var mid := Vector2i(floori(x / 16.0), floori(y / 16.0))
+	var soft: Dictionary = books[number].get("soft", {}) if scape != null and books.has(number) else {}
+	if not soft.has(mid): return super(x, y, z, airborne)
+	# The drawn land carries him: a bank of one step is walked up and down (user 2026-12-26: 'manchmal haengt man am Weg, obwohl es aussieht, als waere da ganz normaler Boden'); higher ones stay as they were
+	var g := -1e9
+	var on_blocked := _blocked_under(pos.x, pos.y)
+	for d in [Vector2(-HALF, -HALF), Vector2(HALF, -HALF), Vector2(-HALF, HALF), Vector2(HALF, HALF)]:
+		var k := Vector2i(floori((x + d.x) / 16.0), floori((y + d.y) / 16.0))
+		var c = cells.get(k)
+		if c == null: return null
+		if soft.has(k) and not c[1]:
+			if c[0] > z + BANK: return null
+			continue
+		if c[0] > z + 0.01 or c[1] and not airborne and not on_blocked: return null
+		g = maxf(g, c[0])
+	var land: float = scape.lies(x, y)
+	if land > z + 9.0 and z < 900.0: return null
+	g = maxf(g, land)
+	for d in npcs if _on_heads() else []:
+		if absf(x - d.pos.x) < 15.0 and absf(y - d.pos.y) < 15.0 and z >= d.pos.z + d.height: g = maxf(g, d.pos.z + d.height)
+	for d in things:                       # as in acts.gd
+		if d.on and d.act == "" and absf(x - d.pos.x) < d.half + HALF and absf(y - d.pos.y) < d.half + HALF and d.pos.z + d.tall <= z + 4.01 and d.pos.z < z + 0.01: g = maxf(g, d.pos.z + d.tall)
+	return g
+
+const BANK := 17.0
+func _glides(ground: float) -> bool:       # down a bank he walks, he does not fall
+	if scape == null or not grounded or jump_i >= 0 or air_f >= 0.0 or pos.z - ground > 7.0 or not books.has(number): return false
+	return books[number].get("soft", {}).has(Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0)))
 
 # ---- the landscape (2026-12-25, trial: 438 439 610 183): landscape.gd + tools/landscape.py; the neighbours are seen where they lie, the sea goes on to the horizon ----
 const Landscape := preload("res://landscape.gd")
@@ -120,6 +149,39 @@ func _build_landscape() -> void:
 func _near_file(f: String) -> String:
 	var p := assets_base.path_join("game/near").path_join(f)
 	return p if FileAccess.file_exists(p) else assets_base.path_join(f)
+
+# test aid LANDSTALKER_GODOT_WALKCHECK=FILE: from the middle of every cell he can stand on to the four beside it, in steps of 2 units as he walks; writes where he hangs [room, x, y, dx, dy, how far, height there, height here]
+func _walk_check(file: String) -> void:
+	var out := []
+	var was := [number, pos, cells, data, scape.off]
+	for n in scape.info.rooms:
+		number = int(n)
+		var r: Array = scape.info.rooms[n]
+		scape.off = Vector3(r[0], r[1], r[2])
+		data = _book(number).data
+		cells = _book(number).cells
+		var soft: Dictionary = books[number].get("soft", {})
+		for c in cells:
+			if cells[c][1] or books[number].get("beyond", {}).has(c): continue
+			for d in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+				pos = Vector3(c.x * 16.0 + 8.0, c.y * 16.0 + 8.0, 0)
+				pos.z = scape.lies(pos.x, pos.y) if soft.has(c) else cells[c][0]
+				var from := pos.z
+				for k in 8:
+					var g = _ground_at(pos.x + d.x * 2.0, pos.y + d.y * 2.0, pos.z, false)
+					if g == null:
+						out.append([number, c.x, c.y, int(d.x), int(d.y), k, scape.lies(c.x * 16.0 + 8.0 + d.x * 16.0, c.y * 16.0 + 8.0 + d.y * 16.0), from])
+						break
+					pos += Vector3(d.x * 2.0, d.y * 2.0, 0)
+					pos.z = minf(pos.z, g) if g < pos.z else g
+	number = was[0]
+	pos = was[1]
+	cells = was[2]
+	data = was[3]
+	scape.off = was[4]
+	var f := FileAccess.open(file, FileAccess.WRITE)
+	f.store_string(JSON.stringify(out))
+	print("walkcheck: %d places" % out.size())
 
 func _state_of(n: int) -> bool: return _flag("0.0") if n == 425 else _flag("2.4") if n == 601 else true
 
@@ -260,6 +322,8 @@ func _buttons() -> Array:
 # Everybody in the neighbouring rooms is there before (`folk`: pictures that stand and breathe); when he comes over, the living ones take their places one after the other, and those of the room behind him become pictures.
 # Whom he has beaten stays away until he has been two rooms further.
 static var books := {}                 # room -> {"data", "cells", "state"}, read once
+var came_from := 0
+var came_at := Vector2.INF
 var go_on := 0                         # the room he is about to enter
 var folk := {}                         # room -> [{"nodes", "ap", "e", "foe", "k"}]
 var left_alive := {}                   # room -> numbers of the enemies that were still standing when he left
@@ -303,6 +367,18 @@ func _cells_of(n: int, d: Dictionary) -> Dictionary:
 			for c in books[int(e.to)].data.get("way", []):
 				var k := Vector2i(int(c[0]) + roundi((other[0] - own[0]) / 16.0), int(c[1]) + roundi((other[1] - own[1]) / 16.0))
 				if not out.has(k): out[k] = [c[2] * 16.0 + other[2] - own[2], false]
+		var walk: Dictionary = scape.walk.get(str(n), {})      # the meadow beside the room, bushes and stones as high as they are drawn (tools/landscape.py)
+		var beyond_ := {}
+		for c in walk.get("set", []):
+			var k := Vector2i(int(c[0]), int(c[1]))
+			out[k] = [float(c[2]), int(c[3]) != 0]
+			if int(c[4]) != n: beyond_[k] = int(c[4])
+		books[n].beyond = beyond_
+		var soft := {}
+		for y in walk.get("soft", []).size():
+			var row: String = walk.soft[y]
+			for x in row.length(): if row[x] == "1": soft[Vector2i(int(walk.x) + x, int(walk.y) + y)] = true
+		books[n].soft = soft
 	return out
 
 func _over_the_border() -> int:        # the neighbouring room whose land he has just entered (8 units beyond the middle of the passage, so turning round on the spot does not count to and fro)
@@ -311,6 +387,12 @@ func _over_the_border() -> int:        # the neighbouring room whose land he has
 		if not scape.has(int(e.to)) or not _built(int(e.to)) or int(e.to) == 31 and _gate_shut() or sham != null and int(e.to) in OUT_OF_TOWN: continue
 		if (Vector2(pos.x, pos.y) - Vector2(e.at[0], e.at[1])).dot(Vector2(e.dir[0], e.dir[1])) > -8.0 or not Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).grow(14.0).has_point(Vector2(pos.x, pos.y)): continue
 		return int(e.to)
+	var c := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))      # over the meadow, beside the way
+	if books.has(number) and books[number].get("beyond", {}).has(c):
+		var to: int = books[number].beyond[c]
+		if to == came_from and Vector2(pos.x, pos.y).distance_to(came_at) < 40.0: return 0      # just come from there: the two rooms do not always agree on the border, he would go to and fro on one spot (454 / 633)
+		if data.exits.any(func(e): return int(e.to) == to and Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).grow(14.0).has_point(Vector2(pos.x, pos.y))): return 0      # in the passage itself its middle counts
+		if scape.has(to) and _built(to) and not (sham != null and to in OUT_OF_TOWN): return to
 	return 0
 
 func carry_free() -> bool: return true      # hands.gd
@@ -360,7 +442,9 @@ func _stopped_at_gate() -> void:
 
 func _physics_process(dt: float) -> void:
 	if go_on > 0:
+		came_from = number
 		_move_on(go_on)
+		came_at = Vector2(pos.x, pos.y)
 		go_on = 0
 	elif scape != null:
 		take_jobs()
@@ -586,13 +670,13 @@ const Chest_ := preload("res://chest.gd")
 func f_nr(e: Dictionary) -> int: return int(e.nr)
 
 func _story_beyond(to: int, by: Vector3) -> void:      # the people of a room with a program stand where it begins
-	var s := _story_of(to if to != 601 else 601 if not _flag("2.4") else 602 if not _flag("2.5") else 603)
+	var s := _story_of(_chapter(to))
 	var gone := {}
 	for h in s.hide: if _hidden_by(h): gone[int(h[0])] = true
 	for t in s.things:
 		if gone.has(int(t.i)) or not PEOPLE.has(int(t.type)) or PEOPLE[int(t.type)][0] == "": continue
 		beyond.push_front([to, [PEOPLE[int(t.type)][0], t.x, t.y, t.z, [PI, PI / 2, 0.0, -PI / 2][int(t.dir) % 4]], "one", -1])
-	for e in _book(to).data.get("people", []):      # the others, unless the story hides or plays them
+	for e in _book(to).data.get("people", []) if not _all_played(to) else []:      # the others, unless the story hides or plays them
 		var out := false
 		for k in s.spots:
 			if absf(e[1] - s.spots[k][0]) < 9.0 and absf(e[2] - s.spots[k][1]) < 9.0 and (gone.has(int(k)) or s.things.any(func(t): return int(t.i) == int(k))): out = true
@@ -1090,9 +1174,9 @@ func _update_start() -> void:
 
 # ---- people ------------------------------------------------------------------------------------------------------------
 func _add_people(base: String) -> void:
-	var chapter := number if number != 601 else 601 if not _flag("2.4") else 602 if not _flag("2.5") else 603      # Gumi: the ritual, afterwards, Fara is free
+	var chapter := _chapter(number)
 	var told_: bool = not _story_of(chapter).is_empty()
-	if told_ and number == 601:                # there all of them belong to the chapter
+	if told_ and (number == 601 or _all_played(number)):      # there all of them belong to the chapter
 		_setup_story(base, chapter)
 		return
 	talk_table = {}
@@ -1128,6 +1212,10 @@ func _add_people(base: String) -> void:
 		npcs.append(d)
 		n.rotation.y = d.face
 	if told_: _setup_story(base, chapter)      # whom the story moves or hides, and what they say now (without this no town had its people: story.json knows the words of all of them)
+
+func _chapter(n: int) -> int:             # which version of the room the story is in; Gumi: the ritual, afterwards, Fara is free
+	return n if n != 601 else 601 if not _flag("2.4") else 602 if not _flag("2.5") else 603
+func _all_played(_n: int) -> bool: return false      # mercator.gd
 
 func _gate_shut() -> bool:                 # the town gate of the castle opens with Arthur's word (flag 3.5; words of the original 03B5 / 03B6, 03BB / 03BD)
 	return number == 630 and not _flag("3.5")

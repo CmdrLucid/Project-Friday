@@ -1,0 +1,189 @@
+extends "res://outside.gd"
+# MERCATOR OUTDOORS AFTER THE ORIGINAL (user 2026-12-26: 'der Story-Ablauf in Mercator ist noch nicht richtig ... check mit dem Original').  Who stands where when, and what everybody does, comes from the ROM
+# (tools/story_rooms.py -> rooms/story.json, played by acts.gd); here are the versions of the rooms, the places that start something (TA_1B .. TA_3B) and the scenes (CSA_0028 .. CSA_0042, 0086, 0087 of dialogueactions.asm).
+#   454  the two guards at the town gate: no pass (flag 4.3, from the mayor of Ryuma) = they send him away; with it one of them wants 200 golds, yes or no, then the gate is his (4.7)
+#   630  Julie's admirer on the wall (5.0); the guards of the castle (3.5)      633  two boys come out of the menagerie (5.1)
+#   638  the place at the fountain: turned away at the castle (25.0) and at Madame Yard's (24.6) he meets the girl there (5.4, acts.gd); she talks, Arthur comes out, bribes his guard and goes to Madame Yard's (5.5).
+#        Then a guest at Madame Yard's (680) tells of the fortune teller (5.6), and only then she works her spell (685, castle.gd)
+#   641  the harbour: until the night at the castle is over (20.0) an old man stands on the pier, no merchant, no sailors
+#   475  the magic whirlwind before Mir's tower: only with the armlet (31) in, once the duke has sent him there (20.6); it is gone for good then (22.4)
+const VERSIONS := {630: [[632, "32.5"], [631, "20.0"]], 633: [[635, "32.5"], [634, "20.0"]], 641: [[644, "38.1"], [643, "32.5"], [642, "20.0"]]}      # table $00A3D8, latest first
+func _chapter(n: int) -> int:
+	for v in VERSIONS.get(n, []): if _flag(v[1]) and not _story_of(v[0]).is_empty(): return v[0]
+	return super(n)
+func _all_played(n: int) -> bool: return not _story_of(n).is_empty() and (VERSIONS.has(n) or n in [454, 638])
+
+# ---- what is said, and what comes after it ------------------------------------------------------------------------------
+var then_do := Callable()
+func _lines(lines: Array, d: Dictionary, then := Callable(), more := {}) -> void:
+	talk_npc = d if d.has("node") and not d.get("ghost", false) else {}
+	if not talk_npc.is_empty():
+		talk_npc.talking = true
+		if d.get("ap"): _walks(d, false)
+	talk_entry = {"lines": lines}
+	talk_entry.merge(more)
+	talk_queue = lines.duplicate()
+	talk_asked = false
+	then_do = then
+	_next_message()
+
+func _next_message() -> void:
+	var said := talk_entry
+	var who := talk_npc
+	super()
+	if talk_mode != "": return
+	if then_do.is_valid():
+		var f := then_do
+		then_do = Callable()
+		f.call()
+		return
+	for a in said.get("act", []):              # a talk that starts a scene (the girl at the fountain and Julie have no line of their own, only that)
+		if int(a) in [41, 57]: _scene(int(a), who)
+
+func _number(line: String, n: int) -> void:
+	texts[line] = {"t": str(texts.get(line, {}).get("t", "")).replace("{Number}", str(n))}
+
+# ---- the places ---------------------------------------------------------------------------------------------------------
+func _condition(n: int, d: Dictionary) -> bool:
+	var c := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
+	var in_: bool = walk_left == 0 and leaving == "" and talk_mode == ""
+	match n:
+		27: return in_ and c.x <= 8 and c.y >= 19 and c.y <= 24 and pos.x > 100.0      # 454: before the gate (the original asks for one cell; here he may come along the wall)
+		28: return in_ and c.y <= 3 and c.x in [25, 26, 27, 28]                        # 630: before the castle
+		29: return in_ and c.x in [25, 26, 27] and c.y in [38, 39, 40]                 # 633
+		59: return in_ and c.x in [8, 9, 10, 11] and c.y in [14, 15]                   # 475: before the door of the tower
+	return super(n, d)
+
+# ---- the scenes ---------------------------------------------------------------------------------------------------------
+const PRICE := 200
+const GIFT := 250
+func _scene(n: int, d: Dictionary) -> void:
+	match n:
+		40:
+			var other: Dictionary = slot.get(1, d)
+			if not _flag("4.3"):
+				_lines(["0270"], other, func(): _lines(["0273"], d, func(): held = false))
+				return
+			_number("05A4", PRICE)
+			var pays: Array = ["05A5", "05A6", "05A7"] if gold >= PRICE else ["05A8"]
+			_lines(["05A0", "05A1", "05A2", "05A3", "05A4"], other, func():
+				if talk_yes:
+					gold -= mini(gold, PRICE)
+					_play("gold")
+				_play("gate")
+				_set_flag("4.7"), {"yes": pays, "no": ["05A9"]})
+		41:                                   # Julie; he looks up to the wall
+			_set_flag("5.0")
+			held = true
+			_lines(["059A"], d)
+		42: _lines(["059B", "059C"], d)
+		43: _lines(["059D"], d)
+		44, 45: _play("door")                 # a door opens for them
+		46: _lines(["0593"], d, func(): _lines(["0594"], slot.get(9, d)))
+		57: _lines(["05E1", "05E2"], d, func(): _put_flag(1, 0, true))
+		59: _lines(["05E3"], d, func(): _lines(["05E4"], slot.get(2, d)))
+		60:
+			_number("05E6", GIFT)
+			_lines(["05E5"], d, func():
+				_play("gold")
+				_lines(["05E6"], {}, func(): _lines(["05E7"], d, func(): _lines(["05E8"], slot.get(2, d)))))
+		66: _lines(["05E9"], d)
+		134:                                  # it throws him back
+			_play("throw")
+			_lines(["067F"], {}, func():
+				held = true
+				blown = 26)
+		135:
+			texts["0680"] = {"t": str(texts.get("0680", {}).get("t", "")).replace("{Item}", "Armlet")}
+			_lines(["0680"], {}, func():
+				_bag("armlet", -1)
+				_play("magic" if sfx.has("magic") else "secret"))
+		_: super(n, d)
+
+var blown := 0
+func _update_npcs() -> void:
+	super()
+	if blown > 0:                             # out of the wind, a few steps south
+		blown -= 1
+		var to := pos.y + 2.4
+		if _ground_at(pos.x, to, pos.z, true) != null: pos.y = to
+		if blown == 0: held = false
+
+func _exits() -> void:
+	if number == 475 and not _flag("22.4"):   # nobody gets past the wind
+		for e in data.exits:
+			if int(e.to) == 751 and Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).grow(4.0).has_point(Vector2(pos.x, pos.y)):
+				pos.y += 3.0
+				return
+	super()
+
+# ---- things of our own: the back door of the castle (638), the whirlwind (475) ----------------------------------------------
+var back_door: Node3D
+var wind: Node3D
+func _put_item(k: int, i: Array) -> void:      # they stand in the land like everything else, to be seen from the rooms around
+	super(k, i)
+	if not scape.parts.has(k): return
+	if k == 638 and str(i[0]).contains("Door_Castle"): back_door = scape.parts[k].get_child(-1)
+	if k == 475 and str(i[0]).contains("Mir_Tower") and not _flag("22.4"): _whirl(scape.parts[k], scape.shift(k))
+
+func _add_people(base: String) -> void:
+	super(base)
+	blown = 0
+	if number in [630, 633, 641, 638] and not _flag("4.7"): _set_flag("4.7")      # he is inside already (a game from before the guards had their say)
+
+func _tile_swap(n: int, d: Dictionary) -> void:
+	if number != 638 or not n in [2, 3] or not is_instance_valid(back_door):
+		super(n, d)
+		return
+	var t := create_tween()                   # it swings open, behind Arthur's man it falls shut again
+	t.tween_property(back_door, "rotation:y", PI / 2 + (1.9 if n == 2 else 0.0), 0.45)
+
+const WIND := """
+shader_type spatial;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+uniform float turn = 1.0;
+uniform float gone = 0.0;
+void vertex() {
+	float a = TIME * 9.0 * turn + VERTEX.y * 1.6;
+	VERTEX.x += sin(a) * 0.10 * (0.4 + VERTEX.y);
+	VERTEX.z += cos(a) * 0.10 * (0.4 + VERTEX.y);
+}
+void fragment() {
+	float u = UV.x * 6.2831853 * 2.0 + TIME * 11.0 * turn;
+	float band = sin(u + UV.y * 13.0) * 0.5 + 0.5;
+	float fine = sin(u * 3.0 - UV.y * 31.0) * 0.5 + 0.5;
+	float s = smoothstep(0.42, 0.72, band * 0.75 + fine * 0.25);
+	ALBEDO = mix(vec3(0.10, 0.26, 0.66), vec3(0.86, 0.95, 1.0), s);
+	ALPHA = (0.30 + 0.45 * s) * smoothstep(0.0, 0.16, UV.y) * smoothstep(1.0, 0.80, UV.y) * (1.0 - gone);
+}
+"""
+func _whirl(part: Node3D, by: Vector3) -> void:
+	wind = Node3D.new()
+	part.add_child(wind)
+	wind.position = _at(161 + by.x, 238 + by.y, 32 + by.z) - scape.root.position
+	wind.scale = Vector3.ONE * 15.0
+	var sh := Shader.new()
+	sh.code = WIND
+	for k in 3:
+		var c := CylinderMesh.new()
+		c.bottom_radius = 0.28 + 0.16 * k
+		c.top_radius = 0.85 + 0.30 * k
+		c.height = 3.3
+		c.radial_segments = 28
+		c.rings = 14
+		c.cap_top = false
+		c.cap_bottom = false
+		var n := MeshInstance3D.new()
+		n.mesh = c
+		var m := ShaderMaterial.new()
+		m.shader = sh
+		m.set_shader_parameter("turn", 1.0 - 0.27 * k)
+		n.material_override = m
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		wind.add_child(n)
+		n.position.y = 1.65
+
+func _set_flag(k: String) -> void:
+	super(k)
+	if k == "22.4" and is_instance_valid(wind):          # it dies down
+		for n in wind.get_children(): create_tween().tween_property(n.material_override, "shader_parameter/gone", 1.0, 1.4)

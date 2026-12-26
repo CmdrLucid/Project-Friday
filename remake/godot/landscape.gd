@@ -394,6 +394,7 @@ static func of(room: int, assets: String):
 			var raw := FileAccess.get_file_as_bytes(dir.path_join(f.replace(".json", ".bin")))
 			l.heights = Image.create_from_data(int(d.w), int(d.h), false, Image.FORMAT_RH, raw)
 			l.off = Vector3(d.rooms[str(room)][0], d.rooms[str(room)][1], d.rooms[str(room)][2])
+			if FileAccess.file_exists(dir.path_join(f.replace(".json", ".walk"))): l.walk = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join(f.replace(".json", ".walk"))))
 			l.info.paint = Image.load_from_file(dir.path_join(f.replace(".json", ".png")))
 			return l
 	return null
@@ -406,6 +407,16 @@ func height(x: float, y: float) -> float:      # of the room's units
 	var i := clampi(int((x + off.x - info.x) / info.res), 0, int(info.w) - 1)
 	var j := clampi(int((y + off.y - info.y) / info.res), 0, int(info.h) - 1)
 	return heights.get_pixel(i, j).r - off.z
+
+var walk := {}                         # room -> what tools/landscape.py found out about walking there ("set", "soft"; route.gd _cells_of, outside.gd _ground_at)
+func lies(x: float, y: float) -> float:      # the drawn land between its points, of the room's units
+	var u: float = (x + off.x - info.x) / info.res - 0.5
+	var v: float = (y + off.y - info.y) / info.res - 0.5
+	var i := clampi(floori(u), 0, int(info.w) - 2)
+	var j := clampi(floori(v), 0, int(info.h) - 2)
+	u = clampf(u - i, 0.0, 1.0)
+	v = clampf(v - j, 0.0, 1.0)
+	return lerpf(lerpf(heights.get_pixel(i, j).r, heights.get_pixel(i + 1, j).r, u), lerpf(heights.get_pixel(i, j + 1).r, heights.get_pixel(i + 1, j + 1).r, u), v) - off.z
 
 func has(room: int) -> bool: return info.rooms.has(str(room))
 func shift(room: int) -> Vector3:      # where another room lies, seen from this one

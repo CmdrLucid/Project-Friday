@@ -1020,5 +1020,5 @@ FINAL = with material, approved by the user.
 
 ## The way to Mir's tower: 636 637 457 458 (`remake/recipes/north_gate.py`, `tools/outdoor_room.py` EXTRA; 2026-12-25, models OK by the user the same day, in git)
 - North gate 637: Guard_Gate / Guard_Wall_A / _B of 454 (same tiles), North_Tower_S (r 27, 228 high, foot in the moat) and North_Tower_N (r 32, 200) without canopy, measured with a cell raster on the drawing; crown and stone top ours.
-- 636 (twin of 638): Wall_Tower = round tower r 16, 224 high, with the banner of 454, NO door (user); Rock_Bridge = two stepped slabs of ochre rock with turf over the river (cells 9..10 of rows 27 / 28, tops 80 / 64), origin = corner of cell (9, 27). Carved_Pier x 1.3 for the carved stone pillars, Fountain_Lady (both look south west).
+- 636 (twin of 638): Wall_Tower = round tower r 16, 224 high, with the banner of 454, NO door (user); Rock_Bridge = two stepped slabs of ochre rock with turf over the river (cells 9..10 of rows 27 / 28, tops 80 / 64), origin = corner of cell (9, 27). Carved_Pier x 1.3 for the carved stone pillars, Fountain_Lady_Left (mirrored with tools/mirror_glb.py x; both face the viewer and pour to the left as drawn; since 2026-12-26).
 - 457: no model, the mountain is ground (bare rock, ridge from the drawing); 458: sea beside the beach.

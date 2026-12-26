@@ -444,6 +444,8 @@ func _lane_shift(d: Vector2) -> Vector2:
 	var to := Vector2(0.0, go) if along_x else Vector2(go, 0.0)
 	return to if _ground_at(pos.x + to.x, pos.y + to.y, pos.z, false) != null and _npc_at(pos.x + to.x, pos.y + to.y, pos.z, {}) == null else Vector2.ZERO
 
+func _glides(_ground: float) -> bool: return false      # route.gd: down a bank of the land
+
 func _blocked_under(x: float, y: float) -> bool:
 	# Nigel stands on a blocked cell (a bush top) with ANY corner of his box: he may walk on along the bushes and walk
 	# off their edge (user 2026-12-21: he hung at the edge while his centre was already over the lower ground)
@@ -789,7 +791,7 @@ func _physics_process(_dt: float) -> void:
 		jump_frame = TAKEOFF + jump_i
 		if jump_i >= JUMP_UP.size():
 			jump_i = -1
-	elif pos.z > ground + 0.01:
+	elif pos.z > ground + 0.01 and not _glides(ground):
 		pos.z = max(ground, pos.z - FALL_DOWN[min(fall_i, FALL_DOWN.size() - 1)])
 		fall_i += 1
 		if not airborne:

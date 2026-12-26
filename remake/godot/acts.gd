@@ -8,7 +8,7 @@ var PEOPLE := {2: ["massan_contrast/massan_villager/Massan.glb", 32], 71: ["mass
 	1: ["game/near/old_man/OldMan.glb", 30], 47: ["massan_contrast/massan_child/Massan_Kind.glb", 21], 49: ["game/near/massan_contrast/massan_woman/Gumi.glb", 32], 66: ["shrine_folk/Fara_Stake.glb", 38], 67: ["shrine_folk/Gumi_Praying.glb", 26],
 	107: ["game/near/townsfolk/Woman_Blond.glb", 32], 79: ["game/near/townsfolk/Woman_Brown.glb", 32], 12: ["game/near/townsfolk/Woman_Red.glb", 32], 11: ["game/near/townsfolk/Man_Red.glb", 32], 50: ["game/near/castle_folk/Soldier.glb", 34], 52: ["game/near/castle_folk/Dexter.glb", 34],
 	110: ["game/near/castle_folk/Arthur.glb", 34], 112: ["game/near/duke/Duke.glb", 34], 133: ["game/near/castle_folk/Zak.glb", 38], 82: ["game/near/ink/Ink.glb", 27], 106: ["game/near/wally/Wally.glb", 33], 111: ["game/near/castle_folk/Kayla_Bath.glb", 20], 81: ["", 16],
-	122: ["game/near/pockets/Pockets.glb", 32], 119: ["game/near/monsters/Golem_Green.glb", 36], 35: ["game/near/monsters/Mummy_White.glb", 32], 37: ["game/near/monsters/Mummy_Red.glb", 32], 118: ["game/near/castle_folk/Lara.glb", 30], 105: ["game/near/kayla/Kayla.glb", 32], 80: ["game/near/townsfolk/Man_Brown.glb", 32], 115: ["game/near/townsfolk/Old_Man_Yellow.glb", 30], 147: ["game/near/monsters/Golem_White.glb", 36]}
+	3: ["game/near/townsfolk/Boy.glb", 22], 13: ["game/near/townsfolk/Girl.glb", 22], 121: ["game/near/townsfolk/Sailor.glb", 32], 122: ["game/near/pockets/Pockets.glb", 32], 119: ["game/near/monsters/Golem_Green.glb", 36], 35: ["game/near/monsters/Mummy_White.glb", 32], 37: ["game/near/monsters/Mummy_Red.glb", 32], 118: ["game/near/castle_folk/Lara.glb", 30], 105: ["game/near/kayla/Kayla.glb", 32], 80: ["game/near/townsfolk/Man_Brown.glb", 32], 115: ["game/near/townsfolk/Old_Man_Yellow.glb", 30], 147: ["game/near/monsters/Golem_White.glb", 36]}
 const AREAS := ["thieves", "kerker", "mir"]      # remake/lib/areas/__init__.py
 var data := {}                        # of the room (route.gd, dungeon.gd)
 var number := 0
@@ -666,6 +666,9 @@ func _story_talk(room: int) -> bool:       # what the people say now; the table 
 
 func _set_flag(k: String) -> void:
 	super(k)
+	if k in ["24.6", "25.0"] and _flag("24.6") and _flag("25.0") and not _flag("5.4"):      # turned away at the castle and at Madame Yard's: now the girl stands at the fountain (CS_0016_3, CS_00E5_3)
+		_set_flag("5.4")
+		return
 	if story_room >= 0: _story_talk(story_room)      # from now on they say something else
 
 const TALK_ITEMS := {0: "EkeEke", 30: "Sun Stone", 51: "Safety Pass"}      # what {Item} means in their words

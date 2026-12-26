@@ -13,9 +13,12 @@ import dungeon_room as D, furnish, room_talk
 HERE = os.path.dirname(os.path.abspath(__file__)); LOCAL = os.path.join((os.environ.get("LANDSTALKER_REMAKE_ASSETS") or os.path.expanduser("~/.landstalker_remake/assets")), "rooms/")
 ACTORS = {424: [0], 425: [0, 2, 3, 4], 592: [8], 601: range(9), 602: [0, 1, 2, 3], 603: range(5), 433: [0, 1], 449: range(7),
           680: [3], 707: [0, 1], 708: [0], 710: [0, 1], 55: [6], 51: [0, 11], 59: [8], 86: [3], 94: [1], 97: [0, 1, 2], 98: [0, 1, 2], 100: [0, 1, 2], 101: [0], 85: range(10), 83: [0, 1, 2], 52: [0], 56: [2, 6], 60: [2]}      # who is played by his program; the others stay as the room has them
-PLAYED = [32, 424, 425, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 433, 449, 680, 707, 708, 710, 55, 51, 59, 86, 94, 97, 98, 100, 101, 85, 83, 52, 53, 54, 56, 57, 58, 60, 61, 62, 685]      # people come and go here
+# the outdoor rooms of Mercator (user 2026-12-26): everybody comes from the version of the room the story asks for (table $00A3D8, godot/mercator.gd VERSIONS); all versions share the list of speakers of the first
+VERSIONS = {630: [631, 632], 633: [634, 635], 641: [642, 643, 644]}; BASE = {v: r for r, V in VERSIONS.items() for v in V}
+for r_ in [454, 475, 638] + list(VERSIONS) + list(BASE): ACTORS[r_] = [8, 10] if r_ == 475 else range(16)
+PLAYED = [454, 475, 638] + list(VERSIONS) + list(BASE) + [32, 424, 425, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 433, 449, 680, 707, 708, 710, 55, 51, 59, 86, 94, 97, 98, 100, 101, 85, 83, 52, 53, 54, 56, 57, 58, 60, 61, 62, 685]      # people come and go here
 ROOMS = sorted(set(PLAYED) | {180, 28} | {int(re.search(r"(\d+)\.json", f)[1]) for f in glob.glob(os.path.join(HERE, "..", "godot", "rooms", "room*.json")) + glob.glob(LOCAL + "out*.json")})
-ACTS = {13} | set(range(56, 102))      # scenes the remake has: the landslide; Madame Yard's, the castle and its banquet (godot/castle.gd)
+ACTS = {13, 41} | set(range(56, 102))      # scenes the remake has: the landslide; Madame Yard's, the castle and its banquet (godot/castle.gd)
 ACT = 13                                                                       # the one scene that begins with a talk (449, the landslide)
 
 def stages():
@@ -39,10 +42,10 @@ def main():
     for r in ROOMS:
         talk = {}; last = None; own = furnish.SAYS.get(r, {})
         for st in range(32):
-            q = {str(k): c for k, c in ((k, clean(v)) for k, v in room_talk.variants(D.rom, r, st).items()) if c and k not in own}
+            q = {str(k): c for k, c in ((k, clean(v)) for k, v in room_talk.variants(D.rom, BASE.get(r, r), st).items()) if c and k not in own}
             if q != last: talk[str(st)] = q; last = q
         if r not in PLAYED and r not in (180, 28) and len(talk) < 2 and not any("alt" in v for q in talk.values() for v in q.values()): continue      # always the same words
-        T = D.things(r) if r in PLAYED else []
+        T = [t for t in D.things(r) if t["type"] not in (192, 169, 75, 18, 41, 120)] if r in PLAYED else []      # 192: the wares of the merchant at the harbour, still missing
         o[str(r)] = dict(things=[t for t in T if t["i"] in ACTORS.get(r, [])], hide=D.rules(r)[0] if r in PLAYED else [], spots={str(t["i"]): [t["x"], t["y"]] for t in T}, talk=talk)
     o["stages"] = stages(); p = LOCAL + ("story_%s.json" % area if area else "story.json"); json.dump(o, open(p, "w")); print("story_rooms: %d rooms, %d stages -> %s (%d KB)" % (len(o) - 1, len(o["stages"]), p, os.path.getsize(p) // 1024))
 if __name__ == "__main__": main()

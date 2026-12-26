@@ -58,7 +58,7 @@ class Talk:
                     if self.stage is not None and L: L = L[max([i for i, q in enumerate(L) if q[0] <= self.stage] or [0]):]      # the story has got further here
                     for i, (st, v) in enumerate(L):                    # a first entry that only starts a scene (no scenes in the remake yet): what he says afterwards
                         q = self.cmd(b, v, deep)
-                        if q["lines"] or q.get("again") or self.marks and "act" in q or i == len(L) - 1:
+                        if q["lines"] or q.get("again") or {57} & set(q.get("act", [])) or self.marks and "act" in q or i == len(L) - 1:
                             if not q["lines"] and "again" in q: q["lines"] = q.pop("again")
                             if i: r["later"] = st
                             add(q); break

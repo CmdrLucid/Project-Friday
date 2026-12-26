@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1109
-  - 813 entries, newest at the END; the last 12: 1097 (2026-12-26, remake) Test joined rooms door by...; 1098 (2026-12-26, remake) Rock and lens: compute for...; 1099 (2026-12-26, remake) What was built to fade int...; 1100 (2026-12-26, remake) Slow although the graphics...; 1101 (2026-12-26, classic) A translator's change tha...; 1102 (2026-12-26, remake) How an enemy fights: read...; 1103 (2026-12-26, remake) Curved blade: measure wher...; 1104 (2026-12-26, remake) Clouds, spores, dust: soft...; 1105 (2026-12-26, remake) Robot god keeps safe above...; 1106 (2026-12-26, remake) Trial assets: cp -al of th...; 1107 (2026-12-26, remake) set_anchors_preset on a Co...; 1108 (2026-12-26, remake) A picture generator with a...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1113
+  - 817 entries, newest at the END; the last 12: 1101 (2026-12-26, classic) A translator's change tha...; 1102 (2026-12-26, remake) How an enemy fights: read...; 1103 (2026-12-26, remake) Curved blade: measure wher...; 1104 (2026-12-26, remake) Clouds, spores, dust: soft...; 1105 (2026-12-26, remake) Robot god keeps safe above...; 1106 (2026-12-26, remake) Trial assets: cp -al of th...; 1107 (2026-12-26, remake) set_anchors_preset on a Co...; 1108 (2026-12-26, remake) A picture generator with a...; 1109 (2026-12-26, remake) Land beside a room needs O...; 1110 (2026-12-26, remake) A game that starts while t...; 1111 (2026-12-26, remake) Outdoors one unit of the e...; 1112 (2026-12-26, remake) game_models.py collect tak...
 
 <!-- /TOC -->
 
@@ -1106,3 +1106,7 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-26, remake) Trial assets: `cp -al` of the asset folder + `cp --remove-destination` for the new files; never let Blender write into the linked copy (it would change the live file).
 - (2026-12-26, remake) `set_anchors_preset` on a Control that is ALREADY in the tree keeps its size (0 x 0): it draws nothing, without an error. Use `set_anchors_and_offsets_preset`. The screen alone (own scene) looked right, only the pictures from the inn showed the fault: always look at a new screen from the place where the player opens it.
 - (2026-12-26, remake) A picture generator with a prompt never keeps a map exact (towers too many, villages wrong). Read coast and woods from the drawing as masks and build on them with our own models: exact and in our style at the first try.
+- (2026-12-26, remake) Land beside a room needs ONE owner of the border: a cell list and the middle of the passage disagreed by 8 units and he changed rooms 1551 times on one spot. After every change of borders let the robot walk slowly over each kind of border and count the changes.
+- (2026-12-26, remake) A game that starts while the land files are being written shows half old, half new land (sand on a lawn that no file contains): pictures only after the build has ended.
+- (2026-12-26, remake) Outdoors one unit of the engine is one unit of the original, indoors sixteen: a thing made for a room is a dot outdoors (the first whirlwind was invisible, without any error).
+- (2026-12-26, remake) `game_models.py collect` takes EVERY changed model, also those that still wait for the user's OK (mushrooms): look at `git status` before the commit and take the others out. And look whether a tool of that name exists before writing one.
