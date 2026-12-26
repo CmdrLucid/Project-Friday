@@ -176,12 +176,7 @@
   "swamp": false,
   "skip": [],
   "talk": {},
-  "houses": [
-    {"room":534,"cell":[23,15],"dir":[0,1],"z":16},
-    {"room":534,"cell":[26,12],"dir":[1,0],"z":16},
-    {"room":533,"cell":[28,11],"dir":[0,1],"z":16},
-    {"room":533,"cell":[32,7],"dir":[1,0],"z":16}
-  ],
+  "houses": [],
   "room": 451,
   "ground_of": 451,
   "inner": [2,33,5,35],
@@ -3003,7 +2998,7 @@
     ["massan_square/Pine.glb",408,152,96,38,1],
     ["massan_square/Pine.glb",440,152,96,144,1],
     ["massan_square/Pine.glb",344,152,16,186,1],
-    ["big_things/Big_Tree.glb",500,164,16,0,0.44],
+    ["tibor_things/Forest_Large_Tree.glb",496,160,16,71,1.0],
     ["massan_square/Pine.glb",312,168,16,177,1],
     ["massan_square/Pine.glb",328,168,16,230,1],
     ["massan_square/Pine.glb",344,168,16,283,1],
@@ -3015,7 +3010,7 @@
     ["massan_square/Pine.glb",440,168,16,241,1],
     ["massan_square/Pine.glb",328,200,16,64,1],
     ["massan_square/Pine.glb",344,200,16,117,1],
-    ["big_things/Big_Tree.glb",372,196,16,0,0.44],
+    ["tibor_things/Forest_Tree.glb",408,232,16,138,1.0],
     ["massan_square/Pine.glb",328,216,16,161,1],
     ["massan_square/Pine.glb",344,216,16,214,1],
     ["massan_square/Pine.glb",344,232,16,311,1],
@@ -3101,7 +3096,10 @@
     {"to":446,"at":[702,256.0],"dir":[-1,0],"zone":[694,236.0,60,40],"z":16},
     {"to":450,"at":[144.0,-78],"dir":[0,1],"zone":[124.0,-130,40,60],"z":0},
     {"to":450,"at":[240.0,-78],"dir":[0,1],"zone":[220.0,-130,40,60],"z":16},
-    {"to":533,"at":[702,120.0],"dir":[-1,0],"zone":[694,108.0,60,24],"z":16}
+    {"to":534,"at":[384,250],"dir":[0,1],"zone":[368,226,32,12],"z":16},
+    {"to":534,"at":[426,208],"dir":[1,0],"zone":[402,192,12,32],"z":16},
+    {"to":533,"at":[464,186],"dir":[0,1],"zone":[448,162,32,12],"z":16},
+    {"to":533,"at":[522,128],"dir":[1,0],"zone":[498,112,12,32],"z":16}
   ],
   "people": [],
   "foes": [

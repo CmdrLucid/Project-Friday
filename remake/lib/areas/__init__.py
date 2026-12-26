@@ -14,6 +14,7 @@ ROOMS = {"thieves": list(range(184, 227)),
          "brunnen": list(range(270, 291)),
          "see": list(range(291, 355)),
          "mine": [n for n in range(227, 270) if n not in (260, 261)] + [471]}
+ROOMS["tibor"] = [510, 511, 512, 513] + list(range(533, 540)) + list(range(808, 816)) + [479] + list(range(785, 803))      # Tibor, the trees of his sons, Helga's tunnels (tibor.md)
 def name(n): return next((a for a, r in ROOMS.items() if n in r), None)
 def of(n):
     """the module of the area this room belongs to, None = the shrines and King Nole's cave (dungeon_room.py itself)"""

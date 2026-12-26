@@ -82,9 +82,7 @@
   "skip": [],
   "talk": {"0":{"lines":["01C1"]}},
   "houses": [
-    {"room":512,"cell":[13,27],"dir":[0,1],"z":0},
-    {"room":592,"cell":[16,1],"dir":[0,1],"z":0},
-    {"room":512,"cell":[16,24],"dir":[1,0],"z":0}
+    {"room":592,"cell":[16,1],"dir":[0,1],"z":0}
   ],
   "room": 424,
   "ground_of": 424,
@@ -3468,7 +3466,7 @@
     ["massan_square/Shrub.glb",72,376,0,180,1],
     ["massan_square/Shrub.glb",56,392,0,270,1],
     ["massan_square/Shrub.glb",72,392,0,0,1],
-    ["big_things/Big_Tree.glb",212,388,0,0,0.44],
+    ["tibor_things/Forest_Tree.glb",248,424,0,104,1.0],
     ["massan_square/Pine.glb",56,408,0,64,1],
     ["massan_square/Shrub.glb",72,408,0,180,1],
     ["massan_square/Pine.glb",40,408,0,11,1],
@@ -3550,7 +3548,9 @@
   ],
   "exits": [
     {"to":592,"at":[272.0,-110],"dir":[0,1],"zone":[252.0,-162,40,60],"z":0},
-    {"to":425,"at":[304.0,782],"dir":[0,-1],"zone":[284.0,774,40,60],"z":0}
+    {"to":425,"at":[304.0,782],"dir":[0,-1],"zone":[284.0,774,40,60],"z":0},
+    {"to":512,"at":[224,442],"dir":[0,1],"zone":[208,418,32,12],"z":0},
+    {"to":512,"at":[266,400],"dir":[1,0],"zone":[242,384,12,32],"z":0}
   ],
   "people": [
     ["massan_contrast/massan_villager/Massan.glb",264,216,0,3.141592653589793,"stand",32,0.95,0,0]

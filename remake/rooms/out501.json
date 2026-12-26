@@ -1128,7 +1128,7 @@
     ["massan_square/Pine.glb",376,152,80,292,1],
     ["massan_square/Pine.glb",392,152,80,345,1],
     ["massan_square/Pine.glb",408,152,80,38,1],
-    ["big_things/Big_Tree.glb",132,148,80,0,0.44],
+    ["tibor_things/Forest_Tree.glb",168,184,80,171,1.0],
     ["massan_square/Shrub.glb",360,168,80,180,1],
     ["massan_square/Shrub.glb",360,184,80,0,1],
     ["massan_square/Shrub.glb",376,184,80,90,1],
@@ -1150,7 +1150,9 @@
     ["massan_square/Pine.glb",74.34713748232205,325.7534942690682,112.0,93,1.07]
   ],
   "exits": [
-    {"to":502,"at":[272.0,-30],"dir":[0,1],"zone":[252.0,-82,40,60],"z":80}
+    {"to":502,"at":[272.0,-30],"dir":[0,1],"zone":[252.0,-82,40,60],"z":80},
+    {"to":513,"at":[144,202],"dir":[0,1],"zone":[128,178,32,12],"z":80},
+    {"to":513,"at":[186,160],"dir":[1,0],"zone":[162,144,12,32],"z":80}
   ],
   "people": [],
   "foes": [],

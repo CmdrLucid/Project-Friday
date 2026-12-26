@@ -71,7 +71,7 @@ func tick(g) -> void:
 		if not new_here: gone = g.get_instance_id()
 		while not jobs.is_empty() and jobs[0].ends_with(",w"): _done(g, "")      # the rest of a way of the room he leaves
 		if hasty and jobs.size() > 1 and jobs[0].begins_with("push:") and jobs[1].begins_with("door:"): _done(g, "")      # through the door while he still pushed
-		if not jobs.is_empty() and (jobs[0].begins_with("door:") or jobs[0].begins_with("out:")): _done(g, "")
+		if not jobs.is_empty() and (jobs[0].begins_with("door:") or jobs[0].begins_with("out:") or jobs[0].begins_with("ride:")): _done(g, "")
 	if g.leaving != "" or g.walk_left > 0 or g.dark > 0.5:
 		_steps(g, g.walk_dir if hasty and g.walk_left > 0 and g.leaving == "" else Vector2.ZERO, 0)
 		stuck = 0
@@ -185,6 +185,9 @@ func tick(g) -> void:
 		"wait":
 			_steps(g, Vector2.ZERO, 0)
 			if n >= int(arg): _done(g, "")
+		"ride":                           # ride:n  stands still on a lift until he is in another room (at most n passes)
+			_steps(g, Vector2.ZERO, 0)
+			if n >= int(arg): _done(g, "FAIL ")
 		"when":
 			_steps(g, Vector2.ZERO, 0)
 			var all := Array(arg.split("+")).all(func(q):

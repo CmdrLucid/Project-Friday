@@ -144,9 +144,9 @@ func _build_training() -> Array:
 	for k in range(2, 9):                 # rooms with corners have several walls to a side
 		for side in "NWSE": own.append("Wall%s%d" % [side, k])
 	for part in own:
-		if part.length() > 5 and not FileAccess.file_exists(assets_base.path_join("%s/Dun%d_%s.glb" % [Areas.folder(number), number, part])):
+		if part.length() > 5 and not FileAccess.file_exists(assets_base.path_join("%s/Dun%d_%s.glb" % [Areas.folder(number), Areas.form(number), part])):
 			continue
-		var n := _model(assets_base, {"file": "%s/Dun%d_%s.glb" % [Areas.folder(number), number, part]})
+		var n := _model(assets_base, {"file": "%s/Dun%d_%s.glb" % [Areas.folder(number), Areas.form(number), part]})
 		if n == null:
 			continue
 		n.position = _at(0, 0, 0)
@@ -921,7 +921,7 @@ func _physics_process_ahead() -> void:
 	if not FileAccess.file_exists(_path(q)): return
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_path(q)))
 	var bare := Cavern.covers(q, assets_base) and not Cavern.keeps(q, assets_base)
-	var files := {"%s/Dun%d_Floor.glb" % [Areas.folder(q), q]: true}
+	var files := {"%s/Dun%d_Floor.glb" % [Areas.folder(q), Areas.form(q)]: true}
 	for side in "NWSE":
 		if bare: break
 		for k in ["", "2", "3", "4", "5", "6", "7", "8"]:
