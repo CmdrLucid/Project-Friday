@@ -1,0 +1,84 @@
+{
+ "note": "made by tools/furnish_log.py and the user's ROM; do not edit by hand",
+ "title": "The fisherman's hut",
+ "shell": "massan_rooms/Room499",
+ "inner": [
+  48,
+  48,
+  160,
+  160
+ ],
+ "town": 468,
+ "windows": [],
+ "out": {
+  "rect": [
+   110,
+   170,
+   20,
+   30
+  ],
+  "dir": [
+   0,
+   1
+  ],
+  "scene": "res://route.tscn"
+ },
+ "in": {
+  "at": [
+   120.0,
+   184
+  ],
+  "dir": [
+   0,
+   -1
+  ],
+  "passes": 24
+ },
+ "fire": [
+  128,
+  10,
+  112
+ ],
+ "people": [
+  {
+   "file": "townsfolk/Man_Brown.glb",
+   "x": 96,
+   "y": 112,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 32,
+   "speed": 0,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "04C7",
+    "04C8",
+    "04C9"
+   ]
+  }
+ },
+ "pieces": [
+  {"file": "massan_furniture/Straw_Bed.glb", "x": 64.5, "y": 72, "yaw": 0},
+  {"file": "massan_furniture/Shelf_Tall.glb", "x": 104, "y": 56.4, "yaw": 0},
+  {"file": "massan_furniture/Jar.glb", "x": 137, "y": 58, "yaw": 20},
+  {"file": "massan_furniture/Fire_Pit.glb", "x": 128, "y": 112, "z": 0.5, "yaw": 0},
+  {"file": "massan_deco/Bowl.glb", "x": 128, "y": 112, "z": 9.5, "yaw": 0},
+  {"file": "massan_deco/Flask_Blue.glb", "x": 98, "y": 55, "z": 48.1, "yaw": 0},
+  {"file": "massan_deco/Flask_Blue.glb", "x": 118, "y": 57, "z": 48.1, "yaw": 0},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 48.4, "y": 56, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 48.4, "y": 72, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 48.4, "y": 88, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Hanging_Fern.glb", "x": 48.4, "y": 64, "z": 30, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Hanging_Fern.glb", "x": 48.4, "y": 82, "z": 28, "yaw": 90, "wall": "W"},
+  {"file": "massan_household/Spear_Short.glb", "x": 50.0, "y": 127, "z": 14, "yaw": 90, "wall": "W"},
+  {"file": "massan_household/Spear_Short.glb", "x": 50.0, "y": 134, "z": 14, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 64, "y": 48.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 88, "y": 48.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 152, "y": 48.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_household/Spear_Short.glb", "x": 151, "y": 50.0, "z": 14, "yaw": 0, "wall": "N"},
+  {"file": "massan_household/Spear_Short.glb", "x": 157, "y": 50.0, "z": 14, "yaw": 0, "wall": "N"}]
+}
