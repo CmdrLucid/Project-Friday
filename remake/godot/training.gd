@@ -1,6 +1,6 @@
 extends "res://climb.gd"
 # Training ground behind Massan's cave (2026-12-22, own design, not a room of the original): Nigel's combo against slimes.
-# Numbers of the original (read from the ROM / disassembly): hits needed = health / damage; at 4 hearts one stroke does
+# Numbers of the original (read from the ROM / disassembly): hits needed = health / damage (_stroke_power: grows with his hearts); at 4 hearts one stroke does
 # 256 + 0..95 (CalculatePlayerDamageOutput, defence of the slimes is eaten by the minimum), white slime 2 x 256, blue 4 x 256,
 # brown 6 x 256 (EnemyStats $01B6F0); a touch takes strength x 256 + 0..95 of 1024 (4 hearts), then 63 passes of protection.
 # Combo (user 2026-12-22: adapt because of the three strokes): the first two strokes count half, the chop full. One whole
@@ -13,6 +13,12 @@ const STROKES := {   # pass of the cut that hits, reach behind / ahead of Nigel,
 	"Air": {"at": 17.0, "back": -4.0, "front": 46.0, "side": 24.0, "share": 1.5},       # jump attack
 	"Stab": {"at": 10.0, "back": 6.0, "front": 54.0, "side": 11.0, "share": 1.0}}        # long and narrow
 const STATS := {60: {"health": 2, "power": 1, "gold": 1}, 61: {"health": 4, "power": 2, "gold": 2}, 62: {"health": 6, "power": 3, "gold": 3}}   # gold of EnemyStats: the money bag
+const DEFENCE := {   # of every enemy that can be hurt (EnemyStats $01B6F0, third byte), by type: half hearts taken off each stroke, see _stroke_power
+	0: 6, 4: 5, 5: 14, 6: 19, 7: 9, 8: 22, 9: 25, 23: 18, 24: 20, 25: 23, 26: 17, 27: 29, 28: 33, 29: 16, 30: 17, 31: 26,
+	32: 1, 33: 3, 34: 5, 35: 25, 36: 30, 37: 35, 38: 7, 39: 14, 40: 17, 41: 10, 42: 17, 43: 29, 44: 8, 45: 16, 46: 19, 54: 7,
+	55: 13, 56: 21, 57: 9, 58: 19, 59: 25, 60: 3, 61: 3, 62: 7, 75: 0, 110: 15, 112: 15, 124: 5, 125: 7, 126: 11, 127: 15, 129: 18,
+	130: 22, 131: 30, 133: 13, 136: 5, 137: 5, 138: 5, 139: 1, 143: 50, 144: 50, 146: 99, 147: 60, 149: 6, 150: 12, 151: 20, 157: 22, 159: 20,
+	160: 25, 162: 31, 165: 31, 167: 15, 170: 23, 171: 15}
 const PLACES := [[60, 10, 6], [60, 8, 12], [60, 15, 14], [61, 13, 9], [61, 18, 5], [62, 7, 9]]
 const HEARTS := 4
 const SAFE := 63
@@ -284,6 +290,13 @@ func _down(d: Dictionary) -> bool:        # popped, falling or not back yet: no 
 
 func _power(d: Dictionary) -> int:
 	return STATS[d.type].power * 256
+
+# CalculatePlayerDamageOutput $01657E of the original: Nigel's strength is a quarter of his MOST hearts (not of those he has left), less the defence of the
+# enemy, at least one heart; 256 = one heart, chance adds up to 95 for each.  4 hearts = 1, 8 = 2, 12 = 3 ..,
+# before the defence: a white slime (3) feels it from 11 hearts on, a yellow orc (5) from 11, a dark red one (14) from 15.
+func _stroke_power(d: Dictionary) -> int:
+	var power := maxi(256, _max_hearts() * 64 - int(DEFENCE.get(int(d.type), 0)) * 128)
+	return power + (power >> 8) * dice.randi_range(0, 95)
 
 func _pack() -> Dictionary:
 	var j := super()
@@ -595,7 +608,7 @@ func _strike() -> void:
 		if to.dot(ahead) < s.back or to.dot(ahead) > s.front or absf(to.cross(ahead)) > s.side or absf(d.pos.z - pos.z) > 30.0:
 			continue
 		d.struck = stroke_id
-		d.health -= roundi((256 + dice.randi_range(0, 95)) * s.share * (2.0 if twice else 1.0))
+		d.health -= roundi(_stroke_power(d) * s.share * (2.0 if twice else 1.0))
 		d.since = 0
 		var away := to.normalized() if to.length() > 1.0 else ahead
 		hits += 1

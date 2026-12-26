@@ -289,7 +289,7 @@ func _fly_on(d: Dictionary) -> void:      # what he throws hits like a stroke of
 	for f in foes:
 		if _out(f) or f.get("waits", false) or f.get("calm", false) or absf(f.pos.x - d.pos.x) > d.half + 10.0 or absf(f.pos.y - d.pos.y) > d.half + 10.0 or f.pos.z > d.pos.z + d.tall or f.pos.z + 34.0 < d.pos.z: continue
 		d.hits_n = d.fall
-		f.health -= 256 + dice.randi_range(0, 95)
+		f.health -= _stroke_power(f)
 		f.since = 0
 		var away: Vector2 = d.way.normalized() if d.way != Vector2.ZERO else Vector2(f.pos.x - d.pos.x, f.pos.y - d.pos.y).normalized()
 		f.push = away * 14.0
