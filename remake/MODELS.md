@@ -1030,3 +1030,8 @@ FINAL = with material, approved by the user.
 - Faces worked over, bones / rest pose / face shapes unchanged, so our clips went in as they are: Man_Red Man_Blue Man_Brown Cook Sailor Woman_Red Woman_Blond Woman_Brown Old_Man_Yellow OldMan Lara Dwarf Nigel; new bodies on the old bones: Old_Woman, Spinner_Red / _White. Light versions (about 18000 instead of 30000 triangles), Nigel with all of his. Old files: `lktest/sicherung/codex_2026-12-26`. NOT taken: Kayla, Duke.
 - Gola = a whole dragon now (44 bones; before a neck with a head): Stand, Attack, Breath, Hit made new in `gola_moves.py` without Blender; stands in no room of the remake yet. All 16 looked at side by side, standing and walking (LANDSTALKER_GODOT_SHOW), 2026-12-26.
 
+## Nigel's Northwind Bird transformation (version 03, approved 2026-12-26)
+- Based on the user's Northwind Bird concept drawing. The approved model in `game/near/nigel_study/forms03/NorthwindBird.glb` has 22,595 triangles and 16 joints. It has no animation clips. The Blender source, build script and four previews remain in the local `nigel_study/forms03/` folder. No gameplay changes.
+
+## Nigel's Fire Dragon and Thunder Beast transformations (version 02, 2026-12-26)
+- The two models based on the user's concept drawings are in `game/near/nigel_study/forms02/`. `FireDragon.glb` has 19,847 triangles and 30 joints. `ThunderBeast.glb` has 23,207 triangles and 26 joints. Both are rigged without animation clips. The Blender files, build scripts and previews remain in the local `nigel_study/forms02/` folder. No gameplay changes.

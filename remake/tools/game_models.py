@@ -94,6 +94,9 @@ FILES += ['mir_things/%s.glb' % f for f in ('Barrier', 'Curtain', 'Garlic', 'Hol
 FILES += ['north_gate/%s.glb' % f for f in ('North_Tower_S', 'North_Tower_N', 'Wall_Tower', 'Rock_Bridge')]
 # the wall of Mercator (630 633 636) and the gate 454 / 637 (user 2026-12-25: 'die zwei Sachen auch noch in die Sicherung')
 FILES += ['city_wall/%s.glb' % f for f in ('City_Wall_16', 'City_Wall_64', 'City_Wall_Holes', 'City_Wall_Corner', 'City_Tower', 'City_Gate', 'Bridge_Apron')] + ['gate_wall/%s.glb' % f for f in ('Guard_Gate', 'Guard_Tower', 'Guard_Wall_A', 'Guard_Wall_B')]
+# Nigel's Northwind Bird transformation, version 03 approved 2026-12-26.
+FILES += [N + 'nigel_study/forms03/NorthwindBird.glb']
+FILES += [N + 'nigel_study/forms02/%s.glb' % f for f in ('FireDragon', 'ThunderBeast')]
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'massan_square/Steps', 'MassanTerrain')
 
 # the outdoor areas of 2026-12-26: woods and Greenmaze, Verla, Destel (user the same day: 'neue Einzelmodelle schonmal hoch'; NOT looked at by him yet, what he does not like is changed later)

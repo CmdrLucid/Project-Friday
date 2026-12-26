@@ -51,7 +51,6 @@ func _add_people(base: String) -> void:
 	for f in folk.get(number, []).filter(func(f): return f.foe and int(f.k) >= 500): _let_go(f)      # knights he ran away from: they come again from the beginning
 	if folk.has(number): folk[number] = folk[number].filter(func(f): return not (f.foe and int(f.k) >= 500))
 	super(base)
-	for l in data.get("ladders", []): ladders.append({"x": float(l.x), "y": float(l.y), "dir": [int(l.dir[0]), int(l.dir[1])], "low": float(l.low), "top": float(l.top), "edge": float(l.get("edge", 10.0))})      # out of the well
 
 func _add_person(base: String, e: Dictionary) -> void:
 	if number == 711 and int(e.type) == WHITE_KNIGHT_:
