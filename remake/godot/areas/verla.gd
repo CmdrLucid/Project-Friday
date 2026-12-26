@@ -20,6 +20,18 @@ func _add_person(base: String, e: Dictionary) -> void:
 	d.half = 7.0
 	d.prog = [["Pause", 0]]
 
+func _at_ear(f: Callable):                 # they hover over the ledge above his head: he speaks to them from below
+	var high := {}
+	for d in people:
+		if d.type == FAIRY and d.pos.z - pos.z < 90.0:
+			high[d.i] = d.pos.z
+			d.pos.z = pos.z
+	var r = f.call()
+	for d in people: if high.has(d.i): d.pos.z = high[d.i]
+	return r
+func _try_talk() -> void: _at_ear(func(): super._try_talk())
+func _person_ahead() -> bool: return _at_ear(func(): return super._person_ahead())
+
 func _walks(d: Dictionary, yes: bool) -> void:
 	if d.get("type", 0) != FAIRY: super(d, yes)
 
