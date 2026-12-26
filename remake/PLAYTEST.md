@@ -53,3 +53,6 @@ One line per point; done only with a check in motion (LESSONS). M = agent Mercat
 | next | 663 | the corridor below the well does not exist yet: he drops into the dark and jumps out again | open |
 | L | all | sprint on R2 as in the classic game | LIVE: 1.5 x as fast (keyboard Ctrl), leans forward, longer steps, wider arms; jumps keep their length |
 | L | towns | peephole shows houses hollow: only for the high walls | LIVE; he wonders whether even the walls need it, one can turn the camera |
+| L | all | orcs too slow; worms do not vanish into the ground and spit bubbles; mushrooms without spores; skeletons without lunge and jump attack (without Nigel's jump sound) | LIVE (2026-12-26): as in the original, see HANDOFF 0a834; wait for his look |
+| L | all | Codex's enemy figures shall replace the old ones, with animations | LIVE (skeleton, lizard, ninja, golem in three colours, unicorn, spectre, corpse); wait for his look; other colours still the old form |
+| L | 427 (458) | the first mushrooms between Massan and Gumi are false ones but count as enemies | LIVE: all three of 427 and three of 458 harmless |

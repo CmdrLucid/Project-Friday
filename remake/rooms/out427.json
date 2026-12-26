@@ -2089,9 +2089,9 @@
     ["slime",60,104,232,16,3.141592653589793,2,1,1],
     ["slime",60,168,312,16,0,2,1,1],
     ["slime",60,88,360,16,3.141592653589793,2,1,1],
-    ["monsters/Mushroom_Green.glb",54,104,104,16,3.141592653589793,3,2,2],
-    ["monsters/Mushroom_Green.glb",54,168,424,16,3.141592653589793,3,2,2],
-    ["monsters/Mushroom_Green.glb",54,216,296,16,3.141592653589793,3,2,2]
+    ["monsters/Mushroom_Green.glb",54,104,104,16,3.141592653589793,3,2,2,"calm"],
+    ["monsters/Mushroom_Green.glb",54,168,424,16,3.141592653589793,3,2,2,"calm"],
+    ["monsters/Mushroom_Green.glb",54,216,296,16,3.141592653589793,3,2,2,"calm"]
   ],
   "town": false,
   "moat": false,

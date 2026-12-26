@@ -72,7 +72,9 @@ def mushroom(name, cap, capl, capd, spot, stem, steml, stemd, gum, leaf):
         a = tau*f/48; s_ = sin(a); lift = abs(cos(a)); roll = .17*s_; L = {'S%d' % i: rx(.015)@ry(-.030*sin(a-.35*i)) for i in range(5)}; L['S0'] = I(0, 0, -.35*(1-lift))@L['S0']
         L['Foot'] = I(-1.1*s_, 0, 0)@M.Rotation(.20*cos(a), 4, 'Z')@I(3.4*(1 if s_ > 0 else -1), 0, 0)@ry(roll)@I(-3.4*(1 if s_ > 0 else -1), 0, 0); L['Cap'] = turn3((.04*sin(2*a), -.10*sin(a-1.1), -.10*cos(a))); L['Jaw'] = rx(-(.05+.04*sin(2*a))); L['Lid.L'] = M.Rotation(0, 4, u0); return c.pose(L)
     def bite(f): b = step(0, 18, f)*(1-step(26, 32, f)); o = step(26, 32, f)*(1-step(42, 66, f)); return go_(-.11*b+.19*o, (-.25*b+.28*o, 0, 0), .6*b, jaw=.55*b-.02*o)
-    ship(c, [('Stand', 120, stand), ('Walk', 48, waddle), ('Hit', 26, lambda f: go_(-.10*sin(pi*f/26), (-.2*sin(pi*f/26), .15*sin(f*.8)*sin(pi*f/26), 0), .5*sin(pi*f/26), jaw=.25*sin(pi*f/26), lid=sin(pi*f/26))), ('Attack', 66, bite)], size=(280, 320), width=42, marks=dict(hit_at=31/60), pictures=[('a', 'Stand', 0, -28, 10), ('b', 'Stand', 40, 150, 14), ('c', 'Walk', 25, 60, 8), ('d0', 'Attack', 20, 60, 10), ('d1', 'Attack', 33, 60, 10)])
+    def spore(f):                                         # draws itself together, shakes, throws the cap up: the spores fly (original state $22, pose $300 / $400 every four passes)
+        b = step(0, 14, f)*(1-step(18, 23, f)); o = step(18, 23, f)*(1-step(48, 66, f)); q = o*sin(f*pi/4); return go_(.05*b, (.30*b-.22*o, 0, .16*q), 2.2*b-.5*o, (0, 0, 0), .045*q, .10*b+.35*o, .8*b)
+    ship(c, [('Stand', 120, stand), ('Walk', 48, waddle), ('Spore', 66, spore), ('Hit', 26, lambda f: go_(-.10*sin(pi*f/26), (-.2*sin(pi*f/26), .15*sin(f*.8)*sin(pi*f/26), 0), .5*sin(pi*f/26), jaw=.25*sin(pi*f/26), lid=sin(pi*f/26))), ('Attack', 66, bite)], size=(280, 320), width=42, marks=dict(hit_at=31/60), pictures=[('a', 'Stand', 0, -28, 10), ('b', 'Stand', 40, 150, 14), ('c', 'Walk', 25, 60, 8), ('d0', 'Attack', 20, 60, 10), ('d1', 'Attack', 33, 60, 10)])
 
 
 # ---- WORM (types 7 to 9): neck bent like a swan's, smooth segments with one coloured sleeve, face of a caricature: bulging eyes with heavy lids, long hooked nose, wide grin, big chin, shock of black hair ---------------------
@@ -143,9 +145,9 @@ def worm(name, sk, skl, skd, green, earth, earthd, hair):
         L = {'B%d' % i: turn3(b) for i, b in enumerate(bend)}; L['B0'] = I(0, 0, -down)@L['B0']; return c.pose(L)
     def stand(f, k=1.): a = tau*f/120; return done([(0, 0, 0)]*2+[(.05*k*sin(a-.4*i), .07*k*sin(a-.45*i+1), 0) for i in range(5)]+[(-.12*k*sin(a-2), .05*sin(a), .12*sin(a))], .5*sin(a)**2, blink(f, (40, 92)))
     def up_(f): d = 1-step(0, 26, f); a = f*.5; return done([(0, 0, 0)]*2+[(.05*sin(a-.5*i)*d, .06*sin(a-.5*i)*d, 0) for i in range(4)]+[(.30*d, 0, 0), (.25*d, 0, 0)], 31.*d-1.2*sin(pi*step(16, 34, f)))
-    def spit(f):
-        b = step(0, 18, f)*(1-step(24, 30, f)); o = step(24, 30, f)*(1-step(42, 62, f)); return done([(0, 0, 0)]*2+[(-.13*b+.12*o, 0, 0) for i in range(4)]+[(-.20*b+.10*o, 0, 0), (-.10*b-.18*o, 0, 0)], 0)
-    ship(c, [('Stand', 120, stand), ('Come_Up', 40, up_), ('Go_Down', 40, lambda f: up_(40-f)), ('Hit', 24, lambda f: done([(0, 0, 0)]*2+[(-.10*sin(pi*f/24), .06*sin(f*.9)*sin(pi*f/24), 0) for i in range(6)], 0, 1)), ('Attack', 62, spit)], size=(260, 300), width=44, marks=dict(spit_at=29/60),
+    def bite(f):                                          # original: rears up (pose $300, 15 passes), then the head comes down over him (pose $400); it never spits (user 2026-12-26)
+        b = step(0, 18, f)*(1-step(24, 30, f)); o = step(24, 30, f)*(1-step(42, 62, f)); return done([(0, 0, 0)]+[(-.06*b+.24*o, 0, 0)]+[(-.13*b+.20*o, 0, 0) for i in range(3)]+[(-.13*b+.06*o, 0, 0), (-.20*b-.10*o, 0, 0), (-.16*b-.34*o, 0, 0)], 0)
+    ship(c, [('Stand', 120, stand), ('Come_Up', 40, up_), ('Go_Down', 40, lambda f: up_(40-f)), ('Hit', 24, lambda f: done([(0, 0, 0)]*2+[(-.10*sin(pi*f/24), .06*sin(f*.9)*sin(pi*f/24), 0) for i in range(6)], 0, 1)), ('Attack', 62, bite)], size=(260, 300), width=44, marks=dict(hit_at=30/60),
          pictures=[('a', 'Stand', 0, -28, 10), ('b', 'Stand', 40, 60, 10), ('c', 'Come_Up', 14, -28, 14), ('d0', 'Attack', 18, 60, 10), ('d1', 'Attack', 33, 60, 10)])
 
 
@@ -223,7 +225,14 @@ def skeleton(name, b, bl, bd, brass, brassl, glow):
         curved(at, w, 15.5, 1.95, 8.4, 'd4d8de', '8e949c')
     r = finish(name, 'monsters', sword, dict(Shield='Fore.L', Jaw='Head'), {'Body': .8}, None, neck=(22.4, 1.5), wmetal={'Metal_': (.6, .3)}, blade=(0, 1, 0), arms_in=0.)
     mv = Moves(r, .22, ((-1.6, -5.4, -4.2), (-.15, -.30, 1), (-.8, .7, -.4)), 1.3, .2, 1.0, .35, l=tuple(r.L0['.L']+V((-1.4, -5.6, 5.0))), edge=(0, -1, .1), wide=.8, low=.9, head=-.05)
-    mv.run([slash(mv, 1.), mv.hit()], (20, 31), marks=dict(hit_at=31/60)); blade_check(r); blade_check(r, 'Walk', 20); blade_check(r, 'Attack', 22)
+    # the thrust of the original (EnemyAI_Skeleton1 $1A937A state $22, pose $300): out of nowhere, arm and sabre in one line, the shield side far behind (user 2026-12-26: 'ihren ploetzlichen Ausfallschritt')
+    fl = r.BASE['fl']; fr = r.BASE['fr']; F = (fl[0]+.3, fl[1]-6.6, 0, 0, 0); B_ = (fr[0]-.2, fr[1]+3.4, 0, -.2, 0); OUT = dict(g=(.6, -9.9, -1.9), d=(.05, -.90, .43), rp=(-.8, .3, -.6), chest=(.42, 0, .46), hip=(0, -2.6, -3.3), fl=F, fr=B_, edge=(.1, .5, -1), head=(-.34, 0, -.36), l=tuple(mv.l+V((1.6, 4.6, 1.4))))
+    lunge = mv.keys('Lunge', [(0, {}, 's'), (7, dict(g=(-1.6, -3.6, -6.4), d=(.05, -.80, .60), chest=(.10, 0, -.34), hip=(0, 1.3, -1.5), edge=(.1, .2, -1), head=(-.04, 0, .24), l=tuple(mv.l+V((-.6, -1.2, 1.6)))), 's'), (13, OUT, 'i'), (30, dict(OUT, hip=(0, -3.7, -3.1)), 's'), (48, {}, 's')])
+    mv.run([slash(mv, 1.), lunge, mv.hit()], (20, 31), marks=dict(hit_at=31/60)); blade_check(r); blade_check(r, 'Walk', 20); blade_check(r, 'Attack', 22); blade_check(r, 'Lunge', 13)
+    for f in (0, 4, 7, 10, 13, 20, 30, 40):                # wrist: forearm against hand and against the blade
+        r.show('Lunge', f+1); bpy.context.view_layer.update(); q = {n: r.rig.pose.bones[n].matrix@r.rig.data.bones[n].matrix_local.inverted() for n in ('Fore.R', 'Hand.R', 'Weapon')}
+        S, E, W = r.arm['.R']; a = (q['Fore.R'].to_3x3()@(W-E)).normalized(); h = (q['Hand.R'].to_3x3()@info['hands']['.R'][0]).normalized(); b = (q['Weapon'].to_3x3()@r.hands['.R'][1]).normalized()
+        print('WRIST', f, 'hand off the forearm %.0f, blade off the forearm %.0f' % (degrees(a.angle(h)), degrees(a.angle(b))), flush=True)
 
 
 # ---- GIANT = 'Cyclops' of the manual (types 57 to 59): bent so far that the bald egg of a head hangs before the breast, shoulders above it, long pointed ears, wound shins, cuffs with spikes, loincloth, great wooden club -------------------

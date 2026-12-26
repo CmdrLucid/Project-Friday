@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1102
-  - 806 entries, newest at the END; the last 12: 1090 (2026-12-25, remake) Slow although little is dr...; 1091 (2026-12-25, remake) Loading resources beside t...; 1092 (2026-12-25, remake) A shader or model whose la...; 1093 (2026-12-25, remake) Rock from a picture of hei...; 1094 (2026-12-25, remake) Scenery must never depend...; 1095 (2026-12-25, remake) The robot command act goes...; 1096 (2026-12-26, remake) A small trial land (probe)...; 1097 (2026-12-26, remake) Test joined rooms door by...; 1098 (2026-12-26, remake) Rock and lens: compute for...; 1099 (2026-12-26, remake) What was built to fade int...; 1100 (2026-12-26, remake) Slow although the graphics...; 1101 (2026-12-26, classic) A translator's change tha...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1107
+  - 811 entries, newest at the END; the last 12: 1095 (2026-12-25, remake) The robot command act goes...; 1096 (2026-12-26, remake) A small trial land (probe)...; 1097 (2026-12-26, remake) Test joined rooms door by...; 1098 (2026-12-26, remake) Rock and lens: compute for...; 1099 (2026-12-26, remake) What was built to fade int...; 1100 (2026-12-26, remake) Slow although the graphics...; 1101 (2026-12-26, classic) A translator's change tha...; 1102 (2026-12-26, remake) How an enemy fights: read...; 1103 (2026-12-26, remake) Curved blade: measure wher...; 1104 (2026-12-26, remake) Clouds, spores, dust: soft...; 1105 (2026-12-26, remake) Robot god keeps safe above...; 1106 (2026-12-26, remake) Trial assets: cp -al of th...
 
 <!-- /TOC -->
 
@@ -1099,3 +1099,8 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-26, remake) What was built to fade into the dark round ONE room (walls that go on, vaults) stands as a wrong wall in the next room as soon as rooms are shown together: end it before the neighbours.
 - (2026-12-26, remake) Slow although the graphics chip is idle: `find_children` / transparency set in `_process` for every wall in every picture cost half of the frame. Hide the suspect completely: if it stays slow, it is the processor. Remember the state and set only changes.
 - (2026-12-26, classic) A translator's change that looks like nothing (a missing {BreakSpace}) can be the point: look at what the code does with it before calling it an accident. And look at every language in pictures: a letter the menu font lacks (capital É) silently turns the line back into English.
+- (2026-12-26, remake) How an enemy fights: read its EnemyAI_*, then RUN the original (warp beside it, RAM dump per frame, picture strip) and log state, distance, pose; both together took less than an hour for four enemies and showed what the notes had guessed wrongly (the worm never spat).
+- (2026-12-26, remake) Curved blade: measure where its belly looks (middle of the blade against the line guard - tip): forward / down while he stands and strikes. A thrust: hand in line with the forearm, never bent back.
+- (2026-12-26, remake) Clouds, spores, dust: soft billboards + fine dust, no little spheres (user: 'feste Blasen').
+- (2026-12-26, remake) Robot `god` keeps `safe` above 0 and enemies that wait for that never strike: test fights with `life:90`.
+- (2026-12-26, remake) Trial assets: `cp -al` of the asset folder + `cp --remove-destination` for the new files; never let Blender write into the linked copy (it would change the live file).

@@ -870,7 +870,7 @@ func _change(q: Dictionary, file: String, type := 49) -> void:
 
 # ---- rooms that share one cave (cavern.py GROUPS): no change of scene between them (user 2026-12-25: 'innerhalb der Dungeons weniger Laden') ------------------------------------------------
 # All of them are set up when he comes in; each has its own set of the values that belong to a room, crossing the border only changes which set is alive.  Who stands in the other room waits there as he left him.
-const OF_A_DUNGEON := ["number", "data", "cells", "floor_kind", "box", "passage", "things", "foes", "people", "npcs", "shots", "talk_table", "walls", "marks", "came_by", "she_stays", "calm_n", "waits_at", "push_n", "to_fall", "into_pit", "hint_no_key", "heaps", "cave"]
+const OF_A_DUNGEON := ["number", "data", "cells", "floor_kind", "box", "passage", "things", "foes", "people", "npcs", "talk_table", "walls", "marks", "came_by", "she_stays", "calm_n", "waits_at", "push_n", "to_fall", "into_pit", "hint_no_key", "heaps", "cave"]
 var rooms_here := {}                   # number -> its values while he is not in it
 var arches_up: Array = []              # doors between rooms of one cave whose arch stands already: [room, room, place in the picture]
 func arch_stands(e: Dictionary) -> bool:

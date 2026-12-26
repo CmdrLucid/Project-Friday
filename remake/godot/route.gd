@@ -4,19 +4,22 @@ extends "res://orcs.gd"
 # Change of room = the fade of place.gd.  Later without fade (user 2026-12-23: 'jetzt mit Blende, spaeter nahtlos'): data.world is the room's place in cells on one common map.
 # Fights: slimes and orcs of training.gd / orcs.gd; every other enemy (kind "foe") by _move_other below: walks up, winds up, strikes at the pass hit_at of its clip.  They keep to the height they stand on.
 const OTHER := {   # units per pass, distance he strikes from, reach ahead / to the sides, height, sees him from
-	54: {"pace": 0.42, "from": 26.0, "front": 32.0, "side": 15.0, "high": 28.0, "notice": 130.0},      # mushroom
-	55: {"pace": 0.42, "from": 26.0, "front": 32.0, "side": 15.0, "high": 28.0, "notice": 130.0},      # red mushroom (458, 465)
-	41: {"pace": 0.66, "from": 30.0, "front": 40.0, "side": 16.0, "high": 30.0, "notice": 170.0},      # white skeleton (475)
-	57: {"pace": 0.40, "from": 38.0, "front": 48.0, "side": 20.0, "high": 40.0, "notice": 170.0},      # giant
-	7: {"pace": 0.0, "from": 120.0, "front": 0.0, "side": 0.0, "high": 26.0, "notice": 150.0}}         # worm: spits, then comes up somewhere else
-const SHOT_PACE := 1.9
+	# strikes = the moves of the original's EnemyAI (orcs.gd has what they share): [clip, from, to (units before him), beside, chance per pass there (1 = always), with "" | "step" | "hop"]; rate = how much faster a clip
+	# plays, so that the blow falls as many passes after its beginning as there (15 = 20 here); see = box in which it notices him: before, behind, beside
+	54: {"pace": 0.75, "from": 24.0, "front": 32.0, "side": 15.0, "high": 28.0, "notice": 130.0, "see": [80.0, 48.0, 48.0], "rate": {"Attack": 1.5}, "strikes": MUSHROOM},
+	55: {"pace": 0.75, "from": 24.0, "front": 32.0, "side": 15.0, "high": 28.0, "notice": 130.0, "see": [80.0, 48.0, 48.0], "rate": {"Attack": 1.5}, "strikes": MUSHROOM},      # red (458, 465); there its spores may poison: the remake has no poison yet
+	41: {"pace": 0.75, "from": 30.0, "front": 40.0, "side": 14.0, "high": 30.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.5}, "strikes": SKELETON},
+	57: {"pace": 0.75, "from": 38.0, "front": 48.0, "side": 20.0, "high": 40.0, "notice": 170.0},      # giant
+	7: {"pace": 0.75, "from": 24.0, "front": 34.0, "side": 13.0, "high": 26.0, "notice": 150.0, "see": [80.0, 40.0, 40.0], "rate": {"Attack": 1.5}, "worm": true, "strikes": [["Attack", 24.0, 40.0, 20.0, 0.012, ""], ["Attack", 0.0, 25.0, 13.0, 1.0, ""]]}}
+const MUSHROOM := [["Spore", 24.0, 32.0, 16.0, 0.05, ""], ["Attack", 0.0, 25.0, 12.0, 1.0, ""]]
+const SKELETON := [["Rush", 96.0, 144.0, 16.0, 0.037, ""], ["Attack", 48.0, 64.0, 16.0, 0.037, "leap"], ["Lunge", 40.0, 72.0, 11.0, 0.037, ""], ["Attack", 0.0, 32.0, 12.0, 1.0, "either"]]
+const Spores := preload("res://spores.gd")
 var told := false
 var to_out := 0
 var to_room := 0                       # the house he goes into
 var stay := false                       # the same place again, changed by the story
 var to_dun := -1                       # the room of a shrine he goes into
 var which := 0                         # several passages may lead to the same room: the how manieth
-var shots: Array[Dictionary] = []
 
 func _path(n: int) -> String:          # dungeon.gd: its own
 	return _out_path(n)
@@ -402,7 +405,6 @@ func _move_on(to: int) -> void:
 		kept_.append(d.node)
 		d.node.remove_meta("taken")
 		stay_.append({"nodes": [d.node], "ap": d.get("ap"), "foe": false, "k": -1, "chest": d.get("type", 0) == 18 and d.kind == "thing"})
-	for q in shots: if q.has("node"): q.node.queue_free()
 	folk[from] = folk.get(from, []) + stay_
 	# the next room
 	var t0 := Time.get_ticks_usec()
@@ -414,7 +416,6 @@ func _move_on(to: int) -> void:
 	people.clear()
 	things.clear()
 	npcs.clear()
-	shots.clear()
 	var before := _music_piece()
 	number = to
 	var b := _book(to)
@@ -1141,7 +1142,6 @@ func _update_npcs() -> void:
 	for d in people:
 		_update_person(d)
 	super()
-	_move_shots()
 	_move_gate()
 
 # ---- enemies -----------------------------------------------------------------------------------------------------------
@@ -1169,6 +1169,7 @@ func _spawn_foe(base: String, e: Array, k: int) -> void:
 		d.prev = d.pos
 		d.rel = 0.0
 		d.face = float(e[5])
+		d.calm = e.size() > 9 and str(e[9]) == "calm"      # not hostile in the original's list of things (mushrooms that only look like the others: 427, 458)
 		if d.has("cloud"):
 			d.cloud.t = 999.0
 
@@ -1187,9 +1188,9 @@ func _new_other(base: String, e: Array, at: Vector3) -> void:
 	for k in n.find_children("*", "Node", true, false):
 		if k.has_meta("extras"): x = x.merged(k.get_meta("extras"))
 	var look: Dictionary = OTHER.get(int(e[1]), OTHER[54])
-	var d := {"node": n, "ap": ap, "cloud": cloud, "long": long, "look": look, "hit_at": float(x.get("hit_at", x.get("spit_at", 0.5))) * 60.0, "stats": [int(e[6]), int(e[7]), int(e[8])], "type": int(e[1]), "kind": "foe", "mode": "foe",
+	var d := {"node": n, "ap": ap, "cloud": cloud, "long": long, "look": look, "hit_at": float(x.get("hit_at", 0.5)) * 60.0, "stats": [int(e[6]), int(e[7]), int(e[8])], "type": int(e[1]), "kind": "foe", "mode": "foe",
 		"talk": -1, "talking": false, "height": look.high, "pos": at, "prev": at, "home": at, "face": 0.0, "health": 0, "act": "", "f": 0.0, "wait": 0, "dir": Vector2.ZERO, "push": Vector2.ZERO, "struck": -1, "since": 999, "tired": 0,
-		"walk_f": 0.0, "chase": false, "fall_at": -1, "spat": 0}
+		"walk_f": 0.0, "chase": false, "fall_at": -1, "stride": float(x.get("ground_units_per_second", 25.0)) / 60.0}
 	foes.append(d)
 	_wake(d)
 
@@ -1270,6 +1271,7 @@ func _wake(d: Dictionary) -> void:
 		d.act = "Asleep"
 		d.wait = 0
 	else: _buds(d)
+	if d.look.get("worm", false): _hide(d)
 
 func _power(d: Dictionary) -> int:
 	return d.stats[1] * 128 if d.kind == "foe" else super(d)
@@ -1287,6 +1289,7 @@ func _act(d: Dictionary, what: String) -> void:
 		d.wait = dice.randi_range(20, 60) if d.chase else dice.randi_range(60, 160)
 	if d.look.pace == 0.0:
 		d.push = Vector2.ZERO             # rooted in the ground
+	d.done = false
 
 func _fell(d: Dictionary) -> void:
 	if d.kind != "foe":
@@ -1398,7 +1401,7 @@ func _by_steps(d: Dictionary, to: Vector2) -> Vector2:      # where to go while 
 func _move_foe(d: Dictionary, to: Vector2) -> void:
 	d.pos.z -= d.floor + d.get("lag", 0.0)
 	d.rel = d.floor
-	var far: bool = to.length() > 420.0 and d.act in ["Stand", "Walk"]      # out of sight: rests, costs nothing
+	var far: bool = to.length() > 420.0 and d.act in ["Stand", "Walk", "Under"]      # out of sight: rests, costs nothing
 	if not far and absf(pos.z - d.floor) > (6.0 if grounded else 40.0) and to.length() < 200.0:
 		to = _by_steps(d, to)             # Nigel is higher or lower: over the steps, if there is a way
 	if far:
@@ -1426,8 +1429,18 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 	if _doze(d, to):
 		d.cloud.tick()
 		return
+	_come_down(d)
+	if d.has("spores"): d.spores.tick()
 	var near: bool = to.length() < d.look.notice and leaving == "" and walk_left == 0
-	var worm: bool = d.look.pace == 0.0
+	var worm: bool = d.look.get("worm", false)
+	if worm and d.act != "Under" and d.has("earth"): d.earth.step(_at(d.pos.x, d.pos.y, d.floor), d.act == "Come_Up" and d.f < EARTH_FIRST, Vector3.ZERO)      # clods fall, the mound sinks
+	var now: String = d.act
+	if d.look.has("strikes") and _as_there(d, to):
+		d.cloud.tick()
+		return
+	if d.act != now:                          # it has just begun something: its first pass is the next one
+		d.cloud.tick()
+		return
 	match d.act:
 		"Stand":
 			d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.07) if near else d.face
@@ -1435,13 +1448,8 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 			if d.wait <= 0:
 				var busy := foes.filter(func(o): return o.act == "Attack").size()
 				d.chase = near
-				if worm and near and d.spat >= 2:
-					d.spat = 0
-					_act(d, "Go_Down")
-				elif near and to.length() < d.look.from + 6.0 and busy < ATTACKERS:
+				if near and to.length() < d.look.from + 6.0 and busy < ATTACKERS:
 					_act(d, "Attack")
-				elif worm:
-					_act(d, "Stand")
 				elif near and to.length() >= d.look.from:
 					d.dir = to.normalized().rotated(dice.randf_range(-0.3, 0.3))
 					_act(d, "Walk")
@@ -1456,21 +1464,28 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 			d.face = lerp_angle(d.face, atan2(d.dir.x, d.dir.y), 0.09)
 			var pace: float = d.look.pace * (1.0 if d.chase else 0.6)
 			if _slide(d, d.dir * pace):
-				d.walk_f += 1.0 if d.chase else 0.6
+				d.walk_f += pace / float(d.get("stride", 0.42))
 			elif not d.chase:
 				_act(d, "Stand")
 			if (d.chase and to.length() < d.look.from) or d.f >= (220 if d.chase else 130) or (not near and d.chase):
 				_act(d, "Stand")
 				d.wait = 0 if near else d.wait
 		"Attack":
-			if d.f < d.hit_at * 0.65:
-				d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.16)
-			if d.f == ceilf(d.hit_at):
-				if worm:
-					d.spat += 1
-					_spit(d)
-				else:
+			var rate := _rate(d, "Attack")
+			var at := ceilf(d.hit_at / rate)
+			if d.f < at * 0.65:
+				d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.16 * rate)
+			if d.get("with", "") in ["hop", "leap"]:      # the sabre comes down out of a jump, without Nigel's sound of jumping (user 2026-12-26)
+				var u := clampf((d.f + 2.0) / LEAP_LONG, 0.0, 1.0)
+				d.air = true
+				d.pos.z = LEAP_HIGH * 4.0 * u * (1.0 - u)
+				if d["with"] == "leap" and u < 1.0: _slide(d, Vector2(sin(d.face), cos(d.face)) * d.look.pace)
+				if u >= 1.0 and not d.done:
+					d.done = true
 					_play("land")
+			if d.f == at:
+				if d.act == "Attack":
+					if not d.get("with", "") in ["hop", "leap"]: _play("land")
 					var box := {"back": 0.0, "front": d.look.front, "side": d.look.side}
 					if d.type == 57:
 						_blow(0, 0.035, 0.2, 0.4, 0.1)
@@ -1481,39 +1496,80 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 							_narrow(d)
 						elif _hurt(d):
 							d.tired = 60
-			if d.f >= d.long.Attack:
+			if d.f >= d.long.Attack / rate and not (d.get("with", "") in ["hop", "leap"] and d.f < LEAP_LONG):
 				_act(d, "Stand")
-				d.wait = dice.randi_range(45, 95)
+				d.wait = dice.randi_range(14, 34) if d.look.has("strikes") else dice.randi_range(45, 95)
 		"Hit":
 			if d.f >= d.long.Hit:
 				_act(d, "Stand")
 				d.wait = dice.randi_range(8, 30)
+		"Lunge":                              # EnemyAI_Skeleton1 state $22: out of nowhere forward, arm and sabre stretched, and it strikes all the way
+			if d.f < 6.0: d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.3)
+			if d.f == 7.0: _play("sword")
+			if d.f > 6.0 and d.f <= 26.0: _slide(d, Vector2(sin(d.face), cos(d.face)) * LUNGE_PACE)
+			if d.f >= 10.0 and d.f <= 28.0: _strikes_him(d, {"back": 0.0, "front": 48.0, "side": 12.0})
+			if d.f >= d.long.Lunge:
+				_act(d, "Stand")
+				d.wait = dice.randi_range(10, 26)
+		"Rush":                               # state $20: 24 passes straight at him, twice as fast
+			var free := _slide(d, d.dir * d.look.pace * 2.0)
+			d.walk_f += d.look.pace * 2.0 / float(d.get("stride", 0.42))
+			if not free or d.f >= 24.0 / TIME or to.length() < 30.0:
+				_act(d, "Stand")
+				d.wait = 1
+		"Spore":                              # state $22 of the mushrooms: harm all round it
+			if d.f == SPORES_AT:
+				if not d.has("spores"):
+					d.spores = Spores.new()
+					world.add_child(d.spores)
+				d.spores.start(_at(d.pos.x, d.pos.y, d.floor), dice)
+				_play("foe_die")
+			if d.f > SPORES_AT and d.f < SPORES_AT + 34.0 and not d.done and to.length() < Spores.reach(d.f - SPORES_AT) + 6.0 and absf(pos.z - d.floor) < 30.0:
+				if _untouchable():
+					d.done = true
+					_narrow(d)
+				elif _hurt(d): d.done = true
+			if d.f >= d.long.Spore:
+				_act(d, "Stand")
+				d.wait = dice.randi_range(14, 34)
 		"Go_Down":
 			if d.f == 6.0: _earth(d).burst(_at(d.pos.x, d.pos.y, d.floor), dice, 10)
-			if d.f >= d.long.get("Go_Down", 40.0):
-				d.node.visible = false
-				npcs.erase(d)
-				d.goal = _burrow_goal(d)
-				_act(d, "Under")
-		"Under":
-			var rest := Vector2(d.goal.x - d.pos.x, d.goal.y - d.pos.y)
-			var step := rest.limit_length(BURROW)
-			var t = _cell_top(d.pos.x + step.x * 6.0, d.pos.y + step.y * 6.0) if rest.length() > 6.0 else d.floor
-			if rest.length() > 0.6 and t != null and absf(t - d.floor) < 0.01 and d.f < 420:
-				d.pos.x += step.x
-				d.pos.y += step.y
-				d.face = lerp_angle(d.face, atan2(step.x, step.y), 0.2)
-				_earth(d).step(_at(d.pos.x, d.pos.y, d.floor), true, Vector3(step.x, 0, step.y).normalized())
-			elif d.f > 24 and to.length() > 26.0 and _npc_at(d.pos.x, d.pos.y, d.floor, d) == null:      # never right under his feet
+			if d.f >= d.long.Go_Down: _hide(d)
+		"Under":                              # a mound of earth that wanders about and, when it has noticed him, comes for him (its body box has no height there: nothing can hit it)
+			var way := Vector2.ZERO
+			if _awake(d, to, d.look.see[0], d.look.see[1], d.look.see[2]):
+				d.chase = true
+				way = to.normalized()
+				var a := _ahead(d, to)
+				var far := to.length()
+				if safe == 0 and absf(pos.z - d.floor) < 24.0 and (far < 24.0 or dice.randf() < (0.031 if far < 56.0 and far > 40.0 else 0.012 if far < 40.0 else 0.0) * TIME) and a.x > 0.0:
+					_act(d, "Come_Up")
+					if testing: print("foe %d: Come_Up at %.0f" % [d.type, far])
+					_earth(d).burst(_at(d.pos.x, d.pos.y, d.floor), dice)
+					d.cloud.tick()
+					return
+			else:
+				d.chase = false
+				d.wait -= 1
+				if d.wait < -21:
+					d.wait = 85
+					d.dir = Vector2.from_angle(dice.randi_range(0, 3) * PI / 2)
+				if d.wait < 0: way = d.dir
+			if way != Vector2.ZERO:
+				d.face = lerp_angle(d.face, atan2(way.x, way.y), 0.2)
+				if not _slide(d, way * d.look.pace): way = Vector2.ZERO
+			_earth(d).step(_at(d.pos.x, d.pos.y, d.floor), true, Vector3(way.x, 0, way.y))
+		"Come_Up":                            # earth flies first, then it shoots out
+			d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.12)
+			if d.f == EARTH_FIRST:
 				d.prev = d.pos + Vector3(0, 0, d.floor)
 				d.node.visible = true
 				npcs.append(d)
 				_earth(d).burst(_at(d.pos.x, d.pos.y, d.floor), dice)
-				_act(d, "Come_Up")
-			else:
-				_earth(d).step(_at(d.pos.x, d.pos.y, d.floor), true, Vector3.ZERO)
-		"Come_Up":
-			if d.f >= d.long.get("Come_Up", 40.0): _act(d, "Stand")
+				_play("land")
+			if d.f >= d.long.Come_Up + EARTH_FIRST:
+				_act(d, "Stand")
+				d.wait = 1
 		"Fall":                           # the clip Hit, then the dust cloud takes it away
 			if d.f == 16.0:
 				d.cloud.start(Vector3(d.pos.x - ORIGIN.x, FLOOR + d.floor, d.pos.y - ORIGIN.y), dice)
@@ -1530,36 +1586,101 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 				d.pos = d.home
 				d.prev = d.home + Vector3(0, 0, d.floor)
 				_wake(d)
-				if not d.has("buds"): d.act = "Born"
+				if not d.has("buds") and not worm: d.act = "Born"
 				d.f = 0.0
 		"Born":
 			if d.f >= 40: _act(d, "Stand")
-	if worm and d.act != "Under" and d.has("earth"):
-		d.earth.step(_at(d.pos.x, d.pos.y, d.floor), false, Vector3.ZERO)
 	d.cloud.tick()
 
 const Burrow := preload("res://burrow.gd")
-const BURROW := 1.15                   # units per pass under the ground
 func _earth(d: Dictionary) -> Node3D:
 	if not d.has("earth"):
 		d.earth = Burrow.new()
 		world.add_child(d.earth)
 	return d.earth
 
-func _burrow_goal(d: Dictionary) -> Vector2:      # a free place near its home with open ground on the straight way there, not too near and not right at Nigel
-	for i in 24:
-		var c := Vector2(d.home.x, d.home.y) + Vector2(dice.randi_range(-4, 4), dice.randi_range(-4, 4)) * 16.0
-		var way := c - Vector2(d.pos.x, d.pos.y)
-		if way.length() < 40.0 or c.distance_to(Vector2(pos.x, pos.y)) < 34.0:
-			continue
-		var free := true
-		for k in range(1, int(way.length() / 6.0) + 2):
-			var q := Vector2(d.pos.x, d.pos.y) + way.normalized() * minf(k * 6.0, way.length())
-			var t = _cell_top(q.x, q.y)
-			free = free and t != null and absf(t - d.floor) < 0.01
-		if free:
-			return c
-	return Vector2(d.pos.x, d.pos.y)
+func _rate(d: Dictionary, clip: String) -> float:      # out of a long jump the blow falls as he comes down
+	return 1.0 if clip == "Attack" and d.act == "Attack" and d.get("with", "") == "leap" else float(d.look.get("rate", {}).get(clip, 1.0))
+
+func _hide(d: Dictionary) -> void:           # the worm is under the ground
+	d.node.visible = false
+	npcs.erase(d)
+	_act(d, "Under")
+	d.wait = dice.randi_range(10, 80)
+
+const LUNGE_PACE := 1.25
+const SPORES_AT := 20.0
+const EARTH_FIRST := 14.0
+func _strikes_him(d: Dictionary, box: Dictionary) -> void:      # one harm for one move, also when it lasts
+	if d.done: return
+	if dodge_since <= NARROW and _reaches(d, dodge_at, box):
+		d.done = true
+		_narrow(d)
+	elif _reaches(d, pos, box):
+		if _untouchable():
+			d.done = true
+			_narrow(d)
+		elif _hurt(d): d.done = true
+
+func _begin(d: Dictionary, to: Vector2) -> bool:      # one of its moves, if one fits the distance and the dice say so
+	if safe > 0 or _striking() >= AT_ONCE or absf(pos.z - d.floor) > (10.0 if grounded else 34.0): return false
+	var a := _ahead(d, to)
+	for m in d.look.strikes:
+		if not d.long.has(m[0]) and m[0] != "Rush" or a.x < m[1] or a.x > m[2] or a.y > m[3]: continue
+		if m[4] < 1.0 and dice.randf() >= m[4] * TIME: continue
+		d["with"] = m[5] if m[5] != "either" else "" if dice.randf() < 0.6 else "hop"
+		if m[0] == "Rush" or m[5] == "leap":
+			d.dir = to.normalized()
+			d.face = atan2(to.x, to.y)
+		_act(d, m[0])
+		if testing: print("pass %d foe %d: %s %s from %.0f" % [pass_no, d.type, m[0], d["with"], to.length()])
+		return true
+	return false
+
+func _as_there(d: Dictionary, to: Vector2) -> bool:      # standing and walking of the enemies with `strikes`; true = that is all for this pass
+	if not d.act in ["Stand", "Walk"]: return false
+	var see: Array = d.look.see
+	var worm: bool = d.look.get("worm", false)
+	if not _awake(d, to, see[0], see[1], see[2]):
+		d.chase = false
+		if worm:
+			_act(d, "Go_Down")
+			return true
+		if d.act == "Walk":
+			d.face = lerp_angle(d.face, atan2(d.dir.x, d.dir.y), 0.2)
+			if _slide(d, d.dir * d.look.pace): d.walk_f += d.look.pace / float(d.get("stride", 0.42))
+			else: d.f = 99.0
+			if d.f >= 16.0 / TIME: _act(d, "Stand")
+		else:
+			d.wait -= 1
+			if d.wait <= 0:
+				d.dir = Vector2.from_angle(dice.randi_range(0, 3) * PI / 2)
+				_act(d, "Walk")
+		return true
+	if not d.chase:
+		d.chase = true
+		d.wait = mini(d.wait, 8)
+	d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.14)
+	if d.act == "Stand" and d.wait > 0:
+		d.wait -= 1
+		return true
+	if _begin(d, to): return true
+	var far := to.length()
+	if worm and far > 40.0 and dice.randf() < (0.031 if far < 56.0 else 0.02) * TIME:
+		_act(d, "Go_Down")
+		return true
+	if far > 21.0:
+		d.dir = d.dir.lerp(to.normalized(), 0.14).normalized()
+		if d.act == "Stand" and not worm:
+			d.dir = to.normalized()
+			_act(d, "Walk")
+			d.wait = 0
+		if _slide(d, d.dir * d.look.pace): d.walk_f += d.look.pace / float(d.get("stride", 0.42))
+		elif far > 30.0: d.dir = d.dir.rotated(1.1 if int(d.home.x + d.home.y) / 16 % 2 == 0 else -1.1)      # round the one that stands in its way
+	elif d.act == "Walk":
+		_act(d, "Stand")
+		d.wait = 3
+	return true
 
 func _reaches(d: Dictionary, at: Vector3, box: Dictionary) -> bool:
 	var ahead := Vector2(sin(d.face), cos(d.face))
@@ -1570,10 +1691,10 @@ func _show_foe(d: Dictionary, now: float) -> void:
 	if d.kind != "foe":
 		super(d, now)
 		return
-	var clip: String = "Stand" if d.act in ["Born", "Gone", "Under", "Asleep", "Wakes", "Dozes"] else "Hit" if d.act == "Fall" else d.act
+	var clip: String = "Stand" if d.act in ["Born", "Gone", "Under", "Asleep", "Wakes", "Dozes"] else "Hit" if d.act == "Fall" else "Walk" if d.act == "Rush" else d.act
 	if not d.long.has(clip):
 		clip = "Stand"
-	var f: float = fposmod(now, d.long.Stand) if clip == "Stand" else fposmod(d.walk_f, d.long.Walk) if clip == "Walk" else minf(now, d.long[clip] - 0.5)
+	var f: float = fposmod(now, d.long.Stand) if clip == "Stand" else fposmod(d.walk_f, d.long.Walk) if clip == "Walk" else minf(maxf(now - EARTH_FIRST, 0.0) if clip == "Come_Up" else now * _rate(d, clip), d.long[clip] - 0.5)
 	d.ap.play(clip)
 	d.ap.seek(f / 60.0, true)
 
@@ -1588,45 +1709,6 @@ func _draw_foe(d: Dictionary, p: Vector3) -> void:
 			if d.act in ["Asleep", "Wakes", "Dozes"]: return
 			d.node.visible = d.act != "Gone" and (d.act != "Fall" or d.f < 36.0)
 		d.node.scale = Vector3.ONE * (smoothstep(4.0, 30.0, d.f) * 0.98 + 0.02 if d.act == "Born" else 1.0 - 0.45 * smoothstep(18.0, 36.0, d.f) if d.act == "Fall" else 1.0)
-
-# ---- what the worms spit ----------------------------------------------------------------------------------------------
-func _spit(d: Dictionary) -> void:
-	var n := MeshInstance3D.new()
-	var m := SphereMesh.new()
-	m.radius = 3.4
-	m.height = 6.8
-	m.radial_segments = 14
-	m.rings = 8
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.62, 0.86, 0.24)
-	mat.roughness = 0.25
-	mat.emission_enabled = true
-	mat.emission = Color(0.30, 0.50, 0.08)
-	mat.emission_energy_multiplier = 0.6
-	m.material = mat
-	n.mesh = m
-	world.add_child(n)
-	var way := Vector2(sin(d.face), cos(d.face))
-	shots.append({"node": n, "pos": Vector3(d.pos.x + way.x * 10.0, d.pos.y + way.y * 10.0, d.floor + 17.0), "dir": way, "f": 0, "from": d})
-	_play("jump")
-
-func _move_shots() -> void:
-	if slow_k != 0:
-		return
-	for s in shots.duplicate():
-		s.f += 1
-		s.pos += Vector3(s.dir.x, s.dir.y, -0.10 if s.f > 20 else 0.0) * Vector3(SHOT_PACE, SHOT_PACE, 1.0)
-		var t = _cell_top(s.pos.x, s.pos.y)
-		var hit: bool = absf(s.pos.x - pos.x) < 10.0 and absf(s.pos.y - pos.y) < 10.0 and pos.z < s.pos.z and s.pos.z < pos.z + 32.0
-		if hit and not _untouchable():
-			_hurt(s.from)
-		if s.f > 95 or t == null or t > s.pos.z or (hit and not _untouchable()):
-			impact.dust(Vector3(s.pos.x - ORIGIN.x, FLOOR + s.pos.z - 10.0, s.pos.y - ORIGIN.y))
-			s.node.queue_free()
-			shots.erase(s)
-			continue
-		s.node.position = Vector3(s.pos.x - ORIGIN.x, FLOOR + s.pos.z, s.pos.y - ORIGIN.y)
-		s.node.scale = Vector3.ONE * (1.0 + 0.12 * sin(s.f * 0.7))
 
 func _scene(n: int, d: Dictionary) -> void:
 	super(n, d)

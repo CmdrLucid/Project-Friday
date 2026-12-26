@@ -4,11 +4,9 @@ extends "res://dungeon.gd"
 # monsters, Miro who looks like Nigel, the priest's goods and the two fights at the top.
 
 const LOOK := {   # as OTHER in route.gd: units per pass, distance he strikes from, reach ahead / to the sides, height, sees him from
-	35: {"pace": 0.40, "from": 25.0, "front": 32.0, "side": 14.0, "high": 32.0, "notice": 150.0},      # mummy
+	35: {"pace": 0.75, "from": 25.0, "front": 32.0, "side": 14.0, "high": 32.0, "notice": 150.0},      # mummy
 	38: {"pace": 0.78, "from": 32.0, "front": 44.0, "side": 14.0, "high": 34.0, "notice": 190.0},      # unicorn
-	41: {"pace": 0.66, "from": 30.0, "front": 40.0, "side": 16.0, "high": 30.0, "notice": 170.0},      # skeleton
 	44: {"pace": 0.95, "from": 24.0, "front": 30.0, "side": 14.0, "high": 28.0, "notice": 190.0},      # chest that is a monster
-	55: {"pace": 0.42, "from": 26.0, "front": 32.0, "side": 15.0, "high": 28.0, "notice": 130.0},
 	149: {"pace": 0.95, "from": 22.0, "front": 26.0, "side": 16.0, "high": 26.0, "notice": 230.0},     # spectre
 	0: {"pace": 0.95, "from": 34.0, "front": 36.0, "side": 15.0, "high": 32.0, "notice": 999.0},       # Miro
 	124: {"pace": 1.1, "from": 0.0, "front": 0.0, "side": 0.0, "high": 40.0, "notice": 999.0}}         # Mir

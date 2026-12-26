@@ -3,7 +3,7 @@ A recipe sets the joints (J, his left side, final units), draws its parts into g
 import os
 import sys
 import random
-from math import sin, cos, pi, tau, sqrt, exp, radians
+from math import sin, cos, pi, tau, sqrt, exp, radians, degrees
 from pathlib import Path
 import bpy
 from mathutils import Vector as V, Matrix as M

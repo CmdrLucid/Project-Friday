@@ -3,20 +3,22 @@ extends "res://training.gd"
 # Numbers of the original (EnemyStats $01B6F0, read from the ROM): type 4 yellow health 4 gold 2 attack 2, type 5 dark red 5 / 4 / 4,
 # type 6 light red 8 / 6 / 6. Hits needed = health as with the slimes (one original stroke = 256 + 0..95). The blow takes HALF the original
 # attack (attack x 128 of 1024): the original subtracts the armour, Nigel has none here, and the light red one would end 4 hearts at once.
-# Behaviour: own, not read from EnemyAI_Orc1 $1A4CD6 yet: he notices Nigel, stamps towards him, only one blows at a time, the wind-up of
-# the clip Attack (35 passes) is the warning. Last hit: clip Fall (knees, face down, flat on the belly), a dust cloud rises where he lies,
+# Behaviour since 2026-12-26 from EnemyAI_Orc1 $1A4CD6 / 2 / 3 (user: 'Orks sind auch zu langsam'): runs at him, blows standing, with a step or (yellow) a jump,
+# leaps from two cells away, now and then runs off a little. Own: at most AT_ONCE blow at the same time, the blow lands after 27 passes (there 20), a short rest. Last hit: clip Fall (knees, face down, flat on the belly), a dust cloud rises where he lies,
 # he is gone in it and the money bag is left (user 2026-12-22).
 const ORC_FILES := {4: "Orc_yellow", 5: "Orc_dark_red", 6: "Orc_light_red"}
 const ORC_STATS := {4: {"health": 4, "power": 2, "gold": 2}, 5: {"health": 5, "power": 4, "gold": 4}, 6: {"health": 8, "power": 6, "gold": 6}}
 const ORC_PLACES := [[4, 11, 6], [5, 17, 12], [6, 9, 13]]
-const ORC_LONG := {"Stand": 120.0, "Walk": 74.0, "Attack": 96.0, "Hit": 36.0, "Fall": 150.0}
+const ORC_LONG := {"Stand": 120.0, "Walk": 74.0, "Run": 40.0, "Attack": 96.0, "Hit": 36.0, "Fall": 150.0}
 const BLOW_AT := 47.0                 # attack_hit_frame of the GLB: the blade lands
 const TURN_UNTIL := 30.0              # he turns to Nigel during the wind-up until then, after that the blow is settled
 const BLOW_BOX := {"back": 4.0, "front": 44.0, "side": 18.0}
-const ORC_SPEED := 0.30               # units per pass; the clip walks 9.09 units in 74 frames, so it plays 2.4 times as fast
-const STRIDE := 9.09 / 74.0
-const ORC_NOTICE := 170.0
-const BLOW_FROM := 38.0               # so near he starts the blow
+const ORC_SPEED := 0.75               # units per pass, half of Nigel's as in the original (0.30 until 2026-12-26)
+const RUN_STRIDE := 2.0 * 4.8 / 0.49 / 40.0      # units per frame of the clip Run (orc_moves.py RUN_REACH, RUN_PLANT)
+const ORC_RATE := 1.8                 # the clip Attack plays so much faster
+const AT_ONCE := 2                    # so many may strike at the same time
+const LEAP_LONG := 44.0               # passes of a jump (33 there)
+const LEAP_HIGH := 26.0
 const FLAT := 104.0                   # Fall: he lies flat
 const CLOUD_AT := 100.0               # the dust rises as he hits the floor flat
 const GONE_AT := 22.0                 # passes into the cloud when he is no longer there
@@ -184,7 +186,7 @@ func _act(d: Dictionary, what: String) -> void:
 	d.act = what
 	d.f = 0.0
 	if what == "Stand":
-		d.wait = dice.randi_range(20, 60) if d.chase else dice.randi_range(60, 160)
+		d.wait = dice.randi_range(2, 8) if d.chase else dice.randi_range(60, 110)
 	if what in ["Hit", "Fall"]:
 		d.push *= 0.4                     # heavy: a blow moves him less than a slime
 
@@ -207,6 +209,47 @@ func _in_blow(d: Dictionary, at: Vector3) -> bool:
 	var to := Vector2(at.x - d.pos.x, at.y - d.pos.y)
 	return to.dot(ahead) > BLOW_BOX.back and to.dot(ahead) < BLOW_BOX.front and absf(to.cross(ahead)) < BLOW_BOX.side and at.z < d.pos.z + 24.0
 
+# ---- how the original's enemies think (EnemyAI_*, read and watched frame by frame in the running original 2026-12-26) -------------------------------------------------------------
+# All of them walk one unit per pass, half as fast as Nigel (2.0 there, 1.5 here: TIME); they notice him in a box before / behind / beside them, then follow him for good.  Every pass they roll the dice for a
+# move that fits the distance; near and in front of them they always strike.  While he is still protected after a hit they only follow.
+const TIME := 0.75                    # units and chances of a pass there, in ours
+const LOSES := 290.0                  # farther away they forget him (own: the original forgets with the room)
+func _ahead(d: Dictionary, to: Vector2) -> Vector2:      # x = how far before him, y = how far beside
+	var f := Vector2(sin(d.face), cos(d.face))
+	return Vector2(to.dot(f), absf(to.cross(f)))
+
+func _awake(d: Dictionary, to: Vector2, before: float, behind: float, beside: float) -> bool:
+	if leaving != "" or walk_left > 0: return false
+	if d.chase: return to.length() < LOSES
+	var a := _ahead(d, to)
+	return a.x < before and a.x > -behind and a.y < beside
+
+func _striking() -> int:
+	return foes.filter(func(o): return o.act in ["Attack", "Lunge", "Leap"]).size()
+
+func _come_down(d: Dictionary) -> void:      # struck or done in the air
+	if d.get("air", false) and not d.act in ["Leap", "Attack"]:
+		d.pos.z = maxf(0.0, d.pos.z - 2.6)
+		if d.pos.z == 0.0: d.air = false
+
+func _orc_goes_at_him(d: Dictionary, to: Vector2) -> bool:      # EnemyAI_Orc1 / 2 / 3
+	if safe > 0 or _striking() >= AT_ONCE: return false
+	var a := _ahead(d, to)
+	var far := to.length()
+	var luck := dice.randf()
+	if a.x > 0.0 and a.x < 34.0 and a.y < 13.0:
+		d["with"] = "" if luck < 0.5 else "hop" if d.type == 4 else "step"
+		_act(d, "Attack")
+		return true
+	if d.act != "Walk": return false
+	if far > 56.0 and far < 80.0 and luck < 0.012 * TIME:
+		d.dir = to.normalized()
+		d.face = atan2(to.x, to.y)
+		_act(d, "Leap")
+		return true
+	if d.type != 6 and far > 40.0 and far < 48.0 and luck < 0.012 * TIME: d.flee = roundi(32.0 / TIME)      # turns round and runs a little way off
+	return false
+
 func _move_foe(d: Dictionary, to: Vector2) -> void:
 	if d.kind != "orc":
 		super(d, to)
@@ -215,43 +258,69 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 		d.fall_at = -1
 		d.health = 0
 		_fell(d)
-	var near := to.length() < ORC_NOTICE and leaving == "" and walk_left == 0
+	_come_down(d)
 	match d.act:
 		"Stand":
-			d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.06) if near else d.face
-			d.wait -= 1
-			if d.wait <= 0:
-				var busy := foes.filter(func(o): return o.act == "Attack").size()
-				d.chase = near
-				if near and to.length() < BLOW_FROM + 6.0 and busy < ATTACKERS:
-					_act(d, "Attack")
-				elif near and to.length() >= BLOW_FROM:
-					d.dir = to.normalized().rotated(dice.randf_range(-0.3, 0.3))
+			if _awake(d, to, 96.0, 48.0, 64.0):
+				if not d.chase:
+					d.chase = true
+					d.wait = mini(d.wait, 8)
+				d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.14)
+				d.wait -= 1
+				if d.wait <= 0 and not _orc_goes_at_him(d, to):
+					if to.length() > 26.0:
+						d.dir = to.normalized()
+						_act(d, "Walk")
+					else:
+						d.wait = 3
+			else:
+				d.chase = false
+				d.wait -= 1
+				if d.wait <= 0:
+					d.dir = Vector2.from_angle(dice.randi_range(0, 3) * PI / 2)      # as in the original: one cell, a rest, another way
 					_act(d, "Walk")
-				elif near:
-					_act(d, "Stand")              # someone else blows: he waits his turn, facing Nigel
-				elif dice.randf() < 0.6:
-					d.dir = Vector2.from_angle(dice.randi_range(0, 7) * PI / 4)
-					_act(d, "Walk")
-				else:
-					_act(d, "Stand")
 		"Walk":
+			var went := true
 			if d.chase:
-				d.dir = d.dir.lerp(to.normalized(), 0.05).normalized()
-			d.face = lerp_angle(d.face, atan2(d.dir.x, d.dir.y), 0.08)
-			if _slide(d, d.dir * ORC_SPEED):
-				d.walk_f += ORC_SPEED / STRIDE
-			elif not d.chase:
+				d.flee = maxi(0, int(d.get("flee", 0)) - 1)
+				d.dir = d.dir.lerp(to.normalized() * (-1.0 if d.flee > 0 else 1.0), 0.14).normalized()
+			d.face = lerp_angle(d.face, atan2(d.dir.x, d.dir.y), 0.2)
+			went = _slide(d, d.dir * ORC_SPEED)
+			d.walk_f += ORC_SPEED / RUN_STRIDE if went else 0.0
+			if d.chase:
+				if not _awake(d, to, 96.0, 48.0, 64.0):
+					_act(d, "Stand")
+				elif d.flee == 0 and _orc_goes_at_him(d, to):
+					pass
+				elif d.flee == 0 and to.length() < 24.0:
+					_act(d, "Stand")
+					d.wait = 3
+				elif not went and to.length() > 30.0:      # another one stands in his way: round it
+					d.dir = d.dir.rotated(1.1 if int(d.home.x + d.home.y) / 16 % 2 == 0 else -1.1)
+			elif d.f >= 16.0 / ORC_SPEED or not went:
 				_act(d, "Stand")
-			var busy := foes.filter(func(o): return o.act == "Attack").size()
-			if (d.chase and to.length() < BLOW_FROM) or (d.chase and busy >= ATTACKERS and to.length() < 70.0) or d.f >= (200 if d.chase else 140) or (not near and d.chase):
+		"Leap":                               # a jump at him over two cells
+			d.air = true
+			d.pos.z = LEAP_HIGH * 4.0 * (d.f / LEAP_LONG) * (1.0 - d.f / LEAP_LONG)
+			_slide(d, d.dir * ORC_SPEED)
+			d.walk_f += 0.6
+			if d.f >= LEAP_LONG:
+				d.pos.z = 0.0
+				impact.dust(Vector3(d.pos.x - ORIGIN.x, FLOOR + float(d.get("floor", 0.0)), d.pos.y - ORIGIN.y))
+				_play("land")
 				_act(d, "Stand")
-				d.wait = 0 if busy < ATTACKERS else d.wait
+				d.wait = 4
 		"Attack":
-			if d.f < TURN_UNTIL:
-				d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.16)
-			if d.f == BLOW_AT:
-				impact.dust(Vector3(d.pos.x + sin(d.face) * 26.0 - ORIGIN.x, FLOOR, d.pos.y + cos(d.face) * 26.0 - ORIGIN.y))
+			var at := ceilf(BLOW_AT / ORC_RATE)
+			if d.f < TURN_UNTIL / ORC_RATE:
+				d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.2)
+			if d.get("with", "") == "step" and d.f < at + 4.0:
+				_slide(d, Vector2(sin(d.face), cos(d.face)) * ORC_SPEED)
+			elif d.get("with", "") == "hop" and d.f > 4.0 and d.f <= 4.0 + LEAP_LONG:
+				d.air = true
+				d.pos.z = LEAP_HIGH * 0.8 * 4.0 * ((d.f - 4.0) / LEAP_LONG) * (1.0 - (d.f - 4.0) / LEAP_LONG)
+			if d.f == at:
+				impact.dust(Vector3(d.pos.x + sin(d.face) * 26.0 - ORIGIN.x, FLOOR + float(d.get("floor", 0.0)), d.pos.y + cos(d.face) * 26.0 - ORIGIN.y))
 				_blow(0, 0.03, 0.2, 0.4, 0.1)
 				_play("land")
 				if dodge_since <= NARROW and _in_blow(d, dodge_at):
@@ -261,9 +330,9 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 						_narrow(d)
 					elif _hurt(d):
 						d.tired = 60
-			if d.f >= ORC_LONG.Attack:
+			if d.f >= ORC_LONG.Attack / ORC_RATE:
 				_act(d, "Stand")
-				d.wait = dice.randi_range(40, 90)  # catches his breath: time for Nigel to strike
+				d.wait = dice.randi_range(14, 34)  # catches his breath: time for Nigel to strike (the original gives none)
 		"Hit":
 			if d.f >= ORC_LONG.Hit:
 				_act(d, "Stand")
@@ -297,11 +366,12 @@ func _show_foe(d: Dictionary, now: float) -> void:
 	if d.kind != "orc":
 		super(d, now)
 		return
-	var clip: String = "Stand" if d.act in ["Born", "Gone"] else d.act
+	var clip: String = "Stand" if d.act in ["Born", "Gone"] else "Run" if d.act in ["Walk", "Leap"] else d.act
 	var f: float
 	match clip:
 		"Stand": f = fposmod(now, ORC_LONG.Stand)
-		"Walk": f = fposmod(d.walk_f, ORC_LONG.Walk)
+		"Run": f = fposmod(d.walk_f, ORC_LONG.Run)
+		"Attack": f = minf(now * ORC_RATE, ORC_LONG.Attack)
 		_: f = minf(now, ORC_LONG[clip])
 	d.ap.play(clip)
 	d.ap.seek(f / 60.0, true)

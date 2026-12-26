@@ -239,9 +239,11 @@ def room(n):
     rom = R["rom"]; stats = {}; q = 0x1B6F0
     while rom[q] != 0xFF: stats[rom[q]] = [rom[q + 1], rom[q + 4] & 0x7F, rom[q + 3]]; q += 6      # health, attack, gold
     people = []; foes = []; from_ = FIGURES_OF.get(n, n)
+    hostile = {}; w_ = lambda q: rom[q] << 8 | rom[q + 1]; q = 0x1B932 + w_(0x1B090 + 2 * from_) - 1 if from_ and w_(0x1B090 + 2 * from_) else None
+    while q and w_(q) != 0xFFFF: hostile[(from_, rom[q] & 63, rom[q + 1] & 63, rom[q + 5])] = bool(rom[q + 2] & 0x80); q += 8
     for e in roomgraph.read(rom)["entities"].get(from_, []) if from_ else []:
         x, y, t = (e["x"] - 12) * 16 + 8 + 8 * e["half_x"], (e["y"] - 12) * 16 + 8 + 8 * e["half_y"], e["type"]; k = (int(x // 16), int(y // 16)); z = 16 * C[k]["h"] if k in C else 16 * e["z"]; face = [math.pi, math.pi / 2, 0, -math.pi / 2][e["orient"]]
-        if t in FOES: foes.append([FOES[t], t, x, y, z, face] + stats.get(t, [2, 1, 1]))
+        if t in FOES: foes.append([FOES[t], t, x, y, z, face] + stats.get(t, [2, 1, 1]) + ([] if hostile.get((from_, e["x"], e["y"], t), True) else ["calm"]))      # not hostile (byte 2, bit 7): only looks like one
         elif t in PEOPLE and k in C: people.append([PEOPLE[t][0], x, y, z, face, "roam" if t in (14, 15) and e["behaviour"] in (1, 4) else "stroll" if e["behaviour"] in (1, 4, 121, 46) else "stand", PEOPLE[t][1], .45 + .25 * e["speed"], e["orient"], e["dialogue"]])
     wm = json.load(open(os.path.join(LS, "tools", "worldmap", "map_overworld.json")))["rooms"].get(str(n)); tuft = {}
     says = {d: {k: v for k, v in q.items() if k in ("lines", "yes", "no") and v} for d, q in room_talk.read(rom, n, 5 if from_ != n else None).items() if q["lines"]} if from_ and people else {}      # what they say at the first visit (message numbers, tools/room_talk.py)

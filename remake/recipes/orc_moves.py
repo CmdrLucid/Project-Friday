@@ -17,7 +17,8 @@ import orc as model
 from joints import check_arm
 
 args = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
-LONG = {'Stand': 120, 'Walk': 74, 'Attack': 96, 'Hit': 36, 'Fall': 150}
+LONG = {'Stand': 120, 'Walk': 74, 'Run': 40, 'Attack': 96, 'Hit': 36, 'Fall': 150}
+RUN_REACH, RUN_PLANT = 4.8, .49      # Run (user 2026-12-26: 'Orks sind zu langsam'; the original goes half as fast as Nigel): long hurried steps, he leans into it
 # Fall (user 2026-12-22): the last hit throws him a step back, the axe slips out of his hand and drops beside him, the knees give way and he
 # falls FORWARD on his face (user: he goes down on his knees, so forwards makes more sense than backwards), lies still; the game lets him vanish.
 FALL = dict(slip=18, sag=22, knees=44, tip=54, land=76, slide=84, flat=104)   # slide..flat: the legs slip out behind, he lies flat on his belly (user 2026-12-22)
@@ -417,14 +418,15 @@ def make(name):
             u, f, r = swing('.L', .02*late, .03*b, .05); arm(mat, '.L', u, f, r@a0, tag)
             u, f, r = swing('.R', -.03*late, .05*b); arm(mat, '.R', u, f, None, tag)
             return mat
-        if clip == 'Walk':
+        if clip in ('Walk', 'Run'):
+            run = clip == 'Run'; REACH, PLANT = (RUN_REACH, RUN_PLANT) if run else (globals()['REACH'], globals()['PLANT']); rate = 2*REACH/PLANT
             # Left foot lands at 0, right foot at .5.  Heavy (user 2026-12-22: the first one was too light-footed): flat stamping feet, after
             # each landing the whole weight drops into the leg, is pushed up slowly and hangs over the planted foot; chest and head follow late.
             half_ = lambda u: (u % .5)*2
             side = sin(a-.45)
             sink = lambda u: track(half_(u), [(0, -.10), (.17, -.95), (.30, -.80), (.68, .22), (.86, .16), (1, -.10)])
             nod = lambda u: track(half_(u), [(0, 0), (.20, 1), (.55, .15), (.80, 0), (1, 0)])
-            mat = trunk(V((1.35*side, -.2, -.95+.62*sink(t))), rz(-.12*cos(a-.1))@ry(-.075*side), rz(.23*cos(a-.4))@ry(.13*sin(a-.65))@rx(.06+.075*nod(t-.02)),
+            mat = trunk(V((1.35*side, -.2, -.95+.62*sink(t))), rz(-.12*cos(a-.1))@ry(-.075*side), rz(.23*cos(a-.4))@ry(.13*sin(a-.65))@rx((.15 if run else .06)+.075*nod(t-.02)),
                         rz(-.10*cos(a-.6))@ry(-.045*sin(a-.8))@rx(-.05+.085*nod(t-.06)))
             for n, s in SIDES.items():
                 x = (t+(0 if s > 0 else .5)) % 1
@@ -435,7 +437,7 @@ def make(name):
                     y = REACH*(1+2*q)*(1-q)**2+rate*h*q*(1-q)**2-REACH*q*q*(3-2*q)+rate*h*q*q*(q-1)
                     up = track(q, [(0, 0), (.42, 1), (.70, .82), (1, 0)])      # lifted slowly, stamped down
                 pitch = radians(track(x, [(0, -5), (.05, 0), (.47, 0), (.66, 23), (.80, 13), (.93, -5), (1, -5)]))
-                leg(mat, n, y+1.0-(legs[n][2].y-.0), 1.35*up, pitch, .13*s, .25*s)
+                leg(mat, n, y+(0 if run else 1.0)-(legs[n][2].y-.0), (2.1 if run else 1.35)*up, pitch*(1.5 if run else 1), .13*s, .25*s)
             u, f, r = swing('.L', .25*cos(a-.45)-.05+.05*nod(t-.08), .16-.08*cos(a-.8)-.05*nod(t-.08), .15); arm(mat, '.L', u, f, r@V((.02, -.97, .16)), tag)
             u, f, r = swing('.R', -.34*cos(a-.45)+.05*nod(t-.08), .10*cos(a-.9)-.06*nod(t-.08), .05); arm(mat, '.R', u, f, None, tag)
             return mat
