@@ -164,7 +164,9 @@ func _add_fighter(base: String, e: Dictionary) -> void:
 			d.calm = true
 			d.asleep = "%d.%d" % [e.prog[0][1], e.prog[0][2]]
 	if d.type == DUKE: _duke_ready(d)
-	if d.type == 40: d.calm = false            # 346: three unicorns come down from the ceiling and fight at once
+	if d.type == 40:                           # 346: quiet for four seconds, then three unicorns come down from the ceiling (Pause 20, Pause4s, sound 84, EnableGravity) and fight at once; until then nobody sees them (user 2026-12-26: 'warum schweben da Einhoerner?')
+		d.calm = false
+		d.above = 260.0
 
 func _is_set(f: String) -> bool: return temp.has(f) or _flag(f)
 func _move_foe(d: Dictionary, to: Vector2) -> void:
@@ -178,10 +180,21 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 			d.prev = d.pos
 			return
 	if d.get("spared", false): return
+	if d.has("above"):
+		d.above -= 1.0
+		d.prev = d.pos
+		if d.above > 0.0: return
+		d.erase("above")
+		if d == foes.filter(func(f): return f.type == 40)[0]: _play("fall")
 	super(d, to)
 	if d.type == DUKE and d.act == "Attack" and d.f == 1.0: _play("sword")
 
-func _down(d: Dictionary) -> bool: return d.get("asleep", "") != "" and d.calm or d.get("spared", false) or super(d)
+func _draw_foe(d: Dictionary, p: Vector3) -> void:
+	super(d, p)
+	if d.type == 40 and d.has("node") and not _out(d): d.node.visible = not d.has("above")
+	if d.has("above") and d.get("shade") is Node3D: d.shade.visible = false
+
+func _down(d: Dictionary) -> bool: return d.has("above") or d.get("asleep", "") != "" and d.calm or d.get("spared", false) or super(d)
 
 # ---- 348: the duke; beaten below 100 of his strength he gives in, Zak carries Nigel and Friday away from him: Mir's room (CSA_00F2 .. 00F6), flag 42.5 ----------------------------------------
 var rival_ := {}
