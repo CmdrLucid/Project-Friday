@@ -96,6 +96,10 @@ FILES += ['north_gate/%s.glb' % f for f in ('North_Tower_S', 'North_Tower_N', 'W
 FILES += ['city_wall/%s.glb' % f for f in ('City_Wall_16', 'City_Wall_64', 'City_Wall_Holes', 'City_Wall_Corner', 'City_Tower', 'City_Gate', 'Bridge_Apron')] + ['gate_wall/%s.glb' % f for f in ('Guard_Gate', 'Guard_Tower', 'Guard_Wall_A', 'Guard_Wall_B')]
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'massan_square/Steps', 'MassanTerrain')
 
+# the outdoor areas of 2026-12-26: woods and Greenmaze, Verla, Destel (user the same day: 'neue Einzelmodelle schonmal hoch'; NOT looked at by him yet, what he does not like is changed later)
+FILES += ['ost_things/%s.glb' % f for f in ('Axe_Magic', 'Cloth_Blue', 'Field_Helga', 'Fire_Ring', 'Fountain_Dry', 'Ring_Saturn', 'Vine', 'Vine_Roll', 'Whistle')] + ['verla_things/%s.glb' % f for f in ('Cave_Arch_High', 'Thunder_Sword', 'Well_Verla')]
+FILES += ['destel_things/%s.glb' % f for f in ('Bed_176x64', 'Bed_32x144', 'Bed_48x128', 'Bed_64x96', 'Bed_80x112', 'Bed_80x80', 'Bed_96x64', 'Hide_Grey', 'House_Destel_A', 'House_Destel_B', 'House_Destel_C', 'House_Destel_C2', 'House_Destel_D', 'House_Destel_D2', 'House_Destel_E',
+    'Inn_Destel', 'Ladder_96', 'Lake_Shrine', 'Lava_Bridge', 'Ledge_517', 'Mars_Stone', 'Moon_Stone', 'Nole_Arcade', 'Nole_Stage', 'Nole_Wall', 'Plank_Bed', 'Restoration', 'Stair_Posts', 'Straw_Seat', 'Vine_Shaft', 'Well_Destel')]
 def same(a, b): return os.path.exists(a) and os.path.exists(b) and open(a, 'rb').read() == open(b, 'rb').read()
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else 'check'; force = '--force' in sys.argv; bad = 0; total = 0
