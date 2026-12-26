@@ -306,7 +306,7 @@ func _command(c: Array, d: Dictionary) -> bool:
 
 func _update_npcs() -> void:
 	super()
-	_fly_on()
+	_fly_zak()
 	for i in riders.keys():
 		if not slot.has(i) or not slot.has(riders[i]) or slot[i].get("gone", false):
 			riders.erase(i)
@@ -338,7 +338,8 @@ func _condition(n: int, d: Dictionary) -> bool:
 var flight := {}                          # {d, from, to, n, of, then}: he flies there
 var rival: Dictionary = {}                # the enemy he is in 492
 func _wings(d: Dictionary) -> void:
-	if d.get("ap") and d.ap.has_animation("Fly"):
+	d.soar = true
+	if d.clip != "Fly" and d.get("ap") and d.ap.has_animation("Fly"):
 		d.ap.get_animation("Fly").loop_mode = Animation.LOOP_LINEAR
 		d.ap.play("Fly", 0.2)
 		d.clip = "Fly"
@@ -347,7 +348,8 @@ func _glide_to(d: Dictionary, to: Vector3, passes: int, then := Callable()) -> v
 	flight = {"d": d, "from": d.pos, "to": to, "n": 0, "of": int(passes / TEMPO), "then": then}
 	d.grav = false
 
-func _fly_on() -> void:
+func _fly_zak() -> void:
+	for i in [1, 3]: if number in [486, 492] and slot.has(i) and slot[i].get("soar", false): _wings(slot[i])
 	if flight.is_empty(): return
 	var f := flight
 	f.n += 1

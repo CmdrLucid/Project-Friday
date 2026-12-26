@@ -20,7 +20,7 @@ for r_ in [454, 475, 638] + list(VERSIONS) + list(BASE): ACTORS[r_] = [8, 10] if
 DESTEL = [488, 525, 726, 486, 492, 730, 731, 735]; ACTORS.update({488: range(1, 11), 525: range(10), 726: range(6), 486: [1], 492: [2, 3]})      # the duke on his rafts, the village, Zak (godot/areas/out_destel.gd)
 PLAYED = DESTEL + [454, 475, 638] + list(VERSIONS) + list(BASE) + [32, 424, 425, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 433, 449, 680, 707, 708, 710, 55, 51, 59, 86, 94, 97, 98, 100, 101, 85, 83, 52, 53, 54, 56, 57, 58, 60, 61, 62, 685]      # people come and go here
 ROOMS = sorted(set(PLAYED) | {180, 28} | {int(re.search(r"(\d+)\.json", f)[1]) for f in glob.glob(os.path.join(HERE, "..", "godot", "rooms", "room*.json")) + glob.glob(LOCAL + "out*.json")})
-ACTS = {13, 41} | set(range(56, 102))      # scenes the remake has: the landslide; Madame Yard's, the castle and its banquet (godot/castle.gd)
+ACTS = {13, 41, 250} | set(range(56, 102))      # scenes the remake has: the landslide; Madame Yard's, the castle and its banquet (godot/castle.gd)
 ACT = 13                                                                       # the one scene that begins with a talk (449, the landslide)
 
 def stages():

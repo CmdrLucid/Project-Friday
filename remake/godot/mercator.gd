@@ -39,7 +39,7 @@ func _next_message() -> void:
 		f.call()
 		return
 	for a in said.get("act", []):              # a talk that starts a scene (the girl at the fountain and Julie have no line of their own, only that)
-		if int(a) in [41, 57]: _scene(int(a), who)
+		if int(a) in [41, 57, 250]: _scene(int(a), who)
 
 func _number(line: String, n: int) -> void:
 	texts[line] = {"t": str(texts.get(line, {}).get("t", "")).replace("{Number}", str(n))}
