@@ -57,7 +57,7 @@ room_talk.py (SECOND, only filled by area klein), story_rooms.py (hook `story`),
 Tools of its own: lib/klein_rooms_data.py, recipes/klein_shells.py, tools/furnish_klein.py.
 
 ## Not as in the original / open
-- Spell Book, Oracle Stone, Death Statue, Anti Paralyze can be bought but do nothing yet (there: random status / oracle; the remake knows no paralysis).
+- Odd goods (user 2026-12-27): as in the Japanese version, Pink Book / Bunny-chan / bunny suit, effects in `place.gd _odd_thing`; the bag keeps the western names (spell_book, oracle_stone, short_cake). Anti Paralyze lies at the wholesaler (all four must be ordered) but is not sold in 695: the remake knows no paralysis.
 - 660: the slanted iron rails of the stairs and 663: the round tops of the doors are left out; 665: the four monsters stand still.
 
 ## New models (wait for the user's OK)

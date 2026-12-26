@@ -100,6 +100,7 @@ FILES += [N + 'nigel_study/forms02/%s.glb' % f for f in ('FireDragon', 'ThunderB
 FILES += [N + 'monsters/Quake_%s.glb' % c for c in ('Grey', 'Gold')]      # animated (recipes/quake_moves.py), room 288
 # Keep the new rigged Quake models separate from the animated files loaded in the well.
 FILES += [N + 'monsters/quake03/Quake_%s.glb' % c for c in ('Grey', 'Gold')]
+FILES += ['klein_things/%s.glb' % f for f in ('Anti_Paralyze', 'Bunny_Chan', 'Bunny_Suit', 'Buyer_Card', 'Casino_Ticket', 'Death_Statue', 'Pink_Book')]      # user 2026-12-27
 FILES += [N + 'trees/%s.glb' % f for f in ('Forest_Tree', 'Forest_Large', 'Tibor_Closed', 'Tibor_Open', 'Warp_Closed', 'Warp_Open')]
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'massan_square/Steps', 'MassanTerrain')
 

@@ -50,7 +50,7 @@ One line per point; done only with a check in motion (LESSONS). M = agent Mercat
 | L | 174 175 | bridges stand on stones | LIVE: they hang free |
 | L | 177 | behind him only a wall of rock when he has come in | LIVE, with an arch full of daylight |
 | L | 180 | stone in the entrance, water light on the wall | LIVE |
-| next | 663 | the corridor below the well does not exist yet: he drops into the dark and jumps out again | open |
+| next | 663 | the corridor below the well does not exist yet: he drops into the dark and jumps out again | LIVE (2026-12-27): it is the way to the casino, barred until 42.5 and with a ticket; the games are not built |
 | L | all | sprint on R2 as in the classic game | LIVE: 1.5 x as fast (keyboard Ctrl), leans forward, longer steps, wider arms; jumps keep their length |
 | L | towns | peephole shows houses hollow: only for the high walls | LIVE; he wonders whether even the walls need it, one can turn the camera |
 | L | all | orcs too slow; worms do not vanish into the ground and spit bubbles; mushrooms without spores; skeletons without lunge and jump attack (without Nigel's jump sound) | LIVE (2026-12-26): as in the original, see HANDOFF 0a834; wait for his look |
