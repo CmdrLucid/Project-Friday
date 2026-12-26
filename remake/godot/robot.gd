@@ -134,7 +134,7 @@ func tick(g) -> void:
 		"sprint":                         # sprint:1 / sprint:0  holds R2 from now on
 			g.sprint_test = arg == "1"
 			_done(g, "")
-		"pad":                            # pad:X  presses this button on the controller itself, on the way a player's press takes (_buttons decides what X means; 'act' goes past that: Friday at the door could not be spoken to, no test saw it)
+		"pad" when not arg.is_valid_int():                            # pad:X  presses this button on the controller itself, on the way a player's press takes (_buttons decides what X means; 'act' goes past that: Friday at the door could not be spoken to, no test saw it)
 			var ev := InputEventJoypadButton.new()
 			ev.button_index = {"A": JOY_BUTTON_A, "B": JOY_BUTTON_B, "X": JOY_BUTTON_X, "Y": JOY_BUTTON_Y}[arg]
 			ev.pressed = n < 4

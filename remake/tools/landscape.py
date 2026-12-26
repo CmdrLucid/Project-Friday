@@ -28,11 +28,12 @@ HARD = (TOWN - {454}) | GARDEN | {493}      # walls, streets, quays: no belt of 
 SIDES = {438: "WEN", 439: "WN", 427: "W", 434: "W", 435: "W", 428: "W", 437: "W", 429: "WEN", 430: "WEN", 442: "WEN"}
 # areas built by helpers (remake/AREAS.md 'Outdoor areas 2'): remake/rooms/land_<area>.json = {"rooms": [..], "sea": {"-114.0": [rooms]}, "coast": [], "town": [], "garden": [], "moat": [], "swamp": [], "gated": [], "sides": {"room": "WEN"}, "same": {"484": 1}}
 MAZE = set()                     # "maze": the Greenmaze: every pine of the room stays on its cell, close together (they ARE the walls); the game opens a window through them round the line of sight (landscape.gd TREE)
+EXACT = set()                    # "exact" (and every "maze" room): stairs of single cells stay stairs there, no ramps (567 571: the soft ramp took a step out of the middle of a stair, the next one was too high)
 import glob as _glob
 for _f in sorted(_glob.glob(os.path.join(HERE, "..", "rooms", "land_*.json"))):
     _j = json.load(open(_f))
     for _v, _r in _j.get("sea", {}).items(): LANDS["insel"]["sea"].update({int(n): float(_v) for n in _r if os.path.exists(os.path.join(HERE, "..", "rooms", "out%d.json" % int(n)))})
-    for _k, _s in (("coast", COAST), ("town", TOWN), ("garden", GARDEN), ("moat", MOAT), ("swamp", SWAMP), ("gated", GATED), ("maze", MAZE)): _s.update(int(n) for n in _j.get(_k, []))
+    for _k, _s in (("coast", COAST), ("town", TOWN), ("garden", GARDEN), ("moat", MOAT), ("swamp", SWAMP), ("gated", GATED), ("maze", MAZE), ("exact", EXACT)): _s.update(int(n) for n in _j.get(_k, []))
     SIDES.update({int(k): v for k, v in _j.get("sides", {}).items()})
 HARD = (TOWN - {454}) | GARDEN | {493}
 def fbm(shape, size, seed, octaves=5, gain=.5, ridged=False):
@@ -374,7 +375,7 @@ def main(name):
     for y, x in np.argwhere(known & ~wall & (kind == "d")):
         for a, b in near8[:4]:
             q = (y + b, x + a)
-            if known[q] and not wall[q] and kind[q] == "d" and 8 < abs(hc[q] - hc[y, x]) < 17 and core[(x + x0, y + y0)][3] not in (31, 32): ramp[y, x] = ramp[q] = True
+            if known[q] and not wall[q] and kind[q] == "d" and 8 < abs(hc[q] - hc[y, x]) < 17 and core[(x + x0, y + y0)][3] not in {31, 32} | MAZE | EXACT: ramp[y, x] = ramp[q] = True
     ramp = ND.binary_dilation(ramp, np.ones((3, 3)), iterations=1) & ~(L_.thing | L_.stone).reshape(H, K, W, K).any((1, 3)); hi_, lo_ = ND.maximum_filter(np.where(known & ~wall, hc, -1e9), 3), ND.minimum_filter(np.where(known & ~wall, hc, 1e9), 3); ramp &= hi_ - lo_ < 17
     r_ = np.clip(1.7 * ND.gaussian_filter(big(ramp), 2.2), 0, 1); hr = ND.gaussian_filter(np.where(np.abs(h - ND.gaussian_filter(h, 5)) < 14, h, ND.gaussian_filter(h, 5)), 4.2); h = h * (1 - r_) + hr * r_; gy, gx = np.gradient(h, RES); slope = np.hypot(gx, gy); print("landscape: ramps on the ways: %d cells" % ramp.sum())
     # ---- plants: those of the rooms on their cells, ours in woods and as single trees; positions in world units
@@ -413,8 +414,8 @@ def main(name):
                 continue
             if k == "pine" and n in MAZE:
                 deep = not any(0 <= c[0] + a < H and 0 <= c[1] + b < W and known[c[0] + a, c[1] + b] and not wall[c[0] + a, c[1] + b] for a in range(-2, 3) for b in range(-2, 3))
-                if deep and rnd.random() < .5: continue          # inside the wood every other one is enough
-                X += rnd.uniform(-2, 2); Y += rnd.uniform(-2, 2); size = round(rnd.uniform(.92, 1.12) * (1.25 if deep else 1), 2)
+                if deep and rnd.random() < (.65 if (int(i[1] // 16), int(i[2] // 16)) in C[n] else .80): continue      # inside the wood every third is enough, between two rooms every fifth (frame rate: 33 instead of 51 pictures with every other one)
+                X += rnd.uniform(-2, 2); Y += rnd.uniform(-2, 2); size = round(rnd.uniform(.92, 1.12) * (1.35 if deep else 1), 2)
                 taken.add(q); plants[k].append([round(X, 1), round(Y, 1), 0, rnd.randint(0, 359), size, 1 if deep else 2]); continue
             if k == "pine":      # the straight rows of the blocks of cells become a loose wood: six of ten stay, off their line, of different size
                 if hides(c) or not any(0 <= c[0] + a + b < H and 0 <= c[1] + a < W and known[c[0] + a + b, c[1] + a] and not wall[c[0] + a + b, c[1] + a] for a in range(1, 9) for b in (-2, 0, 2)):      # the last row on the side of the camera hid him: bushes instead

@@ -248,7 +248,9 @@ func _scene(n: int, d: Dictionary) -> void:
 		185: _says_on(["06EF", "06F0", "06F1"], d)
 		186: _says_on([RANDOM_1[chance.randi_range(0, 3)]], d)
 		187: _says_on([RANDOM_2[chance.randi_range(0, 3)]], d)
-		189: _says_on(["0710"], d)
+		189:
+			pos.y = minf(pos.y, 407.5)      # the gnome stands right before him, in his way when he hops up
+			_says_on(["0710"], d)
 		190: _says_on(["0711", "0712"], d)
 		191: _says_on(["0713", "0714", "0715"], d)
 		192: _says_on(["0716", "0717", "0718"], d)
