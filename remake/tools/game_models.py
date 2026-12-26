@@ -97,6 +97,7 @@ FILES += ['city_wall/%s.glb' % f for f in ('City_Wall_16', 'City_Wall_64', 'City
 # Nigel's Northwind Bird transformation, version 03 approved 2026-12-26.
 FILES += [N + 'nigel_study/forms03/NorthwindBird.glb']
 FILES += [N + 'nigel_study/forms02/%s.glb' % f for f in ('FireDragon', 'ThunderBeast')]
+FILES += [N + 'monsters/Quake_%s.glb' % c for c in ('Grey', 'Gold')]      # animated (recipes/quake_moves.py), room 288
 # Keep the new rigged Quake models separate from the animated files loaded in the well.
 FILES += [N + 'monsters/quake03/Quake_%s.glb' % c for c in ('Grey', 'Gold')]
 FILES += [N + 'trees/%s.glb' % f for f in ('Forest_Tree', 'Forest_Large', 'Tibor_Closed', 'Tibor_Open', 'Warp_Closed', 'Warp_Open')]

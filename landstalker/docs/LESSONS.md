@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1130
-  - 834 entries, newest at the END; the last 12: 1118 (2026-12-26, remake) A child of world is scaled...; 1119 (2026-12-26, remake) Before / behind a figure i...; 1120 (2026-12-26, remake) A new thing Nigel owns or...; 1121 (2026-12-26, remake) Opened meadows can lead ro...; 1122 (2026-12-26, remake) Two rooms that meet must k...; 1123 (2026-12-26, remake) A test whose every number...; 1124 (2026-12-26, remake) Helpers that build neighbo...; 1125 (2026-12-26, remake) Helpers whose area scripts...; 1126 (2026-12-26, remake) LANDSTALKER_GODOT_START co...; 1127 (2026-12-26, remake) Slow land build: 23 of 42...; 1128 (2026-12-26, remake) NEVER wait for a whole isl...; 1129 (2026-12-26, git) Two sessions push to dev: git...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1131
+  - 835 entries, newest at the END; the last 12: 1119 (2026-12-26, remake) Before / behind a figure i...; 1120 (2026-12-26, remake) A new thing Nigel owns or...; 1121 (2026-12-26, remake) Opened meadows can lead ro...; 1122 (2026-12-26, remake) Two rooms that meet must k...; 1123 (2026-12-26, remake) A test whose every number...; 1124 (2026-12-26, remake) Helpers that build neighbo...; 1125 (2026-12-26, remake) Helpers whose area scripts...; 1126 (2026-12-26, remake) LANDSTALKER_GODOT_START co...; 1127 (2026-12-26, remake) Slow land build: 23 of 42...; 1128 (2026-12-26, remake) NEVER wait for a whole isl...; 1129 (2026-12-26, git) Two sessions push to dev: git...; 1130 (2026-12-26, remake) Read AND watch the origina...
 
 <!-- /TOC -->
 
@@ -1127,3 +1127,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-26, remake) Slow land build: 23 of 42 minutes were ONE line (every height of the rooms softened the whole map). Sample which line is at work (`remake/tools/line_times.py`) before cutting corners, and keep the old result: a speed-up is done when the files are equal byte for byte.
 - (2026-12-26, remake) NEVER wait for a whole island to test a room: `remake/tools/land.sh auto` (guide `remake/LAND.md`). In a long function look whether a new variable name is taken already (`part`, `left` in landscape.py were: the first run overwrote the parameter).
 - (2026-12-26, git) Two sessions push to dev: `git fetch` right before the push, merge origin/dev, look whether the live folder changed meanwhile before copying a file into it.
+- (2026-12-26, remake) Read AND watch the original: Quake's program read alone said 'turns round and leaps away', the running game showed 'thrown back, turned, leaps AT him'. Recipe: `player_game.blank_save` + LANDSTALKER_WARP + LANDSTALKER_POKE (sword $FF114E, hearts $FF543E / $FF547E) + input script (0040 = strike, 0010 = jump) + `--ram-dump DIR:1`, 10 s per run. The runs read `~/.landstalker_difficulty` of the user: hearts lost are wrong unless HOME is another folder.
