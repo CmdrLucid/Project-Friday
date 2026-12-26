@@ -157,9 +157,7 @@
   "swamp": false,
   "skip": [],
   "talk": {},
-  "houses": [
-    {"room":443,"cell":[26,1],"dir":[0,1],"z":16}
-  ],
+  "houses": [],
   "room": 447,
   "ground_of": 447,
   "inner": [3,30,3,30],

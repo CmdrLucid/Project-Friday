@@ -14,7 +14,7 @@ def links():
     for a, d in D.items():
         for e in d["exits"]:
             b = e.get("to")
-            if b not in D: continue
+            if b not in D or e.get("door"): continue      # through a door (638 / 639): the two do not touch, each has its own place
             back = [q for q in D[b]["exits"] if q.get("to") == a and q["dir"][0] == -e["dir"][0] and q["dir"][1] == -e["dir"][1]]
             if not back: continue
             same = [q for q in d["exits"] if q.get("to") == b and q["dir"] == e["dir"]]; k = same.index(e); q = sorted(back, key=lambda q: (q["at"][1], q["at"][0]))[min(sorted(range(len(same)), key=lambda i: (same[i]["at"][1], same[i]["at"][0])).index(k), len(back) - 1)]      # two ways between the same rooms: in their order

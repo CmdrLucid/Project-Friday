@@ -12,7 +12,7 @@ const STROKES := {   # pass of the cut that hits, reach behind / ahead of Nigel,
 	"SlashDown": {"at": 16.0, "back": 0.0, "front": 44.0, "side": 18.0, "share": 1.0},
 	"Air": {"at": 17.0, "back": -4.0, "front": 46.0, "side": 24.0, "share": 1.5},       # jump attack
 	"Stab": {"at": 10.0, "back": 6.0, "front": 54.0, "side": 11.0, "share": 1.0}}        # long and narrow
-const STATS := {60: {"health": 2, "power": 1, "gold": 1}, 61: {"health": 4, "power": 2, "gold": 2}, 62: {"health": 6, "power": 3, "gold": 3}}   # gold of EnemyStats: the money bag
+const STATS := {60: {"health": 2, "power": 1, "gold": 1}, 61: {"health": 4, "power": 2, "gold": 2}, 62: {"health": 6, "power": 3, "gold": 3}, 129: {"health": 8, "power": 2.5, "gold": 4}, 130: {"health": 8, "power": 3.5, "gold": 5}}   # gold of EnemyStats: the money bag
 const DEFENCE := {   # of every enemy that can be hurt (EnemyStats $01B6F0, third byte), by type: half hearts taken off each stroke, see _stroke_power
 	0: 6, 4: 5, 5: 14, 6: 19, 7: 9, 8: 22, 9: 25, 23: 18, 24: 20, 25: 23, 26: 17, 27: 29, 28: 33, 29: 16, 30: 17, 31: 26,
 	32: 1, 33: 3, 34: 5, 35: 25, 36: 30, 37: 35, 38: 7, 39: 14, 40: 17, 41: 10, 42: 17, 43: 29, 44: 8, 45: 16, 46: 19, 54: 7,

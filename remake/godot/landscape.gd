@@ -134,6 +134,10 @@ uniform float until;      // metres: so far away it has shrunk to nothing (0 = n
 uniform float vary = 1.0; // how different their colours are
 uniform float deep = 0.0; // how much darker it is below its crown
 uniform float high = 36.0;
+uniform vec3 him;         // metres of the world (follow): in the Greenmaze the trees between the lens and him open round the line of sight, as the walls do (WINDOW)
+uniform vec3 lens;
+uniform float window = 0.0;
+varying vec3 stand;
 AIRMEADOW
 varying float shade;
 varying vec3 hue;
@@ -149,11 +153,17 @@ void vertex() {
 	shade *= 1.0 - deep * smoothstep(0.9, 0.3, VERTEX.y / high);
 	hue = mix(vec3(1.0), mix(vec3(0.84, 0.96, 0.92), vec3(1.16, 1.06, 0.80), a), vary);
 	if (until > 0.0) { VERTEX *= smoothstep(until, until * 0.72, distance(q, eye.xz) / 16.0); }
+	stand = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 void fragment() {
 	float far = length(VERTEX);
 	float dots = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 	if (smoothstep(1.0, 7.0, far) < dots) { discard; }      // a tree right before the lens dissolves
+	if (window > 0.0) {
+		vec3 way = him - lens;
+		float t = dot(stand - lens, way) / max(dot(way, way), 0.01);
+		if (smoothstep(3.6, 2.0, distance(stand, lens + way * t)) * smoothstep(0.985, 0.95, t) * window * 0.94 > dots) { discard; }
+	}
 	ALBEDO = texture(skin, UV).rgb * hue * shade;
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.2;
@@ -842,6 +852,7 @@ func _carpet(space: float, from: float, to: float, tall: float, kind: int) -> vo
 	mats.append(m)
 	carpets.append([all, space])
 
+var window := 0.0                      # how far the trees of the Greenmaze are open before him
 var trail := Vector2(1e9, 1e9)         # map units (BLADES)
 func follow(at: Vector3, eye: Vector3) -> void:      # route.gd, every picture: his drawn place and that of the lens, in units
 	_lay_tiles(at)
@@ -853,6 +864,13 @@ func follow(at: Vector3, eye: Vector3) -> void:      # route.gd, every picture: 
 			var y: float = info.rooms["31"][1] + FRONT - off.y
 			var before := at.y > y and eye.y > y
 			for old in windows: if str(old.resource_name).begins_with("palace_"): windows[old].set_shader_parameter("shut", 1.0 if before else 0.0)
+		if not info.get("maze", []).is_empty():
+			var inside: bool = info.maze.any(func(n): return int(n) == g.number)
+			window = move_toward(window, 1.0 if inside else 0.0, g.get_process_delta_time() * 1.5)
+			for w in trees.values():
+				w.set_shader_parameter("him", g.hero.global_position + Vector3(0, 1.0, 0))
+				w.set_shader_parameter("lens", g.cam.global_position)
+				w.set_shader_parameter("window", window)
 	var now := Vector2(at.x + off.x, at.y + off.y)
 	trail = now if trail.distance_to(now) > 60.0 else trail.lerp(now, 1.0 - exp(-g.get_process_delta_time() * 7.0))
 	var mid := at.lerp(eye, 0.42)

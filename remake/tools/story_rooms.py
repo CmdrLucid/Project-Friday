@@ -21,7 +21,9 @@ for r_ in [454, 475, 638] + list(VERSIONS) + list(BASE): ACTORS[r_] = [8, 10] if
 _V = {493: [494, 496], 711: [712]}; VERSIONS.update(_V); _B = {v: r for r, V in _V.items() for v in V}; BASE.update(_B); OUT_NEW |= set(_V) | set(_B) | {495, 497}
 _H = {n + 1: n for n in (713, 715, 717, 719, 722, 724)}; BASE.update(_H); ACTORS[723] = range(3)      # its houses once the town is free; 723: the present for him
 for r_ in [495, 497] + list(_V) + list(_B): ACTORS[r_] = range(16)
-PLAYED = [454, 475, 638, 495, 497, 723] + list(VERSIONS) + list(BASE) + [32, 424, 425, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 433, 449, 680, 707, 708, 710, 55, 51, 59, 86, 94, 97, 98, 100, 101, 85, 83, 52, 53, 54, 56, 57, 58, 60, 61, 62, 685]      # people come and go here
+# rooms under the open sky whose things (platforms, crates, balls, switches) and people play by the programs of the original: "story" in remake/rooms/land_<area>.json (godot/areas/out_ost.gd _story_thing)
+LAND_STORY = sorted({int(n) for f in glob.glob(os.path.join(HERE, "..", "rooms", "land_*.json")) for n in json.load(open(f)).get("story", [])}); OUT_NEW |= set(LAND_STORY); ACTORS.update({r_: range(16) for r_ in LAND_STORY})
+PLAYED = [454, 475, 638, 495, 497, 723] + list(VERSIONS) + list(BASE) + [32, 424, 425, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 433, 449, 680, 707, 708, 710, 55, 51, 59, 86, 94, 97, 98, 100, 101, 85, 83, 52, 53, 54, 56, 57, 58, 60, 61, 62, 685, 480] + LAND_STORY      # people come and go here
 ROOMS = sorted(set(PLAYED) | set(_H) | {180, 28} | {int(re.search(r"(\d+)\.json", f)[1]) for f in glob.glob(os.path.join(HERE, "..", "godot", "rooms", "room*.json")) + glob.glob(LOCAL + "out*.json")})
 ACTS = {13, 41, 209, 210, 221, 223} | set(range(56, 102))      # scenes the remake has: the voyage to Verla (209, 210), the girl there (223); the landslide; Madame Yard's, the castle and its banquet (godot/castle.gd)
 ACT = 13                                                                       # the one scene that begins with a talk (449, the landslide)
@@ -50,7 +52,7 @@ def main():
             q = {str(k): c for k, c in ((k, clean(v)) for k, v in room_talk.variants(D.rom, BASE.get(r, r), st).items()) if c and k not in own}
             if q != last: talk[str(st)] = q; last = q
         if r not in PLAYED and r not in (180, 28) and len(talk) < 2 and not any("alt" in v for q in talk.values() for v in q.values()): continue      # always the same words
-        T = [t for t in D.things(r) if r not in OUT_NEW or t["type"] not in (192, 169, 75, 18, 41, 120, 22, 101)] if r in PLAYED else []      # 192: the wares of the merchant at the harbour, still missing
+        T = [t for t in D.things(r) if r not in OUT_NEW or t["type"] not in (192, 169, 75, 18, 41, 120, 101, 102) and (t["type"] != 22 or r in LAND_STORY) and not (r in LAND_STORY and t["foe"] and t["type"] not in (73, 74))] if r in PLAYED else []      # 192: the wares of the merchant at the harbour, still missing
         o[str(r)] = dict(things=[t for t in T if t["i"] in ACTORS.get(r, [])], hide=D.rules(r)[0] if r in PLAYED else [], spots={str(t["i"]): [t["x"], t["y"]] for t in T}, talk=talk)
     o["stages"] = stages(); p = LOCAL + ("story_%s.json" % area if area else "story.json"); json.dump(o, open(p, "w")); print("story_rooms: %d rooms, %d stages -> %s (%d KB)" % (len(o) - 1, len(o["stages"]), p, os.path.getsize(p) // 1024))
 if __name__ == "__main__": main()

@@ -11,7 +11,7 @@ extends RefCounted
 #   kill:n       only number n of the room               slash   one stroke of the sword      throw   jumps and throws what he carries
 #   strict       from now on the first FAIL closes the game
 #   god          nothing hurts him any more, also in the next rooms      mortal       takes it back
-#   fight:n      goes to the nearest enemy and strikes, with the real buttons, until all are down (at most n passes, 3000)      life:n   so many hearts more than the four of the start      use:n   the quick button n (place.gd QUICK)
+#   fight:n      goes to the nearest enemy and strikes, with the real buttons, until all are down (at most n passes, 3000)      life:n   so many hearts more than the four of the start      use:n   the quick button n (place.gd QUICK)      quick:item   uses this thing
 #   poison       he is poisoned from now on
 #   film:name,n,k   k pictures, one every n passes, also in the middle of scenes
 #   when:i,x,y,z,r   waits until thing i is that near to a place (cells, z in units; r in units) and keeps still: platforms, balls; several at once with +
@@ -134,7 +134,7 @@ func tick(g) -> void:
 		"sprint":                         # sprint:1 / sprint:0  holds R2 from now on
 			g.sprint_test = arg == "1"
 			_done(g, "")
-		"pad":                            # pad:X  presses this button on the controller itself, on the way a player's press takes (_buttons decides what X means; 'act' goes past that: Friday at the door could not be spoken to, no test saw it)
+		"pad" when not arg.is_valid_int():                            # pad:X  presses this button on the controller itself, on the way a player's press takes (_buttons decides what X means; 'act' goes past that: Friday at the door could not be spoken to, no test saw it)
 			var ev := InputEventJoypadButton.new()
 			ev.button_index = {"A": JOY_BUTTON_A, "B": JOY_BUTTON_B, "X": JOY_BUTTON_X, "Y": JOY_BUTTON_Y}[arg]
 			ev.pressed = n < 4
@@ -236,6 +236,11 @@ func tick(g) -> void:
 			_done(g, "")
 		"exit":                           # exit:n = the door to room n, found by himself; exit:n,k = the how manieth of several
 			var nth := int(arg.get_slice(",", 1)) if arg.contains(",") else 0
+			if "spec" in g:                  # a house: its one door
+				var o: Array = g.spec.get("out", {}).get("rect", [])
+				if o.is_empty(): _done(g, "FAIL no door ")
+				else: jobs[0] = "door:%.2f,%.2f" % [(o[0] + o[2] / 2.0) / 16.0, (o[1] + o[3] / 2.0) / 16.0]
+				return
 			for e in g.data.exits:
 				if int(e.to) == int(arg.get_slice(",", 0)):
 					nth -= 1
@@ -261,6 +266,9 @@ func tick(g) -> void:
 				if i == road.size() - 1 or road[i + 1] - road[i] != road[i] - road[i - 1]: jobs.push_front("go:%s,%s" % ([arg.get_slice(",", 0), arg.get_slice(",", 1)] if i == road.size() - 1 else [road[i].x + 0.5, road[i].y + 0.5]) + ",w")
 		"use":                            # what lies on the quick button n (0 up, 1 = the thing of the place), as if pressed
 			g._quick(g._slot(int(arg)))
+			_done(g, "")
+		"quick":                          # quick:item  uses it as if it lay on a quick button
+			g._quick(arg)
 			_done(g, "")
 		"fight":
 			var best = null
@@ -322,16 +330,22 @@ func _road(g, goal: Vector2i) -> Array:      # cells from where he is to the goa
 	if "data" in g: for h in g.data.get("houses", []): if h.has("cell"): doors.append(Rect2(h.cell[0] * 16.0, h.cell[1] * 16.0, 16.0, 16.0).grow(3.0))      # not into a house on the way
 	var here := Vector2i(floori(g.pos.x / 16.0), floori(g.pos.y / 16.0))
 	var from := {here: here}
+	var tops := {}                        # bushes and stones he gets on to by a jump (walk map of the land)
+	if "scape" in g and g.scape != null: for c in g.scape.walk.get(str(g.number), {}).get("set", []): if int(c[3]) != 0: tops[Vector2i(int(c[0]), int(c[1]))] = true
 	var line := [here] if g.cells.has(here) else []
 	while not line.is_empty() and not from.has(goal):
 		var c: Vector2i = line.pop_front()
 		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var q: Vector2i = c + d
-			if from.has(q) or not g.cells.has(q) or g.cells[q][1] or g.cells[q][0] < -40.0 or g.cells[q][0] > g.cells[c][0] + 17.0 or q != goal and (kinds.get(q, 0) in [5, 6, 7, 8] or doors.any(func(r): return r.has_point(Vector2(q) * 16.0 + Vector2(8, 8)))): continue
+			if from.has(q) or not g.cells.has(q) or g.cells[q][1] and not tops.has(q) or g.cells[q][0] < -40.0 or g.cells[q][0] > g.cells[c][0] + 17.0 or q != goal and (kinds.get(q, 0) in [5, 6, 7, 8] or doors.any(func(r): return r.has_point(Vector2(q) * 16.0 + Vector2(8, 8)))): continue
 			if g.things.any(func(t): return t.on and not t.gone and t.half > 0.0 and t.has("node") and absf(t.pos.x - q.x * 16.0 - 8.0) < t.half + 5.0 and absf(t.pos.y - q.y * 16.0 - 8.0) < t.half + 5.0 and t.speed == 0.0 and t.pos.z + t.tall > g.cells[q][0] + 17.0): continue
 			from[q] = c
 			line.append(q)
-	if not from.has(goal) or not g.cells.has(here): return []
+	if not from.has(goal) or not g.cells.has(here):
+		var best := here
+		for q in from: if (q - goal).length() < (best - goal).length(): best = q
+		print("robot: the way ends at %s (z %s), %d cells reached" % [best, g.cells.get(best), from.size()])
+		return []
 	var road := [goal]
 	while road[0] != here: road.push_front(from[road[0]])
 	return road

@@ -5,10 +5,11 @@ const LIST := {
 	"kerker": [[34, 50], [72, 72], [76, 76], [79, 82], [64, 64], [84, 84], [90, 93], [104, 110], [640, 640], [646, 659]],
 	"mir": [[750, 784]],
 	"verla": [[462, 462], [466, 466], [722, 722]],
+	"ost": [[645, 645], [574, 591]],
 }
 const PARTS := {"kerker": {"crypt": [646, 659]}}      # a part of an area that may be opened by itself: OPEN takes the name of the area or of the part
 const OUT := {}                       # outdoor rooms with a scene of their own (none since 2026-12-25)
-const OPEN := ["thieves", "kerker", "mir"]
+const OPEN := ["thieves", "kerker", "mir", "ost"]
 
 const PLAYED := {83: [84, "32.5"], 78: [79, "32.5"], 63: [64, "32.5"]}     # rooms of the castle that become rooms with enemies: [number, flag]
 static func played(rooms: String, n: int, flag: Callable) -> int:      # 0 = still the house
@@ -20,6 +21,8 @@ static func area(n: int) -> String:
 			if n >= r[0] and n <= r[1]:
 				return a
 	return ""
+
+static func folder(n: int) -> String: return "ost_rooms" if area(n) == "ost" else "dungeon_rooms"      # where the floor and the walls of a room lie (area ost: recipes/ost_rooms.py)
 
 static func scene(n: int) -> String:
 	var a := area(n)
@@ -33,7 +36,7 @@ static func open(n: int) -> bool:
 
 # for the houses (room.gd): is this inside room built, and which version of it does the story ask for (route.gd has the same for itself)
 static func built(rooms: String, n: int) -> bool:
-	return open(n) and FileAccess.file_exists(rooms.path_join("dun%d.json" % n)) and FileAccess.file_exists(rooms.path_join("../dungeon_rooms/Dun%d_Floor.glb" % n))
+	return open(n) and FileAccess.file_exists(rooms.path_join("dun%d.json" % n)) and FileAccess.file_exists(rooms.path_join("../%s/Dun%d_Floor.glb" % [folder(n), n]))
 
 static func variant(rooms: String, n: int, flag: Callable) -> int:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(rooms.path_join("dun%d.json" % n)))
