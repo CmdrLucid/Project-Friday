@@ -8,9 +8,9 @@ Flags are written as in the remake: byte.bit in DECIMAL (`docs/FLAGS.md` has the
 | 711 / 712 | Verla, taken / freed | outside with houses B C D E, church, dog house, round well, own well with shaft and ladder; robot: attack, all doors, well, people |
 | 474 467 543 | shore, beach, pier | robot: borders both ways, sign, pier |
 | 495 497 | the ship at the pier of Verla / at sea, scenes of the voyage only: room files `out495` `out497`, NO part of the land (own ground = `Out493.glb`) | robot |
-| 463 528 531 530 529 | behind the tunnel, the wood road up to the hole into the mines | see below |
-| 468 469 470 499 | fisherman's hut, stairs in the rock, meadow before the mines | see below |
-| 459 461 | the mountains behind Mir's tower | see below |
+| 463 528 531 530 529 | behind the tunnel, the wood road up to the hole into the mines | robot: every border both ways, chests 139 and 140. The upper part of 463 and 528 .. 529 can only be reached from the mines (529 <- 260), as in the original: from the plateau he jumps down into 463, not up again |
+| 468 469 470 499 | fisherman's hut, stairs in the rock, meadow before the mines | robot: borders both ways, chest 143, hut, door 238 shut |
+| 459 461 | the mountains behind Mir's tower | robot: borders, chest 137 over the platform that glides, 138 over switch and lift, ladder down to 462 and out again, way back north; tunnel 466 shut before 40.0, open after |
 | 466 462 | tunnel, home of the fairies (`dun`, area `verla`, kit of the green rooms of the thieves) | robot |
 | 713 715 717 719 721 722 724, 499 | houses, shop with island map, church | robot: ways, words at stages 26 / 27, wares |
 | 722 (dun) | the same house while the golden knight holds it | robot: fight, 38.4, out by the door |
@@ -37,3 +37,20 @@ Flags are written as in the remake: byte.bit in DECIMAL (`docs/FLAGS.md` has the
 - 471 (`VERLA_MINES_EXIT_TO_DESTEL`) and 238 / 260 (entrances from 470 / 529) belong to the mines.
 - Shop 719: every line asks for 40.0 (code $025EA0 on): 00CC .. 00D8 ill, 00D9 .. 00E2 well.
 
+
+## Shared files changed for this area
+- `tools/landscape.py`: `"stairs"` of `land_<area>.json`: on these rooms the ramp over the steps is made from the heights of the way alone (before, the cliff beside it tilted the stairs by up to 79 units: 468 469 could not be walked). Other rooms: unchanged.
+- `godot/landscape.gd` (shader): a way that climbs up to about 45 degrees keeps its colour, no bare rock across it. This one is seen on the WHOLE island.
+
+## Models (own, wait for the user's OK): `verla_things/`
+Well_Verla, Thunder_Sword, Cave_Arch_High (mouth of a cave in a high cliff, 459 463 470; `recipes/verla_things.py`).
+
+## Checked
+- `roam:4000` twice in each of the 14 outdoor rooms: no 'no ground in', no 'over the ground', no script error. `NO GROUND` (25 passes) four times: 474 at 33.1, 3.4, 459 at 12.6, 10.1, 711 at 21.9, 35.1: he lands on the slope of a bank between two levels, walking does not free him, a jump does. General (route.gd `_ground_at`), not of these rooms.
+- No way round over the land: from 458 nobody gets to Verla but through 466, nobody to the ledge of chest 137 but over the platforms, nobody up from 463 to 528.
+
+## Open
+- 461: hedges stand where the original has pines (they would hide him); from the way he can jump over one hedge at 22, 28 and leave out the switch. By the cells of the ROM that jump is possible there too; not tried in the original.
+- 468: the stairs lie in the shadow of the cliff and are hard to see from the usual camera.
+- 529: the hole is a pit of earth, in the original a square shaft of grey stone; belongs to the mines (260), leads nowhere yet.
+- Before 38.1 he may walk on to the pier and the empty ship of Mercator (as in the original), but nobody sails.

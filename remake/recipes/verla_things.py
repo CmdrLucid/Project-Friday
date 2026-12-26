@@ -2,6 +2,7 @@
 Well_Verla = the well behind the shop of Verla (rooms 711 / 712): a wall of stone 64 x 64, 16 high, one cell wide, round a shaft of 2 x 2 cells that goes down to the zero of the map (48 below the lawn) and has a floor: the sword of the
 townspeople lies down there (chest 195), a ladder leads up again on the west side (floor type $0B of cell 11, 35).  Read on the ROM picture: crane in the north west corner, bucket on the wall beside it.
 Thunder_Sword = what lies in the chest down there (content 3, chest 194).
+Cave_Arch_High = mouth of a cave in a high cliff.
 Origin = middle of the wall on the lawn; Blender x = game x, y = minus game y.  Rungs 5 apart from 5 above the floor (recipes/nigel/climb01.py)."""
 import math, os, sys
 import numpy as np
@@ -57,7 +58,24 @@ def thunder():
     P.blob((0, 0, H + 7.5), 1.25, g, n=14, m=9)
     for sg in (-1, 1): P.blob((0, sg * 0.95, H + 0.2), 0.75, plain(P, "w_amethyst", (150, 70, 220), 0.12, 0, 0.08, 12), n=12, m=8)
     return P
-L = {"Well_Verla": well, "Thunder_Sword": thunder}
+import cavekit as C, crags
+from groundkit import tilenoise
+def cave_high(name="Cave_Arch_High", cols=((166, 142, 104), (138, 112, 76), (186, 164, 124)), key="arch_grey"):
+    """the mouths of the caves of Verla (459 463 466, 470 238): cave_arch of swamp_things.py in a piece of cliff only 76 wide and 150 high, so that the opening can lie in a high wall of rock and no notch is seen above it; boulders in the colour of the rock"""
+    P = Piece(name, 60); g = np.random.default_rng(12); W, H, R, zc = 38.0, 150.0, 15.0, 27.0; s, v = crags.rock_mat(P, "route_rock_grey", np.array((.95, .97, 1.16))), C.void(P)
+    def m(k):
+        c = cols[k % 3]
+        def make(): p = Paint(16, 16, c, 14, .0, 540 + k); t = tilenoise(p.x, p.y, 16); p.c *= (1 + .17 * t(5.3, 1) + .12 * t(1.6, 2) + .07 * t(.5, 3))[..., None]; w = np.clip(t(4, 4) - .3, 0, 1)[..., None]; p.c = p.c * (1 - w) + np.array((112, 156, 64), float) * w; return material("%s_%d" % (key, k), p.c, .72, normal=(t(1.6, 2) + t(.5, 3) * .6) * .7)
+        return own(P, "%s_%d" % (key, k), make)
+    inside = lambda x, z: np.where(z < zc, R - np.abs(x), R - np.hypot(x, z - zc)); X = np.unique(np.round(np.concatenate([np.linspace(-W, -24, 9), np.linspace(-24, 24, 33), np.linspace(24, W, 9)]), 3)); Z = np.concatenate([np.linspace(0, 46, 28), np.linspace(49, H, 30)]); x, z = np.meshgrid(X, Z); N3 = np.stack([x.ravel() + 40, 0 * x.ravel(), z.ravel()], 1)
+    a, _ = crags.stones(N3, (9, 9, 7)); b, _ = crags.stones(N3, (4.6, 4.6, 3.8), 7.0); c, w = crags.stones(N3, (24, 30, 26), 3.0, .16, .30); a, b, c, w = [q.reshape(x.shape) for q in (a, b, c, w)]; q = inside(x, z); y = 3.0 + 2.0 * a + .6 * b + 6.0 * c * w * np.clip((-q - 6) / 10, 0, 1) + 3.0 * np.exp(-((q + 5) / 6) ** 2); e = np.clip((np.abs(x) - 38) / 12, 0, 1); f = np.clip((H - z) / 6, 0, 1) ** .5; k = np.clip((q + .6) / 4.0, 0, 1); k = k * k * (3 - 2 * k); y = (-y * f * (1 - e) + 13.0 * e ** 1.4 + (1 - f) * 2.0) * (1 - k) + 26.0 * k
+    for r in range(len(Z) - 1):
+        for i in range(len(X) - 1): F = [(r, i), (r, i + 1), (r + 1, i + 1), (r + 1, i)]; P.face([V3((X[n], y[l, n], Z[l])) for l, n in F], [(X[n] / 128, Z[l] / 128) for l, n in F], v if k[r:r + 2, i:i + 2].mean() > .42 else s)
+    ring = [(-17.5, 5.5, 7.0), (-17.8, 17.0, 6.2)] + [(-17.6 * math.cos(q), zc + 17.6 * math.sin(q), 5.9 + .8 * math.sin(3 * q + 1)) for q in np.linspace(.10, math.pi - .10, 7)] + [(18.0, 16.5, 6.8), (17.6, 5.4, 8.6)]
+    for n, (x_, z_, r) in enumerate(ring): P.blob((x_, -4.2, z_), r, m(n % 3), (1.04, .95, 1.0), 14, 10, .09)
+    for x_, y_, r in ((29, -10, 3.4), (-26, -9, 2.8), (33, -6, 2.4)): P.blob((x_, y_, r * .5), r, m(1), (1.1, 1, .8), 11, 7, .12)
+    return P
+L = {"Cave_Arch_High": cave_high, "Well_Verla": well, "Thunder_Sword": thunder}
 for n, f in L.items():
     if ONLY and n not in ONLY.split(","): continue
     P = f(); o = P.build(42); G.export(o, P.name, ()); objs.append(o)

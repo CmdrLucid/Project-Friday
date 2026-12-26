@@ -67,17 +67,7 @@
     [23,37,1.0]
   ],
   "swamp": false,
-  "skip": [
-    [8,11,9,11],
-    [8,12,9,12],
-    [8,13,9,13],
-    [8,14,9,14],
-    [8,15,9,15],
-    [8,16,9,16],
-    [8,17,9,17],
-    [8,18,9,18],
-    [8,19,9,19]
-  ],
+  "skip":[[8,13,9,13],[8,14,9,14],[8,15,9,15]],
   "talk": {},
   "houses": [],
   "room": 459,
@@ -2008,8 +1998,9 @@
     ["massan_square/Pine.glb",87.75653732049601,406.9271063603842,128,161,1.09],
     ["massan_square/Pine.glb",106.84814719065585,458.48239337630457,128,355,1.06],
     ["massan_square/Shrub.glb",504,328,64,270,1],
-    ["swamp_things/Cave_Arch_Ochre.glb",141,232,16,90,1.7],
-    ["road_things/Landslide_Rock.glb",128,232,16,0,1],
+    ["verla_things/Cave_Arch_High.glb",135,232,16,90,1.25],
+    ["thieves_things/Dark_Mouth.glb",118,232,16,270,1.25],
+    ["road_things/Landslide_Rock.glb",136,232,16,0,1],
     ["shrine_movers/Platform_Drip.glb",488,168,64,0,1],
     ["shrine_movers/Platform_Earth.glb",520,280,64,0,1]
   ],
@@ -2033,7 +2024,7 @@
   "bridge": [],
   "extra_cells": [],
   "fixed": [
-    {"kind":"body","at":[128,232,16],"half":16,"tall":40,"until":"40.0"},
+    {"kind":"body","at":[136,232,16],"half":16,"tall":40,"until":"40.0"},
     {"kind":"chest","at":[120,152,112],"dir":3,"content":46,"nr":137},
     {"kind":"stone","at":[488,168,48],"tall":16,"file":"Platform_Drip"},
     {"kind":"glide","at":[520,280,48],"tall":16,"file":"Platform_Earth","to":[520,216,48]}

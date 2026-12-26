@@ -285,6 +285,7 @@ void fragment() {
 	float big = soft(q / 900.0) * 0.6 + soft(q.yx / 370.0) * 0.4;      // slow change of colour, so nothing looks tiled
 	float steep = 1.0 - n.y;
 	float bare = smoothstep(0.17, 0.34, steep + (big - 0.45) * 0.22 + c.b * 0.10);
+	bare *= 1.0 - smoothstep(0.55, 0.95, c.r) * (1.0 - smoothstep(0.28, 0.42, steep)) * step(c.b, 0.5);      // a way that climbs stays a way, no bare rock across it (stairs of 468, 2026-12-26)
 	float side = p.x + p.z;
 	// every kind of ground is reckoned only where it shows (measured 2026-12-25: the ground was the dearest part of the picture); the gradients are taken outside of the branches
 	vec3 dx = dFdx(p);
