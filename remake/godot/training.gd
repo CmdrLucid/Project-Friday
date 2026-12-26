@@ -47,9 +47,10 @@ var shake_t := 0.0
 var impact: Impact
 const Impact := preload("res://impact.gd")
 # Narrow escape (user 2026-12-22, own idea): he rolls or jumps back and the attack goes through the place he just left (or through him while nothing
-# can hurt him), at most NARROW passes after the dodge began. Then the enemies are slow, he is not, and his next stroke that hits counts double.
+# can hurt him), at most NARROW passes after the dodge began. Then his next stroke that hits counts double (first sword) or the blade takes half of its charge (Magic Sword).
+# The slow time of the enemies that belonged to it is off (user 2026-12-26); SLOW_LONG = 72 passes brings it back.
 const NARROW := 18
-const SLOW_LONG := 72                 # passes, the rest of the dodge included
+const SLOW_LONG := 0                  # passes, the rest of the dodge included
 const SLOW_BY := 3                    # one pass of an enemy in so many of Nigel
 const READY_LONG := 100               # so long the double hit waits
 var dodge_at := Vector3.ZERO
@@ -377,8 +378,6 @@ func _narrow(d: Dictionary) -> void:
 	ready_left = READY_LONG
 	ready_id = -1
 	focus.start()
-	if feel.hit:
-		frozen = maxi(frozen, 3)
 	if testing:
 		print("training: pass %d narrow escape from type %d" % [pass_no, d.type])
 
