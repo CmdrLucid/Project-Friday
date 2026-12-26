@@ -929,7 +929,7 @@ func _ready() -> void:
 	print("route: beside it: ", rooms_here.keys())
 
 func _step_over() -> bool:
-	if rooms_here.is_empty() or leaving != "" or walk_left > 0 or not grounded or talk_mode != "" or held or carry_act != "": return false
+	if rooms_here.is_empty() or leaving != "" or walk_left > 0 or not grounded or talk_mode != "" or held or carry_act != "": return false      # nothing is carried into the next room: it could break puzzles (user 2026-12-26)
 	for e in data.exits:
 		var to := int(e.to)
 		if not _joined(e): continue
