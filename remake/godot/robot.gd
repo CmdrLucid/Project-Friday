@@ -189,6 +189,9 @@ func tick(g) -> void:
 			bag[arg.get_slice(",", 0)] = int(arg.get_slice(",", 1))
 			g.journey.bag = bag
 			_done(g, "")
+		"item":                           # item:gaia_statue  uses this thing of the bag at once, as if it lay on a quick button
+			g._quick(arg)
+			_done(g, "")
 		"blade":                          # blade:0.9  the Magic Sword in his hand, charged so far; blade:600 = with the Golden Statue for so many passes
 			g.journey.get_or_add("bag", {})["magic_sword"] = 1
 			g.journey.sword = "magic_sword"

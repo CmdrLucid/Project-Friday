@@ -187,6 +187,8 @@ func _set_flag(k: String) -> void:
 func _use_idol() -> bool:               # route.gd: before the gate in 433
 	return false
 
+func _gaia() -> bool: return false     # the caves of the lake (areas/destel.gd); enemies nearby: still missing
+
 func _quick(item: String) -> void:
 	var bag: Dictionary = journey.get("bag", {})
 	if item == "" or int(bag.get(item, 0)) <= 0:
@@ -209,6 +211,12 @@ func _quick(item: String) -> void:
 		bag[item] = int(bag[item]) - 1
 		journey.bag = bag
 		_play("heal")
+		return
+	if item == "gaia_statue":                # ItemUseGaiaStatue: it is only used up where something happens
+		if _gaia():
+			bag.gaia_statue = int(bag.gaia_statue) - 1
+			journey.bag = bag
+		else: _play("move")
 		return
 	if item == "golden_statue":              # ItemUseGoldenStatue: 600 passes with a full charge; without a sword that can be charged it is not wasted
 		if journey.get("sword", "") != "magic_sword":

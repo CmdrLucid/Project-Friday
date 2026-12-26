@@ -7,7 +7,7 @@
 import importlib
 ROOMS = {"thieves": list(range(184, 227)),
          "kerker": list(range(34, 51)) + [64, 72, 76, 79, 80, 81, 82, 84, 90, 91, 92, 93, 104, 105, 106, 107, 108, 109, 110, 640] + list(range(646, 660)),
-         "mir": list(range(750, 785))}
+         "mir": list(range(750, 785)), "destel": [522] + list(range(546, 556))}
 def name(n): return next((a for a, r in ROOMS.items() if n in r), None)
 def of(n):
     """the module of the area this room belongs to, None = the shrines and King Nole's cave (dungeon_room.py itself)"""

@@ -1,0 +1,42 @@
+extends "res://dungeon.gd"
+# The caves of the lake and of the mountains (522, 546 .. 555; facts and flags: remake/lib/areas/destel.md, rooms: remake/lib/areas/destel.py).
+# 522: a Statue of Gaia shakes the cave, the lava outside before the Lake Shrine becomes a bridge (flag 39.2, ItemUseGaiaStatue $008734).  Lava takes five hearts and throws him back (HandleLava), the place before the goddess heals (HandleGoddessStatue).
+const LAVA := 0x29
+const GODDESS := 0x2E
+var safe_at := Vector3.INF            # the last firm ground
+var blessed := false
+
+func _read_room() -> void:
+	super()
+	for k in floor_kind:
+		if floor_kind[k] == LAVA and cells.has(k) and not cells[k][1]: cells[k] = [cells[k][0] - 5.0, false]
+
+func _physics_process(dt: float) -> void:
+	super(dt)
+	if leaving != "" or walk_left > 0 or talk_mode != "" or held: return
+	var kind: int = floor_kind.get(Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0)), 0)
+	if not grounded: return
+	if kind == LAVA and pos.z < 1.0:
+		_hurt({"pos": pos, "type": -16, "kind": "thing", "stats": [0, 5, 0]})
+		if safe_at != Vector3.INF:
+			pos = safe_at
+			prev_pos = pos
+			cam_z = pos.z
+		return
+	safe_at = pos
+	if kind != GODDESS: blessed = false
+	elif not blessed:
+		blessed = true
+		var v := _hud_values()
+		if v[0] < v[1]:
+			_set_life(v[1])
+			_play("heal")
+			print("destel: healed by the goddess")
+
+func _gaia() -> bool:
+	if number != 522 or _flag("39.2"): return super()
+	_set_flag("39.2")
+	_play("rumble")
+	shake = 0.09
+	shake_t = 0.0
+	return true
