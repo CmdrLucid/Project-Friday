@@ -123,6 +123,7 @@ func _add_people(base: String) -> void:
 	lit = -1
 	super(base)
 	if number == 525 or number == 488: _ready_rafts()
+	if number == 486 or number == 492: _ready_zak()
 
 func _remember(c: Dictionary, how: String) -> void:
 	super(c, how)
@@ -275,6 +276,11 @@ func _ready_rafts() -> void:
 		slot[i].prog = land
 
 func _command(c: Array, d: Dictionary) -> bool:
+	if number == 486 and c[0] == "PlaybackInput": return false      # there he only stays where he is
+	if c[0] == "Glide": return not flight.is_empty()
+	if c[0] == "Fight":
+		_zak_fights(d)
+		return false
 	if c[0] != "Ashore": return super(c, d)
 	if riders.has(d.i):
 		riders.erase(d.i)
@@ -300,6 +306,7 @@ func _command(c: Array, d: Dictionary) -> bool:
 
 func _update_npcs() -> void:
 	super()
+	_fly_on()
 	for i in riders.keys():
 		if not slot.has(i) or not slot.has(riders[i]) or slot[i].get("gone", false):
 			riders.erase(i)
@@ -324,8 +331,69 @@ func _condition(n: int, d: Dictionary) -> bool:
 		103: return in_ and number == 488 and c.x in [31, 32] and c.y in [10, 11]                  # 488: at the end of the landing stage
 		104: return in_ and number == 525 and pos.z > 235.0 and c.x >= 36 and c.y <= 32           # 525: on top of the rock
 		109: return in_ and number == 486 and c.x >= 29 and c.y == 33 and pos.z > 235.0           # 486: under way on the bridge
-		110: return slot.has(3) and slot[3].has("health") and slot[3].health < 0x6400
+		110: return not rival.is_empty() and rival.health < 0x6400      # he gives in long before he falls
 	return super(n, d)
+
+# ---- Zak ------------------------------------------------------------------------------------------------------------------
+var flight := {}                          # {d, from, to, n, of, then}: he flies there
+var rival: Dictionary = {}                # the enemy he is in 492
+func _wings(d: Dictionary) -> void:
+	if d.get("ap") and d.ap.has_animation("Fly"):
+		d.ap.get_animation("Fly").loop_mode = Animation.LOOP_LINEAR
+		d.ap.play("Fly", 0.2)
+		d.clip = "Fly"
+
+func _glide_to(d: Dictionary, to: Vector3, passes: int, then := Callable()) -> void:
+	flight = {"d": d, "from": d.pos, "to": to, "n": 0, "of": int(passes / TEMPO), "then": then}
+	d.grav = false
+
+func _fly_on() -> void:
+	if flight.is_empty(): return
+	var f := flight
+	f.n += 1
+	f.d.prev = f.d.pos
+	f.d.pos = f.from.lerp(f.to, smoothstep(0.0, 1.0, float(f.n) / f.of))
+	if f.n < f.of: return
+	flight = {}
+	if f.then.is_valid(): f.then.call()
+
+func _ready_zak() -> void:                # his programs wait until he has flown where the scene sends him; in 492 the fight begins where he is made hostile
+	flight = {}
+	rival = {}
+	for i in [1, 2, 3]:
+		if not slot.has(i) or slot[i].get("kind", "") != "person": continue
+		var prog := []
+		for c in slot[i].prog:
+			if c[0] in ["PlaySound", "SpecialAI"]: continue
+			if c[0] == "MakeHostile":
+				prog.append(["Fight"])
+				continue
+			prog.append(c)
+			if c[0] == "TriggerCutscene" and int(c[1]) in [248, 249, 254]: prog.append(["Glide"])
+		if number == 486: prog = prog.filter(func(c): return not (c[0] == "MoveRelative" and int(c[1]) == 12) and not (c[0] == "Pause" and int(c[1]) == 30))
+		slot[i].prog = prog
+
+func _zak_fights(d: Dictionary) -> void:
+	var before := foes.size()
+	_spawn_foe(assets_base, ["castle_folk/Zak.glb", 133, d.pos.x, d.pos.y, d.pos.z, d.face, 220, 15, 30], 900)
+	if foes.size() == before: return
+	rival = foes[-1]
+	d.node.visible = false
+	d.on = false
+	print("destel: Zak fights, health ", rival.health)
+
+func _zak_down() -> void:
+	if rival.is_empty(): return
+	var z: Dictionary = slot[3]
+	z.pos = Vector3(rival.pos.x, rival.pos.y, rival.pos.z)
+	z.prev = z.pos
+	z.face = atan2(pos.x - z.pos.x, pos.y - z.pos.y)
+	z.on = true
+	z.node.visible = true
+	foes.erase(rival)
+	rival.node.queue_free()
+	if rival.has("cloud"): rival.cloud.queue_free()
+	rival = {}
 
 func _duke_says(lines: Array, d: Dictionary, then := Callable()) -> void: call("_lines", lines, d, then)      # mercator.gd
 func _scene(n: int, d: Dictionary) -> void:
@@ -341,4 +409,31 @@ func _scene(n: int, d: Dictionary) -> void:
 			cam_scene = Vector2(24, -26)
 			_duke_says(["0776", "0777"], d)
 		237: _duke_says(["0778"], {})
+		247:                                      # 486: Zak comes over the bridge from the south, 48 above it
+			d.stiff = true
+			d.grav = false
+			d.foot = false
+			d.fly = true
+			d.pos.z = 288.0
+			d.prev = d.pos
+			_wings(d)
+		248: _duke_says(["078A", "078B", "078C", "078D", "078E"], d, func(): _glide_to(d, d.pos + Vector3(0, 47, -47), 47))
+		249: _glide_to(d, d.pos + Vector3(0, 48, -6), 6, func(): _duke_says(["078F", "0790", "0791", "0792", "0793"], d, func(): _glide_to(d, d.pos + Vector3(0, -40, 128), 64)))
+		250:                                      # 492: he is spoken to
+			_duke_says(["0794", "0795"], d, func(): temp["1.0"] = true)
+		251: pass
+		252:                                      # beaten: he gives the Eye of Gola (flag of the fight 39.0, set by the program)
+			_zak_down()
+			held = true
+			var z: Dictionary = slot[3]
+			_duke_says(["0796", "0797"], z, func():
+				texts["GOLA"] = {"t": "Got the Eye of Gola."}
+				_bag("gola_eye", 1)
+				_play("found")
+				_duke_says(["GOLA"], {}, func(): _duke_says(["0798", "0799"], z)))
+		253: d.face = atan2(pos.x - d.pos.x, pos.y - d.pos.y)
+		254:
+			var z: Dictionary = slot[3]
+			_wings(z)
+			_glide_to(z, z.pos + Vector3(0, 0, 128), 64, func(): _vanish(z, true))
 		_: super(n, d)

@@ -1353,7 +1353,7 @@ func _update_npcs() -> void:
 	_move_gate()
 
 # ---- enemies -----------------------------------------------------------------------------------------------------------
-const AS := {8: 7, 9: 7, 56: 54, 58: 57, 59: 57, 39: 38, 40: 38, 150: 149, 151: 149}      # the other colours of a kind fight as it does, their values come with the room
+const AS := {133: 57, 8: 7, 9: 7, 56: 54, 58: 57, 59: 57, 39: 38, 40: 38, 150: 149, 151: 149}      # the other colours of a kind fight as it does, their values come with the room
 func _spawn_foes(base: String) -> void:
 	_add_people(base)
 	if OS.get_environment("LANDSTALKER_GODOT_EMPTY") != "":
