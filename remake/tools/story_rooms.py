@@ -36,6 +36,11 @@ def clean(e):
         if F == e.get("once") and v["lines"]: return v
     return None
 
+def hidden(r, T):
+    """acts.gd takes a rule for one entity only; the rooms of Destel get 'this one and all after it' ($40.7 in 488: the duke, his men, the rafts) as one rule each"""
+    H = D.rules(r)[0]
+    return H if r not in DESTEL else [[i, F, False] for e, F, rest in H for i in ([t["i"] for t in T if t["i"] >= e] if rest else [e])]
+
 def main():
     global ROOMS, PLAYED
     o = {}; area = sys.argv[sys.argv.index("--area") + 1] if "--area" in sys.argv else None
@@ -48,6 +53,6 @@ def main():
             if q != last: talk[str(st)] = q; last = q
         if r not in PLAYED and r not in (180, 28) and len(talk) < 2 and not any("alt" in v for q in talk.values() for v in q.values()): continue      # always the same words
         T = [t for t in D.things(r) if r not in OUT_NEW or t["type"] not in (192, 169, 75, 18, 41, 120)] if r in PLAYED else []      # 192: the wares of the merchant at the harbour, still missing
-        o[str(r)] = dict(things=[t for t in T if t["i"] in ACTORS.get(r, [])], hide=D.rules(r)[0] if r in PLAYED else [], spots={str(t["i"]): [t["x"], t["y"]] for t in T}, talk=talk)
+        o[str(r)] = dict(things=[t for t in T if t["i"] in ACTORS.get(r, [])], hide=hidden(r, T) if r in PLAYED else [], spots={str(t["i"]): [t["x"], t["y"]] for t in T}, talk=talk)
     o["stages"] = stages(); p = LOCAL + ("story_%s.json" % area if area else "story.json"); json.dump(o, open(p, "w")); print("story_rooms: %d rooms, %d stages -> %s (%d KB)" % (len(o) - 1, len(o["stages"]), p, os.path.getsize(p) // 1024))
 if __name__ == "__main__": main()
