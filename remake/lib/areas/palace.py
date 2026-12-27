@@ -31,6 +31,7 @@ def read(n, out, R, D):
     full = {k: dict(c) for k, c in C.items()}; old = (O.WAY, T.DIR, T.water, T.GREEN); O.WAY = dict(O.WAY); T.DIR = dict(T.DIR); T.GREEN = T.GREEN | {n}; T.water = lambda *a: {}; O.WAY[0x26] = T.DIR[0x26] = "E"; O.WAY[0x27] = T.DIR[0x27] = "S"; O.WAY[0x1A] = T.DIR[0x1A] = "W"
     try: O.read(n, out, R, D)
     finally: O.WAY, T.DIR, T.water, T.GREEN = old
+    if n == 170: out["things"] = D.things(n)             # Moralis and Kayla wait outside the room until their turn: the reader of the tunnels leaves out what stands beside the map
     out["steps"] = []; out["candles"] = []; out["carpets"] = []
     for c in out["cells"]:
         if c[5] == "s": c[5] = tone.get((c[0], c[1]), "s")

@@ -43,6 +43,7 @@ func _read_room() -> void:
 			e.passes = 0
 			e.stairs = 1
 			e.pad = true
+			e.at = [c.x * 16.0 + 8.0, c.y * 16.0 + 8.0]      # on the plate itself, not where a door in the wall behind it would be (170 -> 173)
 		if o.get("oneway", false):         # shut from this side: he only comes in here (754 from 751)
 			e.zone = [-9999.0, -9999.0, 1.0, 1.0]
 			for c in o.cells:
