@@ -448,13 +448,13 @@ func _rests(d: Dictionary, into: Vector2) -> void:
 	d.wait = 22                               # there he goes on at once: nobody would get a stroke in (ours)
 
 func _to_edge(d: Dictionary) -> void:
-	if d.rim == "N": d.pos = Vector3(clampf(pos.x, 216.0, 376.0), 160.0, 74.0)
-	else: d.pos = Vector3(208.0, clampf(pos.y, 168.0, 328.0), 74.0)
+	if d.rim == "N": d.pos = Vector3(clampf(pos.x, 216.0, 304.0), 160.0, 74.0)
+	else: d.pos = Vector3(208.0, clampf(pos.y, 168.0, 256.0), 74.0)
 	d.prev = d.pos
 
 func _slides(d: Dictionary, v: float) -> void:
-	if d.rim == "N": d.pos.x = move_toward(d.pos.x, clampf(pos.x, 216.0, 376.0), v)
-	else: d.pos.y = move_toward(d.pos.y, clampf(pos.y, 168.0, 328.0), v)
+	if d.rim == "N": d.pos.x = move_toward(d.pos.x, clampf(pos.x, 216.0, 304.0), v)
+	else: d.pos.y = move_toward(d.pos.y, clampf(pos.y, 168.0, 256.0), v)
 
 func _spit(d: Dictionary, way: Vector2, aslant: float) -> void:
 	_fire(d, way * 100.0)
@@ -517,7 +517,7 @@ func _set_up_dragon(d: Dictionary) -> void:
 	ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	trunk = {"node": n, "ap": ap, "bones": _find_skeleton(n), "foot": n.position}
 	hold = []
-	for q in [["Gola_Claw", Vector3(308, 144, 64), 0.0], ["Gola_Claw", Vector3(192, 262, 64), PI / 2.0], ["Gola_Tail", Vector3(400, 352, 64), 0.0]]:
+	for q in [["Gola_Claw", Vector3(354, 144, 64), 0.0], ["Gola_Claw", Vector3(192, 306, 64), PI / 2.0], ["Gola_Tail", Vector3(400, 352, 64), 0.0]]:
 		var h := _put(q[0], q[1], 1.0, q[2])
 		if h == null: continue
 		h.set_meta("foot", h.position)
