@@ -1045,3 +1045,7 @@ FINAL = with material, approved by the user.
 ## Destel dwarves (2026-12-27)
 - Types 48 and 72 use `game/near/castle_folk/Dwarf.glb` (17,378 triangles) and `Dwarf_Woman.glb` (31,857). The fitted wool caps in local `townsfolk/caps02/` replace the old cap and brim. Each cap has 2,400 triangles and follows the Head bone.
 - The other geometry, skeleton and original Stand and Walk tracks are unchanged. Godot loaded both models and played both clips from the GLBs and again from the scene cache. The older game files are backed up in `lktest/sicherung/zwergenmuetzen_2026-12-27/castle_folk/`.
+
+## Bunny Suit (2026-12-27)
+- Japanese item 54, approved. The inventory and rooms 660 and 695 share `klein_things/Bunny_Suit.glb` (4,778 triangles). The satin suit, white pom and separate ear band form one unworn item. The bag key stays `short_cake`.
+- Rebuild with `ONLY=Bunny_Suit python3 remake/tools/build_asset.py klein_things`. Godot loaded the approved model through the inventory and again from the scene cache.
