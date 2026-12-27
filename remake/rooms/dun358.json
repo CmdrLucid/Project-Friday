@@ -1,0 +1,65 @@
+{
+  "runs": [],
+  "props": [],
+  "room": 358,
+  "style": "nole",
+  "box": [2,1,7,7,122],
+  "cells": [
+    [2,3,2,0,0,"s"],
+    [2,4,2,0,0,"s"],
+    [2,5,2,0,0,"s"],
+    [2,6,2,0,0,"s"],
+    [3,2,2,0,0,"s"],
+    [3,3,2,0,0,"s"],
+    [4,2,2,0,0,"s"],
+    [4,7,2,0,3,"s"],
+    [5,1,1,0,5,"s"],
+    [5,2,1,0,5,"s"],
+    [5,5,2,0,8,"s"],
+    [5,6,2,0,0,"s"],
+    [5,7,2,0,3,"s"],
+    [6,5,2,0,0,"s"],
+    [7,5,2,0,0,"s"],
+    [8,4,2,0,2,"s"],
+    [8,5,2,0,2,"s"]
+  ],
+  "exits": [
+    {"to":357,"side":"S","cells":[[4,7],[5,7]],"z":32,"stairs":0,"key":false,"start":0,"pad":false,"there":[15,11]},
+    {"to":357,"side":"E","cells":[[8,4],[8,5]],"z":32,"stairs":0,"key":false,"start":0,"pad":false,"there":[19,7]},
+    {"to":359,"side":"N","cells":[[5,5]],"z":32,"stairs":0,"key":false,"start":0,"pad":true,"there":[33,6]},
+    {"to":360,"side":"W","cells":[[5,1],[5,2]],"z":16,"stairs":-1,"key":false,"start":0,"pad":false,"there":[4,3]}
+  ],
+  "things": [
+    {"i":0,"type":85,"x":40,"y":104,"z":32,"dir":0,"speed":0,"half":8,"tall":2,"foe":false,"lift":false,"talk":-1,"fly":true,"hidden":false,"stats":[255,0,0]},
+    {"i":1,"type":119,"x":120,"y":88,"z":32,"dir":1,"speed":0,"half":8,"tall":36,"foe":false,"lift":false,"talk":-1,"fly":true,"hidden":false,"stats":[255,0,0]}
+  ],
+  "hide": [
+    [1,[[50,2,1]],false]
+  ],
+  "held": [
+    [0,50,2]
+  ],
+  "fall": -1,
+  "unlock": [],
+  "music": 13,
+  "walls": {},
+  "talk": {},
+  "area": "labyrinth",
+  "base": 358,
+  "variants": [],
+  "level": {},
+  "ladders": [],
+  "candles": [],
+  "green": true,
+  "pads": [
+    [5,5]
+  ],
+  "decor": [],
+  "steps": [
+    [5,1,6,3,16,"W"]
+  ],
+  "late_pads": [],
+  "hot": 0,
+  "dark": "",
+  "carpets": []
+}

@@ -1,0 +1,46 @@
+{
+  "runs": [
+    ["E",8,6,9,144,0,0,"P","E"],
+    ["N",6,5,8,144,0,0,"P","N"],
+    ["S",9,5,8,104,0,0,"P","S"],
+    ["W",5,6,9,144,0,0,"P","W"]
+  ],
+  "props": [],
+  "room": 133,
+  "style": "nole",
+  "box": [5,6,3,3,144],
+  "cells": [
+    [5,6,4,0,0,"s"],
+    [5,7,3,0,0,"s"],
+    [5,8,2,0,0,"s"],
+    [6,6,5,0,1,"s"],
+    [6,7,0,0,0,"s"],
+    [6,8,1,0,0,"s"],
+    [7,6,5,0,0,"s"],
+    [7,7,0,0,2,"s"],
+    [7,8,0,0,2,"s"]
+  ],
+  "exits": [
+    {"to":129,"side":"E","cells":[[7,7],[7,8]],"z":0,"stairs":0,"key":false,"start":0,"pad":false,"there":[3,4]},
+    {"to":132,"side":"N","cells":[[6,6]],"z":80,"stairs":0,"key":false,"start":0,"pad":false,"there":[18,25]}
+  ],
+  "things": [],
+  "hide": [],
+  "held": [],
+  "fall": -1,
+  "unlock": [],
+  "music": 10,
+  "walls": {},
+  "talk": {},
+  "area": "palace",
+  "base": 133,
+  "variants": [],
+  "level": {},
+  "ladders": [],
+  "candles": [],
+  "green": true,
+  "pads": [],
+  "decor": [],
+  "steps": [],
+  "carpets": []
+}

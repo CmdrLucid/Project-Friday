@@ -2,17 +2,18 @@
 """player_data.py [STEP ...] [--force]  -- everything the 3D remake needs FROM THE PLAYER'S ROM, in one go (user 2026-12-24 / 25: the remake for other players, Linux and Windows).
 Writes into the asset folder (LANDSTALKER_REMAKE_ASSETS, default ~/.landstalker_remake/assets), next to our models: rooms/ music/ sounds/ font/.  Needs: the ROM (R_ROM), the built classic game (LANDSTALKER_BIN), python with numpy.
 No Blender, no save, no recording of anybody.  The rooms themselves are OURS (remake/rooms, godot/rooms); the ROM gives programs, texts (numbers of the lines), letters, sounds and music.
-Steps: rooms  dungeons  story  font  sounds  music  intro.  A finished step is remembered (<assets>/player_data.json: ROM + the tools it was made with) and skipped the next time.
+Steps: rooms  dungeons  duel  story  font  sounds  music  intro.  A finished step is remembered (<assets>/player_data.json: ROM + the tools it was made with) and skipped the next time.
 Prints 'progress <percent> <text>' lines for the starter (landstalker/firstrun.py)."""
 import hashlib, json, os, re, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE]
 import player_game as G
-GIT = os.path.join(HERE, "..", "rooms"); AREAS = ["kerker", "thieves"]      # areas with a story of their own (story_rooms.py --area)
+GIT = os.path.join(HERE, "..", "rooms"); AREAS = ["kerker", "thieves", "klein", "tibor"]      # areas with a story file of their own (story_rooms.py --area; read by godot/acts.gd)
 def duns(): return sorted(int(m[1]) for m in (re.match(r"dun(\d+)\.json$", f) for f in os.listdir(GIT)) if m)
 STEPS = [      # name, percent when it starts, text, commands, files whose change makes it again
     ("rooms", 0, "Rooms", [["rooms.py", "install"]], ["rooms.py", "../rooms"]),
     ("dungeons", 2, "Caves, shrines and dungeons", None, ["dungeon_room.py", "rooms.py", "../rooms", "../lib/areas"]),
-    ("story", 30, "Story", [["story_rooms.py"]] + [["story_rooms.py", "--area", a] for a in AREAS], ["story_rooms.py", "room_talk.py", "dungeon_room.py", "furnish.py"]),
+    ("duel", 29, "Fahl's hall", [["duel_room.py"]], ["duel_room.py", "dungeon_room.py", "../godot/rooms/room676.json"]),
+    ("story", 30, "Story", [["story_rooms.py"]] + [["story_rooms.py", "--area", a] for a in AREAS], ["story_rooms.py", "room_talk.py", "dungeon_room.py", "furnish.py", "../rooms", "../lib/areas"]),
     ("font", 40, "Letters", [["game_font.py"]], ["game_font.py"]),
     ("sounds", 41, "Sounds", [["game_sounds.py"]], ["game_sounds.py", "player_game.py"]),
     ("music", 45, "Music (some minutes)", [["game_music.py"]], ["game_music.py", "player_game.py"]),
