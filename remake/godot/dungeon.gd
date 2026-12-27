@@ -1036,6 +1036,7 @@ func _step_over() -> bool:
 		var by := Vector2(pos.x, pos.y) - Vector2(e.at[0], e.at[1])
 		var dir := Vector2(e.dir[0], e.dir[1])
 		if by.dot(dir) > -_door_deep(e) or absf(by.dot(Vector2(-dir.y, dir.x))) > 40.0: continue
+		if absf(pos.z - float(e.z)) > 40.0: continue      # he walks over or under that door (the gallery of the crypt runs over the doors of 657 658 659: he fell into them, user 2026-12-27)
 		var t := Time.get_ticks_usec()
 		var from := number
 		var way: Vector3 = lies_at[to] - lies_at[from]
