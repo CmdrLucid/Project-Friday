@@ -89,6 +89,7 @@ ALL = [n for n in range(785) if look_of(n) and n not in (260, 261)] + list(range
 # Where they lie: tools/dungeon_joins.py (2026-12-26); no more than four to a cave, all of them are set up when he comes in
 # 159 + 161 would fit, but 159 lies 96 higher right between 161 and the camera
 GROUPS = [# 2026-12-27: more of them, up to six rooms (tools/dungeon_plan.py; user: 'die Verbindungen generell nochmal nachschauen').  466 alone, but as a group the rock follows every bend of the tunnel.
+          # A boss must be a surprise (user 2026-12-27): 288 Quake, 404 Ifrit, 410 Spinner, 417 Miro, 348 the duke are entered through a dark door by a change of room.
           # Not joined though they fit: rooms of the raft (165 167 168 169: the ride changes the room), 263 264 (one lies 80 above the other, both have a floor of lava), rooms whose own water is the lake (283 289 408 409 737; 807 lies 112 below 805).  Between 178 and 179 stairs of our own: so 179 stands on the level of the others and in the same lake
           {144: (0, 0, 0), 146: (-9, -18, -144), 149: (50, -24, -304), 151: (25, -11, -240), 153: (6, -7, -208), 155: (-2, 8, -192), 156: (11, 10, -160), 157: (-11, 16, -192)}, {161: (0, 0, 0), 163: (10, -15, -16)},
           {171: (0, 0, 0), 172: (-14, -15, 32)}, {174: (0, 0, 0), 175: (22, -17, 16)}, {177: (0, 0, 0), 178: (-27, -5, 16), 179: (-57, 4, 16)}, {184: (0, 0, 0), 186: (39, -8, 112), 187: (31, 0, 64), 190: (-11, 0, 0), 191: (-18, 1, 0)},
@@ -99,17 +100,17 @@ GROUPS = [# 2026-12-27: more of them, up to six rooms (tools/dungeon_plan.py; us
           {237: (0, 0, 0), 248: (0, 6, -160)}, {239: (0, 0, 0), 240: (20, -7, 80), 241: (44, -17, 80), 242: (57, -37, 48), 244: (69, -7, 80)}, {243: (0, 0, 0), 245: (-13, -19, 0)}, {246: (0, 0, 0), 247: (14, 13, 0)},
           {249: (0, 0, 0), 252: (22, -22, 0)}, {253: (0, 0, 0), 254: (18, -18, 112), 255: (8, -35, 160), 256: (10, 3, 0)}, {257: (0, 0, 0), 258: (1, 19, 32)}, {268: (0, 0, 0), 269: (-10, -17, 48)},
           {270: (0, 0, 0), 271: (-10, 18, 128), 273: (-16, 31, 16)}, {272: (0, 0, 0), 274: (-31, 4, 48)}, {275: (0, 0, 0), 277: (-6, -12, 80), 278: (-2, -45, 112)},
-          {276: (0, 0, 0), 279: (4, -34, 16), 280: (2, -73, 0), 281: (-20, -65, 128), 282: (-20, -69, 112)}, {287: (0, 0, 0), 288: (14, -18, 160), 290: (22, -41, 208)},
+          {276: (0, 0, 0), 279: (4, -34, 16), 280: (2, -73, 0), 281: (-20, -65, 128), 282: (-20, -69, 112)}, 
           {291: (0, 0, 0), 293: (15, 15, 0), 294: (0, 28, 0), 295: (14, 28, 16), 297: (-14, 14, 0), 301: (0, 14, 0)}, {292: (0, 0, 0), 300: (-14, 0, 0)}, {296: (0, 0, 0), 298: (14, -14, 32), 299: (0, -14, 0)},
           {302: (0, 0, 0), 303: (-14, 0, -32), 305: (0, -14, 0), 306: (14, 0, -32), 307: (-14, 14, -32), 308: (0, 28, -32)}, {309: (0, 0, 0), 310: (14, 0, 0), 325: (-28, 0, 0), 326: (-14, 0, 0)},
           {311: (0, 0, 0), 315: (-12, 16, 16), 316: (0, 14, 0), 318: (-14, 28, 0)}, {312: (0, 0, 0), 313: (14, 0, 0), 314: (28, 1, 0)},
           {317: (0, 0, 0), 320: (0, 14, 0), 321: (14, 14, 0), 323: (-14, 28, 0), 324: (14, 0, 0), 327: (-14, 14, 0)}, {319: (0, 0, 0), 322: (14, 0, 0)},
           {328: (0, 0, 0), 331: (0, 14, -32), 332: (14, 14, -32), 335: (0, 14, -32), 349: (14, 0, -32), 353: (14, 28, -32)}, {329: (0, 0, 0), 339: (-14, 14, 0), 340: (0, 14, 0), 344: (0, 28, 0), 352: (-14, 0, 0)},
-          {330: (0, 0, 0), 334: (14, 14, 0), 347: (14, 0, 0), 348: (-10, -10, 32), 350: (-12, 2, 16), 351: (0, 14, 0)}, {333: (0, 0, 0), 346: (0, 14, 0)}, {336: (0, 0, 0), 337: (14, 0, 32), 343: (0, 14, 64), 354: (14, 14, 64)},
+          {330: (0, 0, 0), 334: (14, 14, 0), 347: (14, 0, 0), 350: (-12, 2, 16), 351: (0, 14, 0)}, {333: (0, 0, 0), 346: (0, 14, 0)}, {336: (0, 0, 0), 337: (14, 0, 32), 343: (0, 14, 64), 354: (14, 14, 64)},
           {338: (0, 0, 0), 341: (0, 14, 0), 342: (14, 14, 0)}, {355: (0, 0, 0), 356: (14, 6, -32), 357: (39, 3, -80), 364: (26, 15, 16), 378: (-1, 26, 0), 738: (5, -6, 64)}, {359: (0, 0, 0), 363: (39, -3, 32)},
           {365: (0, 0, 0), 380: (-13, -4, 64)}, {366: (0, 0, 0), 379: (-11, -6, 0)}, {367: (0, 0, 0), 371: (-24, 49, -16), 372: (-17, 22, 0), 373: (-29, 4, 0), 375: (43, 12, -16), 376: (-12, 34, -80)},
           {370: (0, 0, 0), 377: (22, 12, 32), 382: (0, -37, 16), 385: (34, -15, 16), 388: (68, 22, 0), 390: (89, -10, 0)}, {383: (0, 0, 0), 384: (24, 6, -96), 387: (67, 10, -64), 389: (95, 22, -64)}, {395: (0, 0, 0), 396: (4, 12, -80)},
-          {403: (0, 0, 0), 404: (-1, 11, 0)}, {410: (0, 0, 0), 411: (23, -9, 0)}, {412: (0, 0, 0), 419: (-20, 12, -16)}, {416: (0, 0, 0), 417: (1, 28, -48)}, {418: (0, 0, 0), 423: (8, -12, 16)}, {466: (0, 0, 0)},
+          {412: (0, 0, 0), 419: (-20, 12, -16)}, {418: (0, 0, 0), 423: (8, -12, 16)}, {466: (0, 0, 0)},
           {805: (0, 0, 0), 806: (27, -7, 0)}]
 OUTSIDE = {177: "E"}      # the way in from outdoors: solid rock on that side too, he has just come through it (user 2026-12-25), with a tunnel and daylight at its end
 # Built rooms (swamp shrine, crypt, tower) keep their own walls and vaults: no common cave, each is set up beside the other with all it has (2026-12-26); where they lie follows from their doors (lay)
@@ -353,13 +354,28 @@ def main(n):
     # Rocks with a dark way through them where a door in the south or east leads into a room that cannot be joined (a causeway into nothing before, user 2026-12-27: 'zeigt Wasser und nichts .. dann lieber dort ne Mauer und einen Durchgang'),
     # and a wall of rock where a sign of the original hangs but the next room begins right behind (149).  own = the room it belongs to; joined = seen only from there
     screens = []
-    if not keep and not abyss:
+    if not keep:
         for w in ways:
-            if w["side"] in "SE" and not w["out"]:
-                b_ = w["box"]; ew = w["side"] == "E"; c_ = w["y"] if ew else w["x"]
-                pl_ = (b_[0] + b_[2]) if ew else (b_[1] + b_[3]); lo_, hi_ = int((c_ - w["wide"] / 2 - 32) // 16), int((c_ + w["wide"] / 2 + 32) // 16); door_ = range(int((c_ - w["wide"] / 2) // 16), int(math.ceil((c_ + w["wide"] / 2) / 16)))
-                if any(((pl_ + k, v) if ew else (v, pl_ + k)) in C and v not in door_ and not C[(pl_ + k, v) if ew else (v, pl_ + k)][3] for k in range(0, 3) for v in range(lo_, hi_ + 1)): print("  no rock at the door of %d: the floor of a neighbour lies there" % w["own"]); w["bare"] = 1; continue
-                screens.append(dict(own=w["own"], side=w["side"], plane=(b_[0] + b_[2]) * 16 if ew else (b_[1] + b_[3]) * 16, a=c_ - w["wide"] / 2 - 30, b=c_ + w["wide"] / 2 + 30, low=min(LAKE, w["z"] - 60) - 6, top=w["z"] + 64, thick=32, holes=[[c_, w["wide"], w["z"], 1]], signs=[], joined=0))
+            if w["out"]: continue
+            side, b_, z_ = w["side"], w["box"], w["z"]; ew = side in "EW"; c_ = w["y"] if ew else w["x"]; o_ = 1 if side in "SE" else -1; mid = w["x"] if ew else w["y"]; e0, e1 = (16 * b_[0], 16 * (b_[0] + b_[2])) if ew else (16 * b_[1], 16 * (b_[1] + b_[3]))
+            arch = mid - 32 if o_ < 0 else mid; pl_ = (e0 if arch < e0 + 24 else arch) if o_ < 0 else (e1 if arch > e1 - 24 else arch)      # where marks.gd puts the arch
+            spot = lambda along, out: at(*((pl_ + o_ * out, c_ + along) if ew else (c_ + along, pl_ + o_ * out)))
+            if o_ < 0 and all(any(h[spot(k * (w["wide"] / 2 + 20), d_)] > z_ + 34 for d_ in (14, 22, 30)) for k in (-1, 1)) and any(h[spot(0, d_)] > z_ + 34 for d_ in (14, 26, 38, 50, 62, 70)): continue      # the rock of the cave closes round the arch
+            lie = {}                     # what one walks on beside and behind the arch may not be covered: how much rock fits in there
+            for (x, y), c in C.items():
+                if c[3] or c[4] == 7: continue
+                u0, u1, v0, v1 = (y * 16 - c_, y * 16 + 16 - c_, (x * 16 - pl_) * o_, (x * 16 + 16 - pl_) * o_) if ew else (x * 16 - c_, x * 16 + 16 - c_, (y * 16 - pl_) * o_, (y * 16 + 16 - pl_) * o_); v0, v1 = min(v0, v1), max(v0, v1)
+                if u0 > -w["wide"] / 2 - .5 and u1 < w["wide"] / 2 + .5 and v0 < 34: continue      # the way itself
+                lie[(u0, u1, v0, v1)] = 16.0 * c[2]
+            for m_, (ox, oy, oz) in (G or {n: (0, 0, 0)}).items():      # nor a ladder
+                for l in (ALL_[m_] if G else D).get("ladders") or []:
+                    if l["low"] + oz < z_ + 60 and l["top"] + oz > z_ - 40: u_, v_ = (l["y"] + 16 * oy - c_, (l["x"] + 16 * ox - pl_) * o_) if ew else (l["x"] + 16 * ox - c_, (l["y"] + 16 * oy - pl_) * o_); lie[(u_ - 9, u_ + 9, v_ - 9, v_ + 9)] = z_
+            def room_(a_, b2_, t_): return not any(u0 < b2_ and u1 > a_ and v0 < t_ + 6 and v1 > 5 and zz > z_ - 44 for (u0, u1, v0, v1), zz in lie.items())
+            best = max(((la + lb + 1.5 * t_, la, lb, t_) for la in (30, 22, 14, 7) for lb in (30, 22, 14, 7) for t_ in (32, 22, 14) if room_(-w["wide"] / 2 - la, w["wide"] / 2 + lb, t_)), default=(0, 7, 7, 14))
+            _, la, lb, t_ = best; below = [zz for (u0, u1, v0, v1), zz in lie.items() if u0 < w["wide"] / 2 + lb and u1 > -w["wide"] / 2 - la and v0 < t_ + 3 and v1 > 5]
+            w["dark"] = pl_ + o_ * (2.5 + .8 * t_)
+            hang = any(zz <= z_ - 44 for zz in below)      # one walks along under it: a stone frame, no rock down to the floor
+            screens.append(dict(own=w["own"], side=side, plane=pl_, a=c_ - w["wide"] / 2 - la, b=c_ + w["wide"] / 2 + lb, low=z_ - 12 if hang else max([min(LAKE, z_ - 60) - 6] + [zz - 2 for zz in below if zz < z_ - 8]) if below else min(LAKE, z_ - 60) - 6, top=z_ + 64, thick=t_, lump=1, holes=[[c_, w["wide"], z_, 1]], signs=[], joined=0))
         for m_, (ox, oy, oz) in (G or {n: (0, 0, 0)}).items():
             Q = ALL_[m_] if G else D; b_ = BOX[m_]
             for side in "NW":
@@ -370,6 +386,56 @@ def main(n):
                 holes = [[sum(c[0 if ns else 1] for c in e["cells"]) / len(e["cells"]) * 16 + 8 + (ox if ns else oy) * 16, 16 * len(e["cells"]), e["z"] + oz, 0 if e in j_ else 1] for e in along]
                 screens.append(dict(own=m_, side=side, plane=(b_[1] if ns else b_[0]) * 16, a=(b_[0] if ns else b_[1]) * 16 - 8, b=(b_[0] + b_[2] if ns else b_[1] + b_[3]) * 16 + 4, low=min(16 * c[2] for c in Q["cells"]) + oz - 30, top=max(Q["box"][4] + oz, max(q[1] for q in signs) + 40), thick=15, holes=holes if j_ else [], signs=signs, joined=1) if j_ else
                                dict(own=m_, side=side, plane=(b_[1] if ns else b_[0]) * 16, a=min(q[0] for q in signs) - 34, b=max(q[0] for q in signs) + 34, low=min(q[1] for q in signs) - 60, top=max(q[1] for q in signs) + 34, thick=20, holes=[], signs=signs, joined=0))
+    ridge_doors = {}
+    if G and not keep:
+        O = {}
+        for m_, (ox, oy, oz) in G.items():
+            b_ = ALL_[m_]["box"]; O.update({(c[0] + ox, c[1] + oy): (m_, 16 * c[2] + oz) for c in ALL_[m_]["cells"] if not c[3] and c[4] != 7})
+        for q, z_ in fill.items(): O[q] = (0, z_)
+        free = {}                        # cells of the joined doors: there it stays open
+        for m_, (ox, oy, oz) in G.items():
+            for k_, e in enumerate(ALL_[m_]["exits"]):
+                if joined(G, m_, e, ALL_):
+                    for c in e["cells"]: free[(c[0] + ox, c[1] + oy)] = (m_, k_)
+        signed = {(q["own"], q["side"]) for q in screens if q["signs"] and q["joined"]}; E_ = {}
+        for (x, y), (ma, za) in O.items():
+            for dx, dy in ((1, 0), (0, 1)):
+                for k in range(1, 5):
+                    q = (x + dx * k, y + dy * k)
+                    if q not in O:
+                        c = C.get(q)
+                        if c is not None and 16 * c[2] > za + 24: break      # rock stands between them
+                        continue
+                    mb, zb = O[q]
+                    if mb != ma and ma and mb and not ((x, y) in free and q in free) and zb - za >= -64 and (zb - za <= 64 or k <= 2) and max(za, zb) - min(za, zb) < 260:
+                        if (mb, "W" if dx else "N") in signed: only = ma
+                        else: only = 0
+                        E_[(dx, (x + 1) if dx else (y + 1), k - 1, ma, mb, only, y if dx else x)] = (za, zb)
+                    break
+        for key in sorted(E_):
+            dx, e_, gap_, ma, mb, only, u = key
+            if (dx, e_, gap_, ma, mb, only, u - 1) in E_ and abs(max(E_[(dx, e_, gap_, ma, mb, only, u - 1)]) - max(E_[key])) <= 16: continue      # not the first of its run
+            run = [u]
+            while (nx := (dx, e_, gap_, ma, mb, only, run[-1] + 1)) in E_ and abs(max(E_[nx]) - max(E_[nx[:6] + (run[-1],)])) <= 16: run.append(run[-1] + 1)
+            zs = [z_ for v in run for z_ in E_[(dx, e_, gap_, ma, mb, only, v)]]; hi_ = max(zs); t_ = 8 if gap_ == 0 else min(44, 16 * gap_ - 4); mid = (e_ + gap_ / 2) * 16
+            cell = lambda v: ((e_ - 1, v), (e_ + gap_, v)) if dx else ((v, e_ - 1), (v, e_ + gap_)); end = lambda v: any(q in free for q in cell(v))      # a door beside it?
+            a_, b2_ = run[0] * 16 + (2 if end(run[0] - 1) else -3), run[-1] * 16 + 16 - (2 if end(run[-1] + 1) else -3)
+            for v in (run[0] - 1, run[-1] + 1):
+                for q in cell(v):
+                    if q in free: ridge_doors[free[q]] = ridge_doors.get(free[q], 0) + 1
+            screens.append(dict(own=only or ma, side="E" if dx else "S", plane=mid - t_ / 2 - 3, a=a_, b=b2_, low=min(zs) - 30 if gap_ == 0 else max(LAKE - 6, min(zs) - 70), top=hi_ + 44, thick=t_, ridge=1, holes=[], signs=[], joined=int(only > 0)))
+    cuts = {m_: [] for m_ in G or {}}    # the floor models have two cells of way behind every door: where the next room begins there now they lay in its floor and flickered (user 2026-12-27)
+    for m_, (ox, oy, oz) in (G or {}).items():
+        if keep: break
+        mine = {(c[0], c[1]) for c in ALL_[m_]["cells"]}
+        for e in ALL_[m_]["exits"]:
+            if not joined(G, m_, e, ALL_): continue
+            dx, dy = {"N": (0, -1), "S": (0, 1), "W": (-1, 0), "E": (1, 0)}[e["side"]]; k = 0; c = e["cells"]; w_ = between(G, m_, e, ALL_)
+            while k < w_ and (c[0][0] + dx * (k + 1), c[0][1] + dy * (k + 1)) in mine: k += 1      # slabs of our own stay
+            xs, ys = [q[0] for q in c], [q[1] for q in c]; x_0, x_1, y_0, y_1 = 16 * min(xs) - 3, 16 * max(xs) + 19, 16 * min(ys) - 3, 16 * max(ys) + 19
+            if dx: x_0, x_1 = (16 * (max(xs) + 1 + k), 16 * (max(xs) + 1 + k) + 72) if dx > 0 else (16 * (min(xs) - k) - 72, 16 * (min(xs) - k))
+            else: y_0, y_1 = (16 * (max(ys) + 1 + k), 16 * (max(ys) + 1 + k) + 72) if dy > 0 else (16 * (min(ys) - k) - 72, 16 * (min(ys) - k))
+            cuts[m_].append([x_0, y_0, x_1, y_1, e["side"]])
     lake = ["".join("." if abyss or hole[y, x] or ND_near(hole, y, x) else "~" for x in range(W)) for y in range(H)]
     if keep:
         more["halls"] = _halls(n); vines = [v for v in vines if v[2] > D["box"][4] + 40] if hewn else vines; top_ = max([t for q in more["halls"] for t in q["tops"]], default=0)
@@ -383,10 +449,11 @@ def main(n):
     for m_, (ox, oy, oz) in (G or {n: (0, 0, 0)}).items():      # the same cave, seen from each of its rooms
         ux, uy = ox * 16, oy * 16; at_ = lambda l, *z: [[round(q[0] - ux, 1), round(q[1] - uy, 1)] + [round(q[2] - oz, 1)] * bool(z) + q[2 + bool(z):] for q in l]
         J = dict(more, abyss=int(abyss), res=RES, x=x0 * 16 - ux, y=y0 * 16 - uy, w=S[1], h=S[0], lake=LAKE - oz, water=lake, falls=[dict(q, x=q["x"] - ux, y=q["y"] - uy, top=q["top"] - oz) for q in falls], glow=at_(glow, 1), up=at_(up, 1), down=at_(down, 1), vines=at_(vines, 1), shafts=at_(shaft), posts=at_(posts, 1),
-                 box=[bx * 16 - ux, by * 16 - uy, (bx + bw) * 16 - ux, (by + bh) * 16 - uy], mouths=[[round({"W": (w["box"][0] * 16 if w["x"] < w["box"][0] * 16 + 40 else w["x"] - 24) - 13, "E": (w["box"][0] + w["box"][2]) * 16 + (13 if w["out"] else 27)}.get(w["side"], w["x"]) - ux, 1), round({"N": (w["box"][1] * 16 if w["y"] < w["box"][1] * 16 + 40 else w["y"] - 24) - 13, "S": (w["box"][1] + w["box"][3]) * 16 + (13 if w["out"] else 27)}.get(w["side"], w["y"]) - uy, 1), w["z"] - oz, w["side"], w["wide"], w["out"]] for w in ways if not keep and not w.get("bare")],
+                 box=[bx * 16 - ux, by * 16 - uy, (bx + bw) * 16 - ux, (by + bh) * 16 - uy], mouths=[[round((w["dark"] if "dark" in w and w["side"] in "EW" else {"W": (w["box"][0] * 16 if w["x"] < w["box"][0] * 16 + 40 else w["x"] - 24) - 13, "E": (w["box"][0] + w["box"][2]) * 16 + 13}.get(w["side"], w["x"])) - ux, 1), round((w["dark"] if "dark" in w and w["side"] in "NS" else {"N": (w["box"][1] * 16 if w["y"] < w["box"][1] * 16 + 40 else w["y"] - 24) - 13, "S": (w["box"][1] + w["box"][3]) * 16 + 13}.get(w["side"], w["y"])) - uy, 1), w["z"] - oz, w["side"], w["wide"], w["out"]] for w in ways if not keep],
+                 cuts=cuts.get(m_, []),
                  slabs=[[x - ox, y - oy, z - oz, int((x, y) in C)] for (x, y), z in fill.items()],
                  screens=[dict(q, plane=q["plane"] - (uy if q["side"] in "NS" else ux), a=q["a"] - (ux if q["side"] in "NS" else uy), b=q["b"] - (ux if q["side"] in "NS" else uy), low=q["low"] - oz, top=q["top"] - oz, holes=[[h_[0] - (ux if q["side"] in "NS" else uy), h_[1], h_[2] - oz, h_[3]] for h_ in q["holes"]], signs=[[h_[0] - (ux if q["side"] in "NS" else uy), h_[1] - oz] for h_ in q["signs"]]) for q in screens],
-                 open=[[e["to"], e["cells"][0][0], e["cells"][0][1], int(any(q["own"] == m_ and q["side"] == e["side"] and q["joined"] for q in screens)), between(G, m_, e, ALL_)] for e in (ALL_[m_]["exits"] if G else []) if joined(G, m_, e, ALL_)],
+                 open=[[e["to"], e["cells"][0][0], e["cells"][0][1], (1 if any(q["own"] == m_ and q["side"] == e["side"] and q["joined"] and (q["signs"] or q.get("ridge")) for q in screens) else 2 if ridge_doors.get((m_, ALL_[m_]["exits"].index(e)), 0) >= 2 else 0), between(G, m_, e, ALL_)] for e in (ALL_[m_]["exits"] if G else []) if joined(G, m_, e, ALL_)],
                  next=[[k, v[0] * 16 - ux, v[1] * 16 - uy, v[2] - oz] for k, v in (G or {}).items() if k != m_])
         if T: J.update(low=low - oz, hi=hi - oz, wisps=at_(more["wisps"], 1))
         if keep and beside(n): J.update(next=beside(n), apart=1, veil=veil(n), veils=int(any(veil(q) for q in [n] + [b[0] for b in beside(n)])), near=[[b[0] * 16 + q[1], b[1] * 16 + q[2], (b[0] + b[2]) * 16 + q[1], (b[1] + b[3]) * 16 + q[2]] for q in beside(n) for b in [json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % q[0])))["box"]]])

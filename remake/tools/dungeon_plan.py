@@ -24,7 +24,7 @@ def fits(g):
                 h = hidden(p, g[p], q, g[q])
                 if h > HIDE: return "%d hides %d%% of %d" % (q, 100 * h, p)
     return ""
-NOT_ = {163, 164, 165, 166, 167, 168, 169, 263, 264, 283, 289, 408, 409, 737, 739, 805, 806, 807, 406, 407, 466, 283}      # see cavern.py GROUPS
+NOT_ = {288, 404, 410, 417, 348, 163, 164, 165, 166, 167, 168, 169, 263, 264, 283, 289, 408, 409, 737, 739, 805, 806, 807, 406, 407, 466, 283}      # see cavern.py GROUPS
 def between(a, pa, b, pb):      # the cells of our own between two doors that do not meet
     out = None
     for e in R[a]["exits"]:
