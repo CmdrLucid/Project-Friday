@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1141
-  - 845 entries, newest at the END; the last 12: 1129 (2026-12-26, git) Two sessions push to dev: git...; 1130 (2026-12-26, remake) Read AND watch the origina...; 1131 (2026-12-27, remake) A helper's asset folder is...; 1132 (2026-12-27, remake) A new variable in place.gd...; 1133 (2026-12-27, remake) A new area appends to the...; 1134 (2026-12-27, remake) The robot says 'no way' wh...; 1135 (2026-12-27, remake) Bringing inside rooms live...; 1136 (2026-12-27, remake) Headless runs do not see p...; 1137 (2026-12-27, remake) A number measured on ONE t...; 1138 (2026-12-27, remake) A sound command sent at th...; 1139 (2026-12-27, remake) "Nobody can get there / it...; 1140 (2026-12-27, remake) That a line is in the code...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1142
+  - 846 entries, newest at the END; the last 12: 1130 (2026-12-26, remake) Read AND watch the origina...; 1131 (2026-12-27, remake) A helper's asset folder is...; 1132 (2026-12-27, remake) A new variable in place.gd...; 1133 (2026-12-27, remake) A new area appends to the...; 1134 (2026-12-27, remake) The robot says 'no way' wh...; 1135 (2026-12-27, remake) Bringing inside rooms live...; 1136 (2026-12-27, remake) Headless runs do not see p...; 1137 (2026-12-27, remake) A number measured on ONE t...; 1138 (2026-12-27, remake) A sound command sent at th...; 1139 (2026-12-27, remake) "Nobody can get there / it...; 1140 (2026-12-27, remake) That a line is in the code...; 1141 (2026-12-27, remake) A new function in acts.gd...
 
 <!-- /TOC -->
 
@@ -1138,3 +1138,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-27, remake) A sound command sent at the title (LANDSTALKER_SNDCMD_TEST) can sound different from the same one in a room, or stay silent: $68 dies away there and is held here. Record a sound where the player hears it, and compare with the full music running.
 - (2026-12-27, remake) "Nobody can get there / it is cut content" needs EVERY room of the speaker, not only the first one found: Purin's scene was called unreachable from 680 alone, she stands in the street of 633 (the user asked, that found it). Scenes that start by TALKING are custom actions of the character scripts, no program of a room names them: list them all (`script_characters.asm`, CUSTOM ACTION).
 - (2026-12-27, remake) That a line is in the code does not mean it is ever said: scenes 62 .. 66 stood in see.gd / mine.gd and were passed over, because the check only looked at the first command of a pass. A scene counts as done when a robot run prints its text.
+- (2026-12-27, remake) A new function in acts.gd / room.gd / route.gd with the name of one in place.gd or massan.gd silently replaces it (`_wear`: Nigel lost his harness, only a warning 'missing model' told). grep `func NAME` over godot/ before naming a function, not only variables.

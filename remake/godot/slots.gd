@@ -2,10 +2,16 @@ extends Control
 const Pad := preload("res://pad.gd")       # the controller that is being used
 # The first picture of the remake: the file select of the classic game again (user 2026-12-23), with the four slots of the remake (saves.gd).
 # Bar below: Start, Copy, Delete (the three words of the original) and Title; left / right picks, A goes on to the slots: the chosen one stays bright and Nigel walks in it, the others go dark; B goes back.
+# Watched in the original (HandleGameStartInput $00FF0E, 2026-12-27): whenever another slot is picked he strikes once and walks on.  Chosen: the other windows and the bar fade away, the chosen one glides to the middle in 36 passes
+# (2 and 1 pixels a pass) while he walks on, at pass 70 he strikes ($51), then he STANDS, at pass 120 it goes dark and the game is loaded; any button cuts it short.  He wears what the slot has (sub_FAF0: the colours of its sword and harness).
 # Measures = pixels of the original picture (320 x 224), u = pixels here per pixel there; letters, windows, hearts, arrow and sounds: look.gd.
-# Test aids: LANDSTALKER_GODOT_SLOTKEYS="right,ok,..." (up down left right ok back, one every 12 frames), LANDSTALKER_GODOT_SHOT=file[,frames].
+# Test aids: LANDSTALKER_GODOT_SLOTKEYS="right,ok,..." (up down left right ok back, one every 12 frames), LANDSTALKER_GODOT_SHOT=file[,frame] (several frames: file_<frame>.png each).
 const Saves := preload("res://saves.gd")
 const Look := preload("res://look.gd")
+const Wardrobe := preload("res://wardrobe.gd")
+const GLIDE := 0.6
+const STRIKE := 70.0 / 60.0
+const DARK := 2.25                    # a little later than there (2.0): our stroke with the way back into the scabbard is longer
 const NIGEL := "nigel_study/charm01/Nigel.glb"        # massan.gd NIGEL
 const WORDS := [["Start", 46.0], ["Copy", 108.0], ["Delete", 162.0], ["Title", 232.0]]      # word, left end
 const WHITE := Color(0.93, 0.93, 0.93)
@@ -26,6 +32,11 @@ var shot: PackedStringArray = []
 var top: Control                      # what moves: the arrow and the fade
 var walker: TextureRect
 var view: SubViewport
+var figure: Node3D
+var mover: AnimationPlayer
+var trail: Array = []
+var wears := "?"
+var struck := false                   # the stroke of the choice
 
 func _ready() -> void:
 	var at := OS.get_environment("LANDSTALKER_GODOT_SCENE")      # test aid: the exported program starts in another scene, e.g. route.tscn (its command line takes none)
@@ -58,7 +69,7 @@ func _nigel() -> void:                # the real figure, walking on the spot
 	view.own_world_3d = true
 	view.transparent_bg = true
 	view.msaa_3d = Viewport.MSAA_4X
-	view.size = Vector2i(360, 480)
+	view.size = Vector2i(960, 720)      # 96 x 72 pixels of the original round him: the stroke reaches over the writing
 	add_child(view)
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
@@ -68,11 +79,14 @@ func _nigel() -> void:                # the real figure, walking on the spot
 		return
 	var n := doc.generate_scene(st, 60.0, false, false) as Node3D
 	view.add_child(n)
+	figure = n
 	n.rotation_degrees.y = 38.0
 	for a: AnimationPlayer in n.find_children("*", "AnimationPlayer", true, false):
 		if a.has_animation("Walk"):
 			a.get_animation("Walk").loop_mode = Animation.LOOP_LINEAR
 			a.play("Walk", -1, 1.4)
+			if a.has_animation("Stand"): a.get_animation("Stand").loop_mode = Animation.LOOP_LINEAR
+			mover = a
 	var cam := Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	view.add_child(cam)
@@ -81,7 +95,8 @@ func _nigel() -> void:                # the real figure, walking on the spot
 		var b := m.global_transform * m.get_aabb()
 		box = b if box.size == Vector3.ZERO else box.merge(b)
 	var c := box.get_center()
-	cam.size = box.size.y * 1.12
+	cam.size = box.size.y * 1.12 * 72.0 / 42.67
+	trail = Wardrobe.arcs(n)
 	cam.far = box.size.y * 10.0
 	cam.look_at_from_position(c + Vector3(0, 1.2, 4) * box.size.y, c)      # far enough away that nothing of him is cut off
 	var sun := DirectionalLight3D.new()
@@ -103,6 +118,30 @@ func _nigel() -> void:                # the real figure, walking on the spot
 	walker.visible = false
 	add_child(walker)
 
+func _clothes() -> void:              # he wears what the chosen slot has
+	if figure == null: return
+	var s := saves[sel]
+	var now := [str(s.get("armour", "")), str(s.get("boots", "")), str(s.get("sword", ""))]
+	if str(now) == wears: return
+	wears = str(now)
+	Wardrobe.dress(figure, now[0], now[1], now[2])
+	Wardrobe.tint(trail, now[2])
+
+func _stroke(then: String) -> void:
+	if mover == null or not mover.has_animation("Slash"): return
+	mover.clear_queue()
+	mover.play("Slash", 0.05, 1.25)
+	mover.set_meta("then", then)
+
+func _moves() -> void:
+	if mover == null: return
+	var on := mover.current_animation == "Slash"
+	Wardrobe.sweep(trail, mover.current_animation_position * 60.0 if on else -1.0)
+	if mover.has_meta("then") and (not on or mover.current_animation_position > 0.97):
+		var then: String = mover.get_meta("then")
+		mover.remove_meta("then")
+		mover.play(then, 0.12, 1.4 if then == "Walk" else 1.0)
+
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventJoypadButton and Pad.mine(ev) and ev.pressed:
 		_key({JOY_BUTTON_DPAD_UP: "up", JOY_BUTTON_DPAD_DOWN: "down", JOY_BUTTON_DPAD_LEFT: "left", JOY_BUTTON_DPAD_RIGHT: "right", JOY_BUTTON_A: "ok", JOY_BUTTON_X: "ok", JOY_BUTTON_START: "ok", JOY_BUTTON_B: "back"}.get(ev.button_index, ""))
@@ -116,6 +155,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 			_key(("right" if now > 0 else "left") if ev.axis == JOY_AXIS_LEFT_X else ("down" if now > 0 else "up"))
 
 func _key(k: String) -> void:
+	if going > 0.0 and k in ["ok", "back"]: going = maxf(going, DARK)      # cut short
 	if k == "" or going > 0.0:
 		return
 	var was := [word, sel, step, yes]
@@ -124,6 +164,8 @@ func _key(k: String) -> void:
 		Look.sound(get_tree(), "select")
 	elif [word, sel, step, yes] != was:
 		Look.sound(get_tree(), "move")
+	if step != "bar" and (was[1] != sel or was[2] == "bar"): _clothes()
+	if step in ["slot", "copy"] and was[1] != sel: _stroke("Walk")
 	t = 0.0                              # the arrow shows at once
 	queue_redraw()
 
@@ -179,14 +221,31 @@ func _process(dt: float) -> void:
 		keys.remove_at(0)
 	if going > 0.0:
 		going += dt
-		if going > 0.45:
+		queue_redraw()
+		if not struck and going >= STRIKE and going < DARK:
+			struck = true
+			_stroke("Stand")
+			_sword_sound()
+		if going > DARK + 0.4:
 			set_process(false)
 			get_tree().change_scene_to_file.call_deferred("res://village.tscn")
-	if not shot.is_empty() and frame == (int(shot[1]) if shot.size() > 1 else 60):
+	var at := shot.slice(1) if shot.size() > 1 else PackedStringArray(["60"])
+	if not shot.is_empty() and str(frame) in at:
+		var name := shot[0] if at.size() == 1 else shot[0].get_basename() + "_%s.png" % frame
 		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(shot[0])
-		get_tree().quit()
+		get_viewport().get_texture().get_image().save_png(name)
+		if name == shot[0] or at[-1] in name: get_tree().quit()
+	_moves()
 	top.queue_redraw()
+
+func _sword_sound() -> void:
+	var f := Look.assets().path_join("sounds/sword.wav")
+	if not FileAccess.file_exists(f): return
+	var p := AudioStreamPlayer.new()
+	p.stream = AudioStreamWAV.load_from_file(f)
+	p.volume_db = 6.0                    # as massan.gd: the captures are quiet
+	add_child(p)
+	p.play()
 
 func _unit() -> float:
 	var s := get_viewport_rect().size
@@ -200,36 +259,58 @@ func _at(x: float, y: float) -> Vector2:                # a place in the origina
 func _corner(i: int) -> Vector2:
 	return Vector2(17.0 + 144.0 * (i & 1), 9.0 + 80.0 * (i >> 1))
 
+func _glided() -> Vector2:            # how far the chosen window has gone to the middle
+	var c := _corner(sel)
+	return (Vector2(89, 45) - c) * clampf(going / GLIDE, 0.0, 1.0)
+
 func _draw() -> void:
 	var u := _unit()
 	draw_rect(get_viewport_rect(), Color.BLACK)
-	for i in Saves.COUNT:
-		var on := step == "bar" or i == sel or (step == "copy" and i == from_slot)
-		var o := _corner(i)
-		var col := WHITE if on else GREY
-		Look.window(self, Rect2(_at(o.x, o.y), Vector2(142, 78) * u), u, on, on)
-		var put := func(right: float, y: float, s: String, stretch := Vector2.ONE, pitch := 8.0):      # right end, base line
-			Look.text(self, _at(o.x + right - s.length() * pitch, o.y + y), s, u, col, stretch, pitch)
-		put.call(20.5, 21.0, "No", Vector2(0.85, 0.85), 6.3)
-		put.call(24.4, 21.0, ".", Vector2(0.85, 0.85), 5.0)
-		put.call(31.0, 21.0, str(i + 1), Vector2(1.0, 1.25))
-		var s := saves[i]
-		if s.is_empty():
-			put.call(131.0, 66.0, "New Game")
-			continue
-		var most := 4 + int(s.get("life", 0))
-		var now := float(s.get("hearts", most))
-		Look.hearts(self, _at(o.x + 95.0 - Look.hearts_left(most), o.y + 7.5), u, now, most)
-		put.call(44.0, 37.0, "HP", Vector2(0.95, 0.82), 7.0)
-		put.call(87.0, 37.0, "%2d/%2d" % [ceili(now - 0.001), most], Vector2(1.0, 1.25))
-		put.call(127.0, 37.0, str(int(s.get("gold", 0))), Vector2(1.0, 1.25))
-		put.call(134.5, 37.0, "G", Vector2(0.95, 0.66), 7.0)
-		put.call(76.5, 53.0, "TIME", Vector2(0.78, 0.82), 5.4)
-		var m := int(float(s.get("time", 0.0)) / 60.0)
-		put.call(135.0, 53.0, "%d:%02d" % [m / 60, m % 60], Vector2(1.0, 1.25))
-		put.call(131.0, 66.0, Saves.place_name(int(s.get("room", 597))) if not s.has("dun") else "Mir Tower")
-		if not on:                           # the hearts go dark with their window
-			draw_rect(Rect2(_at(o.x + 36, o.y + 6), Vector2(101, 17) * u), Color(0.02, 0.01, 0.10, 0.5))
+	for i in Saves.COUNT: if going == 0.0 or i != sel: _slot(i)
+	_bar(u)
+	if going > 0.0:
+		Look.arrow(self, _at(WORDS[word][1] - 1.5, 190.5), u, 0.0)
+		draw_rect(Rect2(Vector2.ZERO, Vector2(get_viewport_rect().size.x, _at(0, 171).y)), Color(0, 0, 0, clampf(going / 0.65, 0.0, 1.0)))
+		draw_rect(Rect2(Vector2(0, _at(0, 171).y), get_viewport_rect().size), Color(0, 0, 0, clampf(going / 0.95, 0.0, 1.0)))
+		var o := _corner(sel) + _glided()
+		draw_rect(Rect2(_at(o.x + 1, o.y + 1), Vector2(140, 76) * u), Color.BLACK)      # his window is see-through: nothing of the others under it
+		_slot(sel)
+	if walker:
+		walker.visible = step != "bar"
+		var o := _corner(sel) + _glided() + Vector2(4.0, 25.0) - Vector2(32, 12)
+		walker.position = _at(o.x, o.y)
+		walker.size = Vector2(96, 72) * u
+
+func _slot(i: int) -> void:
+	var u := _unit()
+	var on := step == "bar" or i == sel or (step == "copy" and i == from_slot)
+	var o := _corner(i) + (_glided() if i == sel else Vector2.ZERO)
+	var col := WHITE if on else GREY
+	Look.window(self, Rect2(_at(o.x, o.y), Vector2(142, 78) * u), u, on, on)
+	var put := func(right: float, y: float, s: String, stretch := Vector2.ONE, pitch := 8.0):      # right end, base line
+		Look.text(self, _at(o.x + right - s.length() * pitch, o.y + y), s, u, col, stretch, pitch)
+	put.call(20.5, 21.0, "No", Vector2(0.85, 0.85), 6.3)
+	put.call(24.4, 21.0, ".", Vector2(0.85, 0.85), 5.0)
+	put.call(31.0, 21.0, str(i + 1), Vector2(1.0, 1.25))
+	var s := saves[i]
+	if s.is_empty():
+		put.call(131.0, 66.0, "New Game")
+		return
+	var most := 4 + int(s.get("life", 0))
+	var now := float(s.get("hearts", most))
+	Look.hearts(self, _at(o.x + 95.0 - Look.hearts_left(most), o.y + 7.5), u, now, most)
+	put.call(44.0, 37.0, "HP", Vector2(0.95, 0.82), 7.0)
+	put.call(87.0, 37.0, "%2d/%2d" % [ceili(now - 0.001), most], Vector2(1.0, 1.25))
+	put.call(127.0, 37.0, str(int(s.get("gold", 0))), Vector2(1.0, 1.25))
+	put.call(134.5, 37.0, "G", Vector2(0.95, 0.66), 7.0)
+	put.call(76.5, 53.0, "TIME", Vector2(0.78, 0.82), 5.4)
+	var m := int(float(s.get("time", 0.0)) / 60.0)
+	put.call(135.0, 53.0, "%d:%02d" % [m / 60, m % 60], Vector2(1.0, 1.25))
+	put.call(131.0, 66.0, Saves.place_name(int(s.get("room", 597))) if not s.has("dun") else "Mir Tower")
+	if not on:                           # the hearts go dark with their window
+		draw_rect(Rect2(_at(o.x + 36, o.y + 6), Vector2(101, 17) * u), Color(0.02, 0.01, 0.10, 0.5))
+
+func _bar(u: float) -> void:
 	Look.window(self, Rect2(_at(17, 177), Vector2(286, 30) * u), u, true, true)
 	if step == "sure":
 		Look.text(self, _at(32, 195), "Delete No.%d?" % (sel + 1), u, WHITE)
@@ -240,15 +321,10 @@ func _draw() -> void:
 	else:
 		for w in WORDS:
 			Look.text(self, _at(w[1], 195), "Quit" if w[0] == "Title" and not Saves.can_go_back() else w[0], u, WHITE)
-	if walker:
-		walker.visible = step != "bar"
-		var o := _corner(sel)
-		walker.position = _at(o.x + 4.0, o.y + 25.0)
-		walker.size = Vector2(32, 48) * u
 
 func _draw_top() -> void:
 	var u := _unit()
 	var x: float = (232.0 if yes else 174.0) if step == "sure" else WORDS[word][1]
-	Look.arrow(top, _at(x - 1.5, 190.5), u, t if step in ["bar", "sure"] else 0.0)      # it stands still while a slot is chosen
+	if going == 0.0: Look.arrow(top, _at(x - 1.5, 190.5), u, t if step in ["bar", "sure"] else 0.0)      # it stands still while a slot is chosen
 	if going > 0.0:
-		top.draw_rect(get_viewport_rect(), Color(0, 0, 0, smoothstep(0.0, 0.4, going)))
+		top.draw_rect(get_viewport_rect(), Color(0, 0, 0, smoothstep(DARK, DARK + 0.35, going)))

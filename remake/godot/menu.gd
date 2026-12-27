@@ -243,8 +243,8 @@ func _show_big() -> void:              # right: the chosen thing, or Nigel as he
 	var what := ""
 	if page == 0:
 		what = "item " + _chosen() if _chosen() != "" else "none"
-	elif page == 1: what = "nigel " + str(_shown_armour()) + "|" + str(g.journey.get("boots", ""))
-	else: what = "nigel " + str(g.journey.get("armour", "")) + "|" + str(g.journey.get("boots", ""))
+	elif page == 1: what = "nigel " + str(_shown_armour()) + "|" + str(g.journey.get("boots", "")) + "|" + str(g.journey.get("sword", ""))
+	else: what = "nigel " + str(g.journey.get("armour", "")) + "|" + str(g.journey.get("boots", "")) + "|" + str(g.journey.get("sword", ""))
 	if what == big_what: return
 	big_what = what
 	if turner: turner.queue_free()
@@ -284,19 +284,7 @@ func _pleased(sword: bool) -> void:     # he has put something on: a stroke with
 	mover.play("SlashDown", 0.08)          # from above: the sideways stroke leaves the picture
 	mover.queue("Stand")
 
-func _dress(n: Node3D, what: String) -> void:      # as place.gd _wear, on the figure of the menu
-	if g.journey.get("boots", "") != "": preload("res://shoes.gd").dress(n, true, g.journey.boots)
-	if not g.ARMOURS.has(what): return
-	var sk: Skeleton3D = n.find_children("*", "Skeleton3D", true, false)[0]
-	var a: Node3D = g._model(preload("res://where.gd").assets(), {"file": g.ARMOURS[what].file})
-	if a == null: return
-	for m in n.find_children("*", "MeshInstance3D", true, false):
-		if String(m.name).contains("Leather cuirass"): m.visible = false
-	var on := BoneAttachment3D.new()
-	on.bone_name = "Body"
-	sk.add_child(on)
-	on.add_child(a)
-	a.transform = sk.get_bone_global_rest(sk.find_bone("Body")).affine_inverse() * Transform3D(Basis.from_scale(Vector3.ONE / g.ARMOUR_SHOP), g.ARMOUR_BASE)
+func _dress(n: Node3D, what: String) -> void: preload("res://wardrobe.gd").dress(n, what, g.journey.get("boots", ""), g.journey.get("sword", ""))
 
 func _shown_armour() -> String:
 	var l := _slots()

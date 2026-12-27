@@ -33,6 +33,7 @@ static func dress(figure: Node3D, on: bool, which := "healing_boots") -> int:   
 	if figure == null: return 0
 	var n := 0
 	for m in figure.find_children("*", "MeshInstance3D", true, false):
+		if not is_instance_valid(m): continue      # the boots of before, taken off in this very loop
 		if m.name == NAME or m.mesh == null or m.skin == null: continue
 		var mine: Array = range(m.mesh.get_surface_count()).filter(func(i): return PARTS.has(_name(m, i)))
 		if mine.size() < 5: continue           # not the mesh with the boots

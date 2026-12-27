@@ -1056,13 +1056,13 @@ func _shape_here() -> void:
 	if number == 454: _real_again()
 	else: _look_like_pockets()
 
-func _look_like_pockets() -> void: _wear("game/near/pockets/Pockets.glb")
+func _look_like_pockets() -> void: _wear_sham("game/near/pockets/Pockets.glb")
 
 # Helga makes a dog of him (480, CSA_0125) until she is beaten (802, CSA_0129).  g_LockPlayerActions = 7: he picks nothing up, has no sword, no menu; he walks, jumps, opens chests, treads on switches and speaks as ever.
 # Out of that part of the island he cannot get: the door of the hut is shut until 39.7.
 func _as_dog() -> bool: return sham != null and journey.get("flags", {}).has("as_dog")
 func _look_like_dog() -> void:
-	_wear("game/near/massan_animals/Dog.glb")
+	_wear_sham("game/near/massan_animals/Dog.glb")
 	without_her = true
 	if fly_mode != "": _call_friday()
 func _into_dog() -> void:
@@ -1087,7 +1087,7 @@ func _open_menu() -> void: if not _as_dog(): super()
 func _quick(item: String) -> void: if not _as_dog(): super(item)
 func _friday_button() -> void: if not _as_dog(): super()
 
-func _wear(file: String) -> void:
+func _wear_sham(file: String) -> void:      # not `_wear`: that is his harness (place.gd)
 	if sham != null: return
 	sham = _model(preload("res://where.gd").assets(), {"file": file})
 	if sham == null: return
