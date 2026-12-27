@@ -49,4 +49,10 @@ def read(n, out, R, D):
     seen = {}
     for r in sorted(keep, key=lambda r: r[2] - r[3]): seen[r[0]] = seen.get(r[0], 0) + 1; r[8] = r[0] + (str(seen[r[0]]) if seen[r[0]] > 1 else "")
     out["runs"] = keep; out["box"][4] = max([r[4] for r in keep] + [96])
+    if n == 115:                                         # the door to 118 lies high in the west wall (the demon with the wings in the drawing): only the lift gets there
+        for e in out["exits"]:
+            if e["to"] == 118: e["z"] = 56
+        for t in out["things"]:
+            for c in t["prog"]:
+                if c[0] == "MoveRelative" and c[1] == 112: c[1] = 120      # up to the wall, so he can step across
     if n in (170, 173): out["pads"] = [[11, 11]]

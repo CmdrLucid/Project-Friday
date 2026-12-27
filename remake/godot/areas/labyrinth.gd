@@ -22,7 +22,7 @@ func _init() -> void:
 func _version_beside(n: int) -> int: return n
 
 func _add_person(base: String, e: Dictionary) -> void:
-	if not int(e.type) in [157, 159, 160]: return super(base, e)
+	if int(e.type) < 130 or not BOSS.has(int(e.type)): return super(base, e)
 	var before := foes.size()
 	_add_boss(base, e)
 	if foes.size() > before: _set_boss(foes[-1])
@@ -196,6 +196,9 @@ const CORNERS := [Vector2(248, 280), Vector2(360, 280), Vector2(248, 392), Vecto
 func _set_boss(d: Dictionary) -> void:
 	if d.boss == "miro": return
 	d.half = 10.0
+	if d.type == 170:                        # hostile at once, no words
+		d.erase("script")
+		d.act = "Walk"
 	if d.boss == "ifrit":
 		d.erase("script")
 		d.act = "Sink"                        # he begins with that
@@ -227,6 +230,13 @@ func _fell(d: Dictionary) -> void:
 		d.health = 0
 		_quake()
 		_play("foe_hit")
+		return
+	if d.get("type", 0) == 170:               # the red one of the palace has nothing to say: he bursts
+		d.act = "Beaten"
+		d.health = 0
+		for i in 4: impact.burst(_at(d.pos.x + dice.randf_range(-8, 8), d.pos.y + dice.randf_range(-8, 8), d.pos.z + 8.0 + i * 8.0), Vector3(0, 1, 0), 2.0)
+		_play("smash")
+		_vanish(d, true)
 		return
 	super(d)
 

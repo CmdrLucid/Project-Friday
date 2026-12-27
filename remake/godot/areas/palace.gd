@@ -10,6 +10,10 @@ func _init() -> void:
 	super()
 	PEOPLE[128] = ["game/near/castle_folk/Moralis.glb", 34]
 	PEOPLE[112] = ["game/near/duke/Duke.glb", 34]
+	fighters.merge({171: "monsters/Quake_Gold.glb"}, true)
+	BOSS[170] = "spinner"
+	LOOK[170] = LOOK[157]
+	PEOPLE[170] = ["game/near/monsters/Spinner_Red.glb", 34]
 
 func _speaker(id: String) -> String:
 	for w in WHO_SAYS: if id in WHO_SAYS[w]: return w + "\n"
@@ -66,3 +70,85 @@ func _build_environment() -> void:
 func _update_label() -> void:
 	super()
 	if label != null and label.text != "": label.text = label.text.replace("Labyrinth", "Palast")
+
+# ---- the halls 115 118 .. 121: stone doors with a demon's face slide up (TileSwaps $00512C, six to eight pictures; the last frees the way) ------------------------------------------------
+const Marks_ := preload("res://marks.gd")
+const DOORS := {115: [118, ""], 118: [119, "53.1"], 119: [120, "52.4"], 120: [121, "52.7"], 121: [114, "52.5"]}      # leads to, flag that keeps it open
+var slab: Node3D
+var slab_up := -1.0                    # passes since it began to rise
+func _room_vars() -> Array: return super() + ["slab", "slab_up"]
+
+func _spawn_foes(base: String) -> void:
+	super(base)
+	slab = null
+	slab_up = -1.0
+	if not DOORS.has(number) or DOORS[number][1] != "" and _flag(DOORS[number][1]): return
+	for e in data.exits:
+		if int(e.to) != DOORS[number][0]: continue
+		slab = _model(base, {"file": "palace_things/Door_Palace.glb"})
+		if slab == null: return
+		world.add_child(slab)
+		var a: Vector2 = Marks_.edge(self, e)
+		slab.position = _at(a.x, a.y, float(e.z))
+		slab.rotation.y = 0.0 if e.dir[1] != 0 else PI / 2
+		slab.set_meta("foot", slab.position.y)
+		e.free_zone = e.zone
+		e.zone = [-9999.0, -9999.0, 1.0, 1.0]
+
+func _tile_swap(n: int, d: Dictionary) -> void:
+	super(n, d)
+	if slab != null and slab_up < 0.0:
+		slab_up = 0.0
+		_play("gate")
+
+func _update_slab() -> void:
+	if slab == null or slab_up < 0.0: return
+	slab_up += 1.0
+	slab.position.y = float(slab.get_meta("foot")) + 45.0 / 16.0 * smoothstep(0.0, 84.0, slab_up) * _unit()
+	if slab_up < 84.0: return
+	slab.visible = false
+	slab = null
+	_play("bump")
+	for e in data.exits:
+		if e.has("free_zone"):
+			e.zone = e.free_zone
+			e.erase("free_zone")
+	if number == 115: held = false
+
+func _unit() -> float: return _at(0, 0, 16).y - _at(0, 0, 0).y      # one step of the map in the world
+
+func _physics_process(dt: float) -> void:
+	super(dt)
+	_update_slab()
+
+func _condition(n: int, d: Dictionary) -> bool:
+	match n:
+		132: return _cell_here().x == 9
+		133: return _cell_here().x == 5
+	return super(n, d)
+
+func _add_thing(base: String, e: Dictionary) -> void:
+	if not int(e.type) in [153, 155]: return super(base, e)
+	var q := e.duplicate()                    # the red ones roll like the grey ones
+	q.type = 19 if int(e.type) == 153 else 20
+	super(base, q)
+	if not slot.has(int(e.i)) or slot[int(e.i)].get("node") == null: return
+	for m in slot[int(e.i)].node.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			var w: Material = m.mesh.surface_get_material(i)
+			if w is BaseMaterial3D:
+				w = w.duplicate()
+				w.albedo_color = Color(1.0, 0.30, 0.22)
+				m.set_surface_override_material(i, w)
+
+func _add_fighter(base: String, e: Dictionary) -> void:
+	var before := foes.size()
+	super(base, e)
+	if int(e.type) == 171 and foes.size() > before:      # Quake again, in gold, with 150 hearts: he fights as the one of the well
+		foes[-1].type = 167
+		foes[-1].look = LOOK_HERE[167]
+		foes[-1].height = LOOK_HERE[167].high
+
+func _try_talk() -> void:                 # 134: the second tablet ("After a great slumber ..") wakes the lifts of 115 123 125 (script $70 sets 56.6)
+	super()
+	if number == 134 and talk_mode != "" and talk_entry.get("lines", []).has("013C"): _set_flag("56.6")
