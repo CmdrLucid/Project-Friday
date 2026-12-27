@@ -144,8 +144,8 @@ FILES += ['labyrinth_things/%s.glb' % f for f in ('Arch_Kazalt', 'Arch_Labyrinth
 FILES += ['mine_things/%s.glb' % f for f in ('Arch_Mine', 'Cave_In',)]
 FILES += ['palace_things/%s.glb' % f for f in ('Arch_Palace',)]
 FILES += ['hud/%s.png' % f for f in ('Idol_Stone', 'Key', 'Key_Flat', 'Money_Bag')]
-# the stages of the opening (user 2026-12-27: like all the other rooms); the golden idol Jypta_Idol waits: he reworks it himself (asked again 2026-12-27); a package without it shows the opening without the idol
-FILES += ['intro_stages/Jypta_%s.glb' % f for f in ('Out', 'Deep', 'Vault')]
+# Opening stages and the approved serpent idol carried by Nigel in room 141.
+FILES += ['intro_stages/Jypta_%s.glb' % f for f in ('Out', 'Deep', 'Vault', 'Idol')]
 # pictures the game reads by itself: rock of the caves (godot/cavern.gd), the old map on the counter (shop.gd); found by the trial as a new player, 2026-12-27
 FILES += ['cave_kit/cave_crag.png', 'cave_kit/cave_crag_n.png', 'massan_items/Map_face.png']
 FILES += ['island_map/Island.png']      # the island as seen in the inns, rendered of our models (user 2026-12-27: 'ja', though its coast follows the drawing of the original)

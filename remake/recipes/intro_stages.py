@@ -1,8 +1,8 @@
-"""STAGES OF THE OPENING (rooms 139 140 141, 2026-12-24): the ruins of Jypta.   ONLY=Jypta_Out[,Jypta_Deep,Jypta_Vault,Jypta_Idol] python3 remake/tools/build_asset.py intro_stages
+"""STAGES OF THE OPENING (rooms 139 140 141, 2026-12-24): the ruins of Jypta.   ONLY=Jypta_Out[,Jypta_Deep,Jypta_Vault] python3 remake/tools/build_asset.py intro_stages
 Jypta_Out    139: broken sandstone bridge over the sea, grey stepped causeway before the temple, columns on rocks.   Jypta_Deep  140: pillars of stone in an abyss, vines to climb.   Jypta_Vault  141: treasure tower of blue black brick.
 Heights and places that somebody steps on are the map's (tools/intro_tracks.py moves the figures); everything else is our own scenery.  Origin = height map (0, 0), x east, y = minus south, z = the game's height.   LOCAL like all rooms.
 Jypta_Goat   golden skull of a goat over the temple door, origin = middle of the brow on the wall, looks to -x; our own model, in git
-Jypta_Idol   item 'Statue of Jypta': crouching golden idol, 15 high, origin = middle of its foot."""
+Jypta_Idol   The serpent is installed by tools/game_models.py. ONLY=Jypta_Idol_Study builds the old figure separately."""
 import math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
@@ -139,7 +139,7 @@ def vault():
     return P
 def idol():
     """read on the item sprite 221 a12 f20: a stout ape like figure that crouches, the head large and round, one hand on its knee, the other holds a ball before the chest"""
-    P = Piece("Jypta_Idol", 221); c = Clay(); b, t = c.blob, c.tube
+    P = Piece("Jypta_Idol_Study", 221); c = Clay(); b, t = c.blob, c.tube
     b((0, .4, 4.6), 4.3, (1.05, .95, 1.0)); b((0, -.6, 7.4), 3.4, (1.12, .92, .95)); b((0, -.9, 11.4), 3.0, (1.0, 1.0, 1.0)); b((0, -3.0, 10.4), 1.7, (1.2, .9, .8)); b((0, 2.6, 3.0), 2.4, (1.3, .9, .9)); c.lathe((0, 0, 0), [(.02, 0), (5.2, 0), (5.5, .7), (5.2, 1.5), (.02, 1.6)], 28)
     for s in (-1, 1): t([V3((s * 2.4, .6, 3.4)), V3((s * 4.3, -2.6, 5.4)), V3((s * 3.4, -3.6, 1.9))], [1.9, 1.6, 1.3], 12); b((s * 3.3, -4.4, 1.7), 1.3, (1.0, 1.35, .7)); b((s * 2.9, -.4, 12.0), .95, (.6, 1, 1.1)); b((s * 1.1, -3.3, 12.0), .55)
     t([V3((-3.3, -.6, 8.6)), V3((-4.6, -2.4, 6.6)), V3((-3.9, -3.6, 5.2))], [1.25, 1.1, .95], 10); t([V3((3.3, -.6, 8.6)), V3((4.3, -2.8, 7.4)), V3((1.6, -4.2, 6.9))], [1.25, 1.1, .95], 10); b((.4, -4.4, 6.9), 1.7); t([V3((-1.6, -2.2, 13.0)), V3((0, -3.0, 13.2)), V3((1.6, -2.2, 13.0))], [.5, .6, .5], 8)
@@ -191,9 +191,10 @@ def island():
     for i in range(6): house(34 + 26 * (i % 3), -120 + 22 * (i // 3), 8, 11, z - 4)
     tower(-30, -250, 7, 46); tower(262, -318, 7, 46); P.blob((-177, 200, pick(H, -177, 200) + 3), 22, wall, (1.15, .9, .8), 16, 9); P.blob((-190, 176, pick(H, -190, 176) - 1), 24, lake, (1.2, .6, .12), 16, 6)
     return P
-L = {"Island": island, "Jypta_Out": outside, "Jypta_Deep": deep, "Jypta_Vault": vault, "Jypta_Idol": idol, "Jypta_Goat": goat_head}; objs = []
+L = {"Island": island, "Jypta_Out": outside, "Jypta_Deep": deep, "Jypta_Vault": vault, "Jypta_Goat": goat_head}; objs = []
+if "Jypta_Idol_Study" in ONLY: L["Jypta_Idol_Study"] = idol
 for n, f in L.items():
     if ONLY and n not in ONLY: continue
     P = f(); o = P.build(48); G.export(o, P.name); objs.append(o)
     if n == "Island": G.group_sheet([o], "insel", 1300, (1600, 1000), ((0, 27), (0, 60)), samples=16, floor=(.10, .22, .34))
-    if n == "Jypta_Idol": G.group_sheet([o], "goetze", 30, (900, 900), ((20, 20),), samples=24, floor=(.05, .05, .06))
+    if n == "Jypta_Idol_Study": G.group_sheet([o], "goetze", 30, (900, 900), ((20, 20),), samples=24, floor=(.05, .05, .06))
