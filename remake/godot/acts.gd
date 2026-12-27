@@ -183,6 +183,7 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 		if d.pc >= prog.size() or d.get("gone", false):
 			return
 		var c: Array = prog[d.pc]
+		if step > 0 and c[0] == "HiCutscene": return      # a scene always begins a pass: see.gd and mine.gd look for it there (else its words were passed over)
 		var n: float = c[1] if c.size() > 1 else 0.0
 		var pace: float = d.speed * beat
 		var way: Vector2 = DIRS[d.dir_nr if d.has("dir_nr") else d.dir]

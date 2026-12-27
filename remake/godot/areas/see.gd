@@ -145,7 +145,7 @@ func _run(d: Dictionary) -> void:          # HiCutscene n = scene 256 + n
 
 # ---- enemies ---------------------------------------------------------------------------------------------------------------------------------
 func _add_fighter(base: String, e: Dictionary) -> void:
-	if int(e.type) == 40 and number != 346:      # the unicorns of the scenes walk as people
+	if int(e.type) == 40 and number != 346 and not e.foe:      # the unicorns of the scenes walk as people (those of 386 in the labyrinth are enemies from the start)
 		_add_person(base, e)
 		return
 	if int(e.type) == DUKE and not e.foe:
@@ -165,7 +165,7 @@ func _add_fighter(base: String, e: Dictionary) -> void:
 			d.calm = true
 			d.asleep = "%d.%d" % [e.prog[0][1], e.prog[0][2]]
 	if d.type == DUKE: _duke_ready(d)
-	if d.type == 40:                           # 346: quiet for four seconds, then three unicorns come down from the ceiling (Pause 20, Pause4s, sound 84, EnableGravity) and fight at once; until then nobody sees them (user 2026-12-26: 'warum schweben da Einhoerner?')
+	if d.type == 40 and number == 346:         # 346: quiet for four seconds, then three unicorns come down from the ceiling (Pause 20, Pause4s, sound 84, EnableGravity) and fight at once; until then nobody sees them (user 2026-12-26: 'warum schweben da Einhoerner?')
 		d.calm = false
 		d.above = 260.0
 
