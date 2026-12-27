@@ -124,6 +124,25 @@ func tick(g) -> void:
 			if (here - mark) * goes >= 0.0 and n < 1000: n = 1000
 			if n > 1000 and g.grounded and n > 1008: _done(g, "leap done ")
 			elif n > 1200 or n > 400 and n < 1000: _done(g, "FAIL ")
+		"wares":                          # where the things of a house lie (vases, ball)
+			print("robot: wares ", " ".join(g.wares.map(func(w): return "%s(%.0f, %.0f, %.0f)" % [w.act, w.at.x, w.at.y, w.at.z])))
+			_done(g, "")
+		"hens":                           # hens:n  666: catches hens and throws them into the well until n are in or the time is over (games.gd)
+			var q = g.games
+			if q.hits >= int(arg) or q.stage == "over" or n > 4000:
+				_done(g, "%d hens after %d " % [q.hits, n])
+				return
+			if n % 60 == 0 and OS.get_environment("LANDSTALKER_GODOT_TRACE") != "": print("hens: %d he (%.0f, %.0f, %.0f) %s | %s" % [n, at.x, at.y, g.pos.z, g.load_act, " ".join(q.hens.map(func(h): return "%s%s(%.0f, %.0f, %.0f)" % [h.act, "+" if h.in else "-", h.at.x, h.at.y, h.at.z]))])
+			if g.load_act == "hold":
+				var to := Vector2(578, 672) - at
+				if g.grounded and to.length() > 4.0: _steps(g, to, 0)
+				elif g.grounded: _steps(g, Vector2(-1, 0), 1)
+				else: _steps(g, Vector2(-1, 0), 3 if g.pos.z > 14.0 else 0)
+				return
+			var best = null
+			for h in q.hens: if h.act == "lies" and h.in and h.at.x > 540.0 and (best == null or Vector2(h.at.x, h.at.y).distance_to(at) < Vector2(best.at.x, best.at.y).distance_to(at)): best = h
+			if best == null or g.load_act != "": _steps(g, Vector2.ZERO, 0)
+			else: _steps(g, Vector2(best.at.x, best.at.y) - at, 3 if n % 6 < 2 and Vector2(best.at.x, best.at.y).distance_to(at) < 26.0 else 0)
 		"board":                          # board:i,reach  waits until thing i comes that near (units), jumps on to it; ashore:x,y,reach the same to a place (cells): from one moving platform to the next (126)
 			var d = g.slot.get(int(arg.get_slice(",", 0)))
 			var to := Vector2(d.pos.x, d.pos.y) - at if d != null else Vector2.ZERO

@@ -316,7 +316,7 @@ func _ware_ahead() -> Dictionary:
 	for w in wares:
 		var d := Vector2(w.at.x, w.at.y) - front
 		var h: float = w.at.z - pos.z
-		if w.act == "lies" and h > -1.0 and h < BENCH + 2.0 and d.length() < near and not _pot_on(w):
+		if w.act == "lies" and h > -1.0 and h < BENCH + 2.0 and d.length() < near and not w.get("fixed", false) and not _pot_on(w):
 			near = d.length()
 			best = w
 	return best

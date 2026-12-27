@@ -68,7 +68,7 @@ room(670, town=630, title="House by the well", style="brick", inner=(6, 5, 14, 1
 room(705, town=630, title="House by the well, upstairs", style="brick", inner=(16, 15, 24, 23), base=1, dist=17, floor="planks", F=["Drawers 16,20 17,20 S", "Bed 16,21 17,23 S", "Bookcase_Long 21,15 24,15 S", "Stool 24,23 24,23 S"], hole=(17, 15, 17, 16), hole_steps=[(17, 15, 17, 16, -1)],
      ways=[dict(room=670, at=(264, 256), z=0, dir=(-1, 0), zone=(268, 240, 290, 272), zz=(-60, -10))])
 room(694, town=630, title="House of the jars", like=670, other={705: 709}); room(709, town=630, title="House of the jars, upstairs", like=705, other={670: 694})
-room(672, town=630, title="Greenpea's ball game", style="brick", inner=(3, 3, 11, 11), out=("E", 9, 9), dist=17, tops=[([(9, 3, 9, 11)], 32, "solid")], X=[(B + "Target.glb", 72, y, 0, 0, 1) for y in (104, 136, 168)])
+room(672, town=630, title="Greenpea's ball game", style="brick", inner=(3, 3, 11, 11), out=("E", 9, 9), dist=17, tops=[([(9, 3, 9, 11)], 32, "solid")])      # its plates move: godot/games.gd
 room(673, town=630, title="House in Mercator", style="brick", inner=(1, 5, 11, 11), out=("E", 7, 7), dist=17, F=["Bed 1,5 2,7 S", "Drawers 3,5 4,5 S =1,1,.6", "Bed 5,5 6,7 S", "Glass_Cabinet 8,5 9,5 S =1,1,.7", "Bookcase_Long 10,5 11,5 S =1,1,.75", "Table_Small 1,10 2,11 S"], rugs=[("red", 129, 114, 174, 176)])
 room(676, town=630, title="Fahl's hall", style="grey", inner=(5, 5, 18, 12), out=("E", 10, 10), dist=18, stage=[(5, 5, 8, 12, 1, "stage")], X=[("sculptures/Knight.glb", 90, 90, 16, 90, 1), ("sculptures/Knight.glb", 90, 200, 16, 90, 1), (B + "Disc.glb", 116, 132, 16.1, 0, 1)],
      ways=[dict(room=677, at=(120, 200), z=16, dir=(0, -1), zone=(112, 206, 128, 240), zz=(0, 40), door=("S", 7, 7, 16))])

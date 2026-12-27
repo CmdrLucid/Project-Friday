@@ -2,7 +2,7 @@ extends RefCounted
 # Mercator, what castle.gd asks here (2026-12-26; facts and flags: remake/lib/areas/klein.md):
 #   698 / 695  the closed shop: when the ship is in (20.0) its sick keeper wants advice, drugstore (42.3) or odd goods, and gives his Buyer Card (42.2); once everything is ordered at the docks (42.4) he sells it himself
 #   51 (54)    General Arthur gives the Casino Ticket (stage 29: 42.5; 27.6 he has told it)          663  the man before the doors lets in who has the ticket (41.3)
-#   664 .. 666 the three games of the casino: not built (user 2026-12-26), the women only tell what it is; `game` below is the hook for each
+#   664 .. 666 the three games of the casino, 672 694 the other games: games.gd
 static func _item(g, name: String, said: String, then := Callable()) -> void:
 	g._give(name)
 	g._play("found")
@@ -45,8 +45,7 @@ static func talk(g, who: Dictionary) -> bool:
 				g.texts["0822"] = {"t": str(g.texts.get("0822", {}).get("t", "")).replace("{Item}", "a Casino Ticket")}
 				g._say_lines(["0822"], who)
 			return true
-		664, 665, 666:
-			return int(who.get("talk", -1)) == 0 and game(g, str(g.spec.get("game", "")), who)
+		664, 665, 666, 672, 694: return g.games != null and g.games.talk(who)      # games.gd
 	return false
 
 static func _advice(g, who: Dictionary, before: Array) -> void:      # CS_00C0_3: he asks until he hears yes once
@@ -63,9 +62,6 @@ static func _card(g, who: Dictionary, line: String) -> void:
 	g._say_lines([line, "02DE", "02DF", "02E0", "02E1"], who, func():
 		g._set_flag("42.2")
 		_item(g, "buyer_card", "Buyer Card"))
-
-# HOOK of the games: "roulette" (664), "race" (665), "toss" (666).  true = the talk is taken over here.  What each needs: klein.md, section Games
-static func game(_g, _name: String, _who: Dictionary) -> bool: return false
 
 # ---- the boards beside the doors of 663 (floor types $16 .. $18: a cell before a board on the west wall) -----------------------------------------------------------------
 static func sign_ahead(g) -> String:

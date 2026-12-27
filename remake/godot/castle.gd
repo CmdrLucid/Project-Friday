@@ -71,6 +71,9 @@ func _ready() -> void:
 	song_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	song_label.visible = false
 	cl.add_child(song_label)
+	if number in Games.HERE:
+		games = Games.new()
+		games.setup(self)
 	_shape_here()
 	_helga_door()
 	if version == 628 and _flag("38.2"): held = true      # the keeper comes to him (PlaybackInput of the original: he waits)
@@ -212,6 +215,13 @@ func _led_there() -> void:
 		if turn_to != INF: facing = turn_to
 		if last_walk in ENDS and to_start < 0 and not people.any(func(d): return d.has("prog") and d.prog.slice(int(d.pc)).any(func(c): return c[0] == "ResetPlayback")): _free()
 
+func _scene_clock() -> Array: return super() + (games.clock() if games != null else [])
+func _ground_at(x: float, y: float, z: float, airborne: bool):
+	var f = super(x, y, z, airborne)
+	if games == null or f == null: return f
+	var b = games.stands_on(Vector2(x, y), z, Vector2(pos.x, pos.y))
+	return f if b == null else null if b < 0.0 else maxf(f, b)
+
 func _end_scene() -> void:
 	super()
 	points = []
@@ -251,6 +261,8 @@ func _condition(n: int, d: Dictionary) -> bool:
 		42: return in_ and c.x <= 10 and c.y in [5, 6]
 	return super(n, d)
 
+const Games := preload("res://games.gd")
+var games = null                          # what is played in this house (664 .. 666 672 694 709)
 const Klein := preload("res://klein_house.gd")      # the closed shop and the wholesaler of Mercator, the casino
 func _person_ahead() -> bool: return Klein.sign_ahead(self) != "" or super()
 func _try_talk() -> void:
@@ -671,6 +683,7 @@ func _physics_process(dt: float) -> void:
 	people_time += 1
 	_walk_on()
 	super(dt)
+	if games != null and leaving == "": games.step()
 	_show()
 	for d in people:
 		if d.get("lunge", 0) > 0:
