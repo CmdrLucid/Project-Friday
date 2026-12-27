@@ -1021,7 +1021,8 @@ func _vaults() -> void:
 			_masonry(mat)
 			if temple:
 				mat.set_shader_parameter("plain", 1.0)
-				mat.set_shader_parameter("dye", Vector3(0.34, 0.25, 0.085) if part[1] else _v(look.dye))
+				mat.set_shader_parameter("dye", (_v(look.rib) if look.has("rib") else Vector3(0.34, 0.25, 0.085)) if part[1] else _v(look.vault) if part[2] and look.has("vault") else _v(look.dye))
+				if look.has("vault") and part[0] == shell: mat.set_shader_parameter("plain", 0.0)      # the palace: golden bricks up to the spring of the vault
 			elif part[1]: mat.set_shader_parameter("dye", _v(look.dye) * 1.25)
 			mat.set_shader_parameter("mossy", 0.0)
 			mat.set_shader_parameter("tint", Vector3.ONE)

@@ -164,3 +164,10 @@ Remake docs: `remake/lib/areas/palace.md` says palace rooms 115..138 are built (
 
 ## 8. Checked by the lead (2026-12-27)
 Recomputed from the ROM and the same: types and values of 111 (165 Nole 200 / 31 / 40), 112 (162 Gola 150 / 31 / 45), 119 (171: 150), 121 (170: 115), connections of 114 .. 122, chests 122 125 127, lines 085E .. 086A. Pictures seen. NOT checked: chances and frame times of both fights, what opens the doors of 118 .. 121, how strong Nigel is by then.
+
+## 9. State of the remake (2026-12-27, evening): built and run by robot from 421 to the credits
+- Area `finale` (111 112 113 114 421): reader lib/areas/finale.py, kit lib/finalekit.py, builder recipes/areas/finale.py + finale_rooms.py, pieces recipes/finale_things.py (stair step with iron curls, gate, glass pillars, heaps of gold), game areas/finale.gd (on top of palace.gd). NOT live.
+- 421: the flights are laid step by step, only the one he is on is seen; at row 13.5 he is set (-17, +28, -7 steps) to the next (`_climb_on`); he walks up without a jump (`_ground_at`). At the top with Nail, Horn and Fang: scene 76, the three things circle round him and shine, the gate opens, white light -> 111.
+- 111: he rides the platform (cells open only while it goes), Nole `_nole` (rise into light, blade of light, lunge, blow), at under 100 of 200 he goes, scene 80, then the duke: at the place in the north west or by himself after 7 seconds (ours), scene 81 -> 112.
+- 112: Gola `_gola`: the whole dragon hangs behind the platform, `pos` is his HEAD at the north or west edge; fan, ball, stream of fire; up, sometimes a stomp, down where Nigel stands; can be struck only while the head is low; at under 100 of 150 scene 84: rain of gold (13 a pass), white light -> 113: Friday and Nigel ($086B .. $087C), names, back to slots.tscn.
+- Ours / open: after every attack he rests 22 passes; the damage Nigel does with the hearts he has by then is not balanced yet; Gola's tail over the south east edge is not built; no picture of the credits looked at.

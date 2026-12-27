@@ -13,12 +13,12 @@ def arch():
         x = sx * W; P.box(x - 3.6, x + 3.6, -3.6, 3.6, -1, 2.6, .5, K.cornice(P, 0), "x", 16); P.rings([((x, 0, z), r, None) for r, z in ((3.0, 2.4), (3.1, 3.4), (2.5, 4.4), (2.4, 41.0), (3.0, 42.2), (3.4, 43.4), (3.4, 44.6))], b, 20)
         for z in (12.0, 24.0, 36.0):
             P.rings([((x, 0, z + h), r, None) for r, h in ((2.4, -2.0), (2.95, -1.4), (2.95, 1.4), (2.4, 2.0))], au, 20)
-            for sy in (-1, 1): P.blob((x, sy * 2.95, z), 1.0, s, (1.25, .7, 1.25), 14, 9)
+            for sy in (-1, 1): K.stone_at(P, lambda u, o, v, sy=sy, x=x, z=z: V3((x - sy * u, sy * (2.9 + o), z + v)), 1.5, ('ruby', 'emerald', 'sapphire')[int(z // 12) - 1])
     P.box(-W - 4.6, W + 4.6, -3.7, 3.7, 44.6, 51.4, .7, K.brick(P), "x", 64); P.box(-W - 5.4, W + 5.4, -4.5, 4.5, 51.2, 53.4, .7, K.cornice(P, 1), "x", 16)
     for z in (45.2, 50.8): [P.box(-W - 4.9, W + 4.9, sy * 3.9 - .5, sy * 3.9 + .5, z - .5, z + .5, .3, au, "x", 16) for sy in (-1, 1)]
     for t in (0, math.pi):
         M = Matrix.Rotation(t, 4, "Z") @ Matrix.Translation((0, -3.6, 48.2)) @ Matrix.Scale(.42, 4); K.skull(P, M, 0, 0)
-        for x in (-13.5, 13.5): P.blob(Matrix.Rotation(t, 4, "Z") @ V3((x, -4.0, 48.0)), 1.0, s, (1.5, .8, 1.5), 14, 9)
+        for x in (-13.5, 13.5): K.cab(P, Matrix.Rotation(t, 4, "Z"), x, -3.9, 48.0, 1.7, "ruby")
     return P
 def door():      # Door_Palace: the stone door between the halls (115 118 .. 121), after the enlarged drawing of 119: a demon's face of grey stone, slanting red eyes, a green jewel on the brow, a beard of strands, golden frame; slides up
     import numpy as np
@@ -44,6 +44,6 @@ def door():      # Door_Palace: the stone door between the halls (115 118 .. 121
         P.tube([at(0, y, z) for y, z in ((3.4, 29.0), (4.6, 24.6), (5.6, 20.8), (4.4, 18.8))], [1.0, 1.4, 1.9, .9], li, 12)      # nose
         P.blob(at(0, 2.6, 15.4), 1.0, n, (4.6, 1.2, 1.5), 16, 8); [P.box(q - .55, q + .55, -5.0, -4.0, 14.9, 16.4, .2, li, "x", 16, M=M) for q in (-3.0, -1.5, 0, 1.5, 3.0)]      # mouth, teeth
         for q, l in ((-6.2, 4.4), (-3.8, 3.2), (-1.3, 2.6), (1.3, 2.6), (3.8, 3.2), (6.2, 4.4)): P.tube([at(q * .8, 2.6, 13.6), at(q, 2.4, 9.6), at(q * 1.06, 1.6, l)], [.9, 1.1, .35], li if int(abs(q)) % 2 else st, 8)      # beard
-        P.blob(at(0, 2.2, 37.6), 1.0, au, (4.1, 1.3, 4.1), 24, 12); P.blob(at(0, 3.2, 37.6), 1.0, gem, (3.0, 1.5, 3.0), 22, 14)
+        P.blob(at(0, 2.2, 37.6), 1.0, au, (4.1, 1.3, 4.1), 24, 12); K.stone_at(P, lambda u, o, v, at=at: at(u, 2.6 + o, 37.6 + v), 3.5, "emerald", "oct")
     return P
 o = arch().build(44); G.export(o, "Arch_Palace"); d_ = door().build(44); G.export(d_, "Door_Palace"); G.group_sheet([d_], "tore", 230, (900, 760), ((-24, 20),), 24, 8, (.12, .12, .13))

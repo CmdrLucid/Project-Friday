@@ -608,7 +608,7 @@ func _update_ride() -> void:
 # ---- the gnomes (406 the father, 414 the son, 415) and the sacred trees (362, 415: only a sword with the Axe Magic cuts them) ----------------------------------------------------
 func _add_thing(base: String, e: Dictionary) -> void:
 	super(base, e)
-	if int(e.type) in [84, 85] and e.lift and slot.has(int(e.i)):      # 405, 413: the plates lie loose, he carries and piles them
+	if int(e.type) in [17, 84, 85] and e.lift and slot.has(int(e.i)):      # 405, 413: the plates lie loose, he carries and piles them; 126, 127: vases that hold a plate down
 		slot[int(e.i)].lift = true
 		slot[int(e.i)].grav = true
 	if int(e.type) != 75: return

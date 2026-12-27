@@ -40,6 +40,11 @@ def read(n, out, R, D):
     K_ = {(c[0], c[1]): c for c in out["cells"]}
     for _ in range(3):                                   # the middle of a great diamond is dark in the picture: it belongs to it
         for k in [k for k, c in K_.items() if c[5] == "s" and sum(K_.get(q, [0] * 6)[5] == "g" and K_[q][2] == c[2] for q in ((k[0] + 1, k[1]), (k[0] - 1, k[1]), (k[0], k[1] + 1), (k[0], k[1] - 1))) >= 3]: K_[k][5] = "g"
+    gold = {k for k, c in K_.items() if c[5] == "g"}      # the drawn pattern is the same on all four sides: what a ledge or a shadow of the picture hid is filled up
+    if len(gold) > 8:
+        x0, x1, y0, y1 = min(k[0] for k in gold), max(k[0] for k in gold), min(k[1] for k in gold), max(k[1] for k in gold)
+        full_ = {q for x, y in gold for q in ((x, y), (x0 + x1 - x, y), (x, y0 + y1 - y), (x0 + x1 - x, y0 + y1 - y)) if q in K_ and K_[q][5] in "sg"}
+        if len(full_) < 2.6 * len(gold): [K_[q].__setitem__(5, "g") for q in full_]
     def within(k):                                       # a gap in the middle of the room (what lies there is drawn over by a ledge): no wall round it
         rows, cols = [q[0] for q in K_ if q[1] == k[1]], [q[1] for q in K_ if q[0] == k[0]]; return sum((any(v < k[0] for v in rows), any(v > k[0] for v in rows), any(v < k[1] for v in cols), any(v > k[1] for v in cols))) >= 3
     keep = []
@@ -48,6 +53,10 @@ def read(n, out, R, D):
         if sum(map(within, q)) * 2 <= len(q): keep.append(r)
     seen = {}
     for r in sorted(keep, key=lambda r: r[2] - r[3]): seen[r[0]] = seen.get(r[0], 0) + 1; r[8] = r[0] + (str(seen[r[0]]) if seen[r[0]] > 1 else "")
+    if keep:                                             # one height for all: the short walls of a niche do not stick out above the others (119)
+        main = max((r for r in keep), key=lambda r: (r[3] - r[2]) if r[0] in "NW" else 0)[4]
+        for r in keep:
+            if r[3] - r[2] <= 4 and r[4] > main: r[4] = main
     out["runs"] = keep; out["box"][4] = max([r[4] for r in keep] + [96])
     if n == 115:                                         # the door to 118 lies high in the west wall (the demon with the wings in the drawing): only the lift gets there
         for e in out["exits"]:

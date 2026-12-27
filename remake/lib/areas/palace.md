@@ -3,10 +3,14 @@ Reader palace.py, stone and gold lib/palacekit.py (measured on the enlarged pict
 - Built and started without an error 2026-12-27: all 26 rooms. NOT live. Picture for the user: lktest/aussen/kazalt/AKTUELL_palast.png (his OK for the look is open).
 - Blocked cells lower than the drawn wall are floor or blocks he may not walk on (red bosses, plinths, ledges); only the highest blocked ones are wall.
 - The scene of 170 begins by itself (seen on a picture: the princess stands before the plinths), not looked at in full.
-## Open
+## Open (first evening; the look is replaced, see below)
 - Walls of one room should end at one height (119 has one that sticks out). What surrounds the rooms is black: build it out like the other shrines. Columns under the galleries (125 126 137 138) are drawn, not built.
 - No model / fight yet: types 153 (122), 155 (130 134), 170 (121), 171 (119). Doors, puzzles, falls: not tested.
 - 111 112 113 (arenas), 114 (hall of pillars): not built. Nole, Gola, scenes, ending: not built.
 ## What opens the way (read by the lead 2026-12-27; corrects finale.md section 1)
 - Flag 56.6 is set by a TABLET: character script $70 (text $013C, "after a great slumber ..."), one of the two speakers of room 134. So the side branch 122 -> 123 -> 126 -> 125 -> 131 -> 137 / 138 -> 136 -> 135 -> 134 IS needed: only then the lifts appear in 115 (program 860), 123 and 125 (861).
 - The doors between 115 118 119 120 121 114 are stone doors that open in six to eight pictures (TileSwaps $00512C, the last one frees two cells of the height map): 115 -> 118 (cells 11,19 11,20) at the end of the ride on the lift, every time; 118 -> 119 when he comes near (cell x 9, flag 53.1); 119 -> 120 when Quake is beaten and he stands at x 5 (52.4); 120 -> 121 near (52.7); 121 -> 114 Spinner beaten, x 5 (52.5).
+## LOOK (user 2026-12-27: 'mehr Gold, Juwelen und Prunk ... eine Umgebung aehnlich wie in der Gruft, mit so einer kuppelartigen Decke'; then: 'Die Juwelen sehen aus wie bunte Kuegelchen')
+- Surroundings = the crypt's (cavern.py LOOKS["palace"], `_halls` / cavern.gd `_vaults`): golden masonry goes on round the room, a midnight blue vault with golden ribs above it; heaps of treasure in the deep before the open sides (palace.gd `_treasure`).
+- Walls (palacekit.dress): golden pillars with foot and capital, base and frieze with stones, skulls and winged emeralds by turns, bowls of fire on every second pillar; steps end in golden rails.
+- JEWELS ARE CUT STONES: `stone_at` / `cab` (octagon, step cut, lozenge, drop; facets told apart by five tones of one stone; setting with claws). Never a smooth coloured blob. Triangles: 160 000 to 290 000 a room.

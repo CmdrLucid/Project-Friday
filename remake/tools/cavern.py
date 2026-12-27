@@ -49,9 +49,14 @@ LOOKS["ember"] = dict(LOOKS["lava"], towers=1, crag="labyrinth_things/lab_rock_h
 LOOKS["cataract"] = dict(LOOKS["labyrinth"], low=11, falls=1, deep_c=[.006, .040, .170], mid_c=[.014, .090, .300], swell_c=[.040, .180, .480], glint_c=[.60, .86, 1.0], up_c=[.05, .22, .60], mist=[.24, .34, .56])      # the river 406 .. 411: the water of the drawing right below the floors
 LOOKS["ember_low"] = dict(LOOKS["ember"], low=12)
 # KAZALT (737 the town, 739 the grove): a wide cave of ochre rock, grass, still blue water; no day, no night (user 2026-12-27: 'Kazalt wie eine Hoehle ja'): lamps and a soft light from high above
+# KING NOLE'S PALACE (user 2026-12-27: 'mehr Gold, Juwelen und Prunk, eine Umgebung aehnlich wie in der Gruft, mit so einer kuppelartigen Decke'): the crypt's masonry and vault in gold, the vault itself midnight blue with golden ribs; below the open sides
+# the treasure lies in heaps (areas/palace.gd)
+LOOKS["palace"] = dict(LOOKS["crypt"], temple=1, dye=[.36, .215, .045], vault=[.030, .042, .150], rib=[.80, .50, .10], vines=0, wisps=0, moss=0, low=44, glow=0, deep_c=[.030, .016, .004], mid_c=[.060, .032, .008], swell_c=[.120, .068, .016], glint_c=[1.0, .74, .26], up_c=[.34, .20, .05], fog=[.060, .040, .016],
+                       roof=[.050, .034, .014], dark=[.016, .010, .004], ambient=[1.0, .86, .62], sun=[1.0, .90, .68], shaft=[1.0, .82, .46], mist=[.40, .28, .10], dust=[1.0, .78, .30], tint=[1.35, 1.02, .58])
 LOOKS["kazalt"] = dict(LOOKS["labyrinth"], crag="labyrinth_things/lab_rock_kaz", low=9, towers=0, falls=0, shafts=3, vines=26, moss=.9, moss_c=[.016, .130, .075], deep_c=[.004, .030, .120], mid_c=[.008, .070, .220], swell_c=[.020, .140, .360], glint_c=[.55, .80, 1.0], up_c=[.04, .14, .34], fog=[.034, .036, .022], roof=[.040, .042, .024], dark=[.010, .011, .006],
                        ambient=[.88, .86, .70], sun=[1.0, .93, .76], shaft=[1.0, .92, .66], mist=[.22, .26, .20], dust=[1.0, .92, .60], tint=[1.0, 1.0, 1.0])
 def look_of(n):
+    if 115 <= n <= 138 or n in (170, 173): return "palace"
     if n in (737, 739, 362): return "kazalt"
     if n in (403, 404): return "ember_low"
     if 399 <= n <= 404: return "ember"
@@ -308,7 +313,7 @@ def main(n):
         li = np.clip(.62 + (-gx - gy) * .3 / np.sqrt(1 + slope ** 2), .15, 1.2)[..., None]; col = np.where((h < LAKE)[..., None], np.array([20, 110, 130]), np.array([120, 140, 120])); col = np.where((Kn)[..., None], np.array([210, 200, 160]), col); Image.fromarray(np.clip(col * li, 0, 255).astype(np.uint8)).save(os.environ["SHOW"] % n)
 def _drawn(n, D, bridges=False):      # what is drawn as floor beside a way but was shut in the map of the original: he may walk there (user 2026-12-25: 'alle Flaechen, die aussehen, als koennte man sie begehen').  Only cells wholly covered by level floor of the model, next to a way of the same height, no farther than three cells
     import struct
-    f = os.path.join(ASSETS, "brunnen_rooms" if look_of(n) == "well" else "see_rooms" if 291 <= n <= 354 else "mine_rooms" if 227 <= n <= 269 or n == 471 else "labyrinth_rooms" if 355 <= n <= 423 or n == 738 else "kazalt_rooms" if n in (737, 739) else "dungeon_rooms", "Dun%d_Floor.glb" % n)
+    f = os.path.join(ASSETS, "brunnen_rooms" if look_of(n) == "well" else "see_rooms" if 291 <= n <= 354 else "mine_rooms" if 227 <= n <= 269 or n == 471 else "labyrinth_rooms" if 355 <= n <= 423 or n == 738 else "kazalt_rooms" if n in (737, 739) else "palace_rooms" if look_of(n) == "palace" else "dungeon_rooms", "Dun%d_Floor.glb" % n)
     if not os.path.exists(f): return []
     b = open(f, "rb").read(); l = struct.unpack("<I", b[12:16])[0]; j = json.loads(b[20:20 + l]); B = b[28 + l:]; C = {(c[0], c[1]): c for c in D["cells"]}; top = {}; wood = {}
     def arr(i, ty, k):
@@ -346,7 +351,7 @@ def _halls(n):      # what is built on top of the drawn walls in the north and w
     out = []
     for s in "NWSE":
         for k in [""] + [str(i) for i in range(2, 9)]:
-            f = os.path.join(ASSETS, "dungeon_rooms", "Dun%d_Wall%s%s.glb" % (n, s, k))
+            f = os.path.join(ASSETS, "palace_rooms" if look_of(n) == "palace" else "dungeon_rooms", "Dun%d_Wall%s%s.glb" % (n, s, k))
             if not os.path.exists(f): continue
             b = open(f, "rb").read(); l = struct.unpack("<I", b[12:16])[0]; j = json.loads(b[20:20 + l]); B = b[28 + l:]; pts = []
             for nd in j["nodes"]:
@@ -354,7 +359,7 @@ def _halls(n):      # what is built on top of the drawn walls in the north and w
                     if "scale" in nd or "rotation" in nd: continue
                     a = j["accessors"][p["attributes"]["POSITION"]]; v = j["bufferViews"][a["bufferView"]]; o = v.get("byteOffset", 0) + a.get("byteOffset", 0); st = v.get("byteStride", 12)
                     name = j["materials"][p["material"]]["name"] if "material" in p else ""
-                    if not any(q in name for q in ("brick", "timber", "plaster", "block", "coping", "small")): continue
+                    if not any(q in name for q in ("brick", "timber", "plaster", "block", "coping", "small", "cornice")): continue
                     pts.append(np.frombuffer(B, np.uint8)[o:o + st * a["count"]].reshape(a["count"], -1)[:, :12].copy().view("<f4").reshape(-1, 3) + np.array(nd.get("translation", [0, 0, 0])))
             if not pts: continue
             P = np.concatenate(pts); u, pl = (P[:, 0], P[:, 2]) if s in "NS" else (P[:, 2], P[:, 0]); y = P[:, 1]; u0, u1 = float(u.min()), float(u.max()); m = max(1, int(round((u1 - u0) / 8))); tops = []

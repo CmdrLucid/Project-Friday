@@ -28,6 +28,11 @@ def build(g):
             for o, a, n, zb in edges(L, f):
                 M = Matrix.Translation((o[0], o[1], 0)) @ Rz(a); u = (o[0] - o[1]) % 997; TK.quad(P, M, 0, n, zb, z, 0, K.brick(P), u, 64.0); x = 0.0; r = np.random.default_rng(int(abs(o[0] * 7 + o[1])) % 9973)
                 while x < n - .4: w = min(n - x, 16.0); P.box(x + .12, x + w - .12, -1.2, 3.0, z - 3.6, z + .32, .5, K.cornice(P, int(r.integers(2))), "x", 32, off=(r.random(), 0), M=M); x += w
+            for o, a, n, zb in edges(L, f):                   # every step ends in a golden rail; on high ones stones hang below it
+                M = Matrix.Translation((o[0], o[1], 0)) @ Rz(a); P.box(0, n, -1.9, .4, z - 5.4, z - 3.9, .4, K.gold(P), "x", 32, M=M)
+                if z - zb >= 30:
+                    P.box(0, n, -1.0, .4, z - 12.2, z - 5.4, .3, K.shaft(P), "x", 32, M=M); P.box(0, n, -1.7, .4, z - 13.3, z - 12.0, .4, K.gold(P), "x", 32, M=M); k_ = max(1, int(n // 24))
+                    for i in range(k_): K.cab(P, M, (i + .5) * n / k_, -1.2, z - 8.8, 1.7, K.STONES[(i + int(o[0] + o[1]) // 16) % 4])
             if kd == "r":                                     # a golden strip where the field meets slates of the same height
                 for o, a, n, zb in edges(L, lambda c, q: 0.0 if q in H and H[q] == h and KIND[q] in "sg" else None): m = V3((o[0], o[1], 0)); e = m + Rz(a) @ V3((n, 0, 0)); K.border(P, (m.x, m.y, 0), (e.x, e.y, 0), z)
     for x, y in pads: K.padplate(P, x, y, 16.0 * H[(x, y)])
@@ -38,4 +43,4 @@ def build(g):
         for e in D["exits"]:
             q = [tuple(c) for c in e["cells"] if tuple(c) in cs]
             if e["side"] == side and q and not e.get("pad"): u = [c[0] if side in "NS" else c[1] for c in q]; doors.append((Tx(8 * (min(u) + max(u)) + 8 - 16 * a), e["z"], 16.0 if len(q) == 1 else 30.0, 44.0))
-        TK.hewn(W, L, z0, top, M, K.brick(W), edge, 16 * a + ROOM * 13, doors); K.dress(W, M, L, z0 + 8, top, 16 * a, doors); save(W, [])
+        TK.hewn(W, L, z0, top, M, K.brick(W), edge, 16 * a + ROOM * 13, doors); F_ = K.dress(W, M, L, z0 + 8, top, 16 * a, doors); save(W, F_ if side in 'NW' else [])

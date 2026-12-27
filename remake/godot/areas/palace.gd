@@ -82,6 +82,7 @@ func _spawn_foes(base: String) -> void:
 	super(base)
 	slab = null
 	slab_up = -1.0
+	if number < 170 and number >= 115: _treasure()
 	if not DOORS.has(number) or DOORS[number][1] != "" and _flag(DOORS[number][1]): return
 	for e in data.exits:
 		if int(e.to) != DOORS[number][0]: continue
@@ -152,3 +153,33 @@ func _add_fighter(base: String, e: Dictionary) -> void:
 func _try_talk() -> void:                 # 134: the second tablet ("After a great slumber ..") wakes the lifts of 115 123 125 (script $70 sets 56.6)
 	super()
 	if number == 134 and talk_mode != "" and talk_entry.get("lines", []).has("013C"): _set_flag("56.6")
+
+# ---- the treasure lies in heaps in the deep round the rooms (user 2026-12-27: 'mehr Gold, Juwelen und Prunk') ------------------------------------------------------------------------------
+func _treasure() -> void:
+	var low := 1e9
+	for c in cells: if cells[c][0] > -40.0: low = minf(low, cells[c][0])
+	var rnd := RandomNumberGenerator.new()
+	rnd.seed = number
+	var spots: Array = []
+	var x: float = box[0] - 40.0
+	while x < box[2] + 90.0:
+		spots.append(Vector2(x, box[3] + rnd.randf_range(70.0, 110.0)))
+		x += rnd.randf_range(95.0, 130.0)
+	var y: float = box[1]
+	while y < box[3] + 40.0:
+		spots.append(Vector2(box[2] + rnd.randf_range(70.0, 110.0), y))
+		y += rnd.randf_range(95.0, 130.0)
+	for i in spots.size():
+		var n := _model(assets_base, {"file": "finale_things/Gold_Heap_%s.glb" % ["A", "B", "C"][i % 3]})
+		if n == null: return
+		world.add_child(n)
+		n.position = _at(spots[i].x, spots[i].y, low - 74.0)
+		n.scale = Vector3.ONE * rnd.randf_range(1.0, 1.35)
+		n.rotation.y = i * 1.9
+		if i % 2 == 0:
+			var l := OmniLight3D.new()
+			l.light_color = Color(1.0, 0.76, 0.30)
+			l.light_energy = 2.2
+			l.omni_range = 8.0
+			l.position = _at(spots[i].x, spots[i].y, low - 20.0)
+			world.add_child(l)
