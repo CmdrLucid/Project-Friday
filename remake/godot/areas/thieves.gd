@@ -22,9 +22,6 @@ func _init() -> void:
 	fighters[57] = "monsters/Giant_Violet.glb"
 	fighters[163] = "monsters/Golem_White.glb"
 
-func _music_piece() -> String:
-	return "3"
-
 func _kin(n: int) -> int: return KIN.get(n, n)
 
 # ---- the room ----------------------------------------------------------------------------------------------------------

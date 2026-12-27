@@ -909,7 +909,7 @@ func _physics_process(dt: float) -> void:
 			friday_out = false
 
 # which piece of the original belongs to a room: music byte of the room & 31 -> RoomMusicLUT $002A32; an own song of Mods/music for that number comes first (massan.gd _setup_audio)
-const PIECES := {1: "3", 2: "19", 3: "1", 5: "33", 7: "37"}      # cave, overworld, town, church; 6 = Gumi: $23 while it is possessed, $24 when Fara is free
+const PIECES := {0: "37", 1: "3", 2: "19", 3: "1", 4: "2", 5: "33", 7: "29", 8: "19", 9: "38", 10: "39", 11: "10", 12: "20", 13: "43", 14: "42", 15: "34", 16: "21", 17: "41", 18: ""}      # the whole table (2026-12-27: 187 inside rooms had played the town or the cave): castle, cave, overworld, town, dungeon, church, trees, throne room, palace of Nole, crypt, town under the soldiers, labyrinth, Kazalt, the last rooms, Twinkle, Gola, 18 = silence; 6 = Gumi: $23 while it is possessed, $24 when Fara is free
 func _piece_of(byte: int) -> String:
 	if byte & 31 == 6:
 		return "36" if _flag("2.5") else "35"

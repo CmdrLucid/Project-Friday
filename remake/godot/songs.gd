@@ -4,7 +4,7 @@ extends RefCounted
 # Used by massan.gd _song (places), castle.gd _piece (scenes) and menu.gd (page Mods).
 const Where := preload("res://where.gd")
 # what the remake plays, with the names of the workshop (landstalker/tools/modws/modws.c lk_ws_pieces)
-const PIECES := [[19, "Overworld"], [1, "Town"], [36, "Happy Village"], [35, "Evil Village"], [33, "Church"], [3, "Cave"], [2, "Dungeon"], [37, "Palace"], [29, "Tree Warp"], [44, "Piano"], [22, "Kayla"], [40, "Friday Cutscene"]]
+const PIECES := [[19, "Overworld 1"], [18, "Overworld 2"], [1, "Town"], [36, "Happy Village"], [35, "Evil Village"], [20, "Empty Town"], [21, "Twinkle Village"], [33, "Church"], [3, "Cave"], [2, "Dungeon"], [10, "Crypt"], [37, "Palace 1"], [38, "Palace 2"], [39, "Map"], [43, "Labyrinth"], [42, "Kazalt"], [34, "Final Room"], [41, "Final Boss"], [29, "Tree Warp"], [44, "Piano"], [22, "Kayla"], [40, "Friday Cutscene"]]
 const TYPES := ["mp3", "ogg", "wav"]
 const MOST := 64 << 20                  # bytes, as tools/musicmod.py
 
@@ -59,6 +59,7 @@ static func own(n: int) -> Array:        # [stream, loudness] of the own song, [
 	var e := chosen(n)
 	if e.is_empty() or not on(): return []
 	var s := load_song(String(e.file), float(e.get("loop_start", 0.0)), float(e.get("loop_end", 0.0)))
+	if s: print("music: %d own song %s" % [n, e.file])
 	return [s, loud(float(e.get("volume", 100)))] if s else []
 static func loud(volume: float) -> float: return linear_to_db(clampf(volume, 1.0, 200.0) / 100.0) - 6.0
 static func load_song(file: String, from := 0.0, to := 0.0) -> AudioStream:
@@ -92,4 +93,5 @@ static func original(base: String, n: int) -> Array:      # recorded from the pl
 	w.loop_mode = AudioStreamWAV.LOOP_DISABLED if e.get("once", false) else AudioStreamWAV.LOOP_FORWARD      # the piece at the piano has an end
 	w.loop_begin = int(e.loop_begin)
 	w.loop_end = int(e.loop_end)
+	print("music: %d original" % n)
 	return [w, -7.0]

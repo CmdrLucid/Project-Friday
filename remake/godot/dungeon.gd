@@ -36,7 +36,7 @@ func _start_room() -> int:
 	return int(r) if r != "" else 5
 
 func _music_piece() -> String:
-	return "3"                            # both shrines: RoomMusicLUT $002A32 [1] = $03 SND_MusicCave
+	return _piece_of(int(data.get("music", 1)))      # music byte of the room, acts.gd PIECES
 
 func _read_room() -> void:
 	super()
