@@ -2,6 +2,10 @@
 Maze_Tunnel    rock with grass on it over the way of cells 18 .. 20 x 42 43 (drawn 96 high): 48 long (x), the passage 32 wide; origin = middle of the passage on the ground, it runs east west.
 Maze_Mouth     a small dark hole in the cliff, one cell wide, a soft lip of the same rock round it: origin = middle of its threshold in the face of the rock, looks to -y (yaw 0 = south in the room, as Cave_Arch).
 Maze_Plaza     9 x 9 cells (36 .. 44 x 35 .. 43): dark cobbles, a row of light carved slabs along the north and the west, four of them in the middle; origin = its north west corner.
+Maze_Cave      the same two cells wide, 50 high (front of room 560, under its flat rock).
+Maze_Fall      the great waterfall of room 568, 126 wide, 200 high: origin = middle of its foot on the water of the shaft, falls down the cliff behind it (y = 0), looks to -y; the pond it comes from lies behind its edge.
+Maze_Shaft     the water at the bottom of the shaft before it (cells 11 .. 13 x 10 .. 18); origin = its north west corner on the water.
+Maze_Swamp     the swamp under the platforms of room 566 (cells 22 .. 34 x 27 .. 39); origin = its north west corner on the water.
 Maze_Slabs     3 x 3 light slabs (25 .. 27 x 15 .. 17), a low step all round; origin = its north west corner."""
 import math, os, sys
 import numpy as np
@@ -30,8 +34,8 @@ def lump(p, k=1.0): return k * sum(a * math.sin(p.x * q[0] + p.y * q[1] + p.z * 
 def arch(w, h, n, foot=-1.0):      # outline of a hole: up on the left, over, down on the right
     s = h - w / 2; A = [(-w / 2, foot + (s - foot) * i / 6) for i in range(6)] + [(-w / 2 * math.cos(a), s + w / 2 * math.sin(a)) for a in np.linspace(0, math.pi, n)] + [(w / 2, s - (s - foot) * i / 6) for i in range(1, 7)]
     return [(x + .8 * math.sin(3.1 * i), z + .7 * math.sin(2.3 * i + 1)) for i, (x, z) in enumerate(A)]
-def mouth():
-    P = Piece("Maze_Mouth", 811); O = arch(19, 39, 13); m = len(O); mid = 16.0; rows = []
+def mouth(name="Maze_Mouth", w=19, h=39):
+    P = Piece(name, 811); O = arch(w, h, 13); m = len(O); mid = h - w / 2 - 13.5; rows = []
     for d, out in ((9.0, -.4), (2.0, -.2), (-3.2, .6), (-4.6, 2.4), (-3.6, 5.6), (.5, 9.5), (7.0, 13.0), (14.0, 15.0)):      # from inside the hole over the lip back into the cliff
         r = []
         for x, z in O:
@@ -84,4 +88,19 @@ def plaza():
     n = 18; rows = [[V3((144 * i / n, -144 + 144 * j / n, .75)) for i in range(n + 1)] for j in range(n + 1)]; P.grid(rows, [[(p.x / 64, p.y / 64) for p in r] for r in rows], c); return P
 def slabs():
     P = Piece("Maze_Slabs", 814); s = slab_mat(P); tiles(P, [(x, y) for x in range(3) for y in range(3)], s, 1.3, -3.0, s); return P
-for f in (mouth, tunnel, plaza, slabs): P = f(); o = P.build(50); G.export(o, P.name); objs.append(o)
+def water(P, name, c): return own(P, name, lambda: G.material(name, G.Paint(4, 4, c, 16, .06, 99).c, .1))      # still colour for Blender only, godot/flow.gd puts the moving water on the name
+def sheet(P, x0, x1, y0, y1, s, z=0.0, inside=lambda x, y: True, q=8.0):      # flat water in small squares, y grows to the south as in the room
+    n, m = round((x1 - x0) / q), round((y1 - y0) / q)
+    for j in range(m):
+        for i in range(n):
+            a, b = x0 + q * i, y0 + q * j
+            if inside(a + q / 2, b + q / 2): P.face([V3((a, -b - q, z)), V3((a + q, -b - q, z)), V3((a + q, -b, z)), V3((a, -b, z))], [(a / 64, b / 64), ((a + q) / 64, b / 64), ((a + q) / 64, (b + q) / 64), (a / 64, (b + q) / 64)], s)
+def fall():
+    from cavekit import waterfall
+    P = Piece("Maze_Fall", 815); waterfall(P, 126.0, 200.0, 5); s = water(P, "flow_brook", (40, 110, 160))
+    sheet(P, -80, 80, -112, -8, s, 199.6, lambda x, y: abs(x) < 62 + 9 * math.sin(y * .07) and (x / 78) ** 2 + ((y + 8) / 100) ** 2 < 1, 4.0); return P
+def shaft():
+    P = Piece("Maze_Shaft", 816); sheet(P, -8, 56, -8, 152, water(P, "flow_moat", (30, 80, 150))); return P
+def swamp():
+    P = Piece("Maze_Swamp", 817); sheet(P, -8, 216, -8, 216, water(P, "flow_swamp", (24, 58, 46))); sheet(P, -8, 216, -8, 216, plain(P, "maze_mire", (24, 62, 40), .95, 0, .12, 805), -7.3, q=32.0); return P      # a dark green bottom, else the brown earth shines through
+for f in (mouth, lambda: mouth("Maze_Cave", 31, 50), tunnel, plaza, slabs, fall, shaft, swamp): P = f(); o = P.build(50); G.export(o, P.name); objs.append(o)

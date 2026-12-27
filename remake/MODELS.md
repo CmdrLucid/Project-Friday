@@ -870,6 +870,16 @@ FINAL = with material, approved by the user.
 - Colours of all variants are read from the palettes of the game (sheet of all 48, 2026-12-23): the names in ENTITIES.md mislead (ghost 'green' is tan, 'blue' mint; mimics differ only in their legs; harpies are orange, red, black; spinner 2 has rose shields).
 - Not made: man in bed (109), Fara at the stake (66), injured dog (77) = poses of finished figures; slimes have their six colours by the shader.
 
+## The Greenmaze after its drawings (2026-12-27, `remake/recipes/greenmaze_things.py`, `plant_shades.py`; WAITING FOR THE USER'S LOOK, not in `game_models.py` yet: Maze_*)
+User: 'Du muesstest dich ja schon ziemlich genau ans Original halten'. All nine rooms were laid beside the drawing (`romrender`, cell grid over it: U = 16(x - y) + 1184, V = 8(x + y + 24) - 16 h with x, y of the room file). Ways, walls and rows of trees were right everywhere; what was missing is built:
+- 567: `Maze_Tunnel` (passage through the rock), `Maze_Mouth` (two small caves in the cliff), `Maze_Plaza` / `Maze_Slabs` (paved squares).
+- 566: `Maze_Swamp`: the platforms hang over a SWAMP (it harmed already, `mud`, but was drawn as lawn). Water 8 above the bed; its own dark green bottom lies 7.3 below the surface: nearer and the water shader takes everything for a shore and foams all over.
+- 568: `Maze_Fall` (cavekit waterfall 126 x 200 with the pond it comes from) falls into a SHAFT six cells deep (cells 11 .. 13 x 10 .. 18, height 1 in the ROM; seeded as pines), `Maze_Shaft` = its water; cave to 583 = `Maze_Mouth` (the old arch stuck in the rock). The blue green guard stands before it until the orcs are beaten.
+- 560: the rim of the cliff (19 .. 23 x 21 .. 26 = height 10, was sunk to 2), the wooded hill in three steps before it, two dark hollows half behind its trees (nothing leads in, blocked in the ROM too), `Maze_Cave` in front (to 591).
+- `Pine_Shade` / `Shrub_Shade`: light forms that only throw the shadow (70 and 49 triangles).
+- The land thins the pines inside a wood; `"grove": [[x0, y0, x1, y1]]` in a room file keeps every one of them there (hill of 560).
+- All connections of the ROM (56 and 4 pits) and all 18 tunnels below are there.
+
 ## Passages of the Greenmaze (2026-12-23)
 - MEASURED on the height map + data/plants.json: rooms 560..571 have many passages exactly ONE cell wide between two trees (gap counts 1 cell 167, 2 cells 71). Trees block their CELL only, the model's size does not matter.
 - The user keeps the normal Pine there although branches touch Nigel ('Ich finde das hier schon okay'); a slim variant was built, shown and thrown away.
