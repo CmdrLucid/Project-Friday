@@ -1049,9 +1049,9 @@ User: 'Du muesstest dich ja schon ziemlich genau ans Original halten'. All nine 
 
 ## Quake and the large trees (2026-12-26)
 - `game/near/monsters/quake03/` contains the approved stone Quake models in grey (167) and gold (171). Each has 11,734 triangles including the two-handed hammer. The hammer has its own bone. These rigged models have no animation clips. `recipes/quake_moves.py` builds the same figure from the study again and gives it Stand, Walk, Attack, Leap and Hit after the sprite: `monsters/Quake_Grey.glb` / `Quake_Gold.glb` in the parent folder, used in room 288 (grey) since 2026-12-26.
-- `game/near/trees/` contains the two exterior trees for areas such as rooms 451 and 488. `Forest_Tree` and `Forest_Large` use the overlapping foliage from version 03 and have 6,823 triangles each.
+- `game/near/trees/` contains the two exterior trees for areas such as rooms 451 and 488. `Forest_Tree` and `Forest_Large` have broader, rounded crowns with overlapping foliage (version 05, approved 2026-12-27). Each has 7,203 triangles.
 - The same folder contains Tibor with a face (room 533, 26,526 triangles closed and 26,266 open) and the travel tree without a face (room 512, 21,501 closed and 21,552 open). Each pair shares its crown and roots. The closed and open models come from version 01.
-- Blender sources and previews remain local in `monsters/quake03/` and `tree_study/01/` and `tree_study/03/`. Room placements are unchanged.
+- Blender sources and previews remain local in `monsters/quake03/` and `tree_study/01/` and `tree_study/05/`. Room placements are unchanged.
 
 ## Destel dwarves (2026-12-27)
 - Types 48 and 72 use `game/near/castle_folk/Dwarf.glb` (17,378 triangles) and `Dwarf_Woman.glb` (31,857). The fitted wool caps in local `townsfolk/caps02/` replace the old cap and brim. Each cap has 2,400 triangles and follows the Head bone.
