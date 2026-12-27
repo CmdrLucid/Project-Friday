@@ -9,11 +9,12 @@ static func _above(name: String, p: Vector3) -> bool:      # units of his model,
 const STEEL := Color(0.557, 0.604, 0.620)
 const LIGHT := Color(0.808, 0.831, 0.839)
 const GREEN := Color(0.173, 0.690, 0.086)
+const LEAF := Color(0.137, 0.580, 0.082)      # the shaft: green too, a little deeper than the toe cap, as the blue of the Fireproof Boots (user 2026-12-27: grey was "zu wenig gruen"); strips beside the laces and cuff stay light
 const DEEP := Color(0.039, 0.306, 0.165)
 const VIOLET := Color(0.243, 0.118, 0.408)
 const LACE := Color(0.894, 0.902, 0.878)
 # material of his boot -> [colour below, colour above, how rough]
-const PARTS := {"Oiled calfskin": [STEEL, STEEL, 0.45], "Cognac toe": [GREEN, LIGHT, 0.30], "Bridle leather": [DEEP, VIOLET, 0.60], "Rubbed edges": [LIGHT, LIGHT, 0.45], "sole": [DEEP, VIOLET, 0.70], "rubber": [DEEP, DEEP, 0.70],
+const PARTS := {"Oiled calfskin": [LEAF, LEAF, 0.45], "Cognac toe": [GREEN, LIGHT, 0.30], "Bridle leather": [DEEP, VIOLET, 0.60], "Rubbed edges": [LIGHT, LIGHT, 0.45], "sole": [DEEP, VIOLET, 0.70], "rubber": [DEEP, DEEP, 0.70],
 	"lace": [LACE, LACE, 0.70], "steel": [LIGHT, LIGHT, 0.35], "gun": [STEEL, STEEL, 0.40]}
 # the Fireproof Boots (item 5): blue all over, violet below and inside
 const BLUE := Color(0.385, 0.385, 0.910)
@@ -28,24 +29,6 @@ const SNOW := {"Oiled calfskin": [Color(0.004, 0.003, 0.007), Color(0.004, 0.003
 	"sole": [Color(0.051, 0.128, 0.139), Color(0.002, 0.001, 0.005), 0.70], "rubber": [Color(0.051, 0.128, 0.139), Color(0.051, 0.128, 0.139), 0.80], "lace": [Color(0.560, 0.586, 0.612), Color(0.560, 0.586, 0.612), 0.70], "steel": [LIGHT, LIGHT, 0.35], "gun": [STEEL, STEEL, 0.40]}
 const NAME := "HealingBoots"
 static var none: ShaderMaterial
-
-static func _cuff(at: PackedVector3Array, from: PackedInt32Array) -> Dictionary:      # the corners of the turned down cuff = the piece of this leather that reaches the top.  Healing Boots: only the cuff is light, the green runs
-	var up := {}                      # through from the toe up beside the laces (user 2026-12-27: "zu wenig gruen", as the colour of the Fireproof Boots does)
-	var key := func(i: int) -> Vector3: return at[i].snapped(Vector3.ONE * 0.002)
-	var root := func(k: Vector3) -> Vector3:
-		while up[k] != k: k = up[k]
-		return k
-	for i in from: up[key.call(i)] = key.call(i)
-	for k in range(0, from.size(), 3):
-		for q in [1, 2]:
-			var a: Vector3 = root.call(key.call(from[k]))
-			var b: Vector3 = root.call(key.call(from[k + q]))
-			if a != b: up[a] = b
-	var top := {}
-	for i in from: if at[i].y > 7.2: top[root.call(key.call(i))] = true
-	var out := {}
-	for i in from: if top.has(root.call(key.call(i))): out[i] = true
-	return out
 
 static func dress(figure: Node3D, on: bool, which := "healing_boots") -> int:      # how many parts were put on
 	if figure == null: return 0
@@ -69,13 +52,11 @@ static func dress(figure: Node3D, on: bool, which := "healing_boots") -> int:   
 			var part: Array = {"fireproof_boots": FIRE, "iron_boots": IRON, "spike_boots": SNOW}.get(which, PARTS)[_name(m, i)]
 			var flags := Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if a[Mesh.ARRAY_BONES].size() == at.size() * 8 else 0
 			var name := _name(m, i)
-			var cuff := _cuff(at, a[Mesh.ARRAY_INDEX]) if which == "healing_boots" and name == "Cognac toe" else {}
 			for high in 2:
 				var idx := PackedInt32Array()
 				var from: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 				for k in range(0, from.size(), 3):
-					var over := cuff.has(from[k]) if not cuff.is_empty() else _above(name, (at[from[k]] + at[from[k + 1]] + at[from[k + 2]]) / 3.0)
-					if int(over) == high: idx.append_array([from[k], from[k + 1], from[k + 2]])
+					if int(_above(name, (at[from[k]] + at[from[k + 1]] + at[from[k + 2]]) / 3.0)) == high: idx.append_array([from[k], from[k + 1], from[k + 2]])
 				if idx.is_empty(): continue
 				var b := a.duplicate()
 				b[Mesh.ARRAY_INDEX] = idx
