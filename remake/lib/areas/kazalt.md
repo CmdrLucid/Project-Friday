@@ -41,3 +41,8 @@ Four figures (types 112, 118, 128, 79) act one after the other through the flags
 - FIXED here: 159 all six plates lose their hold in the same pass as soon as one does (TA_00 $010F56; acts.gd `_all_give_way`); the great ball (type 20) gives no help of 4 units to a jump (dungeon.gd `step`), he cannot get over it. Robot: before / after, `lktest/aussen/kazalt/skripte/weg.sh`.
 - Chest of 160 opened in the running original (2026-12-27, picture): 'Found Life Stock.', the hearts go from 5 to 6.
 - Models of Codex to be used for the bosses: Ifrit = assets/monsters/ifrit02 (2026-12-27 03:27, the newest), Spinner = assets/monsters/spinner01 (2026-12-26). The versions in game/near/monsters are the older ones: not changed yet.
+
+## State 2026-12-27, end of the day
+- By robot, piece by piece: 486 (Eye of Gola, flag 42.6, the goddess moves 16 aside) -> hatch -> 148 -> 150 .. 166 -> 170 -> plate -> 173; back 148 -> 486 too (out_destel.gd HATCH, `_use_here`). Not run in one go, the ledge 158 (crate) not climbed.
+- FAULTS KNOWN: (1) the scene of 170 stops after flag 1.2 (third and fourth figure do not get in; the watchdog sets him free) and Nigel loses hearts there: the duke (type 112) must not be an enemy in it. (2) From 170 he arrives in 173 at cell (11, 9), inside the plinths, instead of on the plate (11, 11).
+- Not built: 737, 739, houses 740 .. 749 (742 = 527, 745 = 526 can be taken over).
