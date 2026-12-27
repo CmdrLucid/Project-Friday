@@ -146,7 +146,7 @@ func _ready() -> void:
 	Look.sound(get_tree(), "menu_open")
 	for id in _mine(): _picture(THINGS[id][1], id)
 	for a in g.ARMOURS: if a in _armours(): _picture(g.ARMOURS[a].file, "")
-	for x in [1, 2, 3, 4]: if _has_boots(x): _picture(["brunnen_things/Healing_Boots", "brunnen_things/Fireproof_Boots", "labyrinth_items/Iron_Boots", "labyrinth_items/Spike_Boots"][x - 1] + ".glb", "")
+	for x in 5: if _has_boots(x): _picture(BOOT_FILES[x], "")
 	for k in RINGS: if _has_ring(k): _picture(RING_FILES[k], "")
 	if _side(0).is_empty(): at[0] = 1
 	_show_big()
@@ -468,6 +468,7 @@ func _disc(ci: Control, c: Vector2, k: int) -> void:      # it lies on a quick d
 const LINES := ["Sword", "Breast", "Boots", "Ring"]
 var eq := 1                           # the row he is in: 0 swords, 1 harnesses, 2 boots
 const BOOTS := {"": "Leather Boots", "healing_boots": "Healing Boots", "fireproof_boots": "Fireproof Boots", "iron_boots": "Iron Boots", "spike_boots": "Spike Boots"}
+const BOOT_FILES := ["brunnen_things/Leather_Boots.glb", "brunnen_things/Healing_Boots.glb", "brunnen_things/Fireproof_Boots.glb", "labyrinth_items/Iron_Boots.glb", "labyrinth_items/Spike_Boots.glb"]      # recipes/worn_boots.py
 func _has_boots(x: int) -> bool: return x == 0 or x < BOOTS.size() and int(g.journey.get("bag", {}).get(BOOTS.keys()[x], 0)) > 0
 const SWORDS := {"": "Broad Sword", "magic_sword": "Magic Sword", "thunder_sword": "Thunder Sword", "ice_sword": "Ice Sword", "gaia_sword": "Gaia Sword"}
 const SWORD_HUES := [Color.WHITE, Color(1.6, 0.52, 0.40), Color(0.75, 0.75, 1.7), Color(0.70, 1.25, 1.45), Color(0.80, 1.5, 0.70)]
@@ -508,7 +509,7 @@ func _paint_equip(ci: Control) -> Rect2:
 			elif y == 0 and g.hud and g.hud.icons.has("Sword"): ci.draw_texture_rect(g.hud.icons["Sword"], r.grow(-4), false, SWORD_HUES[x])
 			elif y == 1 and x > 0: _icon(ci, g.ARMOURS[_slots()[x]].file, r.grow(-8))
 			elif y == 3: _icon(ci, RING_FILES[RINGS[x]], r.grow(-8))
-			elif y == 2 and x > 0: _icon(ci, ["brunnen_things/Healing_Boots", "brunnen_things/Fireproof_Boots", "labyrinth_items/Iron_Boots", "labyrinth_items/Spike_Boots"][x - 1] + ".glb", r.grow(-8))
+			elif y == 2: _icon(ci, BOOT_FILES[x], r.grow(-8))
 			else: _leather(ci, r, y)
 	return goal
 
@@ -520,10 +521,8 @@ func _leather(ci: Control, r: Rect2, y: int) -> void:      # what Nigel wears fr
 		v.add_child(n)
 		n.rotation.y = 0.45
 		for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
-			if y == 1: m.visible = String(m.name).contains("Leather cuirass") or String(m.name).contains("Pack straps")
-			elif String(m.name).contains("Bare arm") or String(m.name).contains("cuffs"): m.visible = false
-		if y == 1: _aim(v, _box(n), 0.92)
-		else: _aim(v, AABB(Vector3(-5.2, 0, -2.6), Vector3(10.4, 7.0, 6.0)), 0.98)      # his feet
+			m.visible = String(m.name).contains("Leather cuirass") or String(m.name).contains("Pack straps")
+		_aim(v, _box(n), 0.92)
 		pics[key] = v.get_texture()
 	ci.draw_texture_rect(pics[key], r.grow(-6), false)
 
