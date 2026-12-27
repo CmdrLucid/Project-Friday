@@ -207,7 +207,7 @@ func _draw() -> void:
 		var on := step == "bar" or i == sel or (step == "copy" and i == from_slot)
 		var o := _corner(i)
 		var col := WHITE if on else GREY
-		Look.window(self, Rect2(_at(o.x, o.y), Vector2(142, 78) * u), u, on)
+		Look.window(self, Rect2(_at(o.x, o.y), Vector2(142, 78) * u), u, on, on)
 		var put := func(right: float, y: float, s: String, stretch := Vector2.ONE, pitch := 8.0):      # right end, base line
 			Look.text(self, _at(o.x + right - s.length() * pitch, o.y + y), s, u, col, stretch, pitch)
 		put.call(20.5, 21.0, "No", Vector2(0.85, 0.85), 6.3)
@@ -230,7 +230,7 @@ func _draw() -> void:
 		put.call(131.0, 66.0, Saves.place_name(int(s.get("room", 597))) if not s.has("dun") else "Mir Tower")
 		if not on:                           # the hearts go dark with their window
 			draw_rect(Rect2(_at(o.x + 36, o.y + 6), Vector2(101, 17) * u), Color(0.02, 0.01, 0.10, 0.5))
-	Look.window(self, Rect2(_at(17, 177), Vector2(286, 30) * u), u)
+	Look.window(self, Rect2(_at(17, 177), Vector2(286, 30) * u), u, true, true)
 	if step == "sure":
 		Look.text(self, _at(32, 195), "Delete No.%d?" % (sel + 1), u, WHITE)
 		Look.text(self, _at(174, 195), "No", u, WHITE)
