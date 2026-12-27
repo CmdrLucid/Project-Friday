@@ -224,7 +224,7 @@ void fragment() {
 static var windows := {}               # material -> its copy with the window
 static var window_code: Shader
 const FRONT := 306.0                   # units: where the front of the castle ends towards the garden (31)
-const WALLS := ["City_", "Wall_Tower", "Guard_", "North_Tower", "Castle_Front", "Castle_Court"]      # high walls only: a house with a hole shows that nothing is in it (user 2026-12-25)
+const WALLS := ["City_", "Wall_Tower", "Guard_", "North_Tower", "Castle_Front", "Castle_Court", "Maze_Tunnel"]      # high walls only: a house with a hole shows that nothing is in it (user 2026-12-25)
 func windowed(old: Material) -> Material:
 	if not old is BaseMaterial3D or old.albedo_texture == null or old.emission_enabled or old.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED: return old
 	if not windows.has(old):
@@ -743,7 +743,7 @@ func many(kind: String, spots: Array) -> void:
 		var throws := GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if q != file else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if kind == "reed" or shade != "" else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		for m: MeshInstance3D in one.find_children("*", "MeshInstance3D", true, false):
 			var paint: Material = m.get_active_material(0)
-			if q != file: paint = made[0][2]
+			if q != file: paint = made[0][2]      # the same paint: a tree that opens round him must not leave its shadow behind
 			elif kind == "rock": paint = _stone()
 			elif kind in ["pine", "shrub"]: paint = _tree(paint, f[2], f[3], kind == "shrub")
 			else: paint = _see_through(paint)

@@ -283,6 +283,11 @@ func _put_item(k: int, i: Array) -> void:
 	if n == null: return
 	things_.add_child(n)
 	n.set_meta("file", str(i[0]))         # door.gd reads it
+	if str(i[0]).begins_with("greenmaze_things/"):      # pieces of the cliffs: the very stone of the land (recipes/greenmaze_things.py)
+		for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+			for q in m.mesh.get_surface_count():
+				var own: Material = m.mesh.surface_get_material(q)
+				if own != null and own.resource_name.begins_with("route_rock_land"): m.set_surface_override_material(q, scape._stone())
 	if scape.WALLS.any(func(w): return str(i[0]).contains(w)): scape.open_walls(n)
 	n.position = _at(i[1] + to.x, i[2] + to.y, i[3] + to.z) - scape.root.position
 	n.rotation_degrees.y = i[4]
