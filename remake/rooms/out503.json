@@ -1371,7 +1371,7 @@
     ["massan_square/Pine.glb",200,360,80,250,0.6],
     ["massan_square/Pine.glb",184,360,128,197,0.75],
     ["swamp_things/Cave_Arch_Ochre.glb",216,352,80,0,0.5],
-    ["thieves_things/Dark_Mouth.glb",216,335,80,180,0.55]
+    ["thieves_things/Dark_Mouth.glb",216,335,88,180,0.4]
   ],
   "exits": [
     {"to":502,"at":[494,528.0],"dir":[-1,0],"zone":[486,508.0,60,40],"z":16},

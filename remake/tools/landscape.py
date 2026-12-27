@@ -31,6 +31,7 @@ SIDES = {438: "WEN", 439: "WN", 427: "W", 434: "W", 435: "W", 428: "W", 437: "W"
 # areas built by helpers (remake/AREAS.md 'Outdoor areas 2'): remake/rooms/land_<area>.json = {"rooms": [..], "sea": {"-114.0": [rooms]}, "coast": [], "town": [], "garden": [], "moat": [], "swamp": [], "gated": [], "piers": [], "stairs": [], "maze": [], "exact": [], "narrow": [rooms whose ways under a cliff are no ramps], "steps": [rooms made of terraces: no ramps on their own map at all], "sides": {"room": "WEN"}, "same": {"484": 1}}
 STAIRS = set()                    # stairs cut into a cliff ("stairs" of land_<area>.json): the ramp over their steps is made from the heights of the way alone, else the rock on one side and the drop on the other tilt it (468, 2026-12-26)
 MAZE = set()                     # "maze": the Greenmaze: every pine of the room stays on its cell, close together (they ARE the walls); the game opens a window through them round the line of sight (landscape.gd TREE)
+DENSE = set()                    # "dense": the woods of the room as thick as drawn (every fir stays, as in a "maze"), but its ways keep their ramps and the ground its waves (425 458, user 2026-12-27)
 CLEAR = set()                    # "clear": steps, terraces and pillars of rock keep the edges of their cells, tops flat and painted as drawn; before, every corner was softened and stairs of single cells became cones (563 571 514, user 2026-12-27: 'visuelle Klarheit').  Tops as in the original: tools/drawn_tops.py
 DAM = set()                      # "dam": raised ways of earth between firs (461): flat, earth up to a clear edge, a little wider than where he walks, no green hem (user 2026-12-27: 'duerfen gern blockiger sein, wenn sie dafuer klarer aussehen')
 EXACT = set()                    # "exact" (and every "maze" room): stairs of single cells stay stairs there, no ramps (567 571: the soft ramp took a step out of the middle of a stair, the next one was too high)
@@ -38,7 +39,7 @@ import glob as _glob
 for _f in sorted(_glob.glob(os.path.join(HERE, "..", "rooms", "land_*.json"))):
     _j = json.load(open(_f))
     for _v, _r in _j.get("sea", {}).items(): LANDS["insel"]["sea"].update({int(n): float(_v) for n in _r if os.path.exists(os.path.join(HERE, "..", "rooms", "out%d.json" % int(n)))})
-    for _k, _s in (("coast", COAST), ("town", TOWN), ("garden", GARDEN), ("moat", MOAT), ("swamp", SWAMP), ("gated", GATED), ("piers", PIERS), ("maze", MAZE), ("dam", DAM), ("clear", CLEAR), ("exact", EXACT), ("narrow", NARROW), ("steps", STEPS)): _s.update(int(n) for n in _j.get(_k, []))
+    for _k, _s in (("coast", COAST), ("town", TOWN), ("garden", GARDEN), ("moat", MOAT), ("swamp", SWAMP), ("gated", GATED), ("piers", PIERS), ("maze", MAZE), ("dam", DAM), ("dense", DENSE), ("clear", CLEAR), ("exact", EXACT), ("narrow", NARROW), ("steps", STEPS)): _s.update(int(n) for n in _j.get(_k, []))
     SIDES.update({int(k): v for k, v in _j.get("sides", {}).items()})
     STAIRS.update(int(n) for n in _j.get("stairs", []))
 HARD = (TOWN - {454}) | GARDEN | {493}
@@ -508,7 +509,7 @@ def main(name, PART_=None):
             if not wall[c]:
                 if k == "shrub" and lawn(X, Y): single.add(q); taken.add(q); plants[k].append([round(X, 1), round(Y, 1), 0, round(i[4]), round(size, 2), 2])
                 continue
-            if k == "pine" and n in MAZE:
+            if k == "pine" and (n in MAZE or n in DENSE and q not in bushes):
                 deep = not any(0 <= c[0] + a < H and 0 <= c[1] + b < W and known[c[0] + a, c[1] + b] and not wall[c[0] + a, c[1] + b] for a in range(-1, 2) for b in range(-1, 2))
                 if deep and not any(a <= i[1] // 16 <= e and b <= i[2] // 16 <= f for a, b, e, f in D[n].get("grove", [])) and rnd.random() < (.60 if (int(i[1] // 16), int(i[2] // 16)) in C[n] else .80): continue      # only the row beside a passage is close; behind it four of ten are enough, between two rooms every fifth (frame rate: 33 instead of 51 pictures with every other one); "grove" [x0, y0, x1, y1] of the room = every one stays (the steps of trees on the hill of 560, seen from all round)
                 X += rnd.uniform(-2, 2); Y += rnd.uniform(-2, 2); size = round(rnd.uniform(.92, 1.12) * (1.35 if deep else 1), 2)
@@ -732,7 +733,10 @@ def main(name, PART_=None):
         for q, v in core.items():
             if v[3] in CLEAR and v[1] in "gdr" and 0 <= q[1] - y0 < H and 0 <= q[0] - x0 < W: ours_[q[1] - y0, q[0] - x0] = True
         ours_ &= known & ~seacell & ~fir_ & ~ramp & ~(L_.thing | L_.stone | L_.house).reshape(H, K, W, K).any((1, 3))
-        near_ = np.where(known & ~seacell, hc, np.nan); lo5 = ND.minimum_filter(np.where(known & ~seacell, hc, 1e9), 3); hi5 = ND.maximum_filter(np.where(known & ~seacell, hc, -1e9), 3); ours_ &= (hi5 - lo5) > 8      # only where there is an edge; the flat meadow keeps its small waves
+        for n in R:                  # round a cave mouth the rock stays as thick as it was: its model has a dark inside that showed beside it (503)
+            for i in D[n]["items"] if n in CLEAR else []:
+                if any(w in i[0] for w in ("Cave", "Mouth", "Gate_Recess", "Stone_Face")) and "Cave_Fall" not in i[0]: y, x = int(i[2] // 16) + T[n][1] - y0, int(i[1] // 16) + T[n][0] - x0; ours_[max(0, y - 3):y + 4, max(0, x - 3):x + 4] &= (walkable & (kind == "d"))[max(0, y - 3):y + 4, max(0, x - 3):x + 4]
+        lo5 = ND.minimum_filter(np.where(known & ~seacell, hc, 1e9), 3); hi5 = ND.maximum_filter(np.where(known & ~seacell, hc, -1e9), 3); ours_ &= (hi5 - lo5) > 8      # only where there is an edge; the flat meadow keeps its small waves
         C_ = big(ours_) > .5; h = np.where(C_, big(np.where(ours_, hc, 0.0)), h); d_c = big(ours_ & (kind == "d")) > .5; g_c = C_ & ~d_c
         paint[d_c, 0] = 1.0; paint[d_c, 1] = 0.0; paint[g_c, 0] = 0.0; paint[C_, 2] = 0.0; print("landscape: cells of steps and terraces with clear edges: %d" % ours_.sum())
     if DAM:
@@ -770,9 +774,9 @@ def main(name, PART_=None):
         walk[str(n)] = dict(x=xa + x0 - T[n][0], y=ya + y0 - T[n][1], soft=["".join("1" if v else "0" for v in row) for row in softy[ya:yb, xa:xb]], set=own_)
     print("landscape: walk map: %d cells of our own, %d where the land carries him" % (len(Z), softy.sum()))
     o = os.path.join(ASSETS, "landscape"); os.makedirs(o, exist_ok=True)
-    if PART_: set_in(o, name, old, inner, whole, (y0, x0, H, W), h, paint, plants, level, walk, {str(n): MAP[n] for n in Rall}, {str(n): made[str(n)] for n in PART_ if str(n) in made}, {**old["made"]}, boxes, T, BOX, PART_, field, [n for n in Rall if n in MAZE], known); return LEFT_
+    if PART_: set_in(o, name, old, inner, whole, (y0, x0, H, W), h, paint, plants, level, walk, {str(n): MAP[n] for n in Rall}, {str(n): made[str(n)] for n in PART_ if str(n) in made}, {**old["made"]}, boxes, T, BOX, PART_, field, [n for n in Rall if n in MAZE | DENSE], known); return LEFT_
     json.dump(walk, open(os.path.join(o, name + ".walk"), "w"), separators=(",", ":")); h.astype("<f2").tofile(os.path.join(o, name + ".bin")); h, top_ = exact, h; Image.fromarray((np.clip(paint, 0, 1) * 255).astype(np.uint8), "RGBA").save(os.path.join(o, name + ".png"))
-    json.dump(dict(res=RES, x=x0 * 16, y=y0 * 16, w=S[1], h=S[0], sea=min(WET.values()), level=level, rooms={str(n): MAP[n] for n in R}, plants=plants, lows=lows, highs=highs, maze=[n for n in R if n in MAZE], made=made, boxes=boxes, needles=needles), open(os.path.join(o, name + ".json"), "w")); print("landscape: heights %.0f .. %.0f, %s, %.1f MB" % (h.min(), h.max(), {k: len(v) for k, v in plants.items()}, sum(os.path.getsize(os.path.join(o, name + e)) for e in (".bin", ".png", ".json")) / 1e6))
+    json.dump(dict(res=RES, x=x0 * 16, y=y0 * 16, w=S[1], h=S[0], sea=min(WET.values()), level=level, rooms={str(n): MAP[n] for n in R}, plants=plants, lows=lows, highs=highs, maze=[n for n in R if n in MAZE | DENSE], made=made, boxes=boxes, needles=needles), open(os.path.join(o, name + ".json"), "w")); print("landscape: heights %.0f .. %.0f, %s, %.1f MB" % (h.min(), h.max(), {k: len(v) for k, v in plants.items()}, sum(os.path.getsize(os.path.join(o, name + e)) for e in (".bin", ".png", ".json")) / 1e6))
     # how exact the ground is under his feet: middle of every walkable cell (on a bush he stands on the bush, so the ground there is its foot)
     m = [abs(h[y * K + K // 2, x * K + K // 2] - hc[y, x]) for y in range(H) for x in range(W) if known[y, x] and not wall[y, x]]; print("landscape: under his feet the middle of a cell is off by %.2f on average, %.1f at most (95%%: %.1f)" % (np.mean(m), max(m), np.percentile(m, 95)))
     if os.environ.get("SHOW"):      # shaded picture from above

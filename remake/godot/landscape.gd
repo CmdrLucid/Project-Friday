@@ -334,6 +334,12 @@ void fragment() {
 		if (c.r > 0.004) {
 			vec3 floor_ = c.b < 0.5 ? textureGrad(dirt, q / 128.0, dx.xz / 128.0, dy.xz / 128.0).rgb : textureGrad(pave, q / 128.0, dx.xz / 128.0, dy.xz / 128.0).rgb;
 			col = mix(col, floor_, c.r * (1.0 - bare * 0.7));
+			if (c.r > 0.5 && c.b < 0.5 && far < 90.0) {      // earth before a drop is worn pale at its edge: ledges and stairs in the shade of a cliff had the colour of the wall behind them (468 503, user 2026-12-27)
+				float here = height(q);
+				float low = min(min(height(q + vec2(6.0, 0.0)), height(q - vec2(6.0, 0.0))), min(height(q + vec2(0.0, 6.0)), height(q - vec2(0.0, 6.0))));
+				float lip = smoothstep(7.0, 13.0, here - low) * smoothstep(0.5, 0.8, c.r) * (1.0 - bare) * smoothstep(90.0, 55.0, far) * step(sea + 2.0, low);      // not along water
+				col = mix(col, vec3(0.72, 0.52, 0.28) * (0.70 + 0.6 * soft(q / 60.0)), lip * 0.60);
+			}
 		}
 		if (c.g > 0.004) { col = mix(col, textureGrad(sand, q / 160.0, dx.xz / 160.0, dy.xz / 160.0).rgb * mix(vec3(0.62, 0.58, 0.50), vec3(1.0), smoothstep(sea + 1.0, sea + 9.0, p.y)), c.g); }      // wet at the water's edge
 	}
