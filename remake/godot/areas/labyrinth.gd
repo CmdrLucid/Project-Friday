@@ -173,13 +173,17 @@ func _boss_leaves() -> void:
 # ---- warp plates in the floor ---------------------------------------------------------------------------------------------------------------------------------------------
 var plates: Array = []                 # [node, place in pads, opened by]
 const OPENS := {404: "56.5", 410: "56.0", 406: "56.0", 359: "never"}      # the plate only lies there once the boss is beaten (TileSwap 1; the one of 406 leads to 411 behind the Spinner)
+const SQUARE := [404, 410, 422]
+const PLATE := {170: "Pad_Hall", 173: "Pad_Hall", 114: "Pad_Nole", 421: "Pad_Nole"}
 func _room_vars() -> Array: return super() + ["plates"]
 func _spawn_foes(base: String) -> void:
 	super(base)
 	_water_things()
 	plates = []
+	if number in SQUARE:                     # four plates side by side, two exits: the two beside them lead there too
+		for p in pads.duplicate(): pads.append([p[0] + Vector2(16, 0), p[1], p[2]])
 	for p in pads:
-		var n := _model(base, {"file": "labyrinth_things/Pad_Labyrinth.glb"})
+		var n := _model(base, {"file": "labyrinth_things/%s.glb" % PLATE.get(number, "Pad_Labyrinth" if number >= 355 else "Pad_Palace")})
 		if n == null: continue
 		world.add_child(n)
 		n.position = _at(p[0].x, p[0].y, p[2])
