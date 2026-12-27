@@ -111,6 +111,37 @@ FILES += ['twinkle_things/Fairy_House_%s.glb' % c for c in ('Rose', 'Sky', 'Gold
 FILES += [N + 'townsfolk/%s.glb' % f for f in ('Man_Red', 'Man_Blue', 'Man_Brown', 'Cook', 'Sailor', 'Woman_Red', 'Woman_Blond', 'Woman_Brown', 'Old_Man_Yellow', 'Old_Woman')]
 FILES += [N + 'monsters/%s_%s.glb' % (f, c) for f, cs in (('Skeleton', ('White', 'Green', 'Violet')), ('Lizard', ('Green', 'Red', 'Blue')), ('Ninja', ('Black', 'Red', 'Violet')), ('Golem', ('Green', 'White', 'Gold')),
           ('Unicorn', ('Blue', 'Red', 'Green')), ('Spectre', ('Gray', 'Orange', 'Purple')), ('Spinner', ('Red', 'White'))) for c in cs] + [N + 'monsters/Gola.glb', 'labyrinth_things/Ifrit.glb']
+# the overview of 158 models (user 2026-12-27: 'A, B, C, F, G Freigabe, H bis auf 158 und 150, Rest Freigabe'); Gaia_Statue, Golden_Statue and EkeEke (above) = Codex's new ones of the same day.
+# Waiting: Detox_Grass, Logs, the four pairs of boots (brunnen_things, labyrinth_items), finale_things/Stair_Step (railing), palace_things/Door_Palace.  Icons of the HUD = renders of our models
+FILES += [N + 'monsters/%s.glb' % f for f in ('Giant_Black', 'Giant_Brown', 'Giant_Violet', 'Knight_Gold', 'Knight_Teal', 'Knight_White', 'Mimic_Black', 'Mimic_Blue', 'Mimic_Brown', 'Mummy_Green', 'Mummy_Red', 'Mummy_White', 'Bone_Heap', 'Bone_Heap_Green', 'Bone_Heap_Violet', 'Hood_Mage_Green', 'Hood_Mage_Red', 'Hood_Mage_Yellow', 'Worm_Blue', 'Worm_Green', 'Worm_Red',)]
+FILES += ['mummy_heap/%s.glb' % f for f in ('Heap_Green', 'Heap_Red', 'Heap_White',)]
+FILES += [N + 'orc/%s.glb' % f for f in ('Orc_dark_red', 'Orc_light_red', 'Orc_yellow',)]
+FILES += [N + 'castle_folk/%s.glb' % f for f in ('Arthur', 'Dexter', 'Gnome', 'Moralis', 'Shopkeeper', 'Skeleton_Priest', 'Soldier',)]
+FILES += [N + 'nole/%s.glb' % f for f in ('Nole',)]
+FILES += [N + 'townsfolk/%s.glb' % f for f in ('Boy', 'Girl',)]
+FILES += ['shrine_folk/%s.glb' % f for f in ('Fara_Stake', 'Gumi_Praying',)]
+FILES += ['blue_ribbon/%s.glb' % f for f in ('Blue_Ribbon',)]
+FILES += ['brunnen_things/%s.glb' % f for f in ('Mind_Repair',)]
+FILES += ['kado/%s.glb' % f for f in ('Magic_Sword', 'Shield_Gem', 'Spear_Pair', 'Step_Stone', 'Sword_Rack',)]
+FILES += ['labyrinth_items/%s.glb' % f for f in ('Gaia_Sword', 'Gola_Fang', 'Gola_Horn', 'Gola_Nail', 'Lantern', 'Venus_Stone',)]
+FILES += ['room_things/%s.glb' % f for f in ('Dahl', 'Armour_Heap', 'Ball', 'Bottle_Tall', 'Cello', 'Disc', 'Gaia_Statue', 'Golden_Statue', 'Jar_Green', 'Jar_Olive', 'Nail_Board', 'Note_Framed', 'Note_Framed_Red', 'Plates', 'Shelf_Plank', 'Sun_Cloth', 'Tapestry', 'Vent_Grid', 'Vent_Strip', 'Window_Low', 'Window_Three',)]
+FILES += ['see_things/%s.glb' % f for f in ('Ice_Sword',)]
+FILES += ['shrine_key/%s.glb' % f for f in ('Key',)]
+FILES += ['gumi_things/%s.glb' % f for f in ('Bunk_Bed', 'Bunk_Ladder', 'Idol_Stone', 'Low_Shelf_2', 'Mat_32x48', 'Mat_64x48', 'Shelf_48',)]
+FILES += ['massan_deco/%s.glb' % f for f in ('Bowl', 'Hanging_Fern',)]
+FILES += ['shrine_kit/%s.glb' % f for f in ('Demon_Emblem', 'Log_Stairs',)]
+FILES += ['shrine_movers/%s.glb' % f for f in ('Ball_Large', 'Ball_Small', 'Block_Great', 'Crate_Iron', 'Door_Locked', 'Door_Shrine', 'Iron_Gate', 'Platform_Drip', 'Platform_Earth', 'Platform_Stone', 'Platform_Stone_Large', 'Platform_Wood', 'Raft', 'Spike_Ball_Large', 'Spike_Ball_Small', 'Switch_Round', 'Switch_Round_On', 'Switch_Square', 'Switch_Square_On',)]
+FILES += ['dock_buildings/%s.glb' % f for f in ('Dock_Bollard', 'Storehouse_A', 'Storehouse_B',)]
+FILES += [N + 'massan_square/%s.glb' % f for f in ('SouthBank', 'WestRock',)]
+FILES += ['outdoor_things2/%s.glb' % f for f in ('Log_Bridge', 'Signpost',)]
+FILES += ['plants_land/%s.glb' % f for f in ('Boulder', 'Pine', 'Shrub',)]
+FILES += ['swamp_things/%s.glb' % f for f in ('Boardwalk_32', 'Boardwalk_48', 'Boardwalk_96', 'Cave_Arch', 'Dead_Stumps', 'Dead_Tree_1', 'Dead_Tree_2', 'Dead_Tree_3', 'Fence_Rustic', 'Gate_Recess', 'Paving', 'Rock_Face', 'Rock_Shelf', 'Stone_Gate', 'Stone_Gate_Open', 'Stone_Gate_Slab', 'Swamp_Reeds_16',)]
+FILES += ['town_houses/%s.glb' % f for f in ('House_Ryuma_Kado',)]
+FILES += ['finale_things/%s.glb' % f for f in ('Gate_Leaf_L', 'Gate_Leaf_R', 'Gola_Claw', 'Gola_Tail', 'Gold_Heap_A', 'Gold_Heap_B', 'Gold_Heap_C', 'Pillar_Foot', 'Pillar_Glass', 'Stair_Gate',)]
+FILES += ['labyrinth_things/%s.glb' % f for f in ('Arch_Kazalt', 'Arch_Labyrinth', 'Arch_Labyrinth_Hot', 'Pad_Labyrinth',)]
+FILES += ['mine_things/%s.glb' % f for f in ('Arch_Mine', 'Cave_In',)]
+FILES += ['palace_things/%s.glb' % f for f in ('Arch_Palace',)]
+FILES += ['hud/%s.png' % f for f in ('Idol_Stone', 'Key', 'Key_Flat', 'Money_Bag')]
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'massan_square/Steps', 'MassanTerrain')
 
 # the outdoor areas of 2026-12-26: woods and Greenmaze, Verla, Destel (user the same day: 'neue Einzelmodelle schonmal hoch'; NOT looked at by him yet, what he does not like is changed later)

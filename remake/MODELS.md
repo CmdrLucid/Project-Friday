@@ -1054,3 +1054,8 @@ FINAL = with material, approved by the user.
 ## Twinkle (2026-12-27, approved)
 - `twinkle_things/Fairy_House_Rose / _Sky / _Gold / _Leaf` (`recipes/twinkle_things.py`): hollow in the rock with a ring of stones, small door with a lit window, bell flower lamp, ivy; placed where the original draws four dark openings in 462. About 11,700 triangles each.
 - `friday/anim02/Fairy_Rose / Fairy_Sky` (`tools/fairy_colours.py`): Friday's figure and clips with other colour tables, her sisters.
+
+## Codex's EkeEke, statue of Gaia and golden statue (2026-12-27, user: 'von Codex neu, bitte holen, einsetzen und hochladen')
+- After the item pictures of the original: EkeEke with hanging berries and the root to the side (7,062 triangles), Gaia with raised hands (9,136), golden angel praying (11,196). Same size, place and names as before: `massan_items/EkeEke.glb`, `room_things/Gaia_Statue.glb`, `Golden_Statue.glb`; icon `hud/EkeEke.png` rendered anew. Scripts of Codex: local `item_review01/` (eke.py, statues.py; there also a new Lithograph, not taken: not asked). Looked at in the menu of the game.
+- Do NOT build these three again with `massan_items.py` / `room_things.py` (they would bring back the old forms). Old files: `lktest/sicherung/codex_dinge_2026-12-27`.
+- The user's look at 158 models the same day: all approved but Detox_Grass and Logs ('sieht komisch aus'), Door_Palace ('noch nicht gut'), the railing of Stair_Step ('passt noch nicht') and the boots that lie about (they look different from the ones Nigel wears).
