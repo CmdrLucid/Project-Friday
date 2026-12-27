@@ -276,3 +276,6 @@ User: the fight feels 'a bit stiff'. Reading the code showed why: hits had no we
 - The SAME files as the Mod Workshop of the classic game: `Mods/music/` (MP3, OGG, WAV), `Mods/music/music.json` (piece -> file, volume, loop), `Mods/switches.json` "music". Left / right = song, X = listen, Y = volume (50 to 150 %), first row = all own songs on / off. The place plays the new song when the menu closes (`_songs_new`); the way back to the classic game runs `tools/musicmod.py` (start_remake.sh, firstrun.py play_both), so it holds there at once.
 - Scenes too (piano 44, Kayla 22, Friday at night 40: castle.gd `_piece`); the piano plays once. Test aid: LANDSTALKER_GODOT_MENU="prev,down,right,ok,shot:x" with LANDSTALKER_GODOT_MODS = a COPY of the folder.
 - The live 19.wav was the user's own song 'Treasure Hunter Nigel' (recorded by mistake 2026-12-24); the original ($13, one round 74.684 s) is in since 2026-12-27, old file `lktest/sicherung/musik_2026-12-27`.
+
+## Teaser (2026-12-27)
+`teaser.tscn` / `teaser.gd` = the film 'Project Friday R', a flight over the whole island, no part of the game; started unseen and cut by `remake/tools/teaser.py`. Single pictures: `LANDSTALKER_GODOT_SHOT=folder` with `LANDSTALKER_GODOT_SEQ=seconds,..` or `LANDSTALKER_GODOT_CLOSE=x,y,z,tx,ty,tz,fov;..` (places on the common map). It prints where the lens comes near the ground.

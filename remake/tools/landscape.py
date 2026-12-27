@@ -219,6 +219,10 @@ def main(name, PART_=None):
         for q in D[n].get("lake", []):
             for y in range(q[2], q[3] + 1):
                 for x in range(q[0], q[1] + 1): core.setdefault((x + T[n][0], y + T[n][1]), (SEA - 26, "w", True, n))
+    for n in R:                      # "lawn" of a room file: [x from, x to, y from, y to, height] in its cells = meadow beyond its map, as high as said: in the gap between two rooms the land sank to the water and the moat of Mercator put out tongues (630, 2026-12-27)
+        for q in D[n].get("lawn", []):
+            for y in range(q[2], q[3] + 1):
+                for x in range(q[0], q[1] + 1): core.setdefault((x + T[n][0], y + T[n][1]), (16.0 * q[4] + T[n][2], "g", True, n))
     for n in R:                      # big buildings that reach beyond the map of their room (castle, city walls): level ground under them; ships: free water
         for i in D[n]["items"]:
             f = i[0]; ship = "Ship" in f or "Pier_" in f; a, b, c, d = box(f)
