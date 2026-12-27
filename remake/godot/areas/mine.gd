@@ -67,6 +67,7 @@ func _went_over(from: int) -> void:
 
 # ---- the lifts ----------------------------------------------------------------------------------------------------------------------------------------------
 var by_lift := ""                      # what the next room is told: vine = he comes up beside the hole outside, lift = he stands on the lift below
+func _made(_l: Dictionary) -> Array: return [18.0, 2.2, 6.8, -1.0]      # its iron ladders stand out far
 func _pack() -> Dictionary:
 	var j := super()
 	j.erase("lift")

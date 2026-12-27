@@ -21,8 +21,9 @@ func _tile_swap(n: int, d: Dictionary) -> void:
 
 # ---- ladders that lead into the room above or below (803 804 805: RoomClimbDestination / RoomFallDestination) ----------------------------------------------------
 var rail_to := ""
+func _made(l: Dictionary) -> Array: return [minf(float(l.top), 240.0) - float(l.top) + 16.0, 2.2, 6.8, -1.0]      # recipes/areas/klein.py
 func _climbing(d: Vector2, jump: bool) -> bool:
-	if leaving != "" and not rail.is_empty(): return true
+	if leaving != "" and not rail.is_empty(): return _climb_away()
 	if not rail.is_empty() and climb_way == "climb" and not number in [663]:
 		var push := d.dot(Vector2(rail.dir[0], rail.dir[1]))
 		if int(rail.get("up", -1)) >= 803 and pos.z > float(rail.top) - 64.0 and push > 0.3: return _climb_to(int(rail.up), "up")

@@ -42,7 +42,7 @@ func _read_room() -> void:
 		if int(e.type) == 139: e.type = 119      # looks like the others and cannot be broken either (its record is not hostile)
 	ladders = []
 	for l in data.get("ladders", []):
-		ladders.append({"x": float(l.x), "y": float(l.y), "dir": [int(l.dx), 0], "low": float(l.low), "top": float(l.top), "up": int(l.up), "down": int(l.down), "vine": bool(l.vine), "near": float(l.get("near", 2.0)), "post": float(l.get("post", 54.0))})
+		ladders.append({"x": float(l.x), "y": float(l.y), "dir": [int(l.dx), 0], "low": float(l.low), "top": float(l.top), "up": int(l.up), "down": int(l.down), "vine": bool(l.vine), "near": float(l.get("near", 2.0))})
 
 func _open_sky() -> bool: return number == 226
 func _built(n: int) -> bool: return n != 226 and super(n)      # its ground is an outdoor one, the room itself is one of ours
@@ -191,8 +191,9 @@ func _exits() -> void:
 	super()
 
 # ---- ladders and the vine: climb.gd, over the edge of the picture into the next room -----------------------------------
+func _made(l: Dictionary) -> Array: return [-8.0, 0.0, 6.8, -1.0] if number in [185, 186] else IRON      # 185 186: before the moss of the wall, the plane is that of the rungs
 func _climbing(d: Vector2, jump: bool) -> bool:
-	if leaving != "" and not rail.is_empty(): return true
+	if leaving != "" and not rail.is_empty(): return _climb_away()
 	var r := super(d, jump)
 	if r and climb_way == "climb" and not rail.is_empty() and leaving == "":
 		if int(rail.get("up", -1)) >= 0 and pos.z > rail.top - 40.0 and d.dot(Vector2(rail.dir[0], rail.dir[1])) > 0.3:

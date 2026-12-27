@@ -41,7 +41,7 @@ LOOKS["grotto"] = dict(LOOKS["well"], glow=8, vines=22, moss=.75, deep_c=[.004, 
 WELL_LEVEL.update({805: -10.0, 803: 170.0, 804: 170.0})
 # Twinkle, the home of the fairies (462, area verla; user 2026-12-27): still water close below, much moss, many small lights; the four doors of the original's wall lie in hollows of the rock (recipes/twinkle_things.py),
 # behind the ladder the rock stands upright, where it leads out some light of the day falls in
-LOOKS["twinkle"] = dict(LOOKS["grotto"], low=30, thorns=7, glow=70, vines=48, moss=.95, shafts=1, deep_c=[.020, .022, .050], mid_c=[.040, .050, .095], swell_c=[.075, .095, .150], glint_c=[.85, .75, 1.0], up_c=[.16, .13, .26], fog=[.030, .034, .040], roof=[.020, .028, .026], dark=[.008, .012, .012],
+LOOKS["twinkle"] = dict(LOOKS["grotto"], low=30, thorns=7, glow=9, vines=48, moss=.95, shafts=1, deep_c=[.020, .022, .050], mid_c=[.040, .050, .095], swell_c=[.075, .095, .150], glint_c=[.85, .75, 1.0], up_c=[.16, .13, .26], fog=[.030, .034, .040], roof=[.020, .028, .026], dark=[.008, .012, .012],
                         ambient=[.80, .84, .86], sun=[1.0, .97, .92], shaft=[1.0, .96, .80], mist=[.20, .20, .27], dust=[1.0, .86, .96], tint=[.98, 1.06, .96], caps=[[1.0, .42, .70], [.42, .70, 1.0], [1.0, .78, .32]])
 NICHES = {462: [("W", 242.0, 48.0), ("W", 316.0, 48.0), ("N", 130.0, 48.0), ("N", 206.0, 48.0)]}      # side, place along the wall, height: measured on the drawing (openings 20 wide)
 UPRIGHT = {462: [(40, 93, 150, 356, 116.0, "x"), (40, 246, 130, 189, 116.0, "y"), (238, 392, 120, 180, 196.0, "y")]}      # x0, x1, y0, y1, height, sharp side: rock that stands upright behind the doors and behind a ladder

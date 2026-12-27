@@ -6,6 +6,7 @@ extends "res://dungeon.gd"
 const LOOK := {   # as OTHER in route.gd: units per pass, distance he strikes from, reach ahead / to the sides, height, sees him from
 	0: {"pace": 0.75, "from": 34.0, "front": 36.0, "side": 15.0, "high": 32.0, "notice": 999.0},       # Miro
 	124: {"pace": 1.1, "from": 0.0, "front": 0.0, "side": 0.0, "high": 40.0, "notice": 999.0}}         # Mir
+func _made(_l: Dictionary) -> Array: return [5.0, 2.0, 7.2, -1.0]      # lib/mirkit.py ladder
 const LIFT_UP := {755: [751, 178.0], 759: [764, 160.0]}      # RoomClimbDestination $00A35A: standing on the lift, higher than the walls (g_RoomMaxHeight): the room above
 const HIS := "game/near/castle_folk/Mir.glb"
 const HIM := "game/near/nigel_study/charm01/Nigel.glb"

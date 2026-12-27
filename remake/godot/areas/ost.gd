@@ -67,8 +67,9 @@ func _tile_swap(n: int, d: Dictionary) -> void:
 
 # ---- up the vine into the open, down through the hole ----
 var climbs_out := false
+func _made(_l: Dictionary) -> Array: return IRON
 func _climbing(d: Vector2, jump: bool) -> bool:
-	if leaving != "" and not rail.is_empty(): return true
+	if leaving != "" and not rail.is_empty(): return _climb_away()
 	var r := super(d, jump)
 	if r and climb_way == "climb" and not rail.is_empty() and leaving == "" and int(rail.get("up", -1)) >= 0 and pos.z > rail.top - 60.0 and d.dot(Vector2(rail.dir[0], rail.dir[1])) > 0.3:
 		climbs_out = true

@@ -84,6 +84,8 @@ func _read_room() -> void:
 	super()
 	for i in ladders.size(): ladders[i].dir = [int(data.ladders[i].dx), int(data.ladders[i].get("dy", 0))]
 
+func _made(_l: Dictionary) -> Array: return WOOD
+
 func _go(to: int, way := Vector2.ZERO) -> void:
 	if to != 461:
 		super(to, way)
