@@ -406,6 +406,13 @@ func tick(g) -> void:
 				d.gone = true
 				d.prog = []
 			_done(g, "")
+		"golems":                         # which stone golems stand here and in the rooms beside this one, and are they seen?
+			var sets := {g.number: [g.things, g.npcs, g.foes]}
+			for k in g.get("rooms_here") if "rooms_here" in g else {}: sets[k] = [g.rooms_here[k].things, g.rooms_here[k].npcs, g.rooms_here[k].foes]
+			for k in sets:
+				for l in sets[k]:
+					for d in l: if int(d.type) in [119, 139, 146, 147, 148, 188, 189, 190, 191]: print("GOLEM %d i %d type %d at %s seen %s" % [k, int(d.get("i", -1)), int(d.type), d.pos, d.get("node") != null and d.node.is_visible_in_tree()])
+			_done(g, "")
 		"exits":
 			for e in g.data.exits: print("EXIT %d at %s zone %s dir %s z %s joined %s" % [int(e.to), e.at, e.zone, e.dir, e.z, g._joined(e)])
 			_done(g, "")
