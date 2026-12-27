@@ -137,15 +137,27 @@ def heap():
 
 # ---- wares ---------------------------------------------------------------------------------------------------------------------------------------------------------
 def grass():
-    """detox grass: a pale bulb with thick fingers of root, a dark green tuft with light tips"""
-    P = Piece("Detox_Grass", 31); g = np.random.default_rng(4); root = plain(P, "root", (222, 140, 100), .7, 0, .1, 4); br = plain(P, "root_dark", (128, 74, 34), .8, 0, .1, 5); w = plain(P, "bulb", (216, 214, 206), .6, 0, .05, 6); G_ = [plain(P, "leaf%d" % k, c, .55, 0, .08, 7 + k) for k, c in enumerate(((16, 78, 40), (32, 140, 34), (60, 186, 48)))]; tip = plain(P, "leaf_tip", (214, 236, 206), .5, 0, .04, 12)
-    P.lathe((0, 0, 0), [(.02, 3.2), (2.6, 3.4), (3.4, 5), (3.0, 7.2), (2.0, 8.8), (1.8, 9.6), (.02, 9.8)], w, 20)
-    for k in range(8):
-        a = tau * k / 8 + .2; L = g.uniform(5.2, 7.4); q = [V3((r * math.cos(a), r * math.sin(a), z)) for r, z in ((1.4, 5.6), (L * .55, 4.6), (L * .9, 2.6), (L, 1.1))]; P.tube(smooth_path(q, 4), list(np.linspace(1.5, 1.15, len(smooth_path(q, 4)))), br if k % 3 == 2 else root, 10); P.blob(q[-1], 1.35, root, (1, 1, .85), 12, 8)
-    for k in range(34):
-        a = g.uniform(0, tau); s = g.uniform(.15, 1.0); L = g.uniform(8, 12.5) * (1.1 - .25 * s); n = 6; d = V3((math.cos(a), math.sin(a), 0)); t = V3((-d.y, d.x, 0)); c = [V3((0, 0, 9)) + d * (L * s * u) + V3((0, 0, L * (1.1 - .55 * s) * (u - .55 * s * u * u))) for u in np.linspace(0, 1, n)]; W = [.9, 1.35, 1.4, 1.1, .7, .06]; sl = G_[int(g.integers(3))]
-        for j in range(n - 1):
-            for up in (0, 1): F = [c[j] - t * W[j], c[j] + V3((0, 0, .35)), c[j + 1] + V3((0, 0, .35)), c[j + 1] - t * W[j + 1]] if up == 0 else [c[j] + V3((0, 0, .35)), c[j] + t * W[j], c[j + 1] + t * W[j + 1], c[j + 1] + V3((0, 0, .35))]; P.face(F, [(0, 0), (1, 0), (1, 1), (0, 1)], tip if j == n - 2 else sl); P.face([p - V3((0, 0, .12)) for p in F[::-1]], [(0, 0), (1, 0), (1, 1), (0, 1)], tip if j == n - 2 else sl)
+    """detox grass after the item picture (second form, user 2026-12-27: the first 'sieht komisch aus', roots like a hand): a full tuft of broad dark leaves that arch outwards, light tips, a pale collar, below it a close bunch of
+    brown roots that taper downwards, rosy at their ends"""
+    P = Piece("Detox_Grass", 31); g = np.random.default_rng(4); w = plain(P, "bulb", (216, 214, 206), .6, 0, .05, 6)
+    def ramp(nm, cols, r, k): return own(P, nm, lambda: material(nm, np.clip(np.stack([np.interp(np.linspace(0, 1, 64), np.linspace(0, 1, len(cols)), [c[q] for c in cols]) for q in range(3)], 1)[:, None, :] * (1 + .05 * np.random.default_rng(k).normal(size=(64, 16, 1))), 0, 255), r))
+    lf = [ramp("leaf%d" % k, c, .5, k) for k, c in enumerate((((8, 58, 34), (14, 92, 44), (30, 140, 44), (214, 238, 200)), ((14, 74, 36), (34, 150, 34), (70, 190, 50), (226, 244, 214))))]; rt = ramp("root", ((92, 52, 20), (150, 92, 34), (186, 116, 58), (232, 164, 134)), .75, 7)
+    P.lathe((0, 0, 0), [(.02, 7.0), (2.6, 7.1), (3.2, 8.2), (2.9, 9.6), (2.2, 10.6), (.02, 10.9)], w, 22); P.blob((0, 0, 6.6), 3.3, rt, (1, 1, .8), 18, 12)
+    for ring, n, R, top in ((0, 7, 4.6, 5.8), (1, 4, 1.9, 6.0)):
+        for k in range(n):
+            a = tau * k / n + ring * .5 + g.uniform(-.12, .12); L = R * g.uniform(.9, 1.1); q = [V3((r * math.cos(a + b), r * math.sin(a + b), z)) for r, z, b in ((1.6, 7.4, 0), (L * .72, top, .05), (L, 3.0, .12), (L * .93, .35 + .5 * ring, .2))]
+            c = smooth_path(q, 5); m = len(c); rr = [1.75 * (1 - .62 * (u / (m - 1)) ** 1.6) for u in range(m)]; up = V3((-math.sin(a), math.cos(a), 0)); rows, uv = [], []
+            for u, (o, r) in enumerate(zip(c, rr)):
+                d = (c[min(u + 1, m - 1)] - c[max(u - 1, 0)]).normalized(); e = d.cross(up).normalized(); rows.append([o + (up * math.cos(f) + e * math.sin(f)) * r for f in np.linspace(0, tau, 13)]); uv.append([(f / 12, .02 + .96 * u / (m - 1)) for f in range(13)])
+            P.grid(rows, uv, rt); P.grid(rows, uv, rt, True); P.blob(c[-1], rr[-1] * 1.02, plain(P, "root_tip", (232, 164, 134), .7, 0, .05, 8), (1, 1, .8), 12, 8)
+    for ring, n, L0, lean in ((0, 9, 13.5, 1.05), (1, 8, 14.0, .66), (2, 5, 14.5, .26)):      # leaves: arch out, gutter along the middle, both sides
+        for k in range(n):
+            a = tau * (k + .5 * (ring % 2)) / n + g.uniform(-.12, .12); L = L0 * g.uniform(.88, 1.08); d, t = V3((math.cos(a), math.sin(a), 0)), V3((-math.sin(a), math.cos(a), 0)); rows, uv = [], []; m = 12
+            c, th = V3((0, 0, 9.6)) + d * 1.0, lean * .45
+            for u in range(m + 1):
+                v = u / m; wd = 1.75 * min(1, .55 + 1.6 * v) * (1 - v ** 3.2) + .03; nrm = d * -math.cos(th) + V3((0, 0, math.sin(th))); rows.append([c + t * (wd * q) + nrm * (.42 * wd * abs(q)) for q in (-1, -.5, 0, .5, 1)]); uv.append([(q / 4, .02 + .96 * v) for q in range(5)])
+                c = c + (d * math.sin(th) + V3((0, 0, math.cos(th)))) * (L / m); th += lean * 1.5 / m
+            back = [[p - (d * -.6 + V3((0, 0, .8))) * .16 for p in r] for r in rows]; s_ = lf[(k + ring) % 2]; P.grid(rows, uv, s_); P.grid(back, uv, s_, True); P.grid(rows, uv, s_, True); P.grid(back, uv, s_)
     return P
 def stone_mat(P): return own(P, "gaia_stone", lambda: (lambda p: material("gaia_stone", p.c * (1 + .10 * p.noise(2.4) + .07 * p.noise(.8))[..., None], .75, normal=p.noise(.8) * .5))(Paint(16, 16, (158, 162, 168), 16, .05, 8)))
 def gaia():

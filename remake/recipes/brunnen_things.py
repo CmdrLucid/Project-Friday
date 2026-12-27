@@ -60,7 +60,7 @@ def mind():
     P.tube([pt(t, 9.55, .95, .02) for t in np.linspace(0, tau, 65)], .5, wh, 12)              # bright edge round the foot
     P.rings([((0, 0, z), r, None) for r, z in ((.05, 10.0), (2.5, 10.0), (2.75, 10.5), (2.45, 11.1), (1.8, 11.4), (1.7, 12.2), (.05, 12.2))], dk, 32)
     P.blob((0, 0, 15.3), 3.8, vi, (1, 1, .94), 32, 22); c = math.cos(math.pi / 4); P.v = [((v[0] - v[1]) * c, (v[0] + v[1]) * c, v[2]) for v in P.v]; return P      # a corner to the viewer
-L = dict(Healing_Boots=boots, Fireproof_Boots=fire, Mind_Repair=mind)
+L = dict(Mind_Repair=mind)      # the boots: worn_boots.py since 2026-12-27 (boots(), fire() = the first form)
 for n, f in L.items():
     if ONLY and n not in ONLY.split(","): continue
     P = f(); o = P.build(38); G.export(o, P.name); objs.append(o)

@@ -62,11 +62,20 @@ def lantern():   # a ball of glass, a red flame in it, golden shoulders like a r
     P.rings([((0, 0, z), r, None) for r, z in ((3.3, 2.2), (4.9, 4.0), (5.5, 6.4), (5.0, 8.8), (3.6, 10.4))], gl, 28)
     P.rings([((0, 0, z), r, None) for r, z in ((.05, 2.4), (1.6, 3.4), (2.2, 5.0), (1.7, 6.8), (.7, 8.6), (.05, 9.6))], fl, 16); P.rings([((0, -.9, z), r, None) for r, z in ((.05, 3.2), (.95, 4.0), (1.35, 5.0), (.9, 6.2), (.05, 7.4))], he, 14)
     P.rings([((0, 0, z), r, None) for r, z in ((3.4, 10.2), (6.6, 10.0), (6.8, 10.5), (4.6, 11.6), (2.6, 13.0), (1.6, 14.2), (.05, 14.5))], au, 32); P.tube([V3((2.0 * math.cos(a), 0, 16.3 + 2.0 * math.sin(a))) for a in np.linspace(0, tau, 25)[:-1]], .5, au, 9, closed=True); return P
-def logs():      # one stout piece of the tree, its bark red brown, both cuts pale, the stub of a bough
-    P = Piece("Logs", 47); ba = own(P, "logs_bark", lambda: G.wood("logs_bark", (134, 66, 32), 2, 47, 512, .95, 1.8)); en = own(P, "logs_end", lambda: G.wood("logs_end", (206, 134, 40), 1, 48, 256, .8, .5)); T = np.linspace(0, tau, 25); g = np.random.default_rng(47); wob = g.uniform(-1, 1, (7, 25)); wob[:, 24] = wob[:, 0]; Y = np.linspace(-10.5, 10.5, 7)
-    R = [[V3(((4.6 + .35 * w[i]) * math.cos(t), y, 4.7 + (4.4 + .35 * w[i]) * math.sin(t))) for i, t in enumerate(T)] for y, w in zip(Y, wob)]; P.grid(R, [[(y / 24, i / 12) for i in range(25)] for y in Y], ba)
-    for r, s in ((R[0], 1), (R[-1], -1)): c = V3((0, r[0].y, 4.7)); [P.face([c, r[i], r[i + 1]] if s > 0 else [c, r[i + 1], r[i]], [(.5, .5), (.5 + .4 * math.cos(T[i]), .5 + .4 * math.sin(T[i])), (.5 + .4 * math.cos(T[i + 1]), .5 + .4 * math.sin(T[i + 1]))], en) for i in range(24)]
-    P.tube([V3((3.0, 1.0, 7.0)), V3((6.0, 2.4, 9.6)), V3((8.0, 3.2, 11.0))], [1.7, 1.4, 1.2], ba, 12); P.blob((8.05, 3.25, 11.05), 1.12, en, n=12, m=8); return P
+def logs():      # after the item picture (second form, user 2026-12-27: the first 'sieht komisch aus': its bark was seen from inside): one stout piece of the tree standing askew, red brown furrowed bark, both cuts ochre with rings, the stub of a bough at its right
+    P = Piece("Logs", 47); ba = own(P, "logs_bark", lambda: G.wood("logs_bark", (138, 64, 30), 2, 47, 512, .95, 1.8)); en = [plain(P, "logs_ring%d" % k, c, .8, 0, .06, 480 + k) for k, c in enumerate(((214, 142, 46), (176, 104, 30)))]; g = np.random.default_rng(47); n = 40; m = 22
+    ph = g.uniform(0, tau, 5); M = Matrix.Translation((0, 0, 0)) @ Matrix.Rotation(math.radians(13), 4, "Y"); lum = lambda t, v: 5.3 + .75 * (1 - v) ** 4 + .34 * math.sin(3 * t + ph[0] + 1.2 * v) + .30 * abs(math.sin(5.5 * t + ph[1] + .8 * math.sin(4 * v + ph[2]))) + .16 * math.sin(17 * t + 5 * v + ph[3])
+    H = lambda t, v: 21.0 * v + (1.3 * math.cos(t - .6) * v if v > .5 else 0); pt = lambda t, v, k=1.0: M @ V3((lum(t, v) * k * math.cos(t), lum(t, v) * k * math.sin(t), max(H(t, v), 0) + 1.5))
+    T = [tau * q / n for q in range(n)] + [0.0]; rows = [[pt(t, v / m) for t in T] for v in range(m + 1)]; uv = [[(q / 20, v / m * .9) for q in range(n + 1)] for v in range(m + 1)]
+    def out(rows, uv, s, o):      # looks away from the point o
+        a, b, c = V3(rows[0][0]), V3(rows[0][1]), V3(rows[1][0]); P.grid(rows, uv, s, (b - a).cross(c - a).dot(a - V3(o)) < 0)
+    k0 = len(P.f); out(rows, uv, ba, M @ V3((0, 0, 8)))
+    for v, z in ((0, 40), (1, -40)):
+        K = [1.0, .93, .84, .74, .63, .51, .38, .25, .12, .002]
+        for q in range(len(K) - 1): out([[pt(t, v, K[q]) for t in T], [pt(t, v, K[q + 1]) for t in T]], [[(.5, .5)] * (n + 1)] * 2, en[0 if q and q % 2 else 1], M @ V3((0, 0, z)))
+    a, b = M @ V3((4.0, -1.4, 11.5)), M @ V3((10.6, -2.4, 15.6)); P.tube([a, a.lerp(b, .5) + V3((0, 0, -.4)), b], [2.5, 1.9, 1.75], ba, 16); d = (b - a).normalized(); e = d.orthogonal().normalized(); f = d.cross(e)
+    for q, r in enumerate((1.78, 1.25, .7)): P.face([b + d * (.05 + .04 * q) + (e * math.cos(x) + f * math.sin(x)) * r for x in np.linspace(0, tau, 17)[:-1]], [(.5, .5)] * 16, en[(q + 1) % 2])
+    return P
 def stuff(P): return plain(P, "gola_bone", (204, 134, 14), .28, .25, .03, 440), plain(P, "gola_steel", (92, 130, 132), .3, .55, 0, 441), plain(P, "gola_violet", (48, 18, 96), .35, 0, 0, 442), plain(P, "gola_cord", (150, 96, 16), .8, 0, 0, 443)
 def cord(P, a, b, out, s): a, b = V3(a), V3(b); P.tube([a.lerp(b, u) + V3(out) * math.sin(math.pi * u) for u in np.linspace(0, 1, 19)], .34, s, 8)
 def cap(P, z, r, st, vi): P.rings([((0, 0, a), b, None) for b, a in ((.05, z), (r, z), (r + .55, z + .6), (r + .5, z + 1.6), (r - .1, z + 2.1))], st, 24); P.rings([((0, 0, a), b, None) for b, a in ((r - .1, z + 2.0), (r + .2, z + 2.6), (r - .4, z + 4.2), (.05, z + 4.9))], vi, 24); P.tube([V3((0, 1.0 * math.cos(q), z + 5.6 + 1.0 * math.sin(q))) for q in np.linspace(0, tau, 17)[:-1]], .34, st, 8, closed=True)
@@ -83,7 +92,8 @@ def venus():     # a heavy ring of steel, a great ball of amber sunk into it
     P.tube([V3((5.2 * math.cos(a), 0, 5.9 + 5.2 * math.sin(a))) for a in np.linspace(0, tau, 41)[:-1]], 1.35, st, 14, closed=True); P.lathe((0, 0, 10.0), [(.02, 0), (3.0, .1), (3.9, 1.0), (3.9, 1.9), (3.3, 2.2), (.02, 2.2)], dk, 26); P.blob((0, 0, 13.0), 3.7, am, (1, 1, .86), 26, 16)
     for q in (-1, 1): P.blob((q * 4.3, 0, 10.0), 1.15, st, n=14, m=9)
     return P
-L = dict(Gaia_Sword=gaia, Iron_Boots=iron, Spike_Boots=snow, Lantern=lantern, Logs=logs, Gola_Nail=nail, Gola_Horn=horn, Gola_Fang=fang, Venus_Stone=venus)
+L = dict(Gaia_Sword=gaia, Lantern=lantern, Logs=logs, Gola_Nail=nail, Gola_Horn=horn, Gola_Fang=fang, Venus_Stone=venus)
+# the boots: worn_boots.py since 2026-12-27 (iron(), snow() = the first form)
 for n, f in L.items():
     if ONLY and n not in ONLY.split(","): continue
     try: P = f(); o = P.build(38); G.export(o, P.name); objs.append(o)

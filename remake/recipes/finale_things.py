@@ -8,11 +8,19 @@ from homeprops import Piece
 from mathutils import Matrix, Vector as V3
 G.start(); G.SMALL = True
 import finalekit as K
+import numpy as np
+from joinery import own, plain
+def rail(P, sx):      # wrought iron after the drawing of 421 (user 2026-12-27: the railing 'passt noch nicht'): no bar, one great curl after the other, two to a step; each rises out of a small one at its foot, runs under itself, up, over and in
+    m = own(P, "fin_rail", lambda: G.material("fin_rail", np.ones((8, 8, 3)) * np.array((26, 92, 146), float), .30, .55)); x = sx * 24.3; T = np.linspace(0, 1, 74); a0 = math.radians(205)
+    for y0 in (18.0, 50.0):
+        z0 = 34.6; pt = lambda u: (a0 + u * math.radians(830), 15.0 * (1 - u) ** .8 + 1.9 * u + 5.2 * math.exp(-9 * u))
+        W = [V3((x, y0 + r * math.cos(a), z0 + r * math.sin(a))) for a, r in map(pt, T)]; b = W[0]; d = (W[1] - W[0]).normalized(); c = b + V3((0, d.z, -d.y)) * -3.5      # the small curl turns the other way, off the beginning of the great one
+        q = math.atan2(b.z - c.z, b.y - c.y); small = [V3((x, c.y + 3.5 * (1 - .72 * u) * math.cos(q + 7.4 * u), c.z + 3.5 * (1 - .72 * u) * math.sin(q + 7.4 * u))) for u in np.linspace(1, 0, 24)]
+        P.tube(small[:-1] + W, [.42 + .5 * k / 23 for k in range(23)] + [.95 + .45 * math.sin(math.pi * min(1, u * 1.6)) - .5 * u for u in T], m, 9); P.blob(W[-1], 1.25, m, n=12, m=8); P.blob(small[0], .75, m, n=10, m=7)
+        foot = min(W, key=lambda v: v.z); P.rings([((x, foot.y, z), r, None) for r, z in ((2.3, 16.6), (2.3, 17.5), (1.5, 18.1), (1.0, foot.z))], m, 14)      # held on the edge of the step
 def step():
     P = Piece("Stair_Step", 5); P.box(-24, 24, 0, 65, 0, 16, .6, K.slate(P), "x", 64); P.box(-25.2, -23.4, -.6, 65, -8, 17.2, .5, K.teal(P), "y", 32); P.box(23.4, 25.2, -.6, 65, -8, 17.2, .5, K.teal(P), "y", 32); P.box(-24, 24, -1.0, 2.2, 14.2, 16.5, .5, K.teal(P), "x", 32); P.box(-24, 24, 0, 65, -10, .5, .4, K.teal(P), "x", 32)
-    for sx in (-1, 1):
-        for y, z, r, t in ((14, 22.5, 10.5, 1), (46, 25.5, 8.0, -1)): K.curl(P, sx * 25.4, y, z, r, t)
-        P.tube([V3((sx * 25.4, y, z)) for y, z in ((0, 14.6), (22, 20.0), (40, 19.6), (64, 30.4))], .9, K.iron(P), 6)
+    for sx in (-1, 1): rail(P, sx)
     return P
 def gate():
     P = Piece("Stair_Gate", 6); s, d = K.slate(P), K.teal(P); g = K.gold(P)
