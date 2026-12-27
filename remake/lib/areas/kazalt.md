@@ -32,3 +32,10 @@ Four figures (types 112, 118, 128, 79) act one after the other through the flags
 - 486 -> 148 has to be opened (destel.md); 148 plays the scene with the bird when he comes from 486 (route.gd `_arrive_here`).
 - The exits 165 -> 170 and 165 -> 171 do not exist in the remake yet.
 - Whether King Nole's cave can be walked from 148 to 165 a second time (raft rides, falling blocks) is not checked.
+
+## King Nole's cave the second time (user 2026-12-27; read and watched in the running original)
+- Once 42.6 is set (Eye of Gola) the table $00A3D8 swaps 149 151 153 157 144 146 159 163 165 for 150 152 154 158 145 147 160 164 166: same maps, now with enemies. Not in the remake yet: `dungeon_room.py` gives the rooms of NOLE no "variants".
+- 160: the six plates lie low (64), the ball sticks in the pit (cells 12 .. 13, 38 .. 39, z 0, top 32 = level with the floor before it). He walks over it and over the two blocked cells (12, 40) (13, 40) (height 2) to the chest: in the original without a jump. In the remake those two cells must be free in 160 and stay shut in 159.
+- The chest there: content byte 62 = Life Stock in the running game (US ROM), not a key. The content table of the reader gives 63 for the versions: it has to use the number of the first version (159 -> 31).
+- Way on: key door 159 (12, 30) -> 161 -> 163 -> 165 -> 170. No chest in the cave and no enemy (EnemyStats) gives a key: WHERE THE KEY COMES FROM IS OPEN.  165 has the platform 93 (falls and comes back) and two gates 104 that open when all enemies are beaten.
+- FIXED here: 159 all six plates lose their hold in the same pass as soon as one does (TA_00 $010F56; acts.gd `_all_give_way`); the great ball (type 20) gives no help of 4 units to a jump (dungeon.gd `step`), he cannot get over it. Robot: before / after, `lktest/aussen/kazalt/skripte/weg.sh`.

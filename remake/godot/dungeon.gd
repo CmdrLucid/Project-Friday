@@ -573,6 +573,7 @@ func _add_thing(base: String, e: Dictionary) -> void:
 	var d := {"kind": "thing", "i": int(e.i), "type": t, "pos": p, "prev": p, "home": p, "half": float(e.half), "tall": float(e.tall), "height": float(e.tall), "dir": int(e.dir), "face": 0.0, "speed": float(e.speed), "prog": e.prog, "pc": 0, "left": -1.0,
 		"on": not e.hidden, "show": 0.0 if e.hidden else 1.0, "gone": false, "foe": e.foe, "stats": e.get("stats", [0, 1, 0]), "grav": not e.fly and t in [18, 19, 20, 22], "fall": 0, "act": "", "lift": t == 22, "door": t in GATES, "lock": "", "spin": 0.0,
 		"start": p, "was_hidden": e.hidden, "pressed": false, "shift": Vector3.ZERO, "flash": 0, "talk": -1, "talking": false, "mode": "thing"}
+	if t == 20: d["step"] = 0.0             # the great ball is 32 high, his jump 28: without the help of 4 units he does not get over it (user 2026-12-27, as in the original)
 	if number == 15 and t == 19: d.shift = Vector3(-16, -16, -16)      # they run on the floor of the hall below: seen on the slanted picture that is the same place
 	things.append(d)
 	slot[d.i] = d

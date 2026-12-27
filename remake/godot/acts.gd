@@ -152,7 +152,7 @@ func _slot_beaten(i: int) -> bool:
 func _condition(n: int, d: Dictionary) -> bool:
 	var c := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
 	match n:
-		0: return range(6).any(func(i): return slot.has(i) and slot[i].type == 21 and slot[i].pos.z < slot[i].home.z - 0.5)      # 159: the ground gives way, the ball rolls
+		0: return _all_give_way()                                                  # 159: the ground gives way, the ball rolls
 		1: return _on_top(d)
 		30: return not _on_top(d)
 		2: return _alive() == 0
@@ -168,6 +168,13 @@ func _condition(n: int, d: Dictionary) -> bool:
 		13: return c.y <= 22 and pos.z >= 31.0
 		14: return c.x >= 16 and c.x <= 18 and c.y >= 7 and c.y <= 10 and pos.z > 47.0 and grounded
 	return false
+
+# 159, TA_00 $010F56: as soon as ONE of the six plates has lost its hold all six lose it in the same pass, else the ball hangs on those he did not tread on (user 2026-12-27; seen in the running original: all six at 71, 64)
+func _all_give_way() -> bool:
+	var six := range(6).filter(func(i): return slot.has(i) and slot[i].type == 21)
+	if not six.any(func(i): return slot[i].grav): return false
+	for i in six: slot[i].grav = true
+	return true
 
 func _run(d: Dictionary) -> void:          # one pass of its program
 	var beat := _tempo()
