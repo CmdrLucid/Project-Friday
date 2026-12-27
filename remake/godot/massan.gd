@@ -1961,35 +1961,23 @@ func _music_piece() -> String:        # dungeon.gd: another place, another piece
 	return MUSIC_PIECE
 
 # the piece of music of a place: [stream, loudness], [] = none; also called beside the game (route.gd), so nothing of the scene is touched here
-static func _song(base: String, piece_no: String) -> Array:
-	var mods: String = preload("res://where.gd").mods()      # default: the repository's landstalker/Mods, the launcher's folder
-	var cfg_path := mods.path_join("music/music.json")
-	if FileAccess.file_exists(cfg_path):
-		var cfg = JSON.parse_string(FileAccess.get_file_as_string(cfg_path))
-		var piece = cfg.get("pieces", {}).get(piece_no) if cfg is Dictionary else null
-		if piece is Dictionary:
-			var f: String = mods.path_join("music").path_join(piece.get("file", ""))
-			var stream: AudioStream = null
-			if f.to_lower().ends_with(".mp3"):
-				stream = AudioStreamMP3.load_from_file(f)
-			elif f.to_lower().ends_with(".ogg"):
-				stream = AudioStreamOggVorbis.load_from_file(f)
-			if stream:
-				stream.set("loop", true)
-				stream.set("loop_offset", float(piece.get("loop_start", 0.0)))
-				print("massan: music ", f)
-				return [stream, linear_to_db(max(float(piece.get("volume", 100)), 1.0) / 100.0) - 6.0]
-	var folder := base.path_join("music")      # no own song for it in Mods: the original piece, recorded from the user's game (tools/game_music.py)
-	var book = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("music.json"))) if FileAccess.file_exists(folder.path_join("music.json")) else null
-	var e = book.get(piece_no) if book is Dictionary else null
-	if e is Dictionary and FileAccess.file_exists(folder.path_join(e.file)):
-		var w := AudioStreamWAV.load_from_file(folder.path_join(e.file))
-		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		w.loop_begin = int(e.loop_begin)
-		w.loop_end = int(e.loop_end)
-		print("massan: original music ", e.file)
-		return [w, -7.0]
-	return []
+const Songs := preload("res://songs.gd")
+static func _song(base: String, piece_no: String) -> Array:      # an own song of Mods/music comes first (songs.gd, page Mods of the menu), else the original piece
+	var s := Songs.own(int(piece_no))
+	return s if not s.is_empty() else Songs.original(base, int(piece_no))
+
+func _songs_new() -> void:                  # another song was chosen in the menu
+	songs_read.clear()
+	if music != null: music.queue_free()
+	music = null
+	var song := _kept_song(preload("res://where.gd").assets(), _music_piece())
+	if song.is_empty(): return
+	music = AudioStreamPlayer.new()
+	music.bus = "Music"
+	music.stream = song[0]
+	music.volume_db = song[1]
+	add_child(music)
+	music.play()
 
 static var songs_read := {}                 # piece -> its song, read once (the last few)
 func _kept_song(base: String, piece: String) -> Array:

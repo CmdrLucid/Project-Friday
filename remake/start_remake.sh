@@ -9,4 +9,8 @@ export LANDSTALKER_GODOT_MODS="${LANDSTALKER_GODOT_MODS:-$CLASSIC_DIR/Mods}"
 [ $# -gt 0 ] && export LANDSTALKER_REMAKE_BACK=1                    # there is a title screen to go back to
 FULL=""; [ "$(cat "$HOME/.landstalker_fullscreen" 2>/dev/null)" = 1 ] && FULL="--fullscreen"      # as the classic game is set
 "$GODOT" --path remake/godot $FULL res://slots.tscn
-if [ $? = 10 ] && [ $# -gt 0 ]; then cd "$CLASSIC_DIR" && exec "$@"; fi
+if [ $? = 10 ] && [ $# -gt 0 ]; then
+  cd "$CLASSIC_DIR" || exit
+  python3 tools/musicmod.py build/lang "$LANDSTALKER_GODOT_MODS" || echo "musicmod: own songs not brought up to date (the game starts anyway)"      # songs chosen in the menu of the remake (page Mods)
+  exec "$@"
+fi

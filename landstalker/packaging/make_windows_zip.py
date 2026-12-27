@@ -142,6 +142,7 @@ def main():
                                    "--only-binary=:all:", "-d", wheels, NUMPY])
         with zipfile.ZipFile(glob.glob(os.path.join(wheels, "numpy-*.whl"))[0]) as z:
             z.extractall(sp)
+        import remake_part; remake_part.make(os.path.join(pkg, "remake"), "windows")
 
     # licences + notices
     lic = os.path.join(pkg, "licenses")
@@ -158,6 +159,11 @@ def main():
     copy(os.path.join(mzdir, "LICENSE"), os.path.join(lic, "miniz-LICENSE-MIT.txt"))   # the launcher's unzip code (one-file exe)
     for n in glob.glob(os.path.join(sp, "capstone-*.dist-info", "LICENSE*")):
         copy(n, os.path.join(lic, "capstone-LICENSE-BSD.txt"))
+    if a.remake:                           # licences of what the remake brings along: Godot (MIT, with its parts), numpy (BSD, from its wheel)
+        import zipfile as zf_
+        with zf_.ZipFile(sorted(glob.glob(os.path.join(wheels, "numpy-*.whl")))[0]) as z:
+            open(os.path.join(lic, "numpy-LICENSE-BSD.txt"), "wb").write(z.read(next(n for n in z.namelist() if n.endswith(".dist-info/LICENSE.txt"))))
+        copy(os.path.join(HERE, "Godot-LICENSE-MIT.txt"), os.path.join(lic, "Godot-LICENSE-MIT.txt"))
     pylic = os.path.join(py, "LICENSE.txt")
     if os.path.isfile(pylic):
         copy(pylic, os.path.join(lic, "Python-LICENSE-PSF.txt"))

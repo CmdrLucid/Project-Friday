@@ -524,15 +524,11 @@ func _piece(what: String) -> void:       # the music of a scene (assets/music, t
 	hush = 0
 	if what == "": return
 	var id: String = {"piano": "44", "kayla": "22", "night": "40"}[what]
-	var folder := _assets().path_join("music")
-	var book = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("music.json")))
-	if not book is Dictionary or not book.has(id): return
-	var w := AudioStreamWAV.load_from_file(folder.path_join(book[id].file))
-	w.loop_mode = AudioStreamWAV.LOOP_DISABLED if book[id].get("once", false) else AudioStreamWAV.LOOP_FORWARD      # the piece at the piano has an end
-	w.loop_begin = int(book[id].loop_begin)
-	w.loop_end = int(book[id].loop_end)
-	own_piece.stream = w
-	own_piece.volume_db = -6.0
+	var song := _song(_assets(), id)      # an own song of Mods/music, else the original
+	if song.is_empty(): return
+	if id == "44": song[0].set("loop", false)      # the piano has an end, with an own song too (as the classic game does it)
+	own_piece.stream = song[0]
+	own_piece.volume_db = song[1] + 1.0
 	own_piece.bus = "Music"
 	if own_piece.get_parent() == null: add_child(own_piece)
 	own_piece.play()

@@ -340,7 +340,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_MODEL_GRID` (tools/patch_model.py) - LANDSTALKER_MODEL_AT="f1,f2" toggles at those frames (headless tests); LANDSTALKER_MODEL_GRID=0 hides the grid. [docs: HANDOFF, INDEX]
 - `LANDSTALKER_MODEL_LOG` (tools/patch_model.py) - Env LANDSTALKER_MODEL=1 switches it on (off by default, debug aid); LANDSTALKER_MODEL_LOG=N prints, every N frames, per entity the game's screen position and the model's (they must agree). [docs: FORMATS]
 - `LANDSTALKER_MODS` (tools/animmodpack.py, tools/modimport.py, tools/modlayer.py, firstrun.py) - firstrun.py sets LANDSTALKER_MODS for the packages (mods_for_app()); without it: <this tools folder>/../Mods. [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, MODDING, MOD_WORKSHOP_PLAN]
-- `LANDSTALKER_MUSICMOD` (tools/musicmod/musicmod.c) - LANDSTALKER_MUSICMOD=0: own songs off (the original music) [docs: HANDOFF, MODDING]
+- `LANDSTALKER_MUSICMOD` (tools/musicmod/musicmod.c) - LANDSTALKER_MUSICMOD=0: own songs off (the original music) [docs: HANDOFF, LESSONS, MODDING]
 - `LANDSTALKER_MUSICMOD_DAT` **(test aid)** (tools/musicmod/musicmod.c) - test aid: another musicmod.dat (never rewritten) [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_MUSICMOD_LOG` **(test aid)** (tools/musicmod/musicmod.c) - test aid: print what the own music does [docs: DEBUGGING, HANDOFF, LESSONS]
 - `LANDSTALKER_NAMES` (tools/patch_lang.py) - (Options > Names; ~/.landstalker_names, env LANDSTALKER_NAMES): loads <code>.jpn.bin instead of <code>.bin, and for English the generated en.jpn.bin (the original text with the names swapped) */
@@ -378,7 +378,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_OSHOT` **(test aid)** (tools/patch_subpix.py) - LK_SSHARP v1 test aid [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]
 - `LANDSTALKER_OSHOT_FX` (tools/patch_subpix.py) - (no comment at the read) [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_OSHOT_SIZE` **(test aid)** (tools/patch_modws.py, tools/patch_roommap.py, tools/patch_subpix.py) - Test aid: LANDSTALKER_WSSHOT=f1,.. writes wsshot_FRAME.png (LANDSTALKER_OSHOT_SIZE; LANDSTALKER_WSSHOT_TAB 0..6 (6 = Animations), LANDSTALKER_WSSHOT_SEL row, [docs: DEBUGGING, INDEX, MAP]
-- `LANDSTALKER_OWN` (tools/patch_own.py) - default On since 2026-10-22 (user: 'mach den eigenen renderer zum standard'); a saved ~/.landstalker_own wins [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, SOUND_PLAN]
+- `LANDSTALKER_OWN` (tools/patch_own.py, remake/tools/player_game.py) - default On since 2026-10-22 (user: 'mach den eigenen renderer zum standard'); a saved ~/.landstalker_own wins [docs: DEBUGGING, HANDOFF, INDEX, LESSONS, SOUND_PLAN]
 - `LANDSTALKER_OWNFIG_LOG` **(test aid)** (tools/patch_ownfig.py) - test aid: talk probes / layer builds [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_OWNFIG_NOTOP` **(test aid)** (tools/patch_ownfig.py) - test aid: v9 drawing (no top rule), for before / after pictures [docs: HANDOFF, INDEX]
 - `LANDSTALKER_OWNFOE_ANIMLOG` **(test aid)** (tools/patch_ownfoe.py) - test aid: one line per game pass, every live enemy of every page: page.slot:centre x,y anim +24 frame +26 action +2C flags2 +0C +0A (finds enemies that move without their walk frames) [docs: DEBUGGING, HANDOFF, INDEX, LESSONS]

@@ -814,19 +814,109 @@ def paint_templates(rom, work):
         subprocess.Popen([sys.executable, tool, rom, os.environ["LANDSTALKER_MODS"]], cwd=work, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, env=env, **more)
 
 
-def play_both(game, cwd, remake, env):
-    """classic game and remake in turn: each ends with its code when the other one is wanted; no shell script, so the same on Windows"""
+def need_numpy(log):
+    """the ROM tools of the remake need numpy: the system's, else the wheel of the package for this python, unpacked into OUR python folder (as capstone; no pip needed)"""
+    pylib = os.path.join(DATA, "pylib")
+    env = dict(os.environ); env["PYTHONPATH"] = pylib + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    there = lambda: subprocess.run([sys.executable, "-c", "import numpy"], capture_output=True, env=env).returncode == 0
+    if there():
+        return env
+    import zipfile
+    whl = glob.glob(os.path.join(HERE, "vendor", "wheels", "numpy-*-cp%d%d-*.whl" % sys.version_info[:2]))
+    if whl:
+        log.write("unpack %s -> %s\n" % (whl[0], pylib))
+        os.makedirs(pylib, exist_ok=True)
+        with zipfile.ZipFile(whl[0]) as z:
+            z.extractall(pylib)
+    elif subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--target", pylib, "numpy"], stdout=log, stderr=log).returncode:
+        raise RuntimeError("The remake needs the python module 'numpy', and this package has none for Python %d.%d. Install it with your system's package manager (python3-numpy)." % sys.version_info[:2])
+    if not there():
+        raise RuntimeError("The python module 'numpy' could not be loaded, see remake.log.")
+    return env
+
+
+REMAKE_SPACE = 9 << 29     # 4.5 GB: models and rooms unpacked (about 1.8 GB), what is written in between (1.6 GB, removed again), music, sounds
+
+
+def prepare_remake(ui, rom, exe, env):
+    """the first time REMAKE is picked: unpack the models and rooms of the package (remake/remake.pack, remake/tools/ship.py) and make the rest from the player's own ROM (remake/tools/player_data.py: programs of the rooms, texts, letters,
+    sounds, music, opening).  Everything goes to <build folder>/remake/.  -> environment of the remake, None = cancelled or failed (then the title screen comes back)"""
+    pack = os.path.join(HERE, "remake", "remake.pack")
+    if not os.path.isfile(pack):
+        return env                      # a source checkout: the remake finds its folders itself (remake/godot/where.gd)
+    base = os.path.join(DATA, "remake"); assets = os.path.join(base, "assets"); src = os.path.join(base, "src"); done = os.path.join(base, "DONE")
+    out = dict(env, LANDSTALKER_REMAKE_ASSETS=assets, LANDSTALKER_REMAKE_DATA=os.path.join(base, "data"), LANDSTALKER_REMAKE_LANG=os.path.join(HERE, "lang"))
+    st = os.stat(pack); state = "%s %d %s" % (os.path.basename(os.path.dirname(os.path.dirname(exe))), st.st_size, sha1(os.path.join(HERE, "remake", "src", "tools", "player_data.py")))
+    if os.path.isfile(done) and open(done).read() == state:
+        return out
+    os.makedirs(assets, exist_ok=True)
+    if not os.path.isfile(done) and shutil.disk_usage(base).free < REMAKE_SPACE:
+        ui.error("The remake needs about 4.5 GB of free space for the preparation (2 GB of it stay) in\n" + base + "\nOnly %.1f GB are free there." % (shutil.disk_usage(base).free / 1e9))
+        return None
+    ui.say("Preparing the remake. This happens once and takes 5 to 15 minutes.")
+    ui.progress_open("Preparing the remake (once, 5 to 15 minutes) ...")
+    pr = None
+    try:
+        with open(os.path.join(base, "remake.log"), "w", encoding="utf-8", errors="replace") as log:
+            penv = need_numpy(log)
+            penv.update(LANDSTALKER_REMAKE_ASSETS=assets, R_ROM=rom, LANDSTALKER_BIN=exe, PYTHONUNBUFFERED="1", PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
+            rmtree(src) if os.path.isdir(src) else None
+            shutil.copytree(os.path.join(HERE, "remake", "src"), os.path.join(src, "remake"))          # the tools look for each other as in the repository: remake/ beside landstalker/
+            for d in ("tools", "lang", "docs", "data"):
+                if os.path.isdir(os.path.join(HERE, d)):
+                    shutil.copytree(os.path.join(HERE, d), os.path.join(src, "landstalker", d))
+            tools = os.path.join(src, "remake", "tools")
+            for cmd, a, b in (([os.path.join(tools, "ship.py"), "unpack", pack, assets], 0, 15), ([os.path.join(tools, "player_data.py")], 15, 100)):
+                log.write("\n$ %s\n" % " ".join(cmd)); log.flush()
+                pr = subprocess.Popen([sys.executable] + cmd, cwd=tools, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", env=penv)
+                ui.progress(a, "Preparing the remake ...")
+                for line in pr.stdout:
+                    log.write(line); log.flush()
+                    w = line.split(None, 2)
+                    if len(w) == 3 and w[0] == "progress" and w[1].isdigit():
+                        ui.progress(min(99, a + (b - a) * int(w[1]) / 100.0), w[2].strip())
+                if pr.wait():
+                    raise RuntimeError("Preparing the remake did not work (step %s).\nDetails: %s" % (os.path.basename(cmd[0]), log.name))
+        open(done, "w").write(state)
+        rmtree(src)
+        ui.progress(100, "Done")
+        ui.progress_close()
+        return out
+    except Cancelled:                   # what is finished stays, the next time it goes on from there
+        if pr and pr.poll() is None:
+            pr.kill()
+        ui.progress_close()
+        ui.say("Cancelled, back to the title screen.")
+        return None
+    except Exception as e:
+        if pr and pr.poll() is None:
+            pr.kill()
+        ui.progress_close()
+        ui.error(str(e))
+        return None
+
+
+def play_both(game, cwd, remake, env, ready=None):
+    """classic game and remake in turn: each ends with its code when the other one is wanted; no shell script, so the same on Windows.  ready() = prepares the remake, gives its environment or None"""
     env = dict(env, LANDSTALKER_REMAKE_WAIT="1")
-    other = dict(env, LANDSTALKER_REMAKE_BACK="1")
     if env.get("LANDSTALKER_MODS"):
-        other.setdefault("LANDSTALKER_GODOT_MODS", env["LANDSTALKER_MODS"])
+        env.setdefault("LANDSTALKER_GODOT_MODS", env["LANDSTALKER_MODS"])
     while True:
         code = subprocess.call(game, env=env, cwd=cwd)
         if code != PICKED_REMAKE:
             return code
-        code = subprocess.call([remake], env=other, cwd=os.path.dirname(remake))
+        other = ready(env) if ready else env
+        if other is None:
+            continue
+        code = subprocess.call([remake], env=dict(other, LANDSTALKER_REMAKE_BACK="1"), cwd=os.path.dirname(remake))
         if code != BACK_TO_TITLE:
             return code
+        try:                            # own songs chosen in the remake (its menu, page Mods) hold in the classic game too, at once
+            tool = os.path.join(os.path.dirname(cwd), "tools", "musicmod.py")
+            if env.get("LANDSTALKER_MODS") and os.path.isfile(tool):
+                subprocess.run([sys.executable, tool, os.path.join(cwd, "lang"), env["LANDSTALKER_MODS"]], timeout=30, capture_output=True)
+        except Exception:
+            pass
 
 
 def main():
@@ -958,7 +1048,7 @@ def main():
     env.setdefault("HOME", os.path.expanduser("~"))     # the game keeps its settings in ~/.landstalker_* (Windows: the user profile)
     prog = remake_program()
     if prog:
-        return play_both([exe] + game_args + [rom], os.path.dirname(exe), prog, env)
+        return play_both([exe] + game_args + [rom], os.path.dirname(exe), prog, env, lambda e: prepare_remake(ui, rom, exe, e))
     if WIN:
         return subprocess.call([exe] + game_args + [rom], env=env, cwd=os.path.dirname(exe))
     os.execv(exe, [exe] + game_args + [rom])
