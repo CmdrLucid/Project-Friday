@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1163
-  - 867 entries, newest at the END; the last 12: 1151 (2026-12-27, remake) Colours of figures belong...; 1152 Fewer triangles is not a smaller download (2026...; 1153 Count things against the ROM, do not trust a li...; 1154 (2026-12-27, remake) A test that puts him somew...; 1155 (2026-12-27, remake) Whoever changes rooms by p...; 1156 (2026-12-27, remake) A glb read at run time has...; 1157 (2026-12-27, remake) Between two rooms set side...; 1158 (2026-12-27, Deck) timeout N slot.py godot .. c...; 1159 (2026-12-27, remake) A scene that builds the is...; 1160 (2026-12-27, remake) Small extras (thumbnail, a...; 1161 (2026-12-27, remake) Picture runs share ONE gra...; 1162 (2026-12-27, remake) Data into the live folder...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1165
+  - 869 entries, newest at the END; the last 12: 1153 Count things against the ROM, do not trust a li...; 1154 (2026-12-27, remake) A test that puts him somew...; 1155 (2026-12-27, remake) Whoever changes rooms by p...; 1156 (2026-12-27, remake) A glb read at run time has...; 1157 (2026-12-27, remake) Between two rooms set side...; 1158 (2026-12-27, Deck) timeout N slot.py godot .. c...; 1159 (2026-12-27, remake) A scene that builds the is...; 1160 (2026-12-27, remake) Small extras (thumbnail, a...; 1161 (2026-12-27, remake) Picture runs share ONE gra...; 1162 (2026-12-27, remake) Data into the live folder...; 1163 (2026-12-27, remake) A robot that pushes a wall...; 1164 (2026-12-27, remake) A scene is filmed with the...
 
 <!-- /TOC -->
 
@@ -1160,3 +1160,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-27, remake) Small extras (thumbnail, a single picture): take a picture that is there already and be done; every new view of the whole island costs a start and a wait for the graphics card. The user stopped a third round of trials.
 - (2026-12-27, remake) Picture runs share ONE graphics place: a robot that dies before `god` leaves the save slot screen running for ever and blocks everybody. `god;` first, and a limit round godot itself, not round the waiting.
 - (2026-12-27, remake) Data into the live folder only AFTER the code is merged: with a merge conflict in between the game had new caves and old scripts for some minutes.
+- (2026-12-27, remake) A robot that pushes a wall for 60 passes stands closer than any player: a trigger that needs one row of cells must be measured (how many units of it can he reach?), "robot ok" proves nothing.
+- (2026-12-27, remake) A scene is filmed with the robot's `film:name,every,count` BEFORE the walk that starts it; `shot:` waits until the scene is over.  `god` makes Nigel blink: half of the pictures show him not.
