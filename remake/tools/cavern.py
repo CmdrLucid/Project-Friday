@@ -43,9 +43,12 @@ WELL_LEVEL.update({805: -10.0, 803: 170.0, 804: 170.0})
 # behind the ladder the rock stands upright, where it leads out some light of the day falls in
 LOOKS["twinkle"] = dict(LOOKS["grotto"], low=30, thorns=7, glow=9, vines=48, moss=.95, shafts=1, deep_c=[.020, .022, .050], mid_c=[.040, .050, .095], swell_c=[.075, .095, .150], glint_c=[.85, .75, 1.0], up_c=[.16, .13, .26], fog=[.030, .034, .040], roof=[.020, .028, .026], dark=[.008, .012, .012],
                         ambient=[.80, .84, .86], sun=[1.0, .97, .92], shaft=[1.0, .96, .80], mist=[.20, .20, .27], dust=[1.0, .86, .96], tint=[.98, 1.06, .96], caps=[[1.0, .42, .70], [.42, .70, 1.0], [1.0, .78, .32]])
+# the tunnel through the mountain behind Mir's tower (466, area verla; user 2026-12-27): dark raw rock on both sides, a little moss, no lit mushrooms; the light is the day at its two ends
+LOOKS["pass"] = dict(LOOKS["grotto"], low=34, glow=0, vines=5, thorns=6, wild=1, moss=.40, shafts=2, deep_c=[.004, .014, .020], mid_c=[.010, .028, .036], swell_c=[.020, .050, .058], glint_c=[.34, .48, .52], up_c=[.03, .07, .07], fog=[.018, .024, .026], roof=[.018, .024, .024], dark=[.006, .009, .010],
+                     ambient=[.60, .66, .68], sun=[.86, .88, .86], shaft=[.95, .97, .86], mist=[.10, .13, .14], dust=[.70, .74, .66], tint=[1.02, 1.0, .94])
 NICHES = {462: [("W", 242.0, 48.0), ("W", 316.0, 48.0), ("N", 130.0, 48.0), ("N", 206.0, 48.0)]}      # side, place along the wall, height: measured on the drawing (openings 20 wide)
 UPRIGHT = {462: [(40, 93, 150, 356, 116.0, "x"), (40, 246, 130, 189, 116.0, "y"), (238, 392, 120, 180, 196.0, "y")]}      # x0, x1, y0, y1, height, sharp side: rock that stands upright behind the doors and behind a ladder
-SHAFTS = {462: [[344, 204, .75]]}
+SHAFTS = {462: [[344, 204, .75]], 466: [[572, 52, .85], [56, 488, .85]]}
 LAVA_FLOOR = (251, 263, 264)      # here one stands on the lava itself: it lies as high as the lowest floor
 def look_of(n):
     if n in (236, 249, 251, 252, 263, 264, 267): return "lava"
@@ -58,12 +61,14 @@ def look_of(n):
     if 270 <= n <= 290: return "well"
     if 803 <= n <= 807: return "grotto"
     if n == 462: return "twinkle"
+    if n == 466: return "pass"
     return None
 ALL = [n for n in range(785) if look_of(n) and n not in (260, 261)] + list(range(291, 355)) + list(range(803, 808))
 # Rooms that lie beside each other on one level share ONE cave (user 2026-12-25: 174 -> 175 'ein Weg ins Leere, und dann geht es 1:1 weiter auf Boden'): room -> where it lies in the common map (cells, units).  Not possible where the rooms of the original lie over each other (180 / 181 / 178)
 # Where they lie: tools/dungeon_joins.py (2026-12-26); no more than four to a cave, all of them are set up when he comes in
 # 159 + 161 would fit, but 159 lies 96 higher right between 161 and the camera
-GROUPS = [{174: (0, 0, 0), 175: (22, -17, 16)}, {177: (0, 0, 0), 178: (-27, -5, 16)},
+GROUPS = [{466: (0, 0, 0)},      # alone, but as a group the rock follows every bend of the tunnel
+          {174: (0, 0, 0), 175: (22, -17, 16)}, {177: (0, 0, 0), 178: (-27, -5, 16)},
           {144: (0, 0, 0), 146: (-9, -18, -144), 157: (-11, 16, -192)}, {149: (0, 0, 0), 151: (-25, 13, 64)}, {153: (0, 0, 0), 155: (-8, 15, 16), 156: (5, 17, 48)},
           {184: (0, 0, 0), 187: (31, 0, 64), 190: (-11, 0, 0), 191: (-18, 1, 0)}, {188: (0, 0, 0), 189: (-2, -14, 32)}, {194: (0, 0, 0), 195: (-9, -22, -16)}, {196: (0, 0, 0), 197: (-18, 2, 16), 198: (-32, -9, 16), 200: (-4, -8, 48)},
           {199: (0, 0, 0), 201: (0, 1, 0), 202: (0, 2, 32)}, {203: (0, 0, 0), 204: (-23, 17, 64), 205: (-27, 5, 112), 212: (-3, 10, 48)}, {206: (0, 0, 0), 217: (-18, 4, 112), 218: (-44, 0, 176), 221: (-62, 3, 288)},
@@ -224,6 +229,7 @@ def main(n):
     for w in ways:               # fire only where somebody would set it: a pair beside every way in and out (user: so many stones just right for a torch are not natural)
         for k in (-1, 1):
             o_ = k * (w["wide"] / 2 + 17); bx_, by_, bw_, bh_ = w["box"]; line.append({"N": (w["x"] + o_, by_ * 16 - 12), "S": (w["x"] + o_, (by_ + bh_) * 16 + 14), "W": (bx_ * 16 - 12, w["y"] + o_), "E": ((bx_ + bw_) * 16 + 14, w["y"] + o_)}[w["side"]] + (w["z"],))
+    if T and T.get('wild'): line = []      # nobody keeps a fire here
     pairs = len(line)
     if 291 <= n <= 354:          # the lake shrine: where the original has a light in its wall there is no wall here but the cave: a bowl of fire on a post at the same place (user 2026-12-26: 'die Fackeln fehlen'; the candles hung in the air)
         for m_, (ox, oy, oz) in (G or {n: (0, 0, 0)}).items():

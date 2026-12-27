@@ -12,6 +12,7 @@ Flags are written as in the remake: byte.bit in DECIMAL (`docs/FLAGS.md` has the
 | 468 469 470 499 | fisherman's hut, stairs in the rock, meadow before the mines | robot: borders both ways, chest 143, hut, door 238 shut |
 | 459 461 | the mountains behind Mir's tower | robot: borders, chest 137 over the platform that glides, 138 over switch and lift, ladder down to 462 and out again, way back north; tunnel 466 shut before 40.0, open after |
 | 466 462 | tunnel, home of the fairies (`dun`, area `verla`, kit of the green rooms of the thieves) | robot |
+| 466 since 2026-12-27 | cave round the tunnel (`cavern.py` look "pass", in GROUPS alone so that the rock follows its bends; `wild` = no fires) | robot both ways, pictures |
 | 462 since 2026-12-27 | Twinkle as a home (user: 'ja mach so'): cave round it (`cavern.py` look "twinkle", NICHES, UPRIGHT, SHAFTS), the four dark openings of the drawing = doors of the fairies (`recipes/twinkle_things.py`; doors, lamps, ivy are OURS), sisters Rose and Sky with colours of their own (`tools/fairy_colours.py`, OURS), each before her door | robot: both talks, three EkeEke, ladder in and out; pictures; models approved 2026-12-27, in git |
 | 713 715 717 719 721 722 724, 499 | houses, shop with island map, church | robot: ways, words at stages 26 / 27, wares |
 | 722 (dun) | the same house while the golden knight holds it | robot: fight, 38.4, out by the door |
