@@ -47,7 +47,11 @@ func _at_ear(f: Callable):                 # they hover over the ledge above his
 	var r = f.call()
 	for d in people: if high.has(d.i): d.pos.z = high[d.i]
 	return r
-func _try_talk() -> void: _at_ear(func(): super._try_talk())
+func _try_talk() -> void:
+	for k in SECOND_TIME if number == 462 else {}: if _flag(SECOND_TIME[k][0]) and talk_mode == "": talk_table[k] = {"lines": [SECOND_TIME[k][1]]}
+	_at_ear(func(): super._try_talk())
+	if number == 462 and not talk_npc.is_empty() and SECOND_TIME.has(int(talk_npc.get("talk", -1))): _set_flag(SECOND_TIME[int(talk_npc.talk)][0])
+const SECOND_TIME := {0: ["28.5", "0852"], 1: ["28.6", "0857"]}      # what the sisters say from the second time on (CS_013D, CS_013E)
 func _person_ahead() -> bool: return _at_ear(func(): return super._person_ahead())
 
 func _walks(d: Dictionary, yes: bool) -> void:

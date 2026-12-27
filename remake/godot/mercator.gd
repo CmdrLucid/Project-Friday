@@ -41,7 +41,7 @@ func _next_message() -> void:
 		f.call()
 		return
 	for a in said.get("act", []):              # a talk that starts a scene (the girl at the fountain and Julie have no line of their own, only that)
-		if int(a) in [41, 57, 106, 109, 250]: _scene(int(a), who)
+		if int(a) in [16, 41, 47, 57, 106, 109, 250]: _scene(int(a), who)
 
 func _number(line: String, n: int) -> void:
 	texts[line] = {"t": str(texts.get(line, {}).get("t", "")).replace("{Number}", str(n))}
@@ -83,6 +83,29 @@ func _scene(n: int, d: Dictionary) -> void:
 		43: _lines(["059D"], d)
 		44, 45: _play("door")                 # a door opens for them
 		46: _lines(["0593"], d, func(): _lines(["0594"], slot.get(9, d)))
+		16:                                   # CSA_0010 (Massan, 592): Friday comes out, scolds him and spins him round
+			_set_flag("24.0")
+			held = true
+			_lines(["0535"], d, func():
+				if flyer != null: _friday_is_out()
+				texts["MASSAN_F"] = {"t": "{=friday}: " + str(texts.get("0536", {}).get("t", ""))}
+				_lines(["MASSAN_F"], {}, func():
+					_play("magic" if sfx.has("magic") else "secret")
+					spun = d
+					d.talking = true
+					purin_spin = 54))
+		47:                                   # CSA_002F: Purin would like him for a friend; if he says yes Friday works a spell, he purin_spin round and is one heart poorer
+			_lines(["0595", "0596"], d, func():
+				if not talk_yes:
+					_lines(["0597"], d)
+					return
+				_set_flag("5.2")
+				texts["PURIN_F"] = {"t": "{=friday}: " + str(texts.get("0598", {}).get("t", ""))}
+				held = true
+				if flyer != null: _friday_is_out()
+				_lines(["PURIN_F"], {}, func():
+					_play("magic" if sfx.has("magic") else "secret")
+					purin_spin = 50), {"yes": [], "no": []})
 		57: _lines(["05E1", "05E2"], d, func(): _put_flag(1, 0, true))
 		59: _lines(["05E3"], d, func(): _lines(["05E4"], slot.get(2, d)))
 		60:
@@ -233,10 +256,34 @@ func _items_of(k: int) -> Array:
 # ---- 32: the blue ribbon that falls from the wall into the left court (TA_2F, scenes 111 112, flags 22.0 22.1; in the story it is good for nothing, there as here) ------------------------------------
 const RIBBON := Vector2(312, 360)
 var ribbon: Node3D
+var spun := {}                            # who else is spun round (Massan)
+var purin_spin := 0                            # Purin (633)
 var ribbon_z := 0.0
 var ribbon_t := -1
 func _physics_process(dt: float) -> void:
 	super(dt)
+	if purin_spin > 0:
+		purin_spin -= 1
+		if not spun.is_empty():
+			spun.face += PI / 2.0 * 0.75
+			if purin_spin == 0:
+				var who := spun
+				spun = {}
+				who.face = atan2(pos.x - who.pos.x, pos.y - who.pos.y)
+				_lines(["0537"], who, func():
+					held = false
+					friday_out = false)
+			return
+		facing += PI / 2.0 * 0.75
+		if purin_spin == 0:
+			facing = roundf(facing / (PI / 2.0)) * PI / 2.0
+			if health > 256: health -= 256
+			_play("hurt")
+			_show_hearts()
+			texts["PURIN_N"] = {"t": "{=nigel}: " + str(texts.get("0599", {}).get("t", ""))}
+			_lines(["PURIN_N"], {}, func():
+				held = false
+				friday_out = false)
 	if number == 32: _ribbon()
 	elif ribbon != null and ribbon_t < 0:
 		ribbon.queue_free()

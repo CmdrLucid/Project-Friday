@@ -46,6 +46,19 @@ static func talk(g, who: Dictionary) -> bool:
 				g._say_lines(["0822"], who)
 			return true
 		676: return _fahl(g, who)
+		622:                                  # the mayor of Ryuma asks twice (CS_00A6_1, _2)
+			if int(who.get("talk", -1)) != 2 or g._stage() != 6: return false
+			var both := {"yes": [], "no": []}
+			g._say_lines(["025A", "025B"], who, func():
+				if g.talk_yes:
+					g._set_flag("4.0")
+					g._say_lines(["025C", "025D"], who)
+				else: g._say_lines(["025E", "025F"], who, func():
+					if g.talk_yes:
+						g._set_flag("4.0")
+						g._say_lines(["025D"], who)
+					else: g._say_lines(["0260"], who), both), both)
+			return true
 		704:                                  # the guest upstairs orders with the new machine (stage 29), it brings one drink and breaks (41.2)
 			if int(who.get("talk", -1)) != 0 or g._stage() < 29 or who.get("lie", false): return false
 			if g._flag("41.2"): g._say_lines(["0807"], who)
