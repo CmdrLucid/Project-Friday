@@ -500,7 +500,7 @@ def main(name, PART_=None):
                 continue
             if k == "pine" and n in MAZE:
                 deep = not any(0 <= c[0] + a < H and 0 <= c[1] + b < W and known[c[0] + a, c[1] + b] and not wall[c[0] + a, c[1] + b] for a in range(-1, 2) for b in range(-1, 2))
-                if deep and rnd.random() < (.60 if (int(i[1] // 16), int(i[2] // 16)) in C[n] else .80): continue      # only the row beside a passage is close; behind it four of ten are enough, between two rooms every fifth (frame rate: 33 instead of 51 pictures with every other one)
+                if deep and not any(a <= i[1] // 16 <= e and b <= i[2] // 16 <= f for a, b, e, f in D[n].get("grove", [])) and rnd.random() < (.60 if (int(i[1] // 16), int(i[2] // 16)) in C[n] else .80): continue      # only the row beside a passage is close; behind it four of ten are enough, between two rooms every fifth (frame rate: 33 instead of 51 pictures with every other one); "grove" [x0, y0, x1, y1] of the room = every one stays (the steps of trees on the hill of 560, seen from all round)
                 X += rnd.uniform(-2, 2); Y += rnd.uniform(-2, 2); size = round(rnd.uniform(.92, 1.12) * (1.35 if deep else 1), 2)
                 taken.add(q); plants[k].append([round(X, 1), round(Y, 1), 0, rnd.randint(0, 359), size, 1 if deep else 2]); continue
             if k == "pine":      # the straight rows of the blocks of cells become a loose wood: six of ten stay, off their line, of different size

@@ -225,6 +225,7 @@ func _physics_process(dt: float) -> void:
 		duel = 3
 		rival_.calm = false
 		rival_.chase = true
+		_scene_song("47", true)
 		print("see: the duke fights, health %d" % (int(rival_.health) / 256))
 	elif duel == 3 and rival_.health < 100 * 256:
 		duel = 4

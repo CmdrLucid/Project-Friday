@@ -223,7 +223,23 @@ def bunnysuit():
             P.face(r, [(0,0)]*12, wh)
     return P
 
-L = dict(Pink_Book=pinkbook, Bunny_Chan=rabbit, Bunny_Suit=bunnysuit, Buyer_Card=medal, Anti_Paralyze=pot, Spell_Book=book, Death_Statue=idol, Oracle_Stone=egg, Short_Cake=cake, Casino_Ticket=ticket)
+def passage():
+    """the way behind the north wall of 666 (map: cells 37 x 28 .. 39 at height 4, the branch 30 .. 36 x 31 with a step down in each cell to the chest 191): floor, steps, walls seen only from inside, so no wall stands before him.  Origin = 592, 640 on the floor of the hall."""
+    sys.path.insert(0, HERE); from town_rooms import ground, plaster
+    P = Piece("Hen_Passage", 191); fl, wa, ed = ground(P, "slate"), plaster(P, "cas_plaster_low", (104, 104, 110), 192), plain(P, "cas_block_2", (150, 150, 152), .8, 0, .08, 903); T = 80.0
+    def flat(x0, x1, y0, y1, z): P.face([V3((x0, -y1, z)), V3((x1, -y1, z)), V3((x1, -y0, z)), V3((x0, -y0, z))], [(x0 / 64, -y1 / 64), (x1 / 64, -y1 / 64), (x1 / 64, -y0 / 64), (x0 / 64, -y0 / 64)], fl)
+    def wall(a, b, z0, z1, s=wa):      # a -> b with the inside on the left (y of the room, south)
+        A, B = V3((a[0], -a[1], 0)), V3((b[0], -b[1], 0)); L = (B - A).length; n = max(1, round(L / 16)); q = [A.lerp(B, i / n) for i in range(n + 1)]
+        P.grid([[p + V3((0, 0, z)) for p in q] for z in np.linspace(z0, z1, max(2, round((z1 - z0) / 16) + 1))], [[(L * i / n / 32, z / 32) for i in range(n + 1)] for z in np.linspace(z0, z1, max(2, round((z1 - z0) / 16) + 1))], s, True)
+    for k in range(12): flat(0, 16, -16 * k - 16, -16 * k, 32)
+    Z = [32, 16, 0, -16, -32, -32, -32]      # cells 36 .. 30
+    for k, z in enumerate(Z):
+        x = -16 * k; flat(x - 16, x, -144, -128, z); up = 32 if k == 0 else Z[k - 1]
+        if up > z: P.box(x - 1.0, x + 1.2, 128.2, 143.8, z, up + .3, .35, ed, "y", 32)
+        wall((x, -144), (x - 16, -144), z, T); wall((x - 16, -128), (x, -128), z, T)
+    wall((-112, -144), (-112, -128), -32, T); wall((16, 0), (16, -192), 32, T); wall((16, -192), (0, -192), 32, T); wall((0, -192), (0, -144), 32, T); wall((0, -128), (0, 0), 32, 44); P.box(-1.6, .4, .2, 127.8, 43, 45, .4, ed, "y", 32)      # low: he is seen over it down at the chest
+    wall((16, .4), (0, .4), -.2, 32); P.box(-.4, 16.4, -1.0, 1.2, 30.4, 32.3, .5, ed, "x", 32); return P      # below the sill was a black hole
+L = dict(Hen_Passage=passage, Pink_Book=pinkbook, Bunny_Chan=rabbit, Bunny_Suit=bunnysuit, Buyer_Card=medal, Anti_Paralyze=pot, Spell_Book=book, Death_Statue=idol, Oracle_Stone=egg, Short_Cake=cake, Casino_Ticket=ticket)
 for n, f in L.items():
     if ONLY and n not in ONLY.split(","): continue
     P = f(); o = P.build(38); G.export(o, P.name); objs.append(o)

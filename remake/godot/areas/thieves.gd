@@ -400,7 +400,7 @@ func _scene(n: int, d: Dictionary) -> void:
 		102: _break_floor()
 		104: _tell({}, LINES[104], _show_lithograph)
 		31: _tell(slot.get(5, d), LINES[31])
-		113: _kayla_music()
+		113: _scene_song("22")
 		116:
 			texts["058B"] = {"t": str(texts.get("058B", {}).get("t", "")).replace("{Item}", "Lithograph")}
 			_tell(slot.get(5, d), LINES[116])
@@ -570,9 +570,6 @@ func _show_lithograph() -> void:
 		_set_flag("4.1")
 		stand_again = true
 		_go(225))
-
-func _kayla_music() -> void:
-	pass
 
 func _under(d: Dictionary, p: Vector3) -> float:      # a pit is a cell of height 0 in the map: the spiked balls of 202 turn there
 	var g := super(d, p)

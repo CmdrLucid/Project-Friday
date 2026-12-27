@@ -118,7 +118,7 @@ func _scene(n: int, d: Dictionary) -> void:
 					_set_flag("27.1")
 					_put_flag(43, 4, true), {"yes": ["074A"], "no": ["074C"]})
 		210: _tells(["0744"], d, func():
-				_play("secret")
+				_scene_song("12")
 				_sail(1))
 		211: _sail(2)
 		213: _tells(["0745", "0746"], d)

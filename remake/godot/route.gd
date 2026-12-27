@@ -777,7 +777,7 @@ func _look_beyond() -> void:
 			if _story_of(to if to != 601 else 601 if not _flag("2.4") else 602 if not _flag("2.5") else 603).is_empty():
 				for f in d.get("people", []): beyond.append([to, f, "one", -1])
 			else: beyond.append([to, null, "story", -1])
-			for f in d.get("fixed", []): if f.kind == "chest": beyond.append([to, f, "chest", -1])
+			for f in d.get("fixed", []): if f.kind == "chest" and (not f.has("shows") or str(f.shows) not in ["foes", "step"] and _flag(str(f.shows))): beyond.append([to, f, "chest", -1])
 		return
 	if beyond.is_empty() or pass_no % 9 != 0: return
 	var b: Array = beyond.pop_front()

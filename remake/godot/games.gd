@@ -541,7 +541,7 @@ func _served() -> void:
 	if stage == "comes":
 		t -= 1.0
 		if t > 0.0: return
-		if t == 0.0: g._play("found")
+		if t == 0.0: g._scene_song("12")
 		keeper.pos.z = minf(0.0, keeper.pos.z + TEMPO)
 		if keeper.pos.z >= 0.0:
 			stage = "says"

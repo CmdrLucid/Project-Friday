@@ -2706,5 +2706,8 @@
   "world": [1176,198],
   "music": 3,
   "bridge": [],
-  "extra_cells": []
+  "extra_cells": [],
+  "fixed": [
+    {"kind":"chest","at":[248,440,0],"dir":0,"content":62,"nr":177,"shows":"step","step":[248,408,48]}
+  ]
 }

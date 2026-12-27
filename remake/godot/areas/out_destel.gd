@@ -472,6 +472,7 @@ func _zak_fights(d: Dictionary) -> void:
 	_spawn_foe(assets_base, ["castle_folk/Zak.glb", 133, d.pos.x, d.pos.y, d.pos.z, d.face, 220, 15, 30], 900)
 	if foes.size() == before: return
 	rival = foes[-1]
+	_scene_song("47", true)
 	d.node.visible = false
 	d.on = false
 	print("destel: Zak fights, health ", rival.health)

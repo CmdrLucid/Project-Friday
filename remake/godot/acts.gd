@@ -368,6 +368,7 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 				if slot.has(int(c[1])): slot[int(c[1])].speed = float([0, 1, 2, 4, 8][int(c[2])])
 			"ActivateSwitch": _press(d, true)
 			"ResetSwitch": _press(d, false)
+			"PlaySound" when SCENE_SONGS.has(int(n)): _scene_song(str(int(n)), int(n) == 47)
 			"PlaySound": _play({88: "gate", 116: "secret", 73: "bump", 84: "fall"}.get(int(n), ""))
 			"WaitForCondition":
 				if not _condition(int(n), d): return
@@ -387,6 +388,7 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 				for k in range(int(d.pc) + 1, prog.size()):      # what the scene still does before he fights
 					if prog[k][0] == "ResetPlayback": held = false
 					elif prog[k][0] == "SetFlag": _put_flag(int(prog[k][1]), int(prog[k][2]), true)
+					elif prog[k][0] == "PlaySound" and SCENE_SONGS.has(int(prog[k][1])): _scene_song(str(int(prog[k][1])), true)      # 492: only then the music of the fight
 					else: break
 				d.erase("script")
 				d.home = Vector3(d.pos.x, d.pos.y, 0)
@@ -899,6 +901,7 @@ func _physics_process(dt: float) -> void:
 		robot = load("res://robot.gd").make(get_tree())
 	if robot != null: robot.tick(self)
 	_lead_on()
+	_scene_song_watch()
 	super(dt)
 	_walk_off()
 	if friday_out and talk_mode == "":
@@ -914,6 +917,68 @@ func _piece_of(byte: int) -> String:
 	if byte & 31 == 6:
 		return "36" if _flag("2.5") else "35"
 	return PIECES.get(byte & 31, "1")
+
+# ---- the music of a scene over that of the place (2026-12-27, user: 'mach die Musik der Szenen noch'): PlaySound of the programs, SND_Music* of the scenes and SPEECHES that begin with a song.  The place is silent
+# meanwhile and goes on where it was: after RestoreBGM of the original, when the bosses are beaten, when a piece that has an end is over, when he is somewhere else.  "" = the place again, "-" = silence.
+const SCENE_SONGS := [11, 12, 22, 47]      # the duke comes, a prize, Kayla, bosses
+const SONG_AT := {"0166": "36", "016D": "36", "016F": "36", "0354": "36", "0355": "36", "0359": "36", "0356": "14", "03C2": "14", "03D5": "14", "03D7": "14",      # who sings: 'GROW!', 'Weigh anchor!' (special character actions 2 and 3)
+	"07A3": "31", "07AE": "39", "07B0": "-", "07B1": "", "07C1": "45", "07C6": ""}      # 170: the duke's game of tag, Lara's spell, her knight, back home (XS_00E5 E9 EB F0 F2)
+var over_song: AudioStreamPlayer = null
+var over_id := ""                         # what plays or is being read
+var over_in := -1                         # the room it belongs to
+var over_foes := 0                        # 1 = ends with the enemies, 2 = they have been seen
+func _scene_song(id: String, foes_ := false) -> void:
+	if id == over_id or over_id == "" and id == _music_piece() and id != "-": return
+	_scene_song_off()
+	if id == "": return
+	print("music: scene %s in %d" % [id, number])
+	over_id = id
+	over_in = number
+	over_foes = 1 if foes_ else 0
+	if id == "-": return
+	var base: String = preload("res://where.gd").assets()
+	if over_jobs.has(id): WorkerThreadPool.wait_for_task_completion(over_jobs[id])
+	over_jobs[id] = WorkerThreadPool.add_task(_read_scene_song.bind(base, id, get_instance_id()))      # read beside the game: some megabytes
+static var over_jobs := {}
+static func _read_scene_song(base: String, id: String, who: int) -> void:
+	_scene_song_there.call_deferred(id, _song(base, id), Songs.is_once(base, int(id)), who)
+static func _scene_song_there(id: String, song: Array, once: bool, who: int) -> void:
+	if over_jobs.has(id):
+		WorkerThreadPool.wait_for_task_completion(over_jobs[id])
+		over_jobs.erase(id)
+	var g = instance_from_id(who)
+	if g != null and not g.is_queued_for_deletion(): g._scene_song_read(id, song, once)
+func _scene_song_read(id: String, song: Array, once: bool) -> void:
+	if id != over_id or over_song != null: return
+	if song.is_empty():
+		over_id = ""
+		if music != null: music.stream_paused = false
+		return
+	if once and song[0].get("loop") != null: song[0].set("loop", false)      # a jingle ends, also when it is an own song
+	over_song = AudioStreamPlayer.new()
+	over_song.bus = "Music"
+	over_song.stream = song[0]
+	over_song.volume_db = song[1]
+	add_child(over_song)
+	over_song.play()
+func _scene_song_off() -> void:
+	if over_id == "": return
+	print("music: scene %s ends" % over_id)
+	over_id = ""
+	if over_song != null:
+		var old := over_song
+		over_song = null
+		var tw := create_tween()
+		tw.tween_property(old, "volume_db", -46.0, 0.7)
+		tw.tween_callback(old.queue_free)
+	if music != null: music.stream_paused = false
+func _scene_song_watch() -> void:
+	if over_id == "": return
+	if over_foes > 0:
+		if _alive() > 0: over_foes = 2
+		elif over_foes == 2: return _scene_song_off()
+	if number != over_in or over_song != null and not over_song.playing: return _scene_song_off()
+	if music != null and not music.stream_paused: music.stream_paused = true
 
 func _update_acts() -> void:
 	if talk_mode != "":
@@ -944,6 +1009,7 @@ func _scene(n: int, d: Dictionary) -> void:
 	_next_message()
 
 func _next_message() -> void:
+	if not talk_queue.is_empty() and SONG_AT.has(talk_queue[0]): _scene_song(SONG_AT[talk_queue[0]])
 	if not talk_queue.is_empty() and talk_queue[0] in HER_LINES and flyer != null and fly_mode == "" and not friday_out:
 		friday_out = true                      # first she comes out of the pack, then she speaks
 		friday_t = 0

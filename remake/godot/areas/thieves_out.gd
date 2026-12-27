@@ -80,7 +80,9 @@ func _condition(n: int, d: Dictionary) -> bool:
 			18: return pos.z > 14.0 and grounded and not _on_raft(r)
 			16: return _on_raft(r) and grounded and absf(pos.x - r.pos.x) < 9.0 and absf(pos.y - r.pos.y) < 9.0
 			17: return grounded and vel.length() < 0.1
-			26: return floori(pos.x / 16.0) == 24 and grounded      # TA_1A: Player_X = $24 (the map begins at 12): on the FIRST way to the raft they drift past
+			26:
+				if floori(pos.x / 16.0) == 24 and grounded: _scene_song("22")
+				return floori(pos.x / 16.0) == 24 and grounded      # TA_1A: Player_X = $24 (the map begins at 12): on the FIRST way to the raft they drift past
 	return super(n, d)
 
 func _raft_here() -> Dictionary:
