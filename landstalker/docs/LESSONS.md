@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1159
-  - 863 entries, newest at the END; the last 12: 1147 (2026-12-27, remake) A recording of the "origin...; 1148 (2026-12-27, remake) Headless runs for sound or...; 1149 (2026-12-27, remake) "Works here" says nothing...; 1150 (2026-12-27, remake) A type that is a figure in...; 1151 (2026-12-27, remake) Colours of figures belong...; 1152 Fewer triangles is not a smaller download (2026...; 1153 Count things against the ROM, do not trust a li...; 1154 (2026-12-27, remake) A test that puts him somew...; 1155 (2026-12-27, remake) Whoever changes rooms by p...; 1156 (2026-12-27, remake) A glb read at run time has...; 1157 (2026-12-27, remake) Between two rooms set side...; 1158 (2026-12-27, Deck) timeout N slot.py godot .. c...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1161
+  - 865 entries, newest at the END; the last 12: 1149 (2026-12-27, remake) "Works here" says nothing...; 1150 (2026-12-27, remake) A type that is a figure in...; 1151 (2026-12-27, remake) Colours of figures belong...; 1152 Fewer triangles is not a smaller download (2026...; 1153 Count things against the ROM, do not trust a li...; 1154 (2026-12-27, remake) A test that puts him somew...; 1155 (2026-12-27, remake) Whoever changes rooms by p...; 1156 (2026-12-27, remake) A glb read at run time has...; 1157 (2026-12-27, remake) Between two rooms set side...; 1158 (2026-12-27, Deck) timeout N slot.py godot .. c...; 1159 (2026-12-27, remake) A scene that builds the is...; 1160 (2026-12-27, remake) Small extras (thumbnail, a...
 
 <!-- /TOC -->
 
@@ -1156,3 +1156,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-27, remake) A glb read at run time has NO mipmaps (Godot makes them only in the editor's import): everything with a fine pattern glitters far away. Look at `Image.has_mipmaps()` before looking for the fault in the pattern or the light.
 - (2026-12-27, remake) Between two rooms set side by side nobody owns the land: beside water it sinks to the water. After every new `lake` look at the gap from above and give it a `lawn`.
 - (2026-12-27, Deck) `timeout N slot.py godot ..` counts the WAITING for the graphics card too: with other sessions beside, put it inside: `slot.py godot timeout N gamescope ..`.
+- (2026-12-27, remake) A scene that builds the island by itself (lookout.gd, teaser.gd) has only the sea of landscape.gd: lakes, brooks and falls above it (`pools`, `streams`, `falls` of the room files) are drawn by areas/out_destel.gd `_fill_part`. Without them the lake shrine and its pier hung 124 units over the water. lookout.gd does not draw them either (too far from Ryuma to matter so far).
+- (2026-12-27, remake) Small extras (thumbnail, a single picture): take a picture that is there already and be done; every new view of the whole island costs a start and a wait for the graphics card. The user stopped a third round of trials.
