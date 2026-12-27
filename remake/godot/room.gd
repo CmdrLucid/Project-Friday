@@ -893,7 +893,42 @@ func _pack() -> Dictionary:
 	j.hearts = journey.get("hearts", 4.0)
 	return j
 
+# ---- the swords that take a charge, in houses and in the castle too (user 2026-12-27: there he wore the plain sword and the gauge stood still): as training.gd _fire_works, without enemies ----
+var blaze: Node3D
+var blaze_for := ""
+var great_cut := false                    # this stroke has the whole charge
+var was_cut := false
+func _sword_glows() -> void:
+	var kinds: Dictionary = load("res://training.gd").get_script_constant_map().KINDS_OF_SWORD
+	var mine := str(journey.get("sword", ""))
+	var on := kinds.has(mine)
+	if hero == null or blaze == null and not on: return
+	if blaze == null:
+		blaze = preload("res://fire.gd").new()
+		world.add_child(blaze)
+	if blaze_for != mine + worn:
+		blaze_for = mine + worn
+		if on: blaze.be(kinds[mine][0])
+		blaze.dress(hero, on)
+	var full := 12800
+	var cutting := cut != "" or stab_f >= 0.0
+	if on and cutting and not was_cut:
+		great_cut = int(journey.get("charge", 0)) >= full
+		if int(journey.get("golden", 0)) <= 0: journey.charge = 0
+	was_cut = cutting
+	if on and talk_mode == "" and not cutting:
+		if int(journey.get("golden", 0)) > 0:
+			journey.golden = int(journey.golden) - 1
+			journey.charge = full
+		else: journey.charge = mini(full, int(journey.get("charge", 0)) + {"venus_stone": 96, "saturn_stone": 64}.get(journey.get("ring", ""), 32))
+	var swings: bool = stab_f >= 6.0 and stab_f < 18.0 or cut != "" and stab_f < 0.0 and cut_f > CUTS[cut]["arc"].x - 1.0 and cut_f < CUTS[cut]["arc"].y
+	blaze.tick(skel, on and hero.visible, on and int(journey.get("charge", 0)) >= full, swings or sword != "" and not cutting, swings and not sword_away, on and cutting and great_cut)
+	blaze.step()
+
+func _tint_arc(mi: MeshInstance3D) -> void: preload("res://wardrobe.gd").tint([mi], str(journey.get("sword", "")))
+
 func _physics_process(dt: float) -> void:
+	_sword_glows()
 	super(dt)
 	_update_wake()
 	_update_chests()
