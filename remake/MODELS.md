@@ -1041,3 +1041,7 @@ FINAL = with material, approved by the user.
 - `game/near/trees/` contains the two exterior trees for areas such as rooms 451 and 488. `Forest_Tree` and `Forest_Large` use the overlapping foliage from version 03 and have 6,823 triangles each.
 - The same folder contains Tibor with a face (room 533, 26,526 triangles closed and 26,266 open) and the travel tree without a face (room 512, 21,501 closed and 21,552 open). Each pair shares its crown and roots. The closed and open models come from version 01.
 - Blender sources and previews remain local in `monsters/quake03/` and `tree_study/01/` and `tree_study/03/`. Room placements are unchanged.
+
+## Destel dwarves (2026-12-27)
+- Types 48 and 72 use `game/near/castle_folk/Dwarf.glb` (17,378 triangles) and `Dwarf_Woman.glb` (31,857). The fitted wool caps in local `townsfolk/caps02/` replace the old cap and brim. Each cap has 2,400 triangles and follows the Head bone.
+- The other geometry, skeleton and original Stand and Walk tracks are unchanged. Godot loaded both models and played both clips from the GLBs and again from the scene cache. The older game files are backed up in `lktest/sicherung/zwergenmuetzen_2026-12-27/castle_folk/`.

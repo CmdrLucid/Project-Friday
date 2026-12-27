@@ -63,6 +63,8 @@ FILES += ['ship/Ship.glb']      # with the new figurehead (user 2026-12-23: 'yes
 FILES += ['harbour_ground/%s.glb' % f for f in ('Cobble_64', 'Cobble_16', 'Quay_64', 'Quay_16', 'Quay_Corner', 'Sand_Small', 'Sand_Big', 'Sea_128')]
 # Mir and Lara after the drawings of the manual (user OK 2026-12-24 'passt so')
 FILES += [N + 'castle_folk/%s.glb' % f for f in ('Mir', 'Lara')]
+# Destel, fitted cloth caps with the existing Stand and Walk clips (2026-12-27)
+FILES += [N + 'castle_folk/%s.glb' % f for f in ('Dwarf', 'Dwarf_Woman')]
 # Zak after the two official drawings, with the axe he throws (user 2026-12-23: 'passt')
 FILES += [N + 'castle_folk/%s.glb' % f for f in ('Zak', 'Zak_Axe')]
 # the four harnesses Nigel wears, built on his body (user 2026-12-23: 'much better', 'Das ist viel besser')
