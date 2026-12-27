@@ -53,6 +53,7 @@ float web(vec2 q) {      // the net of light the water throws on the rock
 	return pow(clamp(1.0 - n * 5.0, 0.0, 1.0), 2.0);
 }
 uniform float plain = 0.0;       // plaster and timber: one colour with stains
+uniform float lit = 1.0;         // a dark room before the Lantern (areas/labyrinth.gd)
 uniform float vivid = 0.0;       // the rock keeps the colours of its picture (labyrinth)
 uniform vec3 moss_c = vec3(0.085, 0.165, 0.050);
 vec3 rock_at(vec3 p, vec3 n, out vec3 bump, out float wet) {
@@ -146,7 +147,7 @@ void fragment() {
 	vec3 t = normalize(cross(vec3(0.0, 0.0, 1.0), n) + vec3(0.0001));
 	vec3 m = normalize(n + (t * bump.x + cross(n, t) * bump.y) * 0.9);
 	NORMAL = normalize((VIEW_MATRIX * vec4(m, 0.0)).xyz);
-	float dark = hush(p.y) * smoothstep(lake - 118.0, lake - 33.0, p.y);
+	float dark = hush(p.y) * smoothstep(lake - 118.0, lake - 33.0, p.y) * lit;
 	ALBEDO = c * dark;
 	EMISSION = shine(p, m, c) * dark;
 	ROUGHNESS = mix(0.86, 0.34, wet);

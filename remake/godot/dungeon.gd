@@ -509,7 +509,7 @@ func _exits() -> void:
 			return
 		to_dun = int(data.fall)
 		_leave(Areas.scene(to_dun), Vector2.ZERO)
-	elif floor_kind.get(c, 0) == 0x10 and grounded and pos.z < cells[c][0] + 1.0:      # HandleFloorSpikes $006456: strength $0100
+	elif floor_kind.get(c, 0) == 0x10 and journey.get("boots", "") != "iron_boots" and grounded and pos.z < cells[c][0] + 1.0:      # HandleFloorSpikes $006456: strength $0100
 		_hurt({"pos": pos + Vector3(sin(facing), cos(facing), 0) * 4.0, "type": -16, "kind": "thing", "stats": [0, 1, 0]})
 
 # ---- what the ROM puts into the room ----------------------------------------------------------------------------------

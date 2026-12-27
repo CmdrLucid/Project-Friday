@@ -7,7 +7,7 @@ Rz = lambda a: Matrix.Rotation(a, 4, "Z")
 def build(g):
     D, H, ROOM = g["D"], g["H"], g["ROOM"]; L.hot = int(D["hot"]); real = g["save"]
     C.stone_face = L.cliff; C.rim = L.rim; C.edge_mat = L.edge; C.floor_mat = L.moss; C.crag_mat = lambda P: L.pillar(P, 0); C.void = L.void; S.spikes = L.spikes
-    T.plate_mat = lambda P, G_, kd: L.moss(P); T.decor = lambda *a: None
+    T.plate_mat = lambda P, G_, kd: L.ice(P) if kd == "g" else L.moss(P); T.decor = lambda *a: None
     def save(P, marks=()):
         if P.name.endswith("_Floor"):
             for l in D["ladders"]:

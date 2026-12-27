@@ -34,6 +34,7 @@ var sword_on := false                  # a sword that takes a charge in his hand
 var sword_kind := ""
 const GAUGES := {"magic_sword": [Color(1.0, 0.35, 0.10), Color(0.86, 0.10, 0.14), Color(1.0, 0.52, 0.48), Color(0.95, 0.24, 0.16), Color(1.6, 0.52, 0.40)],      # glow, blade, its light, stone, disc
 	"thunder_sword": [Color(0.45, 0.42, 1.0), Color(0.32, 0.28, 0.92), Color(0.66, 0.68, 1.0), Color(0.22, 0.78, 0.40), Color(0.75, 0.75, 1.7)],
+	"gaia_sword": [Color(0.42, 0.90, 0.34), Color(0.18, 0.56, 0.18), Color(0.72, 1.0, 0.56), Color(0.90, 0.72, 0.24), Color(0.80, 1.5, 0.70)],
 	"ice_sword": [Color(0.40, 0.80, 1.0), Color(0.16, 0.56, 0.84), Color(0.62, 0.90, 1.0), Color(0.40, 0.80, 1.0), Color(0.70, 1.25, 1.45)]}
 var charge := 0.0                      # 0 .. 1
 var full_t := 0.0                      # passes since it is full, for the glow and the flash

@@ -59,6 +59,11 @@ def moss(P):
         p.c = lay(p.c, .8 * np.clip(t(15, 4) * 1.5 + .5 * t(4, 5) - .25, 0, 1), TONE[h]["earth"]); p.c = lay(p.c, .85 * np.clip(hgt * 1.7 - .12, 0, 1), TONE[h]["leaf"]); p.c *= (1 + .10 * t(26, 6) + .10 * t(.8, 7) + .10 * hgt)[..., None]
         return G.material(_n("moss"), np.clip(p.c, 0, 255), .97, normal=hgt * 1.9 + t(.7, 8) * .3)
     return own(P, _n("moss"), make)
+def ice(P):
+    def make():      # smooth, deep blue below, white cracks and frost
+        p = Paint(S, S, (112, 176, 232), PX, .0, 760); t = tilenoise(p.x, p.y, S); crack = np.clip(1 - np.abs(t(19, 1) + .3 * t(5, 2)) * 26, 0, 1); frost = np.clip(t(24, 3) * 1.4 + .4 * t(5, 4), 0, 1); lay = lambda c, m, q: c * (1 - m[..., None]) + np.array(q, float) * m[..., None]
+        p.c = lay(p.c, .6 * np.clip(.4 - t(30, 5) * 1.5, 0, 1), (56, 118, 196)); p.c = lay(p.c, .55 * frost, (196, 226, 246)); p.c = lay(p.c, .7 * crack, (236, 246, 255)); return G.material("lab_ice", np.clip(p.c, 0, 255), .12, normal=t(26, 6) * .25 - crack * .3)
+    return own(P, "lab_ice", make)
 def void(P): return own(P, _n("void"), lambda: G.material(_n("void"), np.full((8, 8, 3), (3., 8, 14)), 1.0))
 def spike():
     n = 64; v = np.mgrid[0:n, 0:n][0] / n; a, b = TONE[hot]["spike"]; r = np.random.default_rng(3); c = np.array(a, float) * (1 - v)[..., None] + np.array(b, float) * v[..., None]; return G.material(_n("spike"), c * (1 + r.normal(0, .04, (n, n)))[..., None], .35)

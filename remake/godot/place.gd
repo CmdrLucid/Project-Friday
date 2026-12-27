@@ -2,7 +2,7 @@ extends "res://massan.gd"
 # A place Nigel can leave for another one (2026-12-22): walks him through the passage, fades to black and changes the scene.
 # What has to survive the change (where he comes from, hearts, music position, the rest of a test script) travels as meta data of the root.
 # village.gd = Massan with the cave open, training.gd = the training ground behind it. massan.gd itself is unchanged.
-const GAUGED := ["magic_sword", "thunder_sword", "ice_sword"]      # swords that take a charge
+const GAUGED := ["magic_sword", "thunder_sword", "ice_sword", "gaia_sword"]      # swords that take a charge
 const FADE := 14                      # passes to black (24 until 2026-12-26: shorter changes of room)
 const Hud := preload("res://hud.gd")
 var hud: Control
@@ -190,6 +190,7 @@ func _set_flag(k: String) -> void:
 func _use_idol() -> bool:               # route.gd: before the gate in 433
 	return false
 
+func _use_here(_item: String) -> bool: return false      # King Nole's labyrinth (areas/labyrinth.gd): lantern, logs
 func _gaia() -> bool: return false     # the caves of the lake (areas/destel.gd); enemies nearby: still missing
 
 func _quick(item: String) -> void:
@@ -232,6 +233,9 @@ func _quick(item: String) -> void:
 		return
 	if item in ["short_cake", "spell_book", "oracle_stone", "death_statue"]:
 		_odd_thing(item, bag)
+		return
+	if item in ["lantern", "logs"]:
+		if not _use_here(item): _play("move")
 		return
 	if not item in Menu.USABLE: _play("move")      # nothing happens
 	if item == "ekeeke":

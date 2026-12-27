@@ -16,14 +16,17 @@ const THINGS := {
 	"armlet": ["Armlet", "kerker_things/Armlet.glb", "Breaks the Mir Tower barrier"], "red_jewel": ["Red Jewel", "mir_things/Purple_Jewel.glb", "Jewel for the Gola Eye"],
 	"purple_jewel": ["Purple Jewel", "mir_things/Purple_Jewel.glb", "Jewel for the Gola Eye"], "lithograph": ["Lithograph", "thieves_things/Lithograph.glb", "Shows where the 5 jewels are"],
 	"gola_eye": ["Eye of Gola", "", "For the goddess under the bridge"],
+	"lantern": ["Lantern", "labyrinth_items/Lantern.glb", "Lights up a dark room for good"], "logs": ["Logs", "labyrinth_items/Logs.glb", "Make a raft on the river of the labyrinth"],
+	"gola_nail": ["Gola's Nail", "labyrinth_items/Gola_Nail.glb", "One of three parts of Gola"], "gola_horn": ["Gola's Horn", "labyrinth_items/Gola_Horn.glb", "One of three parts of Gola"], "gola_fang": ["Gola's Fang", "labyrinth_items/Gola_Fang.glb", "One of three parts of Gola"],
+	"venus_stone": ["Venus Stone", "labyrinth_items/Venus_Stone.glb", "A magic ring"],
 	"anti_paralyze": ["Anti Paralyze", "klein_things/Anti_Paralyze.glb", "Cures paralysis"], "short_cake": ["Bunny Suit", "klein_things/Bunny_Suit.glb", "A present for Friday: she loves it or not"], "spell_book": ["Pink Book", "klein_things/Pink_Book.glb", "Not for children"],
 	"death_statue": ["Death Statue", "klein_things/Death_Statue.glb", "Something baffling happens"], "oracle_stone": ["Bunny-chan", "klein_things/Bunny_Chan.glb", "Tells how much of the island you know"],
 	"buyer_card": ["Buyer Card", "klein_things/Buyer_Card.glb", "Opens the storehouse at the docks"], "casino_ticket": ["Casino Ticket", "klein_things/Casino_Ticket.glb", "One visit to the Casino Arthurlier"],
 	"safety_pass": ["Safety Pass", "", "Allows entry to Mercator"],
 	"axe_magic": ["Axe Magic", "", "Lets the sword cut sacred trees"], "whistle": ["Einstein Whistle", "", "Lets Nigel talk with dogs"],
 	"sun_stone": ["Sun Stone", "sun_lantern/Sun_Stone.glb", "The light of the lighthouse"], "saturn_stone": ["Saturn Stone", "", "A magic ring"]}
-const USABLE := ["ekeeke", "dahl", "idol_stone", "garlic", "detox_grass", "restoration", "golden_statue", "gaia_statue", "whistle", "short_cake", "spell_book", "oracle_stone", "death_statue"]      # what place.gd _quick knows; the others tell that nothing happens
-const WORLD := ["idol_stone", "garlic", "gaia_statue", "whistle"]                         # work on the world: the menu closes first
+const USABLE := ["ekeeke", "dahl", "idol_stone", "garlic", "detox_grass", "restoration", "golden_statue", "gaia_statue", "whistle", "short_cake", "spell_book", "oracle_stone", "death_statue", "lantern", "logs"]      # what place.gd _quick knows; the others tell that nothing happens
+const WORLD := ["idol_stone", "garlic", "gaia_statue", "whistle", "lantern", "logs"]                         # work on the world: the menu closes first
 const ARMOUR_NAMES := {"": ["Leather Breast", ""], "steel_breast": ["Steel Breast", "Takes 1/10 off every blow"], "chrome_breast": ["Chrome Breast", "Takes 1/5 off every blow"],
 	"shell_breast": ["Shell Breast", "Takes 3/10 off every blow"], "hyper_breast": ["Hyper Breast", "Takes half off every blow"]}
 const SETTINGS := "settings.json"
@@ -93,7 +96,7 @@ func _ready() -> void:
 	get_tree().paused = true
 	for id in _mine(): _picture(THINGS[id][1], id)
 	for a in g.ARMOURS: if a in _armours(): _picture(g.ARMOURS[a].file, "")
-	for x in [1, 2]: if _has_boots(x): _picture("brunnen_things/%s.glb" % ["Healing_Boots", "Fireproof_Boots"][x - 1], "")
+	for x in [1, 2, 3, 4]: if _has_boots(x): _picture(["brunnen_things/Healing_Boots", "brunnen_things/Fireproof_Boots", "labyrinth_items/Iron_Boots", "labyrinth_items/Spike_Boots"][x - 1] + ".glb", "")
 	if g.journey.get("ring", "") != "": _picture("destel_things/%s_Stone.glb" % ("Moon" if g.journey.ring == "moon_stone" else "Mars"), "")
 	_show_big()
 
@@ -370,10 +373,10 @@ func _disc(ci: Control, c: Vector2, k: int) -> void:      # it lies on a quick d
 
 const LINES := ["Sword", "Breast", "Boots", "Ring"]
 var eq := 1                           # the row he is in: 0 swords, 1 harnesses, 2 boots
-const BOOTS := {"": "Leather Boots", "healing_boots": "Healing Boots", "fireproof_boots": "Fireproof Boots"}
+const BOOTS := {"": "Leather Boots", "healing_boots": "Healing Boots", "fireproof_boots": "Fireproof Boots", "iron_boots": "Iron Boots", "spike_boots": "Spike Boots"}
 func _has_boots(x: int) -> bool: return x == 0 or x < BOOTS.size() and int(g.journey.get("bag", {}).get(BOOTS.keys()[x], 0)) > 0
-const SWORDS := {"": "Broad Sword", "magic_sword": "Magic Sword", "thunder_sword": "Thunder Sword", "ice_sword": "Ice Sword"}
-const SWORD_HUES := [Color.WHITE, Color(1.6, 0.52, 0.40), Color(0.75, 0.75, 1.7), Color(0.70, 1.25, 1.45)]
+const SWORDS := {"": "Broad Sword", "magic_sword": "Magic Sword", "thunder_sword": "Thunder Sword", "ice_sword": "Ice Sword", "gaia_sword": "Gaia Sword"}
+const SWORD_HUES := [Color.WHITE, Color(1.6, 0.52, 0.40), Color(0.75, 0.75, 1.7), Color(0.70, 1.25, 1.45), Color(0.80, 1.5, 0.70)]
 func _has_sword(x: int) -> bool: return x == 0 or x < SWORDS.size() and int(g.journey.get("bag", {}).get(SWORDS.keys()[x], 0)) > 0
 func _paint_equip(ci: Control) -> Rect2:
 	var goal := Rect2()
@@ -398,7 +401,7 @@ func _paint_equip(ci: Control) -> Rect2:
 			elif y == 0 and g.hud and g.hud.icons.has("Sword"): ci.draw_texture_rect(g.hud.icons["Sword"], r.grow(-4), false, SWORD_HUES[x])
 			elif y == 1 and x > 0: _icon(ci, g.ARMOURS[_slots()[x]].file, r.grow(-8))
 			elif y == 3: _icon(ci, "destel_things/%s_Stone.glb" % ("Moon" if g.journey.get("ring", "") == "moon_stone" else "Mars"), r.grow(-8))
-			elif y == 2 and x > 0: _icon(ci, "brunnen_things/%s.glb" % ["Healing_Boots", "Fireproof_Boots"][x - 1], r.grow(-8))
+			elif y == 2 and x > 0: _icon(ci, ["brunnen_things/Healing_Boots", "brunnen_things/Fireproof_Boots", "labyrinth_items/Iron_Boots", "labyrinth_items/Spike_Boots"][x - 1] + ".glb", r.grow(-8))
 			else: _leather(ci, r, y)
 	return goal
 
@@ -444,7 +447,7 @@ func _help() -> String:
 		var l := _mine()
 		return THINGS[l[at[0]]][2] if at[0] < l.size() else ""
 	if page == 1 and eq == 0: return ["The sword he came with", "Burns the enemy when charged", "Strikes the enemy with lightning when charged", "Locks the enemy in ice when charged"][at[1] - 1] if at[1] <= 4 and _has_sword(at[1] - 1) else "Not found yet"
-	if page == 1 and eq == 2: return ["What Nigel set out in", "Heal Nigel while he walks", "Carry Nigel over lava unharmed"][at[1] - 1] if at[1] <= BOOTS.size() and _has_boots(at[1] - 1) else "Not found yet"
+	if page == 1 and eq == 2: return ["What Nigel set out in", "Heal Nigel while he walks", "Carry Nigel over lava unharmed", "Carry Nigel over spikes unharmed", "Do not slip on ice"][at[1] - 1] if at[1] <= BOOTS.size() and _has_boots(at[1] - 1) else "Not found yet"
 	if page == 1 and not _slots()[at[1] - 1] in _armours(): return "Not found yet"
 	if page == 1: return ARMOUR_NAMES[_shown_armour()][1] if _shown_armour() != "" else "What Nigel set out in"
 	return ["Back to the game", "How loud everything is", "The whole screen or a window", "To the four save slots, what is not saved is lost", "Leave the remake, what is not saved is lost"][at[2]]

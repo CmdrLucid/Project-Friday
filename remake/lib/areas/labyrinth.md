@@ -216,5 +216,6 @@ Cross-border gating to remember: 398 block (56.5), 390 block (14.4) / 388 block 
 
 ## 9. State of building (2026-12-27)
 - Built as a trial of the look, NOT live: 355 356 357 364 (reader labyrinth.py, stone lib/labyrinthkit.py, recipes/labyrinth_rooms.py + labyrinth_things.py, cavern.py looks "labyrinth" / "ember", areas/labyrinth.gd). Picture for the user: lktest/aussen/kazalt/AKTUELL_labyrinth.png.
+- ROCK APPROVED by the user 2026-12-27 ("fels passt so. ganzes labyrinth umsetzen und kazalt").
 - His corrections: fewer crystals, none set on the rock (violet = in the stone); straight pillars turned down; same broken rock on platforms and cave; no lanterns on stalagmites in ANY dungeon (torches hang on the arch now: marks.gd `_torches`; the bowls along the edges of the lake shrine, posts with a 4th number, still stand; other caves have to be looked at with it).
 - Open: 357 the raised platform over the crossing (shut cells in the map) is not built; doors, puzzles, dark rooms, 362, all other rooms.

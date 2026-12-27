@@ -21,6 +21,11 @@ const PALE := Color(0.575, 0.575, 0.980)
 const NIGHT := Color(0.157, 0.070, 0.360)
 const FIRE := {"Oiled calfskin": [BLUE, BLUE, 0.45], "Cognac toe": [PALE, PALE, 0.28], "Bridle leather": [NIGHT, NIGHT, 0.60], "Rubbed edges": [PALE, PALE, 0.45], "sole": [NIGHT, NIGHT, 0.70], "rubber": [NIGHT, NIGHT, 0.70],
 	"lace": [LACE, LACE, 0.70], "steel": [LIGHT, LIGHT, 0.35], "gun": [BLUE, BLUE, 0.40]}
+# Iron Boots (item 6) and Spike Boots (item 8): the colours of recipes/labyrinth_items.py
+const IRON := {"Oiled calfskin": [Color(0.10, 0.105, 0.13), Color(0.10, 0.105, 0.13), 0.45], "Cognac toe": [Color(0.22, 0.24, 0.29), Color(0.43, 0.47, 0.52), 0.28], "Bridle leather": [Color(0.05, 0.055, 0.075), Color(0.04, 0.02, 0.012), 0.60], "Rubbed edges": [Color(0.43, 0.47, 0.52), Color(0.43, 0.47, 0.52), 0.40],
+	"sole": [Color(0.02, 0.022, 0.03), Color(0.04, 0.02, 0.012), 0.70], "rubber": [Color(0.02, 0.022, 0.03), Color(0.02, 0.022, 0.03), 0.8], "lace": [Color(0.30, 0.20, 0.07), Color(0.30, 0.20, 0.07), 0.70], "steel": [LIGHT, LIGHT, 0.35], "gun": [STEEL, STEEL, 0.40]}
+const SNOW := {"Oiled calfskin": [Color(0.76, 0.84, 0.90), Color(0.76, 0.84, 0.90), 0.5], "Cognac toe": [Color(0.19, 0.49, 0.86), Color(0.95, 0.97, 1.0), 0.30], "Bridle leather": [Color(0.04, 0.06, 0.12), Color(0.02, 0.09, 0.31), 0.60], "Rubbed edges": [Color(0.95, 0.97, 1.0), Color(0.95, 0.97, 1.0), 0.45],
+	"sole": [Color(0.04, 0.06, 0.12), Color(0.02, 0.09, 0.31), 0.70], "rubber": [Color(0.04, 0.06, 0.12), Color(0.04, 0.06, 0.12), 0.8], "lace": [Color(0.10, 0.31, 0.67), Color(0.10, 0.31, 0.67), 0.70], "steel": [LIGHT, LIGHT, 0.35], "gun": [STEEL, STEEL, 0.40]}
 const NAME := "HealingBoots"
 static var none: ShaderMaterial
 
@@ -42,7 +47,7 @@ static func dress(figure: Node3D, on: bool, which := "healing_boots") -> int:   
 		for i in mine:
 			var a: Array = m.mesh.surface_get_arrays(i)
 			var at: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-			var part: Array = (FIRE if which == "fireproof_boots" else PARTS)[_name(m, i)]
+			var part: Array = {"fireproof_boots": FIRE, "iron_boots": IRON, "spike_boots": SNOW}.get(which, PARTS)[_name(m, i)]
 			var flags := Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if a[Mesh.ARRAY_BONES].size() == at.size() * 8 else 0
 			var name := _name(m, i)
 			for high in 2:

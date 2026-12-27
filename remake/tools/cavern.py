@@ -44,8 +44,12 @@ LAVA_FLOOR = (251, 263, 264)      # here one stands on the lava itself: it lies 
 LOOKS["labyrinth"] = dict(LOOKS["nole"], towers=1, crag="labyrinth_things/lab_rock", moss_c=[.020, .190, .040], low=150, falls=0, posts=0, glow=0, crystals=1, vines=8, shafts=1, moss=.85, deep_c=[.002, .014, .034], mid_c=[.004, .034, .074], swell_c=[.010, .070, .130], glint_c=[.40, .72, 1.0], up_c=[.05, .16, .42], fog=[.008, .022, .050], roof=[.008, .022, .046], dark=[.002, .008, .016],
                           ambient=[.56, .72, 1.0], sun=[.86, .92, 1.0], shaft=[.50, .70, 1.0], mist=[.12, .16, .34], caps=[[.45, .25, 1.0], [.20, .60, 1.0], [.70, .35, 1.0]], dust=[.60, .62, 1.0], tint=[.92, .98, 1.06])
 LOOKS["ember"] = dict(LOOKS["lava"], towers=1, crag="labyrinth_things/lab_rock_hot", low=120)
+LOOKS["cataract"] = dict(LOOKS["labyrinth"], low=11, falls=1, deep_c=[.006, .040, .170], mid_c=[.014, .090, .300], swell_c=[.040, .180, .480], glint_c=[.60, .86, 1.0], up_c=[.05, .22, .60], mist=[.24, .34, .56])      # the river 406 .. 411: the water of the drawing right below the floors
+LOOKS["ember_low"] = dict(LOOKS["ember"], low=12)
 def look_of(n):
+    if n in (403, 404): return "ember_low"
     if 399 <= n <= 404: return "ember"
+    if 406 <= n <= 411: return "cataract"
     if 355 <= n <= 423 and n != 362: return "labyrinth"
     if n in (236, 249, 251, 252, 263, 264, 267): return "lava"
     if 227 <= n <= 269 or n == 471: return "mine"
