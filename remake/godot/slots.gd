@@ -39,6 +39,7 @@ func _ready() -> void:
 		return
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	Saves.adopt_old()
+	preload("res://menu.gd").use_settings()
 	for i in Saves.COUNT:
 		saves.append(Saves.read(i + 1))
 	sel = clampi(int(get_tree().root.get_meta("slot", 1)) - 1, 0, Saves.COUNT - 1)

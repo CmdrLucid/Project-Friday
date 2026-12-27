@@ -595,7 +595,7 @@ func _parried(_d: Dictionary) -> bool: return false      # route.gd: knights
 # ---- poison (AddStatusEffect $01776C, ProcessPlayerStatus $016602): a heart at the first step and then every 128 passes in which he walks, eight times; Detox Grass or a priest takes it away -----
 const POISON_STEP := 170              # passes of walking (128 there)
 func _poisoned() -> void:
-	if int(journey.get("bag", {}).get("mars_stone", 0)) > 0: return      # the ring of 483 keeps poison away, as in AddStatusEffect
+	if journey.get("ring", "") == "mars_stone": return      # worn, the ring of 483 keeps poison away, as in AddStatusEffect
 	journey.poison = {"left": 8, "n": 0}
 	_play("poison")
 	_blow(4, 0.05, 0.4, 0.5, 0.2)
@@ -666,7 +666,7 @@ func _fire_works() -> void:
 		if int(journey.get("golden", 0)) > 0:
 			journey.golden = int(journey.golden) - 1
 			journey.charge = CHARGED
-		else: journey.charge = mini(CHARGED, _charge() + 32)
+		else: journey.charge = mini(CHARGED, _charge() + {"venus_stone": 96, "saturn_stone": 64}.get(journey.get("ring", ""), 32))      # IncrementSwordCharge $017858
 	var great := on and cutting and fire_id == stroke_id
 	blaze.tick(skel, on and hero != null and hero.visible, on and _charge() >= CHARGED, swings or sword != "" and not cutting, swings and not sword_away, great)
 	for d in foes:

@@ -29,6 +29,7 @@ func _test_run() -> bool:
 
 func _take_journey() -> void:
 	Menu.use_settings()
+	cam_speed = Menu.camera()
 	Saves.adopt_old()
 	if get_tree().root.has_meta("journey"):
 		journey = get_tree().root.get_meta("journey")
@@ -57,6 +58,7 @@ func _take_journey() -> void:
 	elif parts != "":
 		for k in feel:
 			feel[k] = parts.split(",").has(k)
+	elif not _test_run() and Menu.settings().get("rumble", false): feel.rumble = true
 	var cl := CanvasLayer.new()
 	cl.layer = 5
 	add_child(cl)

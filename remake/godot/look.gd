@@ -68,7 +68,7 @@ static var _font := {}
 static func _letters() -> Dictionary:    # the game's letters (tools/game_font.py): per letter [stroke ends, joints], in pixels of the original, base line at 0
 	if _font.is_empty():
 		var j = JSON.parse_string(FileAccess.get_file_as_string(assets().path_join("font/main.json"))) if FileAccess.file_exists(assets().path_join("font/main.json")) else null
-		_font[" "] = [PackedVector2Array(), PackedVector2Array()]
+		_font[" "] = [PackedVector2Array(), PackedVector2Array(), 0, 4]
 		for ch in (j if j is Dictionary else {}):
 			var on := {}
 			var low := 99
@@ -77,7 +77,8 @@ static func _letters() -> Dictionary:    # the game's letters (tools/game_font.p
 				on[Vector2i(int(p[0]), int(p[1]))] = true
 				low = mini(low, int(p[0]))
 				high = maxi(high, int(p[0]))
-			var mid := Vector2(0.5 - low + maxi(0, (7 - (high - low + 1)) / 2), -10.5)      # narrow letters stand in the middle of their 8 pixels
+			var pad := maxi(0, (7 - (high - low + 1)) / 2)
+			var mid := Vector2(0.5 - low + pad, -10.5)      # narrow letters stand in the middle of their 8 pixels
 			var ends := PackedVector2Array()
 			var joints := {}
 			for d: Vector2i in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(-1, 1)]:
@@ -94,18 +95,28 @@ static func _letters() -> Dictionary:    # the game's letters (tools/game_font.p
 				if not ends.has(Vector2(p) + mid) and ends.is_empty(): joints[p] = true
 			var dots := PackedVector2Array()
 			for p in joints: dots.append(Vector2(p) + mid)
-			_font[ch] = [ends, dots]
+			_font[ch] = [ends, dots, pad, high - low + 1]
 	return _font
 
-# Text in the game's letters, drawn as smooth round strokes one original pixel wide; at = left end of the base line, 8 pixels per letter as in the classic menus.
+# How wide a text is with pitch 0.
+static func wide(s: String, u: float) -> float:
+	var f := _letters()
+	if f.size() < 2: return ThemeDB.fallback_font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(13.0 * u)).x
+	var x := 0.0
+	for ch in s: x += (f.get(ch, f[" "])[3] + 2.0) * u
+	return maxf(0.0, x - 2.0 * u)
+
+# Text in the game's letters, drawn as smooth round strokes one original pixel wide; at = left end of the base line, 8 pixels per letter as in the classic menus; pitch 0 = every letter as wide as it is and two pixels between them (menu.gd: at 8 the w touches its neighbours).
 static func text(ci: CanvasItem, at: Vector2, s: String, u: float, col := Color(0.93, 0.93, 0.93), stretch := Vector2.ONE, pitch := 8.0) -> void:
 	var f := _letters()
 	if f.size() < 2:                     # no letters exported on this computer
 		ci.draw_string(ThemeDB.fallback_font, at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(13.0 * u * stretch.y), col)
 		return
+	var along := 0.0
 	for i in s.length():
 		var g: Array = f.get(s[i], f[" "])
-		var x := Transform2D(0.0, stretch * u, 0.0, at + Vector2(i * pitch * u, 0))
+		var x := Transform2D(0.0, stretch * u, 0.0, at + Vector2((i * pitch if pitch > 0.0 else along - g[2]) * u, 0))
+		along += g[3] + 2.0
 		if g[0].size() > 0:
 			ci.draw_multiline(x * (g[0] as PackedVector2Array), col, u, true)
 		for p in x * (g[1] as PackedVector2Array):

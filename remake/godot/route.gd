@@ -898,6 +898,7 @@ func _start_song(p: String) -> void:
 		return
 	if songs[p].is_empty(): return
 	music = AudioStreamPlayer.new()
+	music.bus = "Music"
 	music.stream = songs[p][0]
 	music.volume_db = songs[p][1]
 	music_db = songs[p][1]

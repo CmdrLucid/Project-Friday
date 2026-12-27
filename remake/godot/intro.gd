@@ -88,6 +88,7 @@ func _ready() -> void:
 	var w := base.path_join("music/intro.wav")
 	if FileAccess.file_exists(w) and shoot.is_empty():
 		player = AudioStreamPlayer.new()
+		player.bus = "Music"
 		player.stream = AudioStreamWAV.load_from_file(w)
 		player.volume_db = -4.0
 		add_child(player)

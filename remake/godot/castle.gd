@@ -517,6 +517,7 @@ func _piece(what: String) -> void:       # the music of a scene (assets/music, t
 	w.loop_end = int(book[id].loop_end)
 	own_piece.stream = w
 	own_piece.volume_db = -6.0
+	own_piece.bus = "Music"
 	if own_piece.get_parent() == null: add_child(own_piece)
 	own_piece.play()
 	hush = 1 << 30                            # room.gd: the room's piece is quiet meanwhile

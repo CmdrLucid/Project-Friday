@@ -1,8 +1,9 @@
 extends CanvasLayer
 const Pad := preload("res://pad.gd")       # the controller that is being used
-# The menu of the remake (user 2026-12-25: 'gerne angelehnt am Original, aber moderner'): Start / Esc.  As in the classic game a purple window with two columns and below it the bar Use / Equip / Options, golden corners round what is chosen
-# and a line that says what it does.  New: our own 3D things instead of the pixel icons, the chosen one large and turning, at Equip Nigel himself in what he wears, the game darkened and blurred behind it.
-# pad: stick / d-pad moves, A / X = ok, B = back, L1 / R1 = other page, Y = put the thing on a quick disc (up, right, off).   keys: arrows / WASD, Enter, Backspace, Q / E, F; Esc closes.
+# The menu of the remake (user 2026-12-25: 'gerne angelehnt am Original, aber moderner'): Start / Esc.  The purple windows and golden corners of the classic game, our own 3D things instead of the pixel icons, the chosen one large and
+# turning, at Equip Nigel himself in what he wears, the game blurred behind it.  Since 2026-12-27 (user) the pages Use / Equip / Options are tabs above the list and the hand is in the list at once; supplies left, treasures right.
+# pad: stick / d-pad moves, X = ok, B and A = back as in the classic menu ($00D3C6: there the jump button A leaves, the sword button X uses), L1 / R1 = other page, Y = put the thing on a quick disc (up, right, off).
+# keys: arrows / WASD, Enter, Backspace, Q / E, F; Esc closes.
 # place.gd opens it; `g` = the place, which knows the bag (journey.bag), uses the things (_quick) and has the armours (ARMOURS).
 const Saves := preload("res://saves.gd")
 const Look := preload("res://look.gd")
@@ -27,6 +28,11 @@ const THINGS := {
 	"sun_stone": ["Sun Stone", "sun_lantern/Sun_Stone.glb", "The light of the lighthouse"], "saturn_stone": ["Saturn Stone", "", "A magic ring"]}
 const USABLE := ["ekeeke", "dahl", "idol_stone", "garlic", "detox_grass", "restoration", "golden_statue", "gaia_statue", "whistle", "short_cake", "spell_book", "oracle_stone", "death_statue", "lantern", "logs", "gola_eye"]      # what place.gd _quick knows; the others tell that nothing happens
 const WORLD := ["idol_stone", "garlic", "gaia_statue", "whistle", "lantern", "logs", "gola_eye"]                         # work on the world: the menu closes first
+const SUPPLIES := ["ekeeke", "dahl", "detox_grass", "golden_statue", "mind_repair", "restoration", "gaia_statue", "anti_paralyze", "key", "logs", "casino_ticket", "short_cake", "spell_book", "death_statue"]      # used up: left column with their number; the rest are treasures
+const RINGS := ["mars_stone", "moon_stone", "saturn_stone", "venus_stone"]      # chosen at Equip
+const RING_NAMES := {"mars_stone": "Mars Stone", "moon_stone": "Moon Stone", "saturn_stone": "Saturn Stone", "venus_stone": "Venus Stone"}
+const RING_FILES := {"mars_stone": "destel_things/Mars_Stone.glb", "moon_stone": "destel_things/Moon_Stone.glb", "saturn_stone": "ost_things/Ring_Saturn.glb", "venus_stone": "labyrinth_items/Venus_Stone.glb"}
+const ROWS := 5                         # rows of a column that are seen
 const ARMOUR_NAMES := {"": ["Leather Breast", ""], "steel_breast": ["Steel Breast", "Takes 1/10 off every blow"], "chrome_breast": ["Chrome Breast", "Takes 1/5 off every blow"],
 	"shell_breast": ["Shell Breast", "Takes 3/10 off every blow"], "hyper_breast": ["Hyper Breast", "Takes half off every blow"]}
 const SETTINGS := "settings.json"
@@ -37,14 +43,15 @@ uniform sampler2D pic : hint_screen_texture, filter_linear_mipmap;
 uniform float open = 0.0;
 void fragment() {
 	vec3 c = textureLod(pic, SCREEN_UV, 2.6 * open).rgb;
-	COLOR = vec4(c * mix(1.0, 0.42, open), 1.0);
+	COLOR = vec4(c * mix(1.0, 0.62, open), 1.0);
 }
 """
 var g: Node                            # the place
 var page := 0
-var inside := false                    # in the list (true) or on the bar (false)
-var at := [0, 1, 0]                    # chosen entry of each page
-var top := 0                           # first row that is seen (Use)
+var at := [0, 1, 0]                    # chosen entry of each page; Use: the column (0 supplies, 1 treasures)
+var row := [0, 0]                      # Use: chosen row of each column
+var top := [0, 0]                      # and the first one that is seen
+var by_keys := false                   # the last press came from the keyboard: its keys are named
 var t := 0.0
 var open := 0.0
 var say := ""                          # one line instead of the help (nothing happens ..)
@@ -67,8 +74,49 @@ static func settings_file() -> String: return preload("res://where.gd").data().p
 static func settings() -> Dictionary:
 	var j = JSON.parse_string(FileAccess.get_file_as_string(settings_file())) if FileAccess.file_exists(settings_file()) else null
 	return j if j is Dictionary else {}
-static func use_settings() -> void:    # place.gd at the start of every place
-	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(float(settings().get("sound", 10)) / 10.0, 0.0001)))
+static var heard := false
+static var shown := false
+static func use_settings() -> void:    # place.gd at the start of every place, slots.gd
+	var s := settings()
+	for k in ["music", "effects"]:         # "sound" = the one loudness of before 2026-12-27
+		var bus := AudioServer.get_bus_index(k.capitalize())
+		if bus > 0: AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(float(s.get(k, s.get("sound", 10))) / 10.0, 0.0001)))
+	if not heard:                          # whatever makes a sound and is not music (those players say so themselves) is an effect
+		heard = true
+		(Engine.get_main_loop() as SceneTree).node_added.connect(func(n: Node) -> void:
+			if (n is AudioStreamPlayer or n is AudioStreamPlayer3D) and n.bus == &"Master": n.bus = &"Effects")
+	if not shown:                          # once in a run; what was never chosen stays as the program was started
+		shown = true
+		if s.has("display"): use_display()
+		elif s.has("height"): use_height()
+static func camera() -> float: return float(settings().get("camera", 5)) / 5.0
+# Window / Borderless / Full Screen, and how fine the picture is: in a window its size, else the 3D picture is drawn smaller and enlarged (FSR), the writing stays sharp
+const DISPLAYS := ["Window", "Borderless", "Full Screen"]
+const MODES := [DisplayServer.WINDOW_MODE_WINDOWED, DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
+static func display() -> int:            # what was chosen (in game mode, gamescope, the window never says that it is full), else as the program was started
+	return clampi(int(settings().get("display", maxi(0, MODES.find(DisplayServer.window_get_mode())))), 0, 2)
+static func use_display() -> void:
+	DisplayServer.window_set_mode(MODES[clampi(int(settings().get("display", 0)), 0, 2)])
+	use_height.call_deferred()
+static func screen() -> Vector2i: return DisplayServer.screen_get_size(DisplayServer.window_get_current_screen())
+static func heights() -> Array:
+	var h: Array = [540, 600, 720, 800, 900, 1080, 1440, 1800].filter(func(x): return x < screen().y)
+	return h + [screen().y]
+static func height() -> int:            # the one of the list that is meant
+	var want := int(settings().get("height", DisplayServer.window_get_size().y if display() == 0 else screen().y))
+	return heights().reduce(func(a, b): return a if absi(a - want) <= absi(b - want) else b)
+static func size_of(h: int) -> Vector2i: return Vector2i(roundi(float(screen().x) * h / screen().y), h)
+static func use_height() -> void:
+	var root := (Engine.get_main_loop() as SceneTree).root
+	var part := 1.0
+	if display() == 0:
+		if settings().has("height"):
+			var size := size_of(height())
+			DisplayServer.window_set_size(size)
+			DisplayServer.window_set_position(DisplayServer.screen_get_position(DisplayServer.window_get_current_screen()) + (screen() - size) / 2)
+	else: part = float(height()) / screen().y
+	root.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if part < 0.999 else Viewport.SCALING_3D_MODE_BILINEAR
+	root.scaling_3d_scale = part
 static func keep(k: String, v) -> void:
 	var s := settings()
 	s[k] = v
@@ -97,19 +145,26 @@ func _ready() -> void:
 	for id in _mine(): _picture(THINGS[id][1], id)
 	for a in g.ARMOURS: if a in _armours(): _picture(g.ARMOURS[a].file, "")
 	for x in [1, 2, 3, 4]: if _has_boots(x): _picture(["brunnen_things/Healing_Boots", "brunnen_things/Fireproof_Boots", "labyrinth_items/Iron_Boots", "labyrinth_items/Spike_Boots"][x - 1] + ".glb", "")
-	if g.journey.get("ring", "") != "": _picture("destel_things/%s_Stone.glb" % ("Moon" if g.journey.ring == "moon_stone" else "Mars"), "")
+	for k in RINGS: if _has_ring(k): _picture(RING_FILES[k], "")
+	if _side(0).is_empty(): at[0] = 1
 	_show_big()
 
 # ---- what he has --------------------------------------------------------------------------------------------------------
 func _mine() -> Array:
 	var bag: Dictionary = g.journey.get("bag", {})
-	return THINGS.keys().filter(func(k): return int(bag.get(k, 0)) > 0)
+	return THINGS.keys().filter(func(k): return int(bag.get(k, 0)) > 0 and not k in RINGS)
+
+func _side(c: int) -> Array: return _mine().filter(func(k): return (k in SUPPLIES) == (c == 0))
+func _chosen() -> String:              # the thing his hand is on
+	var l := _side(at[0])
+	return l[clampi(row[at[0]], 0, l.size() - 1)] if not l.is_empty() else ""
+func _has_ring(k: String) -> bool: return int(g.journey.get("bag", {}).get(k, 0)) > 0 or g.journey.get("ring", "") == k
 
 func _armours() -> Array:
 	return [""] + g.ARMOURS.keys().filter(func(k): return k in g.journey.get("own", []) or k == g.journey.get("armour", ""))
 
 func _rows() -> Array:                 # the page Options
-	return ["Continue", "Sound", "Full Screen", "File Select", "Title" if Saves.can_go_back() else "Quit"]
+	return ["Continue", "Music", "Effects", "Display", "Resolution", "Camera", "Vibration", "File Select", "Title" if Saves.can_go_back() else "Quit"]
 
 # ---- small stages for the 3D pictures -------------------------------------------------------------------------------------
 func _stage(size: Vector2i, always: bool) -> SubViewport:
@@ -185,8 +240,7 @@ func _picture(file: String, id: String) -> void:
 func _show_big() -> void:              # right: the chosen thing, or Nigel as he is dressed
 	var what := ""
 	if page == 0:
-		var l := _mine()
-		what = "item " + str(l[at[0]]) if not l.is_empty() and at[0] < l.size() else "none"
+		what = "item " + _chosen() if _chosen() != "" else "none"
 	elif page == 1: what = "nigel " + str(_shown_armour()) + "|" + str(g.journey.get("boots", ""))
 	else: what = "nigel " + str(g.journey.get("armour", "")) + "|" + str(g.journey.get("boots", ""))
 	if what == big_what: return
@@ -202,6 +256,7 @@ func _show_big() -> void:              # right: the chosen thing, or Nigel as he
 		var b := _box(n)
 		n.position = -b.get_center()
 		_aim(big, AABB(-b.size / 2.0, b.size), 1.35)
+		back_off = 1.0
 	elif what.begins_with("nigel "):
 		var n: Node3D = g._model(preload("res://where.gd").assets(), {"file": g.nigel})
 		if n == null: return
@@ -211,7 +266,21 @@ func _show_big() -> void:              # right: the chosen thing, or Nigel as he
 		if ap and ap.has_animation("Stand"):
 			ap.get_animation("Stand").loop_mode = Animation.LOOP_LINEAR
 			ap.play("Stand")
+		mover = ap
 		_aim(big, AABB(Vector3(-11, -1.2, -9), Vector3(22, 34, 18)), 0.96)
+	near = (big.get_node("Eye") as Camera3D).size
+
+var mover: AnimationPlayer             # Nigel in the menu
+var hop := -1.0
+var near := 30.0                       # how much the camera of the large picture sees
+var back_off := 1.0
+func _pleased(sword: bool) -> void:     # he has put something on: a stroke with the new sword, else a small hop
+	if not is_instance_valid(mover): return
+	if not sword:
+		hop = 0.0
+		return
+	mover.play("SlashDown", 0.08)          # from above: the sideways stroke leaves the picture
+	mover.queue("Stand")
 
 func _dress(n: Node3D, what: String) -> void:      # as place.gd _wear, on the figure of the menu
 	if g.journey.get("boots", "") != "": preload("res://shoes.gd").dress(n, true, g.journey.boots)
@@ -229,16 +298,17 @@ func _dress(n: Node3D, what: String) -> void:      # as place.gd _wear, on the f
 
 func _shown_armour() -> String:
 	var l := _slots()
-	return l[clampi(at[1] - 1, 0, 4)] if inside and l[clampi(at[1] - 1, 0, 4)] in _armours() else g.journey.get("armour", "")
+	return l[clampi(at[1] - 1, 0, 4)] if page == 1 and eq == 1 and l[clampi(at[1] - 1, 0, 4)] in _armours() else g.journey.get("armour", "")
 
 func _slots() -> Array: return [""] + g.ARMOURS.keys()
 
 # ---- picture ------------------------------------------------------------------------------------------------------------
 var plan: Array = Array(OS.get_environment("LANDSTALKER_GODOT_MENU").split(",", false))      # test aid: presses one after the other (up down left right ok back quick next prev close), "shot:name" = a picture in the folder of LANDSTALKER_GODOT_ROBOTDIR
 var plan_n := 0
+var plan_step := maxi(1, int(OS.get_environment("LANDSTALKER_GODOT_MENU_STEP"))) if OS.get_environment("LANDSTALKER_GODOT_MENU_STEP") != "" else 24      # test aid: passes between two presses of LANDSTALKER_GODOT_MENU
 func _follow_plan() -> void:
 	plan_n += 1
-	if plan.is_empty() or plan_n < 40 or plan_n % 24 != 0: return
+	if plan.is_empty() or plan_n < 40 or plan_n % plan_step != 0: return
 	var k: String = plan.pop_front()
 	if k.begins_with("shot:"): get_viewport().get_texture().get_image().save_png(OS.get_environment("LANDSTALKER_GODOT_ROBOTDIR").path_join(k.substr(5) + ".png"))
 	else: press(k)
@@ -251,6 +321,12 @@ func _process(dt: float) -> void:
 	(back.material as ShaderMaterial).set_shader_parameter("open", smoothstep(0.0, 1.0, open))
 	if is_instance_valid(turner):
 		turner.rotation.y = 0.35 + (t * 0.9 if big_what.begins_with("item ") else 0.30 * sin(t * 0.8))
+		if hop >= 0.0: hop += dt / 0.34
+		turner.position.y = 2.6 * sin(PI * minf(hop, 1.0)) if hop >= 0.0 else 0.0
+		if hop >= 1.0: hop = -1.0
+		var far := 1.42 if is_instance_valid(mover) and mover.current_animation == "SlashDown" else 1.0      # one step back, so that feet and blade stay in the picture
+		back_off = lerpf(back_off, far, 1.0 - exp(-dt * (16.0 if far > 1.0 else 6.0)))
+		(big.get_node("Eye") as Camera3D).size = near * back_off
 	if held != Vector2i.ZERO:              # stick or key held: goes on
 		again -= dt
 		if again <= 0.0:
@@ -265,28 +341,52 @@ func _paint(ci: Control) -> void:
 	ci.modulate.a = smoothstep(0.0, 1.0, open)
 	ci.draw_set_transform(off, 0.0, Vector2(k, k))
 	var v: Array = g._hud_values()
-	var w := Look.hearts(ci, Vector2(70, 38), 3.6, v[0], v[1])
-	Look.text(ci, Vector2(70 + w + 16, 72), "%d/%d" % [ceili(v[0] - 0.001), v[1]], 2.4)
+	var w := Look.hearts(ci, Vector2(70, 24), 3.6, v[0], v[1])
+	Look.text(ci, Vector2(70 + w + 16, 58), "%d/%d" % [ceili(v[0] - 0.001), v[1]], 2.4, Color(0.93, 0.93, 0.93), Vector2.ONE, 0.0)
 	var golds := "%d" % v[2]
-	Look.text(ci, Vector2(1176 - golds.length() * 19.2, 72), golds, 2.4, Color(1.0, 0.93, 0.72))
-	_coin(ci, Vector2(1194, 60))
-	Look.window(ci, Rect2(60, 100, 760, 500), 3.0, true, true)
-	Look.window(ci, Rect2(836, 100, 384, 500), 3.0, true, true)
-	Look.window(ci, Rect2(60, 616, 1160, 118), 3.0, true, true)
-	_glow(ci, Vector2(1028, 340), 176.0)
-	var tex := big.get_texture()
-	ci.draw_texture_rect(tex, Rect2(850, 110, 356, 480), false)
-	if big_what == "item safety_pass": _sheet(ci, Rect2(918, 215, 220, 270))
+	Look.text(ci, Vector2(1170 - Look.wide(golds, 2.4), 58), golds, 2.4, Color(1.0, 0.93, 0.72), Vector2.ONE, 0.0)
+	_coin(ci, Vector2(1194, 46))
+	_tabs(ci)
+	Look.window(ci, Rect2(60, 126, 760, 500), 3.0, true, true)
+	Look.window(ci, Rect2(836, 126, 384, 500), 3.0, true, true)
+	Look.window(ci, Rect2(60, 640, 1160, 112), 3.0, true, true)
+	_glow(ci, Vector2(1028, 366), 176.0)
+	ci.draw_texture_rect(big.get_texture(), Rect2(850, 136, 356, 480), false)
+	if big_what == "item safety_pass": _sheet(ci, Rect2(918, 241, 220, 270))
 	var goal := Rect2()
 	match page:
 		0: goal = _paint_use(ci)
 		1: goal = _paint_equip(ci)
-		2: goal = _paint_options(ci)
-	if inside and goal.size.x > 0.0:
+		2: _paint_options(ci)
+	if goal.size.x > 0.0:
 		glide = goal if glide.size.x == 0.0 else Rect2(glide.position.lerp(goal.position, 0.35), glide.size.lerp(goal.size, 0.35))
 		_corners(ci, glide)
 	else: glide = Rect2()
-	_paint_bar(ci)
+	_paint_help(ci)
+
+func _tabs(ci: Control) -> void:        # the three pages, L1 / R1 at both ends
+	_button(ci, Vector2(92, 101), "Q" if by_keys else "L1")
+	for i in 3:
+		var r := Rect2(130 + i * 196, 82, 188, 40)
+		var s := StyleBoxFlat.new()
+		s.bg_color = Color(0.36, 0.24, 0.66, 0.95) if i == page else Color(Look.BOX, 0.70)
+		s.border_color = Color(0.93, 0.93, 0.93) if i == page else Color(0.55, 0.45, 0.85, 0.45)
+		s.set_border_width_all(3 if i == page else 2)
+		s.set_corner_radius_all(12)
+		ci.draw_style_box(s, r)
+		Look.text(ci, Vector2(r.get_center().x - Look.wide(PAGES[i], 2.2) / 2.0, 111), PAGES[i], 2.2, Color.WHITE if i == page else Color(0.72, 0.64, 0.93), Vector2.ONE, 0.0)
+	_button(ci, Vector2(746, 101), "E" if by_keys else "R1")
+
+func _button(ci: Control, c: Vector2, what: String) -> float:      # a button of the pad or a key, c = its middle; returns its width
+	var w := maxf(30.0, Look.wide(what, 1.5) + 18.0)
+	var r := Rect2(c - Vector2(w, 30) / 2.0, Vector2(w, 30))
+	for q in [[0.0, Color(0.92, 0.92, 0.95)], [2.0, Color(0.30, 0.26, 0.42)]]:
+		var s := StyleBoxFlat.new()
+		s.bg_color = q[1]
+		s.set_corner_radius_all(roundi((7.0 if by_keys or what.length() > 1 else 15.0) - q[0]))
+		ci.draw_style_box(s, r.grow(-q[0]))
+	Look.text(ci, Vector2(c.x - Look.wide(what, 1.5) / 2.0, c.y + 8.0), what, 1.5, Color.WHITE, Vector2.ONE, 0.0)
+	return w
 
 func _coin(ci: Control, c: Vector2) -> void:
 	for q in [[15.0, Color(0.03, 0.01, 0.06, 0.8)], [13.0, Color(0.55, 0.33, 0.06)], [11.4, Color(0.98, 0.78, 0.22)], [8.0, Color(0.87, 0.60, 0.12)], [6.8, Color(0.98, 0.80, 0.28)]]: ci.draw_circle(c, q[0], q[1], true, -1, true)
@@ -333,25 +433,29 @@ func _sheet(ci: Control, r: Rect2) -> void:      # the pass large: a sheet with 
 	for q in [[27.0, Color(0.55, 0.05, 0.08)], [23.0, Color(0.80, 0.12, 0.14)], [13.0, Color(0.62, 0.07, 0.10)]]: ci.draw_circle(r.end - Vector2(56, 52), q[0], q[1], true, -1, true)
 
 func _paint_use(ci: Control) -> Rect2:
-	var l := _mine()
 	var goal := Rect2()
-	if l.is_empty(): Look.text(ci, Vector2(250, 356), "The bag is empty", 2.6, Color(0.75, 0.70, 0.90))
-	for i in l.size():
-		var row: int = i / 2 - top
-		if row < 0 or row > 4: continue
-		var o := Vector2(84 + (i % 2) * 366, 116 + row * 95)
-		var r := Rect2(o, Vector2(84, 84))
-		if inside and i == at[0]:
-			_bar(ci, Rect2(o + Vector2(-6, -3), Vector2(350, 90)))
-			goal = r
-		_icon(ci, str(THINGS[l[i]][1]) + str(l[i]), r)
-		Look.text(ci, o + Vector2(98, 47), THINGS[l[i]][0], 2.1, Color.WHITE if inside and i == at[0] else Color(0.90, 0.89, 0.95), Vector2.ONE, 7.4)
-		var n := int(g.journey.bag[l[i]])
-		Look.text(ci, o + Vector2(98, 78), "x%d" % n, 1.9, GOLD)
-		var q: int = g._quick_list().find(l[i])
-		if q >= 0: _disc(ci, o + Vector2(172, 68), q)
-	if top > 0: _tri(ci, Vector2(440, 108), -1)
-	if (l.size() + 1) / 2 - top > 5: _tri(ci, Vector2(440, 590), 1)
+	for c in 2:
+		var l := _side(c)
+		var x := 84 + c * 366
+		Look.text(ci, Vector2(x, 160), ["Supplies", "Treasures"][c], 1.6, Color(0.72, 0.64, 0.93), Vector2.ONE, 0.0)
+		ci.draw_line(Vector2(x, 169), Vector2(x + 340, 169), Color(0.55, 0.45, 0.85, 0.45), 2.0)
+		if l.is_empty(): Look.text(ci, Vector2(x, 212), "Nothing yet", 2.0, Color(0.60, 0.54, 0.78), Vector2.ONE, 0.0)
+		for i in range(top[c], mini(l.size(), top[c] + ROWS)):
+			var o := Vector2(x, 178 + (i - top[c]) * 87)
+			var r := Rect2(o, Vector2(80, 80))
+			var on: bool = c == at[0] and i == row[c]
+			if on:
+				_bar(ci, Rect2(o + Vector2(-6, -3), Vector2(350, 86)))
+				goal = r
+			_icon(ci, str(THINGS[l[i]][1]) + str(l[i]), r)
+			var n := int(g.journey.bag[l[i]])
+			var q: int = g._quick_list().find(l[i])
+			var low: bool = c == 0 or n > 1 or q >= 0      # a second line below the name
+			Look.text(ci, o + Vector2(94, 38 if low else 53), THINGS[l[i]][0], 2.1, Color.WHITE if on else Color(0.90, 0.89, 0.95), Vector2.ONE, 0.0)
+			if c == 0 or n > 1: Look.text(ci, o + Vector2(94, 70), "x%d" % n, 1.9, GOLD, Vector2.ONE, 0.0)
+			if q >= 0: _disc(ci, o + Vector2(168 if c == 0 or n > 1 else 108, 60), q)
+		if top[c] > 0: _tri(ci, Vector2(x + 328, 155), -1)
+		if l.size() > top[c] + ROWS: _tri(ci, Vector2(x + 328, 610), 1)
 	return goal
 
 func _bar(ci: Control, r: Rect2) -> void:
@@ -378,17 +482,30 @@ func _has_boots(x: int) -> bool: return x == 0 or x < BOOTS.size() and int(g.jou
 const SWORDS := {"": "Broad Sword", "magic_sword": "Magic Sword", "thunder_sword": "Thunder Sword", "ice_sword": "Ice Sword", "gaia_sword": "Gaia Sword"}
 const SWORD_HUES := [Color.WHITE, Color(1.6, 0.52, 0.40), Color(0.75, 0.75, 1.7), Color(0.70, 1.25, 1.45), Color(0.80, 1.5, 0.70)]
 func _has_sword(x: int) -> bool: return x == 0 or x < SWORDS.size() and int(g.journey.get("bag", {}).get(SWORDS.keys()[x], 0)) > 0
+func _has(y: int, x: int) -> bool:      # Equip: row, place
+	match y:
+		0: return _has_sword(x)
+		1: return _slots()[x] in _armours()
+		2: return _has_boots(x)
+	return x < RINGS.size() and _has_ring(RINGS[x])
+func _worn(y: int, x: int) -> bool:
+	if not _has(y, x): return false
+	match y:
+		0: return SWORDS.keys()[x] == g.journey.get("sword", "")
+		1: return _slots()[x] == g.journey.get("armour", "")
+		2: return BOOTS.keys()[x] == g.journey.get("boots", "")
+	return RINGS[x] == g.journey.get("ring", "")
+
 func _paint_equip(ci: Control) -> Rect2:
 	var goal := Rect2()
-	var own := _armours()
 	for y in 4:
-		var o := Vector2(84, 122 + y * 118)
-		var name: String = [SWORDS[g.journey.get("sword", "")], ARMOUR_NAMES[_shown_armour()][0], BOOTS[g.journey.get("boots", "")], {"mars_stone": "Mars Stone", "moon_stone": "Moon Stone"}.get(g.journey.get("ring", ""), "None")][y]
-		for j in name.split(" ").size(): Look.text(ci, o + Vector2(0, 42 + j * 30), name.split(" ")[j], 2.0)
-		for x in 5:
+		var o := Vector2(84, 148 + y * 118)
+		var name: String = [SWORDS[g.journey.get("sword", "")], ARMOUR_NAMES[_shown_armour()][0], BOOTS[g.journey.get("boots", "")], RING_NAMES.get(g.journey.get("ring", ""), "None")][y]
+		var words := name.split(" ")
+		for j in words.size(): Look.text(ci, o + Vector2(0, 42 + j * 30 + (15 if words.size() == 1 else 0)), words[j], 2.0, Color(0.93, 0.93, 0.93), Vector2.ONE, 0.0)
+		for x in 5 if y < 3 else RINGS.size():
 			var r := Rect2(o + Vector2(168 + x * 108, 0), Vector2(100, 100))
-			var has: bool = x == 0 and (y < 3 or g.journey.get("ring", "") != "") or y == 1 and _slots()[x] in own or y == 0 and _has_sword(x) or y == 2 and _has_boots(x)
-			var on: bool = has and (y != 1 or _slots()[x] == g.journey.get("armour", "")) and (y != 0 or SWORDS.keys()[x] == g.journey.get("sword", "")) and (y != 2 or BOOTS.keys()[x] == g.journey.get("boots", ""))
+			var on := _worn(y, x)
 			var s := StyleBoxFlat.new()
 			s.bg_color = Color(0.58, 0.44, 0.95, 0.42) if on else Color(0.10, 0.03, 0.26, 0.55)
 			s.border_color = GOLD if on else Color(0.55, 0.45, 0.85, 0.45)
@@ -396,11 +513,11 @@ func _paint_equip(ci: Control) -> Rect2:
 			s.set_corner_radius_all(14)
 			s.anti_aliasing_size = 1.0
 			ci.draw_style_box(s, r)
-			if inside and y == eq and x == at[1] - 1: goal = r
-			if not has: ci.draw_circle(r.get_center(), 5.0, Color(0.55, 0.45, 0.85, 0.40), true, -1, true)
+			if y == eq and x == at[1] - 1: goal = r
+			if not _has(y, x): ci.draw_circle(r.get_center(), 5.0, Color(0.55, 0.45, 0.85, 0.40), true, -1, true)
 			elif y == 0 and g.hud and g.hud.icons.has("Sword"): ci.draw_texture_rect(g.hud.icons["Sword"], r.grow(-4), false, SWORD_HUES[x])
 			elif y == 1 and x > 0: _icon(ci, g.ARMOURS[_slots()[x]].file, r.grow(-8))
-			elif y == 3: _icon(ci, "destel_things/%s_Stone.glb" % ("Moon" if g.journey.get("ring", "") == "moon_stone" else "Mars"), r.grow(-8))
+			elif y == 3: _icon(ci, RING_FILES[RINGS[x]], r.grow(-8))
 			elif y == 2 and x > 0: _icon(ci, ["brunnen_things/Healing_Boots", "brunnen_things/Fireproof_Boots", "labyrinth_items/Iron_Boots", "labyrinth_items/Spike_Boots"][x - 1] + ".glb", r.grow(-8))
 			else: _leather(ci, r, y)
 	return goal
@@ -420,59 +537,75 @@ func _leather(ci: Control, r: Rect2, y: int) -> void:      # what Nigel wears fr
 		pics[key] = v.get_texture()
 	ci.draw_texture_rect(pics[key], r.grow(-6), false)
 
-func _paint_options(ci: Control) -> Rect2:
-	var goal := Rect2()
+func _paint_options(ci: Control) -> void:
 	var rows := _rows()
 	for i in rows.size():
-		var o := Vector2(130, 178 + i * 84)
-		if inside and i == at[2]:
-			_bar(ci, Rect2(100, o.y - 42, 680, 62))
-			Look.arrow(ci, o + Vector2(-4, -12), 2.0, t)
-		Look.text(ci, o + Vector2(12, 0), rows[i], 2.7)
-		if rows[i] == "Sound":
-			var n := int(settings().get("sound", 10))
-			for j in 10:
-				var s := StyleBoxFlat.new()
-				s.bg_color = GOLD if j < n else Color(0.10, 0.03, 0.26, 0.7)
-				s.set_corner_radius_all(4)
-				ci.draw_style_box(s, Rect2(470 + j * 28, o.y - 12 - j * 1.6 - 12, 20, 20 + j * 3.2))
-		elif rows[i] == "Full Screen": Look.text(ci, Vector2(470, o.y), "On" if _full() else "Off", 2.7, GOLD)
-	return goal
+		var o := Vector2(120, 178 + i * 52)
+		var on: bool = i == at[2]
+		if on: _bar(ci, Rect2(80, o.y - 36, 720, 50))
+		Look.text(ci, o, rows[i], 2.3, Color.WHITE if on else Color(0.90, 0.89, 0.95), Vector2.ONE, 0.0)
+		var v := ""
+		match rows[i]:
+			"Music", "Effects", "Camera": _steps(ci, Vector2(430, o.y), _level(rows[i]))
+			"Display": v = DISPLAYS[display()]
+			"Resolution":
+				var z := size_of(height())
+				v = "%d x %d" % [z.x, z.y]
+			"Vibration": v = "On" if g.feel.rumble else "Off"
+		if v != "": Look.text(ci, Vector2(430, o.y), v, 2.3, GOLD, Vector2.ONE, 0.0)
+		if on and (v != "" or rows[i] in LEVELS):      # can be turned with left / right
+			for d in [-1, 1]:
+				var c := Vector2(408 if d < 0 else 780, o.y - 12)
+				ci.draw_colored_polygon(PackedVector2Array([c + Vector2(6 * d, 0), c + Vector2(-5 * d, -9), c + Vector2(-5 * d, 9)]), Color.WHITE)
 
-func _full() -> bool: return DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
+const LEVELS := {"Music": "music", "Effects": "effects", "Camera": "camera"}
+func _level(k: String) -> int: return int(settings().get(LEVELS[k], 5 if k == "Camera" else settings().get("sound", 10)))
+func _steps(ci: Control, o: Vector2, n: int) -> void:
+	for j in 10:
+		var s := StyleBoxFlat.new()
+		s.bg_color = GOLD if j < n else Color(0.10, 0.03, 0.26, 0.7)
+		s.set_corner_radius_all(4)
+		ci.draw_style_box(s, Rect2(o.x + j * 28, o.y - 20 - j * 1.1, 20, 16 + j * 2.2))
 
 func _help() -> String:
 	if say_t > 0.0: return say
-	if page == 0:
-		var l := _mine()
-		return THINGS[l[at[0]]][2] if at[0] < l.size() else ""
-	if page == 1 and eq == 0: return ["The sword he came with", "Burns the enemy when charged", "Strikes the enemy with lightning when charged", "Locks the enemy in ice when charged"][at[1] - 1] if at[1] <= 4 and _has_sword(at[1] - 1) else "Not found yet"
-	if page == 1 and eq == 2: return ["What Nigel set out in", "Heal Nigel while he walks", "Carry Nigel over lava unharmed", "Carry Nigel over spikes unharmed", "Do not slip on ice"][at[1] - 1] if at[1] <= BOOTS.size() and _has_boots(at[1] - 1) else "Not found yet"
-	if page == 1 and not _slots()[at[1] - 1] in _armours(): return "Not found yet"
-	if page == 1: return ARMOUR_NAMES[_shown_armour()][1] if _shown_armour() != "" else "What Nigel set out in"
-	return ["Back to the game", "How loud everything is", "The whole screen or a window", "To the four save slots, what is not saved is lost", "Leave the remake, what is not saved is lost"][at[2]]
+	var x: int = at[1] - 1
+	if page == 0: return THINGS[_chosen()][2] if _chosen() != "" else "The bag is empty"
+	if page == 1:
+		if not _has(eq, x): return "Not found yet"
+		match eq:
+			0: return ["The sword he came with", "Burns the enemy when charged", "Strikes the enemy with lightning when charged", "Locks the enemy in ice when charged", "Shakes the ground when charged"][x]
+			1: return ARMOUR_NAMES[_shown_armour()][1] if _shown_armour() != "" else "What Nigel set out in"
+			2: return ["What Nigel set out in", "Heal Nigel while he walks", "Carry Nigel over lava unharmed", "Carry Nigel over spikes unharmed", "Do not slip on ice"][x]
+		return ["Keeps poison and paralysis away", "Keeps confusion and curses away", "The sword charges twice as fast", "The sword charges three times as fast"][x]
+	return {"Continue": "Back to the game", "Music": "How loud the music is", "Effects": "How loud voices and effects are", "Display": "A window, borderless or the full screen",
+		"Resolution": "Smaller runs faster, larger looks finer", "Camera": "How fast the right stick turns the view", "Vibration": "The controller shakes when a blow lands",
+		"File Select": "To the four save slots, what is not saved is lost"}.get(_rows()[at[2]], "Leave the remake, what is not saved is lost")
 
-func _middle(ci: Control, y: float, s: String, u: float, col := Color(0.93, 0.93, 0.93)) -> void:
-	Look.text(ci, Vector2(640 - s.length() * 7.6 * u / 2.0, y), s, u, col, Vector2.ONE, 7.6)
-
-func _paint_bar(ci: Control) -> void:
-	if not inside:
-		for i in 3:
-			var o := Vector2(190 + i * 350, 688)
-			Look.text(ci, o, PAGES[i], 3.2, Color.WHITE if i == page else Color(0.70, 0.62, 0.92))
-			if i == page: Look.arrow(ci, o + Vector2(-8, -15), 2.6, t)
-	else:
-		_middle(ci, 672, _help(), 2.6)
-		var h := {0: "A Use    Y Quick button    B Back", 1: "A Wear    B Back", 2: "A Choose    B Back"}[page] as String
-		_middle(ci, 712, h, 1.6, Color(0.72, 0.66, 0.92))
+func _paint_help(ci: Control) -> void:
+	var s := _help()
+	Look.text(ci, Vector2(640 - Look.wide(s, 2.5) / 2.0, 690), s, 2.5, Color(0.93, 0.93, 0.93), Vector2.ONE, 0.0)
+	var l := [["X", "Enter", ["Use", "Wear", "Choose"][page]], ["B", "Back", "Back"]]
+	if page == 0: l.insert(1, ["Y", "F", "Quick button"])
+	if page == 0 and _chosen() == "": l = [l[2]]
+	var name := func(q: Array) -> String: return q[1] if by_keys else q[0]
+	var all := -34.0
+	for q in l: all += maxf(30.0, Look.wide(name.call(q), 1.5) + 18.0) + 10.0 + Look.wide(q[2], 1.7) + 34.0
+	var x := 640.0 - all / 2.0
+	for q in l:
+		var w := maxf(30.0, Look.wide(name.call(q), 1.5) + 18.0)
+		_button(ci, Vector2(x + w / 2.0, 722), name.call(q))
+		Look.text(ci, Vector2(x + w + 10.0, 731), q[2], 1.7, Color(0.78, 0.72, 0.95), Vector2.ONE, 0.0)
+		x += w + 10.0 + Look.wide(q[2], 1.7) + 34.0
 
 # ---- hands --------------------------------------------------------------------------------------------------------------
 func _input(ev: InputEvent) -> void:
 	var k := ""
+	if ev is InputEventKey or ev is InputEventJoypadButton: by_keys = ev is InputEventKey
 	if ev is InputEventJoypadButton and Pad.mine(ev):
 		var way: Vector2i = {JOY_BUTTON_DPAD_UP: Vector2i.UP, JOY_BUTTON_DPAD_DOWN: Vector2i.DOWN, JOY_BUTTON_DPAD_LEFT: Vector2i.LEFT, JOY_BUTTON_DPAD_RIGHT: Vector2i.RIGHT}.get(ev.button_index, Vector2i.ZERO)
 		if way != Vector2i.ZERO: _hold(way if ev.pressed else Vector2i.ZERO)
-		elif ev.pressed: k = {JOY_BUTTON_A: "ok", JOY_BUTTON_X: "ok", JOY_BUTTON_B: "back", JOY_BUTTON_START: "close", JOY_BUTTON_Y: "quick", JOY_BUTTON_LEFT_SHOULDER: "prev", JOY_BUTTON_RIGHT_SHOULDER: "next"}.get(ev.button_index, "")
+		elif ev.pressed: k = {JOY_BUTTON_X: "ok", JOY_BUTTON_A: "back", JOY_BUTTON_B: "back", JOY_BUTTON_START: "close", JOY_BUTTON_Y: "quick", JOY_BUTTON_LEFT_SHOULDER: "prev", JOY_BUTTON_RIGHT_SHOULDER: "next"}.get(ev.button_index, "")
 	elif ev is InputEventKey and not ev.echo:
 		var way: Vector2i = {KEY_UP: Vector2i.UP, KEY_W: Vector2i.UP, KEY_DOWN: Vector2i.DOWN, KEY_S: Vector2i.DOWN, KEY_LEFT: Vector2i.LEFT, KEY_A: Vector2i.LEFT, KEY_RIGHT: Vector2i.RIGHT, KEY_D: Vector2i.RIGHT}.get(ev.keycode, Vector2i.ZERO)
 		if way != Vector2i.ZERO: _hold(way if ev.pressed else Vector2i.ZERO)
@@ -496,44 +629,38 @@ func _tell(s: String) -> void:
 
 func press(k: String) -> void:
 	if k == "" or is_queued_for_deletion(): return
-	var before := [page, inside, at.duplicate()]
-	if k == "close": _close(); return
-	if k in ["prev", "next"]:
-		page = posmod(page + (1 if k == "next" else -1), 3)
-		inside = false if page == 0 and _mine().is_empty() else inside
-	elif not inside:
-		if k in ["left", "right"]: page = posmod(page + (1 if k == "right" else -1), 3)
-		elif k in ["ok", "up"] and not (page == 0 and _mine().is_empty()): inside = true
-		elif k == "back": _close(); return
-	elif k == "back": inside = false
+	var before := [page, at.duplicate(), row.duplicate(), eq]
+	if k in ["close", "back"]: _close(); return
+	if k in ["prev", "next"]: page = posmod(page + (1 if k == "next" else -1), 3)
 	else:
 		match page:
 			0: _in_use(k)
 			1: _in_equip(k)
 			2: _in_options(k)
 	if is_queued_for_deletion(): return
-	at[0] = clampi(at[0], 0, maxi(0, _mine().size() - 1))
-	if _mine().is_empty() and page == 0: inside = false
-	top = clampi(top, at[0] / 2 - 4, at[0] / 2)
-	if before != [page, inside, at]:
-		t = 0.0 if not big_what.begins_with("item ") else t
-		if not k in ["left", "right"] or page != 2: Look.sound(get_tree(), "select" if k == "ok" else "move")
-		say_t = 0.0 if k != "ok" else say_t
+	if _side(at[0]).is_empty() and not _side(1 - at[0]).is_empty(): at[0] = 1 - at[0]      # the last one of a column is used up
+	for c in 2:
+		row[c] = clampi(row[c], 0, maxi(0, _side(c).size() - 1))
+		top[c] = clampi(top[c], maxi(0, row[c] - ROWS + 1), row[c])
+	if before != [page, at, row, eq]:
+		if not big_what.begins_with("item "): t = 0.0
+		Look.sound(get_tree(), "move")
+		if k != "ok": say_t = 0.0
 	_show_big()
 
 func _in_use(k: String) -> void:
-	var l := _mine()
+	var c: int = at[0]
+	var id := _chosen()
 	match k:
-		"left": if at[0] % 2 == 1: at[0] -= 1
-		"right": if at[0] % 2 == 0 and at[0] + 1 < l.size(): at[0] += 1
-		"up": if at[0] >= 2: at[0] -= 2
-		"down":
-			if at[0] + 2 < l.size(): at[0] += 2
-			elif at[0] / 2 < (l.size() - 1) / 2: at[0] = l.size() - 1
-			else: inside = false              # below the last row lies the bar
-		"quick": _tell(g._quick_put(l[at[0]]))
-		"ok":
-			var id: String = l[at[0]]
+		"left", "right":
+			var to := 0 if k == "left" else 1
+			if to != c and not _side(to).is_empty():      # straight across, on the same line of the picture
+				row[to] = clampi(top[to] + row[c] - top[c], 0, _side(to).size() - 1)
+				at[0] = to
+		"up": row[c] = maxi(0, row[c] - 1)
+		"down": row[c] = mini(maxi(0, _side(c).size() - 1), row[c] + 1)
+		"quick": if id != "": _tell(g._quick_put(id))
+		"ok" when id != "":
 			if not id in USABLE: _tell("Nothing happens here"); Look.sound(get_tree(), "move")
 			elif id in WORLD:
 				_close()
@@ -543,60 +670,80 @@ func _in_use(k: String) -> void:
 				_tell(g.item_says if g.item_says != "" else "%s used" % THINGS[id][0])
 				g.item_says = ""
 
-func _in_equip(k: String) -> void:      # so far there is only one sword, no ring: swords, armours and boots can be chosen
+func _in_equip(k: String) -> void:
+	var x: int = at[1] - 1
 	match k:
 		"left": at[1] = maxi(1, at[1] - 1)
-		"right": at[1] = mini(5, at[1] + 1)
+		"right": at[1] = mini(5 if eq < 3 else RINGS.size(), at[1] + 1)
 		"up": eq = maxi(0, eq - 1)
 		"down":
-			if eq < 2: eq += 1
-			else: inside = false
-		"ok" when eq == 0:
-			if at[1] <= 4 and _has_sword(at[1] - 1):
-				g.journey.sword = SWORDS.keys()[at[1] - 1]
-				g.journey.charge = 0          # as the original: the charge begins anew (inventory1.asm)
-				Look.sound(get_tree(), "select")
-				_tell(SWORDS[g.journey.sword] + " in hand")
-			else: _tell("Not found yet")
-		"ok" when eq == 2:
-			if at[1] <= BOOTS.size() and _has_boots(at[1] - 1):
-				g.journey.boots = BOOTS.keys()[at[1] - 1]
-				Look.sound(get_tree(), "select")
-				_tell(BOOTS[g.journey.boots] + " put on")
-			else: _tell("Not found yet")
+			eq = mini(3, eq + 1)
+			if eq == 3: at[1] = mini(at[1], RINGS.size())
 		"ok":
-			var a: String = _slots()[at[1] - 1]
-			if a in _armours():
-				g.journey.armour = a
-				g._wear(a)
-				Look.sound(get_tree(), "select")
-				_tell(ARMOUR_NAMES[a][0] + " put on")
-			else: _tell("Not found yet")
+			if not _has(eq, x):
+				_tell("Not found yet")
+				Look.sound(get_tree(), "move")
+				return
+			var new := not _worn(eq, x)
+			match eq:
+				0:
+					if new: g.journey.charge = 0      # as the original: the charge begins anew (inventory1.asm)
+					g.journey.sword = SWORDS.keys()[x]
+					_tell(SWORDS[g.journey.sword] + " in hand")
+				1:
+					g.journey.armour = _slots()[x]
+					g._wear(_slots()[x])
+					_tell(ARMOUR_NAMES[_slots()[x]][0] + " put on")
+				2:
+					g.journey.boots = BOOTS.keys()[x]
+					_tell(BOOTS[g.journey.boots] + " put on")
+				3:
+					g.journey.ring = RINGS[x]
+					_tell(RING_NAMES[RINGS[x]] + " put on")
+			Look.sound(get_tree(), "select")
+			_show_big()                        # boots: a new figure, then he is pleased
+			if new: _pleased(eq == 0)
 
 func _in_options(k: String) -> void:
-	var row: String = _rows()[at[2]]
+	var what: String = _rows()[at[2]]
+	var way := -1 if k == "left" else 1
 	match k:
 		"up": at[2] = maxi(0, at[2] - 1)
-		"down":
-			if at[2] < _rows().size() - 1: at[2] += 1
-			else: inside = false
-		"left", "right":
-			if row == "Sound":
-				keep("sound", clampi(int(settings().get("sound", 10)) + (1 if k == "right" else -1), 0, 10))
+		"down": at[2] = mini(_rows().size() - 1, at[2] + 1)
+		"left", "right", "ok":
+			if what in LEVELS:
+				if k == "ok": return
+				keep(LEVELS[what], clampi(_level(what) + way, 1 if what == "Camera" else 0, 10))
 				use_settings()
-				Look.sound(get_tree(), "move")
-			elif row == "Full Screen": _in_options("ok")
-		"ok":
-			match row:
-				"Continue": _close()
-				"Full Screen": DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if _full() else DisplayServer.WINDOW_MODE_FULLSCREEN)
-				"File Select":
-					get_tree().paused = false
-					get_tree().change_scene_to_file.call_deferred("res://slots.tscn")
-				"Title", "Quit":
-					get_tree().paused = false
-					Saves.leave(get_tree())
+				g.cam_speed = camera()
+			elif what == "Display":
+				keep("display", posmod(display() + way, 3))
+				use_display()
+			elif what == "Resolution":
+				var h := heights()
+				keep("height", h[posmod(h.find(height()) + way, h.size())])
+				use_height()
+			elif what == "Vibration":
+				g.feel.rumble = not g.feel.rumble
+				if g.feel.rumble: g.feel.shake = true
+				keep("rumble", g.feel.rumble)
+				if g.feel.rumble: Input.start_joy_vibration(Pad.now(), 0.5, 0.6, 0.25)
+			elif k != "ok": return
+			else:
+				Look.sound(get_tree(), "select")
+				match what:
+					"Continue": _close()
+					"File Select":
+						get_tree().paused = false
+						get_tree().change_scene_to_file.call_deferred("res://slots.tscn")
+					"Title", "Quit":
+						get_tree().paused = false
+						Saves.leave(get_tree())
+				return
+			Look.sound(get_tree(), "move")
 
-func _close() -> void:
+func _close() -> void:                  # the button that is still down must not make him jump, strike or roll
+	for k in ["jump_held", "act_held", "x_held", "dodge_held"]: if k in g: g.set(k, true)
+	if Pad.pressed(JOY_BUTTON_X): g.x_role = "none"
 	get_tree().paused = false
 	queue_free()

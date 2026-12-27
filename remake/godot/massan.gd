@@ -179,6 +179,7 @@ var talk_asked := false
 var act_held := false
 var x_held := false                   # the talk / hands button alone: it counts while the jump button is still down (the throw, user 2026-12-22)
 var x_role := ""
+var cam_speed := 1.0                   # the right stick, menu.gd Options
 var music: AudioStreamPlayer
 var sfx := {}                         # name -> AudioStreamPlayer (original effects, tools/game_sounds.py)
 var clip := ""
@@ -1993,6 +1994,7 @@ func _setup_audio(base: String) -> void:
 		var song := _kept_song(base, _music_piece())
 		if not song.is_empty():
 			music = AudioStreamPlayer.new()
+			music.bus = "Music"
 			music.stream = song[0]
 			music.volume_db = song[1]
 			add_child(music)
@@ -2027,8 +2029,8 @@ func _process(dt: float) -> void:
 	var rx := Pad.axis(JOY_AXIS_RIGHT_X)
 	var ry := Pad.axis(JOY_AXIS_RIGHT_Y)
 	var zt := _zoom()
-	if abs(rx) > 0.15: yaw -= rx * 120.0 * dt
-	if abs(ry) > 0.15: pitch -= ry * 80.0 * dt
+	if abs(rx) > 0.15: yaw -= rx * 120.0 * cam_speed * dt
+	if abs(ry) > 0.15: pitch -= ry * 80.0 * cam_speed * dt
 	if abs(zt) > 0.1: dist *= 1.0 - zt * 1.2 * dt
 	if Input.is_key_pressed(KEY_Q): yaw += 90.0 * dt
 	if Input.is_key_pressed(KEY_E): yaw -= 90.0 * dt
