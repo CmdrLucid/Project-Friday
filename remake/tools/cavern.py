@@ -39,6 +39,7 @@ WELL_LEVEL = {283: -9.0, 289: -7.0}      # here the ground water is the water of
 # the cave behind Massan (803 .. 807, area klein): the green stone of the waterfall shrine, quiet: still water, no falls; the two shafts one falls through (803 804) lie high over the dark
 LOOKS["grotto"] = dict(LOOKS["well"], glow=8, vines=22, moss=.75, deep_c=[.004, .030, .034], mid_c=[.010, .060, .066], swell_c=[.022, .100, .100], glint_c=[.40, .70, .66], up_c=[.04, .18, .12], fog=[.016, .032, .026], roof=[.016, .028, .020], dark=[.006, .011, .008], ambient=[.58, .72, .64], sun=[.86, .94, .84], tint=[.96, 1.06, .92], caps=[[.18, .66, .40], [.50, .70, .16], [.16, .50, .60]])
 WELL_LEVEL.update({805: -10.0, 803: 170.0, 804: 170.0})
+WELL_LEVEL.update({406: -30.0, 407: 330.0, 408: -4.0, 409: -46.0})      # the river of the labyrinth: the water he rides on
 WELL_LEVEL[737] = -8.8      # Kazalt: the water in the court and before the lower square is the lake itself, half a step under the paving
 LAVA_FLOOR = (251, 263, 264)      # here one stands on the lava itself: it lies as high as the lowest floor
 # KING NOLE'S LABYRINTH (355 .. 423, user 2026-12-27: 'die markanten Farben, Hoehlenaesthetik fuer diesen Dungeon'): blue rock with violet crystals, green moss, a black deep with still water; the shaft of Ifrit 399 .. 404 glows
@@ -149,13 +150,14 @@ def main(n):
     board = set()
     if not (T and T['keep']):
         for m_, (ox, oy, oz) in (G or {n: (0, 0, 0)}).items(): board |= {(x + ox, y + oy) for x, y in _drawn(m_, json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % m_))), True)}
-    if n == 737 and not G: board |= {(x, y) for (x, y), c in C.items() if c[5] == 'b'}      # the hollows full of water: the ground lies deep under it
+    if n in (737, 406, 407, 408, 409) and not G: board |= {(x, y) for (x, y), c in C.items() if c[5] == 'b'}      # the hollows full of water: the ground lies deep under it
     planks = np.zeros((H, W), bool)
     for x, y in board:
         if 0 <= y - y0 < H and 0 <= x - x0 < W: planks[y - y0, x - x0] = True
     known = np.zeros((H, W), bool); hc = np.zeros((H, W)); hole = np.zeros((H, W), bool)
     for (x, y), h in H0.items():
         if 0 <= y - y0 < H and 0 <= x - x0 < W: known[y - y0, x - x0] = True; hc[y - y0, x - x0] = h
+    if n == 406: pit |= {(x, y) for x in range(x0, x0 + W) for y in range(46, y0 + H)}      # the river goes over an edge there, all across
     for x, y in pit: hole[y - y0, x - x0] = True
     big = lambda a: np.kron(a, np.ones((K, K))); Kn = big(known | hole) > .5; dk, (iy, ix) = ND.distance_transform_edt(~Kn, return_indices=True); dk = dk * RES; yy, xx = np.meshgrid(np.arange(S[0]), np.arange(S[1]), indexing="ij")
     hn = big(np.where(hole, 0, hc))[iy, ix]; X, Y = (xx + .5) * RES + x0 * 16, (yy + .5) * RES + y0 * 16
@@ -214,6 +216,7 @@ def main(n):
         if any(math.hypot(x - q["x"], y - q["y"]) < 210 for q in falls) or any(w["side"] in "NW" and math.hypot(x - w["x"], y - w["y"]) < 110 for w in ways): continue
         falls.append(dict(x=round(x), y=round(y), yaw=yaw, top=round(low + r.uniform(150, 215)), size=round(r.uniform(.8, 1.35), 2)))
         if len(falls) >= (3 if bw + bh > 40 else 2): break
+    if n == 407: falls = [dict(x=548, y=578, yaw=0, top=300, size=2.7), dict(x=354, y=716, yaw=90, top=300, size=1.7)]      # the drawing is one wall of falling water: he rides down before it
     for q in falls:
         al, de = (X - q["x"], q["y"] - Y) if q["yaw"] == 0 else (Y - q["y"], q["x"] - X); wide = 30 * q["size"]; m = smooth(wide + 34, wide + 12, np.abs(al) + 6 * small)
         h = np.where((de < 2) & (de > -60) & (dk > 6), h * (1 - m) + np.minimum(h, bed) * m, h); h = np.where((de >= 2) & (de < 90), h * (1 - m) + np.maximum(h, q["top"] + 8 + 10 * small + .3 * de) * m, h)

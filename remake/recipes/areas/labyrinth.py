@@ -1,6 +1,7 @@
 """Area 'labyrinth' in Blender: build(g) is called by recipes/dungeon_rooms.py (through labyrinth_rooms.py): King Nole's labyrinth (lib/areas/labyrinth.py).  Only floors in the stone of lib/labyrinthkit.py: the cave stands round them (tools/cavern.py)."""
 import importlib.util, math, os
 from mathutils import Matrix, Vector as V3
+from homeprops import Piece
 import cavekit as C, shrinekit as S, thieveskit as TK, labyrinthkit as L
 Q = importlib.util.spec_from_file_location("area_thieves", os.path.join(os.path.dirname(os.path.abspath(__file__)), "thieves.py")); T = importlib.util.module_from_spec(Q); Q.loader.exec_module(T)
 Rz = lambda a: Matrix.Rotation(a, 4, "Z")
@@ -18,4 +19,8 @@ def build(g):
                     if side == "W": P.box(16 * x1 - 5 * (i + 1), 16 * x1 - 5 * i, -16 * y1 + .4, -16 * y0 - .4, z - 4, z + 12.6 - 4.2 * i, .6, L.edge(P, i), "y", 16)
                     else: P.box(16 * x0 + .4, 16 * x1 - .4, -16 * y1 + 5 * i, -16 * y1 + 5 * (i + 1), z - 4, z + 12.6 - 4.2 * i, .6, L.edge(P, i), "x", 16)
         real(P, marks)
+    wet = {c for c in g["KIND"] if g["KIND"][c] == "b"}      # the river: no ground
+    if wet: g = dict(g, H={c: h for c, h in H.items() if c not in wet}, KIND={c: k for c, k in g["KIND"].items() if c not in wet})
+    if not g["H"]:                                            # 407 is nothing but the fall of water: a grain of stone far below, so there is a model
+        P = Piece("Dun%d_Floor" % ROOM, ROOM); P.box(560, 562, -722, -720, -520, -518, .2, L.edge(P, 0), "x", 16); real(P, []); return
     T.build(dict(g, save=save))

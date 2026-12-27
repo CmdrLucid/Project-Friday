@@ -4,6 +4,7 @@ import importlib
 O = importlib.import_module("areas.ost"); T = O.T; STYLE = "nole"; BOX = {}; PROPS = {}; ACTORS = {}; ROOMS = [n for n in range(355, 424) if n != 362] + [738]      # 738 = the passage from Kazalt, the same rock
 HOT = set(range(399, 405))
 DARK = {368: "62.0", 381: "62.1", 383: "62.2", 376: "62.3", 389: "62.4", 397: "62.5", 398: "62.6", 391: "62.7", 416: "63.0", 417: "63.1", 374: "63.2", 379: "63.3"}
+RIVER = {406: lambda x, y, h: x in (34, 35) and y >= 34 and h <= 6, 407: lambda x, y, h: True, 408: lambda x, y, h: h < 2 or h > 9, 409: lambda x, y, h: h < 4}
 FALL = {361: 363, 367: 368, 370: 381, 371: 406, 373: 374, 399: 400, 400: 401, 401: 402, 402: 403, 406: 407, 407: 408, 409: 410, 418: 419, 419: 420, 420: 418}
 STRAY = {404: lambda x, y: x > 23, 410: lambda x, y: x > 40, 417: lambda x, y: x > 20, 358: lambda x, y: y > 15}      # the store of pictures beside the map
 ICY = {(72, 144, 216), (144, 216, 252), (108, 180, 252), (216, 216, 216), (252, 252, 252), (72, 180, 252)}
@@ -39,6 +40,7 @@ def read(n, out, R, D):
     out["exits"] = ex
     for c in out["cells"]:
         if c[4] == 0x0F: c[4] = 0
+        if n in RIVER and RIVER[n](c[0], c[1], c[2]): c[5] = "b"; c[3] = 1; c[4] = 0      # b = water: no floor there, the lake of the cave (tools/cavern.py); the game opens a cell under the raft (areas/labyrinth.gd)
         if (c[0], c[1]) in ice and c[5] == "s": c[5] = "g"      # g = ice here (recipes/areas/labyrinth.py)
     if n in FALL: out["fall"] = FALL[n]
     out["late_pads"] = [list(k) for k in LATE]; out["hot"] = int(n in HOT); out["dark"] = DARK.get(n, ""); out["runs"] = []; H = [c[2] for c in out["cells"]]; out["box"][4] = 16 * max(H) + 90; out["candles"] = []; out["carpets"] = []

@@ -57,13 +57,6 @@ func _guide(mv: Vector2) -> Vector2:
 # ---- dark rooms -----------------------------------------------------------------------------------------------------------------------------------------------------------
 func _is_dark() -> bool: return str(data.get("dark", "")) != "" and not _flag(str(data.dark))
 
-func _build_environment() -> void:
-	super()
-	lamp_was = []
-	for n in get_children():
-		if n is WorldEnvironment: lamp_was.append([n.environment, "ambient_light_energy", n.environment.ambient_light_energy])
-		elif n is DirectionalLight3D: lamp_was.append([n, "light_energy", n.light_energy])
-
 func _show_light() -> void:
 	for q in lamp_was: if is_instance_valid(q[0]): q[0].set(q[1], q[2] * lerpf(0.07, 1.0, lamp_k))
 	if cave != null and cave.root != null:
@@ -87,8 +80,13 @@ func _use_here(item: String) -> bool:
 		return true
 	return false
 
+func _process(dt: float) -> void:
+	super(dt)
+	if slot.has(0) and slot[0].has("lean") and slot[0].get("node") != null: slot[0].node.rotation = slot[0].lean
+
 func _physics_process(dt: float) -> void:
 	super(dt)
+	_update_ride()
 	var want := 0.0 if _is_dark() else 1.0
 	if absf(lamp_k - want) > 0.001 or Engine.get_physics_frames() % 60 == 0:
 		lamp_k = move_toward(lamp_k, want, 0.02) if Engine.get_physics_frames() > 30 else want
@@ -168,6 +166,7 @@ const OPENS := {404: "56.5", 410: "56.0", 406: "56.0"}      # the plate only lie
 func _room_vars() -> Array: return super() + ["plates"]
 func _spawn_foes(base: String) -> void:
 	super(base)
+	_water_things()
 	plates = []
 	for p in pads:
 		var n := _model(base, {"file": "labyrinth_things/Pad_Labyrinth.glb"})
@@ -380,3 +379,207 @@ func _draw_foe(d: Dictionary, p: Vector3) -> void:
 	if d.get("boss", "") == "ifrit" and d.node.visible:
 		var k: float = d.get("sunk", 0.0)
 		d.node.scale = Vector3(1.0 + k * 0.25, maxf(0.03, 1.0 - k), 1.0 + k * 0.25)      # he melts into his own pool
+
+# ---- the river: two rafts of logs carry him from 406 over the falls (407) to the island (408), and from 409 into the whirl and down to the Spinner (410) -----------------------------
+# In the original the programs only push the raft on until it falls through the floor of the room (HiCutscene 59: FallRate 16); here the same way, with the water under it.
+const RAFTS := {406: {"open": [Vector2i(34, 34), Vector2i(34, 35), Vector2i(35, 34), Vector2i(35, 35)], "z": 96.0, "to": 407}, 409: {"open": [Vector2i(10, 5), Vector2i(10, 6), Vector2i(11, 5), Vector2i(11, 6)], "z": 48.0, "to": 410}}
+const ISLAND := Vector2(512, 736)      # 408: beside the island
+var ride: Dictionary = {}              # the raft that carries him now, "t" = passes
+
+func _tile_swap(n: int, d: Dictionary) -> void:
+	super(n, d)
+	if not RAFTS.has(number) or d.type != 53: return
+	if n == 1:                                # the raft lies there: he can step on to it
+		for c in RAFTS[number].open: cells[c] = [RAFTS[number].z, false]
+	else: _ride_on(d)
+
+func _ride_on(d: Dictionary) -> void:
+	d.prog = [["Pause", 0]]
+	d.pc = 0
+	d.left = -1.0
+	ride = {"raft": d, "t": 0, "v": 0.0, "at": Vector2(d.pos.x, d.pos.y)}
+	held = true
+	facing = 0.0
+	print("labyrinth: the raft carries him, room %d" % number)
+
+func _arrive_here() -> void:
+	super()
+	ride = {}
+	if not slot.has(0) or slot[0].get("type", 0) != 53: return
+	var r: Dictionary = slot[0]
+	if number == 407:
+		r.pos = Vector3(548, 652, 250)
+		_ride_on(r)
+		_carry(r)
+	elif number == 408 and not _flag("43.2"):
+		r.pos = Vector3(ISLAND.x, ISLAND.y, 300)
+		_ride_on(r)
+		ride.v = 5.0
+		_carry(r)
+
+func _carry(r: Dictionary) -> void:
+	pos = Vector3(r.pos.x, r.pos.y, r.pos.z + r.tall)
+	grounded = true
+	if number in [407, 408] and ride.t < 2: prev_pos = pos
+
+func _to_room(n: int) -> void:
+	to_dun = n
+	_leave(Areas.scene(n), Vector2.ZERO)
+
+var foam: CPUParticles3D               # white water round the raft
+func _spray(at: Vector3, wide: float) -> void:
+	if foam == null or not is_instance_valid(foam) or not foam.is_inside_tree():
+		foam = CPUParticles3D.new()
+		foam.amount = 90
+		foam.lifetime = 0.8
+		foam.local_coords = false
+		foam.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		foam.direction = Vector3.UP
+		foam.spread = 55.0
+		foam.gravity = Vector3(0, -5.5, 0)
+		foam.initial_velocity_min = 0.8
+		foam.initial_velocity_max = 2.4
+		foam.scale_amount_min = 0.5
+		foam.scale_amount_max = 1.5
+		var m := SphereMesh.new()
+		m.radius = 0.055
+		m.height = 0.11
+		m.radial_segments = 8
+		m.rings = 4
+		var w := StandardMaterial3D.new()
+		w.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		w.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		w.albedo_color = Color(0.86, 0.95, 1.0, 0.75)
+		w.vertex_color_use_as_albedo = true
+		m.material = w
+		foam.mesh = m
+		var fade := Gradient.new()
+		fade.set_color(0, Color(1, 1, 1, 0.9))
+		fade.set_color(1, Color(1, 1, 1, 0.0))
+		foam.color_ramp = fade
+		world.add_child(foam)
+	foam.position = Vector3(at.x - ORIGIN.x, FLOOR + at.z, at.y - ORIGIN.y)
+	foam.emission_box_extents = Vector3(wide, 1.0, wide)
+
+	foam.emitting = true
+	foam_f = 10
+
+var foam_f := 0
+const WHIRL := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, shadows_disabled;
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float r = length(p);
+	float a = atan(p.y, p.x);
+	float arms = 0.5 + 0.5 * sin(a * 3.0 + 9.0 / (r + 0.18) - TIME * 5.0);
+	float fine = 0.5 + 0.5 * sin(a * 7.0 + 16.0 / (r + 0.2) - TIME * 7.5);
+	float white = smoothstep(0.45, 0.95, arms) * 0.75 + smoothstep(0.7, 1.0, fine) * 0.4;
+	float eye = 1.0 - smoothstep(0.05, 0.34, r);
+	ALBEDO = mix(mix(vec3(0.01, 0.05, 0.20), vec3(0.75, 0.92, 1.0), clamp(white, 0.0, 1.0)), vec3(0.0, 0.004, 0.02), eye);
+	ALPHA = (1.0 - smoothstep(0.55, 1.0, r)) * max(clamp(white, 0.25, 0.95), eye);
+}
+"""
+func _build_environment() -> void:
+	super()
+	lamp_was = []
+	for n in get_children():
+		if n is WorldEnvironment: lamp_was.append([n.environment, "ambient_light_energy", n.environment.ambient_light_energy])
+		elif n is DirectionalLight3D: lamp_was.append([n, "light_energy", n.light_energy])
+
+func _water_things() -> void:
+	if number == 409:                         # the whirl the second raft goes down in
+		var n := MeshInstance3D.new()
+		var q := PlaneMesh.new()
+		q.size = Vector2(118, 118)
+		n.mesh = q
+		var m := ShaderMaterial.new()
+		m.shader = Shader.new()
+		m.shader.code = WHIRL
+		n.material_override = m
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		world.add_child(n)
+		n.position = _at(176, 472, 46.8)
+	if number == 406:                         # the edge of the river: water that goes down all along it
+		for i in 7:
+			var n := _model(assets_base, {"file": "cave_kit/Cave_Fall_High.glb"})
+			if n == null: break
+			world.add_child(n)
+			n.position = _at(368.0 + i * 64.0, 730.0, -44.0)
+			n.scale = Vector3(2.15, 137.0 / 338.0, 1.0)
+
+func _update_ride() -> void:
+	foam_f -= 1
+	if foam_f == 0 and foam != null and is_instance_valid(foam): foam.emitting = false
+	if ride.is_empty() or talk_mode != "": return
+	var r: Dictionary = ride.raft
+	ride.t += 1
+	var t: int = ride.t
+	var shots := OS.get_environment("LANDSTALKER_GODOT_RIDESHOT")      # test aid: a picture every so many passes of a raft ride, into the folder of the robot
+	if shots != "" and t % int(shots) == 0: get_viewport().get_texture().get_image().save_png(OS.get_environment("LANDSTALKER_GODOT_ROBOTDIR").path_join("ride%d_%03d.png" % [number, t]))
+	r.prev = r.pos
+	var lean := Vector3(0.03 * sin(t * 0.11), 0, 0.03 * sin(t * 0.083))
+	match number:
+		406:                                     # down the river, faster and faster, and over the edge
+			ride.v = minf(ride.v + 0.022, 3.6)
+			r.pos.y += ride.v
+			if ride.v > 0.8: _spray(Vector3(r.pos.x, r.pos.y + 14.0, 95.0), 14.0)
+			if r.pos.y > 715.0:
+				ride.fall = ride.get("fall", 0.0) + 0.16
+				r.pos.z -= ride.fall
+				lean.x = minf(ride.fall * 0.22, 0.6)
+				_spray(Vector3(r.pos.x, r.pos.y, r.pos.z), 20.0)
+			if r.pos.z < 60.0 and leaving == "":
+				_play("fall")
+				_to_room(407)
+		407:                                     # before the wall of water
+			r.pos.z -= minf(2.0 + t * 0.03, 5.0)
+			r.pos.x = 548.0 + 26.0 * sin(t * 0.035)
+			r.pos.y = 652.0 + 10.0 * sin(t * 0.05)
+			lean = Vector3(0.10 + 0.10 * sin(t * 0.09), 0.16 * sin(t * 0.04), 0.16 * sin(t * 0.07))
+			_spray(r.pos, 24.0)
+			if r.pos.z < -270.0 and leaving == "": _to_room(408)
+		408:
+			if not ride.has("down"):
+				ride.v = minf(ride.v + 0.05, 7.0)
+				r.pos.z = maxf(24.0, r.pos.z - ride.v)
+				if r.pos.z <= 24.0:
+					ride.down = t
+					_play("splash" if sfx.has("splash") else "drop")
+					_blow(4, 0.16, 0.5, 0.8, 0.25)
+					_spray(Vector3(r.pos.x, r.pos.y, 22.0), 24.0)
+					foam_f = 40
+			else:
+				var k: int = t - ride.down
+				r.pos.z = 24.0 - 6.0 * exp(-k * 0.07) * sin(k * 0.22)
+				if k > 60:
+					r.pos.z = 24.0
+					_set_flag("43.2")
+					for x in [31, 32]: for y in [45, 46]: cells[Vector2i(x, y)] = [24.0, false]
+					held = false
+					ride = {}
+		409:                                     # round and round, narrower, and down
+			if r.pos.y < 440.0:
+				ride.v = minf(ride.v + 0.03, 3.4)
+				r.pos.y += ride.v
+				ride.turn = 0
+			else:
+				ride.turn += 1
+				var k: float = ride.turn / 110.0
+				var a: float = ride.turn * (0.05 + k * 0.05)
+				var mid := Vector2(176, 472)
+				var wide := 32.0 * (1.0 - k)
+				r.pos.x = mid.x + sin(a) * wide
+				r.pos.y = mid.y - cos(a) * wide
+				r.pos.z = 48.0 - 26.0 * k * k
+				lean = Vector3(0.05, a, 0.18 * k)
+				facing = -a
+				_spray(Vector3(r.pos.x, r.pos.y, 46.0), 16.0)
+				if k >= 1.0 and leaving == "":
+					to_fall = true
+					_play("fall")
+					_to_room(410)
+			if ride.v > 0.8: _spray(Vector3(r.pos.x, r.pos.y + 14.0, 47.0), 14.0)
+	if ride.is_empty(): r.lean = Vector3.ZERO
+	else: r.lean = lean
+	if held: _carry(r)
