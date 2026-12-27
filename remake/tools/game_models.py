@@ -107,6 +107,10 @@ FILES += ['klein_things/%s.glb' % f for f in ('Anti_Paralyze', 'Bunny_Chan', 'Bu
 FILES += [N + 'trees/%s.glb' % f for f in ('Forest_Tree', 'Forest_Large', 'Tibor_Closed', 'Tibor_Open', 'Warp_Closed', 'Warp_Open')]
 # Twinkle, the home of the fairies, and Friday's two sisters (462; user 2026-12-27: '1 ja')
 FILES += ['twinkle_things/Fairy_House_%s.glb' % c for c in ('Rose', 'Sky', 'Gold', 'Leaf')] + ['friday/anim02/Fairy_%s.glb' % c for c in ('Rose', 'Sky')]
+# Codex's figures of 2026-12-26 / 27 with our clips (tools/codex_faces.py, codex_colours.py, gola_moves.py, recipes/codex_figures.py; user 2026-12-27: 'ja', they may be public).  Colours that stand in no room yet go along
+FILES += [N + 'townsfolk/%s.glb' % f for f in ('Man_Red', 'Man_Blue', 'Man_Brown', 'Cook', 'Sailor', 'Woman_Red', 'Woman_Blond', 'Woman_Brown', 'Old_Man_Yellow', 'Old_Woman')]
+FILES += [N + 'monsters/%s_%s.glb' % (f, c) for f, cs in (('Skeleton', ('White', 'Green', 'Violet')), ('Lizard', ('Green', 'Red', 'Blue')), ('Ninja', ('Black', 'Red', 'Violet')), ('Golem', ('Green', 'White', 'Gold')),
+          ('Unicorn', ('Blue', 'Red', 'Green')), ('Spectre', ('Gray', 'Orange', 'Purple')), ('Spinner', ('Red', 'White'))) for c in cs] + [N + 'monsters/Gola.glb', 'labyrinth_things/Ifrit.glb']
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'massan_square/Steps', 'MassanTerrain')
 
 # the outdoor areas of 2026-12-26: woods and Greenmaze, Verla, Destel (user the same day: 'neue Einzelmodelle schonmal hoch'; NOT looked at by him yet, what he does not like is changed later)
