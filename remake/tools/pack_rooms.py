@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""pack_rooms.py OUT [FOLDER ...]  -- the room models as a package for other players (HANDOFF -523): copies the .glb of the room folders
+"""pack_rooms.py OUT [FOLDER ... | all]  -- (all = every room folder + the island landscape/insel.* + the caves cavern/: `pack_rooms.py remake/room_models all` refreshes git) the room models as a package for other players (HANDOFF -523): copies the .glb of the room folders
 (default: outdoor_ground dungeon_rooms town_rooms castle_rooms) from ~/.landstalker_remake/assets (or LANDSTALKER_REMAKE_ASSETS) to OUT/<folder>/,
 every picture moved out of the .glb into ONE shared folder OUT/textures/<md5>.<ext> (the .glb points to it with the uri ../textures/...).
 Measured 2026-12-25: 357 MB of pictures inside 1434 room files, only 13 MB of them different.  No .blend, nothing else; the pictures stay byte for byte the same.
 In git since 2026-12-26 as remake/room_models/ (user: the room package becomes part of the one package with everything else, no extra file, 'daher auch hoch'): dungeon_rooms town_rooms castle_rooms
 massan_rooms ost_rooms destel_rooms.  On a fresh machine copy the contents of remake/room_models/ into the asset folder.  Every new version of a room stays in the history of git for good: refresh it for a
 release or a finished area, not after every build.  The finished island lies beside them (remake/room_models/landscape/insel.*, a copy of <assets>/landscape).  NOT in git: outdoor_ground (the height map of the ROM unchanged)."""
-import glob, hashlib, json, os, struct, sys
+import glob, hashlib, json, os, shutil, struct, sys
+# everything that lies in remake/room_models/ (user 2026-12-27: all rooms at once, 'wir koennen immer noch nachbessern')
+ALL = [a + "_rooms" for a in "dungeon town castle massan ost destel brunnen see mine tibor klein labyrinth palace kazalt finale".split()]
 
 def pack(src, dst, tex):
     b = open(src, "rb").read(); n = struct.unpack("<I", b[12:16])[0]; j = json.loads(b[20:20 + n]); o = 20 + n
@@ -39,6 +41,7 @@ def pack(src, dst, tex):
 
 def main():
     out = sys.argv[1]; folders = sys.argv[2:] or ["outdoor_ground", "dungeon_rooms", "town_rooms", "castle_rooms"]
+    whole = folders == ["all"]; folders = ALL if whole else folders
     A = os.environ.get("LANDSTALKER_REMAKE_ASSETS") or os.path.expanduser("~/.landstalker_remake/assets")
     tex = os.path.join(out, "textures"); os.makedirs(tex, exist_ok=True); before = after = 0
     for f in folders:
@@ -46,6 +49,9 @@ def main():
         print("pack_rooms: %s, %d files" % (f, len(files)), flush=True)
         for s in files:
             d = os.path.join(out, f, os.path.basename(s)); pack(s, d, tex); before += os.path.getsize(s); after += os.path.getsize(d)
+    for f, kinds in (("landscape", ("insel.bin", "insel.json", "insel.png", "insel.walk")), ("cavern", ("*.bin", "*.json"))) if whole else ():      # copied as they are
+        os.makedirs(os.path.join(out, f), exist_ok=True); files = [s for k in kinds for s in glob.glob(os.path.join(A, f, k))]; print("pack_rooms: %s, %d files" % (f, len(files)), flush=True)
+        for s in files: shutil.copyfile(s, os.path.join(out, f, os.path.basename(s)))
     t = sum(os.path.getsize(p) for p in glob.glob(os.path.join(tex, "*")))
     print("pack_rooms: %.0f MB before -> %.0f MB models + %.0f MB shared pictures = %.0f MB" % (before / 1e6, after / 1e6, t / 1e6, (after + t) / 1e6))
 
