@@ -39,6 +39,13 @@ WELL_LEVEL = {283: -9.0, 289: -7.0}      # here the ground water is the water of
 # the cave behind Massan (803 .. 807, area klein): the green stone of the waterfall shrine, quiet: still water, no falls; the two shafts one falls through (803 804) lie high over the dark
 LOOKS["grotto"] = dict(LOOKS["well"], glow=8, vines=22, moss=.75, deep_c=[.004, .030, .034], mid_c=[.010, .060, .066], swell_c=[.022, .100, .100], glint_c=[.40, .70, .66], up_c=[.04, .18, .12], fog=[.016, .032, .026], roof=[.016, .028, .020], dark=[.006, .011, .008], ambient=[.58, .72, .64], sun=[.86, .94, .84], tint=[.96, 1.06, .92], caps=[[.18, .66, .40], [.50, .70, .16], [.16, .50, .60]])
 WELL_LEVEL.update({805: -10.0, 803: 170.0, 804: 170.0})
+# Twinkle, the home of the fairies (462, area verla; user 2026-12-27): still water close below, much moss, many small lights; the four doors of the original's wall lie in hollows of the rock (recipes/twinkle_things.py),
+# behind the ladder the rock stands upright, where it leads out some light of the day falls in
+LOOKS["twinkle"] = dict(LOOKS["grotto"], low=30, thorns=7, glow=70, vines=48, moss=.95, shafts=1, deep_c=[.020, .022, .050], mid_c=[.040, .050, .095], swell_c=[.075, .095, .150], glint_c=[.85, .75, 1.0], up_c=[.16, .13, .26], fog=[.030, .034, .040], roof=[.020, .028, .026], dark=[.008, .012, .012],
+                        ambient=[.80, .84, .86], sun=[1.0, .97, .92], shaft=[1.0, .96, .80], mist=[.20, .20, .27], dust=[1.0, .86, .96], tint=[.98, 1.06, .96], caps=[[1.0, .42, .70], [.42, .70, 1.0], [1.0, .78, .32]])
+NICHES = {462: [("W", 242.0, 48.0), ("W", 316.0, 48.0), ("N", 130.0, 48.0), ("N", 206.0, 48.0)]}      # side, place along the wall, height: measured on the drawing (openings 20 wide)
+UPRIGHT = {462: [(40, 93, 150, 356, 116.0, "x"), (40, 246, 130, 189, 116.0, "y"), (238, 392, 120, 180, 196.0, "y")]}      # x0, x1, y0, y1, height, sharp side: rock that stands upright behind the doors and behind a ladder
+SHAFTS = {462: [[344, 204, .75]]}
 LAVA_FLOOR = (251, 263, 264)      # here one stands on the lava itself: it lies as high as the lowest floor
 def look_of(n):
     if n in (236, 249, 251, 252, 263, 264, 267): return "lava"
@@ -50,6 +57,7 @@ def look_of(n):
     if 750 <= n <= 784: return "mir"
     if 270 <= n <= 290: return "well"
     if 803 <= n <= 807: return "grotto"
+    if n == 462: return "twinkle"
     return None
 ALL = [n for n in range(785) if look_of(n) and n not in (260, 261)] + list(range(291, 355)) + list(range(803, 808))
 # Rooms that lie beside each other on one level share ONE cave (user 2026-12-25: 174 -> 175 'ein Weg ins Leere, und dann geht es 1:1 weiter auf Boden'): room -> where it lies in the common map (cells, units).  Not possible where the rooms of the original lie over each other (180 / 181 / 178)
@@ -235,11 +243,16 @@ def main(n):
     # Between two points of this map the ground is a slope: on the edge of a floor it leaned out of the lower half of the wall below and hid it (user 2026-12-26: 'der Uebergang in der Textur ist komisch').  So under a floor it lies as low as the lowest
     # ground beside it: the slope is inside the built block, the wall is seen whole.
     if not keep: h = np.where(Kn, np.minimum(h, ND.minimum_filter(h, size=3)), h)
+    for x_0, x_1, y_0, y_1, top_, sharp in UPRIGHT.get(n, []):
+        m = smooth(x_0 - 24, x_0 + 12, X) * ((X < x_1) if sharp == "x" else smooth(x_1 + 24, x_1 - 12, X)) * smooth(y_0 - 24, y_0 + 12, Y) * ((Y < y_1) if sharp == "y" else smooth(y_1 + 24, y_1 - 12, Y))
+        h = h * (1 - m) + np.maximum(h, top_ + 14 * small + 16 * hill - 9.0 * smooth(16, 0, (x_1 - X) if sharp == "x" else (y_1 - Y))) * m
+    for sd_, u_, z_ in NICHES.get(n, []): al, de = (X - u_, by * 16 - Y) if sd_ == "N" else (Y - u_, bx * 16 - X); h = np.where((np.abs(al) < 12) & (de > -4) & (de < 21), np.minimum(h, z_ - 9.0), h)
     gy, gx = np.gradient(h, RES); slope = np.hypot(gx, gy); at = lambda x, y: (min(S[0] - 1, max(0, int((y - y0 * 16) / RES))), min(S[1] - 1, max(0, int((x - x0 * 16) / RES))))
     pick = lambda mask, k, apart: _pick(np.argwhere(mask), k, apart / RES, r); place = lambda y, x: (round((x + .5) * RES + x0 * 16, 1), round((y + .5) * RES + y0 * 16, 1)); behind = G_back if G else (left > -30) | (over > -30)
     near_ = (dk > 8) & (dk < 210); glow = [[*place(y, x), round(float(h[y, x]), 1), r.randint(0, 359), round(r.uniform(.7, 1.5), 2)] for y, x in pick(near_ & (slope < .55) & (h > LAKE + 3) & (h < low + 190) & (~front | (h < hn + 6)), round(T['glow'] * len(G or [0]) ** .7) if T else 46, 26)]
     up = [[*place(y, x), round(float(h[y, x]) - 4, 1), r.randint(0, 359), round(r.uniform(7, 16), 1), round(r.uniform(22, 78), 1)] for y, x in pick((dk > 26) & (dk < 330) & (slope < .8) & behind & (not (T and T.get('cut'))) & (h > LAKE - 30) & (h < low + 150), 60, 24)] if not keep else []
     up += [[*place(y, x), round(float(h[y, x]) - 4, 1), r.randint(0, 359), round(r.uniform(6, 12), 1), round(r.uniform(12, 30), 1)] for y, x in pick((dk > 50) & (dk < 330) & front & ~behind & (not (T and T.get('cut'))) & (h > LAKE - 60) & (h < LAKE + 8), 26, 34)]
+    up = up[::T.get('thorns', 1)] if T else up      # fewer dripstones from below
     down = [[*place(y, x), round(low + max(0, hi - low - 90) + r.uniform(235, 300), 1), r.randint(0, 359), round(r.uniform(9, 22), 1), round(r.uniform(50, 135), 1)] for y, x in pick((deep > (12 if T and G else -20)) & (deep < 120) & (cut > .5), 40, 30)] if (not keep or hewn) and not (T and T.get('cut')) else []
     vines = [[*place(y, x), round(float(h[y, x]), 1), round(math.degrees(math.atan2(-gx[y, x], -gy[y, x]))), round(r.uniform(24, 70), 1)] for y, x in pick((slope > 1.6) & (h > low + 40) & (h < low + 170) & (dk > 6) & (dk < 130) & behind, round(T['vines'] * len(G or [0]) ** .7) if T else 70, 20)] if not keep or hewn else []
     shaft = [[round(q["x"] + (0 if q["yaw"] == 0 else 40)), round(q["y"] + (40 if q["yaw"] == 0 else 0)), 1.0] for q in falls[:2]] + [[round((bx + bw * r.uniform(.35, .6)) * 16), round((by + bh * r.uniform(.35, .6)) * 16), .8]]
@@ -250,7 +263,7 @@ def main(n):
             if len(shaft) >= (T["shafts"] and T["shafts"] + len(G or [0]) - 1): break
             q = [round(r.uniform(bx * 16, (bx + bw) * 16)), round(r.uniform(by * 16, (by + bh) * 16)), .7]
             if all(math.hypot(q[0] - v[0], q[1] - v[1]) > 130 for v in shaft): shaft.append(q)
-        shaft = shaft[:(T["shafts"] and T["shafts"] + len(G or [0]) - 1)]
+        shaft = SHAFTS.get(n) or shaft[:(T["shafts"] and T["shafts"] + len(G or [0]) - 1)]
         wisps = []
         for _ in range(200):
             if len(wisps) >= T.get("wisps", 0): break
