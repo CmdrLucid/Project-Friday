@@ -162,7 +162,7 @@ var note_left := 0.0
 func _say(text: String) -> void:
 	if note == null:
 		note = Label.new()
-		note.position = Vector2(24, 64)
+		note.position = Vector2(24, 116)      # below the sword gauge (hud.gd), with two rows of hearts too
 		note.add_theme_font_size_override("font_size", 20)
 		note.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
 		note.add_theme_constant_override("outline_size", 6)

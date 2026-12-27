@@ -93,6 +93,8 @@ func _ready() -> void:
 	get_tree().paused = true
 	for id in _mine(): _picture(THINGS[id][1], id)
 	for a in g.ARMOURS: if a in _armours(): _picture(g.ARMOURS[a].file, "")
+	for x in [1, 2]: if _has_boots(x): _picture("brunnen_things/%s.glb" % ["Healing_Boots", "Fireproof_Boots"][x - 1], "")
+	if g.journey.get("ring", "") != "": _picture("destel_things/%s_Stone.glb" % ("Moon" if g.journey.ring == "moon_stone" else "Mars"), "")
 	_show_big()
 
 # ---- what he has --------------------------------------------------------------------------------------------------------
