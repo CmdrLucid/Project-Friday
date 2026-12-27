@@ -29,6 +29,24 @@ const SNOW := {"Oiled calfskin": [Color(0.004, 0.003, 0.007), Color(0.004, 0.003
 const NAME := "HealingBoots"
 static var none: ShaderMaterial
 
+static func _cuff(at: PackedVector3Array, from: PackedInt32Array) -> Dictionary:      # the corners of the turned down cuff = the piece of this leather that reaches the top.  Healing Boots: only the cuff is light, the green runs
+	var up := {}                      # through from the toe up beside the laces (user 2026-12-27: "zu wenig gruen", as the colour of the Fireproof Boots does)
+	var key := func(i: int) -> Vector3: return at[i].snapped(Vector3.ONE * 0.002)
+	var root := func(k: Vector3) -> Vector3:
+		while up[k] != k: k = up[k]
+		return k
+	for i in from: up[key.call(i)] = key.call(i)
+	for k in range(0, from.size(), 3):
+		for q in [1, 2]:
+			var a: Vector3 = root.call(key.call(from[k]))
+			var b: Vector3 = root.call(key.call(from[k + q]))
+			if a != b: up[a] = b
+	var top := {}
+	for i in from: if at[i].y > 7.2: top[root.call(key.call(i))] = true
+	var out := {}
+	for i in from: if top.has(root.call(key.call(i))): out[i] = true
+	return out
+
 static func dress(figure: Node3D, on: bool, which := "healing_boots") -> int:      # how many parts were put on
 	if figure == null: return 0
 	var n := 0
@@ -51,11 +69,13 @@ static func dress(figure: Node3D, on: bool, which := "healing_boots") -> int:   
 			var part: Array = {"fireproof_boots": FIRE, "iron_boots": IRON, "spike_boots": SNOW}.get(which, PARTS)[_name(m, i)]
 			var flags := Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if a[Mesh.ARRAY_BONES].size() == at.size() * 8 else 0
 			var name := _name(m, i)
+			var cuff := _cuff(at, a[Mesh.ARRAY_INDEX]) if which == "healing_boots" and name == "Cognac toe" else {}
 			for high in 2:
 				var idx := PackedInt32Array()
 				var from: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 				for k in range(0, from.size(), 3):
-					if int(_above(name, (at[from[k]] + at[from[k + 1]] + at[from[k + 2]]) / 3.0)) == high: idx.append_array([from[k], from[k + 1], from[k + 2]])
+					var over := cuff.has(from[k]) if not cuff.is_empty() else _above(name, (at[from[k]] + at[from[k + 1]] + at[from[k + 2]]) / 3.0)
+					if int(over) == high: idx.append_array([from[k], from[k + 1], from[k + 2]])
 				if idx.is_empty(): continue
 				var b := a.duplicate()
 				b[Mesh.ARRAY_INDEX] = idx

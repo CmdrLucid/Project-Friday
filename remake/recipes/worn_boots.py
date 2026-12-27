@@ -22,6 +22,15 @@ def above(n, x, y, z):      # shoes.gd _above, here front = -y, up = z
 o = next(o for o in bpy.data.objects if o.type == "MESH" and any(m and m.name.split(".")[0] == "Oiled calfskin" for m in o.data.materials)); me = o.data; W = [o.matrix_world @ v.co for v in me.vertices]; mats = [m.name.split(".")[0] if m else "" for m in me.materials]
 FACES = [(mats[p.material_index], [W[i] for i in p.vertices]) for p in me.polygons if mats[p.material_index] in table("PARTS")]
 for q in list(bpy.data.objects): bpy.data.objects.remove(q)
+def cuff(F):      # shoes.gd _cuff: corners of the pieces of "Cognac toe" that reach the top
+    up = {}; key = lambda v: tuple(round(x / .002) for x in v)
+    def root(k):
+        while up.setdefault(k, k) != k: k = up[k]
+        return k
+    C = [[key(v) for v in f] for n, f in F if n == "Cognac toe"]
+    for f in C:
+        for q in f[1:]: up[root(f[0])] = root(q)
+    top = {root(key(v)) for n, f in F if n == "Cognac toe" for v in f if v.z > 7.2}; return {k for f in C for k in f if root(k) in top}, key
 def pair(name, tab, key, folder, more):
     P = Piece(name, 7); tab = table(tab); rough = {}
     def mat(n, hi):
@@ -33,13 +42,14 @@ def pair(name, tab, key, folder, more):
         # the leg is gone: his boots end in a lid where the trousers stand; it is cut out, a rolled rim goes round the hole and a dark lining down into the shaft
         up = pts[pts[:, 2] > 6.7]; c = (up.min(0) + up.max(0)) / 2; ang = np.arctan2(up[:, 1] - c[1], up[:, 0] - c[0]); rad = np.hypot(up[:, 1] - c[1], up[:, 0] - c[0])
         R = [float(rad[np.abs((ang - tau * k / 28 + math.pi * 3) % tau - math.pi) < .25].max(initial=0)) for k in range(28)]; R = [r or float(np.median([q for q in R if q])) for r in R]; R = [.4 * R[k] + .3 * (R[k - 1] + R[(k + 1) % 28]) for k in range(28)]
+        CU, key_ = cuff(F)
         def share(v): a = (math.atan2(v.y - c[1], v.x - c[0]) % tau) / tau * 28; k = int(a) % 28; return math.hypot(v.x - c[0], v.y - c[1]) / (R[k] + (R[(k + 1) % 28] - R[k]) * (a - int(a)))
         lid = [((math.atan2(v.y - c[1], v.x - c[0]) % tau) / tau * 28, v.z) for _, f in F for v in f if v.z > 6.9 and .68 < share(v) < .92]; dk = plain(P, key + "_inside", (30, 16, 48), .9, 0, 0, 309)
         Z = [[z for a, z in lid if min(abs(a - k), 28 - abs(a - k)) < 1.6] for k in range(28)]; mean = sum(z for _, z in lid) / len(lid); Z = [sum(q) / len(q) if q else mean for q in Z]      # the lid leans: the rim follows it
         for n, f in F:
             m = sum(f, V3()) / len(f)
             if m.z > 6.9 and (share(m) < .84 or min(share(v) for v in f) < .72 or m.z > Z[round((math.atan2(m.y - c[1], m.x - c[0]) % tau) / tau * 28) % 28] - .10): continue
-            P.face([M @ v for v in f], [(.5, .5)] * len(f), mat(n, int(above(n, m.x, m.y, m.z))))
+            P.face([M @ v for v in f], [(.5, .5)] * len(f), mat(n, int(key_(f[0]) in CU if key == 'heal' and n == 'Cognac toe' else above(n, m.x, m.y, m.z))))
         ring = lambda k, z: [M @ V3((c[0] + r * k * math.cos(tau * q / 28), c[1] + r * k * math.sin(tau * q / 28), z[q] if isinstance(z, list) else z)) for q, r in enumerate(R)]
         P.tube(ring(.89, [z - .10 for z in Z]), .24 * SCALE, mat("Cognac toe", 1), 8, closed=True)
         for a, b in ((ring(.82, [z - .08 for z in Z]), ring(.76, 5.6)), (ring(.76, 5.6), ring(.02, 5.4))):
