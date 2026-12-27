@@ -44,5 +44,5 @@ Four figures (types 112, 118, 128, 79) act one after the other through the flags
 
 ## State 2026-12-27, end of the day
 - By robot, piece by piece: 486 (Eye of Gola, flag 42.6, the goddess moves 16 aside) -> hatch -> 148 -> 150 .. 166 -> 170 -> plate -> 173; back 148 -> 486 too (out_destel.gd HATCH, `_use_here`). Not run in one go, the ledge 158 (crate) not climbed.
-- FAULTS KNOWN: (1) the scene of 170 stops after flag 1.2 (third and fourth figure do not get in; the watchdog sets him free) and Nigel loses hearts there: the duke (type 112) must not be an enemy in it. (2) From 170 he arrives in 173 at cell (11, 9), inside the plinths, instead of on the plate (11, 11).
+- FIXED the same evening: the scene of 170 runs with all 40 lines (palace.gd TELE, WHO_SAYS); he arrives on the plate itself (mir.gd `e.at`, all plates). Arches of the palace: palace_things/Arch_Palace.
 - Not built: 737, 739, houses 740 .. 749 (742 = 527, 745 = 526 can be taken over).

@@ -81,6 +81,8 @@ func tick(g) -> void:
 		var no := OS.get_environment("LANDSTALKER_GODOT_NO")      # words of a question he answers with No, parted by |
 		if no != "" and g.talk_mode == "choice" and Array(no.split("|")).any(func(w): return g.talk_text.contains(w)): g.talk_yes = false
 		_steps(g, Vector2.ZERO, 3 if talk_n % 8 == 0 else 0)
+		if g.talk_mode == "wait" and talk_n % 8 == 0 and OS.get_environment("LANDSTALKER_GODOT_TALKSHOT") != "":      # test aid: a picture at every line that is said (TALKSHOT = name)
+			g.get_viewport().get_texture().get_image().save_png(OS.get_environment("LANDSTALKER_GODOT_ROBOTDIR").path_join("%s_%06d.png" % [OS.get_environment("LANDSTALKER_GODOT_TALKSHOT"), Engine.get_physics_frames()]))
 		if g.talk_mode == "wait" and talk_n % 8 == 0: print("robot: text ", g.talk_text.left(70), "  [voice %02x x %.2f]" % g.voice if not g.voice.is_empty() else "")
 		return
 	if g.held:                            # a scene walks him

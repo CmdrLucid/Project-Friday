@@ -24,6 +24,12 @@ func _playback(n: int) -> void:
 	if n == 46 and number == 170: walk_to = Vector2(214.0, 232.0)
 	else: super(n)
 
+func _free_for(d: Dictionary, p: Vector3) -> String:      # nobody walks over the red bosses: there they turn, as in the original
+	if number == 170 and d.kind == "person" and p.x < 440.0:
+		var c = cells.get(Vector2i(floori(p.x / 16.0), floori(p.y / 16.0)))
+		if c != null and c[1]: return "wall"
+	return super(d, p)
+
 var told_n := -1                       # the scene that is being told: its program waits until the last word
 func _command(c: Array, d: Dictionary) -> bool:
 	if number != 170 or c[0] != "HiCutscene": return super(c, d)
@@ -36,6 +42,10 @@ func _command(c: Array, d: Dictionary) -> bool:
 	if told_n == 6: _light_of_the_way()
 	_say_then(TELE[told_n], d)
 	return true
+
+func _update_npcs() -> void:              # who waits for his turn outside the room is not seen
+	super()
+	if number == 170: for d in people: if d.has("node") and d.node != null: d.node.visible = d.on and d.pos.x < 430.0
 
 func _light_of_the_way() -> void:         # DoVisualEffect 9 / 10: white light, the duke is gone
 	_play("warp")
