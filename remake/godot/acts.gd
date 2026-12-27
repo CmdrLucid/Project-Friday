@@ -678,6 +678,8 @@ func _story_talk(room: int) -> bool:       # what the people say now; the table 
 
 # Helga's quest is a chapter of its own (GetFlagProgress, third list: 36.4, 39.4, 39.7): the girl in the shape of a dog in Massan (CS_0004), her Marty in the hut (CS_003C); area tibor
 func _quest_talk(room: int, now: Dictionary) -> void:
+	for k in now:                         # Ludwig (CS_001A_1): whoever does not want to hear it hears it all the same
+		if now[k] is Dictionary and now[k].get("lines", []) == ["0316", "0317"]: now[k] = {"lines": ["0316", "0317"], "yes": ["0318", "0319", "031A", "031B"], "no": ["031C", "0318", "0319", "031A", "031B"]}
 	if room == 592 and _flag("36.4"): now[4] = {"lines": ["01AE", "01AF", "01B0", "01B1", "01B2", "01B3"], "set": ["39.4"]}
 	if room == 592 and not _flag("24.0") and _stage() < 2: now[0] = {"lines": [], "act": [16]}      # Massan: he asks for the little missy, Friday hears it (CS_0082, user 2026-12-27)
 	if room == 633 and not _flag("5.2") and _stage() in range(9, 12): now[8] = {"lines": [], "act": [47]}      # Purin in the street, until she is at home in 680 (5.5): CS_001D
