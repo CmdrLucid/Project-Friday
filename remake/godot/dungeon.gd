@@ -554,7 +554,7 @@ func _spawn_foes(base: String) -> void:
 				_settle(slot[i])
 	for k in data.exits.size():             # key doors in the drawn walls (floor type $1A, flags of the table $50B8)
 		var e: Dictionary = data.exits[k]
-		if e.key and data.style == "nole":      # the door to the lizards' caves: shut until much later in the game
+		if e.key and number == 159:      # the door to the lizards' caves: shut until much later in the game
 			_add_thing(base, {"i": 100 + k, "type": 108, "x": e.at[0], "y": e.at[1], "z": e.z, "dir": 0 if e.side == "N" else 3, "speed": 0, "half": 16, "tall": 56, "foe": false, "lift": false, "fly": true, "hidden": false, "prog": [["Pause", 0]]})
 		if e.key and not data.unlock.is_empty():
 			var f := "%d.%d" % [data.unlock[0][0], data.unlock[0][1]]
@@ -892,6 +892,7 @@ func _joined(e: Dictionary) -> bool:      # does this door lead straight into a 
 		var way: Vector3 = lies_at[int(e.to)] - lies_at[number]
 		e.joined = rooms_here[int(e.to)].data.exits.any(func(q): return int(q.to) == number and int(q.stairs) == 0 and Vector2(q.dir[0], q.dir[1]).dot(Vector2(e.dir[0], e.dir[1])) < -0.5 and Vector2(q.at[0] + way.x - e.at[0], q.at[1] + way.y - e.at[1]).length() < 52.0 and absf(float(q.z) + way.z - float(e.z)) < 20.0)
 	return e.joined
+func _version_beside(n: int) -> int: return n      # areas/nole.gd: which version of a room stands beside this one
 func _set_up_beside() -> void: pass        # areas: what else a room needs when it is set up beside the one he is in
 func _went_over(_from: int) -> void: pass
 
@@ -926,7 +927,7 @@ func _physics_process_ahead() -> void:
 	for side in "NWSE":
 		if bare: break
 		for k in ["", "2", "3", "4", "5", "6", "7", "8"]:
-			var f := "%s/Dun%d_Wall%s%s.glb" % [Areas.folder(q), q, side, k]
+			var f := "%s/Dun%d_Wall%s%s.glb" % [Areas.folder(q), Areas.form(q), side, k]
 			if not FileAccess.file_exists(assets_base.path_join(f)): break
 			files[f] = true
 	for t in d.things:
@@ -946,7 +947,7 @@ func _ready() -> void:
 			var w = fresh[v]
 			set(v, w.duplicate() if w is Dictionary or w is Array else w)
 		_shift_to(by)
-		number = int(q[0])
+		number = _version_beside(int(q[0]))
 		_read_room()
 		var apart: bool = mine.cave.info.get("apart", 0) != 0
 		if apart:                            # a built room: its own walls and vaults and all that hangs on them
@@ -959,7 +960,7 @@ func _ready() -> void:
 				n.scale = Vector3.ONE * float(i.get("size", 1.0))
 		else:
 			cave = mine.cave
-			for side in "NWSE": if data.get("area", "") == "mine" and side in _door_sides() or FileAccess.file_exists(assets_base.path_join("%s/Dun%d_Wall%s.glb" % [Areas.folder(number), number, side])): walls[side] = {"parts": [], "seen": 1.0, "to": Vector3.ZERO, "at": Vector3.ZERO}
+			for side in "NWSE": if data.get("area", "") == "mine" and side in _door_sides() or FileAccess.file_exists(assets_base.path_join("%s/Dun%d_Wall%s.glb" % [Areas.folder(number), Areas.form(number), side])): walls[side] = {"parts": [], "seen": 1.0, "to": Vector3.ZERO, "at": Vector3.ZERO}
 		_spawn_foes(assets_base)
 		_show_marks()
 		_draw_things()

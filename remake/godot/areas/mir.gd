@@ -168,7 +168,7 @@ func _pack() -> Dictionary:
 	for o in raw.exits:
 		if int(o.to) != to_dun or o.get("oneway", false): continue
 		if o.get("pad", false) or n == 0:
-			j.cell = o.there
+			if o.has("there"): j.cell = o.there      # the rooms of King Nole's cave have none: the door itself is the place (dungeon.gd)
 			break
 		n -= 1
 	if thrown: j.thrown = true

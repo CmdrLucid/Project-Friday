@@ -3,6 +3,8 @@
 Collected 2026-12-27 (read only: ROM + disassembly + repo). Source tags: [ROM] read from the ROM tables, [DIS] disassembly, [REPO] remake code, (inf.) = my inference, NOT verified. Flag numbers are "byte.bit" in DECIMAL byte (as `dungeon_room.py` prints them; hex byte in brackets where FLAGS.md names it); script flags written `$1C.0` are hex bytes.
 All 69 rooms 355..423 exist (no holes in the numbering, ROOMS.md has a name for each); all are connected to each other (BFS over doors + falls). No room variants by flag ($00A3D8 has no entry for them) and no climb entries ($00A35A) in the range. Rooms change only through entity programs (tile swaps, hidden / shown things).
 
+**LOOK (user 2026-12-27: 'wichtig fuers labyrinth: die markanten farben. hoehlenaesthetik fuer diesen dungeon'):** the striking colours of the original (blue-teal walls with violet stones, bright green mossy floor, hot red shaft 399 .. 404) and a cave round the rooms (own look in tools/cavern.py).
+
 ## 1. The way through
 
 Connections [ROM $11CEA2, roomgraph.py]; no door is "initially closed" (bit 0x01) in the range: all shutting is done by entities (gates, locked doors, blocks).

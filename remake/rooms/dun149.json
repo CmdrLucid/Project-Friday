@@ -1182,5 +1182,9 @@
   "unlock": [],
   "music": 1,
   "walls": {},
-  "talk": {"0":{"lines":["00FD"]}}
+  "talk": {"0":{"lines":["00FD"]}},
+  "variants": [
+    [150,"42.6"]
+  ],
+  "base": 149
 }

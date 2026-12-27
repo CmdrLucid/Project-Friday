@@ -10,6 +10,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); LS = os.path.join(HERE, "..",
 import roomdata as rd, room_talk, roomgraph, romrender, areas
 ROM = os.path.expanduser(os.environ.get("R_ROM", "~/Documents/NonSteamGames/landstalker/landstalker.md")); rom = open(ROM, "rb").read(); w = lambda a: rom[a] << 8 | rom[a + 1]
 SWAMP = list(range(31)); CAVE = list(range(174, 183)); NOLE = [148, 149, 151, 153, 155, 156, 157, 144, 146, 159, 161, 162, 163, 165, 167, 168, 169];      # the start of the game: King Nole's cave, in the order he walks
+LATE = {150: 149, 152: 151, 154: 153, 158: 157, 145: 144, 147: 146, 160: 159, 164: 163, 166: 165}      # the same rooms once the Eye of Gola has opened the way (flag 42.6): same map and picture, other things; floor and walls are those of the first room (godot/areas.gd form)
+NOLE_LATE = NOLE + list(LATE)
 OUT = os.path.join((os.environ.get("LANDSTALKER_REMAKE_ASSETS") or os.path.expanduser("~/.landstalker_remake/assets")), "rooms/dun%d.json")
 # corner cell, cells east / south, top of the wall (apex of the picture)
 BOX = {n: (7, 7, 14, 14, 112) for n in (0, 3, 4, 8, 9, 10, 16, 17, 19, 20, 24, 25, 27, 30)}
@@ -165,15 +167,15 @@ def room(n):
     for (x, y), c in C.items():                          # single cells follow their neighbours of the same height
         q = [look[(x + a, y + b)] for a, b in N8 if (x + a, y + b) in C and C[(x + a, y + b)]["h"] == c["h"]]; kind[(x, y)] = max(set(q), key=lambda k: (q.count(k), k == look[(x, y)]))
     runs = []
-    if n in NOLE:
+    if n in NOLE_LATE:
         reg = nole_region(n, C); runs = nole_runs(n, C, reg, R["planes"], tp); kind = {}
         most = max([r[4] for r in runs if r[0] in "NW"]); runs = [r[:4] + [min(r[4], most)] + r[5:] for r in runs]; full = C; C = {k: v for k, v in C.items() if k in reg}
         for q in reg:
             C.setdefault(q, dict(h=0, blk=1, ft=0))
-            if n in NOLE_BOX and C[q]["h"] >= 8: C[q] = dict(h=0, blk=1, ft=0)      # bits of the drawn wall
-            kind[q] = "b" if n in NOLE_BOX and C[q]["blk"] and C[q]["h"] == 0 else nole_kind(n, *q, C[q]["h"])
-            if kind[q] == "b": C[q] = dict(C[q], blk=0)                               # the raft carries him over it
-    cells = [[x, y, c["h"], int(c["blk"]), c["ft"], kind[(x, y)]] for (x, y), c in sorted(C.items())]; G = roomgraph.read(rom); ex = []; A = areas.of(n); box = A.BOX.get(n) or area_box(R["cells"]) if A else BOX.get(n) or cave_box(n, R["cells"]); base = next((v["room"] for v in G["variants"] if v["variant"] == n and not any(n in (c["r1"], c["r2"]) for c in G["conns"])), n); x0, y0, nx, ny = box[:4]; x1, y1 = x0 + nx - 1, y0 + ny - 1
+            if LATE.get(n, n) in NOLE_BOX and C[q]["h"] >= 8: C[q] = dict(h=0, blk=1, ft=0)      # bits of the drawn wall
+            kind[q] = "b" if LATE.get(n, n) in NOLE_BOX and C[q]["blk"] and C[q]["h"] == 0 else nole_kind(n, *q, C[q]["h"])
+            if kind[q] == "b" and n not in LATE: C[q] = dict(C[q], blk=0)                               # the raft carries him over it
+    cells = [[x, y, c["h"], int(c["blk"]), c["ft"], kind[(x, y)]] for (x, y), c in sorted(C.items())]; G = roomgraph.read(rom); ex = []; A = areas.of(n); box = A.BOX.get(n) or area_box(R["cells"]) if A else BOX.get(n) or cave_box(n, R["cells"]); base = LATE[n] if n in LATE else next((v["room"] for v in G["variants"] if v["variant"] == n and not any(n in (c["r1"], c["r2"]) for c in G["conns"])), n); x0, y0, nx, ny = box[:4]; x1, y1 = x0 + nx - 1, y0 + ny - 1
     for c in G["conns"]:
         for a, b in ((1, 2), (2, 1)):
             if c["r%d" % a] != base: continue
@@ -184,9 +186,17 @@ def room(n):
                 q = (x + sg * u[0], y + sg * u[1])
                 while q in C and C[q]["ft"] == ft and C[q]["h"] == h and len(run) < 4: run.append(q); q = (q[0] + sg * u[0], q[1] + sg * u[1])
             ex.append(dict(to=to, side=side, cells=sorted(run), z=16 * h, stairs=(1 if h > min(v["h"] for v in C.values()) and ft == 5 and any(C.get((x + d, y + e), k)["h"] < h for d, e in ((1, 0), (0, 1))) else -1) if ft == 5 else 0, key=ft in (0x1A,), start=c["e%d" % a]))
-    if n in NOLE: C2 = C; C = full; ex = [e for e in nole_exits(ex, reg) if (n, e["to"], e["side"]) not in ((165, 163, "N"), (167, 165, "N"))]; [e.update(side="E", cells=[[37, 9], [37, 10]]) for e in ex if (n, e["to"]) == (167, 168)]; [e.update(z=16 * C2[tuple(e["cells"][0])]["h"]) for e in ex]; box = (*box[:4], max(r[4] for r in runs))
+    if n in NOLE_LATE: C2 = C; C = full; ex = [e for e in nole_exits(ex, reg) if (LATE.get(n, n), e["to"], e["side"]) not in ((165, 163, "N"), (167, 165, "N"))]; [e.update(side="E", cells=[[37, 9], [37, 10]]) for e in ex if (n, e["to"]) == (167, 168)]; [e.update(z=16 * C2[tuple(e["cells"][0])]["h"]) for e in ex]; box = (*box[:4], max(r[4] for r in runs))
     hide, held = rules(n); fall = next((v for k, v in ((w(a), w(a + 2)) for a in range(0xA1A8, 0xA35A, 4)) if k == n), -1); swap = [[f[1], f[2] & 7] for f in SWAP if f[0] == n]; T = things(n)
-    out = dict(runs=runs, props=(A.PROPS if A else PROPS).get(n, []), room=n, style=A.STYLE if A else "swamp" if n < 31 else "nole" if n in NOLE else "cave", box=list(box), cells=cells, exits=ex, things=T, hide=hide, held=held, fall=fall, unlock=swap, music=R["planes"][1]["music"] & 0x7F if "music" in R["planes"][1] else 0, walls=read_walls(n) if n < 31 and n != 11 else {}, talk={d: {k: v for k, v in q.items() if k in ("lines", "yes", "no") and v} for d, q in room_talk.read(rom, n, None).items() if q["lines"]} if any(e["talk"] >= 0 for e in T) or any(0x11 <= c["ft"] <= 0x18 for c in C.values()) else {})
+    out = dict(runs=runs, props=(A.PROPS if A else PROPS).get(n, []), room=n, style=A.STYLE if A else "swamp" if n < 31 else "nole" if n in NOLE_LATE else "cave", box=list(box), cells=cells, exits=ex, things=T, hide=hide, held=held, fall=fall, unlock=swap, music=R["planes"][1]["music"] & 0x7F if "music" in R["planes"][1] else 0, walls=read_walls(n) if n < 31 and n != 11 else {}, talk={d: {k: v for k, v in q.items() if k in ("lines", "yes", "no") and v} for d, q in room_talk.read(rom, n, None).items() if q["lines"]} if any(e["talk"] >= 0 for e in T) or any(0x11 <= c["ft"] <= 0x18 for c in C.values()) else {})
+    if n in NOLE_LATE:
+        out.update(base=base, variants=[[k, "42.6"] for k, v in LATE.items() if v == n])
+        if n in LATE:                                    # the chests of the first room: the running game shows their content (160: Life Stock), the table has 63 = nothing for these rooms
+            own = [t["chest"] for t in things(LATE[n]) if t["type"] == 18]
+            for t, q in zip([t for t in T if t["type"] == 18], own): t["chest"] = q
+        if n == 160:                                     # over the ball in the pit to the chest: the edge behind it is shut only as long as the pit is open
+            for c in cells:
+                if (c[0], c[1]) in ((12, 40), (13, 40)): c[3] = 0
     if A:
         out.update(area=areas.name(n), base=base, variants=[[v["variant"], "%d.%d" % (v["flag_byte"], v["flag_bit"])] for v in G["variants"] if v["room"] == n])      # other versions of this room, once the flag is set
         if hasattr(A, "read"): A.read(n, out, R, sys.modules[__name__])
@@ -201,12 +211,14 @@ PROPS = {5: [[DR, 200, y * 16 + 8, 32, 90] for y in (14, 19, 24, 29)], 15: [[DR,
 OUT_FT = {1: (0, -1), 2: (1, 0), 3: (0, 1), 4: (-1, 0), 0x1A: (-1, 0), 0x15: (-1, 0)}      # floor types of the ways out and where they lead
 NOLE_BOX = {163: (10, 14, 21, 43), 165: (5, 5, 15, 22), 167: (9, 8, 38, 14), 168: (8, 8, 49, 12), 169: (8, 8, 49, 12)}
 def nole_kind(n, x, y, h):   # s grey stone, e trodden earth, p dark paving, b water
+    n = LATE.get(n, n)
     if n in (144, 146, 159, 161): return "e"
     if n == 162: return "s" if h else "e"
     if n == 163: return "p" if y > 28 and x > 12 or x == 20 else "e" if h == 1 and x < 13 and y > 25 or h == 1 and y > 26 else "s"
     return "p" if n in (165, 167, 168, 169) and h <= 1 else "s"
 def nole_region(n, C):
     """cells of the room itself: without the drawn walls (blocked, all of the greatest height), without the passages behind the ways out, without what hangs apart"""
+    n = LATE.get(n, n)
     if n in NOLE_BOX: a, b, c, d = NOLE_BOX[n]; return {(x, y) for x in range(a, c) for y in range(b, d)}      # rooms on the river: what the map leaves out between the banks is water
     if n == 149: C = {k: v for k, v in C.items() if k[1] > 1}
     hi = max(v["h"] for v in C.values()); W = {k for k, v in C.items() if v["blk"] and v["h"] == hi and hi >= 6}; out = set()
@@ -258,7 +270,7 @@ def nole_runs(n, C, R, planes, tp):
 def area_box(C):             # until the area says better: all cells that can be walked on
     R = [k for k, v in C.items() if not v["blk"]] or list(C); xs, ys = [k[0] for k in R], [k[1] for k in R]; return min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1, 16 * max(v["h"] for v in C.values())
 def cave_box(n, C):
-    if n in NOLE: R = nole_region(n, C); xs, ys = [k[0] for k in R], [k[1] for k in R]; return min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1, 16 * max(v["h"] for v in C.values())
+    if n in NOLE_LATE: R = nole_region(n, C); xs, ys = [k[0] for k in R], [k[1] for k in R]; return min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1, 16 * max(v["h"] for v in C.values())
     B = {174: (7, 7, 17, 20, 112), 175: (4, 6, 21, 37, 96), 176: (5, 5, 19, 7, 96), 177: (1, 1, 28, 5, 96), 178: (7, 7, 19, 13, 112), 179: (6, 6, 25, 19, 176), 180: (8, 7, 41, 22, 192), 181: (0, 0, 14, 14, 96), 182: (7, 7, 16, 10, 160)}; return B[n]      # width and depth counted on the cell map (user 2026-12-24: 'Raeume noch nicht korrekt': 174 176 179 182 had wrong ones)
 if __name__ == "__main__":
     for a in [int(q) for q in sys.argv[1:]] or SWAMP + CAVE: room(a)

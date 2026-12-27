@@ -17,7 +17,7 @@ var flo := 0.0
 var near_him: OmniLight3D
 var its_walls := {}                    # of its room (dungeon.gd walls): a vault goes with its wall
 
-static func file_of(room: int, assets: String) -> String: return assets.path_join("cavern/dun%d.json" % room)
+static func file_of(room: int, assets: String) -> String: return assets.path_join("cavern/dun%d.json" % int(preload("res://areas.gd").LATE.get(room, room)))
 static func covers(room: int, assets: String) -> bool: return OS.get_environment("LANDSTALKER_GODOT_CAVE") != "0" and FileAccess.file_exists(file_of(room, assets))
 
 static var books := {}                 # what tools/cavern.py wrote, the last few rooms

@@ -111,5 +111,9 @@
   "unlock": [],
   "music": 1,
   "walls": {},
-  "talk": {}
+  "talk": {},
+  "variants": [
+    [160,"42.6"]
+  ],
+  "base": 159
 }

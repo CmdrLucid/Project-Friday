@@ -12,6 +12,7 @@ const LIST := {
 	"mine": [[227, 269], [471, 471]],
 	"tibor": [[510, 513], [533, 539], [808, 815], [479, 479], [785, 802]],
 	"klein": [[532, 532], [803, 807]],
+	"nole": [[145, 145], [147, 147], [150, 150], [152, 152], [154, 156], [158, 158], [160, 162], [164, 164], [166, 166]],
 }
 const PARTS := {"kerker": {"crypt": [646, 659]}}      # a part of an area that may be opened by itself: OPEN takes the name of the area or of the part
 const OUT := {}                       # outdoor rooms with a scene of their own (none since 2026-12-25)
@@ -30,7 +31,8 @@ static func area(n: int) -> String:
 
 static func folder(n: int) -> String: return {"ost": "ost_rooms", "brunnen": "brunnen_rooms", "see": "see_rooms", "mine": "mine_rooms", "tibor": "tibor_rooms", "klein": "klein_rooms"}.get(area(n), "dungeon_rooms")      # where the floor and the walls of a room lie (area ost: recipes/ost_rooms.py)
 
-static func form(n: int) -> int: return 510 if n in [511, 512, 513, 534, 535, 536, 537, 538, 539] else n      # the ten trees of Tibor's sons stand on one and the same ground (area tibor): one model
+const LATE := {150: 149, 152: 151, 154: 153, 158: 157, 145: 144, 147: 146, 160: 159, 164: 163, 166: 165}      # King Nole's cave the second time: the same floor and walls
+static func form(n: int) -> int: return LATE[n] if LATE.has(n) else 510 if n in [511, 512, 513, 534, 535, 536, 537, 538, 539] else n      # the ten trees of Tibor's sons stand on one and the same ground (area tibor): one model
 
 static func scene(n: int) -> String:
 	var a := area(n)
