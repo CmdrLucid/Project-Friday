@@ -117,6 +117,7 @@ def main():
         for v in ("3.10", "3.11", "3.12", "3.13"):      # (firstrun unpacks the matching one into its own python folder, as it does with capstone)
             subprocess.check_call([sys.executable, "-m", "pip", "download", "--quiet", "--no-deps", "--platform", "manylinux2014_x86_64", "--python-version", v,
                                    "--only-binary=:all:", "-d", wh, "numpy==2.2.6"])
+        import remake_part; remake_part.make(os.path.join(share, "remake"), "linux")      # program, models and rooms, tools (firstrun.py prepare_remake)
 
     # licences + notices
     lic = os.path.join(app, "usr", "share", "licenses", "project-friday")
@@ -150,6 +151,11 @@ def main():
     copy(os.path.join(ROOT, "lang", "CC0-PublicPixel.txt"), os.path.join(lic, "PublicPixel-font-LICENSE-CC0.txt"))   # LK_LGCYR v1: the 8x8 Cyrillic menu letters of Russian / Ukrainian
     copy(os.path.join(ROOT, "lang", "OFL-NotoSansCJK.txt"), os.path.join(lic, "NotoSansCJK-LICENSE-OFL.txt"))   # glyphs of the Korean / Japanese title subtitle (tools/titlefont.py)
     copy(os.path.join(ROOT, "lang", "OFL-NotoSans.txt"), os.path.join(lic, "NotoSans-LICENSE-OFL.txt"))   # the smooth font of the room editor (tools/wsfont_aa.py)
+    if a.remake:                           # licences of what the remake brings along: Godot (MIT, with its parts), numpy (BSD, from its wheel)
+        import zipfile as zf_
+        with zf_.ZipFile(sorted(glob.glob(os.path.join(wh, "numpy-*.whl")))[0]) as z:
+            open(os.path.join(lic, "numpy-LICENSE-BSD.txt"), "wb").write(z.read(next(n for n in z.namelist() if n.endswith(".dist-info/LICENSE.txt"))))
+        copy(os.path.join(HERE, "Godot-LICENSE-MIT.txt"), os.path.join(lic, "Godot-LICENSE-MIT.txt"))
     open(os.path.join(lic, "NOTICE.txt"), "w").write(
         "Project-Friday release package\n\n"
         "This package contains NO ROM, NO game data and NO code generated from the game. On the first start the\n"

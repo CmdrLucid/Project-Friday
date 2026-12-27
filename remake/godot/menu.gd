@@ -7,7 +7,8 @@ const Pad := preload("res://pad.gd")       # the controller that is being used
 # place.gd opens it; `g` = the place, which knows the bag (journey.bag), uses the things (_quick) and has the armours (ARMOURS).
 const Saves := preload("res://saves.gd")
 const Look := preload("res://look.gd")
-const PAGES := ["Use", "Equip", "Options"]
+const PAGES := ["Use", "Equip", "Options", "Mods"]
+const Songs := preload("res://songs.gd")
 # in the order of the original: name, model, what it does
 const THINGS := {
 	"ekeeke": ["EkeEke", "massan_items/EkeEke.glb", "Restores HP, Friday revives you"], "dahl": ["Dahl", "room_things/Dahl.glb", "Restores HP completely"],
@@ -50,7 +51,7 @@ void fragment() {
 """
 var g: Node                            # the place
 var page := 0
-var at := [0, 1, 0]                    # chosen entry of each page; Use: the column (0 supplies, 1 treasures)
+var at := [0, 1, 0, 0]                    # chosen entry of each page; Use: the column (0 supplies, 1 treasures)
 var row := [0, 0]                      # Use: chosen row of each column
 var top := [0, 0]                      # and the first one that is seen
 var by_keys := false                   # the last press came from the keyboard: its keys are named
@@ -243,6 +244,7 @@ func _show_big() -> void:              # right: the chosen thing, or Nigel as he
 	var what := ""
 	if page == 0:
 		what = "item " + _chosen() if _chosen() != "" else "none"
+	elif page == 3: what = "none"
 	elif page == 1: what = "nigel " + str(_shown_armour()) + "|" + str(g.journey.get("boots", "")) + "|" + str(g.journey.get("sword", ""))
 	else: what = "nigel " + str(g.journey.get("armour", "")) + "|" + str(g.journey.get("boots", "")) + "|" + str(g.journey.get("sword", ""))
 	if what == big_what: return
@@ -348,16 +350,17 @@ func _paint(ci: Control) -> void:
 		0: goal = _paint_use(ci)
 		1: goal = _paint_equip(ci)
 		2: _paint_options(ci)
+		3: _paint_mods(ci)
 	if goal.size.x > 0.0:
 		glide = goal if glide.size.x == 0.0 else Rect2(glide.position.lerp(goal.position, 0.35), glide.size.lerp(goal.size, 0.35))
 		_corners(ci, glide)
 	else: glide = Rect2()
 	_paint_help(ci)
 
-func _tabs(ci: Control) -> void:        # the three pages, L1 / R1 at both ends
+func _tabs(ci: Control) -> void:        # the four pages, L1 / R1 at both ends
 	_button(ci, Vector2(92, 101), "Q" if by_keys else "L1")
-	for i in 3:
-		var r := Rect2(130 + i * 196, 82, 188, 40)
+	for i in PAGES.size():
+		var r := Rect2(126 + i * 149, 82, 142, 40)
 		var s := StyleBoxFlat.new()
 		s.bg_color = Color(0.36, 0.24, 0.66, 0.95) if i == page else Color(Look.BOX, 0.70)
 		s.border_color = Color(0.93, 0.93, 0.93) if i == page else Color(0.55, 0.45, 0.85, 0.45)
@@ -558,6 +561,7 @@ func _steps(ci: Control, o: Vector2, n: int) -> void:
 
 func _help() -> String:
 	if say_t > 0.0: return say
+	if page == 3: return _help_mods()
 	var x: int = at[1] - 1
 	if page == 0: return THINGS[_chosen()][2] if _chosen() != "" else "The bag is empty"
 	if page == 1:
@@ -574,9 +578,10 @@ func _help() -> String:
 func _paint_help(ci: Control) -> void:
 	var s := _help()
 	Look.text(ci, Vector2(640 - Look.wide(s, 2.5) / 2.0, 690), s, 2.5, Color(0.93, 0.93, 0.93), Vector2.ONE, 0.0)
-	var l := [["X", "Enter", ["Use", "Wear", "Choose"][page]], ["B", "Back", "Back"]]
+	var l := [["X", "Enter", ["Use", "Wear", "Choose", "Choose" if at[3] == 0 else ("Stop" if heard_now >= 0 else "Listen")][page]], ["B", "Back", "Back"]]
 	if page == 0: l.insert(1, ["Y", "F", "Quick button"])
 	if page == 0 and _chosen() == "": l = [l[2]]
+	if page == 3 and at[3] > 0 and not Songs.chosen(Songs.PIECES[at[3] - 1][0]).is_empty(): l.insert(1, ["Y", "F", "Volume"])
 	var name := func(q: Array) -> String: return q[1] if by_keys else q[0]
 	var all := -34.0
 	for q in l: all += maxf(30.0, Look.wide(name.call(q), 1.5) + 18.0) + 10.0 + Look.wide(q[2], 1.7) + 34.0
@@ -620,17 +625,19 @@ func press(k: String) -> void:
 	if k == "" or is_queued_for_deletion(): return
 	var before := [page, at.duplicate(), row.duplicate(), eq]
 	if k in ["close", "back"]: _close(); return
-	if k in ["prev", "next"]: page = posmod(page + (1 if k == "next" else -1), 3)
+	if k in ["prev", "next"]: page = posmod(page + (1 if k == "next" else -1), PAGES.size())
 	else:
 		match page:
 			0: _in_use(k)
 			1: _in_equip(k)
 			2: _in_options(k)
+			3: _in_mods(k)
 	if is_queued_for_deletion(): return
 	if _side(at[0]).is_empty() and not _side(1 - at[0]).is_empty(): at[0] = 1 - at[0]      # the last one of a column is used up
 	for c in 2:
 		row[c] = clampi(row[c], 0, maxi(0, _side(c).size() - 1))
 		top[c] = clampi(top[c], maxi(0, row[c] - ROWS + 1), row[c])
+	if page != 3 and heard_now >= 0: _listen(-1)
 	if before != [page, at, row, eq]:
 		if not big_what.begins_with("item "): t = 0.0
 		Look.sound(get_tree(), "move")
@@ -731,8 +738,123 @@ func _in_options(k: String) -> void:
 				return
 			Look.sound(get_tree(), "move")
 
+# ---- page Mods: own songs, the same files as the Mod Workshop of the classic game (songs.gd) ----
+var songs_changed := false
+var listen: AudioStreamPlayer
+var heard_now := -1                     # the piece that is being listened to
+var picks := {}                         # piece -> its entry, read when the page is opened and after a change (it is painted every pass)
+var files: Array = []
+var own_on := true
+var top_song := 0
+
+func _read_songs() -> void:
+	files = Songs.found()
+	own_on = Songs.on()
+	for p in Songs.PIECES: picks[p[0]] = Songs.chosen(p[0])
+
+func _short(s: String, z: float, most: float) -> String:      # as much of a name as there is room
+	if Look.wide(s, z) <= most: return s
+	while s.length() > 1 and Look.wide(s + "...", z) > most: s = s.left(-1)
+	return s.strip_edges() + "..."
+
+func _paint_mods(ci: Control) -> void:
+	if picks.is_empty(): _read_songs()
+	var n := Songs.PIECES.size() + 1
+	top_song = clampi(top_song, maxi(0, at[3] - 8), mini(at[3], maxi(0, n - 9)))
+	for k in mini(9, n):
+		var i := top_song + k
+		var o := Vector2(120, 178 + k * 52)
+		var on: bool = i == at[3]
+		if on: _bar(ci, Rect2(80, o.y - 36, 720, 50))
+		var name: String = "Own Music" if i == 0 else Songs.PIECES[i - 1][1]
+		Look.text(ci, o, name, 2.1, Color.WHITE if on else Color(0.90, 0.89, 0.95), Vector2.ONE, 0.0)
+		var e: Dictionary = {} if i == 0 else picks[Songs.PIECES[i - 1][0]]
+		var v: String = ("On" if own_on else "Off") if i == 0 else ("Original" if e.is_empty() else String(e.file).get_basename())
+		Look.text(ci, Vector2(412, o.y), _short(v, 1.8, 344.0), 1.8, (GOLD if own_on else Color(0.62, 0.55, 0.45)) if i == 0 or not e.is_empty() else Color(0.68, 0.62, 0.86), Vector2.ONE, 0.0)
+		if on:
+			for d in [-1, 1]:
+				var c := Vector2(392 if d < 0 else 780, o.y - 12)
+				ci.draw_colored_polygon(PackedVector2Array([c + Vector2(6 * d, 0), c + Vector2(-5 * d, -9), c + Vector2(-5 * d, 9)]), Color.WHITE)
+	for d in [-1, 1]:                      # more above / below
+		if (d < 0 and top_song > 0) or (d > 0 and top_song + 9 < n):
+			var c := Vector2(440, 140 if d < 0 else 616)
+			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, 7 * d), c + Vector2(-10, -5 * d), c + Vector2(10, -5 * d)]), GOLD)
+	var mid := func(s: String, y: float, z: float, col: Color): Look.text(ci, Vector2(1028 - Look.wide(s, z) / 2.0, y), s, z, col, Vector2.ONE, 0.0)
+	if at[3] == 0:
+		mid.call("%d songs found" % files.size() if files.size() != 1 else "1 song found", 340, 2.1, Color.WHITE)
+		mid.call("in Mods/music", 380, 1.8, Color(0.72, 0.64, 0.93))
+		return
+	var e: Dictionary = picks[Songs.PIECES[at[3] - 1][0]]
+	mid.call(Songs.PIECES[at[3] - 1][1], 220, 2.4, Color.WHITE)
+	mid.call(_short("Original" if e.is_empty() else String(e.file).get_basename(), 1.8, 340.0), 270, 1.8, GOLD if not e.is_empty() else Color(0.72, 0.64, 0.93))
+	if not e.is_empty(): mid.call("Volume %d%%" % int(e.get("volume", 100)), 320, 1.8, Color(0.90, 0.89, 0.95))
+	if heard_now >= 0:                     # bars that move while something is heard
+		for j in 9:
+			var h := 14.0 + 46.0 * absf(sin(t * (3.1 + j * 0.37) + j * 1.7))
+			ci.draw_rect(Rect2(956 + j * 17, 470 - h, 10, h), GOLD)
+
+func _help_mods() -> String:
+	if at[3] == 0: return "Your own songs instead of the original music"
+	if files.is_empty(): return "Put MP3, OGG or WAV files into the folder Mods/music"
+	return "Left and right choose the song, also for the classic game" if own_on else "Own music is switched off above"
+
+func _in_mods(k: String) -> void:
+	if picks.is_empty() or k in ["up", "down"]: _read_songs()
+	match k:
+		"up", "down":
+			at[3] = clampi(at[3] + (1 if k == "down" else -1), 0, Songs.PIECES.size())
+			_listen(-1)
+			return
+	if at[3] == 0:
+		if k in ["left", "right", "ok"]:
+			if not Songs.switch(not own_on): _tell("Could not be written"); return
+			songs_changed = true
+			_read_songs()
+			Look.sound(get_tree(), "move")
+		return
+	var n: int = Songs.PIECES[at[3] - 1][0]
+	var e: Dictionary = picks[n]
+	match k:
+		"left", "right":
+			if files.is_empty() and e.is_empty(): return
+			var l: Array = [""] + files
+			var to: String = l[posmod(maxi(0, l.find(e.get("file", ""))) + (1 if k == "right" else -1), l.size())]
+			if not Songs.choose(n, to): _tell("Could not be written"); return
+			songs_changed = true
+			_read_songs()
+			Look.sound(get_tree(), "move")
+			if heard_now >= 0: _listen(n)
+		"quick":
+			if e.is_empty(): return
+			var v := int(e.get("volume", 100)) + 10
+			if not Songs.choose(n, e.file, v if v <= 150 else 50): _tell("Could not be written"); return
+			songs_changed = true
+			_read_songs()
+			if heard_now >= 0 and listen: listen.volume_db = Songs.loud(float(picks[n].volume))
+		"ok": _listen(-1 if heard_now >= 0 else n)
+
+func _listen(n: int) -> void:            # -1 = quiet; the music of the place waits with the game
+	heard_now = -1
+	if listen: listen.stop()
+	if n < 0: return
+	var e: Dictionary = picks[n]
+	var s: Array = Songs.original(preload("res://where.gd").assets(), n) if e.is_empty() else []
+	if not e.is_empty():
+		var own := Songs.load_song(String(e.file), float(e.get("loop_start", 0.0)), float(e.get("loop_end", 0.0)))
+		if own: s = [own, Songs.loud(float(e.get("volume", 100)))]
+	if s.is_empty(): _tell("This song cannot be played"); return
+	if listen == null:
+		listen = AudioStreamPlayer.new()
+		listen.bus = "Music"
+		add_child(listen)
+	listen.stream = s[0]
+	listen.volume_db = s[1]
+	listen.play()
+	heard_now = n
+
 func _close() -> void:                  # the button that is still down must not make him jump, strike or roll
 	for k in ["jump_held", "act_held", "x_held", "dodge_held"]: if k in g: g.set(k, true)
 	if Pad.pressed(JOY_BUTTON_X): g.x_role = "none"
 	get_tree().paused = false
+	if songs_changed and g.has_method("_songs_new"): g._songs_new()
 	queue_free()

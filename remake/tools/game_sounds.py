@@ -13,7 +13,8 @@ import player_game as G
 
 SOUNDS = {"sword": 0x51, "land": 0x5E, "talk": 0x48, "talk_dog": 0x46, "talk_hen": 0x45, "jump": 0x53,
           "foe_hit": 0x67, "foe_die": 0x66, "die": 0x65, "hurt": 0x61, "door": 0x55, "gold": 0x6A, "heal": 0x5A, "throw": 0x56, "drop": 0x63, "smash": 0x6E, "lift": 0x5D,
-          "move": 0x42, "select": 0x43, "gate": 0x58, "switch": 0x6C, "secret": 0x74, "bump": 0x49, "fall": 0x54, "magic": 0x76, "clang": 0x52, "poison": 0x7A}   # $58 SND_DoorLock (iron gates, PostUseKey $008CB6), $6C SND_Switch, $74 SND_PermanentSwitch, $54 SND_Fall (shrines, behaviour programs)   # $5A SND_HealthRecover2 (ItemUseEkeEke)   # $6A SND_PickupMoney (money bag taken)
+          "move": 0x42, "select": 0x43, "gate": 0x58, "switch": 0x6C, "secret": 0x74, "bump": 0x49, "fall": 0x54, "magic": 0x76, "clang": 0x52, "poison": 0x7A,
+          "warp": 0x4D, "mir_warp": 0x79, "skeleton_talk": 0x41}      # tower of Mir and the finale (areas/mir.gd); numbers found again 2026-12-27 by comparing the old recordings with every effect   # $58 SND_DoorLock (iron gates, PostUseKey $008CB6), $6C SND_Switch, $74 SND_PermanentSwitch, $54 SND_Fall (shrines, behaviour programs)   # $5A SND_HealthRecover2 (ItemUseEkeEke)   # $6A SND_PickupMoney (money bag taken)
 # the voices: the sound under the letters while somebody speaks, by the figure (SpriteIdToTalkSfx $0290CA) or for the special ones by their number (SpecialCharacterSfxList $02913E); which figure has which: godot/voices.gd.
 # --voices records only these
 VOICES = {"voice_%02x" % v: v for v in (0x41, 0x45, 0x46, 0x47, 0x48, 0x49, 0x4A, 0x51, 0x55, 0x57, 0x58, 0x5B, 0x69, 0x6A, 0x6B, 0x72)}

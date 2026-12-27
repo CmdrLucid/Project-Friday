@@ -881,6 +881,13 @@ static func _put_song(p: String, s: Array) -> void:
 		WorkerThreadPool.wait_for_task_completion(song_jobs[p])
 		song_jobs.erase(p)
 
+func _songs_new() -> void:
+	songs.clear()
+	super()
+	if music != null:
+		songs[_music_piece()] = [music.stream, music.volume_db]
+		music_db = music.volume_db
+
 func _change_song(_before: String) -> void:      # the old piece dies away, then the new one begins
 	var p := _music_piece()
 	var old := music

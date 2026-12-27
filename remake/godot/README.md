@@ -270,3 +270,8 @@ User: the fight feels 'a bit stiff'. Reading the code showed why: hits had no we
 - Test aids: `LANDSTALKER_GODOT_DUN=<room>`, `LANDSTALKER_GODOT_FLAGS="2.0,0.0"` (flags at the start; without it a test start counts the whole chapter as done), `LANDSTALKER_GODOT_ROBOT="go:14,12;kill;act;say;end"` (commands: head of robot.gd).
 - Original music (2026-12-24): `tools/game_music.py` -> assets/music (local); `_music_piece()` = the sound id, own songs of Mods/music come first.
 - Room JSON (houses): "fall" + "hole" = open shaft into the room below; "view" = an outdoor room as scenery under a high place. Outdoor JSON: "way" = path outside the map, "soft" = flower beds he walks through.
+
+## Page Mods of the menu: own songs (`songs.gd`, `menu.gd` 'page Mods'; user 2026-12-27: 'mit meinen eigenen Stuecken wie im Classic Mode')
+- The SAME files as the Mod Workshop of the classic game: `Mods/music/` (MP3, OGG, WAV), `Mods/music/music.json` (piece -> file, volume, loop), `Mods/switches.json` "music". Left / right = song, X = listen, Y = volume (50 to 150 %), first row = all own songs on / off. The place plays the new song when the menu closes (`_songs_new`); the way back to the classic game runs `tools/musicmod.py` (start_remake.sh, firstrun.py play_both), so it holds there at once.
+- Scenes too (piano 44, Kayla 22, Friday at night 40: castle.gd `_piece`); the piano plays once. Test aid: LANDSTALKER_GODOT_MENU="prev,down,right,ok,shot:x" with LANDSTALKER_GODOT_MODS = a COPY of the folder.
+- The live 19.wav was the user's own song 'Treasure Hunter Nigel' (recorded by mistake 2026-12-24); the original ($13, one round 74.684 s) is in since 2026-12-27, old file `lktest/sicherung/musik_2026-12-27`.

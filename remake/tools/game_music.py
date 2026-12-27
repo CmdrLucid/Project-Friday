@@ -13,7 +13,7 @@ import player_game as G
 OUT = os.path.join(G.ASSETS, "music"); RATE = 44100
 # sound id -> warp (game cells = cells of our maps + 12): a room without enemies; behind "|" bytes of RAM set before (LANDSTALKER_POKE frame:address:or:and): Gumi plays $23 until flag 2.5 (Fara is free) is set, then $24
 PLACES = {0x1D: "533:33.0,34.0,0", 3: "10:28.0,28.0,2", 0x13: "424:37.0,22.0,0", 0x21: "597:27.0,30.0,0", 0x23: "606:19.0,20.0,0|860:FF1002:00:DF", 0x24: "606:19.0,20.0,0|860:FF1002:20:FF", 0x25: "73:21.0,28.0,0"}      # $25 the castle, $1D the trees of Tibor and his sons
-LONG = {0x13: 36000, 0x28: 30000, 0x01: 30000}      # pieces whose round is longer than a third of 16000 pictures ($13: 208.5 s)
+LONG = {0x28: 30000, 0x01: 30000}      # pieces whose round is longer than a third of 16000 pictures
 ONCE = {0x2C}      # has an end (83 s, as long as Ludwig's 18 rounds at the piano): cut from where it begins to where it is silent, no round; found 2026-12-24 (looked silent because the search for a round starts later)
 SCENE = {0x2C: 0, 0x16: 0, 0x28: 0, 0x01: 0, 0x02: 0, 0x13: 0}      # pieces that only scenes play (the pianist at the banquet, Kayla, Friday at night) and the towns ($01) and dungeons ($02), whose rooms are not quiet: a copy of the ROM in the scratch folder plays them in room 73 instead of the castle's own (RoomMusicLUT entry 0)
 
@@ -31,6 +31,16 @@ def record(place, frames, tmp, sid=0):
     finally:
         for q in (tmp, save, keys, tmp + ".md"):
             if os.path.exists(q): os.remove(q)
+# length of one round in seconds, measured once in long recordings (2026-12-27): so only start + one round + a little has to be recorded, and $01 (never quite the same twice) comes out too.
+# $13 has 74.684 s everywhere in 584 s; the 208.5 s believed since 2026-12-24 were the user's OWN SONG (Mods/music 'Treasure Hunter Nigel', 208.56 s), recorded because his songs were on then.
+# A game that plays at another speed (no likeness there): the long way, period()
+ROUNDS = {0x1D: 55.509, 3: 39.966, 0x13: 74.684, 0x21: 119.769, 0x23: 71.909, 0x24: 40.947, 0x25: 64.707, 0x16: 109.806, 0x28: 143.948, 0x01: 65.688, 0x02: 47.334}
+def need(sid): return int(980 + (4 + ROUNDS[sid] + 8) * 60) if sid in ROUNDS and not os.environ.get("R_FRAMES") else int(os.environ.get("R_FRAMES", LONG.get(sid, 16000)))      # R_FRAMES = pictures to record per piece (then the round is looked for)
+def known(a, sec):
+    """round of known length -> (likeness, samples): the best shift within 40 ms, on 6 seconds after the start"""
+    m = a.astype(np.float64).mean(1); L = 6 * RATE; o = 4 * RATE; w = int(.04 * RATE); c = int(round(sec * RATE)); q = m[o + c - w:o + c + w + L]; r = m[o:o + L]
+    if len(q) < L + 2 * w: return 0.0, c
+    N = 1 << (len(q) + L).bit_length(); x = np.fft.irfft(np.fft.rfft(q, N) * np.conj(np.fft.rfft(r, N)), N)[:2 * w + 1]; e = np.concatenate([[0], np.cumsum(q ** 2)]); x = x / np.sqrt(np.maximum((e[L:L + 2 * w + 1] - e[:2 * w + 1]) * (r ** 2).sum(), 1)); k = int(x.argmax()); return float(x[k]), c - w + k
 def period(a):
     """length of one round in samples: best shift of a stretch from the middle, coarse on the loudness curve, then to the sample"""
     m = a.astype(np.float64).mean(1); n = len(m); ref0 = n // 3; L = 12 * RATE; h = 64; e = m[:n // h * h].reshape(-1, h); c = e.mean(1); r = c[ref0 // h:(ref0 + L) // h]; r = r - r.mean(); N = 1 << (len(c) + len(r)).bit_length()
@@ -40,15 +50,21 @@ def period(a):
     return max(score) + (best,)
 def main():
     places = {k: v for k, v in {**PLACES, **{q: PLACES[0x25] for q in SCENE}}.items() if not os.environ.get("ONLY") or str(k) in os.environ["ONLY"].split(",")}; places.update({int(a.split("=")[0], 0): a.split("=")[1] for a in sys.argv[1:]}); os.makedirs(OUT, exist_ok=True); p = os.path.join(OUT, "music.json"); book = json.load(open(p)) if os.path.exists(p) else {}
-    jobs = int(os.environ.get("R_JOBS", 0)) or max(1, (os.cpu_count() or 2) // 2); pool = ThreadPoolExecutor(jobs); print("game_music: %d pieces, %d at once, each about 2 minutes" % (len(places), jobs), flush=True)
-    takes = {sid: pool.submit(record, place, int(os.environ.get("R_FRAMES", LONG.get(sid, 16000))), os.path.join(OUT, "tmp%d.wav" % sid), sid) for sid, place in places.items()}
+    jobs = int(os.environ.get("R_JOBS", 0)) or max(1, (os.cpu_count() or 2) // 2); pool = ThreadPoolExecutor(jobs); print("game_music: %d pieces, %d at once, half a minute each" % (len(places), jobs), flush=True)
+    takes = {sid: pool.submit(record, place, need(sid), os.path.join(OUT, "tmp%d.wav" % sid), sid) for sid, place in places.items()}
     for sid, place in places.items():
         a = takes.pop(sid).result(); print("game_music: $%02X recorded in %s" % (sid, place), flush=True); fr = RATE / 60; start = int((920 if sid in ONCE else 980) * fr); a = a[start:]; loud = np.nonzero(np.abs(a).max(1) > 60)[0][0]; a = a[loud:]
         if sid in ONCE:
-            end = np.nonzero(np.abs(a).max(1) > 30)[0][-1] + RATE // 2; out = a[:end].astype(np.float64); out[:1300] *= np.linspace(0, 1, 1300)[:, None]; out = (out * min(26000 / max(np.abs(out).max(), 1), 4.0)).astype(np.int16)
+            on = np.nonzero(np.abs(a).max(1) > 30)[0]; gap = np.nonzero(np.diff(on) > 2 * RATE)[0]; end = on[gap[0] if len(gap) else -1] + RATE // 2      # the first real silence: what comes long after it is not the piece any more
+            out = a[:end].astype(np.float64); out[:1300] *= np.linspace(0, 1, 1300)[:, None]; out = (out * min(26000 / max(np.abs(out).max(), 1), 4.0)).astype(np.int16)
             with wave.open(os.path.join(OUT, "%d.wav" % sid), "wb") as o: o.setnchannels(2); o.setsampwidth(2); o.setframerate(RATE); o.writeframes(out.tobytes())
             book[str(sid)] = {"file": "%d.wav" % sid, "loop_begin": 0, "loop_end": 0, "once": True, "seconds": round(end / RATE, 2)}; json.dump(book, open(p, "w"), indent=1); print("game_music: -> %d.wav, once, %.1f s" % (sid, end / RATE)); continue
-        same, d, rough = period(a); print("game_music: one round %.3f s, equality %.4f (coarse %.3f)" % (d / RATE, same, rough))
+        if sid in ROUNDS and not os.environ.get("R_FRAMES"):
+            same, d = known(a, ROUNDS[sid]); rough = same
+            if same >= .5: same = 1.0      # the length is known, the likeness only says that it is the same piece at the same speed
+            else: print("game_music: $%02X does not fit the known length, recording it long" % sid, flush=True); a = record(place, LONG.get(sid, 16000), os.path.join(OUT, "tmp%d.wav" % sid), sid)[start:]; a = a[np.nonzero(np.abs(a).max(1) > 60)[0][0]:]; same, d, rough = period(a)
+        else: same, d, rough = period(a)
+        print("game_music: one round %.3f s, equality %.4f (coarse %.3f)" % (d / RATE, same, rough))
         if same < .8: print("game_music: $%02X NOT written: no round found, the piece is longer than a third of the recording (R_FRAMES=30000)" % sid); continue
         b = int(4 * RATE); m = a.astype(float).mean(1)      # the round starts 4 s in, so the fade of the room change is over; a short cross fade hides the last difference
         out = a[:b + d].astype(np.float64); n = 1024; f = np.linspace(0, 1, n)[:, None]; out[-n:] = out[-n:] * (1 - f) + a[b - n:b] * f; gain = 26000 / max(np.abs(out).max(), 1); out = (out * min(gain, 4.0)).astype(np.int16)

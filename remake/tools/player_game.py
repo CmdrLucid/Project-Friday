@@ -12,7 +12,7 @@ LOAD_KEYS = "0 0000\n53 0080\n92 0000\n117 0080\n130 0000\n140 0080\n147 0000\n2
 SLOT, STEP = 0x31, 2      # file offset of slot 1, its bytes lie on every second place
 
 def env(save, keys, **more):
-    e = dict(os.environ, LANDSTALKER_REMAKE_START="0", LANDSTALKER_MUSICMOD=os.environ.get("R_OWN_SONGS", "0"), LANDSTALKER_SAVE=save, GENRECOMP_INPUTSCRIPT=keys)
+    e = dict(os.environ, LANDSTALKER_REMAKE_START="0", LANDSTALKER_MUSICMOD=os.environ.get("R_OWN_SONGS", "0"), LANDSTALKER_SAVE=save, GENRECOMP_INPUTSCRIPT=keys, LANDSTALKER_OWN=os.environ.get("LANDSTALKER_OWN", "0"))      # OWN=0: without our own drawing of the map, 70 % of the time and nobody looks (2026-12-27: five times as fast, the sound the same to the bit)
     if not keys: e.pop("GENRECOMP_INPUTSCRIPT")
     for k in ("LANDSTALKER_WARP", "LANDSTALKER_WARP_AT", "LANDSTALKER_POKE", "LANDSTALKER_WAV"): e.pop(k, None)
     e.update({k: str(v) for k, v in more.items()}); return e
