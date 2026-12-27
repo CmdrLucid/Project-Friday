@@ -2975,3 +2975,7 @@ Build md5 7383debda2, verify_build 244 ok, LK_OWNROOM v42, LK_OWNROOM_LATE v6. T
 - `LANDSTALKER_POKE`: the text is copied into 256 letters, what stands behind is lost without a word (Miro's skeletons lived on until the list was shorter). Maybe also the cause of 'changed nothing' above.
 - 99 hearts for a long watch: `600:FF547E:63,600:FF543E:63`.
 - Remake checks (robot, headless + films): about 25 fight rooms without script errors; Miro beaten with 14 hearts, Mir with 20 (with 14 not), four unicorns too hard for a robot with 8 hearts that never dodges. NOT played by the user.
+
+## Small rooms, Tibor, travel trees, Helga (session 24, 2026-12-26 / 27; remake only, no change in the classic game, no new build)
+Two helpers in worktrees of their own (`lktest/aussen/klein`, `/tibor`), merged on `lead/klein-tibor`, tested again merged and then in the live game: 14 outdoor rooms by random walk (no hole, no script error), 806 -> 807, pair 510 / 511 there and back, 801 without sprint, casino, shop, 480, 532; one room each of well, mines and swamp shrine. With graphics (invisible window): menu Use and Equip, boots worn, 807, 660, 695, 533, 451. NOT with graphics in the live game: casino, insides of Tibor, Helga's tunnels (pictures of the helpers only).
+Faults found on the way: 44 inside rooms without their programs after `rooms.py install` (dungeon_room.py has to run first), no icon for boots and rings in Equip, word of a find under the sword gauge, Fireproof Boots never visible (shoes.gd), chosen boots lost behind a door (`_pack`).

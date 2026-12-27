@@ -38,7 +38,7 @@ Open when: the cave door of Massan (592 cell 4,21) is shut by two sacred trees, 
 - RoomClimbDestination $00A35A holds pairs (room, room above), 4 bytes each: 803 -> 804, 805 -> 803, 663 -> 630.  RoomFallDestination $00A1A8: 804 -> 803 -> 805, 630 631 632 -> 663.
 - Chests 807: 216 Life Stock, 217 Dahl.  Condition 91 (TA_5B) = the cell at the edge in 532.
 - Walkable lava (floor $29, HandleLava $006446) exists only in 251 263 264 (mines), 404 (not built) and 522; no room outdoors has any (searched in all height maps).
-- Lava costs about three hearts here, not five: the remake halves what THINGS do (dungeon.gd `_power`).  User 2026-12-26: stays so.
+- Lava: about three hearts until 2026-12-27 (user in session 24: '3 passt'); since commit 40658804 traps harm with full strength (user in session 23: '1 ja'), so lava takes 5 to 7 hearts without armour. The two answers contradict each other: ASKED at the end of session 24.
 
 ## Fireproof Boots
 Taken by touch (see.gd LIES_MORE 197).  `training.gd _lava_proof()` is the one place that asks for them (mine.gd, destel.gd).  Two bugs found: `shoes.gd` FIRE had no colour for "rubber", so they were never seen on Nigel (script error); "boots" was not in `place.gd _pack()`, so the choice was gone behind the next door and in the record.
