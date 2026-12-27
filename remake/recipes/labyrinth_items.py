@@ -6,62 +6,83 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "lib"))
 import gameprop as G
 from homeprops import Piece, tau
-from joinery import plain
+from joinery import own, plain
 from mathutils import Vector as V3, Matrix
 G.start(); G.SMALL = True; objs = []; ONLY = os.environ.get("ONLY", "")
 src = open(os.path.join(HERE, "brunnen_things.py")).read(); a, b = src.index("def lerp(T, u)"), src.index("def boots():"); exec(src[a:b].replace('"fire_" if tone', 'tone["q"] if tone'))      # lerp, BLUE, boot; every pair with stuff of its own
-IRON = dict(q="iron_", steel=(92, 96, 104), light=(176, 182, 190), shade=(60, 62, 70), violet=(58, 36, 26), green=(128, 134, 144), deep=(38, 40, 46), lace=(150, 122, 74))
-SNOW = dict(q="snow_", steel=(226, 236, 244), light=(250, 252, 255), shade=(150, 184, 214), violet=(40, 84, 150), green=(120, 186, 238), deep=(54, 70, 96), lace=(90, 150, 214))
+# colours read on the item pictures (tools/item_picture.py; user 2026-12-27: the first set was built without looking: blade must be green all over, snow boots black, no claws)
+IRON = dict(q="iron_", steel=(104, 122, 128), light=(198, 206, 210), shade=(74, 88, 94), violet=(40, 22, 70), green=(156, 170, 176), deep=(24, 20, 36), lace=(52, 28, 92))
+SNOW = dict(q="snow_", steel=(20, 18, 26), light=(50, 24, 92), shade=(34, 26, 52), violet=(14, 10, 22), green=(30, 28, 42), deep=(66, 100, 104), lace=(196, 200, 204))
 def pair(name, seed, tone, more=None):
     P = Piece(name, seed)
     for x, y, t in ((-4.9, 3.6, math.radians(-12)), (4.7, 2.2, math.radians(8))):
         boot(P, x, y, t, 1, tone); M = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(t, 4, "Z"); more and more(P, M)
     return P
 def iron():
-    def rivets(P, M):
-        s = plain(P, "iron_rivet", (206, 210, 214), .3, .6, 0, 331)
-        for z in (9.0, 13.4):
-            for a in (-1.25, -.8, .8, 1.25, 2.3, -2.3): P.blob(M @ V3((3.12 * math.sin(a), .3 - 3.3 * math.cos(a), z)), .42, s, n=10, m=7)
-    return pair("Iron_Boots", 6, IRON, rivets)
-def snow():
-    def claws(P, M):
-        s = plain(P, "snow_claw", (198, 206, 214), .25, .7, 0, 332)
-        for x, y in ((-2.6, -8.6), (0, -10.4), (2.6, -8.6), (-3.0, -4.0), (3.0, -4.0), (-2.2, 1.6), (2.2, 1.6)): P.tube([M @ V3((x, y, 1.0)), M @ V3((x * 1.16, y - (1.6 if y < -6 else 0), .5)), M @ V3((x * 1.24, y - (2.6 if y < -6 else 0), -.7))], [.55, .42, .06], s, 8)
-    P = pair("Spike_Boots", 8, SNOW, claws); P.v = [(v[0], v[1], v[2] + .75) for v in P.v]; return P
-def gaia():
-    P = Piece("Gaia_Sword", 4); g = plain(P, "gaia_gold", (212, 160, 40), .3, .45, 0, 411); br = plain(P, "gaia_grip", (74, 50, 26), .7, 0, 0, 412); wh = plain(P, "gaia_blade", (206, 226, 196), .18, .3, 0, 413); fu = plain(P, "gaia_fuller", (62, 142, 66), .24, .2, 0, 414); vi = plain(P, "gaia_stone", (30, 168, 74), .10, 0, 0, 415); H = 21.0
-    R = ((.05, .05), (3.0, 1.35), (8.0, 1.75), (14.0, 1.45), (H - .5, 1.75))                  # a leaf: swells, draws in, swells to the guard
-    for sy in (-1, 1):
-        for a, b, t0, t1, s in ((-1, -.66, .04, .42, wh), (-.66, -.26, .42, .52, wh), (-.26, .26, .32, .32, fu), (.26, .66, .52, .42, wh), (.66, 1, .42, .04, wh)):
-            rows = [[V3((w * u, sy * t * min(1, w / 1.4), z)) for u, t in (((a, t0), (b, t1)) if sy < 0 else ((b, t1), (a, t0)))] for z, w in R]; P.grid(rows, [[(k * .3, j * .25) for k in (0, 1)] for j in range(5)], s)
-    P.tube([V3((x, 0, H - 1.5 * (abs(x) / 4.4) ** 1.6)) for x in (-4.4, -3.4, -2.0, 0, 2.0, 3.4, 4.4)], [.35, .75, 1.0, 1.3, 1.0, .75, .35], g, 14); P.tube([V3((0, 0, H + .8)), V3((0, 0, H + 6.2))], .8, br, 14)
-    for k in range(4): P.tube([V3((.84 * math.cos(a), .84 * math.sin(a), H + 1.9 + k * 1.15)) for a in np.linspace(0, tau, 17)[:-1]], .17, g, 6, closed=True)
-    P.blob((0, 0, H + 7.0), 1.25, vi, n=18, m=12); [P.blob((0, sy * 1.05, H + .1), .9, vi, (1, .7, 1.1), 16, 10) for sy in (-1, 1)]; return P
-def lantern():
-    P = Piece("Lantern", 26); ir = plain(P, "lantern_iron", (104, 78, 40), .4, .6, 0, 421); dk = plain(P, "lantern_dark", (48, 40, 34), .5, .5, 0, 422)
-    m = G.material("lantern_glass", np.full((8, 8, 3), (255., 206, 104)), .2); q = m.node_tree.nodes.get("Principled BSDF"); q.inputs["Emission Color"].default_value = (1, .58, .16, 1); q.inputs["Emission Strength"].default_value = 2.2; gl = P.slot("lantern_glass", m) if hasattr(P, "slot") else None
-    if gl is None:
-        from joinery import own; gl = own(P, "lantern_glass", lambda: m)
-    P.rings([((0, 0, z), r, None) for r, z in ((.05, 0), (5.2, 0), (5.4, .6), (5.0, 1.4), (4.3, 1.8), (.05, 1.8))], ir, 28); P.rings([((0, 0, z), r, None) for r, z in ((3.1, 1.8), (3.7, 3.0), (4.0, 6.0), (3.7, 9.0), (3.1, 10.2))], gl, 24); P.rings([((0, 0, z), r, None) for r, z in ((4.2, 10.2), (4.7, 10.8), (3.9, 12.0), (2.0, 13.6), (1.3, 14.6), (.05, 14.8))], ir, 28)
-    for k in range(6): a = tau * k / 6; P.tube([V3((r * math.cos(a), r * math.sin(a), z)) for r, z in ((4.1, 1.6), (4.5, 6.0), (4.1, 10.5))], .34, dk, 8)
-    P.tube([V3((4.4 * math.cos(a), 0, 12.0 + 6.4 * math.sin(a))) for a in np.linspace(.0, math.pi, 15)], .36, dk, 8); return P
-def logs():
-    P = Piece("Logs", 47); ba = plain(P, "logs_bark", (112, 74, 38), .9, 0, .10, 431); en = plain(P, "logs_end", (204, 164, 104), .8, 0, .06, 432); ro = plain(P, "logs_rope", (176, 150, 92), .9, 0, 0, 433)
-    for x, z, r in ((-3.7, 3.4, 3.4), (3.5, 3.3, 3.3), (0, 9.2, 3.2)):
-        T = np.linspace(0, tau, 19)[:-1]; R = [[V3((x + r * (1 + .05 * math.sin(5 * t + x)) * math.cos(t), y, z + r * (1 + .05 * math.sin(4 * t + z)) * math.sin(t))) for t in list(T) + [T[0]]] for y in (-10, -4, 3, 10)]; P.grid(R, [[(i / 6, j / 2) for i in range(19)] for j in range(4)], ba)
-        for y, s in ((-10, 1), (10, -1)): c = V3((x, y, z)); q = R[0 if y < 0 else 3]; [P.face([c, q[i], q[i + 1]] if s > 0 else [c, q[i + 1], q[i]], [(.5, .5), (0, 0), (1, 0)], en) for i in range(18)]
-    for y in (-5.5, 5.5): P.tube([V3(q) for q in ((-7.2, y, 2.6), (-6.8, y, 5.6), (-3.2, y, 10.8), (0, y, 12.6), (3.2, y, 10.8), (6.8, y, 5.6), (7.0, y, 2.6), (3.6, y, -.1), (-3.6, y, -.1))], .5, ro, 8, closed=True)
+    def plates(P, M):      # bands of sheet iron round the shaft, held by rivets, a ridge over the toe cap
+        a_ = plain(P, "iron_plate", (142, 156, 162), .30, .95, .10, 334); b_ = plain(P, "iron_rivet", (212, 218, 220), .22, .95, 0, 331); D_ = lambda a, r, z: M @ V3((r * math.sin(a), .3 - (r + .2) * math.cos(a), z))
+        for z, h in ((6.9, 2.1), (9.6, 2.1)):
+            T = np.linspace(.62, tau - .62, 31); r = 3.42; P.grid([[D_(t, r + o, z + q) for t in T] for o, q in ((-.25, 0), (.12, .12), (.2, h * .5), (.12, h - .12), (-.25, h))], [[(i / 8, k / 4) for i in range(31)] for k in range(5)], a_)
+            for t in np.linspace(.78, tau - .78, 8): P.blob(D_(t, r + .24, z + h * .5), .40, b_, n=12, m=8)
+        for t in np.linspace(.35, tau - .35, 12): P.blob(D_(t, 4.02, 14.2), .42, b_, n=12, m=8)
+        P.tube([M @ V3((0, y, z)) for y, z in ((-10.6, 2.6), (-9.8, 4.4), (-8.4, 5.5), (-6.8, 5.9))], [.3, .5, .55, .3], a_, 10)
+        for sx in (-1, 1):
+            for y in (-8.6, -6.6): P.blob(M @ V3((sx * 2.75, y, 4.1)), .40, b_, n=12, m=8)
+    P = pair("Iron_Boots", 6, IRON, plates)
+    import bpy
+    for m in bpy.data.materials:
+        if m.name.split(".")[0] in ("iron_steel", "iron_light", "iron_shade", "iron_green"): q = m.node_tree.nodes.get("Principled BSDF"); q.inputs["Metallic"].default_value = .92; q.inputs["Roughness"].default_value = .33
     return P
-def ivory(P, k): return plain(P, "gola_ivory", (232, 214, 170), .35, .05, .04, 440), plain(P, "gola_gold", (214, 160, 38), .3, .5, 0, 441), plain(P, "gola_gem%d" % k, ((220, 60, 26), (120, 60, 220), (30, 130, 220))[k], .10, 0, 0, 442 + k)
-def cap(P, z, r, g, j): P.rings([((0, 0, a), b, None) for b, a in ((.05, z), (r, z), (r + .5, z + .7), (r + .2, z + 2.0), (r - .7, z + 2.6), (.05, z + 2.7))], g, 24); P.blob((0, 0, z + 3.2), 1.3, j, n=16, m=10)
-def nail():      # a talon: strongly bent, flat inside
-    P = Piece("Gola_Nail", 55); iv, g, j = ivory(P, 0); P.tube([V3((0, -5.4 * math.sin(u * 1.5) ** 1.4 if u else 0, 15.5 - 14.8 * u + 1.5 * u * u)) for u in np.linspace(0, 1, 13)], [2.9 * (1 - u) ** .7 + .06 for u in np.linspace(0, 1, 13)], iv, 18); cap(P, 15.0, 2.9, g, j); return P
-def horn():      # turned in itself, with rings
-    P = Piece("Gola_Horn", 56); iv, g, j = ivory(P, 1); U = np.linspace(0, 1, 40); P.tube([V3((3.0 * math.sin(u * 5.2) * u, 3.0 * (1 - math.cos(u * 5.2)) * u * .6, 2.6 + 17.5 * u)) for u in U], [3.3 * (1 - u) ** .8 * (1 + .09 * math.sin(u * 60)) + .06 for u in U], iv, 18); P.rings([((0, 0, z), r, None) for r, z in ((.05, 0), (4.0, 0), (4.4, .8), (4.0, 2.4), (3.2, 3.1), (.05, 3.1))], g, 26); [P.blob((4.1 * math.cos(a), 4.1 * math.sin(a), 1.4), .75, j, n=12, m=8) for a in np.linspace(0, tau, 7)[:-1]]; return P
-def fang():      # straight, long, pointed
-    P = Piece("Gola_Fang", 57); iv, g, j = ivory(P, 2); U = np.linspace(0, 1, 14); P.tube([V3((0, -1.7 * u * u, 17.0 - 16.6 * u)) for u in U], [2.7 * (1 - u ** 1.8) ** .8 + .05 for u in U], iv, 18); cap(P, 16.4, 2.7, g, j); return P
-def venus():
-    s = open(os.path.join(HERE, "destel_things.py")).read(); i = s.index("def mars_stone("); k = re.search(r"\n(?=\S)", s[i + 10:]).start() + i + 10; e = dict(globals()); exec("import math\n" + s[i:k], e); return e["mars_stone"]("Venus_Stone", (236, 170, 40), (255, 208, 90), "ring_venus")
+def snow():      # black, violet edges, silver buckles; the sole is thick and set all round with short blunt studs
+    def studs(P, M):
+        so = plain(P, "snow_sole", (30, 36, 42), .8, 0, 0, 333); st = plain(P, "snow_stud", (150, 176, 178), .35, .5, 0, 332)
+        E = lambda t, g: (math.copysign(abs(math.sin(t)) ** .85, math.sin(t)) * (3.5 + .28 * math.cos(t) + g - .30 * math.exp(-((math.cos(t) + .05) / .3) ** 2)), -3.35 - math.cos(t) * (7.25 + g)); T = np.linspace(0, tau, 49)
+        P.grid([[M @ V3((*E(t, g), z)) for t in T] for g, z in ((-.3, -1.5), (.25, -1.3), (.35, -.3), (.2, .3))], [[(i / 12, k / 3) for i in range(49)] for k in range(4)], so); c = M @ V3((0, -3.35, -1.5)); q = [M @ V3((*E(t, -.3), -1.5)) for t in T]; [P.face([c, q[k + 1], q[k]], [(0, 0)] * 3, so) for k in range(48)]
+        for t in np.linspace(0, tau, 19)[:-1]: x, y = E(t, -.55); P.rings([((M @ V3((x, y, z))), r, None) for r, z in ((.05, -2.35), (.34, -2.3), (.55, -1.45))], st, 10)
+        for x, y in ((0, -7.6), (-1.6, -5.4), (1.6, -5.4), (0, -2.6), (0, .8), (-1.5, 1.8), (1.5, 1.8)): P.rings([((M @ V3((x, y, z))), r, None) for r, z in ((.05, -2.35), (.34, -2.3), (.55, -1.45))], st, 10)
+    P = pair("Spike_Boots", 8, SNOW, studs); P.v = [(v[0], v[1], v[2] + 2.35) for v in P.v]; return P
+def glow(name, col, strength, rough=.2):
+    m = G.material(name, np.full((8, 8, 3), col, float), rough); q = m.node_tree.nodes.get("Principled BSDF"); q.inputs["Emission Color"].default_value = (*[(c / 255) ** 2.2 for c in col], 1); q.inputs["Emission Strength"].default_value = strength; return m
+def gaia():      # a straight blade, green from edge to edge, its middle nearly white; short dark guard, dark grip with violet
+    P = Piece("Gaia_Sword", 4); st = plain(P, "gaia_steel", (62, 92, 94), .35, .5, 0, 411); br = plain(P, "gaia_grip", (18, 16, 24), .6, 0, 0, 412); vi = plain(P, "gaia_violet", (60, 26, 116), .3, 0, 0, 415); gr = own(P, "gaia_green", lambda: glow("gaia_green", (30, 168, 4), .42)); co = own(P, "gaia_core", lambda: glow("gaia_core", (196, 250, 178), .9)); H = 21.5
+    R = ((.05, .04), (2.0, 1.25), (4.0, 1.45), (H - .5, 1.55))
+    for sy in (-1, 1):
+        for a, b, t0, t1, s in ((-1, -.15, .05, .50, gr), (-.15, .15, .51, .51, co), (.15, 1, .50, .05, gr)):
+            P.grid([[V3((w * u, sy * t * min(1, w / 1.4), z)) for u, t in (((a, t0), (b, t1)) if sy < 0 else ((b, t1), (a, t0)))] for z, w in R], [[(k * .3, j * .25) for k in (0, 1)] for j in range(4)], s)
+    P.tube([V3((x, 0, H + .5 * (abs(x) / 3.6) ** 2)) for x in (-3.7, -2.4, 0, 2.4, 3.7)], [.55, .95, 1.25, .95, .55], st, 14); [P.blob((x, 0, H + .55), .8, vi, n=14, m=9) for x in (-3.9, 3.9)]
+    P.tube([V3((0, 0, H + .8)), V3((0, 0, H + 6.2))], .8, br, 14)
+    for k in range(3): P.tube([V3((.84 * math.cos(a), .84 * math.sin(a), H + 2.0 + k * 1.5)) for a in np.linspace(0, tau, 17)[:-1]], .2, vi, 6, closed=True)
+    P.blob((0, 0, H + 6.9), 1.15, st, n=18, m=12); return P
+def lantern():   # a ball of glass, a red flame in it, golden shoulders like a roof, a ring to hold it, golden foot
+    P = Piece("Lantern", 26); au = plain(P, "lantern_gold", (222, 176, 18), .3, .5, 0, 421); br = plain(P, "lantern_brass", (150, 92, 14), .4, .5, 0, 422)
+    def gl_():
+        m = G.material("lantern_glass", np.full((8, 8, 3), (214., 226, 230)), .06); q = m.node_tree.nodes.get("Principled BSDF"); q.inputs["Alpha"].default_value = .26; m.surface_render_method = "BLENDED" if hasattr(m, "surface_render_method") else None; return m
+    gl = own(P, "lantern_glass", gl_); fl = own(P, "lantern_flame", lambda: glow("lantern_flame", (255, 52, 10), 2.6)); he = own(P, "lantern_heart", lambda: glow("lantern_heart", (255, 206, 40), 3.4))
+    P.rings([((0, 0, z), r, None) for r, z in ((.05, 0), (4.6, 0), (4.9, .6), (4.4, 1.5), (3.6, 2.2), (.05, 2.3))], br, 28); P.tube([V3((4.75 * math.cos(a), 4.75 * math.sin(a), .75)) for a in np.linspace(0, tau, 33)[:-1]], .38, au, 8, closed=True)
+    P.rings([((0, 0, z), r, None) for r, z in ((3.3, 2.2), (4.9, 4.0), (5.5, 6.4), (5.0, 8.8), (3.6, 10.4))], gl, 28)
+    P.rings([((0, 0, z), r, None) for r, z in ((.05, 2.4), (1.6, 3.4), (2.2, 5.0), (1.7, 6.8), (.7, 8.6), (.05, 9.6))], fl, 16); P.rings([((0, -.9, z), r, None) for r, z in ((.05, 3.2), (.95, 4.0), (1.35, 5.0), (.9, 6.2), (.05, 7.4))], he, 14)
+    P.rings([((0, 0, z), r, None) for r, z in ((3.4, 10.2), (6.6, 10.0), (6.8, 10.5), (4.6, 11.6), (2.6, 13.0), (1.6, 14.2), (.05, 14.5))], au, 32); P.tube([V3((2.0 * math.cos(a), 0, 16.3 + 2.0 * math.sin(a))) for a in np.linspace(0, tau, 25)[:-1]], .5, au, 9, closed=True); return P
+def logs():      # one stout piece of the tree, its bark red brown, both cuts pale, the stub of a bough
+    P = Piece("Logs", 47); ba = own(P, "logs_bark", lambda: G.wood("logs_bark", (134, 66, 32), 2, 47, 512, .95, 1.8)); en = own(P, "logs_end", lambda: G.wood("logs_end", (206, 134, 40), 1, 48, 256, .8, .5)); T = np.linspace(0, tau, 25); g = np.random.default_rng(47); wob = g.uniform(-1, 1, (7, 25)); wob[:, 24] = wob[:, 0]; Y = np.linspace(-10.5, 10.5, 7)
+    R = [[V3(((4.6 + .35 * w[i]) * math.cos(t), y, 4.7 + (4.4 + .35 * w[i]) * math.sin(t))) for i, t in enumerate(T)] for y, w in zip(Y, wob)]; P.grid(R, [[(y / 24, i / 12) for i in range(25)] for y in Y], ba)
+    for r, s in ((R[0], 1), (R[-1], -1)): c = V3((0, r[0].y, 4.7)); [P.face([c, r[i], r[i + 1]] if s > 0 else [c, r[i + 1], r[i]], [(.5, .5), (.5 + .4 * math.cos(T[i]), .5 + .4 * math.sin(T[i])), (.5 + .4 * math.cos(T[i + 1]), .5 + .4 * math.sin(T[i + 1]))], en) for i in range(24)]
+    P.tube([V3((3.0, 1.0, 7.0)), V3((6.0, 2.4, 9.6)), V3((8.0, 3.2, 11.0))], [1.7, 1.4, 1.2], ba, 12); P.blob((8.05, 3.25, 11.05), 1.12, en, n=12, m=8); return P
+def stuff(P): return plain(P, "gola_bone", (204, 134, 14), .28, .25, .03, 440), plain(P, "gola_steel", (92, 130, 132), .3, .55, 0, 441), plain(P, "gola_violet", (48, 18, 96), .35, 0, 0, 442), plain(P, "gola_cord", (150, 96, 16), .8, 0, 0, 443)
+def cord(P, a, b, out, s): a, b = V3(a), V3(b); P.tube([a.lerp(b, u) + V3(out) * math.sin(math.pi * u) for u in np.linspace(0, 1, 19)], .34, s, 8)
+def cap(P, z, r, st, vi): P.rings([((0, 0, a), b, None) for b, a in ((.05, z), (r, z), (r + .55, z + .6), (r + .5, z + 1.6), (r - .1, z + 2.1))], st, 24); P.rings([((0, 0, a), b, None) for b, a in ((r - .1, z + 2.0), (r + .2, z + 2.6), (r - .4, z + 4.2), (.05, z + 4.9))], vi, 24); P.tube([V3((0, 1.0 * math.cos(q), z + 5.6 + 1.0 * math.sin(q))) for q in np.linspace(0, tau, 17)[:-1]], .34, st, 8, closed=True)
+def nail():      # a stout talon, bent, on a cord
+    P = Piece("Gola_Nail", 55); bo, st, vi, co = stuff(P); U = np.linspace(0, 1, 16); P.tube([V3((-4.4 * u ** 2.2, 0, 15.5 - 14.9 * u)) for u in U], [3.9 * (1 - u ** 1.5) ** .75 + .08 for u in U], bo, 20); cap(P, 15.0, 3.2, st, vi); cord(P, (0, 0, 21.4), (2.6, 0, 14.0), (7.5, 0, -3), co); return P
+def horn():      # slender and nearly straight
+    P = Piece("Gola_Horn", 56); bo, st, vi, co = stuff(P); U = np.linspace(0, 1, 16); P.tube([V3((-1.8 * u * u, 0, 17.0 - 16.5 * u)) for u in U], [2.6 * (1 - u) ** .62 + .08 for u in U], bo, 20); cap(P, 16.4, 2.2, st, vi); cord(P, (0, 0, 22.6), (-2.0, 0, 13.6), (-7.5, 0, -1), co); cord(P, (1.9, 0, 15.0), (.6, 0, 6.0), (5.0, 0, -2), co); return P
+def fang():      # a tooth with two points
+    P = Piece("Gola_Fang", 57); bo, st, vi, co = stuff(P); U = np.linspace(0, 1, 14)
+    P.blob((0, 0, 11.4), 1.0, bo, (4.6, 3.3, 3.4), 24, 14); [P.tube([V3((s * (2.3 + 1.5 * math.sin(u * 2.2)), 0, 11.6 - (11.2 if s > 0 else 9.0) * u)) for u in U], [2.4 * (1 - u ** 1.6) ** .8 + .06 for u in U], bo, 18) for s in (-1, 1)]
+    P.rings([((0, 0, z), r, None) for r, z in ((3.7, 13.0), (4.9, 13.2), (5.0, 14.2), (4.5, 15.0))], vi, 26); P.rings([((0, 0, z), r, None) for r, z in ((4.6, 14.9), (4.2, 15.8), (2.6, 17.0), (.05, 17.3))], st, 26); cord(P, (-1.5, 0, 16.6), (4.4, 0, 14.4), (4.6, 0, 7.5), co); return P
+def venus():     # a heavy ring of steel, a great ball of amber sunk into it
+    P = Piece("Venus_Stone", 16); st = plain(P, "venus_steel", (126, 156, 160), .25, .7, .05, 451); dk = plain(P, "venus_dark", (44, 62, 66), .4, .5, 0, 452); am = plain(P, "venus_amber", (196, 104, 8), .08, 0, 0, 453)
+    P.tube([V3((5.2 * math.cos(a), 0, 5.9 + 5.2 * math.sin(a))) for a in np.linspace(0, tau, 41)[:-1]], 1.35, st, 14, closed=True); P.lathe((0, 0, 10.0), [(.02, 0), (3.0, .1), (3.9, 1.0), (3.9, 1.9), (3.3, 2.2), (.02, 2.2)], dk, 26); P.blob((0, 0, 13.0), 3.7, am, (1, 1, .86), 26, 16)
+    for q in (-1, 1): P.blob((q * 4.3, 0, 10.0), 1.15, st, n=14, m=9)
+    return P
 L = dict(Gaia_Sword=gaia, Iron_Boots=iron, Spike_Boots=snow, Lantern=lantern, Logs=logs, Gola_Nail=nail, Gola_Horn=horn, Gola_Fang=fang, Venus_Stone=venus)
 for n, f in L.items():
     if ONLY and n not in ONLY.split(","): continue

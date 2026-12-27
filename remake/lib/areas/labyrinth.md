@@ -219,3 +219,8 @@ Cross-border gating to remember: 398 block (56.5), 390 block (14.4) / 388 block 
 - ROCK APPROVED by the user 2026-12-27 ("fels passt so. ganzes labyrinth umsetzen und kazalt").
 - His corrections: fewer crystals, none set on the rock (violet = in the stone); straight pillars turned down; same broken rock on platforms and cave; no lanterns on stalagmites in ANY dungeon (torches hang on the arch now: marks.gd `_torches`; the bowls along the edges of the lake shrine, posts with a 4th number, still stand; other caves have to be looked at with it).
 - Open: 357 the raised platform over the crossing (shut cells in the map) is not built; doors, puzzles, dark rooms, 362, all other rooms.
+
+## 10. State (2026-12-27, second part)
+- All rooms 355 .. 423 without 362 are built and start without an error (`skripte/start_alle.sh`); doors by robot (`skripte/tueren_lab.py`): 143 of 172 straight away; the others are shut on purpose (gates, statues, and platforms of type 21 / 113 that lie as a lid on a hatch until the room is solved: 379 386 391 413 417) or lead to rooms not built yet (738 362 172 122 114). THE PUZZLES THEMSELVES ARE NOT RUN by the robot yet.
+- Items (labyrinth_items/, after the ROM pictures of tools/item_picture.py): Gaia Sword, Iron Boots, Spike Boots, Lantern, Logs, Venus Stone, Nail, Horn, Fang. In the menu, boots are seen on Nigel (shoes.gd).
+- labyrinth.gd: ice, dark rooms + Lantern, logs laid down (43.0 / 43.1), conditions 119 .. 134. Missing: tree of 415 (type 75), raft rides 406 .. 410, bosses 404 410 417, gnomes' talk, scenes 57 .. 72, stairs of 421.

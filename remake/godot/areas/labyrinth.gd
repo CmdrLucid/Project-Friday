@@ -38,6 +38,10 @@ func _update_label() -> void:
 
 func _cell_here() -> Vector2i: return Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
 
+# The hatches are one cell wide, his box nearly as wide: he goes down as soon as he stands over one (there his place snaps to the middle of the cell)
+func _down_in(e: Dictionary) -> bool:
+	return pos.z < float(e.z) + 7.0 or pos.z < float(e.z) + 40.0 and not things.any(func(q): return q.on and q.act == "" and _rides(q)) and Rect2(e.hole[0], e.hole[1], e.hole[2], e.hole[3]).has_point(Vector2(pos.x, pos.y))
+
 # ---- ice ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 func _guide(mv: Vector2) -> Vector2:
 	if grounded and not held and leaving == "" and walk_left == 0 and jump_i < 0 and journey.get("boots", "") != "spike_boots":

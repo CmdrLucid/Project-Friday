@@ -22,10 +22,10 @@ const NIGHT := Color(0.157, 0.070, 0.360)
 const FIRE := {"Oiled calfskin": [BLUE, BLUE, 0.45], "Cognac toe": [PALE, PALE, 0.28], "Bridle leather": [NIGHT, NIGHT, 0.60], "Rubbed edges": [PALE, PALE, 0.45], "sole": [NIGHT, NIGHT, 0.70], "rubber": [NIGHT, NIGHT, 0.70],
 	"lace": [LACE, LACE, 0.70], "steel": [LIGHT, LIGHT, 0.35], "gun": [BLUE, BLUE, 0.40]}
 # Iron Boots (item 6) and Spike Boots (item 8): the colours of recipes/labyrinth_items.py
-const IRON := {"Oiled calfskin": [Color(0.10, 0.105, 0.13), Color(0.10, 0.105, 0.13), 0.45], "Cognac toe": [Color(0.22, 0.24, 0.29), Color(0.43, 0.47, 0.52), 0.28], "Bridle leather": [Color(0.05, 0.055, 0.075), Color(0.04, 0.02, 0.012), 0.60], "Rubbed edges": [Color(0.43, 0.47, 0.52), Color(0.43, 0.47, 0.52), 0.40],
-	"sole": [Color(0.02, 0.022, 0.03), Color(0.04, 0.02, 0.012), 0.70], "rubber": [Color(0.02, 0.022, 0.03), Color(0.02, 0.022, 0.03), 0.8], "lace": [Color(0.30, 0.20, 0.07), Color(0.30, 0.20, 0.07), 0.70], "steel": [LIGHT, LIGHT, 0.35], "gun": [STEEL, STEEL, 0.40]}
-const SNOW := {"Oiled calfskin": [Color(0.76, 0.84, 0.90), Color(0.76, 0.84, 0.90), 0.5], "Cognac toe": [Color(0.19, 0.49, 0.86), Color(0.95, 0.97, 1.0), 0.30], "Bridle leather": [Color(0.04, 0.06, 0.12), Color(0.02, 0.09, 0.31), 0.60], "Rubbed edges": [Color(0.95, 0.97, 1.0), Color(0.95, 0.97, 1.0), 0.45],
-	"sole": [Color(0.04, 0.06, 0.12), Color(0.02, 0.09, 0.31), 0.70], "rubber": [Color(0.04, 0.06, 0.12), Color(0.04, 0.06, 0.12), 0.8], "lace": [Color(0.10, 0.31, 0.67), Color(0.10, 0.31, 0.67), 0.70], "steel": [LIGHT, LIGHT, 0.35], "gun": [STEEL, STEEL, 0.40]}
+const IRON := {"Oiled calfskin": [Color(0.074, 0.184, 0.190), Color(0.074, 0.184, 0.190), 0.42], "Cognac toe": [Color(0.311, 0.410, 0.421), Color(0.737, 0.767, 0.767), 0.28], "Bridle leather": [Color(0.006, 0.004, 0.013), Color(0.021, 0.004, 0.087), 0.60], "Rubbed edges": [Color(0.737, 0.767, 0.767), Color(0.737, 0.767, 0.767), 0.40],
+	"sole": [Color(0.006, 0.004, 0.013), Color(0.021, 0.004, 0.087), 0.70], "rubber": [Color(0.006, 0.004, 0.013), Color(0.006, 0.004, 0.013), 0.80], "lace": [Color(0.030, 0.008, 0.106), Color(0.030, 0.008, 0.106), 0.70], "steel": [LIGHT, LIGHT, 0.35], "gun": [STEEL, STEEL, 0.40]}
+const SNOW := {"Oiled calfskin": [Color(0.004, 0.003, 0.007), Color(0.004, 0.003, 0.007), 0.42], "Cognac toe": [Color(0.009, 0.008, 0.019), Color(0.028, 0.006, 0.106), 0.28], "Bridle leather": [Color(0.051, 0.128, 0.139), Color(0.002, 0.001, 0.005), 0.60], "Rubbed edges": [Color(0.028, 0.006, 0.106), Color(0.028, 0.006, 0.106), 0.40],
+	"sole": [Color(0.051, 0.128, 0.139), Color(0.002, 0.001, 0.005), 0.70], "rubber": [Color(0.051, 0.128, 0.139), Color(0.051, 0.128, 0.139), 0.80], "lace": [Color(0.560, 0.586, 0.612), Color(0.560, 0.586, 0.612), 0.70], "steel": [LIGHT, LIGHT, 0.35], "gun": [STEEL, STEEL, 0.40]}
 const NAME := "HealingBoots"
 static var none: ShaderMaterial
 
@@ -66,7 +66,7 @@ static func dress(figure: Node3D, on: bool, which := "healing_boots") -> int:   
 				mat.metallic_texture = null
 				mat.roughness_texture = null
 				mat.albedo_color = part[high]
-				mat.metallic = 0.0
+				mat.metallic = 0.85 if which == "iron_boots" and name in ["Oiled calfskin", "Cognac toe", "Rubbed edges"] else 0.0
 				mat.roughness = part[2]
 				made.surface_set_material(made.get_surface_count() - 1, mat)
 				n += 1
