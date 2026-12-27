@@ -40,7 +40,7 @@ WELL_LEVEL = {283: -9.0, 289: -7.0}      # here the ground water is the water of
 LOOKS["grotto"] = dict(LOOKS["well"], glow=8, vines=22, moss=.75, deep_c=[.004, .030, .034], mid_c=[.010, .060, .066], swell_c=[.022, .100, .100], glint_c=[.40, .70, .66], up_c=[.04, .18, .12], fog=[.016, .032, .026], roof=[.016, .028, .020], dark=[.006, .011, .008], ambient=[.58, .72, .64], sun=[.86, .94, .84], tint=[.96, 1.06, .92], caps=[[.18, .66, .40], [.50, .70, .16], [.16, .50, .60]])
 WELL_LEVEL.update({805: -10.0, 803: 170.0, 804: 170.0})
 WELL_LEVEL.update({406: -30.0, 407: 330.0, 408: -4.0, 409: -46.0})      # the river of the labyrinth: the water he rides on
-WELL_LEVEL[737] = -8.8      # Kazalt: the water in the court and before the lower square is the lake itself, half a step under the paving
+WELL_LEVEL[362] = -20.0; WELL_LEVEL[737] = -8.8      # Kazalt: the water in the court and before the lower square is the lake itself, half a step under the paving
 LAVA_FLOOR = (251, 263, 264)      # here one stands on the lava itself: it lies as high as the lowest floor
 # KING NOLE'S LABYRINTH (355 .. 423, user 2026-12-27: 'die markanten Farben, Hoehlenaesthetik fuer diesen Dungeon'): blue rock with violet crystals, green moss, a black deep with still water; the shaft of Ifrit 399 .. 404 glows
 LOOKS["labyrinth"] = dict(LOOKS["nole"], towers=1, crag="labyrinth_things/lab_rock", moss_c=[.020, .190, .040], low=150, falls=0, posts=0, glow=0, crystals=1, vines=8, shafts=1, moss=.85, deep_c=[.002, .014, .034], mid_c=[.004, .034, .074], swell_c=[.010, .070, .130], glint_c=[.40, .72, 1.0], up_c=[.05, .16, .42], fog=[.008, .022, .050], roof=[.008, .022, .046], dark=[.002, .008, .016],
@@ -52,7 +52,7 @@ LOOKS["ember_low"] = dict(LOOKS["ember"], low=12)
 LOOKS["kazalt"] = dict(LOOKS["labyrinth"], crag="labyrinth_things/lab_rock_kaz", low=9, towers=0, falls=0, shafts=3, vines=26, moss=.9, moss_c=[.016, .130, .075], deep_c=[.004, .030, .120], mid_c=[.008, .070, .220], swell_c=[.020, .140, .360], glint_c=[.55, .80, 1.0], up_c=[.04, .14, .34], fog=[.034, .036, .022], roof=[.040, .042, .024], dark=[.010, .011, .006],
                        ambient=[.88, .86, .70], sun=[1.0, .93, .76], shaft=[1.0, .92, .66], mist=[.22, .26, .20], dust=[1.0, .92, .60], tint=[1.0, 1.0, 1.0])
 def look_of(n):
-    if n in (737, 739): return "kazalt"
+    if n in (737, 739, 362): return "kazalt"
     if n in (403, 404): return "ember_low"
     if 399 <= n <= 404: return "ember"
     if 406 <= n <= 411: return "cataract"
@@ -150,7 +150,7 @@ def main(n):
     board = set()
     if not (T and T['keep']):
         for m_, (ox, oy, oz) in (G or {n: (0, 0, 0)}).items(): board |= {(x + ox, y + oy) for x, y in _drawn(m_, json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % m_))), True)}
-    if n in (737, 406, 407, 408, 409) and not G: board |= {(x, y) for (x, y), c in C.items() if c[5] == 'b'}      # the hollows full of water: the ground lies deep under it
+    if n in (737, 362, 406, 407, 408, 409) and not G: board |= {(x, y) for (x, y), c in C.items() if c[5] == 'b'}      # the hollows full of water: the ground lies deep under it
     planks = np.zeros((H, W), bool)
     for x, y in board:
         if 0 <= y - y0 < H and 0 <= x - x0 < W: planks[y - y0, x - x0] = True

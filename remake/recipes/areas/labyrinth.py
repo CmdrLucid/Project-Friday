@@ -19,6 +19,10 @@ def build(g):
                     if side == "W": P.box(16 * x1 - 5 * (i + 1), 16 * x1 - 5 * i, -16 * y1 + .4, -16 * y0 - .4, z - 4, z + 12.6 - 4.2 * i, .6, L.edge(P, i), "y", 16)
                     else: P.box(16 * x0 + .4, 16 * x1 - .4, -16 * y1 + 5 * i, -16 * y1 + 5 * (i + 1), z - 4, z + 12.6 - 4.2 * i, .6, L.edge(P, i), "x", 16)
         real(P, marks)
+    if ROOM == 362:
+        Q_ = importlib.util.spec_from_file_location("area_kazalt", os.path.join(os.path.dirname(os.path.abspath(__file__)), "kazalt.py")); K_ = importlib.util.module_from_spec(Q_); Q_.loader.exec_module(K_); L.hot = 2
+        def last(P, marks=()): save(P, marks)
+        pit = {(c[0], c[1]) for c in D["cells"] if c[4] == 7}; K_.build(dict(g, H={c: h for c, h in H.items() if c not in pit}, KIND={c: k for c, k in g["KIND"].items() if c not in pit}, D=dict(D, rails=[], wet=0), save=last)); return
     wet = {c for c in g["KIND"] if g["KIND"][c] == "b"}      # the river: no ground
     if wet: g = dict(g, H={c: h for c, h in H.items() if c not in wet}, KIND={c: k for c, k in g["KIND"].items() if c not in wet})
     if not g["H"]:                                            # 407 is nothing but the fall of water: a grain of stone far below, so there is a model

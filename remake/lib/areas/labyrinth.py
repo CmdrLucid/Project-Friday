@@ -1,11 +1,11 @@
 """Area 'labyrinth' for the reader tools/dungeon_room.py: KING NOLE'S LABYRINTH, rooms 355 .. 423 without the clearing 362 (outdoor graphic) (facts: labyrinth.md beside this file).
 Tilesets 16 / 48, palette 39 (blue rock, green moss), 40 (dark until the Lantern is lit), 41 (hot shaft 399 .. 404).  Only floors, as the mines (mine.py): a cave stands round them (tools/cavern.py, looks "labyrinth" / "ember")."""
 import importlib
-O = importlib.import_module("areas.ost"); T = O.T; STYLE = "nole"; BOX = {}; PROPS = {}; ACTORS = {}; ROOMS = [n for n in range(355, 424) if n != 362] + [738]      # 738 = the passage from Kazalt, the same rock
+O = importlib.import_module("areas.ost"); T = O.T; STYLE = "nole"; BOX = {}; PROPS = {}; ACTORS = {}; ROOMS = [n for n in range(355, 424)] + [738]      # 738 = the passage from Kazalt, the same rock
 HOT = set(range(399, 405))
 DARK = {368: "62.0", 381: "62.1", 383: "62.2", 376: "62.3", 389: "62.4", 397: "62.5", 398: "62.6", 391: "62.7", 416: "63.0", 417: "63.1", 374: "63.2", 379: "63.3"}
 RIVER = {406: lambda x, y, h: x in (34, 35) and y >= 34 and h <= 6, 407: lambda x, y, h: True, 408: lambda x, y, h: h < 2 or h > 9, 409: lambda x, y, h: h < 4}
-FALL = {361: 363, 367: 368, 370: 381, 371: 406, 373: 374, 399: 400, 400: 401, 401: 402, 402: 403, 406: 407, 407: 408, 409: 410, 418: 419, 419: 420, 420: 418}
+FALL = {361: 363, 362: 361, 367: 368, 370: 381, 371: 406, 373: 374, 399: 400, 400: 401, 401: 402, 402: 403, 406: 407, 407: 408, 409: 410, 418: 419, 419: 420, 420: 418}
 STRAY = {404: lambda x, y: x > 23, 410: lambda x, y: x > 40, 417: lambda x, y: x > 20, 358: lambda x, y: y > 15}      # the store of pictures beside the map
 ICY = {(72, 144, 216), (144, 216, 252), (108, 180, 252), (216, 216, 216), (252, 252, 252), (72, 180, 252)}
 def icy(n, C, R, D):
@@ -24,10 +24,10 @@ def read(n, out, R, D):
             if c["r%d" % a] != n or k not in C: continue
             if C[k]["ft"] == 5: C[k]["blk"] = 0                       # 358 360: the head of a stair is shut in the map
             elif C[k]["ft"] == 0: C[k] = dict(C[k], ft=8, blk=0); LATE.append(k)      # a warp plate that only shows later (the bosses 404 410, 359, 406): its tiles are swapped in by a program
-    for k in [k for k in C if C[k]["blk"] or STRAY.get(n, lambda x, y: False)(*k)]: del C[k]
+    for k in [k for k in C if n != 362 and (C[k]["blk"] or STRAY.get(n, lambda x, y: False)(*k))]: del C[k]
     full = {k: dict(c) for k, c in C.items()}; old = (O.WAY, T.DIR, T.water, T.GREEN)
     O.WAY = dict(O.WAY); T.DIR = dict(T.DIR); T.GREEN = T.GREEN | {n}; T.water = lambda *a: {}; O.WAY[0x26] = T.DIR[0x26] = "E"; O.WAY[0x27] = T.DIR[0x27] = "S"
-    try: O.read(n, out, R, D)
+    try: (importlib.import_module("areas.kazalt") if n == 362 else O).read(n, out, R, D)      # 362: a clearing with pines and a pond, built as the grove of Kazalt
     finally: O.WAY, T.DIR, T.water, T.GREEN = old
     out["steps"] = []; ex = []; ice = icy(n, full, R, D)
     for e in out["exits"]:

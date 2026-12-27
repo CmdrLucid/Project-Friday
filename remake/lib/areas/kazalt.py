@@ -16,6 +16,11 @@ def read(n, out, R, D):
         for k in rail:
             near = [C[q]["h"] for q in ((k[0] + a, k[1] + b) for a in (-1, 0, 1) for b in (-1, 0, 1)) if q in C and not C[q]["blk"]]; low = max([h for h in near if h <= C[k]["h"]] + [C[k]["h"] - 2]); C[k] = dict(C[k], h=min(low, C[k]["h"] - 1)); kind[k] = "m"
         for k in hedge: C[k] = dict(C[k], h=5 if C[k]["h"] >= 5 else C[k]["h"]); kind[k] = "g"
+    elif n == 362:                            # the clearing of the labyrinth (labyrinth.py calls this): pines all round, a pond with an island
+        for k in [k for k in C if C[k]["blk"]]:
+            if C[k]["h"] >= 3 and not (k[0] > 21 and k[1] == 8): hedge.add(k); C[k] = dict(C[k], h=3 if k[1] < 16 else 2); kind[k] = "g"
+            else: del C[k]
+        pond = {(x, y) for x in range(18, 27) for y in range(8, 19)} | {(x, y) for x in range(16, 18) for y in range(14, 19)}
     else:
         for k, c in C.items():
             if c["blk"]: hedge.add(k); C[k] = dict(c, h=0); kind[k] = "g"
@@ -29,6 +34,7 @@ def read(n, out, R, D):
             for x in range(x0, x1):
                 for y in range(y0, y1):
                     if (x, y) not in C: wet[(x, y)] = z * 16
+    if n == 362: wet = {k: 8 for k in pond if k not in C}
     old = (O.WAY, T.DIR, T.water, T.GREEN); T.GREEN = T.GREEN | {n}; T.water = lambda *a: dict(wet)
     try: O.read(n, out, R, D)
     finally: O.WAY, T.DIR, T.water, T.GREEN = old
