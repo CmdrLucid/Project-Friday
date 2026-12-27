@@ -850,9 +850,12 @@ func _hurt(d: Dictionary) -> bool:
 	return true
 
 # ---- the last heart is gone (LoadPlayerSpecialAnimation $010ACE, OnFaint): he falls and lies there, everything stands still; with an EkeEke in the bag Friday comes out of the pack, does her magic, he has half of
-# his most hearts again (at least ten) and gets up.  Until 2026-12-27 the hearts were simply full again with the sound of a chest (user).  Without an EkeEke: the place begins again with full hearts, as before (practice).
+# his most hearts again (at least ten) and gets up.  Until 2026-12-27 the hearts were simply full again with the sound of a chest (user).  Without an EkeEke: game over, back to the save slots.
 const LIES_FOR := 95                          # passes until she comes
-const DARK_AT := 170                       # and until it gets dark when nobody comes
+const DARK_AT := 150                       # and until it gets dark when nobody comes (as there)
+const FADES_OUT := 80
+const BLACK := 180
+var game_over := false
 var down_t := -1
 var her_t0 := -1                          # pass in which her magic began
 func _goes_down() -> void:
@@ -874,11 +877,12 @@ func _lies() -> void:                      # one pass
 	still_n = 0                           # no scene that got stuck (acts.gd _watch_scene)
 	var ekes := int(journey.get("bag", {}).get("ekeeke", 0))
 	if her_t0 < 0 and ekes <= 0:
-		if down_t < DARK_AT: return
-		for k in ILL: journey.erase(k)
-		leaving = scene_file_path         # the same place again (orcs.gd too)
-		left = 0
-		health = _max_hearts() * 256
+		if down_t < DARK_AT or game_over: return
+		dark = minf(1.0, float(down_t - DARK_AT) / FADES_OUT + 1.0 / FADE)      # place.gd takes 1 / FADE of it away in every pass
+		if down_t < DARK_AT + FADES_OUT + BLACK: return
+		game_over = true                       # GameOver $0004DC: the picture and the music die away, three seconds black, then the save slots; what was not saved is lost (user 2026-12-27: 'game over')
+		if testing: print("training: pass %d game over, slot %d" % [pass_no, preload("res://saves.gd").current(get_tree())])
+		get_tree().change_scene_to_file.call_deferred("res://slots.tscn")
 		return
 	if down_t == LIES_FOR and flyer != null and not without_her and fly_mode == "": _call_friday()
 	if her_t0 < 0:
