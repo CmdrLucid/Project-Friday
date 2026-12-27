@@ -159,9 +159,5 @@
   {"file": "lamps/Lamp_Jewel.glb", "x": 727.0, "y": 64.6, "z": 48.5, "yaw": 0, "wall": "r1"},
   {"file": "lamps/Lamp_Jewel.glb", "x": 775.0, "y": 64.6, "z": 48.5, "yaw": 0, "wall": "r1"},
   {"file": "lamps/Lamp_Jewel.glb", "x": 16.6, "y": 100.0, "z": 46.0, "yaw": 90, "wall": "r3"},
-  {"file": "lamps/Lamp_Jewel.glb", "x": 16.6, "y": 148.0, "z": 46.0, "yaw": 90, "wall": "r3"},
-  {"file": "thieves_things/Platform_Plank.glb", "x": 696, "y": 72, "yaw": 0, "z": 8.1},
-  {"file": "thieves_things/Platform_Plank.glb", "x": 696, "y": 104, "yaw": 0, "z": 8.1},
-  {"file": "thieves_things/Platform_Plank.glb", "x": 696, "y": 136, "yaw": 0, "z": 8.1},
-  {"file": "thieves_things/Platform_Plank.glb", "x": 696, "y": 168, "yaw": 0, "z": 8.1}]
+  {"file": "lamps/Lamp_Jewel.glb", "x": 16.6, "y": 148.0, "z": 46.0, "yaw": 90, "wall": "r3"}]
 }

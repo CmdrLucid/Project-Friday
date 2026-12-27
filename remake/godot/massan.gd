@@ -482,6 +482,8 @@ func _buttons() -> Array:
 		Input.is_key_pressed(KEY_F) or x_role == "sword",
 		Input.is_key_pressed(KEY_T) or Input.is_key_pressed(KEY_ENTER) or x_role == "talk"]
 
+func _ill(_what: String) -> bool: return false      # place.gd: a bad condition that works right now
+
 func _guide(mv: Vector2) -> Vector2:     # lock.gd: the stick means towards / around the enemy
 	return mv
 
@@ -656,6 +658,13 @@ func _physics_process(_dt: float) -> void:
 				if d.mode == "patrol":
 					guard = " guard (%.1f, %.1f)" % [d.pos.x, d.pos.y]
 			print("massan: pass %d at (%.1f, %.1f, %.1f) cell (%d, %d)%s%s" % [pass_no, pos.x, pos.y, pos.z, floori(pos.x / 16), floori(pos.y / 16), " on " + on.kind if on != null else "", guard])
+	if _ill("paralysed"):                    # ProcessControlScript $0017C6: nothing but Start gets through
+		mv = Vector2.ZERO
+		jump = false
+		slash = false
+		act = false
+	elif _ill("confused"): mv = -mv          # HandleDirectionalControl: every direction is the opposite one
+	if _ill("cursed"): slash = false         # ProcessActionButton: he cannot draw his sword
 	var call_her := fly_test if testing else (Input.is_key_pressed(KEY_R) or Pad.pressed(JOY_BUTTON_Y))
 	if call_her and not fly_held:
 		_friday_button()

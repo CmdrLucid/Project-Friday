@@ -679,6 +679,7 @@ func _story_talk(room: int) -> bool:       # what the people say now; the table 
 # Helga's quest is a chapter of its own (GetFlagProgress, third list: 36.4, 39.4, 39.7): the girl in the shape of a dog in Massan (CS_0004), her Marty in the hut (CS_003C); area tibor
 func _quest_talk(room: int, now: Dictionary) -> void:
 	if room == 592 and _flag("36.4"): now[4] = {"lines": ["01AE", "01AF", "01B0", "01B1", "01B2", "01B3"], "set": ["39.4"]}
+	if room == 631: now[15] = {"lines": ["03E5" if _flag("26.2") else "03E4"]} if _flag("20.4") else {"lines": [], "act": [106]}      # who borrows 100 golds and brings back twice as many (CS_00F4)
 	if room != 480: return
 	if _flag("36.4"): now[1] = {"lines": ["04C5" if _flag("39.7") else "04C4" if _flag("39.4") else "04C6"]}
 	if _flag("39.7"): now[2] = {"lines": ["01B5", "01B6", "01B7"]} if _flag("28.2") else {"lines": ["01B4"], "set": ["28.2"]}

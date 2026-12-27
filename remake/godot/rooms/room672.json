@@ -93,8 +93,5 @@
   {"file": "room_things/Vent_Strip.glb", "x": 48.4, "y": 184.0, "z": 62.5, "yaw": 90, "wall": "W"},
   {"file": "room_things/Vent_Strip.glb", "x": 152.0, "y": 48.4, "z": 63.0, "yaw": 0, "wall": "N"},
   {"file": "room_things/Vent_Grid.glb", "x": 48.4, "y": 183.0, "z": 0, "yaw": 90, "wall": "W"},
-  {"file": "room_things/Note_Framed.glb", "x": 184.0, "y": 48.4, "z": 24.0, "yaw": 0, "wall": "N"},
-  {"file": "room_things/Target.glb", "x": 72, "y": 104, "z": 0, "yaw": 0},
-  {"file": "room_things/Target.glb", "x": 72, "y": 136, "z": 0, "yaw": 0},
-  {"file": "room_things/Target.glb", "x": 72, "y": 168, "z": 0, "yaw": 0}]
+  {"file": "room_things/Note_Framed.glb", "x": 184.0, "y": 48.4, "z": 24.0, "yaw": 0, "wall": "N"}]
 }

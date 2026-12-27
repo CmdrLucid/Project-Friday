@@ -2,7 +2,7 @@ extends RefCounted
 # Mercator, what castle.gd asks here (2026-12-26; facts and flags: remake/lib/areas/klein.md):
 #   698 / 695  the closed shop: when the ship is in (20.0) its sick keeper wants advice, drugstore (42.3) or odd goods, and gives his Buyer Card (42.2); once everything is ordered at the docks (42.4) he sells it himself
 #   51 (54)    General Arthur gives the Casino Ticket (stage 29: 42.5; 27.6 he has told it)          663  the man before the doors lets in who has the ticket (41.3)
-#   664 .. 666 the three games of the casino: not built (user 2026-12-26), the women only tell what it is; `game` below is the hook for each
+#   664 .. 666 the three games of the casino, 672 694 the other games: games.gd
 static func _item(g, name: String, said: String, then := Callable()) -> void:
 	g._give(name)
 	g._play("found")
@@ -45,9 +45,36 @@ static func talk(g, who: Dictionary) -> bool:
 				g.texts["0822"] = {"t": str(g.texts.get("0822", {}).get("t", "")).replace("{Item}", "a Casino Ticket")}
 				g._say_lines(["0822"], who)
 			return true
-		664, 665, 666:
-			return int(who.get("talk", -1)) == 0 and game(g, str(g.spec.get("game", "")), who)
+		676: return _fahl(g, who)
+		704:                                  # the guest upstairs orders with the new machine (stage 29), it brings one drink and breaks (41.2)
+			if int(who.get("talk", -1)) != 0 or g._stage() < 29 or who.get("lie", false): return false
+			if g._flag("41.2"): g._say_lines(["0807"], who)
+			else: g._say_lines(["0805"], who, func():
+				g._set_flag("41.2")
+				g.games.serves())
+			return true
+		664, 665, 666, 672, 694: return g.games != null and g.games.talk(who)      # games.gd
 	return false
+
+# Fahl (676): 20 golds, then the room becomes areas/duel.gd (scene 48, XS_0037)
+static func _fahl(g, who: Dictionary) -> bool:
+	if int(who.get("talk", -1)) != 0: return false
+	if g._flag("28.4"):
+		g._say_lines(["05C6"], who)
+		return true
+	g.texts["05AC"] = {"t": str(g.texts.get("05AC", {}).get("t", "")).replace("{Number}", "20")}
+	var both := {"yes": [], "no": []}
+	g._say_lines(["05AA", "05AB"], who, func():
+		if not g.talk_yes: g._say_lines(["05AE"], who)
+		else: g._say_lines(["05AC"], who, func():
+			if not g.talk_yes: g._say_lines(["05AE"], who)
+			elif int(g.journey.get("gold", 200)) < 20: g._say_lines(["05AD"], who)
+			else:
+				g.journey.gold = int(g.journey.get("gold", 200)) - 20
+				g._say_lines(["05AF"], who, func(): g._say_lines(["05B0", "05B1", "05B2", "05B3", "05B4"] if g.talk_yes else ["05B5"], who, func():
+					g.to_dun = 676
+					g._leave("res://areas/duel.tscn", Vector2.ZERO)), both), both), both)
+	return true
 
 static func _advice(g, who: Dictionary, before: Array) -> void:      # CS_00C0_3: he asks until he hears yes once
 	g._say_lines(before + ["02D7"], who, func():
@@ -63,9 +90,6 @@ static func _card(g, who: Dictionary, line: String) -> void:
 	g._say_lines([line, "02DE", "02DF", "02E0", "02E1"], who, func():
 		g._set_flag("42.2")
 		_item(g, "buyer_card", "Buyer Card"))
-
-# HOOK of the games: "roulette" (664), "race" (665), "toss" (666).  true = the talk is taken over here.  What each needs: klein.md, section Games
-static func game(_g, _name: String, _who: Dictionary) -> bool: return false
 
 # ---- the boards beside the doors of 663 (floor types $16 .. $18: a cell before a board on the west wall) -----------------------------------------------------------------
 static func sign_ahead(g) -> String:

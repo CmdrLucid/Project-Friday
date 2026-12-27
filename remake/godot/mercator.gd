@@ -41,7 +41,7 @@ func _next_message() -> void:
 		f.call()
 		return
 	for a in said.get("act", []):              # a talk that starts a scene (the girl at the fountain and Julie have no line of their own, only that)
-		if int(a) in [41, 57, 109, 250]: _scene(int(a), who)
+		if int(a) in [41, 57, 106, 109, 250]: _scene(int(a), who)
 
 func _number(line: String, n: int) -> void:
 	texts[line] = {"t": str(texts.get(line, {}).get("t", "")).replace("{Number}", str(n))}
@@ -91,6 +91,23 @@ func _scene(n: int, d: Dictionary) -> void:
 				_play("gold")
 				_lines(["05E6"], {}, func(): _lines(["05E7"], d, func(): _lines(["05E8"], slot.get(2, d)))))
 		66: _lines(["05E9"], d)
+		106:                                  # 631: lend him 100 golds and wait (26.2), his program goes in at the door of Greenpea's and comes out again; asked only once (20.4)
+			_set_flag("20.4")
+			_number("0662", 100)
+			_lines(["0662"], d, func():
+				if not talk_yes or gold < 100:
+					_lines(["0663"], d)
+					return
+				gold -= 100
+				_play("gold")
+				_set_flag("26.2")
+				_lines(["0664"], d, func(): _put_flag(1, 0, true)), {"yes": [], "no": []})
+		107:
+			_number("0665", 200)
+			_lines(["0665"], d, func():
+				gold = mini(9999, gold + 200)
+				_play("found"))
+		108: _play("throw")
 		109:                                  # 642: the sailor before the storehouse; with the Buyer Card (42.2) he makes room (20.5, then his program)
 			_lines(["0666" if _flag("42.3") else "0667", "0668"], d, func(): _put_flag(1, 0, true))
 		110:                                  # CSA_006E: aside, not where Nigel stands
@@ -212,3 +229,57 @@ func _items_of(k: int) -> Array:
 		var o: Array = i.duplicate()
 		o[0] = "big_things/Lighthouse_Dark.glb"
 		return o)
+
+# ---- 32: the blue ribbon that falls from the wall into the left court (TA_2F, scenes 111 112, flags 22.0 22.1; in the story it is good for nothing, there as here) ------------------------------------
+const RIBBON := Vector2(312, 360)
+var ribbon: Node3D
+var ribbon_z := 0.0
+var ribbon_t := -1
+func _physics_process(dt: float) -> void:
+	super(dt)
+	if number == 32: _ribbon()
+	elif ribbon != null and ribbon_t < 0:
+		ribbon.queue_free()
+		ribbon = null
+
+func _ribbon() -> void:
+	if ribbon_t < 0:
+		if _flag("22.0") or leaving != "" or walk_left > 0 or talk_mode != "" or not grounded: return
+		if absf(pos.x - 368.0) > 16.0 or absf(pos.y - 336.0) > 16.0: return
+		ribbon_t = 0
+		held = true
+		vel = Vector2.ZERO
+		facing = atan2(RIBBON.x - pos.x, RIBBON.y - pos.y)
+		texts["RIB_LOOK"] = {"t": "{=friday}: " + str(texts.get("065D", {}).get("t", ""))}
+		texts["RIB_IS"] = {"t": "{=friday}: " + str(texts.get("065E", {}).get("t", ""))}
+		_lines(["RIB_LOOK"], {}, func():
+			ribbon = _model(assets_base, {"file": "blue_ribbon/Blue_Ribbon.glb"})
+			if ribbon != null: world.add_child(ribbon)
+			var g = _cell_top(RIBBON.x, RIBBON.y)
+			ribbon_low = g if g != null else 0.0
+			ribbon_z = 130.0
+			ribbon_t = 1)
+		return
+	if ribbon_t == 0 or ribbon == null: return
+	ribbon_t += 1
+	if ribbon_z > ribbon_low:
+		ribbon_z = maxf(ribbon_low, ribbon_z - 0.75)
+		var swing_ := (ribbon_z - ribbon_low) / 130.0
+		ribbon.position = _at(RIBBON.x + 14.0 * swing_ * sin(ribbon_t * 0.07), RIBBON.y + 8.0 * swing_ * cos(ribbon_t * 0.05), ribbon_z)
+		ribbon.rotation = Vector3(0.5 * swing_ * sin(ribbon_t * 0.09), ribbon_t * 0.02, 0.7 * swing_ * cos(ribbon_t * 0.07))
+		if ribbon_z <= ribbon_low:
+			ribbon.rotation = Vector3(-PI / 2 + 0.25, 0.6, 0)
+			ribbon.position = _at(RIBBON.x, RIBBON.y, ribbon_low + 1.5)
+			_lines(["RIB_IS"], {}, func():
+				held = false
+				_set_flag("22.0"))
+	elif talk_mode == "" and Vector2(pos.x, pos.y).distance_to(RIBBON) < 15.0:
+		ribbon.queue_free()
+		ribbon = null
+		ribbon_t = -1
+		_set_flag("22.1")
+		_give("blue_ribbon")
+		_play("found")
+		texts["found_blue_ribbon"] = {"t": "Found the Blue Ribbon!"}
+		_lines(["found_blue_ribbon"], {})
+var ribbon_low := 0.0

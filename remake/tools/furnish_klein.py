@@ -36,7 +36,7 @@ def furnish(n):
     if n == 664: J["people"] = [woman(288, 72)]; J["pieces"].append(P("room_things/Ball", 104, 136, .1)); J["talk"] = {"0": {"lines": ["0809", "080A", "080B"]}}; J["game"] = "roulette"      # what it is and what it brings; the question (080C) belongs to the game
     if n == 665:
         J["people"] = [woman(768, 72)] + [{"file": "monsters/%s.glb" % f, "x": 680, "y": y, "z": 8, "face": -90, "mode": "stand", "tall": h, "speed": 0, "talk": -1} for f, y, h in (("Skeleton_White", 72, 32), ("Knight_Teal", 104, 36), ("Golem_Green", 136, 36), ("Mummy_White", 168, 34))]
-        J["pieces"] += [P("thieves_things/Platform_Plank", 696, y, 8.1) for y in (72, 104, 136, 168)]; J["talk"] = {"0": {"lines": ["0819", "081A", "081B"]}}; J["game"] = "race"
+        J["talk"] = {"0": {"lines": ["0819", "081A", "081B"]}}; J["game"] = "race"
     if n == 666: J["people"] = [woman(768, 648)]; J["talk"] = {"0": {"lines": ["0813", "0814", "0815", "0816"]}}; J["game"] = "toss"; J.pop("chests", None); J.pop("solid", None); J["ladder"] = {"x": 504, "y": 656, "dir": [0, -1], "low": -32, "top": 16}
     if not J.get("solid"): J.pop("solid", None)
     save(n, J); print("room %d %-34s %3d pieces, %d people" % (n, J["title"], len(J["pieces"]), len(J["people"])))
