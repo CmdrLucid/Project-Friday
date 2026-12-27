@@ -286,7 +286,7 @@ func _spawn_foes(base: String) -> void:
 			d.pos.x = 302.0
 			d.prev = d.pos
 			d.home = d.pos
-	if number == 647 and bar_gates.is_empty(): _hang_gates(base)
+	if number in [647, 649] and bar_gates.is_empty(): _hang_gates(base)
 	if number == 647:                     # CustomRoomActions1 $019B62: the ferryman comes when all eight riddles are solved; which of the two landing stages depends on where he comes from
 		talk_table[8] = {"lines": ["0670", "0671"], "yes": ["0673"], "no": ["0672"], "act": [129]}
 		var far: bool = str(journey.get("from", "")) == "dun649" or float(OS.get_environment("LANDSTALKER_GODOT_START").get_slice(",", 0)) >= 21.0
@@ -299,7 +299,8 @@ func _spawn_foes(base: String) -> void:
 				slot.erase(i)
 	if number == 650 and not _flag("7.3"):
 		var e: Dictionary = data.exits.filter(func(q): return int(q.to) == 651)[0]
-		_add_thing(base, {"i": 90, "type": 103, "x": e.at[0], "y": box[1] - 8.0, "z": e.z, "dir": 0, "speed": 0, "half": 16, "tall": 56, "foe": false, "lift": false, "fly": true, "hidden": false, "prog": [["Pause", 0]]})
+		_add_thing(base, {"i": 90, "type": 103, "x": e.at[0], "y": box[1] - 16.0, "z": e.z, "dir": 0, "speed": 0, "half": 16, "tall": 56, "foe": false, "lift": false, "fly": true, "hidden": false, "prog": [["Pause", 0]]})
+		slot[90].shift = Vector3(0, 8, 0)      # it is seen where it was; what stops him ends at the wall: the ball of fire comes only when he stands in the row of cells before the gate, and of that .8 units were left (user 2026-12-27)
 	if number == 91 and not _flag("12.2"):      # bars in the way to 92 until the two knights are beaten
 		_add_thing(base, {"i": 90, "type": 103, "x": box[0] - 8.0, "y": 248.0, "z": 0.0, "dir": 3, "speed": 0, "half": 16, "tall": 56, "foe": false, "lift": false, "fly": true, "hidden": false, "prog": [["Pause", 0]]})
 	if number == 44 and not _flag("32.7"):      # nobody knows of this way until Moralis comes through it
@@ -308,6 +309,14 @@ func _spawn_foes(base: String) -> void:
 
 func _to_stone(_d: Dictionary) -> void:
 	pass
+
+# People stand and walk on the ground here too, as in the original (measured in the running game: Dexter comes down the steps of 650 to the floor and runs burning through the room; here he stayed 32 up in the air and stuck at the
+# gate; the mummy stood 8 above its raft, user 2026-12-27)
+func _add_person(base: String, e: Dictionary) -> void:
+	super(base, e)
+	if not slot.has(int(e.i)) or slot[int(e.i)].kind != "person" or e.get("fly", false): return
+	slot[int(e.i)].grav = true
+	slot[int(e.i)].foot = true
 
 func _add_thing(base: String, e: Dictionary) -> void:
 	super(base, e)
@@ -369,11 +378,11 @@ const NO_WAY_SEEN := [657, 658, 659]      # their doors lie in the lower terrace
 var bar_gates: Array = []                 # [node, place in the picture, how far open 0 .. 1, does it open]
 func _hang_gates(base: String) -> void:
 	for e in data.exits:
-		if e.side != "W" or int(e.to) in [646, 649]: continue
+		if e.side != "W" or int(e.to) in [646, 647, 649]: continue
 		var n := _model(base, {"file": "kerker_things/Gate_Crypt.glb"})
 		if n == null: return
 		world.add_child(n)
-		var line: float = 192.0 if int(e.to) in NO_WAY_SEEN else 112.0
+		var line: float = 160.0 if number == 649 else 192.0 if int(e.to) in NO_WAY_SEEN else 112.0
 		var y: float = floorf(float(e.at[1]) / 16.0) * 16.0
 		n.position = _at(line + (0.9 if int(e.to) in NO_WAY_SEEN else -2.5), y + 1.0, float(e.z))
 		n.rotation.y = -PI / 2
@@ -403,7 +412,7 @@ func _swing_gates() -> void:
 		var opens: bool = near and (g[3] or before < 10.0 or vel.x < -0.4 or walk_left > 0)
 		if opens and not g[3] and g[2] < 0.3 and leaving == "": _play("gate")
 		g[3] = opens
-		g[0].visible = number == 647 or before < 30.0 and beside < 40.0 and absf(to.y) < 24.0 and before > -400.0      # from inside a chamber the wall they hang in is cut away: only its own
+		g[0].visible = number in [647, 649] or before < 30.0 and beside < 40.0 and absf(to.y) < 24.0 and before > -400.0      # from inside a chamber the wall they hang in is cut away: only its own
 		g[2] = move_toward(g[2], 1.0 if opens else 0.0, 0.07)
 		g[0].rotation.y = -PI / 2 - 1.42 * smoothstep(0.0, 1.0, g[2])
 
@@ -665,6 +674,7 @@ func _scene(n: int, d: Dictionary) -> void:
 			d.prog = [["WaitFlagSet", 1, 6], ["ResetPlayback"], ["SetFlag", 32, 5], ["HideSprite"]]
 			d.pc = 0
 			d.left = -1.0
+			for i in [0, 1]: if slot.has(i): slot[i].merge({"grav": false, "foot": false}, true)      # they fly
 			cam_scene = Vector2(62, -20)
 			cam_near = 30.0
 			_say_lines(["06D4", "06D5"], d, func(): zak_step = 0)

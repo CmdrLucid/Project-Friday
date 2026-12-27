@@ -403,9 +403,9 @@ func _cache_dir() -> String:
 	var mine := cdir.path_join(CACHE_V)
 	if not _cache_clean:
 		_cache_clean = true
-		for f in DirAccess.get_files_at(cdir):      # v2 lay in the folder itself: first the scenes, then the pictures they point to
+		for f in DirAccess.get_files_at(cdir) if DirAccess.dir_exists_absolute(cdir) else PackedStringArray():      # v2 lay in the folder itself: first the scenes, then the pictures they point to
 			if f.ends_with(".scn"): DirAccess.remove_absolute(cdir.path_join(f))
-		for f in DirAccess.get_files_at(cdir + "/tex"):
+		for f in DirAccess.get_files_at(cdir + "/tex") if DirAccess.dir_exists_absolute(cdir + "/tex") else PackedStringArray():
 			if f.ends_with(".res"): DirAccess.remove_absolute(cdir.path_join("tex").path_join(f))
 	DirAccess.make_dir_recursive_absolute(mine + "/tex")
 	return mine

@@ -22,12 +22,14 @@ def build(g):
         for e in D["exits"]:
             if e["side"] != side or e["stairs"] or e.get("open"): continue
             q = [c[0] if side in "NS" else c[1] for c in e["cells"]]; l = [c[1] if side in "NS" else c[0] for c in e["cells"]][0]
-            if (l == line if side in "NW" else line <= l <= line + 3) and a <= min(q) < b: o.append((16 * min(q), 16 * max(q) + 16, e["z"], e))
+            if (l == line or (side in "NW" and l == line + 1 and (e["cells"][0][0] - (side == "W"), e["cells"][0][1] - (side == "N")) in REG) if side in "NW" else line <= l <= line + 3) and a <= min(q) < b: o.append((16 * min(q), 16 * max(q) + 16, e["z"], e))
         return o
     def dress(P, side, line, a, b, foots, tops, idx, ends):
         M, T, L = place(side, line, a, b); at = lambda V, x: V[max(0, min(b - a - 1, int((x if side in "NE" else L - x) // 16)))]; foot, crest = (lambda x: at(foots, x)), (lambda x: at(tops, x)); holes = []; marks = []; late = []; typ = side if side in "NW" else None
         for u, v, z, e in openings(side, line, a, b):
-            x0, x1 = sorted((T(u), T(v))); wide = x1 - x0 > 20; h = 46.0 if wide else 40.0; x0, x1 = x0 + 1, x1 - 1; holes.append((x0 - 4.5, x1 + 4.5, z, z + h + 5)); arch = D.get("arched") and wide and side in "NW" and not e.get("key"); late.append((lambda x0=x0, x1=x1, z=z: K.portal(P, (x0 + x1) / 2, z, M)) if arch else lambda x0=x0, x1=x1, z=z, h=h, e=e: K.doorway(P, x0, x1, z, h, M, e.get("shut", False), 26.0, st))
+            x0, x1 = sorted((T(u), T(v))); wide = x1 - x0 > 20; h = 46.0 if wide else 40.0; x0, x1 = x0 + 1, x1 - 1; holes.append((x0 - 4.5, x1 + 4.5, z, z + h + 5))
+            if side in "NW" and e["cells"][0][side == "N"] != line: continue      # the way begins one cell before this wall (649 -> 650): its doorway stands there, in the front of the terrace; here only the hole
+            arch = D.get("arched") and wide and side in "NW" and not e.get("key"); late.append((lambda x0=x0, x1=x1, z=z: K.portal(P, (x0 + x1) / 2, z, M)) if arch else lambda x0=x0, x1=x1, z=z, h=h, e=e: K.doorway(P, x0, x1, z, h, M, e.get("shut", False), 26.0, st))
         for kind, ty, l, t, z, i in D["decor"]:
             if ty != typ or l != line or i != idx or not 16 * a <= t < 16 * b: continue
             x = T(t)
@@ -89,6 +91,9 @@ def build(g):
             if q not in REG or q in wood: continue
             z = hole_z if q in pit else water - 12 if q in wet else 16.0 * H[q]
             if z < 16 * H[c] - .5: faces.setdefault((typ, line), {})[t] = (z, 16.0 * H[c])
+    for e in D["exits"]:                                      # a way that is cut one cell deep into a terrace: the front goes on above it and gets the doorway (649 -> 650 was a dark gap without a door, user 2026-12-27)
+        (x, y), s_ = e["cells"][0], e["side"]; back = (x - 1, y) if s_ == "W" else (x, y - 1); beside = [(back[0], y + k) for k in (-1, 1)] if s_ == "W" else [(x + k, back[1]) for k in (-1, 1)]; F = faces.get((s_, x if s_ == "W" else y), {})
+        if s_ in "NW" and len(e["cells"]) == 1 and not e["stairs"] and back in REG and all(q in solid and H[q] > H[back] + 2 for q in beside): F[y if s_ == "W" else x] = (float(e["z"]), 16.0 * min(H[q] for q in beside))
     for (typ, line), F in sorted(faces.items()):
         ts = sorted(F); i = 0
         while i < len(ts):

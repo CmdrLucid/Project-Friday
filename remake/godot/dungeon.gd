@@ -520,6 +520,7 @@ func _exits() -> void:
 		_hurt({"pos": pos + Vector3(sin(facing), cos(facing), 0) * 4.0, "type": -16, "kind": "thing", "stats": [0, 1, 0]})
 
 # ---- what the ROM puts into the room ----------------------------------------------------------------------------------
+const DOWN_STEPS := [135, 269, 293]      # their people leave a step or a ledge on their way: they come down to the floor as in the original (found by reckoning every way through; the crypt does it for all, areas/kerker.gd)
 func _spawn_foes(base: String) -> void:
 	talk_table = {}
 	for k in data.get("talk", {}):
@@ -554,6 +555,7 @@ func _spawn_foes(base: String) -> void:
 			_add_fighter(base, e)
 		elif PEOPLE.has(int(e.type)) and int(e.type) != 53:      # 53 = the raft: outdoors one of the people of the duke (488 525), here a thing one stands on (647: he sank through it, user 2026-12-27)
 			_add_person(base, e)
+			if number in DOWN_STEPS and not e.fly and slot.has(i): slot[i].merge({"grav": true, "foot": true}, true)
 		else:
 			_add_thing(base, e)
 			if int(e.type) == 108 and locks.has(i): slot[i].lock = locks[i]
