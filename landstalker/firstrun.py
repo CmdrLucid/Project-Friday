@@ -780,6 +780,40 @@ def remake_program():
     return p if os.path.isfile(p) else None
 
 
+def start_step(ui, label, cmd, work, limit):
+    """one of the steps between the build and the game.  They used to run without a word: 46 s on the first start on the Deck, longer on a Windows PC with a virus
+    scanner, and the player looked at an empty console (user report 2026-12-27: 'blank MS-DOS screen').  Now each says what it does; lines 'step: ...' of the tool are
+    shown at once, everything goes to start.log.  A step that hangs is stopped after `limit` seconds and the game starts without it."""
+    import threading
+    ui.say(label)
+    t0 = time.time()
+    with open(os.path.join(work, "start.log"), "a", encoding="utf-8", errors="replace") as log:
+        log.write("\n## %s %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), label)); log.flush()
+        pr = subprocess.Popen(cmd, cwd=work, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace",
+                              env=dict(os.environ, PYTHONUNBUFFERED="1", PYTHONUTF8="1", LANDSTALKER_TEMPLATES_LATER="1"))
+        late = threading.Timer(limit, pr.kill); late.start()
+        try:
+            for line in pr.stdout:
+                log.write(line); log.flush()
+                if line.startswith("step: "):
+                    ui.say("  " + line[6:].rstrip())
+            pr.wait()
+        finally:
+            late.cancel()
+        log.write("## ended with code %s after %.1f s\n" % (pr.returncode, time.time() - t0))
+
+
+def paint_templates(rom, work):
+    """the texture templates for people who make mods (<mods>/textures/materials/_templates): painted beside the running game, nobody waits for them; those that are there already are left alone"""
+    tool = os.path.join(work, "tools", "texmatfolder.py")
+    if not os.path.isfile(tool):
+        return
+    env = dict(os.environ, PYTHONUTF8="1"); env.pop("LANDSTALKER_TEMPLATES_LATER", None)
+    more = dict(creationflags=0x08000000 | 0x4000) if WIN else dict(preexec_fn=lambda: os.nice(15), start_new_session=True)      # no window of its own, low priority
+    with open(os.path.join(work, "templates.log"), "w", encoding="utf-8") as log:
+        subprocess.Popen([sys.executable, tool, rom, os.environ["LANDSTALKER_MODS"]], cwd=work, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, env=env, **more)
+
+
 def play_both(game, cwd, remake, env):
     """classic game and remake in turn: each ends with its code when the other one is wanted; no shell script, so the same on Windows"""
     env = dict(env, LANDSTALKER_REMAKE_WAIT="1")
@@ -901,7 +935,7 @@ def main():
     jt = os.path.join(work, "tools", "jplang.py")
     if os.path.isfile(jt):
         try:
-            subprocess.run([sys.executable, jt, rom, os.path.join(work, "out", "lang")], cwd=work, timeout=120, capture_output=True)
+            start_step(ui, "Looking for a Japanese ROM ...", [sys.executable, jt, rom, os.path.join(work, "out", "lang")], work, 120)
         except Exception:
             pass
     # MOD LAYER (user 2026-11-22): mods stay in the Project-Friday folder (ZIP / install folder: Mods\, AppImage: 'Project-Friday Mods' next to
@@ -912,11 +946,14 @@ def main():
         try:
             sys.path.insert(0, os.path.dirname(ml)); import modlayer
             os.environ.setdefault("LANDSTALKER_MODS", modlayer.mods_for_app(HERE))   # also seen by the game (env below)
-            subprocess.run([sys.executable, ml, "sync", rom, os.path.join(work, "lang"), os.path.join(work, "out", "lang")], cwd=work, timeout=600, capture_output=True)
+            start_step(ui, "Preparing mods and the Mod Workshop ...",
+                       [sys.executable, ml, "sync", rom, os.path.join(work, "lang"), os.path.join(work, "out", "lang")], work, 600)
+            paint_templates(rom, work)
         except Exception:
             pass
     if RL_DATA:
         rl_saves(rom, rom_sha)      # only here, not in the setup step: RecompLauncher may put its own backup back before the first start
+    ui.say("Starting the game. Its window opens now; this window stays open while you play.")
     env = dict(os.environ)
     env.setdefault("HOME", os.path.expanduser("~"))     # the game keeps its settings in ~/.landstalker_* (Windows: the user profile)
     prog = remake_program()

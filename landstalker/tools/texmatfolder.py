@@ -251,15 +251,16 @@ def refresh(rom, mods, log=print):
             log('texmodpack: materials/%s.png is larger than 32 MB or leads outside the folder (skipped)' % s); found = False
         lists = sorted(set(k for e in sf[s] for k in e['lists']))
         tpl = os.path.join(d, '_templates', s + '.png')
-        if rom and not os.path.isfile(tpl):
+        if rom and not os.path.isfile(tpl) and os.environ.get('LANDSTALKER_TEMPLATES_LATER') != '1':   # LANDSTALKER_TEMPLATES_LATER=1: firstrun.py paints the templates of the surfaces beside the running game (half a minute on the first start)
             e0 = next((e for e in sf[s] if e.get('pattern') or e.get('template_room') is not None), None)
-            if e0 and template(rom, e0, tpl): log('texmodpack: template %s written' % os.path.relpath(tpl, mods))
+            new = tpl[:-4] + '.new.png'   # whole or not at all: the player may close everything meanwhile
+            if e0 and template(rom, e0, new) and os.path.isfile(new): os.replace(new, tpl); log('texmodpack: template %s written' % os.path.relpath(tpl, mods))
         out[s] = {"picture": s + '.png', "picture found": found, "on": on, "contrast": con, "used in": where(rom, lists, L, names) if rom else [], "template": "_templates/" + s + ".png", "label": sf[s][0].get('label', ''), "also": sf[s][0].get('aliases', []), "checked by eye": not sf[s][0].get('auto', False)}
         if found and on: jobs.append((s, pic, con))
     try:   # templates of surfaces that are gone (merged into another: same drawing) are removed; only the game writes into _templates
         td = os.path.join(d, '_templates')
         for f in os.listdir(td):
-            if f.endswith('.png') and f[:-4] not in sf: os.remove(os.path.join(td, f)); log('texmodpack: template %s removed (merged)' % f)
+            if f.endswith('.png') and not f.endswith('.new.png') and f[:-4] not in sf: os.remove(os.path.join(td, f)); log('texmodpack: template %s removed (merged)' % f)
     except OSError: pass
     txt = json.dumps({"_about": "Written by the game at every start (tools/texmatfolder.py). Put <surface>.png next to this file; you may change \"contrast\" and \"on\".", "materials": out}, ensure_ascii=False, indent=1) + "\n"
     try:

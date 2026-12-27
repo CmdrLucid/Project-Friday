@@ -83,18 +83,24 @@ def sync(rom, src, outdir):
     if os.path.isdir(outdir):   # a language built with a mod whose file is gone now (the player deleted it): back to the plain translation (langbuild <code>.modded)
         for f in sorted(os.listdir(outdir)):
             if f.endswith(".modded") and not build_has_mod(f[:-7]) and f[:-7] not in todo: todo.append(f[:-7])
+    if todo: print("step: own texts", flush=True)
     for code in todo:
         cmd = [sys.executable, os.path.join(here, "jplang.py"), rom, outdir] if code == "ja" else [sys.executable, os.path.join(here, "langbuild.py"), rom, src, outdir, "--only", code]
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
         print("modlayer: rebuilt %s (exit %d)" % (code, r.returncode)); sys.stdout.write(r.stdout[-2000:])
+    print("step: Mod Workshop page", flush=True)
     r = subprocess.run([sys.executable, os.path.join(here, "modpage.py"), rom, src, mods_dir()], capture_output=True, text=True, timeout=120)
     sys.stdout.write(r.stdout[-2000:] + r.stderr[-2000:])
+    print("step: Mod Workshop data", flush=True)
     r = subprocess.run([sys.executable, os.path.join(here, "modwsdata.py"), rom, src, outdir, mods_dir()], capture_output=True, text=True, timeout=120)   # the in-game Mod Workshop's data (outdir/modws.dat, only when an input changed)
     sys.stdout.write(r.stdout[-2000:] + r.stderr[-2000:])
+    print("step: textures", flush=True)
     r = subprocess.run([sys.executable, os.path.join(here, "texmodpack.py"), outdir, mods_dir(), rom], capture_output=True, text=True, timeout=600)   # texture mods (<mods>/textures/**/<key>.png -> outdir/texmods.dat, tools/patch_texmod.py)
     sys.stdout.write(r.stdout[-2000:] + r.stderr[-2000:])
+    print("step: animations", flush=True)
     r = subprocess.run([sys.executable, os.path.join(here, "animmodpack.py"), outdir, mods_dir(), rom], capture_output=True, text=True, timeout=120)   # animation mods (<mods>/animations/<id>.png -> outdir/animmods.dat, tools/patch_animmod.py)
     sys.stdout.write(r.stdout[-2000:] + r.stderr[-2000:])
+    print("step: music", flush=True)
     r = subprocess.run([sys.executable, os.path.join(here, "musicmod.py"), outdir, mods_dir()], capture_output=True, text=True, timeout=60)   # own songs (<mods>/music/music.json -> outdir/musicmod.dat)
     sys.stdout.write(r.stdout[-2000:] + r.stderr[-2000:])
 

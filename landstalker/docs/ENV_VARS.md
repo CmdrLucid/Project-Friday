@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (635)
+## Environment variables (636)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -571,6 +571,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_TALL_STRIPS` (tools/patch_tall.py) - lk_strip_extend in func_table.c, tools/patch_wide.py); LANDSTALKER_TALL_STRIPS overrides */ [docs: DEBUGGING, HANDOFF, INDEX]
 - `LANDSTALKER_TBOX` (tools/patch_tbox.py) - File ~/.landstalker_tbox, env LANDSTALKER_TBOX=0|1 wins (tests). Needs patch_wide.py before it (lk_map_decide, lk_wide_margins). Idempotent. [docs: DEBUGGING, INDEX]
 - `LANDSTALKER_TBOX_DEBUG` (tools/patch_tbox.py) - (no comment at the read) [docs: DEBUGGING]
+- `LANDSTALKER_TEMPLATES_LATER` (tools/texmatfolder.py) - LANDSTALKER_TEMPLATES_LATER=1: firstrun.py paints the templates of the surfaces beside the running game (half a minute on the first start) [docs: HANDOFF]
 - `LANDSTALKER_TEXMODS` **(test aid)** (tools/patch_texmod.py) - texture mods: =file another pack (test aid), =0 off [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_TEXMOD_HD` **(test aid)** (tools/patch_texmod.py) - test aid: =0 = the 1x picture only (HD off) [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_TEXMOD_LOG` **(test aid)** (tools/patch_texmod.py) - test aid: one line per room load
