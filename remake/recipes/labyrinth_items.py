@@ -88,4 +88,4 @@ for n, f in L.items():
     if ONLY and n not in ONLY.split(","): continue
     try: P = f(); o = P.build(38); G.export(o, P.name); objs.append(o)
     except Exception as e: import traceback; traceback.print_exc(); print("Error in", n)
-G.group_sheet(objs, "labyrinth" if not ONLY else "probe", float(os.environ.get("WIDE", "150")), (1800, 1000), ((0, 26),), samples=16, gap=8, rows=2)
+G.group_sheet(objs, "labyrinth" if not ONLY else "probe", float(os.environ.get("WIDE", "150")), (1800, 1000), ((0, 26),), samples=16, gap=8, rows=1 if ONLY else 2)

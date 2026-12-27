@@ -50,13 +50,13 @@ def look_of(n):
     if n in (403, 404): return "ember_low"
     if 399 <= n <= 404: return "ember"
     if 406 <= n <= 411: return "cataract"
-    if 355 <= n <= 423 and n != 362: return "labyrinth"
+    if 355 <= n <= 423 and n != 362 or n == 738: return "labyrinth"
     if n in (236, 249, 251, 252, 263, 264, 267): return "lava"
     if 227 <= n <= 269 or n == 471: return "mine"
     if n <= 30: return "swamp"
     if n in (36, 37, 93, 640) or 104 <= n <= 110 or 646 <= n <= 659: return "crypt"
     if 184 <= n <= 225: return "thieves"
-    if 144 <= n <= 169: return "nole"
+    if 144 <= n <= 172 and n != 170: return "nole"
     if 750 <= n <= 784: return "mir"
     if 270 <= n <= 290: return "well"
     if 803 <= n <= 807: return "grotto"
@@ -299,7 +299,7 @@ def main(n):
         li = np.clip(.62 + (-gx - gy) * .3 / np.sqrt(1 + slope ** 2), .15, 1.2)[..., None]; col = np.where((h < LAKE)[..., None], np.array([20, 110, 130]), np.array([120, 140, 120])); col = np.where((Kn)[..., None], np.array([210, 200, 160]), col); Image.fromarray(np.clip(col * li, 0, 255).astype(np.uint8)).save(os.environ["SHOW"] % n)
 def _drawn(n, D, bridges=False):      # what is drawn as floor beside a way but was shut in the map of the original: he may walk there (user 2026-12-25: 'alle Flaechen, die aussehen, als koennte man sie begehen').  Only cells wholly covered by level floor of the model, next to a way of the same height, no farther than three cells
     import struct
-    f = os.path.join(ASSETS, "brunnen_rooms" if look_of(n) == "well" else "see_rooms" if 291 <= n <= 354 else "mine_rooms" if 227 <= n <= 269 or n == 471 else "labyrinth_rooms" if 355 <= n <= 423 else "dungeon_rooms", "Dun%d_Floor.glb" % n)
+    f = os.path.join(ASSETS, "brunnen_rooms" if look_of(n) == "well" else "see_rooms" if 291 <= n <= 354 else "mine_rooms" if 227 <= n <= 269 or n == 471 else "labyrinth_rooms" if 355 <= n <= 423 or n == 738 else "dungeon_rooms", "Dun%d_Floor.glb" % n)
     if not os.path.exists(f): return []
     b = open(f, "rb").read(); l = struct.unpack("<I", b[12:16])[0]; j = json.loads(b[20:20 + l]); B = b[28 + l:]; C = {(c[0], c[1]): c for c in D["cells"]}; top = {}; wood = {}
     def arr(i, ty, k):

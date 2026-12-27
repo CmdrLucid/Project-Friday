@@ -10,6 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); LS = os.path.join(HERE, "..",
 import roomdata as rd, room_talk, roomgraph, romrender, areas
 ROM = os.path.expanduser(os.environ.get("R_ROM", "~/Documents/NonSteamGames/landstalker/landstalker.md")); rom = open(ROM, "rb").read(); w = lambda a: rom[a] << 8 | rom[a + 1]
 SWAMP = list(range(31)); CAVE = list(range(174, 183)); NOLE = [148, 149, 151, 153, 155, 156, 157, 144, 146, 159, 161, 162, 163, 165, 167, 168, 169];      # the start of the game: King Nole's cave, in the order he walks
+NOLE += [171, 172]      # behind the white golems (165): out to the north gate of Mercator (637) and from the bosses of the labyrinth (404 410 422)
 LATE = {150: 149, 152: 151, 154: 153, 158: 157, 145: 144, 147: 146, 160: 159, 164: 163, 166: 165}      # the same rooms once the Eye of Gola has opened the way (flag 42.6): same map and picture, other things; floor and walls are those of the first room (godot/areas.gd form)
 NOLE_LATE = NOLE + list(LATE)
 OUT = os.path.join((os.environ.get("LANDSTALKER_REMAKE_ASSETS") or os.path.expanduser("~/.landstalker_remake/assets")), "rooms/dun%d.json")
@@ -212,7 +213,7 @@ OUT_FT = {1: (0, -1), 2: (1, 0), 3: (0, 1), 4: (-1, 0), 0x1A: (-1, 0), 0x15: (-1
 NOLE_BOX = {163: (10, 14, 21, 43), 165: (5, 5, 15, 22), 167: (9, 8, 38, 14), 168: (8, 8, 49, 12), 169: (8, 8, 49, 12)}
 def nole_kind(n, x, y, h):   # s grey stone, e trodden earth, p dark paving, b water
     n = LATE.get(n, n)
-    if n in (144, 146, 159, 161): return "e"
+    if n in (144, 146, 159, 161, 171, 172): return "e"
     if n == 162: return "s" if h else "e"
     if n == 163: return "p" if y > 28 and x > 12 or x == 20 else "e" if h == 1 and x < 13 and y > 25 or h == 1 and y > 26 else "s"
     return "p" if n in (165, 167, 168, 169) and h <= 1 else "s"

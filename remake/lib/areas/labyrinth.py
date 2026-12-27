@@ -1,7 +1,7 @@
 """Area 'labyrinth' for the reader tools/dungeon_room.py: KING NOLE'S LABYRINTH, rooms 355 .. 423 without the clearing 362 (outdoor graphic) (facts: labyrinth.md beside this file).
 Tilesets 16 / 48, palette 39 (blue rock, green moss), 40 (dark until the Lantern is lit), 41 (hot shaft 399 .. 404).  Only floors, as the mines (mine.py): a cave stands round them (tools/cavern.py, looks "labyrinth" / "ember")."""
 import importlib
-O = importlib.import_module("areas.ost"); T = O.T; STYLE = "nole"; BOX = {}; PROPS = {}; ACTORS = {}; ROOMS = [n for n in range(355, 424) if n != 362]
+O = importlib.import_module("areas.ost"); T = O.T; STYLE = "nole"; BOX = {}; PROPS = {}; ACTORS = {}; ROOMS = [n for n in range(355, 424) if n != 362] + [738]      # 738 = the passage from Kazalt, the same rock
 HOT = set(range(399, 405))
 DARK = {368: "62.0", 381: "62.1", 383: "62.2", 376: "62.3", 389: "62.4", 397: "62.5", 398: "62.6", 391: "62.7", 416: "63.0", 417: "63.1", 374: "63.2", 379: "63.3"}
 FALL = {361: 363, 367: 368, 370: 381, 371: 406, 373: 374, 399: 400, 400: 401, 401: 402, 402: 403, 406: 407, 407: 408, 409: 410, 418: 419, 419: 420, 420: 418}
