@@ -20,6 +20,6 @@ Compared: all 816 rooms, the flags of all programs, 298 scenes, the scenes that 
 498 (a piece of the river, the raft goes straight to 426), 524 (our 523 has the shrine and the lava already), 494 496 and the other numbers = versions of built rooms, 139 .. 141 143 (the intro has its own scene), 260 261 (lifts go through).
 
 ## Open
-- Chest 191 (Dahl) on the ledge behind the wall of 666 (a hen as a step): ledge not built.
+- Chests: all of the ROM that can be reached are there (counted 2026-12-27 against `dungeon_room.things`; 37 38 in 185 lie outside the map). 177 (592, on the stone bear) and 191 (666, passage behind the wall) were the last.
 - Lines whose place is not settled: 0082 00BB 00EF .. 00F8 050D 0552 059E 059F 07A2 0858 .. 085D (scene texts nobody was found to call; may be unused).
 - Scenes were compared by name and by robot in part, not all played one by one.  LESSON: "nobody calls it" must be checked for EVERY room of the speaker (Purin: 633, not only 680), and scenes that start by talking are not in the programs of the rooms.

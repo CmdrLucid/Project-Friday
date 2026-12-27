@@ -107,6 +107,9 @@
  "still": 0.3,
  "windows": [],
  "game": "toss",
+ "chests": [{"item": "dahl", "x": 492, "y": 504, "z": -32, "yaw": 90}],
+ "solid": [[37, 27, 96]],
+ "behind": 640,
  "ladder": {
   "x": 504,
   "y": 656,
@@ -118,6 +121,7 @@
   "top": 16
  },
  "pieces": [
+  {"file": "klein_things/Hen_Passage.glb", "x": 592, "y": 640, "z": 0, "yaw": 0},
   {"file": "lamps/Lamp_Jewel.glb", "x": 535.0, "y": 640.6, "z": 48.5, "yaw": 0, "wall": "r1"},
   {"file": "lamps/Lamp_Jewel.glb", "x": 679.0, "y": 640.6, "z": 48.5, "yaw": 0, "wall": "r1"},
   {"file": "lamps/Lamp_Jewel.glb", "x": 727.0, "y": 640.6, "z": 48.5, "yaw": 0, "wall": "r1"},

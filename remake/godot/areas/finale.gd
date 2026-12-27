@@ -716,6 +716,7 @@ var ending := -1
 var scroll_: Control
 const CAST := ["LANDSTALKER", "The Treasures of King Nole", "", "Nigel", "Friday", "", "Princess Lara", "Duke Mercator", "Kayla", "Ink", "Wally", "Zak", "Fara", "Massan", "Gumi", "Prospero", "Arthur", "Dexter", "Moralis", "Pockets", "Helga", "Cutter", "Tibor", "Mir", "Miro", "Ifrit", "Spinner", "Gola", "King Nole", "", "Remake", "Project Friday", "", "Thank you for playing!"]
 func _the_end() -> void:
+	_scene_song("-")                      # SND_Stop
 	rain = 0
 	held = true
 	print("finale: the gold rains")
@@ -767,6 +768,7 @@ func _update_end() -> void:
 	if number == 113:
 		if ending < 0 and leaving == "":
 			ending = 0
+			_scene_song("45")
 			_last_words()
 			held = true
 			_say_then(END, {}, func(): ending = 1)
@@ -778,6 +780,7 @@ func _update_end() -> void:
 
 func _credits(t: int) -> void:
 	if scroll_ == null:
+		_scene_song("27")
 		var l := CanvasLayer.new()
 		l.layer = 9
 		add_child(l)

@@ -13,7 +13,7 @@ const NO_BEAM := 8                    # things that stand right before a window 
 const Chest := preload("res://chest.gd")
 const ITEMS := {"ekeeke": {"file": "massan_items/EkeEke.glb", "text": "Found EkeEke."},           # string $11 of the original: "Found <item>."
 	"life_stock": {"file": "massan_items/Life_Stock.glb", "text": "Found Life Stock."},
-	"idol_stone": {"file": "gumi_things/Idol_Stone.glb", "text": "Found Idol Stone."}}
+	"idol_stone": {"file": "gumi_things/Idol_Stone.glb", "text": "Found Idol Stone."}, "dahl": {"file": "room_things/Dahl.glb", "text": "Found Dahl."}}
 
 # ---- people of the rooms made by tools/furnish.py: "people" in the JSON (model, place, face, how it moves, talk number); the rooms of Massan take theirs from the room table (massan.gd) ----
 func _setup_npcs(base: String, cells_path: String) -> void:
@@ -1030,6 +1030,7 @@ func _hero_point() -> Vector3:
 	return super().lerp(middle + Vector3(0, cam_z / CELL, 0) * 0.5, spec.get("still", 0.65))
 
 func _wanted(w: Dictionary) -> bool:
+	if spec.has("behind") and w.has("to") and pos.y < float(spec.behind) and w.to.z > 0.5: return false      # 666: he is in the passage behind the north wall
 	return (cam.global_position - w.at).dot(w.to) > 0.0
 
 func _show_walls(dt: float) -> void:

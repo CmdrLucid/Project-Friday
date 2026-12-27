@@ -269,6 +269,7 @@ User: the fight feels 'a bit stiff'. Reading the code showed why: hits had no we
 - Story: `journey.flags` holds the original's flags as "byte.bit"; `_stage()` = progress for what people say; `SCENES` = message numbers; `_setup_story(base, room)` puts the players of the story in and takes out who is not there.
 - Test aids: `LANDSTALKER_GODOT_DUN=<room>`, `LANDSTALKER_GODOT_FLAGS="2.0,0.0"` (flags at the start; without it a test start counts the whole chapter as done), `LANDSTALKER_GODOT_ROBOT="go:14,12;kill;act;say;end"` (commands: head of robot.gd).
 - Original music (2026-12-24): `tools/game_music.py` -> assets/music (local); `_music_piece()` = the sound id, own songs of Mods/music come first.
+- Music of the SCENES (2026-12-27, `acts.gd` `_scene_song(id, foes)`, `SCENE_SONGS`, `SONG_AT`): a piece over that of the place, which waits and goes on afterwards. Bosses $2F (111 348 410 417 492, ends when they are beaten), Kayla $16 (53 183 225 567), the duke's chase $1F, Lara's spell $27 and her knight $2D (170), Nole gone $0B (111), last scene $2D and names $1B (113), prize $0C (704, Verla), who sings $24 / $0E (by number of the text). Castle scenes (piano, Kayla, night) stay in `castle.gd _piece`.
 - Room JSON (houses): "fall" + "hole" = open shaft into the room below; "view" = an outdoor room as scenery under a high place. Outdoor JSON: "way" = path outside the map, "soft" = flower beds he walks through.
 
 ## Page Mods of the menu: own songs (`songs.gd`, `menu.gd` 'page Mods'; user 2026-12-27: 'mit meinen eigenen Stuecken wie im Classic Mode')

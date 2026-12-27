@@ -115,8 +115,6 @@ var mud := {}
 func _add_people(base: String) -> void:
 	mud = {}
 	for c in data.get("mud", []): mud[Vector2i(int(c[0]), int(c[1]))] = true
-	to_come = []
-	fought = false
 	ladders = []
 	for l in data.get("ladders", []):      # "dx" / "dy" = a vine of the Greenmaze, "dir" = a real ladder (711, out of the well)
 		var way: Array = l.dir if l.has("dir") else [l.dx, l.dy]
@@ -380,7 +378,6 @@ func _come_running() -> void:                 # Cutter and Einstein were hidden 
 	for i in [7, 8]: if slot.has(i) and slot[i].has("node"): slot[i].node.visible = true
 
 func _update_maze() -> void:
-	_wait_for_chests()
 	_back_door()
 	if number == 564: _felling()
 	if pushed > 0:
@@ -388,29 +385,12 @@ func _update_maze() -> void:
 		pos.y = minf(pos.y + 2.0, 455.0)          # into the lower lane, not into the hedge behind it
 		if pushed == 0: _play("hurt")
 
-# enemies that stay beaten for good once all of them are down ("foes_until": flag set by a program of the room: 565, 568), chests that come only then (571) or with a switch (566)
+# enemies that stay beaten for good once all of them are down ("foes_until": flag set by a program of the room: 565, 568); chests that come only then: outside.gd
 func _alive() -> int: return super() + coming.size()      # who still has to take his place counts as well
 func _book(n: int) -> Dictionary:
 	var b: Dictionary = super(n)
 	if b.data is Dictionary and b.data.has("foes_until") and _flag(str(b.data.foes_until)) and not b.data.foes.is_empty() and n != number: b.data.foes = []
 	return b
-
-var to_come: Array = []                     # [base, entry, number] of chests that are not there yet
-var fought := false
-func _fix(base: String, f: Dictionary, nr: int) -> void:
-	if f.has("shows") and not (str(f.shows) != "foes" and _flag(str(f.shows))):
-		to_come.append([base, f, nr])
-		return
-	super(base, f, nr)
-
-func _wait_for_chests() -> void:
-	if to_come.is_empty() or talk_mode != "": return
-	if _alive() > 0: fought = true
-	for q in to_come.duplicate():
-		if _flag(str(q[1].shows)) if str(q[1].shows) != "foes" else fought and _alive() == 0:
-			to_come.erase(q)
-			super._fix(q[0], q[1], q[2])
-			_play("secret")
 
 func _exits() -> void:
 	if _by_door(): return

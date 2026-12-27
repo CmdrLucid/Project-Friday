@@ -4,7 +4,7 @@ extends RefCounted
 # Used by massan.gd _song (places), castle.gd _piece (scenes) and menu.gd (page Mods).
 const Where := preload("res://where.gd")
 # what the remake plays, with the names of the workshop (landstalker/tools/modws/modws.c lk_ws_pieces)
-const PIECES := [[19, "Overworld 1"], [18, "Overworld 2"], [1, "Town"], [36, "Happy Village"], [35, "Evil Village"], [20, "Empty Town"], [21, "Twinkle Village"], [33, "Church"], [3, "Cave"], [2, "Dungeon"], [10, "Crypt"], [37, "Palace 1"], [38, "Palace 2"], [39, "Map"], [43, "Labyrinth"], [42, "Kazalt"], [34, "Final Room"], [41, "Final Boss"], [29, "Tree Warp"], [44, "Piano"], [22, "Kayla"], [40, "Friday Cutscene"]]
+const PIECES := [[19, "Overworld 1"], [18, "Overworld 2"], [1, "Town"], [36, "Happy Village"], [35, "Evil Village"], [20, "Empty Town"], [21, "Twinkle Village"], [33, "Church"], [3, "Cave"], [2, "Dungeon"], [10, "Crypt"], [37, "Palace 1"], [38, "Palace 2"], [39, "Map"], [43, "Labyrinth"], [42, "Kazalt"], [34, "Final Room"], [41, "Final Boss"], [29, "Tree Warp"], [44, "Piano"], [22, "Kayla"], [47, "Boss"], [31, "Duke Chase"], [14, "Harbour"], [45, "Final Cutscene"], [27, "Ending"], [40, "Friday Cutscene"]]
 const TYPES := ["mp3", "ogg", "wav"]
 const MOST := 64 << 20                  # bytes, as tools/musicmod.py
 
@@ -84,6 +84,9 @@ static func _again(s: AudioStream, from: float) -> AudioStream:      # MP3 and O
 		s.set("loop_offset", from)
 	return s
 
+static func is_once(base: String, n: int) -> bool:      # a piece that has an end (jingles, the piano, the names at the end)
+	var e = _read(base.path_join("music/music.json")).get(str(n))
+	return e is Dictionary and e.get("once", false)
 static func original(base: String, n: int) -> Array:      # recorded from the player's game (tools/game_music.py)
 	var d := base.path_join("music")
 	var e = _read(d.path_join("music.json")).get(str(n))

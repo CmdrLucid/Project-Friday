@@ -11,6 +11,8 @@ var steps: Array = []                 # 430, the way up to Kado: stones that han
 
 func _add_people(base: String) -> void:
 	steps.clear()
+	to_come = []
+	fought = false
 	super(base)
 	var k := 200                          # slots of our own, behind those of the original
 	for f in data.get("fixed", []):
@@ -29,7 +31,26 @@ func _add_people(base: String) -> void:
 			_fix(base, {"kind": "body", "at": [x, y, c[0]], "half": 6.0 * q[4], "tall": 16.0}, k)
 			k += 1
 
+# chests that are not there yet, "shows": "foes" = once all enemies are down (571), "14.2" = with this flag, set by a switch (566), "step" = once he stands on the place "step" [x, y, z of his feet]
+# (592: on the head of the stone bear of Massan, from the head of a villager or a bear on the dog; hidden switch 81 of the original, flag 1.0, so it is hidden again when he comes back)
+var to_come: Array = []                     # [base, entry, number]
+var fought := false
+func _wait_for_chests() -> void:
+	if to_come.is_empty() or talk_mode != "": return
+	if _alive() > 0: fought = true
+	for q in to_come.duplicate():
+		var f: Dictionary = q[1]
+		var how := str(f.shows)
+		if (fought and _alive() == 0) if how == "foes" else (grounded and Vector2(pos.x - f.step[0], pos.y - f.step[1]).length() < 14.0 and absf(pos.z - f.step[2]) < 1.5) if how == "step" else _flag(how):
+			to_come.erase(q)
+			_fix(q[0], f.merged({"shows": ""}, true), q[2])
+			_play("secret")
+
 func _fix(base: String, f: Dictionary, nr: int) -> void:
+	var how := str(f.get("shows", ""))
+	if how != "" and (how in ["foes", "step"] or not _flag(how)):
+		to_come.append([base, f, nr])
+		return
 	var p := Vector3(f.at[0], f.at[1], f.at[2])
 	var kind := str(f.kind)
 	var half: float = {"chest": 8.0, "sign": SIGN_HALF, "switch": 8.0, "board": 8.0}.get(kind, float(f.get("half", 8.0)))
@@ -87,6 +108,7 @@ func _fix(base: String, f: Dictionary, nr: int) -> void:
 			boards.append(d)
 
 func _update_npcs() -> void:
+	_wait_for_chests()
 	_update_carry()
 	_update_chests()
 	super()
