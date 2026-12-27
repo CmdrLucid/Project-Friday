@@ -349,7 +349,9 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 					if d.door: _play("gate")
 			"MakeVisible": d.on = true
 			"Hide": d.on = false
-			"DecayFlash": _decay(d)
+			"DecayFlash":
+				_decay(d)
+				d.dissolves = true
 			"HideSprite":
 				_vanish(d)
 				return
@@ -483,7 +485,7 @@ func _vanish(d: Dictionary, at_once := false) -> void:
 	if d.kind == "person":
 		npcs.erase(d)
 		people.erase(d)
-		if at_once or not _walks_off(d): d.node.queue_free()
+		if at_once or d.get("dissolves", false) or not _walks_off(d): d.node.queue_free()      # who dissolves in a cloud (Dexter, the mummies of the crypt) does not walk away
 	elif d.door and not at_once and d.lock == "":
 		_play("gate")
 

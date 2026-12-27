@@ -691,7 +691,11 @@ func _scene(n: int, d: Dictionary) -> void:
 			_say_lines(["06D9", "06DA", "06DB", "06DC", "06DD", "06DE", "06DF", "06E0"], d)
 		182: _say_lines(["06E1", "06E2", "06E3"], d, func(): held = false)
 		222: _say_lines(["06D8"], d)
-		225: _say_lines(["0763", "0764"], d)
+		225:                                  # Dexter runs burning through the whole room: the lens draws back for it (user 2026-12-27), afterwards it is as near again as he had it
+			cam_back = dist
+			cam_scene = Vector2(yaw, minf(pitch, -36.0))
+			cam_near = maxf(dist, 23.0)
+			_say_lines(["0763", "0764"], d)
 		226: _say_lines(["0765"], d)
 		227: _burn(d)
 		228: _say_lines(["0766"], d)
@@ -790,7 +794,12 @@ func _update_ride() -> void:               # the raft takes along whoever stands
 		for p in people:
 			if p.type == 35 and absf(p.pos.x - d.pos.x) < 24.0 and absf(p.pos.y - d.pos.y) < 24.0: p.pos += by
 
+var cam_back := 0.0
 func _update_npcs() -> void:
+	if cam_back > 0.0 and not held and talk_mode == "":
+		cam_near = 0.0
+		dist = move_toward(dist, cam_back, 0.25)
+		if dist == cam_back: cam_back = 0.0
 	_lead()
 	super()
 	_zak_flies()
