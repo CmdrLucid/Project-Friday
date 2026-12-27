@@ -160,7 +160,10 @@ func _add_fighter(base: String, e: Dictionary) -> void:
 		d.height = d.look.high
 	if d.has("perch"):                        # 306 339: they stand on the floor like statues until the flag comes, and again when it goes
 		var g = _cell_top(e.x, e.y)
-		if g != null and absf(float(g) - float(e.z)) < 2.0:
+		if g != null and (absf(float(g) - float(e.z)) < 2.0 or number < 270 or number > 290):      # only in the well (284 286) they leap out of niches; the golem of 138 stands on his ledge
+			d.floor = float(g)
+			d.pos.z = d.floor
+			d.prev = d.pos
 			d.erase("perch")
 			d.calm = true
 			d.asleep = "%d.%d" % [e.prog[0][1], e.prog[0][2]]

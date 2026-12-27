@@ -124,6 +124,22 @@ func tick(g) -> void:
 			if (here - mark) * goes >= 0.0 and n < 1000: n = 1000
 			if n > 1000 and g.grounded and n > 1008: _done(g, "leap done ")
 			elif n > 1200 or n > 400 and n < 1000: _done(g, "FAIL ")
+		"board":                          # board:i,reach  waits until thing i comes that near (units), jumps on to it; ashore:x,y,reach the same to a place (cells): from one moving platform to the next (126)
+			var d = g.slot.get(int(arg.get_slice(",", 0)))
+			var to := Vector2(d.pos.x, d.pos.y) - at if d != null else Vector2.ZERO
+			if d != null and g.grounded and to.length() > last.x + 0.05 and not g._rides(d): to = to.normalized() * 999.0      # it goes away: the next time round
+			else: last = Vector2(to.length(), 0)
+			if to.length() > 900.0: last = Vector2((Vector2(d.pos.x, d.pos.y) - at).length(), 0)
+			if d != null and g.grounded and g._rides(d) and to.length() < 7.0: _done(g, "aboard after %d " % n)
+			elif d == null or n > 3000: _done(g, "FAIL ")
+			else:
+				if to.length() < 50.0 and n % 4 == 0 and OS.get_environment("LANDSTALKER_GODOT_TRACE") != "": print("board: %d he (%.0f, %.0f, %.0f) %s it (%.0f, %.0f)" % [n, at.x, at.y, g.pos.z, g.grounded, d.pos.x, d.pos.y])
+				_steps(g, to if not g.grounded or to.length() < float(arg.get_slice(",", 1)) else Vector2.ZERO, 1 if g.grounded and not g._rides(d) and d.on and to.length() < float(arg.get_slice(",", 1)) else 0)
+		"ashore":
+			var to := Vector2(float(arg.get_slice(",", 0)), float(arg.get_slice(",", 1))) * 16.0 - at
+			if to.length() < 6.0 and g.grounded: _done(g, "")
+			elif n > 3000: _done(g, "FAIL ")
+			else: _steps(g, to if not g.grounded or to.length() < float(arg.get_slice(",", 2)) else Vector2.ZERO, 1 if g.grounded and to.length() < float(arg.get_slice(",", 2)) and n % 3 == 0 else 0)
 		"push":
 			_steps(g, {"N": Vector2(0, -1), "E": Vector2(1, 0), "S": Vector2(0, 1), "W": Vector2(-1, 0)}[arg.get_slice(",", 0)], 0)
 			if n >= int(arg.get_slice(",", 1)): _done(g, "")

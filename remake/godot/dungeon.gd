@@ -780,7 +780,7 @@ func _lay_spot(p: Vector2, w: Dictionary) -> Variant:
 			return null
 		z = maxf(z, c[0])
 	for o in things:
-		if o != w and o.on and o.act == "" and absf(p.x - o.pos.x) < o.half + w.half - 1.0 and absf(p.y - o.pos.y) < o.half + w.half - 1.0 and o.pos.z < pos.z + 20.0:
+		if o != w and o.on and o.act == "" and absf(p.x - o.pos.x) < o.half + w.half - 1.0 and absf(p.y - o.pos.y) < o.half + w.half - 1.0 and (o.pos.z < pos.z + 20.0 or o.pos.z + o.tall <= pos.z + 31.0):      # what he carries hangs 31 over his feet: the high plates of 127, laid from on top of the other vase
 			z = maxf(z, o.pos.z + o.tall)
 	return z
 
