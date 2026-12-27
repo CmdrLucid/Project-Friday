@@ -88,24 +88,28 @@ ALL = [n for n in range(785) if look_of(n) and n not in (260, 261)] + list(range
 # Rooms that lie beside each other on one level share ONE cave (user 2026-12-25: 174 -> 175 'ein Weg ins Leere, und dann geht es 1:1 weiter auf Boden'): room -> where it lies in the common map (cells, units).  Not possible where the rooms of the original lie over each other (180 / 181 / 178)
 # Where they lie: tools/dungeon_joins.py (2026-12-26); no more than four to a cave, all of them are set up when he comes in
 # 159 + 161 would fit, but 159 lies 96 higher right between 161 and the camera
-GROUPS = [{466: (0, 0, 0)},      # alone, but as a group the rock follows every bend of the tunnel
-          {174: (0, 0, 0), 175: (22, -17, 16)}, {177: (0, 0, 0), 178: (-27, -5, 16)},
-          {144: (0, 0, 0), 146: (-9, -18, -144), 157: (-11, 16, -192)}, {149: (0, 0, 0), 151: (-25, 13, 64)}, {153: (0, 0, 0), 155: (-8, 15, 16), 156: (5, 17, 48)},
-          {184: (0, 0, 0), 187: (31, 0, 64), 190: (-11, 0, 0), 191: (-18, 1, 0)}, {188: (0, 0, 0), 189: (-2, -14, 32)}, {194: (0, 0, 0), 195: (-9, -22, -16)}, {196: (0, 0, 0), 197: (-18, 2, 16), 198: (-32, -9, 16), 200: (-4, -8, 48)},
-          {199: (0, 0, 0), 201: (0, 1, 0), 202: (0, 2, 32)}, {203: (0, 0, 0), 204: (-23, 17, 64), 205: (-27, 5, 112), 212: (-3, 10, 48)}, {206: (0, 0, 0), 217: (-18, 4, 112), 218: (-44, 0, 176), 221: (-62, 3, 288)},
-          {210: (0, 0, 0), 213: (-14, 0, 0), 214: (-28, 0, 0)}, {215: (0, 0, 0), 216: (-10, -17, 48)},
-          # the lake shrine (2026-12-26): nearly all of it lies door to door on one map (dungeon_joins.py); cut into squares of four
-          {297: (0, 0, 0), 301: (14, 0, 0), 294: (14, 14, 0), 291: (14, -14, 0)}, {293: (0, 0, 0), 295: (-1, 13, 16)}, {296: (0, 0, 0), 299: (0, -14, 0), 298: (14, -14, 32)},
-          {292: (0, 0, 0), 300: (-14, 0, 0)}, {302: (0, 0, 0), 305: (0, -14, 0), 306: (14, 0, -32), 308: (0, 28, -32)}, {303: (0, 0, 0), 307: (0, 14, 0)},
-          {319: (0, 0, 0), 322: (14, 0, 0)}, {325: (0, 0, 0), 326: (14, 0, 0), 309: (28, 0, 0), 310: (42, 0, 0)}, {312: (0, 0, 0), 313: (14, 0, 0), 314: (28, 1, 0)},
-          {311: (0, 0, 0), 316: (0, 14, 0), 315: (-12, 16, 16), 318: (-14, 28, 0)}, {317: (0, 0, 0), 320: (0, 14, 0), 324: (14, 0, 0), 321: (14, 14, 0)}, {327: (0, 0, 0), 323: (0, 14, 0)},
-          {328: (0, 0, 0), 331: (0, 14, -32), 349: (14, 0, -32), 332: (14, 14, -32)}, {335: (0, 0, 0), 353: (14, 14, 0)}, {336: (0, 0, 0), 337: (14, 0, 32), 343: (0, 14, 64), 354: (14, 14, 64)},
-          {338: (0, 0, 0), 341: (0, 14, 0), 342: (14, 14, 0)}, {339: (0, 0, 0), 352: (0, -14, 0), 340: (14, 0, 0), 329: (14, -14, 0)}, {333: (0, 0, 0), 346: (0, 14, 0)},
-          {334: (0, 0, 0), 351: (-14, 0, 0), 347: (0, -14, 0), 330: (-14, -14, 0)}, {348: (0, 0, 0), 350: (-2, 12, -16)},
-          # the mines of Verla (2026-12-26).  Not 263 + 264: the one lies 80 above the other and both have a floor of lava
-          {227: (0, 0, 0), 228: (8, 1, 0), 229: (14, -9, 0), 238: (-4, -7, 160)}, {230: (0, 0, 0), 231: (15, -18, 128), 234: (42, -16, 128)}, {232: (0, 0, 0), 233: (24, -8, 0)}, {240: (0, 0, 0), 241: (24, -10, 0), 244: (49, 0, 0), 242: (37, -30, -32)},
-          {243: (0, 0, 0), 245: (-13, -19, 0)}, {237: (0, 0, 0), 248: (0, 6, -160)}, {246: (0, 0, 0), 247: (14, 13, 0)}, {249: (0, 0, 0), 252: (22, -22, 0)}, {253: (0, 0, 0), 254: (18, -18, 112), 255: (8, -35, 160), 256: (10, 3, 0)},
-          {257: (0, 0, 0), 258: (1, 19, 32)}, {268: (0, 0, 0), 269: (-10, -17, 48)},
+GROUPS = [# 2026-12-27: more of them, up to six rooms (tools/dungeon_plan.py; user: 'die Verbindungen generell nochmal nachschauen').  466 alone, but as a group the rock follows every bend of the tunnel.
+          # Not joined though they fit: rooms of the raft (165 167 168 169: the ride changes the room), 263 264 (one lies 80 above the other, both have a floor of lava), rooms whose own water is the lake (283 289 408 409 737; 807 lies 112 below 805).  Between 178 and 179 stairs of our own: so 179 stands on the level of the others and in the same lake
+          {144: (0, 0, 0), 146: (-9, -18, -144), 149: (50, -24, -304), 151: (25, -11, -240), 153: (6, -7, -208), 155: (-2, 8, -192), 156: (11, 10, -160), 157: (-11, 16, -192)}, {161: (0, 0, 0), 163: (10, -15, -16)},
+          {171: (0, 0, 0), 172: (-14, -15, 32)}, {174: (0, 0, 0), 175: (22, -17, 16)}, {177: (0, 0, 0), 178: (-27, -5, 16), 179: (-57, 4, 16)}, {184: (0, 0, 0), 186: (39, -8, 112), 187: (31, 0, 64), 190: (-11, 0, 0), 191: (-18, 1, 0)},
+          {188: (0, 0, 0), 189: (-2, -14, 32)}, {192: (0, 0, 0), 194: (1, -16, 96), 195: (-8, -38, 80)}, {196: (0, 0, 0), 197: (-18, 2, 16), 198: (-32, -9, 16), 200: (-4, -8, 48)}, {199: (0, 0, 0), 201: (0, 1, 0), 202: (0, 2, 32)},
+          {203: (0, 0, 0), 204: (-23, 17, 64), 205: (-27, 5, 112), 212: (-3, 10, 48)}, {206: (0, 0, 0), 217: (-18, 4, 112), 218: (-44, 0, 176), 221: (-62, 3, 288)},
+          {207: (0, 0, 0), 210: (10, -15, -16), 213: (-4, -15, -16), 214: (-18, -15, -16)}, {215: (0, 0, 0), 216: (-10, -17, 48)}, {219: (0, 0, 0), 222: (32, -18, 48)},
+          {227: (0, 0, 0), 228: (8, 1, 0), 229: (14, -9, 0), 238: (-4, -7, 160), 259: (11, 10, -160)}, {230: (0, 0, 0), 231: (15, -18, 128), 232: (23, -17, 160), 233: (47, -25, 160), 234: (42, -16, 128), 235: (54, -27, 128)},
+          {237: (0, 0, 0), 248: (0, 6, -160)}, {239: (0, 0, 0), 240: (20, -7, 80), 241: (44, -17, 80), 242: (57, -37, 48), 244: (69, -7, 80)}, {243: (0, 0, 0), 245: (-13, -19, 0)}, {246: (0, 0, 0), 247: (14, 13, 0)},
+          {249: (0, 0, 0), 252: (22, -22, 0)}, {253: (0, 0, 0), 254: (18, -18, 112), 255: (8, -35, 160), 256: (10, 3, 0)}, {257: (0, 0, 0), 258: (1, 19, 32)}, {268: (0, 0, 0), 269: (-10, -17, 48)},
+          {270: (0, 0, 0), 271: (-10, 18, 128), 273: (-16, 31, 16)}, {272: (0, 0, 0), 274: (-31, 4, 48)}, {275: (0, 0, 0), 277: (-6, -12, 80), 278: (-2, -45, 112)},
+          {276: (0, 0, 0), 279: (4, -34, 16), 280: (2, -73, 0), 281: (-20, -65, 128), 282: (-20, -69, 112)}, {287: (0, 0, 0), 288: (14, -18, 160), 290: (22, -41, 208)},
+          {291: (0, 0, 0), 293: (15, 15, 0), 294: (0, 28, 0), 295: (14, 28, 16), 297: (-14, 14, 0), 301: (0, 14, 0)}, {292: (0, 0, 0), 300: (-14, 0, 0)}, {296: (0, 0, 0), 298: (14, -14, 32), 299: (0, -14, 0)},
+          {302: (0, 0, 0), 303: (-14, 0, -32), 305: (0, -14, 0), 306: (14, 0, -32), 307: (-14, 14, -32), 308: (0, 28, -32)}, {309: (0, 0, 0), 310: (14, 0, 0), 325: (-28, 0, 0), 326: (-14, 0, 0)},
+          {311: (0, 0, 0), 315: (-12, 16, 16), 316: (0, 14, 0), 318: (-14, 28, 0)}, {312: (0, 0, 0), 313: (14, 0, 0), 314: (28, 1, 0)},
+          {317: (0, 0, 0), 320: (0, 14, 0), 321: (14, 14, 0), 323: (-14, 28, 0), 324: (14, 0, 0), 327: (-14, 14, 0)}, {319: (0, 0, 0), 322: (14, 0, 0)},
+          {328: (0, 0, 0), 331: (0, 14, -32), 332: (14, 14, -32), 335: (0, 14, -32), 349: (14, 0, -32), 353: (14, 28, -32)}, {329: (0, 0, 0), 339: (-14, 14, 0), 340: (0, 14, 0), 344: (0, 28, 0), 352: (-14, 0, 0)},
+          {330: (0, 0, 0), 334: (14, 14, 0), 347: (14, 0, 0), 348: (-10, -10, 32), 350: (-12, 2, 16), 351: (0, 14, 0)}, {333: (0, 0, 0), 346: (0, 14, 0)}, {336: (0, 0, 0), 337: (14, 0, 32), 343: (0, 14, 64), 354: (14, 14, 64)},
+          {338: (0, 0, 0), 341: (0, 14, 0), 342: (14, 14, 0)}, {355: (0, 0, 0), 356: (14, 6, -32), 357: (39, 3, -80), 364: (26, 15, 16), 378: (-1, 26, 0), 738: (5, -6, 64)}, {359: (0, 0, 0), 363: (39, -3, 32)},
+          {365: (0, 0, 0), 380: (-13, -4, 64)}, {366: (0, 0, 0), 379: (-11, -6, 0)}, {367: (0, 0, 0), 371: (-24, 49, -16), 372: (-17, 22, 0), 373: (-29, 4, 0), 375: (43, 12, -16), 376: (-12, 34, -80)},
+          {370: (0, 0, 0), 377: (22, 12, 32), 382: (0, -37, 16), 385: (34, -15, 16), 388: (68, 22, 0), 390: (89, -10, 0)}, {383: (0, 0, 0), 384: (24, 6, -96), 387: (67, 10, -64), 389: (95, 22, -64)}, {395: (0, 0, 0), 396: (4, 12, -80)},
+          {403: (0, 0, 0), 404: (-1, 11, 0)}, {410: (0, 0, 0), 411: (23, -9, 0)}, {412: (0, 0, 0), 419: (-20, 12, -16)}, {416: (0, 0, 0), 417: (1, 28, -48)}, {418: (0, 0, 0), 423: (8, -12, 16)}, {466: (0, 0, 0)},
           {805: (0, 0, 0), 806: (27, -7, 0)}]
 OUTSIDE = {177: "E"}      # the way in from outdoors: solid rock on that side too, he has just come through it (user 2026-12-25), with a tunnel and daylight at its end
 # Built rooms (swamp shrine, crypt, tower) keep their own walls and vaults: no common cave, each is set up beside the other with all it has (2026-12-26); where they lie follows from their doors (lay)
@@ -130,9 +134,17 @@ def beside(n):      # the rooms that are set up beside a built room
     at = lay(g); return [[m, (v[0] - at[n][0]) * 16, (v[1] - at[n][1]) * 16, v[2] - at[n][2]] for m, v in at.items() if m != n]
 def group_of(n): return next((g for g in GROUPS if n in g), None)
 def joined(G, m, e, D):      # does this level door of room m lead straight into its neighbour, as they lie in the common map?  (two rooms may have a second door between them that does not fit: 196 - 200)
-    if e["to"] not in G or int(e.get("stairs", 0)): return False
+    if e["to"] not in G or e["to"] == m or int(e.get("stairs", 0)): return False      # 367 has doors that lead back into itself
     dx, dy = {"N": (0, -1), "S": (0, 1), "W": (-1, 0), "E": (1, 0)}[e["side"]]; p = min(map(tuple, e["cells"])); a, b = G[m], G[e["to"]]
-    return any(f["to"] == m and not int(f.get("stairs", 0)) and (lambda q: abs(p[0] + a[0] + dx - q[0] - b[0]) + abs(p[1] + a[1] + dy - q[1] - b[1]) <= 1 and abs(e["z"] + a[2] - f["z"] - b[2]) <= 16)(min(map(tuple, f["cells"]))) for f in D[e["to"]]["exits"])
+    return any(f["to"] == m and not int(f.get("stairs", 0)) and (lambda q: abs(p[0] + a[0] + dx - q[0] - b[0]) + abs(p[1] + a[1] + dy - q[1] - b[1]) <= 1 and abs(e["z"] + a[2] - f["z"] - b[2]) <= 16)(min(map(tuple, f["cells"]))) for f in D[e["to"]]["exits"]) or between(G, m, e, D) > 0
+def between(G, m, e, D, rise=0):      # how many cells of our own lie between this door and that of the neighbour (user 2026-12-27: 'auch wenn es nicht ganz genau passt, kannst du dazwischen ruhig selbst auffuellen'); 0 = none, or they do not face each other
+    if e["to"] not in G or e["to"] == m or int(e.get("stairs", 0)): return 0
+    dx, dy = {"N": (0, -1), "S": (0, 1), "W": (-1, 0), "E": (1, 0)}[e["side"]]; p = min(map(tuple, e["cells"])); a, b = G[m], G[e["to"]]
+    for f in D[e["to"]]["exits"]:
+        if f["to"] != m or int(f.get("stairs", 0)) or f["side"] != {"N": "S", "S": "N", "W": "E", "E": "W"}[e["side"]]: continue
+        q = min(map(tuple, f["cells"])); u, v = q[0] + b[0] - p[0] - a[0], q[1] + b[1] - p[1] - a[1]; k = u * dx + v * dy - 1
+        if not u * dy and not v * dx and (1 < k <= 9 or k == 1 and abs(e["z"] + a[2] - f["z"] - b[2]) > 16) and abs(e["z"] + a[2] - f["z"] - b[2]) <= 16 * (k + 1): return (k, f["z"] + b[2] - e["z"] - a[2])[:1 + rise] if rise else k
+    return 0
 def main(n):
     G = group_of(n)
     if G and n != min(G): return main(min(G))
@@ -162,12 +174,21 @@ def main(n):
         if int(e.get("stairs", 0)) or e.get("pad") and not (T and T["keep"]): continue      # a warp plate lies in the floor, there is no opening in the rock
         dx, dy = {"N": (0, -1), "S": (0, 1), "W": (-1, 0), "E": (1, 0)}[e["side"]]; q = e["cells"]; ways.append(dict(out=int(OUTSIDE.get(e.get("own", n)) == e["side"] and e["to"] > 230), own=e.get("own", n), box=BOX[e.get("own", n)], side=e["side"], z=float(e["z"]), x=16 * sum(c[0] for c in q) / len(q) + 8, y=16 * sum(c[1] for c in q) / len(q) + 8, wide=16 * len(q)))
         for c in q:
-            if not (T and T['keep']) and (e["side"] in "NW" or OUTSIDE.get(e.get("own", n)) == e["side"]): continue      # the rock stays whole, only the arch is open (_mouth)
+            if not (T and T['keep']): continue      # the rock stays whole, only the arch is open (_mouth); in the south and east a rock of its own stands there (_screens)
             for k in range(1, 1 if T and T.get('cloud') else 3 if T and float(e["z"]) > low + 40 else 7): H0.setdefault((c[0] + dx * k, c[1] + dy * k), float(e["z"]))
+    fill = {}; ends = {m_: [] for m_ in G or {n: 0}}      # the pieces of way of our own between two doors: rock at the height of the door, he walks on it from both rooms
+    for m_, (ox, oy, oz) in (G or {}).items():
+        for e in ALL_[m_]["exits"]:
+            dx, dy = {"N": (0, -1), "S": (0, 1), "W": (-1, 0), "E": (1, 0)}[e["side"]]
+            for c in e["cells"]:
+                w_ = between(G, m_, e, ALL_, 1)
+                for k in range(1, w_[0] + 1 if w_ else 1): q = (c[0] + ox + dx * k, c[1] + oy + dy * k); fill.setdefault(q, float(e["z"] + oz + 16 * round(w_[1] * k / (w_[0] + 1) / 16))); H0[q] = fill[q]      # level, or stairs
+                if w_: ends[m_] += [[c[0] + dx * k, c[1] + dy * k, round((e["z"] + w_[1]) / 16)] for k in (w_[0] + 1, w_[0] + 2)]      # the first cells of the neighbour: he is still in this room when he steps on them
     x0, y0 = bx - BACK, by - BACK; W, H = bw + BACK + FRONT, bh + BACK + FRONT; S = (H * K, W * K); seed = 1000 + n; f = lambda size, k, *a: fbm(S, size, seed + k, *a)
     board = set()
     if not (T and T['keep']):
         for m_, (ox, oy, oz) in (G or {n: (0, 0, 0)}).items(): board |= {(x + ox, y + oy) for x, y in _drawn(m_, json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % m_))), True)}
+    board |= set(fill)           # a slab of stone hangs there (cavern.gd _slab), no rock below
     if n in (737, 362, 406, 407, 408, 409) and not G: board |= {(x, y) for (x, y), c in C.items() if c[5] == 'b'}      # the hollows full of water: the ground lies deep under it
     planks = np.zeros((H, W), bool)
     for x, y in board:
@@ -226,8 +247,8 @@ def main(n):
         else: x, y, yaw = qx * 16 - 46, r.uniform(qy * 16 + 40, (qy + qh) * 16 - 40), 90
         i, j = min(S[0] - 1, max(0, int((y - y0 * 16) / RES))), min(S[1] - 1, max(0, int((x - x0 * 16) / RES))); w_ = (slice(max(0, i - 12), i + 12), slice(max(0, j - 12), j + 12))
         if not G_back[w_].mean() > .8 or dk[i, j] < 34 or any(math.hypot(x - q["x"], y - q["y"]) < 200 for q in falls) or any(w["side"] in "NW" and math.hypot(x - w["x"], y - w["y"]) < 110 for w in ways): continue
-        falls.append(dict(x=round(x), y=round(y), yaw=yaw, top=round(low + r.uniform(150, 215)), size=round(r.uniform(.8, 1.35), 2)))
-        if len(falls) >= 4: break
+        falls.append(dict(x=round(x), y=round(y), yaw=yaw, top=round(float(hn[i, j]) + r.uniform(150, 215)), size=round(r.uniform(.8, 1.35), 2)))
+        if len(falls) >= max(4, len(G) + 2): break
     for t in range(0 if G else 400 if not T or T['falls'] else 0):
         if r.random() < bw / (bw + bh): x, y, yaw = r.uniform(bx * 16 + 40, (bx + bw) * 16 - 40), by * 16 - 46, 0
         else: x, y, yaw = bx * 16 - 46, r.uniform(by * 16 + 40, (by + bh) * 16 - 40), 90
@@ -285,12 +306,13 @@ def main(n):
     for sd_, u_, z_ in NICHES.get(n, []): al, de = (X - u_, by * 16 - Y) if sd_ == "N" else (Y - u_, bx * 16 - X); h = np.where((np.abs(al) < 12) & (de > -4) & (de < 21), np.minimum(h, z_ - 9.0), h)
     gy, gx = np.gradient(h, RES); slope = np.hypot(gx, gy); at = lambda x, y: (min(S[0] - 1, max(0, int((y - y0 * 16) / RES))), min(S[1] - 1, max(0, int((x - x0 * 16) / RES))))
     pick = lambda mask, k, apart: _pick(np.argwhere(mask), k, apart / RES, r); place = lambda y, x: (round((x + .5) * RES + x0 * 16, 1), round((y + .5) * RES + y0 * 16, 1)); behind = G_back if G else (left > -30) | (over > -30)
-    near_ = (dk > 8) & (dk < 210); glow = [[*place(y, x), round(float(h[y, x]), 1), r.randint(0, 359), round(r.uniform(.7, 1.5), 2)] for y, x in pick(near_ & (slope < .55) & (h > LAKE + 3) & (h < low + 190) & (~front | (h < hn + 6)), round(T['glow'] * len(G or [0]) ** .7) if T else 46, 26)]
-    up = [[*place(y, x), round(float(h[y, x]) - 4, 1), r.randint(0, 359), round(r.uniform(7, 16), 1), round(r.uniform(22, 78), 1)] for y, x in pick((dk > 26) & (dk < 330) & (slope < .8) & behind & (not (T and T.get('cut'))) & (h > LAKE - 30) & (h < low + 150), 60, 24)] if not keep else []
+    L_ = hn if G else low      # rooms high above the lowest one have their mushrooms, vines and falls too (2026-12-27)
+    near_ = (dk > 8) & (dk < 210); glow = [[*place(y, x), round(float(h[y, x]), 1), r.randint(0, 359), round(r.uniform(.7, 1.5), 2)] for y, x in pick(near_ & (slope < .55) & (h > LAKE + 3) & (h < L_ + 190) & (~front | (h < hn + 6)), round(T['glow'] * len(G or [0]) ** .7) if T else 46, 26)]
+    up = [[*place(y, x), round(float(h[y, x]) - 4, 1), r.randint(0, 359), round(r.uniform(7, 16), 1), round(r.uniform(22, 78), 1)] for y, x in pick((dk > 26) & (dk < 330) & (slope < .8) & behind & (not (T and T.get('cut'))) & (h > LAKE - 30) & (h < L_ + 150), 60, 24)] if not keep else []
     up += [[*place(y, x), round(float(h[y, x]) - 4, 1), r.randint(0, 359), round(r.uniform(6, 12), 1), round(r.uniform(12, 30), 1)] for y, x in pick((dk > 50) & (dk < 330) & front & ~behind & (not (T and T.get('cut'))) & (h > LAKE - 60) & (h < LAKE + 8), 26, 34)]
     up = up[::T.get('thorns', 1)] if T else up      # fewer dripstones from below
     down = [[*place(y, x), round(low + max(0, hi - low - 90) + r.uniform(235, 300), 1), r.randint(0, 359), round(r.uniform(9, 22), 1), round(r.uniform(50, 135), 1)] for y, x in pick((deep > (12 if T and G else -20)) & (deep < 120) & (cut > .5), 40, 30)] if (not keep or hewn) and not (T and T.get('cut')) else []
-    vines = [[*place(y, x), round(float(h[y, x]), 1), round(math.degrees(math.atan2(-gx[y, x], -gy[y, x]))), round(r.uniform(24, 70), 1)] for y, x in pick((slope > 1.6) & (h > low + 40) & (h < low + 170) & (dk > 6) & (dk < 130) & behind, round(T['vines'] * len(G or [0]) ** .7) if T else 70, 20)] if not keep or hewn else []
+    vines = [[*place(y, x), round(float(h[y, x]), 1), round(math.degrees(math.atan2(-gx[y, x], -gy[y, x]))), round(r.uniform(24, 70), 1)] for y, x in pick((slope > 1.6) & (h > L_ + 40) & (h < L_ + 170) & (dk > 6) & (dk < 130) & behind, round(T['vines'] * len(G or [0]) ** .7) if T else 70, 20)] if not keep or hewn else []
     shaft = [[round(q["x"] + (0 if q["yaw"] == 0 else 40)), round(q["y"] + (40 if q["yaw"] == 0 else 0)), 1.0] for q in falls[:2]] + [[round((bx + bw * r.uniform(.35, .6)) * 16), round((by + bh * r.uniform(.35, .6)) * 16), .8]]
     more = {}
     if T:
@@ -306,6 +328,26 @@ def main(n):
             x, y = r.uniform(bx * 16 - 200, (bx + bw) * 16 + 160), r.uniform(by * 16 - 200, (by + bh) * 16 + 160); a_, b_ = at(x, y)
             if dk[a_, b_] > 40 and all(math.hypot(x - q[0], y - q[1]) > 120 for q in wisps): wisps.append([round(x), round(y), round(max(LAKE + 16, low - 40) + r.uniform(0, 60 if T.get('cut') else 24))])
         more = dict(look=T, name=look_of(n), low=low, hi=hi, wisps=wisps)
+    # Rocks with a dark way through them where a door in the south or east leads into a room that cannot be joined (a causeway into nothing before, user 2026-12-27: 'zeigt Wasser und nichts .. dann lieber dort ne Mauer und einen Durchgang'),
+    # and a wall of rock where a sign of the original hangs but the next room begins right behind (149).  own = the room it belongs to; joined = seen only from there
+    screens = []
+    if not keep and not abyss:
+        for w in ways:
+            if w["side"] in "SE" and not w["out"]:
+                b_ = w["box"]; ew = w["side"] == "E"; c_ = w["y"] if ew else w["x"]
+                pl_ = (b_[0] + b_[2]) if ew else (b_[1] + b_[3]); lo_, hi_ = int((c_ - w["wide"] / 2 - 32) // 16), int((c_ + w["wide"] / 2 + 32) // 16); door_ = range(int((c_ - w["wide"] / 2) // 16), int(math.ceil((c_ + w["wide"] / 2) / 16)))
+                if any(((pl_ + k, v) if ew else (v, pl_ + k)) in C and v not in door_ and not C[(pl_ + k, v) if ew else (v, pl_ + k)][3] for k in range(0, 3) for v in range(lo_, hi_ + 1)): print("  no rock at the door of %d: the floor of a neighbour lies there" % w["own"]); w["bare"] = 1; continue
+                screens.append(dict(own=w["own"], side=w["side"], plane=(b_[0] + b_[2]) * 16 if ew else (b_[1] + b_[3]) * 16, a=c_ - w["wide"] / 2 - 30, b=c_ + w["wide"] / 2 + 30, low=min(LAKE, w["z"] - 60) - 6, top=w["z"] + 64, thick=32, holes=[[c_, w["wide"], w["z"], 1]], signs=[], joined=0))
+        for m_, (ox, oy, oz) in (G or {n: (0, 0, 0)}).items():
+            Q = ALL_[m_] if G else D; b_ = BOX[m_]
+            for side in "NW":
+                got = [c for c in Q["cells"] if 0x11 <= c[4] <= 0x18 and (c[4] >= 0x15) == (side == "W") and not c[3]]
+                if not got or n in NICHES or _has_tablet(m_): continue
+                ns = side == "N"; along = [e for e in Q["exits"] if e["side"] == side and not int(e.get("stairs", 0))]; j_ = [e for e in along if G and joined(G, m_, e, ALL_)]
+                signs = [[(c[0 if ns else 1] + (ox if ns else oy)) * 16 + 8, 16 * c[2] + oz + 34] for c in got]; signs = signs[:1] if len({(q[1]) for q in signs}) == 1 and abs(signs[0][0] - signs[-1][0]) < 20 else signs
+                holes = [[sum(c[0 if ns else 1] for c in e["cells"]) / len(e["cells"]) * 16 + 8 + (ox if ns else oy) * 16, 16 * len(e["cells"]), e["z"] + oz, 0 if e in j_ else 1] for e in along]
+                screens.append(dict(own=m_, side=side, plane=(b_[1] if ns else b_[0]) * 16, a=(b_[0] if ns else b_[1]) * 16 - 8, b=(b_[0] + b_[2] if ns else b_[1] + b_[3]) * 16 + 4, low=min(16 * c[2] for c in Q["cells"]) + oz - 30, top=max(Q["box"][4] + oz, max(q[1] for q in signs) + 40), thick=15, holes=holes if j_ else [], signs=signs, joined=1) if j_ else
+                               dict(own=m_, side=side, plane=(b_[1] if ns else b_[0]) * 16, a=min(q[0] for q in signs) - 34, b=max(q[0] for q in signs) + 34, low=min(q[1] for q in signs) - 60, top=max(q[1] for q in signs) + 34, thick=20, holes=[], signs=signs, joined=0))
     lake = ["".join("." if abyss or hole[y, x] or ND_near(hole, y, x) else "~" for x in range(W)) for y in range(H)]
     if keep:
         more["halls"] = _halls(n); vines = [v for v in vines if v[2] > D["box"][4] + 40] if hewn else vines; top_ = max([t for q in more["halls"] for t in q["tops"]], default=0)
@@ -319,11 +361,14 @@ def main(n):
     for m_, (ox, oy, oz) in (G or {n: (0, 0, 0)}).items():      # the same cave, seen from each of its rooms
         ux, uy = ox * 16, oy * 16; at_ = lambda l, *z: [[round(q[0] - ux, 1), round(q[1] - uy, 1)] + [round(q[2] - oz, 1)] * bool(z) + q[2 + bool(z):] for q in l]
         J = dict(more, abyss=int(abyss), res=RES, x=x0 * 16 - ux, y=y0 * 16 - uy, w=S[1], h=S[0], lake=LAKE - oz, water=lake, falls=[dict(q, x=q["x"] - ux, y=q["y"] - uy, top=q["top"] - oz) for q in falls], glow=at_(glow, 1), up=at_(up, 1), down=at_(down, 1), vines=at_(vines, 1), shafts=at_(shaft), posts=at_(posts, 1),
-                 box=[bx * 16 - ux, by * 16 - uy, (bx + bw) * 16 - ux, (by + bh) * 16 - uy], mouths=[[round({"W": (w["box"][0] * 16 if w["x"] < w["box"][0] * 16 + 40 else w["x"] - 24) - 13, "E": (w["box"][0] + w["box"][2]) * 16 + 13}.get(w["side"], w["x"]) - ux, 1), round({"N": (w["box"][1] * 16 if w["y"] < w["box"][1] * 16 + 40 else w["y"] - 24) - 13, "S": (w["box"][1] + w["box"][3]) * 16 + 13}.get(w["side"], w["y"]) - uy, 1), w["z"] - oz, w["side"], w["wide"], w["out"]] for w in ways if not keep and (w["side"] in "NW" or w["out"])],
+                 box=[bx * 16 - ux, by * 16 - uy, (bx + bw) * 16 - ux, (by + bh) * 16 - uy], mouths=[[round({"W": (w["box"][0] * 16 if w["x"] < w["box"][0] * 16 + 40 else w["x"] - 24) - 13, "E": (w["box"][0] + w["box"][2]) * 16 + (13 if w["out"] else 27)}.get(w["side"], w["x"]) - ux, 1), round({"N": (w["box"][1] * 16 if w["y"] < w["box"][1] * 16 + 40 else w["y"] - 24) - 13, "S": (w["box"][1] + w["box"][3]) * 16 + (13 if w["out"] else 27)}.get(w["side"], w["y"]) - uy, 1), w["z"] - oz, w["side"], w["wide"], w["out"]] for w in ways if not keep and not w.get("bare")],
+                 slabs=[[x - ox, y - oy, z - oz, int((x, y) in C)] for (x, y), z in fill.items()],
+                 screens=[dict(q, plane=q["plane"] - (uy if q["side"] in "NS" else ux), a=q["a"] - (ux if q["side"] in "NS" else uy), b=q["b"] - (ux if q["side"] in "NS" else uy), low=q["low"] - oz, top=q["top"] - oz, holes=[[h_[0] - (ux if q["side"] in "NS" else uy), h_[1], h_[2] - oz, h_[3]] for h_ in q["holes"]], signs=[[h_[0] - (ux if q["side"] in "NS" else uy), h_[1] - oz] for h_ in q["signs"]]) for q in screens],
+                 open=[[e["to"], e["cells"][0][0], e["cells"][0][1], int(any(q["own"] == m_ and q["side"] == e["side"] and q["joined"] for q in screens)), between(G, m_, e, ALL_)] for e in (ALL_[m_]["exits"] if G else []) if joined(G, m_, e, ALL_)],
                  next=[[k, v[0] * 16 - ux, v[1] * 16 - uy, v[2] - oz] for k, v in (G or {}).items() if k != m_])
         if T: J.update(low=low - oz, hi=hi - oz, wisps=at_(more["wisps"], 1))
         if keep and beside(n): J.update(next=beside(n), apart=1, near=[[b[0] * 16 + q[1], b[1] * 16 + q[2], (b[0] + b[2]) * 16 + q[1], (b[1] + b[3]) * 16 + q[2]] for q in beside(n) for b in [json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % q[0])))["box"]]])
-        if not keep: J["walk"] = _drawn(m_, json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % m_))))
+        if not keep: J["walk"] = _drawn(m_, json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % m_)))) + [[x - ox, y - oy, round((z - oz) / 16)] for (x, y), z in fill.items()] + ends[m_]
         (h - oz).astype("<f2").tofile(os.path.join(o, "dun%d.bin" % m_)); json.dump(J, open(os.path.join(o, "dun%d.json" % m_), "w"))
     print("  opened %d drawn cells" % len(more.get("walk", []))) if more.get("walk") else None
     print("cavern %d: %d x %d texels, heights %.0f .. %.0f, falls %d, mushrooms %d, dripstones %d + %d, vines %d, ways %d, fires %d" % (n, S[1], S[0], h.min(), h.max(), len(falls), len(glow), len(up), len(down), len(vines), len(ways), len(posts)))
@@ -365,6 +410,9 @@ def _drawn(n, D, bridges=False):      # what is drawn as floor beside a way but 
     for _ in range(3):
         new = {q: h for q, h in full.items() if q not in edge and any(edge.get((q[0] + a, q[1] + b)) == h for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))}; edge.update(new); out += [[x, y, h] for (x, y), h in new.items()]
     return out
+def _has_tablet(n):      # is the sign part of the floor model already (thieves)?
+    f = next((f for d in ("dungeon_rooms", "brunnen_rooms", "see_rooms", "mine_rooms", "labyrinth_rooms") for f in [os.path.join(ASSETS, d, "Dun%d_Floor.glb" % n)] if os.path.exists(f)), None)
+    return bool(f) and b"tablet" in open(f, "rb").read(400000)
 def _halls(n):      # what is built on top of the drawn walls in the north and west, measured from their models: per wall the plane, where it begins and ends, how high it is in every 8 units (steps and gaps are bricked up to one line)
     import struct
     out = []

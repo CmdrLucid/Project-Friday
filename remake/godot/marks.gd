@@ -40,7 +40,11 @@ func start(owner_) -> void:
 				add_child(n)
 				for q in g._meshes(n): q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				frames.append(n)
-				if g.cave != null and not g.cave.keeps(g.number, g.assets_base): _torches(n, a, e, wide)
+				if g.cave != null and not g.cave.keeps(g.number, g.assets_base):
+					var had := get_children()
+					_torches(n, a, e, wide)
+					if g.cave.open_ways(g.number).any(func(q): return int(q[0]) == int(e.to) and int(q[3]) == 1):      # it stands in a wall that is only seen from this room
+						for q in [n] + get_children().filter(func(k): return not k in had): g.cave.with_wall.append([int(g.number), q])
 		w.frames = frames
 
 # In the caves the light beside a door hangs on the arch itself (user 2026-12-27: no lanterns on stalagmites, 'auch in anderen Labyrinthen')

@@ -355,7 +355,7 @@ func tick(g) -> void:
 					if nth >= 0: continue
 				if int(e.to) == int(arg.get_slice(",", 0)) and (e.zone[0] > -9000.0 or e.has("hole")):
 					var zone: Array = e.get("hole", e.zone)
-					var on := 1.3 if g.has_method("_joined") and g._joined(e) else 0.5      # into a room that is set up beside: a few steps more, the change is at 8 units behind the door
+					var on: float = 1.3 + 0.5 * g._own_way(e) if g.has_method("_joined") and g._joined(e) else 0.5      # into a room that is set up beside: a few steps more, the change is at 8 units behind the door
 					jobs[0] = "way:%.2f,%.2f" % [e.at[0] / 16.0 - 0.01, e.at[1] / 16.0]
 					jobs.insert(1, "door:%.2f,%.2f" % [(zone[0] + zone[2] / 2.0) / 16.0 - e.dir[0] * on, (zone[1] + zone[3] / 2.0) / 16.0 - e.dir[1] * on])
 					n = 0
@@ -397,6 +397,15 @@ func tick(g) -> void:
 				while hunt.size() > 2 and at.distance_to((Vector2(hunt[1]) + Vector2(0.5, 0.5)) * 16.0) < 4.0: hunt.pop_front()
 				if hunt.size() > 2: to = (Vector2(hunt[1]) + Vector2(0.5, 0.5)) * 16.0 - at
 				_steps(g, to, 1 if stuck > 6 and stuck % 16 < 3 else 0)
+		"unlock":                          # opens every door, gate and grate of this room and of those beside it
+			var all: Array = g.things.duplicate()
+			for k in g.get("rooms_here") if "rooms_here" in g else {}: all.append_array(g.rooms_here[k].things)
+			for d in all:
+				if not d.get("door", false) and not int(d.type) in [56, 81, 103, 104, 108, 199]: continue
+				d.on = false
+				d.gone = true
+				d.prog = []
+			_done(g, "")
 		"exits":
 			for e in g.data.exits: print("EXIT %d at %s zone %s dir %s z %s joined %s" % [int(e.to), e.at, e.zone, e.dir, e.z, g._joined(e)])
 			_done(g, "")

@@ -69,6 +69,13 @@ def void(P): return own(P, _n("void"), lambda: G.material(_n("void"), np.full((8
 def spike():
     n = 64; v = np.mgrid[0:n, 0:n][0] / n; a, b = TONE[hot]["spike"]; r = np.random.default_rng(3); c = np.array(a, float) * (1 - v)[..., None] + np.array(b, float) * v[..., None]; return G.material(_n("spike"), c * (1 + r.normal(0, .04, (n, n)))[..., None], .35)
 
+ladders = []      # (x, y, along x?, low, top) in the room, set by the builder: behind a ladder the rock is flat, else it stood out over the rungs (user 2026-12-27: 'die Leitern verschwinden teilweise in der Wand')
+def _bare(w):      # how much of its relief the rock keeps at this place: 0 behind a ladder
+    k = 1.0
+    for x, y, ns, low, top in ladders:
+        along, off = (w.x - x, w.y + y) if ns else (w.y + y, w.x - x)
+        if abs(off) < 5 and low - 6 < w.z < top + 20: k = min(k, min(1.0, max(0.0, (abs(along) - 9.5) / 6.0)))
+    return k
 def cliff(P, M, L, z0, z1, u=0.0):
     """an upright face L long, front y = 0 of M: broken rock with real relief, finer near the top, coarse down in the dark; its ends run back to the corner"""
     F = field()["mesh"]; s = rock(P); at = lambda a, b: float(F[int(b % S * PX) % N, int(a % S * PX) % N]); n = max(1, round(L / 3.4)); Z = [z1]
@@ -76,7 +83,7 @@ def cliff(P, M, L, z0, z1, u=0.0):
     rows = []
     for z in Z:
         k = min(1.0, .25 + (z1 - z) / 7.0); row = []
-        for i in range(n + 1): x = L * i / n; e = min(1.0, .12 + min(x, L - x) / 4.5); row.append((M @ V3((x, -(at(u + x, z) - .9) * k * e, z)), ((u + x) / S, z / S)))
+        for i in range(n + 1): x = L * i / n; e = min(1.0, .12 + min(x, L - x) / 4.5); row.append((M @ V3((x, -(at(u + x, z) - .9) * k * e * _bare(M @ V3((x, 0, z))), z)), ((u + x) / S, z / S)))
         rows.append(row)
     for a, b in zip(rows, rows[1:]):
         for i in range(n): P.face([b[i][0], b[i + 1][0], a[i + 1][0], a[i][0]], [b[i][1], b[i + 1][1], a[i + 1][1], a[i][1]], s)

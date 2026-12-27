@@ -1226,9 +1226,9 @@ func _update_bird(dt: float) -> void:
 	if bird.island: bird.island.position = Vector3(22.0 - 0.8 * t, (SEA_LOW + 3.0) / CELL, -205.0 + 4.0 * t)
 	if home: home.position = Vector3(-40.0 - 0.8 * t, (SEA_LOW - 2.0) / CELL, 190.0 + 4.0 * t)
 	if bird.node_ap: bird.node_ap.speed_scale = 0.9 + 0.2 * sin(t * 0.7)
-	# from behind over his shoulder with the island ahead, then round his left side to the head of the bird
-	var k2 := smoothstep(4.5, 17.0, t)
-	var a := lerpf(-0.42, -2.35, k2)
+	# first his face with the coast they come from behind him, then round his left side until the island comes into sight ahead (user 2026-12-27: 'zuerst von vorne auf Nigel .. dass die Insel dann erst ins Blickfeld kommt')
+	var k2 := 1.0 - smoothstep(3.0, 11.5, t)
+	var a := lerpf(-0.42, -2.55, k2)
 	var far := lerpf(9.6, 9.0, k2) - 1.6 * sin(PI * k2)
 	cam.position = x.origin + Vector3(sin(a) * far, lerpf(6.6, 4.3, k2), cos(a) * far)
 	if OS.get_environment("LANDSTALKER_GODOT_NEAR") != "":      # test aid: round the rider, close

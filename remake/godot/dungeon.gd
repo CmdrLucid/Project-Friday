@@ -55,6 +55,8 @@ func _read_room() -> void:
 		opened[Vector2i(int(q[0]), int(q[1]))] = true
 		cells[Vector2i(int(q[0]), int(q[1]))] = [float(q[2]) * 16.0, false]
 		floor_kind[Vector2i(int(q[0]), int(q[1]))] = 0
+	var ours := {}                          # stairs and slabs of our own behind a door (cavern.py slabs)
+	for q in Cavern.slabs(number, _out_path(1).get_base_dir().get_base_dir()): ours[Vector2i(int(q[0]), int(q[1]))] = true
 	var out := []
 	for e in data.exits:
 		var q: Array = e.cells
@@ -69,12 +71,13 @@ func _read_room() -> void:
 			for k in 4:                       # the floor of the way through the wall and beyond it, for the last steps in the dark
 				for c in q:
 					var at := Vector2i(int(c[0]), int(c[1])) + Vector2i(-to) * (k + 1 if e.side in ["N", "W"] else k)
+					if ours.has(at): continue
 					if not cells.has(at) or cells[at][1] or opened.has(at) and cells[at][0] > float(e.z) + 8.0:      # the way through a door goes before a wall opened by the cave (338 north)
 						cells[at] = [float(e.z), false]
 						passage[at] = float(e.z)
 		var zone := r.grow_individual(-2.0 if to.x != 0 else 0.0, -2.0 if to.y != 0 else 0.0, -2.0 if to.x != 0 else 0.0, -2.0 if to.y != 0 else 0.0)
 		var m := r.get_center()
-		out.append({"to": int(e.to), "at": [m.x, m.y], "dir": [to.x, to.y], "zone": [zone.position.x, zone.position.y, zone.size.x, zone.size.y], "z": float(e.z), "stairs": int(e.stairs), "passes": passes, "key": e.key, "side": e.side})
+		out.append({"to": int(e.to), "at": [m.x, m.y], "dir": [to.x, to.y], "cells": q, "zone": [zone.position.x, zone.position.y, zone.size.x, zone.size.y], "z": float(e.z), "stairs": int(e.stairs), "passes": passes, "key": e.key, "side": e.side})
 	data.exits = out
 	data["houses"] = []
 
@@ -884,6 +887,11 @@ var rooms_here := {}                   # number -> its values while he is not in
 var arches_up: Array = []              # doors between rooms of one cave whose arch stands already: [room, room, place in the picture]
 func arch_stands(e: Dictionary) -> bool:
 	if cave == null or not cave.info.has("next"): return false
+	# where two rooms go into each other without a wall no arch stands about by itself (user 2026-12-27); with a wall (cavern.py screens) or a door leaf it has something to hold
+	var c: Array = e.cells[0] if e.has("cells") and not e.cells.is_empty() else []
+	for q in cave.open_ways(number):
+		if int(q[0]) != int(e.to) or not c.is_empty() and (int(q[1]) != int(c[0]) or int(q[2]) != int(c[1])): continue
+		if int(q[3]) == 0 and not things.any(func(d): return d.door and Vector2(d.pos.x - e.at[0], d.pos.y - e.at[1]).length() < 44.0 and absf(d.pos.z - float(e.z)) < 24.0): return true
 	var at := Vector3(e.at[0] - ORIGIN.x, float(e.z) + FLOOR, e.at[1] - ORIGIN.y)
 	if arches_up.any(func(q): return q[0] == int(e.to) and q[1] == number and Vector2(q[2].x - at.x, q[2].z - at.z).length() < 52.0 and absf(q[2].y - at.y) < 20.0): return true
 	arches_up.append([number, int(e.to), at])
@@ -894,10 +902,14 @@ func _joined(e: Dictionary) -> bool:      # does this door lead straight into a 
 	if rooms_here.is_empty() or int(e.stairs) != 0 or not rooms_here.has(int(e.to)): return false
 	if not e.has("joined"):
 		var way: Vector3 = lies_at[int(e.to)] - lies_at[number]
-		e.joined = rooms_here[int(e.to)].data.exits.any(func(q): return int(q.to) == number and int(q.stairs) == 0 and Vector2(q.dir[0], q.dir[1]).dot(Vector2(e.dir[0], e.dir[1])) < -0.5 and Vector2(q.at[0] + way.x - e.at[0], q.at[1] + way.y - e.at[1]).length() < 52.0 and absf(float(q.z) + way.z - float(e.z)) < 20.0)
+		e.joined = rooms_here[int(e.to)].data.exits.any(func(q): return int(q.to) == number and int(q.stairs) == 0 and Vector2(q.dir[0], q.dir[1]).dot(Vector2(e.dir[0], e.dir[1])) < -0.5 and Vector2(q.at[0] + way.x - e.at[0], q.at[1] + way.y - e.at[1]).length() < 52.0 + 16.0 * _own_way(e) and absf(float(q.z) + way.z - float(e.z)) < 20.0 + 16.0 * _own_way(e))
 	return e.joined
 func _version_beside(n: int) -> int: return n      # areas/nole.gd: which version of a room stands beside this one
-func _door_deep(_e: Dictionary) -> float: return 8.0      # so far behind the middle of the door the next room begins
+func _own_way(e: Dictionary) -> float:     # cells of our own between this door and that of the next room (cavern.py "open")
+	if cave == null or not e.has("cells") or e.cells.is_empty(): return 0.0
+	for q in cave.open_ways(number): if int(q[0]) == int(e.to) and int(q[1]) == int(e.cells[0][0]) and int(q[2]) == int(e.cells[0][1]) and q.size() > 4: return float(q[4])
+	return 0.0
+func _door_deep(e: Dictionary) -> float: return (8.0 if e.dir[0] < 0 or e.dir[1] < 0 else -4.0) + 8.0 * _own_way(e)      # so far behind the middle of the door the next room begins; in the north and west that middle lies two cells out: a ledge of two cells was too short, he stood over its edge and could not move (273 -> 271, 2026-12-27)
 func _set_up_beside() -> void: pass        # areas: what else a room needs when it is set up beside the one he is in
 func _went_over(_from: int) -> void: pass
 
@@ -1036,7 +1048,7 @@ func _step_over() -> bool:
 		var by := Vector2(pos.x, pos.y) - Vector2(e.at[0], e.at[1])
 		var dir := Vector2(e.dir[0], e.dir[1])
 		if by.dot(dir) > -_door_deep(e) or absf(by.dot(Vector2(-dir.y, dir.x))) > 40.0: continue
-		if absf(pos.z - float(e.z)) > 40.0: continue      # he walks over or under that door (the gallery of the crypt runs over the doors of 657 658 659: he fell into them, user 2026-12-27)
+		if absf(pos.z - float(e.z)) > 40.0 + 16.0 * _own_way(e): continue      # he walks over or under that door (the gallery of the crypt runs over the doors of 657 658 659: he fell into them, user 2026-12-27)
 		var t := Time.get_ticks_usec()
 		var from := number
 		var way: Vector3 = lies_at[to] - lies_at[from]

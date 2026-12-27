@@ -6,7 +6,7 @@ import cavekit as C, shrinekit as S, thieveskit as TK, labyrinthkit as L
 Q = importlib.util.spec_from_file_location("area_thieves", os.path.join(os.path.dirname(os.path.abspath(__file__)), "thieves.py")); T = importlib.util.module_from_spec(Q); Q.loader.exec_module(T)
 Rz = lambda a: Matrix.Rotation(a, 4, "Z")
 def build(g):
-    D, H, ROOM = g["D"], g["H"], g["ROOM"]; L.hot = int(D["hot"]); real = g["save"]
+    D, H, ROOM = g["D"], g["H"], g["ROOM"]; L.hot = int(D["hot"]); L.ladders[:] = [(l["x"], l["y"], not l["dir"][0], l["low"], l["top"]) for l in D["ladders"]]; real = g["save"]
     C.stone_face = L.cliff; C.rim = L.rim; C.edge_mat = L.edge; C.floor_mat = L.moss; C.crag_mat = lambda P: L.pillar(P, 0); C.void = L.void; S.spikes = L.spikes
     T.plate_mat = lambda P, G_, kd: L.ice(P) if kd == "g" else L.moss(P); T.decor = lambda *a: None
     def save(P, marks=()):

@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from cavern import look_of
 ROOMS = os.path.join(HERE, "..", "rooms"); STEP = {"N": (0, -1), "S": (0, 1), "W": (-1, 0), "E": (1, 0)}; BACK = {"N": "S", "S": "N", "W": "E", "E": "W"}
 R = {}
-for n in range(785):
+for n in list(range(785)) + list(range(803, 808)):
     f = os.path.join(ROOMS, "dun%d.json" % n)
     if os.path.exists(f): R[n] = json.load(open(f))
 def area(n): return look_of(n) or ("falls" if 174 <= n <= 182 else "other")

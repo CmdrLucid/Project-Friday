@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1152
-  - 856 entries, newest at the END; the last 12: 1140 (2026-12-27, remake) That a line is in the code...; 1141 (2026-12-27, remake) A new function in acts.gd...; 1142 (2026-12-27, remake) Never judge a scene by "it...; 1143 (2026-12-27, remake) What stays in memory over...; 1144 (2026-12-27, remake) A rule for a few (turn awa...; 1145 (2026-12-27, remake) A new constant in training...; 1146 (2026-12-27, Deck) pkill -f / pgrep -f with a p...; 1147 (2026-12-27, remake) A recording of the "origin...; 1148 (2026-12-27, remake) Headless runs for sound or...; 1149 (2026-12-27, remake) "Works here" says nothing...; 1150 (2026-12-27, remake) A type that is a figure in...; 1151 (2026-12-27, remake) Colours of figures belong...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1154
+  - 858 entries, newest at the END; the last 12: 1142 (2026-12-27, remake) Never judge a scene by "it...; 1143 (2026-12-27, remake) What stays in memory over...; 1144 (2026-12-27, remake) A rule for a few (turn awa...; 1145 (2026-12-27, remake) A new constant in training...; 1146 (2026-12-27, Deck) pkill -f / pgrep -f with a p...; 1147 (2026-12-27, remake) A recording of the "origin...; 1148 (2026-12-27, remake) Headless runs for sound or...; 1149 (2026-12-27, remake) "Works here" says nothing...; 1150 (2026-12-27, remake) A type that is a figure in...; 1151 (2026-12-27, remake) Colours of figures belong...; 1152 (2026-12-27, remake) A test that puts him somew...; 1153 (2026-12-27, remake) Whoever changes rooms by p...
 
 <!-- /TOC -->
 
@@ -1149,3 +1149,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-27, remake) "Works here" says nothing for a player: files the game loads by names put together in code (name + "_n.png") are in no list. Build an empty folder from git + ROM, start the EXPORTED program with it and look at pictures (white walls of the labyrinth).
 - (2026-12-27, remake) A type that is a figure in one area and a thing in another (53, the raft of the duke) must not go into the common list PEOPLE: every raft of the dungeons sank under him, and no scene test noticed because the talk went on. A ride counts as tested when he ARRIVES.
 - (2026-12-27, remake) Colours of figures belong to the ROOM in the original (palette line in the record of the figure, `romsprite.sprite_palettes`), not to the type: where a text speaks of colours look at the palette line.
+- (2026-12-27, remake) A test that puts him somewhere: START takes the CELL and adds half; half a cell off he fell beside narrow ledges and 60 good doors looked broken. Lay a failure beside the old state first.
+- (2026-12-27, remake) Whoever changes rooms by place alone must also look at the HEIGHT (gallery over doors: he fell into the room below), and must land him wholly on the floor of the other room (a ledge of two cells was too short).
