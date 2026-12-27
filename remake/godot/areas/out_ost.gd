@@ -100,7 +100,7 @@ func _process(dt: float) -> void:
 		d.node.global_position = world.to_global(_at(p.x, p.y, p.z + (d.tall / 2.0 if d.type in ROLLS else 0.0)))
 		if not d.type in ROLLS: d.node.rotation.y = d.face
 
-# ---- the swamp (443 444): wading costs half a heart every second (HandleFloorSwamp, gamelogic4.asm: strength $0100 while he stands on it, as spikes) -----------------------------------------------
+# ---- the swamp (443 444): wading costs a heart every second (HandleFloorSwamp, gamelogic4.asm: strength $0100 while he stands on it, as spikes) -----------------------------------------------
 var mud := {}
 func _add_people(base: String) -> void:
 	mud = {}
@@ -125,8 +125,8 @@ func _update_npcs() -> void:
 	if not mud.is_empty() and grounded and talk_mode == "" and pos.z < 1.0 and mud.has(Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))):
 		_hurt({"pos": pos + Vector3(sin(facing), cos(facing), 0) * 4.0, "type": -16, "kind": "thing", "stats": [0, 1, 0]})
 
-func _power(d: Dictionary) -> int:         # balls of spikes, the swamp: strength of the ROM's table, one = half a heart (as in dungeon.gd)
-	return int(d.stats[1]) * 128 if d.kind == "thing" else super(d)
+func _power(d: Dictionary) -> int:         # balls of spikes, the swamp: strength of the ROM's table, one = one heart (as in dungeon.gd)
+	return int(d.stats[1]) * 256 if d.kind == "thing" else super(d)
 
 # ---- the heap of bones in the swamp (443, type 143): ghosts come out of it as long as it lies there (CheckRespawnGhost, ghostgen.asm); it does nothing itself -------------------------------
 const HEAP := 143

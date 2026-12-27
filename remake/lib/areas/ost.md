@@ -5,7 +5,7 @@ Robot runs headless on a trial land of ALL rooms of the area; helpers in `lktest
 reach which), karte.py (walk map of a room), umweg2.py (what the drawn land allows and the original does not), film.sh / filmd.sh / fps.sh (invisible pictures, frame rate).
 | group | rooms | state |
 |---|---|---|
-| 1 | 443 444 441, hut 480 | done and proven: borders both ways incl. 447, platforms, crates, mud (half a heart a second), ghosts out of the bones; hut in and out |
+| 1 | 443 444 441, hut 480 | done and proven: borders both ways incl. 447, platforms, crates, mud (a heart a second), ghosts out of the bones; hut in and out |
 | 2 | 638 639 640 645 | done and proven: back door shut without key (7.6), 638 <-> 639 <-> 640, fountain dry only after 14.1, tunnel 638 <-> 645 <-> 460 with its ladder.  Button of 640: proven by area kerker |
 | 3 | 460 506 540 521 500 507 520 519 | done and proven: all borders both ways; 460 north shut by the sacred trees until the Axe Magic fells them (46.5 46.6); chest 500; 519 -> 484 only prepared (area destel) |
 | 4 | 556 557 571 558 559 569 570 573 572, 560 .. 568 | done and proven: all borders both ways, all 18 vines, all scenes, chests 560 566 (after switch 50.6) 570 571 (after its enemies); 569 -> 532 (cave) not built |

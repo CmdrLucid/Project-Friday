@@ -724,7 +724,7 @@ func _push_doors() -> void:
 
 # ---- fighters ----------------------------------------------------------------------------------------------------------
 func _power(d: Dictionary) -> int:
-	return int(d.stats[1]) * 128 if d.kind == "thing" else super(d)
+	return int(d.stats[1]) * 256 if d.kind == "thing" else super(d)
 
 func _down(d: Dictionary) -> bool:
 	return d.get("calm", false) or d.has("script") and not d.script.is_empty() or super(d)
