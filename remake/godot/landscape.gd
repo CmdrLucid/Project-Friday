@@ -437,6 +437,13 @@ static func of(room: int, assets: String):
 # A bush shuts the whole cell it stands on, but it was planted up to half a cell beside the middle: at its empty side he hung on nothing, and jumped upon it he stood in the air (630 at 45, 30; every third bush of the
 # island, user 2026-12-27).  So it stands within two units of the middle of its cell.  Done when the land is read: the island need not be built anew.
 const BESIDE := 2.0
+# cells of the map (16 units, the whole island) on which a fir stands: nobody ever stands on one (user 2026-12-27: 'auf Tannen soll man nicht laufen koennen'), bushes he may jump on
+var firs_ := {}
+func fir_at(k: Vector2i) -> bool:
+	if firs_.is_empty():
+		for q in info.plants.get("pine", []): firs_[Vector2i(floori(q[0] / 16.0), floori(q[1] / 16.0))] = true
+	return firs_.has(k)
+
 # rooms/bushes.json: cells that are shut in the map of the original although nothing was drawn there (tools/find_unseen.py --bushes): [x, y, height of the ground] by room
 static var bushes_ = null
 static func more_bushes() -> Dictionary:

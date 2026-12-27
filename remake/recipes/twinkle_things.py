@@ -62,6 +62,29 @@ def house(kind, seed):
     for x_, y_, h_ in ((-14.6, -8.6, 4.6), (-17.6, -7.2, 3.0), (15.4, -8.4, 3.6), (18.0, -9.2, 5.2)):
         P.tube([V3((x_, y_, -.4)), V3((x_ + .3, y_ - .2, h_ * .6)), V3((x_, y_, h_))], [.75, .55, .5], ring[2], 9); P.lathe((x_, y_, h_ - .5), [(.4, .1), (2.0, 0), (2.2, .4), (1.8, 1.4), (1.0, 2.1), (.05, 2.3)], lamp, 16)
     return P
+def hole(seed=31):
+    """Twinkle_Hole: the way down to the village in the wood above it (461, user 2026-12-27: 'es ist kein Eingang zu sehen'; the original shows none, this is OURS): a round shaft with a ring of mossy stones, the ends of the ladder of
+    462, two arched stems with the bell flowers of the sisters (rose and sky) over it, mushrooms that glow.  Origin = middle of the shaft on the ground round it; the ladder stands at the back (+y = north)."""
+    P = Piece("Twinkle_Hole", seed); g = np.random.default_rng(seed); r0 = 10.4; moss = plain(P, "tw_moss", (70, 112, 44), .95, 0, .16, 701); ring = [plain(P, "tw_ring%d" % k, c, .9, 0, .13, 703 + k) for k, c in enumerate(((124, 144, 134), (102, 126, 110), (146, 162, 144)))]
+    inner = plain(P, "tw_shaft", (58, 66, 54), .95, 0, .16, 720); dark = plain(P, "tw_dark", (7, 9, 12), 1.0, 0, 0, 721); wood = plain(P, "tw_ladder", (206, 134, 62), .75, 0, .14, 722); stem = plain(P, "tw_stem", (66, 104, 48), .8, 0, .1, 714); lit = plain(P, "tw_window", (255, 214, 140), .5, 0, 0, 712, glow=((255, 170, 70), .9)); leaf = [plain(P, "tw_leaf%d" % k, c, .75, 0, .12, 715 + k) for k, c in enumerate(((62, 116, 46), (88, 142, 58), (48, 92, 44)))]
+    E = np.linspace(0, tau, 33); P.grid([[V3((r0 * k * math.cos(e), r0 * k * math.sin(e), z)) for e in E[::-1]] for z, k in ((1.0, 1.0), (-6, .98), (-13.4, .95))], [[(4 * e / tau, z / 16) for e in E] for z in (0, -.4, -.85)], inner, True)
+    P.face([V3((r0 * math.cos(e), r0 * math.sin(e), -12.6)) for e in E[:-1]], [(0, 0)] * 32, dark)
+    n = 13
+    for k in range(n):                                  # the ring of stones; lower where he steps in (north, where the ladder is)
+        e = tau * (k + .5) / n + math.pi / 2; low = .62 if abs((k + .5) - 0) < 1.2 or abs((k + .5) - n) < 1.2 else 1.0; r = g.uniform(2.7, 3.4); P.blob(((r0 + 2.0) * math.cos(e), (r0 + 2.0) * math.sin(e), .9 * low), r, ring[k % 3], (1.02, 1.02, .92 * low), 13, 8, .09)
+        if low == 1.0 and g.random() < .7: P.blob(((r0 + 2.1) * math.cos(e), (r0 + 2.1) * math.sin(e), 2.7), r * .72, moss, (1.15, 1.1, .5), 9, 5, .16)
+    for x_ in (-4.6, 4.6): P.tube([V3((x_, r0 - 1.9, -12.5)), V3((x_, r0 - 1.7, 0)), V3((x_, r0 - 1.5, 15.5))], 1.05, wood, 9); P.blob((x_, r0 - 1.5, 15.7), 1.25, wood, (1, 1, .8), 9, 6)
+    for z in (-11.0, -6.6, -2.2, 2.2, 6.6, 11.0): P.tube([V3((-4.6, r0 - 1.7, z)), V3((4.6, r0 - 1.7, z))], .8, wood, 8)
+    for side, kind, high, back in ((-1, "Rose", 29.0, 1.0), (1, "Sky", 25.0, 13.0)):      # bell flowers beside the shaft, one for each sister; behind it as the lens stands (south east), so that hole and ladder are seen
+        lamp = plain(P, "tw_lamp_" + kind, LAMP[kind], .45, 0, 0, 713, glow=(LAMP[kind], .55)); x0 = side * (r0 + (5.0 if side < 0 else 1.0)); T = np.linspace(0, 1, 13); path = [V3((x0 - side * (1.6 * math.sin(math.pi * t) * -1 + 5.5 * t ** 2.4), back - 1.5 * t, high * math.sin(t * math.pi * .56))) for t in T]; P.tube(path, [1.15 - .7 * t for t in T], stem, 8)
+        bx, by, bz = path[-1].x, path[-1].y, path[-1].z - 1.6; P.lathe((bx, by, bz - 7.6), [(4.3, 0), (3.6, 1.0), (3.0, 2.8), (2.7, 5.0), (2.1, 6.9), (1.1, 8.2), (.05, 8.6)], lamp, 22); P.blob((bx, by, bz - 6.4), 1.35, lit, (1, 1, 1.3), 12, 8)
+        for e in np.linspace(0, tau, 6)[:-1]: P.blob((bx + 1.5 * math.cos(e), by + 1.5 * math.sin(e), bz + .5), 1.3, leaf[1], (1.0, 1.0, .5), 8, 6)
+        for k, t in enumerate((.12, .28, .46)): q = path[int(t * 12)]; P.blob((q.x + side * (2.2 - 4.4 * (k % 2)), q.y, q.z + .6), 2.3, leaf[k], (1.25, .55, .32), 9, 5)
+    cap = [plain(P, "tw_lamp_" + k, LAMP[k], .45, 0, 0, 713, glow=(LAMP[k], .55)) for k in ("Gold", "Leaf")]; pale = plain(P, "tw_ring2", (146, 162, 144), .9, 0, .13, 705)
+    for k, (x_, y_, h_) in enumerate(((-13.6, -9.8, 5.4), (-16.6, -7.2, 3.4), (-9.0, -14.6, 3.6), (16.2, 8.0, 4.4), (18.4, 5.0, 3.0), (-15.8, 10.6, 3.8), (-12.6, 14.0, 5.0))):
+        P.tube([V3((x_, y_, -.6)), V3((x_ + .3, y_ - .2, h_ * .6)), V3((x_, y_, h_))], [.95, .7, .6], pale, 9); P.lathe((x_, y_, h_ - .5), [(.4, .1), (2.4, 0), (2.7, .5), (2.2, 1.7), (1.2, 2.5), (.05, 2.8)], cap[k % 2], 16)
+    return P
+if not ONLY or "Twinkle_Hole" in ONLY.split(","): P = hole(); o = P.build(44); G.export(o, P.name); objs.append(o)
 for n, k in enumerate(("Rose", "Sky", "Gold", "Leaf")):
     if ONLY and "Fairy_House_" + k not in ONLY.split(","): continue
     P = house(k, 11 + n); o = P.build(44); G.export(o, P.name); objs.append(o)

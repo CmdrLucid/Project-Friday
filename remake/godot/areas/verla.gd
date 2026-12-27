@@ -9,6 +9,7 @@ const HOUSES := [["Rose", Vector3(96, 242, 48), 90.0, Color(1.0, 0.50, 0.68)], [
 func _init() -> void:
 	super()
 	forms[98] = "road_things/Landslide_Rock"
+	forms[EKEEKE] = "massan_items/EkeEke"
 	fighters[56] = "monsters/Mushroom_Black.glb"
 	fighters[31] = "monsters/Knight_Gold.glb"
 	PEOPLE[FAIRY] = ["friday/anim02/Friday.glb", 14]
@@ -61,27 +62,28 @@ func _add_thing(base: String, e: Dictionary) -> void:
 	if int(e.type) != EKEEKE:
 		super(base, e)
 		return
-	if _flag("twinkle_%d" % int(e.i)): return      # three EkeEke on the ground, nobody asks for golds
-	var n := _model(base, {"file": "massan_items/EkeEke.glb"})
-	if n == null: return
-	world.add_child(n)
-	n.scale = Vector3.ONE * 0.62
-	n.position = _at(e.x, e.y, e.z)
-	gifts.append([n, Vector2(e.x, e.y), int(e.i)])
-var gifts: Array = []
+	# Three EkeEke lie on the ground, nobody asks for golds.  As in the original he picks them up with both hands, and they lie there again whenever he comes back (user 2026-12-27); until then he took them by walking over them, once and for all
+	super(base, e)
+	if not slot.has(int(e.i)): return
+	var d: Dictionary = slot[int(e.i)]
+	d.lift = true
+	if d.has("node"): d.node.scale = Vector3.ONE * 0.62
 
 func _update_npcs() -> void:
 	super()
-	if talk_mode != "" or held: return
-	for g in gifts:
-		if Vector2(pos.x, pos.y).distance_to(g[1]) > 13.0 or not grounded: continue
-		gifts.erase(g)
-		g[0].queue_free()
-		_set_flag("twinkle_%d" % g[2])
-		_give("ekeeke")
-		_play("found")
-		_say("Found EkeEke.")
-		break
+	if carry_act != "hold" or carry.get("type", 0) != EKEEKE or talk_mode != "": return
+	var d: Dictionary = carry
+	carry = {}
+	carry_act = ""
+	d.act = ""
+	_vanish(d, true)
+	if d.has("node"): d.node.visible = false
+	things.erase(d)
+	slot.erase(d.i)
+	journey.get_or_add("bag", {})["ekeeke"] = mini(MOST, int(journey.bag.get("ekeeke", 0)) + 1)
+	_play("found")
+	_say("Found EkeEke.")
+const MOST := 9                        # as many as the bag holds (ItemProperties)
 
 # ---- the ladder between 462 and 461 ----------------------------------------------------------------------------------------
 func _read_room() -> void:

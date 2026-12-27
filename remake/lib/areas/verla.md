@@ -30,7 +30,6 @@ Flags are written as in the remake: byte.bit in DECIMAL (`docs/FLAGS.md` has the
 | 56.3 | Friday in 461 (scene 329 = CSA_0149, line 0849) | once only |
 | 56.4 | (cube of 462, CSA_014A / 014B) | then she says nothing there any more |
 | 28.5, 28.6 | the two fairies of 462 spoken to | second words |
-| twinkle_3 .. 5 | our own: the three EkeEke of 462 taken | |
 
 ## Facts read in the ROM
 - Conditions: 97 (TA_61) = Nigel on cells 20 / 21, 28 of 711; 98 = an enemy is alive; 99 (TA_63) = row 14 of 722; 128 (TA_80) = top of the ladder of 462.

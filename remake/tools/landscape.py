@@ -31,12 +31,13 @@ SIDES = {438: "WEN", 439: "WN", 427: "W", 434: "W", 435: "W", 428: "W", 437: "W"
 # areas built by helpers (remake/AREAS.md 'Outdoor areas 2'): remake/rooms/land_<area>.json = {"rooms": [..], "sea": {"-114.0": [rooms]}, "coast": [], "town": [], "garden": [], "moat": [], "swamp": [], "gated": [], "piers": [], "stairs": [], "maze": [], "exact": [], "narrow": [rooms whose ways under a cliff are no ramps], "steps": [rooms made of terraces: no ramps on their own map at all], "sides": {"room": "WEN"}, "same": {"484": 1}}
 STAIRS = set()                    # stairs cut into a cliff ("stairs" of land_<area>.json): the ramp over their steps is made from the heights of the way alone, else the rock on one side and the drop on the other tilt it (468, 2026-12-26)
 MAZE = set()                     # "maze": the Greenmaze: every pine of the room stays on its cell, close together (they ARE the walls); the game opens a window through them round the line of sight (landscape.gd TREE)
+DAM = set()                      # "dam": raised ways of earth between firs (461): flat, earth up to a clear edge, a little wider than where he walks, no green hem (user 2026-12-27: 'duerfen gern blockiger sein, wenn sie dafuer klarer aussehen')
 EXACT = set()                    # "exact" (and every "maze" room): stairs of single cells stay stairs there, no ramps (567 571: the soft ramp took a step out of the middle of a stair, the next one was too high)
 import glob as _glob
 for _f in sorted(_glob.glob(os.path.join(HERE, "..", "rooms", "land_*.json"))):
     _j = json.load(open(_f))
     for _v, _r in _j.get("sea", {}).items(): LANDS["insel"]["sea"].update({int(n): float(_v) for n in _r if os.path.exists(os.path.join(HERE, "..", "rooms", "out%d.json" % int(n)))})
-    for _k, _s in (("coast", COAST), ("town", TOWN), ("garden", GARDEN), ("moat", MOAT), ("swamp", SWAMP), ("gated", GATED), ("piers", PIERS), ("maze", MAZE), ("exact", EXACT), ("narrow", NARROW), ("steps", STEPS)): _s.update(int(n) for n in _j.get(_k, []))
+    for _k, _s in (("coast", COAST), ("town", TOWN), ("garden", GARDEN), ("moat", MOAT), ("swamp", SWAMP), ("gated", GATED), ("piers", PIERS), ("maze", MAZE), ("dam", DAM), ("exact", EXACT), ("narrow", NARROW), ("steps", STEPS)): _s.update(int(n) for n in _j.get(_k, []))
     SIDES.update({int(k): v for k, v in _j.get("sides", {}).items()})
     STAIRS.update(int(n) for n in _j.get("stairs", []))
 HARD = (TOWN - {454}) | GARDEN | {493}
@@ -60,7 +61,7 @@ def box(file):
     A = [j["accessors"][q["attributes"]["POSITION"]] for m in j["meshes"] for q in m["primitives"]]
     return min(a["min"][0] for a in A), max(a["max"][0] for a in A), min(a["min"][2] for a in A), max(a["max"][2] for a in A)
 # ---- the things of the rooms on the land, by their real triangles (user 2026-12-25: rock through the inn, bushes in crates, stones and the well, grass on a floor of stone): a box round a model says nothing about where it stands
-SOFT = ("Pine.glb", "Shrub.glb", "Tulip", "Flower", "Reeds", "Reed_", "Stumps", "Sea_", "Sand_", "Raft.glb", "Bed_", "Stair_Posts")      # no body: other plants, water
+SOFT = ("Pine.glb", "Shrub.glb", "Tulip", "Flower", "Reeds", "Reed_", "Stumps", "Sea_", "Sand_", "Raft.glb", "Bed_", "Stair_Posts", "Twinkle_Hole")      # no body: other plants, water
 NATURE = ("Forest_Large", "Rock_", "Cave_", "Gate_Recess", "Cliff", "_Tree.glb", "Bridge.glb", "Boardwalk", "Pier_", "Ship", "Jetty", "Dead_Tree", "Stone_Face", "Dark_Mouth", "Waterfall")      # rock may stand in rock, bridges and piers hang over the ground
 FLOOR = ("Church_Path", "Paving", "Pale_Slab", "Cobble", "Quay", "Bridge_Apron", "City_Gate", "Guard_Gate", "Castle_Court", "Well_", "Slab_")      # their lowest part is a floor of stone
 TALL = {"pine": 34.0, "shrub": 15.0, "rock": 6.0}
@@ -717,6 +718,12 @@ def main(name, PART_=None):
     step = 16; low = field[step // 2::step, step // 2::step]; level = dict(x=x0 * 16, y=y0 * 16, res=step * RES, w=low.shape[1], h=low.shape[0], data=[round(float(v), 2) for v in low.ravel()]); green = small_(green_)[step // 2::step, step // 2::step]; level["swamp"] = [round(float(v), 2) for v in green.ravel()]
     for n in R:                      # "deep" cells of a basin that runs dry later (638, the fountain): the land lies below the floor of its model, also under the statue
         for x, y in D[n].get("deep", []): a, b = (y + T[n][1] - y0) * K, (x + T[n][0] - x0) * K; h[a:a + K, b:b + K] = np.minimum(h[a:a + K, b:b + K], SEA - 58)
+    if DAM:
+        way_ = np.zeros((H, W), bool)
+        for q, v in core.items():
+            if v[3] in DAM and v[1] == "d" and not v[2] and 0 <= q[1] - y0 < H and 0 <= q[0] - x0 < W: way_[q[1] - y0, q[0] - x0] = True
+        way_ &= known & ~wall; low5 = ND.minimum_filter(np.where(known, hc, 1e9), 5); dam_ = way_ & (hc - low5 >= 14); D_ = big(dam_) > .5; top5 = big(np.where(dam_, hc, 0.0)); d_, i_ = ND.distance_transform_edt(~D_, return_indices=True); rim_ = (d_ > 0) & (d_ < 1.5) & (big(known & ~wall) < .5); D2 = D_ | rim_
+        lift_ = top5[i_[0], i_[1]]; h = np.where(D2, lift_, h); paint[D2, 0] = 1.0; paint[D2, 1] = 0.0; paint[D2, 2] = 0.0; print("landscape: cells of raised ways with a clear edge: %d" % dam_.sum())
     exact = h; sunk = L_.stone & ~L_.flat; under = ND.binary_erosion(L_.house | sunk, iterations=2) | ND.binary_erosion(sunk); h = np.where(L_.flat & ~sunk & ~L_.house, L_.foot, h); h = np.where(sunk, np.minimum(h, L_.foot - 1.2), h); h = np.where(under, np.minimum(h, L_.foot - 7), h)      # below floors and houses the land lies deeper: no blade of grass and no earth comes through the paving
     h = h + field
     full_ = np.pad(h, ((0, ty * TX + 1 - S[0]), (0, tx * TX + 1 - S[1])), mode="edge"); lows, highs = [[round(float(f(full_[y * TX:(y + 1) * TX + 1, x * TX:(x + 1) * TX + 1])), 1) for y in range(ty) for x in range(tx)] for f in (np.min, np.max)]
