@@ -20,6 +20,8 @@ func start(owner_) -> void:
 		if doors.is_empty(): continue
 		var frames := []
 		dressed = w.parts.any(func(m): return range(m.mesh.get_surface_count()).any(func(q): return _stuff(m, q).begins_with("th_edge")))
+		# the crypt of Mercator has narrow doors with a frame of its own: a wide arch stood in them as soon as he came in (user 2026-12-27)
+		if int(g.number) in range(646, 660): dressed = true
 		if g.data.style == "swamp" or dressed:
 			for m in w.parts.duplicate():
 				if m.has_meta("vault"): continue      # the beams of our own vault are no part of a gate

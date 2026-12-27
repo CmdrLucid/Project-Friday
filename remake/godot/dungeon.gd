@@ -283,6 +283,9 @@ func _friday_button() -> void:
 	if she_stays: hover_at = Vector3.INF
 	super()
 
+func _ways_out() -> Array:
+	return data.get("exits", []).filter(func(e): return e.has("at") and e.has("dir") and absf(e.at[0]) < 9000.0).map(func(e): return [Vector2(e.at[0], e.at[1]), Vector2(e.dir[0], e.dir[1])])
+
 func _doors_here() -> int:                  # doors of this room (one per way out, stairs and pits not counted twice)
 	var seen := {}
 	for e in data.exits: seen[[int(e.to), str(e.get("side", ""))]] = true

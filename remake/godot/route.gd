@@ -1114,6 +1114,7 @@ func _exits() -> void:
 		if absf(c.dot(Vector2(h.dir[0], h.dir[1]))) > 10.0 or absf(beside - w.x) > w.y + 2.0 or absf(pos.z - h.z) > 8.0:
 			continue
 		in_exit = true
+		if not held and (vel.length() < 0.3 or vel.normalized().dot(-Vector2(h.dir[0], h.dir[1])) < 0.6): continue      # he goes in only when he walks towards the door, not when he passes along the house (user 2026-12-27: 'unabsichtliches Betreten')
 		if armed and leaving == "" and walk_left == 0 and c.dot(Vector2(h.dir[0], h.dir[1])) > -3.0:
 			if FileAccess.file_exists("res://rooms/room%d.json" % int(h.room)):
 				if h.has("opens") and scape != null:
@@ -2088,14 +2089,14 @@ func _door_span(h: Dictionary) -> Vector2:      # middle of the opening beside t
 	h.span = Vector2((lo + hi) / 2.0, (hi - lo) / 2.0)
 	return h.span
 
-const DOOR_LEAD := 9.0                  # so far beside the opening he is still led in
+const DOOR_LEAD := 4.0                  # so far beside the opening he is still led in (9 until 2026-12-27: it drew him into houses he only passed, user)
 func _lane_shift(d: Vector2) -> Vector2:      # who walks against the frame beside a door slides into the door
 	var over := super(d)
 	if over != Vector2.ZERO or not armed or leaving != "": return over
 	for h in data.get("houses", []):
 		if int(h.room) == 592 or absf(pos.z - h.z) > 8.0: continue
 		var to := Vector2(h.dir[0], h.dir[1])
-		if d.normalized().dot(to) > -0.7: continue
+		if d.normalized().dot(to) > -0.88: continue
 		var side := Vector2(absf(to.y), absf(to.x))
 		var rel := Vector2(pos.x - h.cell[0] * 16.0 - 8.0, pos.y - h.cell[1] * 16.0 - 8.0)
 		if rel.dot(to) < -8.0 or rel.dot(to) > 14.0: continue

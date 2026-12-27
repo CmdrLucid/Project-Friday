@@ -16,13 +16,13 @@ const WHO := {"Helga": ["07CC"], "Marty": ["07CB"], "Kayla": ["06AD", "06AE", "0
 const BUTLER := ["06A5", "06A6"]
 const TYPES := {"Linda": 107, "arthur": 110, "julie": 107, "Butler": 1, "Duke": 112, "kayla": 111, "ludwig": 11, "Fortune teller": 63}
 # the walks: [0 = to the north (-y), 1 = east, 2 = south, 3 = west, "jump", "sword", "hold", "rest" = stands so long; passes of the original, 2 units each]
-# 16: he stays behind Arthur until that one has stepped aside, as there by the collision of the two; 17 ends at x 88: Julie locks the door behind him at 72, Arthur turns to him at 104
-const PLAY := {35: [[0, 145], ["jump", 1], [0, 33], [3, 25]], 36: [[0, 145], ["jump", 1], [0, 33], [3, 33]], 37: [[1, 25]], 3: [[2, 18]], 15: [[2, 37]], 16: [["rest", 18], [0, 16], ["rest", 32], [0, 56], [1, 24]], 17: [[1, 24]], 18: [["sword", 1]], 19: [["jump", 1], [0, 72]], 20: [[0, 57], ["jump", 1], [0, 73]], 21: [[0, 145], ["jump", 1], [0, 33]], 22: [[0, 57], [1, 9]],
+# 16: he stays behind Arthur until that one has stepped aside, as there by the collision of the two; 17: he goes ahead into the room (72 to 138), Arthur behind him to 120, Julie locks the door at 72 (measured in the running original 2026-12-27; before he stood on the wrong side of Arthur, user)
+const PLAY := {35: [[0, 145], ["jump", 1], [0, 33], [3, 25]], 36: [[0, 145], ["jump", 1], [0, 33], [3, 33]], 37: [[1, 25]], 3: [[2, 18]], 15: [[2, 37]], 16: [["rest", 18], [0, 16], ["rest", 32], [0, 56], [1, 24]], 17: [[1, 33]], 18: [["sword", 1]], 19: [["jump", 1], [0, 72]], 20: [[0, 57], ["jump", 1], [0, 73]], 21: [[0, 145], ["jump", 1], [0, 33]], 22: [[0, 57], [1, 9]],
 	23: [[2, 41], [3, 65], [2, 33], [3, 41], [0, 125], [1, 17], [0, 17]], 24: [[0, 25], [1, 81], [0, 121]], 25: [[0, 9], [1, 33], [2, 157], [3, 57]], 26: [[3, 57]], 27: [[1, 49]], 28: [[1, 17]], 29: [[2, 54], [3, 25]], 30: [[3, 33], [0, 65], [1, 9]], 31: [[3, 32], [0, 41], ["jump", 1], [0, 12], [3, 12], [2, 2]], 32: [["jump", 1], [3, 26], [2, 9]], 33: [[1, 20]]}
 # where he stands in the original when a room begins with a walk: he is set down there, in the dark, else he stood in front of the one he follows (Arthur in 710, the butler: they walked through him, user 2026-12-25)
-const FROM := {53: Vector2(288, 616), 59: Vector2(320, 440), 51: Vector2(288, 616), 60: Vector2(320, 200), 61: Vector2(320, 440), 86: Vector2(56, 376), 94: Vector2(72, 120), 97: Vector2(232, 120), 100: Vector2(40, 88), 710: Vector2(40, 104), 55: Vector2(384, 206), 57: Vector2(384, 206), 85: Vector2(160, 246)}
+const FROM := {53: Vector2(288, 616), 59: Vector2(320, 440), 51: Vector2(288, 616), 60: Vector2(320, 200), 61: Vector2(320, 440), 86: Vector2(56, 376), 94: Vector2(72, 120), 97: Vector2(232, 120), 100: Vector2(40, 88), 710: Vector2(72, 104), 55: Vector2(384, 206), 57: Vector2(384, 206), 85: Vector2(168, 246)}
 # and where the other walks begin: he goes there first, the scene waits for him
-const START := {707: {15: Vector2(104, 174), 16: Vector2(104, 248)}, 52: {3: Vector2(288, 584)}, 83: {22: Vector2(182, 200)}, 98: {29: Vector2(208, 40)}, 101: {27: Vector2(152, 80)}}
+const START := {707: {15: Vector2(104, 174), 16: Vector2(104, 248)}, 52: {3: Vector2(288, 584)}, 83: {22: Vector2(182, 200)}, 98: {29: Vector2(200, 28)}, 101: {27: Vector2(152, 80)}}
 const ENDS := [15, 16, 19, 20, 22, 23, 24, 25, 26, 27, 32]      # after these the original gives him back his controls ($80 at the end); all others hold him until the program says so (time $FE)
 const WALK := 0.55                        # units per pass and unit of speed in a led scene: he and the one he follows both walk
 const LATER_MUSIC := {51: 7, 55: 7, 59: 7}
@@ -118,27 +118,27 @@ func _playback(n: int) -> void:
 	if here == 97 and n == 31:            # to his bed for the night: round the foot of it and up from the side
 		_walk_these([["go", Vector2(136, 112)], ["go", Vector2(136, 44)], ["jump"], ["go", Vector2(114, 44)]])
 		return
-	if here == 98 and n == 29:            # beside the table where the dance of the two does not lead through him
-		_walk_these([["go", Vector2(224, 178)]])
-		turn_to = -2.1
-		return
 	var way := []
+	var up := n in [23, 24]                # stairs all the way; else he gets up a step only by the jump of the recording (he had walked up onto the table of 98)
 	for s in PLAY.get(n, []):
-		if s[0] is String: way.append(s.duplicate())
+		if s[0] is String:
+			way.append(s.duplicate())
+			if s[0] == "jump": up = true
 		else:
-			at = _as_far(at, DIRS[s[0]], 2.0 * float(s[1]))
+			at = _as_far(at, DIRS[s[0]], 2.0 * float(s[1]), up)
 			way.append(["go", at])
+			if not n in [23, 24]: up = false
 	_walk_these(way)
 	last_walk = n
 	opening = false
-	print("led: walk %d in %d from (%.0f, %.0f)" % [n, here, pos.x, pos.y])
+	print("led: walk %d in %d from (%.0f, %.0f) %s" % [n, here, pos.x, pos.y, way.map(func(q): return q[1] if q.size() > 1 else q[0])])
 
-func _as_far(at: Vector2, way: Vector2, far: float) -> Vector2:      # there he often walks on against a wall until the time is over
+func _as_far(at: Vector2, way: Vector2, far: float, up := true) -> Vector2:      # there he often walks on against a wall until the time is over
 	var g = _box_top(at)
 	var z: float = g if g != null else pos.z
 	for i in int(far):
 		var t = _box_top(at + way)
-		if t == null or t > z + HOP_UP: break
+		if t == null or t > z + (HOP_UP if up else 1.0): break
 		z = t
 		at += way
 	return at
@@ -449,14 +449,18 @@ func _scene(n: int, d: Dictionary) -> void:
 		74:
 			_say_lines(LINES[n], d)
 		75: _say_lines(LINES[n], d, func():   # he makes room, Arthur goes out by the door (there he vanishes in the middle of the room)
-			_walk_these([["go", Vector2(88, 86)]])
-			turn_to = 0.0
+			if pos.x < d.pos.x:
+				_walk_these([["go", Vector2(88, 86)]])
+				turn_to = 0.0
 			for k in range(int(d.pc), d.prog.size()):
 				if d.prog[k][0] == "MoveNoClip": d.prog[k] = ["MoveNoClip", d.pos.x - 42.0])
 		79:                                   # the duke has gone: the same room a little later
 			_set_flag("18.1")
-			held = false
-			_stay_here()
+			if not _walks_off(d, func():      # he goes out by the door before the room is set up anew (user 2026-12-27)
+					held = false
+					_stay_here()):
+				held = false
+				_stay_here()
 		80, 81: _say_lines(LINES[n], d, func(): _put_flag(1, 0, true))
 		82: _say_lines(LINES[n], d, func():
 			_set_flag("18.3")

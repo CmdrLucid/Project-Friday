@@ -893,6 +893,13 @@ func _pack() -> Dictionary:
 	j.hearts = journey.get("hearts", 4.0)
 	return j
 
+func _ways_out() -> Array:
+	var out := []
+	for w in ([spec.out] if spec.has("out") else []) + spec.get("ways", []):
+		if not w.has("rect") or w.has("at"): continue
+		out.append([Vector2(w.rect[0] + w.rect[2] / 2.0, w.rect[1] + w.rect[3] / 2.0), Vector2(w.dir[0], w.dir[1])])
+	return out
+
 # ---- the swords that take a charge, in houses and in the castle too (user 2026-12-27: there he wore the plain sword and the gauge stood still): as training.gd _fire_works, without enemies ----
 var blaze: Node3D
 var blaze_for := ""
