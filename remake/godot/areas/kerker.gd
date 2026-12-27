@@ -14,7 +14,34 @@ const PLAY := {33: [[1, 20]], 34: [[0, 8], ["jump"], [3, 33]], 38: [[2, 9]], 39:
 func _room_vars() -> Array: return super() + ["bowls"]
 func _joined(e: Dictionary) -> bool:      # the last riddle is solved: 647 is loaded anew, only then the ferryman comes (_spawn_foes)
 	return super(e) and not (int(e.to) == 647 and _solved_all() and not _flag("22.3"))
+# All chambers of the crypt hang on the hall (user 2026-12-27: 'du kannst die doch nebeneinander legen'): where the zero of each lies, seen from that of 647.  In the map of the original neighbours stand in each other:
+# those are not shown together (STANDS_IN); the three behind the lower doors lie inside the terrace of the hall, there nothing else is shown.
+const LIES := {647: Vector3.ZERO, 646: Vector3(-16, -112, 112), 655: Vector3(-192, 144, 112), 653: Vector3(-192, 352, 112), 648: Vector3(-336, 528, 32), 656: Vector3(-192, 32, 112), 654: Vector3(-192, 256, 112), 652: Vector3(-192, 512, 32),
+	657: Vector3(-112, 320, 32), 658: Vector3(-112, 208, 32), 659: Vector3(-112, 96, 32)}
+const STANDS_IN := {656: [655], 654: [655, 653], 652: [648, 653]}
+const ONLY_NEAR := [656, 654, 652, 657, 658, 659]      # shown only while he is in them
+func _overlaps() -> bool: return LIES.has(number)
+func _rooms_beside() -> Array:
+	if not LIES.has(number) or _solved_all() and not _flag("22.3") and number != 647: return super()
+	cave.info.apart = 1
+	var out := []
+	for n in LIES:
+		if n == number: continue
+		var by: Vector3 = LIES[n] - LIES[number]
+		out.append([n, by.x, by.y, by.z])
+	return out
+func _door_deep(e: Dictionary) -> float: return 0.5 if number == 647 and int(e.to) in NO_WAY_SEEN else 8.0      # behind the lower doors the walk map of the hall ends at the upper gallery
+func _show_rooms() -> void:
+	for n in holders:
+		var on: bool = n == number or (number not in NO_WAY_SEEN and not n in ONLY_NEAR and not n in STANDS_IN.get(number, []))
+		for h in holders[n]: if is_instance_valid(h): h.visible = on
+
+func _ready() -> void:
+	super()
+	_show_rooms()
+
 func _went_over(_from: int) -> void:
+	_show_rooms()
 	if number == 647: _show_bowls()        # the bowls of a chamber go out when its riddle is solved
 var way_on: Array = []
 var then_do := Callable()             # what happens when the talk is over
@@ -376,6 +403,7 @@ func _swing_gates() -> void:
 		var opens: bool = near and (g[3] or before < 10.0 or vel.x < -0.4 or walk_left > 0)
 		if opens and not g[3] and g[2] < 0.3 and leaving == "": _play("gate")
 		g[3] = opens
+		g[0].visible = number == 647 or before < 30.0 and beside < 40.0 and absf(to.y) < 24.0 and before > -400.0      # from inside a chamber the wall they hang in is cut away: only its own
 		g[2] = move_toward(g[2], 1.0 if opens else 0.0, 0.07)
 		g[0].rotation.y = -PI / 2 - 1.42 * smoothstep(0.0, 1.0, g[2])
 

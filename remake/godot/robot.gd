@@ -397,6 +397,9 @@ func tick(g) -> void:
 				while hunt.size() > 2 and at.distance_to((Vector2(hunt[1]) + Vector2(0.5, 0.5)) * 16.0) < 4.0: hunt.pop_front()
 				if hunt.size() > 2: to = (Vector2(hunt[1]) + Vector2(0.5, 0.5)) * 16.0 - at
 				_steps(g, to, 1 if stuck > 6 and stuck % 16 < 3 else 0)
+		"exits":
+			for e in g.data.exits: print("EXIT %d at %s zone %s dir %s z %s joined %s" % [int(e.to), e.at, e.zone, e.dir, e.z, g._joined(e)])
+			_done(g, "")
 		"say":
 			var moved := []
 			for d in g.things:
