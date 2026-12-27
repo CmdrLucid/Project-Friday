@@ -20,4 +20,4 @@ Compared: all 816 rooms, the flags of all programs, 298 scenes, 2098 lines (1976
 
 Single lines whose place is not settled: 0082 00BB 00EF .. 00F8 0260 0318 .. 031C 03E4 03E5 050D 0535 0537 0552 059E 059F 05EE 07A2 0852 0857 .. 085D (some may be unused in the original).
 Rooms left out on purpose: 139 .. 141 143 (intro has its own scene), 260 261 (lifts go through). The other missing numbers are versions of built rooms.
-The scenes were compared by name, not played one by one.
+The scenes were compared by name, not played one by one. That this is not enough showed at once: the words of 62 .. 66 (rooms 269 293 308 333) were in the code but passed over in play, repaired on 2026-12-27 (acts.gd: a HiCutscene always begins a pass); and the three unicorns of 386 stood there as people instead of enemies (see.gd).
