@@ -90,6 +90,13 @@ func _free_for(d: Dictionary, p: Vector3) -> String:      # "" = free, else what
 		if o != d and o.on and o.act == "" and o.tall > 3.0 and absf(p.x - o.pos.x) < o.half + d.half - 1.0 and absf(p.y - o.pos.y) < o.half + d.half - 1.0 and p.z < o.pos.z + o.tall - 0.05 and p.z + d.tall > o.pos.z + 0.05:
 			blocker = o
 			return "thing"
+	if d.kind == "person" and not d.get("ghost", false):      # people stand in each other's way, as there (CollisionDetect asks all sixteen): the guard of the banquet (85) stops at the duke instead of running on to the far wall (user 2026-12-27)
+		for o in npcs:
+			if o == d or o.get("ghost", false) or o.get("gone", false) or not o.has("height"): continue
+			var far := maxf(absf(p.x - o.pos.x), absf(p.y - o.pos.y))
+			if far < d.half + 7.99 and p.z < o.pos.z + o.height - 0.05 and p.z + d.tall > o.pos.z + 0.05 and far < maxf(absf(d.pos.x - o.pos.x), absf(d.pos.y - o.pos.y)):
+				blocker = o
+				return "person"
 	return ""
 
 func _under(d: Dictionary, p: Vector3) -> float:           # what it would fall on
@@ -196,15 +203,22 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 					return
 			"MoveRelative", "MoveNoClip", "MoveTimed":
 				if d.left < 0.0: d.left = n
-				if d.speed <= 0.0:
-					return
 				var part := minf(beat, d.left)
+				if d.speed <= 0.0:                    # Freeze ($1822E): he stands and only the time runs (Ludwig at the piano walked out of the room, user 2026-12-27)
+					if d.kind != "person" and c[0] != "MoveTimed": return
+					_walks(d, false)
+					d.left -= part
+					if d.left > 0.001: return
+					d.pc += 1
+					d.left = -1.0
+					continue
 				var v: Vector3 = Vector3(way.x, way.y, 0) * d.speed * part
 				if d.kind == "person":
 					_walks(d, true)
 					if not d.get("stiff", false): d.face = atan2(way.x, way.y)      # he had turned to Nigel for a talk
 				if c[0] == "MoveNoClip":
 					d.pos += v
+				elif c[0] == "MoveTimed": _shift(d, v)      # EB_MoveTimed $017B10: the clock runs on, whether he gets forward or not
 				elif not _shift(d, v):
 					d.jam = int(d.get("jam", 0)) + 1      # a person in a scene does not wait for ever behind somebody
 					if d.kind != "person" or d.jam < 14 or blocker.get("type", 0) == ROCK and _free_for(d, d.pos + v) == "thing": return      # a boulder is pushed, not walked through: they wait until it rolls (449, user 2026-12-25)
@@ -317,6 +331,7 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 					var back := int(d.pc)
 					while back > 0 and prog[back][0] != "RepeatBegin": back -= 1
 					d.pc = back
+			"Freeze": d.speed = 0.0
 			"Speed1": d.speed = 1.0
 			"Speed2": d.speed = 2.0
 			"Speed3": d.speed = 4.0
@@ -1037,6 +1052,8 @@ func _end_scene() -> void:
 	play = []
 	walk_to = Vector2.INF
 	walk_face = INF
+
+func _led() -> bool: return held or super()
 
 func _load_busy() -> bool:                 # a scene holds him where he stands
 	return (held and walk_to == Vector2.INF and walk_left == 0 and play.is_empty()) or super()

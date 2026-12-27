@@ -133,7 +133,8 @@ func _ground_at(x: float, y: float, z: float, airborne: bool):
 	if _guarded(x, y) and not _guarded(pos.x, pos.y): return null
 	var mid := Vector2i(floori(x / 16.0), floori(y / 16.0))
 	var soft: Dictionary = books[number].get("soft", {}) if scape != null and books.has(number) else {}
-	if not soft.has(mid): return super(x, y, z, airborne)
+	var sill := 0.0 if airborne or z > 900.0 else SILL      # a rise nobody sees is walked over: from the land (15.6) onto the drawbridge (16) he hung (630, user 2026-12-27)
+	if not soft.has(mid): return super(x, y, z + sill, airborne)
 	# The drawn land carries him: a bank of one step is walked up and down (user 2026-12-26: 'manchmal haengt man am Weg, obwohl es aussieht, als waere da ganz normaler Boden'); higher ones stay as they were
 	var g := -1e9
 	var on_blocked := _blocked_under(pos.x, pos.y)
@@ -144,7 +145,7 @@ func _ground_at(x: float, y: float, z: float, airborne: bool):
 		if soft.has(k) and not c[1]:
 			if c[0] > z + BANK: return null
 			continue
-		if c[0] > z + 0.01 or c[1] and not airborne and not on_blocked: return null
+		if c[0] > z + sill + 0.01 or c[1] and not airborne and not on_blocked: return null
 		g = maxf(g, c[0])
 	var land: float = scape.lies(x, y)
 	if land > z + 9.0 and z < 900.0: return null
@@ -156,6 +157,7 @@ func _ground_at(x: float, y: float, z: float, airborne: bool):
 	return g
 
 const BANK := 17.0
+const SILL := 3.0
 func _glides(ground: float) -> bool:       # down a bank he walks, he does not fall
 	if scape == null or not grounded or jump_i >= 0 or air_f >= 0.0 or pos.z - ground > 7.0 or not books.has(number): return false
 	return books[number].get("soft", {}).has(Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0)))

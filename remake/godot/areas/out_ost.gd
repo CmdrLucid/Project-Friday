@@ -9,6 +9,15 @@ const FLOATS := [21, 76, 89, 90, 93]       # the zero of these models is where h
 var stands := {}                           # [room, number of the thing] -> its picture in the land
 var stood := {}                            # the same -> where a platform was when he left: it goes on from there
 
+# The land stays while he is in a house or a cave, this script does not: whoever came out again found every platform and crate without its picture (the picture stood still, the platform moved unseen, no crate could be
+# lifted; user 2026-12-27, 443).  So the land itself remembers which picture belongs to which thing.
+func _build_landscape() -> void:
+	stands = scape.own.stands
+	stood = scape.own.stood
+	groves = scape.own.groves
+	if scape.own.stone != null and is_instance_valid(scape.own.stone): stone = scape.own.stone
+	super()
+
 func _things_of(k: int) -> Array:
 	return _story_of(k).get("things", []).filter(func(t): return FORMS.has(int(t.type)))
 
@@ -24,6 +33,7 @@ func _fill_part(k: int) -> void:
 		groves[[k, int(f.i)]] = n
 	if k == 564 and not _stone_gone():
 		stone = _model(assets_base, {"file": "sun_lantern/Sun_Stone.glb"})
+		scape.own.stone = stone
 		if stone != null:
 			scape.parts[k].add_child(stone)
 			var on: Vector3 = scape.shift(k)
@@ -53,7 +63,7 @@ func _story_thing(_base: String, t: Dictionary) -> void:      # acts.gd _setup_s
 	var d := {"kind": "thing", "i": int(t.i), "type": ty, "pos": p, "prev": p, "home": p, "start": p, "half": float(t.half), "tall": float(t.tall), "height": float(t.tall), "dir": int(t.dir), "face": 0.0, "speed": float(t.speed), "prog": t.prog, "pc": 0, "left": -1.0,
 		"on": not t.get("hidden", false), "show": 0.0 if t.get("hidden", false) else 1.0, "gone": false, "foe": ty in [73, 74], "stats": t.get("stats", [0, 1, 0]), "grav": not t.get("fly", false) and ty in [17, 18, 19, 20, 22], "fall": 0, "act": "", "lift": ty in [17, 22], "door": false, "lock": "",
 		"was_hidden": t.get("hidden", false), "pressed": false, "flash": 0, "talk": -1, "talking": false, "mode": "thing", "node": stands.get([number, int(t.i)]), "in_land": true}
-	if d.node == null: d.erase("node")
+	if d.node == null or not is_instance_valid(d.node): d.erase("node")
 	var was = stood.get([number, d.i])
 	if was != null and ty in FLOATS and not t.prog.any(func(c): return c[0] in ["HideSprite", "WaitForCondition"]):
 		d.pos = was[0]
@@ -76,7 +86,7 @@ func _move_on(to: int) -> void:
 	super(to)
 
 func _liftables() -> Array:
-	return things.filter(func(d): return d.lift and d.on and d.has("node"))
+	return things.filter(func(d): return d.lift and d.on and d.has("node") and is_instance_valid(d.node))
 
 func _lay_spot(p: Vector2, w: Dictionary) -> Variant:      # as in dungeon.gd
 	var z := -99.0

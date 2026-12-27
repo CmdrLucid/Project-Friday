@@ -8,6 +8,7 @@ const Hud := preload("res://hud.gd")
 var hud: Control
 
 var journey := {}
+func _led() -> bool: return walk_left > 0 or leaving != ""
 var walk_left := 0                    # passes Nigel still walks by himself
 var walk_dir := Vector2.ZERO          # height map direction of that walk
 var leaving := ""                     # scene to open, "" = staying

@@ -376,20 +376,27 @@ func _sunbeam(side: String, list: Array) -> void:
 func _turn_from_walls() -> void:
 	# user 2026-12-22: in house A father and child stood with the face to the wall. The ROM gives them NE (orient 0); a sprite seen from
 	# behind does not stand out, a 3D face against the logs does. Whoever looks at a wall or a high block right before him turns to the room.
+	# Since 2026-12-27 only a WALL (or something as high as he is) counts, he turns by quarters like everybody in the original, and whoever a program of the story moves keeps the direction it gives him: the guests of the banquet
+	# (85) had been turned askew from the table, the people of the castle from the one they speak to (user: 'figuren stehen falsch gedreht').
 	var b: Array = spec.inner
 	var mid := Vector2((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)
-	for d in npcs:
-		if d.get("lie", false):
-			continue
-		var to := mid - Vector2(d.pos.x, d.pos.y)
-		var ahead := Vector2(d.pos.x, d.pos.y) + Vector2(sin(d.face), cos(d.face)) * 20.0
+	var walled := func(d: Dictionary, way: Vector2) -> bool:
+		var ahead := Vector2(d.pos.x, d.pos.y) + way * 20.0
 		var t = _cell_top(ahead.x, ahead.y)
-		var blocked: bool = t == null or t > d.pos.z + 6.0 or not Rect2(b[0], b[1], b[2] - b[0], b[3] - b[1]).has_point(ahead)
-		var away := absf(angle_difference(d.face, atan2(to.x, to.y))) > deg_to_rad(100.0)    # back to the room
-		if blocked or away:
-			d.face = atan2(to.x, to.y)
-			if d.node:
-				d.node.rotation.y = d.face
+		return t == null or t > d.pos.z + 20.0 or not Rect2(b[0], b[1], b[2] - b[0], b[3] - b[1]).has_point(ahead)
+	for d in npcs:
+		if d.get("lie", false) or d.has("prog"): continue
+		if not walled.call(d, Vector2(sin(d.face), cos(d.face))): continue
+		var to := (mid - Vector2(d.pos.x, d.pos.y)).normalized()
+		var best := -2.0
+		var way := Vector2.ZERO
+		for q in DIRS:
+			if q.dot(to) > best and not walled.call(d, q):
+				best = q.dot(to)
+				way = q
+		if way == Vector2.ZERO: continue
+		d.face = atan2(way.x, way.y)
+		if d.node: d.node.rotation.y = d.face
 
 func _face_light() -> void:
 	# user 2026-12-22: the steep room sun laid the shadow of hair and mane across the faces. A soft light from the eye's side, without

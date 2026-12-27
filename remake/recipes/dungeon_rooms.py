@@ -16,6 +16,12 @@ V3 = Vector; ROOM = int(os.environ.get("ROOM", "0")); A = os.path.join(os.enviro
 if ROOM == 15:               # the same hall as room 5, one storey higher: its floor and lower doors are seen from the walkway
     D5 = json.load(open(os.path.join(A, "rooms", "dun5.json"))); D["cells"] = D5["cells"]; D["exits"] += D5["exits"]
 if ROOM == 22: D["cells"] = [c for c in D["cells"] if c[0] > 15 and c[1] > 15]      # the outer cells are the wall itself
+# steps nobody sees (653, the riddle of Jack Skywalker): he walks on them (the walk map keeps their heights), but the stone is drawn at the height of the floor around them (they stood there as masonry, user 2026-12-27)
+UNSEEN = {653: {(x, y): 0 for x, y in [(12, 5), (13, 5), (14, 5), (15, 5), (16, 5), (16, 6), (16, 7), (16, 8)]}}.get(ROOM, {})
+plain_ = next((c for c in D["cells"] if ROOM == 653 and c[:2] == [13, 7]), None)      # and as the floor there, not as the top of a stone
+D["cells"] = [[*c[:2], UNSEEN[(c[0], c[1])], *plain_[3:]] if (c[0], c[1]) in UNSEEN else c for c in D["cells"]]
+if UNSEEN:
+    for r in D["runs"]: r[5] = [0 if ((r[2] + i, r[1]) if r[0] == "N" else (r[1] - 1, r[2] + i)) in UNSEEN else q for i, q in enumerate(r[5])] if r[0] in "NE" else r[5]
 H = {(c[0], c[1]): c[2] for c in D["cells"]}; KIND = {(c[0], c[1]): c[5] for c in D["cells"]}; FT = {(c[0], c[1]): c[4] for c in D["cells"]}; SW = D["style"] == "swamp"; rng = np.random.default_rng(ROOM + 11)
 I = Matrix.Identity(4); Rz = lambda a: Matrix.Rotation(a, 4, "Z")
 SIDE = {"N": (Matrix.Translation((16 * X0, -16 * Y0, 0)), lambda t: t), "W": (Matrix.Translation((16 * X0, -16 * Y1, 0)) @ Rz(math.pi / 2), lambda t: 16 * NY - t), "S": (Matrix.Translation((16 * X1, -16 * Y1, 0)) @ Rz(math.pi), lambda t: 16 * NX - t), "E": (Matrix.Translation((16 * X1, -16 * Y0, 0)) @ Rz(-math.pi / 2), lambda t: t)}

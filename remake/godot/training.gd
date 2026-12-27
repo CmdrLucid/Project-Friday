@@ -242,7 +242,7 @@ func _ready() -> void:
 	cl.add_child(row)
 	_setup_arc(base)
 	_setup_audio(base)
-	for name in ["foe_hit", "foe_die", "hurt", "gold", "found", "heal", "clang", "poison", "throw", "magic"]:   # the original effects $67 (EnemyHit1), $66 (EnemyDie1), $61 (NigelHit1), $6A (PickupMoney), tools/game_sounds.py
+	for name in ["foe_hit", "foe_die", "die", "hurt", "gold", "found", "heal", "clang", "poison", "throw", "magic"]:   # the original effects $67 (EnemyHit1), $66 (EnemyDie1), $61 (NigelHit1), $6A (PickupMoney), tools/game_sounds.py
 		var w := base.path_join("sounds/%s.wav" % name)
 		if FileAccess.file_exists(w):
 			var pl := AudioStreamPlayer.new()
@@ -427,7 +427,11 @@ func _update_npcs() -> void:
 	dodge_since += 1
 	slow = maxi(0, slow - 1)
 	slow_k = (slow_k + 1) % SLOW_BY if slow > 0 else 0
-	if slow_k == 0:
+	if down_t >= 0:                       # he lies there: they wait
+		for d in foes:
+			d.prev = d.pos
+			_show_foe(d, d.f)
+	elif slow_k == 0:
 		_move_foes()
 	else:
 		for d in foes:
@@ -845,30 +849,67 @@ func _hurt(d: Dictionary) -> bool:
 		print("training: pass %d Nigel hit by type %d, hearts %.2f" % [pass_no, d.type, health / 256.0])
 	return true
 
+# ---- the last heart is gone (LoadPlayerSpecialAnimation $010AD8, OnFaint): he falls and lies there, everything stands still; with an EkeEke in the bag Friday comes out of the pack, does her magic, he has half of
+# his most hearts again (at least ten) and gets up.  Until 2026-12-27 the hearts were simply full again with the sound of a chest (user).  Without an EkeEke: the place begins again with full hearts, as before (practice).
+const LIES_FOR := 95                          # passes until she comes
+const DARK_AT := 170                       # and until it gets dark when nobody comes
+var down_t := -1
+var her_t0 := -1                          # pass in which her magic began
+func _goes_down() -> void:
+	down_t = 0
+	her_t0 = -1
+	hurt_f = -1.0
+	hurt_push = Vector2.ZERO
+	vel = Vector2.ZERO
+	cut = ""
+	held = true
+	lying = "Death"
+	_play("die" if sfx.has("die") else "fall")
+	if testing: print("training: pass %d Nigel falls, %d EkeEke" % [pass_no, int(journey.get("bag", {}).get("ekeeke", 0))])
+
+func _lies() -> void:                      # one pass
+	if down_t < 0 or leaving != "": return
+	down_t += 1
+	safe = maxi(safe, 2)                  # nobody strikes him meanwhile
+	still_n = 0                           # no scene that got stuck (acts.gd _watch_scene)
+	var ekes := int(journey.get("bag", {}).get("ekeeke", 0))
+	if her_t0 < 0 and ekes <= 0:
+		if down_t < DARK_AT: return
+		for k in ILL: journey.erase(k)
+		leaving = scene_file_path         # the same place again (orcs.gd too)
+		left = 0
+		health = _max_hearts() * 256
+		return
+	if down_t == LIES_FOR and flyer != null and not without_her and fly_mode == "": _call_friday()
+	if her_t0 < 0:
+		if down_t < LIES_FOR or flyer != null and not without_her and fly_mode != "hover" and down_t < LIES_FOR + 200: return
+		her_t0 = down_t
+		_heal_magic(Vector3(pos.x, pos.y, pos.z + 6.0))
+		journey.bag.ekeeke = ekes - 1
+		return
+	if down_t == her_t0 + 70:
+		health = roundi(minf(_max_hearts(), maxf(_max_hearts() / 2.0, 10.0)) * 256)      # EkeEkeHealthRecover $0086FA
+		_play("heal")
+		_show_hearts()
+	if down_t == her_t0 + 100: lying = ""
+	if down_t < her_t0 + int(MAGIC_LONG): return
+	if testing: print("training: pass %d Friday has healed him, hearts %.2f, %d EkeEke left" % [pass_no, health / 256.0, int(journey.bag.ekeeke)])
+	down_t = -1
+	held = false
+	safe = SAFE
+	if fly_mode == "hover": _call_friday()      # home into the pack
+
 func _heal_or_fall() -> void:
+	_lies()
 	safe = maxi(0, safe - 1)
 	if hero:
-		hero.visible = safe == 0 or (safe / 4) % 2 == 0 or hurt_f >= 0.0
+		hero.visible = safe == 0 or (safe / 4) % 2 == 0 or hurt_f >= 0.0 or down_t >= 0
 	if hurt_push.length() > 0.1:
 		var v := hurt_push * 0.2
 		hurt_push *= 0.8
 		if _ground_at(pos.x + v.x, pos.y, pos.z, true) != null and _npc_at(pos.x + v.x, pos.y, pos.z, {}) == null: pos.x += v.x
 		if _ground_at(pos.x, pos.y + v.y, pos.z, true) != null and _npc_at(pos.x, pos.y + v.y, pos.z, {}) == null: pos.y += v.y
-	if health <= 0 and leaving == "" and int(journey.get("bag", {}).get("ekeeke", 0)) > 0:
-		# as the original: with an EkeEke in the bag Nigel does not fall, one is eaten and the hearts are full again
-		journey.bag.ekeeke = int(journey.bag.ekeeke) - 1
-		health = _max_hearts() * 256
-		safe = SAFE
-		_play("found")
-		_show_hearts()
-		if testing:
-			print("training: pass %d EkeEke eaten, %d left" % [pass_no, journey.bag.ekeeke])
-	if health <= 0 and leaving == "":
-		# practice: no game over, Nigel starts again at the cave with full hearts
-		for k in ILL: journey.erase(k)
-		leaving = scene_file_path         # the same place again (orcs.gd too)
-		left = 0
-		health = _max_hearts() * 256
+	if health <= 0 and leaving == "" and down_t < 0: _goes_down()
 	if leaving == "":
 		_exits()
 

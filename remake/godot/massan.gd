@@ -507,6 +507,8 @@ func _load_frame() -> float:
 func _air_clip(name: String) -> String:
 	return name
 
+func _led() -> bool: return false     # place.gd, acts.gd: a scene (or a door) leads him, X speaks to nobody meanwhile (user 2026-12-27)
+
 func _busy() -> bool:                 # lock.gd: rolling, neither stroke nor jump
 	return false
 
@@ -679,7 +681,7 @@ func _physics_process(_dt: float) -> void:
 		slash = false
 		jump_wish = 0
 		slash_wish = 0
-	elif act and not x_held:
+	elif act and not x_held and not _led():
 		_try_talk()
 	act_held = raw_any
 	x_held = act
@@ -869,7 +871,7 @@ func _physics_process(_dt: float) -> void:
 				# LeapL comes down on the left foot (Run 0), LeapR and Jump on the right one (20)
 				hero_ap.seek(fposmod((0.0 if clip == "LeapL" else RUN_CYCLE / 2.0) - lead * RUN_ANIM * d.length(), RUN_CYCLE) / 60.0, true)
 			else:
-				hero_ap.play(want, 0.12)
+				hero_ap.play(want, 0.5 if clip in ["Death", "Sleep"] and want == "Stand" else 0.12)      # he gets up
 			clip = want
 		if clip in CUTS:
 			hero_ap.seek(cut_f / 60.0, true)

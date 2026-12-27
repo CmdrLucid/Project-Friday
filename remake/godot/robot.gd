@@ -12,7 +12,7 @@ extends RefCounted
 #   strict       from now on the first FAIL closes the game
 #   god          nothing hurts him any more, also in the next rooms      mortal       takes it back
 #   fight:n      goes to the nearest enemy and strikes, with the real buttons, until all are down (at most n passes, 3000)      life:n   so many hearts more than the four of the start      use:n   the quick button n (place.gd QUICK)      quick:item   uses this thing
-#   poison       he is poisoned from now on
+#   poison       he is poisoned from now on      dies   his last heart is gone
 #   film:name,n,k   k pictures, one every n passes, also in the middle of scenes
 #   when:i,x,y,z,r   waits until thing i is that near to a place (cells, z in units; r in units) and keeps still: platforms, balls; several at once with +
 #   menu         opens the menu (menu.gd, LANDSTALKER_GODOT_MENU = presses)
@@ -52,8 +52,21 @@ func _steps(g, way: Vector2, button: int) -> void:      # a direction on the map
 	g.script_steps = [[9, way.dot(Vector2(cos(a), -sin(a))), -way.dot(Vector2(-sin(a), -cos(a))), button]]
 
 var film := []                         # film:name,every,count = pictures at a fixed beat, also while a scene holds him
+var trace_n := 0
+func _trace(g, every: int) -> void:      # LANDSTALKER_GODOT_SCENETRACE=n: everybody of the room every n passes as one line, to be laid beside the original (tools/scene_compare.py)
+	trace_n += 1
+	if trace_n % every != 0 or not "slot" in g: return
+	var who := {}
+	for i in g.slot:
+		var d: Dictionary = g.slot[i]
+		if d.get("gone", false) or not d.has("pos"): continue
+		who[str(i)] = [d.get("type", -1), snappedf(d.pos.x, 0.1), snappedf(d.pos.y, 0.1), snappedf(d.pos.z, 0.1), (int(d.dir) if d.get("dir") is int or d.get("dir") is float else -1), snappedf(rad_to_deg(d.get("face", 0.0)), 1.0), int(d.get("pc", -1)), bool(d.get("on", true)) and (not d.has("node") or not is_instance_valid(d.node) or d.node.visible)]
+	var bare: Array = g.things.filter(func(d): return d.get("on", true) and not d.get("gone", false) and not int(d.type) in [0, 81] and (not d.has("node") or not is_instance_valid(d.node))).map(func(d): return [int(d.i), int(d.type)])
+	if not bare.is_empty(): print("UNSEEN %d %s" % [int(g.number), bare])      # moves or stands in the way without a picture
+	print("TRACE " + JSON.stringify([trace_n, int(g.number), [snappedf(g.pos.x, 0.1), snappedf(g.pos.y, 0.1), snappedf(g.pos.z, 0.1), snappedf(rad_to_deg(g.facing), 1.0)], bool(g.held), g.talk_mode, who]))
 func tick(g) -> void:
 	g.testing = true
+	if OS.get_environment("LANDSTALKER_GODOT_SCENETRACE") != "": _trace(g, int(OS.get_environment("LANDSTALKER_GODOT_SCENETRACE")))
 	if god and "safe" in g and g.safe < 1000: g.safe = 1 << 30
 	if not jobs.is_empty() and jobs[0].begins_with("film:"):
 		var a: String = jobs[0].get_slice(":", 1)
@@ -293,6 +306,10 @@ func tick(g) -> void:
 			_done(g, "")
 		"cure":                           # cure:mind_repair: uses it as from a quick button
 			g._quick(arg)
+			_done(g, "")
+		"dies":
+			g.health = 0
+			g._show_hearts()
 			_done(g, "")
 		"poison":                         # poisoned from now on (training.gd)
 			g.journey.poison = {"left": 8, "n": 0}

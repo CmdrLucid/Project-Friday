@@ -491,6 +491,7 @@ var built := Vector3.ZERO              # where the zero of the map lay in the wo
 var mats: Array = []                   # every shader that must know where the room lies
 var states := {}                       # room -> what the story had changed when they were set up (route.gd _state_of)
 var parts := {}                        # room -> its houses and things as neighbours see them
+var own := {"stands": {}, "stood": {}, "groves": {}, "stone": null}      # which picture in the land belongs to which thing: stays with the land while he is in a house or cave (areas/out_ost.gd)
 
 var shrubs := {}                       # Vector2i (512 units) -> bushes
 func shrubs_near(low: Vector2, size: Vector2) -> Array:

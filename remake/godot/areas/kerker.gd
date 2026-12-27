@@ -352,6 +352,7 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 	d.calm = false
 	d.chase = true
 	d.veiled = false
+	d.node.visible = true                 # he hung unseen under the ceiling and stayed unseen while he fought (655, user 2026-12-27)
 	d.floor = g if g != null else d.floor
 	d.home = Vector3(d.pos.x, d.pos.y, 0)
 	d.drop = maxf(0.0, d.pos.z - d.floor)
