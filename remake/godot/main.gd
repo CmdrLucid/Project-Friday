@@ -379,7 +379,7 @@ func _load_glb(path: String) -> Node3D:
 	var n := doc.generate_scene(st, 60.0, false, false) as Node3D
 	if n:
 		_own(n, n)
-		_share_textures(n, cdir)
+		_share_textures(n, cdir, n.find_children("*", "Skeleton3D", true, false).is_empty())
 		var pk := PackedScene.new()
 		if pk.pack(n) == OK:
 			ResourceSaver.save(pk, cpath, ResourceSaver.FLAG_COMPRESS)
@@ -389,39 +389,48 @@ func _load_glb(path: String) -> Node3D:
 
 # Version of the cached scenes: v2 (2026-12-25) keeps every picture ONCE in godot_cache/tex (packed, without loss) and the scenes, packed as well, point to it.
 # Before, each scene carried its own unpacked copies (a 5 MB room became 35 to 42 MB; the folder had grown to 8.8 GB). Files of older versions are deleted once.
-const CACHE_V := "v2_"
+# v3 (2026-12-27): the pictures of things carry smaller copies of themselves (_share_material).  Each version has a FOLDER of its own (godot_cache/v3): an older copy of the game
+# that still runs somewhere deletes strange files in godot_cache itself, not in a folder below it.
+const CACHE_V := "v3"
 func _cache_key(path: String) -> String:
-	return CACHE_V + path.replace(preload("res://where.gd").assets(), "/.landstalker_remake/assets").replace(preload("res://where.gd").home(), "").replace("/", "_").replace(":", "").replace(".glb", ".scn")
+	return path.replace(preload("res://where.gd").assets(), "/.landstalker_remake/assets").replace(preload("res://where.gd").home(), "").replace("/", "_").replace(":", "").replace(".glb", ".scn")
 var _cache_clean := false
 
 func _cache_dir() -> String:
 	var cdir := OS.get_environment("LANDSTALKER_GODOT_CACHE")      # test aid: a cache folder of its own (empty = ~/.landstalker_remake/godot_cache)
 	if cdir == "":
 		cdir = preload("res://where.gd").data().path_join("godot_cache")
-	DirAccess.make_dir_recursive_absolute(cdir + "/tex")
+	var mine := cdir.path_join(CACHE_V)
 	if not _cache_clean:
 		_cache_clean = true
-		for f in DirAccess.get_files_at(cdir):
-			if f.ends_with(".scn") and not f.begins_with(CACHE_V):
-				DirAccess.remove_absolute(cdir.path_join(f))
-	return cdir
+		for f in DirAccess.get_files_at(cdir):      # v2 lay in the folder itself: first the scenes, then the pictures they point to
+			if f.ends_with(".scn"): DirAccess.remove_absolute(cdir.path_join(f))
+		for f in DirAccess.get_files_at(cdir + "/tex"):
+			if f.ends_with(".res"): DirAccess.remove_absolute(cdir.path_join("tex").path_join(f))
+	DirAccess.make_dir_recursive_absolute(mine + "/tex")
+	return mine
 
-func _share_textures(n: Node, cdir: String) -> void:
+func _share_textures(n: Node, cdir: String, calm: bool) -> void:
 	if n is MeshInstance3D:
 		var mi := n as MeshInstance3D
 		if mi.material_override is BaseMaterial3D:
-			_share_material(mi.material_override as BaseMaterial3D, cdir)
+			_share_material(mi.material_override as BaseMaterial3D, cdir, calm)
 		if mi.mesh:
 			for i in mi.mesh.get_surface_count():
 				if mi.mesh.surface_get_material(i) is BaseMaterial3D:
-					_share_material(mi.mesh.surface_get_material(i) as BaseMaterial3D, cdir)
+					_share_material(mi.mesh.surface_get_material(i) as BaseMaterial3D, cdir, calm)
 			for i in mi.get_surface_override_material_count():
 				if mi.get_surface_override_material(i) is BaseMaterial3D:
-					_share_material(mi.get_surface_override_material(i) as BaseMaterial3D, cdir)
+					_share_material(mi.get_surface_override_material(i) as BaseMaterial3D, cdir, calm)
 	for c in n.get_children():
-		_share_textures(c, cdir)
+		_share_textures(c, cdir, calm)
 
-func _share_material(m: BaseMaterial3D, cdir: String) -> void:
+const SMALLEST := 64                   # pixels: smaller pictures are plain colours side by side, their small copies would mix them
+# calm = the pictures get smaller and smaller copies (mipmaps).  The glb reader makes none: the brick walls of Mercator glittered and swam in patterns from afar (seen in the teaser, 2026-12-27).
+# Not for figures (their pictures hold face, cloth and hair side by side) and not for leaves cut out by transparency (they would get thin far away).
+func _share_material(m: BaseMaterial3D, cdir: String, calm: bool) -> void:
+	calm = calm and m.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and m.texture_filter in [BaseMaterial3D.TEXTURE_FILTER_LINEAR, BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS]
+	if calm: m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	for k in BaseMaterial3D.TEXTURE_MAX:
 		var t := m.get_texture(k)
 		if t == null or t.resource_path != "":
@@ -432,8 +441,11 @@ func _share_material(m: BaseMaterial3D, cdir: String) -> void:
 		var hc := HashingContext.new()
 		hc.start(HashingContext.HASH_MD5)
 		hc.update(img.get_data())
-		var tp := cdir.path_join("tex/%s_%dx%d_%d.res" % [hc.finish().hex_encode(), img.get_width(), img.get_height(), img.get_format()])
+		var small := calm and mini(img.get_width(), img.get_height()) >= SMALLEST and not img.has_mipmaps() and not img.is_compressed()
+		var relief := k == BaseMaterial3D.TEXTURE_NORMAL
+		var tp := cdir.path_join("tex/%s_%dx%d_%d%s.res" % [hc.finish().hex_encode(), img.get_width(), img.get_height(), img.get_format(), ("n" if relief else "s") if small else ""])
 		if not FileAccess.file_exists(tp):
+			if small: img.generate_mipmaps(relief)
 			ResourceSaver.save(ImageTexture.create_from_image(img), tp, ResourceSaver.FLAG_COMPRESS)
 		var r := ResourceLoader.load(tp) as Texture2D
 		if r:

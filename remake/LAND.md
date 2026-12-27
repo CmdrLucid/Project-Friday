@@ -11,6 +11,10 @@
 
 Helpers and trials work in an asset folder of their own: `land.sh auto FOLDER` (or `LANDSTALKER_REMAKE_ASSETS`). Such a folder = links to everything in the live one, but `rooms` and `landscape` as real copies (`lktest/aussen/neu.sh` does it). Only the lead builds into the live folder.
 
+## Land beyond the map of a room (keys of `out<N>.json`, in cells of that room; only where no room has a cell of its own)
+- `"lake": [[x from, x to, y from, y to], ..]` = open water, as deep as the sea or the moat there.
+- `"lawn": [[x from, x to, y from, y to, height], ..]` = meadow at that height (in steps of 16 units, as in `ground`). Needed in the gap between two rooms beside water: else the land sinks there and the water puts out a tongue (630, moat of Mercator).
+
 ## When which build
 | case | command | time (beside other builds) |
 |---|---|---|

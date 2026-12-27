@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1156
-  - 860 entries, newest at the END; the last 12: 1144 (2026-12-27, remake) A rule for a few (turn awa...; 1145 (2026-12-27, remake) A new constant in training...; 1146 (2026-12-27, Deck) pkill -f / pgrep -f with a p...; 1147 (2026-12-27, remake) A recording of the "origin...; 1148 (2026-12-27, remake) Headless runs for sound or...; 1149 (2026-12-27, remake) "Works here" says nothing...; 1150 (2026-12-27, remake) A type that is a figure in...; 1151 (2026-12-27, remake) Colours of figures belong...; 1152 Fewer triangles is not a smaller download (2026...; 1153 Count things against the ROM, do not trust a li...; 1154 (2026-12-27, remake) A test that puts him somew...; 1155 (2026-12-27, remake) Whoever changes rooms by p...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1159
+  - 863 entries, newest at the END; the last 12: 1147 (2026-12-27, remake) A recording of the "origin...; 1148 (2026-12-27, remake) Headless runs for sound or...; 1149 (2026-12-27, remake) "Works here" says nothing...; 1150 (2026-12-27, remake) A type that is a figure in...; 1151 (2026-12-27, remake) Colours of figures belong...; 1152 Fewer triangles is not a smaller download (2026...; 1153 Count things against the ROM, do not trust a li...; 1154 (2026-12-27, remake) A test that puts him somew...; 1155 (2026-12-27, remake) Whoever changes rooms by p...; 1156 (2026-12-27, remake) A glb read at run time has...; 1157 (2026-12-27, remake) Between two rooms set side...; 1158 (2026-12-27, Deck) timeout N slot.py godot .. c...
 
 <!-- /TOC -->
 
@@ -1153,3 +1153,6 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - **Count things against the ROM, do not trust a list of gaps (2026-12-27).** GAPS.md named one missing chest; the user named another (592, only there after a jump onto the stone bear). A chest that is hidden at first has no picture, so nobody misses it. `dungeon_room.things(n)` for all 816 rooms against the numbers in our room files finds them in a second; the same way for switches and signs.
 - (2026-12-27, remake) A test that puts him somewhere: START takes the CELL and adds half; half a cell off he fell beside narrow ledges and 60 good doors looked broken. Lay a failure beside the old state first.
 - (2026-12-27, remake) Whoever changes rooms by place alone must also look at the HEIGHT (gallery over doors: he fell into the room below), and must land him wholly on the floor of the other room (a ledge of two cells was too short).
+- (2026-12-27, remake) A glb read at run time has NO mipmaps (Godot makes them only in the editor's import): everything with a fine pattern glitters far away. Look at `Image.has_mipmaps()` before looking for the fault in the pattern or the light.
+- (2026-12-27, remake) Between two rooms set side by side nobody owns the land: beside water it sinks to the water. After every new `lake` look at the gap from above and give it a `lawn`.
+- (2026-12-27, Deck) `timeout N slot.py godot ..` counts the WAITING for the graphics card too: with other sessions beside, put it inside: `slot.py godot timeout N gamescope ..`.
