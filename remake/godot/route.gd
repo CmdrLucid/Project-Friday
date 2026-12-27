@@ -1091,7 +1091,7 @@ func _exits() -> void:
 			_leave(Areas.out_scene(to), out)
 		elif _dun_built(to):
 			to_dun = to
-			_leave(Areas.scene(to), out)
+			_leave(Areas.scene(_variant(to)), out)      # the version of the room may belong to another area (King Nole's cave the second time)
 		elif Areas.played(_out_path(1).get_base_dir(), to, _flag) > 0:
 			to_dun = Areas.played(_out_path(1).get_base_dir(), to, _flag)
 			_leave(Areas.scene(to_dun), out)

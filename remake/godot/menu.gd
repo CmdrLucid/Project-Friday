@@ -25,8 +25,8 @@ const THINGS := {
 	"safety_pass": ["Safety Pass", "", "Allows entry to Mercator"],
 	"axe_magic": ["Axe Magic", "", "Lets the sword cut sacred trees"], "whistle": ["Einstein Whistle", "", "Lets Nigel talk with dogs"],
 	"sun_stone": ["Sun Stone", "sun_lantern/Sun_Stone.glb", "The light of the lighthouse"], "saturn_stone": ["Saturn Stone", "", "A magic ring"]}
-const USABLE := ["ekeeke", "dahl", "idol_stone", "garlic", "detox_grass", "restoration", "golden_statue", "gaia_statue", "whistle", "short_cake", "spell_book", "oracle_stone", "death_statue", "lantern", "logs"]      # what place.gd _quick knows; the others tell that nothing happens
-const WORLD := ["idol_stone", "garlic", "gaia_statue", "whistle", "lantern", "logs"]                         # work on the world: the menu closes first
+const USABLE := ["ekeeke", "dahl", "idol_stone", "garlic", "detox_grass", "restoration", "golden_statue", "gaia_statue", "whistle", "short_cake", "spell_book", "oracle_stone", "death_statue", "lantern", "logs", "gola_eye"]      # what place.gd _quick knows; the others tell that nothing happens
+const WORLD := ["idol_stone", "garlic", "gaia_statue", "whistle", "lantern", "logs", "gola_eye"]                         # work on the world: the menu closes first
 const ARMOUR_NAMES := {"": ["Leather Breast", ""], "steel_breast": ["Steel Breast", "Takes 1/10 off every blow"], "chrome_breast": ["Chrome Breast", "Takes 1/5 off every blow"],
 	"shell_breast": ["Shell Breast", "Takes 3/10 off every blow"], "hyper_breast": ["Hyper Breast", "Takes half off every blow"]}
 const SETTINGS := "settings.json"

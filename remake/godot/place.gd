@@ -234,7 +234,7 @@ func _quick(item: String) -> void:
 	if item in ["short_cake", "spell_book", "oracle_stone", "death_statue"]:
 		_odd_thing(item, bag)
 		return
-	if item in ["lantern", "logs"]:
+	if item in ["lantern", "logs", "gola_eye"]:
 		if not _use_here(item): _play("move")
 		return
 	if not item in Menu.USABLE: _play("move")      # nothing happens

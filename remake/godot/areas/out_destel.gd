@@ -124,6 +124,77 @@ func _add_people(base: String) -> void:
 	super(base)
 	if number == 525 or number == 488: _ready_rafts()
 	if number == 486 or number == 492: _ready_zak()
+	if number == 486: _ready_goddess(base)
+
+# ---- the goddess under the bridge (486): with the Eye of Gola she moves aside, below her is the way into King Nole's cave (ItemUseGolasEye $00892E, program 627: 16 steps of one unit to the west); 148 is its other end ----
+const HATCH := {486: [Vector2i(43, 33), 32.0, 148], 148: [Vector2i(16, 31), 160.0, 486]}
+var goddess: Node3D
+var goddess_t := -1.0                      # units she has moved, -1 = stands
+var off_hatch := false                     # he has stood beside it since he came
+func _items_of(k: int) -> Array:
+	var list: Array = super(k)
+	return list.filter(func(i): return not str(i[0]).contains("Angel_Statue")) if k == 486 else list
+
+func _read_room() -> void:
+	super()
+	if number == 148 and _flag("42.6"):      # there she stands aside already
+		for i in data.items: if str(i[0]).contains("Angel_Statue"): i[1] = 248
+		for f in data.get("fixed", []): if str(f.kind) == "body": f.at[0] = 248
+
+func _ready_goddess(base: String) -> void:
+	goddess = _model(base, {"file": "massan_angel/Angel_Statue.glb"})
+	if goddess == null: return
+	world.add_child(goddess)
+	goddess.rotation_degrees.y = 90.0
+	goddess_t = 16.0 if _flag("42.6") else -1.0
+	var hole := MeshInstance3D.new()
+	var q := PlaneMesh.new()
+	q.size = Vector2(15.0, 15.0)
+	hole.mesh = q
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.004, 0.005, 0.006)
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	hole.material_override = m
+	world.add_child(hole)
+	hole.position = _at(696.0, 536.0, 33.0)
+	_put_goddess()
+
+func _put_goddess() -> void:
+	var x := 696.0 - maxf(goddess_t, 0.0)
+	goddess.position = _at(x, 536.0, 32.6)
+	for d in things: if d.get("kind", "") == "thing" and absf(d.home.x - 696.0) < 1.0 and absf(d.home.y - 536.0) < 1.0: d.pos.x = x
+
+func _use_here(item: String) -> bool:
+	var c := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
+	if item != "gola_eye" or number != 486 or _flag("42.6") or c.x < 42 or c.x > 45 or c.y < 31 or c.y > 35 or absf(pos.z - 32.0) > 1.0: return super(item)
+	_set_flag("42.6")
+	_play("rumble")
+	goddess_t = 0.0
+	print("destel: the Eye of Gola moves the goddess")
+	return true
+
+func _step_goddess() -> void:
+	if goddess != null and goddess_t >= 0.0 and goddess_t < 16.0:
+		goddess_t = minf(16.0, goddess_t + 0.25)
+		_put_goddess()
+	if not HATCH.has(number) or not _flag("42.6") or number == 486 and goddess_t < 16.0 or leaving != "" or walk_left > 0 or talk_mode != "" or held: return
+	var h: Array = HATCH[number]
+	var on := absf(pos.x - h[0].x * 16.0 - 8.0) < 7.0 and absf(pos.y - h[0].y * 16.0 - 8.0) < 7.0 and absf(pos.z - h[1]) < 3.0 and grounded
+	if not on: off_hatch = true
+	elif off_hatch:
+		off_hatch = false
+		to_out = int(h[2])
+		_leave(Areas.out_scene(to_out), Vector2.ZERO)
+		walk_left = 0
+
+func _arrive_here() -> void:
+	if HATCH.has(number) and str(journey.get("from", "")) == "out%d" % int(HATCH[number][2]) and not journey.has("at"):
+		_arrive(Vector2(HATCH[number][0].x * 16.0 + 8.0, HATCH[number][0].y * 16.0 + 10.0), Vector2(0, 1), 0)
+		pos.z = HATCH[number][1]
+		prev_pos = pos
+		off_hatch = false
+		return
+	super()
 
 func _remember(c: Dictionary, how: String) -> void:
 	super(c, how)
@@ -133,6 +204,9 @@ func _remember(c: Dictionary, how: String) -> void:
 
 func _fix(base: String, f: Dictionary, nr: int) -> void:
 	var kind := str(f.kind)
+	if number == 148 and kind == "body" and _flag("42.6"):      # she stands aside here too (the hatch below her)
+		f = f.duplicate(true)
+		f.at[0] = 246
 	if kind == "lying":                       # a thing that lies about: X takes it like the content of a chest
 		super(base, {"kind": "body", "at": f.at, "half": 5.0, "tall": 4.0}, nr)
 		var one := _model(base, {"file": ITEMS[f.item].file})
@@ -305,6 +379,7 @@ func _command(c: Array, d: Dictionary) -> bool:
 	return true
 
 func _update_npcs() -> void:
+	_step_goddess()
 	super()
 	_fly_zak()
 	for i in riders.keys():
