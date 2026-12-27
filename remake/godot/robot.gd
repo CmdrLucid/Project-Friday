@@ -66,6 +66,10 @@ func _trace(g, every: int) -> void:      # LANDSTALKER_GODOT_SCENETRACE=n: every
 	for d in g._fighters():                 # alive, in the room and not to be seen
 		if g._out(d) or str(d.act) == "Asleep" or d.get("waits", false) or d.get("veiled", false) or not d.has("node") or not is_instance_valid(d.node) or d.node.is_visible_in_tree(): continue
 		if g._cell_top(d.pos.x, d.pos.y) != null: print("HIDDEN %d type %d act %s at (%.0f, %.0f, %.0f)" % [int(g.number), int(d.type), str(d.act), d.pos.x, d.pos.y, d.pos.z])
+	if "blaze" in g and g.blaze != null and g.blaze.black != null:      # alive again and still painted black
+		for d in g._fighters():
+			if g._out(d) or int(d.get("burn", 0)) > 0 or not d.has("node"): continue
+			if d.node.find_children("*", "MeshInstance3D", true, false).any(func(m): return m.material_override == g.blaze.black or m.material_override != null and m.material_override == g.blaze.frozen_look): print("BURNT %d type %d act %s health %d" % [int(g.number), int(d.type), str(d.act), int(d.health)])
 	for d in g.people:
 		if d.get("ghost", false) or not d.node.visible: continue
 		var on = g._cell_top(d.pos.x, d.pos.y)

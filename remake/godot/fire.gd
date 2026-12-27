@@ -573,6 +573,7 @@ func _bolt_strike(p: Dictionary, half: float, tall: float) -> void:
 
 # ---- the enemy: a pillar of flame, he himself a black shape in it -----------------------------------------------------------------
 static var black: StandardMaterial3D
+var fallen: Array = []                  # pillars of those who died in them
 func strike(d: Dictionary, model: Node3D, at: Vector3, away: Vector3, half: float, tall: float, passes: int) -> void:
 	whoosh.pitch_scale = {"fire": 1.0, "bolt": 2.6, "ice": 1.7}[kind]
 	whoosh.play()
@@ -582,6 +583,10 @@ func strike(d: Dictionary, model: Node3D, at: Vector3, away: Vector3, half: floa
 			p.f = minf(p.f, p.life * 0.14)
 			p.life = passes
 			return
+	for q in fallen.duplicate():          # struck again before he had them back
+		if not is_same(q.d, d): continue
+		for w in q.was: if is_instance_valid(w[0]): w[0].material_override = w[1]
+		fallen.erase(q)
 	var p := {"d": d, "f": 0.0, "life": float(passes), "at": at, "was": [], "model": model, "size": tall / 30.0, "kind": kind, "dark": 1}
 	if kind == "ice": _ice_strike(p, half, tall)
 	elif kind == "bolt": _bolt_strike(p, half, tall)
@@ -624,6 +629,11 @@ func _pillars_step() -> void:
 			for n in [p.get("back"), p.get("front"), p.get("bones"), p.get("ice"), p.get("arcs_node")]:
 				if n != null: n.queue_free()
 			pillars.erase(p)
+			if not p.was.is_empty(): fallen.append(p)
+	for p in fallen.duplicate():           # who fell by it was painted black (or frozen) for good and came back like that (user 2026-12-27: a black slime): he has his colours again as soon as he lives again
+		if float(p.d.get("health", 1)) <= 0.0: continue
+		for w in p.was: if is_instance_valid(w[0]): w[0].material_override = w[1]
+		fallen.erase(p)
 
 func _lightning(p: Dictionary, k: float) -> void:      # arcs that run over him and leap off him, branched, others every three passes, sometimes none for a moment
 	if int(p.f) % 3 == 1 or not p.has("ways"):
