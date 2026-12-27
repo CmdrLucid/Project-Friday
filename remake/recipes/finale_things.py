@@ -55,13 +55,13 @@ def spikes(P, F, every, high):
     for (a, _, _, _, _), (q, t, s, w, r) in zip(F, F[1:]):
         d += (q - a).length
         if d >= every and r > 2.5: d = 0; h = high * min(1.0, r / 14 + .25); P.tube([q + w * (r - 1.0), q + w * (r + h * .55) - t * h * .15, q + w * (r + h) - t * h * .55], [h * .30, h * .19, .15], horn(P), 9)
-def tail():          # over the east edge of the platform; origin = its south east corner on top (x east, y north in Blender)
-    P = Piece("Gola_Tail", 41); F = limb(P, [(96, 330, -150), (74, 262, -78), (42, 214, -6), (17, 178, 14), (13, 138, 9), (25, 98, -10), (24, 60, -14), (8, 30, 4), (-14, 14, 8), (-38, 6, 6), (-58, 9, 4)], [31, 29, 26, 22.5, 19.5, 16.5, 13.5, 10.5, 8, 5, 2.4]); spikes(P, F, 23, 17)
+def tail():          # as drawn: it comes round the east corner from behind and lies along the OUTSIDE of the wall just under its rim, the tip curls up before the south corner; origin = the north east corner on top (x east, y north in Blender)
+    P = Piece("Gola_Tail", 41); F = limb(P, [(-96, 58, -150), (-44, 46, -84), (6, 34, -26), (30, 6, -9), (31, -34, -13), (24, -74, -21), (16, -110, -28), (10, -140, -26), (6, -162, -14), (2, -176, 4)], [31, 29, 25.5, 22, 19, 15.5, 11.5, 8, 5, 2.4], up=V3((.75, 0, .65))); spikes(P, F, 24, 15)
     q, t, s, w, r = F[-1]
-    for a, l in ((0, 17), (.8, 13), (-.8, 13)): v = t * math.cos(a) + s * math.sin(a); P.tube([q - t * 3, q + v * l * .55 + V3((0, 0, 2)), q + v * l + V3((0, 0, -2.6))], [2.8, 1.9, .15], horn(P), 9)
+    for a, l in ((0, 15), (.8, 11), (-.8, 11)): v = t * math.cos(a) + s * math.sin(a); P.tube([q - t * 3, q + v * l * .55, q + v * l], [2.8, 1.9, .15], horn(P), 9)
     P.blob(q - t * 2, 3.6, scales(P), n=14, m=9); return P
-def claw():          # a hand that grips the north edge: x along the edge, y = 0 the edge (outside = +y), z = 0 the top; the stone is cracked round it
-    P = Piece("Gola_Claw", 42); F = limb(P, [(26, 150, -150), (14, 116, -72), (4, 78, 2), (0, 44, 27), (0, 10, 14)], [35, 31, 25, 19, 11]); spikes(P, F[:-4], 30, 15); P.blob(V3((0, 12, 13)), 1.0, scales(P), (24, 17, 11.5), 26, 16, .05)
+def claw():          # a hand that grips the north edge (the arm is laid by areas/finale.gd from his shoulder to the wrist at y 24, z 27): x along the edge, y = 0 the edge (outside = +y), z = 0 the top; the stone is cracked round it
+    P = Piece("Gola_Claw", 42); limb(P, [(0, 34, 35), (0, 22, 24), (0, 8, 14)], [12, 12.5, 11]); P.blob(V3((0, 12, 13)), 1.0, scales(P), (24, 17, 11.5), 26, 16, .05)
     for x, w, l in ((-19, -.42, 27), (-6.5, -.12, 34), (6.5, .12, 34), (19, .42, 28)):
         at = lambda u, z: V3((x + w * u, 6 - u, z)); limb(P, [at(-6, 12), at(l * .35, 17.5), at(l * .75, 12), at(l, 4.6)], [7.4, 7.2, 6.0, 5.0], seg=14, fine=4); P.blob(at(l * .38, 17), 7.4, scales(P), n=14, m=9); e = at(l, 4.6); d = V3((w, -1, 0)).normalized()
         P.tube([e - d * 1.5 + V3((0, 0, 1)), e + d * 6 + V3((0, 0, 1.6)), e + d * 12 + V3((0, 0, -1.2)), e + d * 14.5 + V3((0, 0, -6))], [4.6, 3.9, 2.3, .2], horn(P), 11)
