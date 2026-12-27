@@ -30,7 +30,6 @@ const WORLD := ["idol_stone", "garlic", "gaia_statue", "whistle", "lantern", "lo
 const ARMOUR_NAMES := {"": ["Leather Breast", ""], "steel_breast": ["Steel Breast", "Takes 1/10 off every blow"], "chrome_breast": ["Chrome Breast", "Takes 1/5 off every blow"],
 	"shell_breast": ["Shell Breast", "Takes 3/10 off every blow"], "hyper_breast": ["Hyper Breast", "Takes half off every blow"]}
 const SETTINGS := "settings.json"
-const VIOLET := Color(0x44 / 255.0, 0x22 / 255.0, 0x88 / 255.0)
 const GOLD := Color(0.98, 0.80, 0.30)
 const BLUR := """
 shader_type canvas_item;
@@ -94,6 +93,7 @@ func _ready() -> void:
 	face.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(face)
 	get_tree().paused = true
+	Look.sound(get_tree(), "menu_open")
 	for id in _mine(): _picture(THINGS[id][1], id)
 	for a in g.ARMOURS: if a in _armours(): _picture(g.ARMOURS[a].file, "")
 	for x in [1, 2, 3, 4]: if _has_boots(x): _picture(["brunnen_things/Healing_Boots", "brunnen_things/Fireproof_Boots", "labyrinth_items/Iron_Boots", "labyrinth_items/Spike_Boots"][x - 1] + ".glb", "")
@@ -270,9 +270,9 @@ func _paint(ci: Control) -> void:
 	var golds := "%d" % v[2]
 	Look.text(ci, Vector2(1176 - golds.length() * 19.2, 72), golds, 2.4, Color(1.0, 0.93, 0.72))
 	_coin(ci, Vector2(1194, 60))
-	Look.window(ci, Rect2(60, 100, 760, 500), 3.0)
-	Look.window(ci, Rect2(836, 100, 384, 500), 3.0)
-	Look.window(ci, Rect2(60, 616, 1160, 118), 3.0)
+	Look.window(ci, Rect2(60, 100, 760, 500), 3.0, true, true)
+	Look.window(ci, Rect2(836, 100, 384, 500), 3.0, true, true)
+	Look.window(ci, Rect2(60, 616, 1160, 118), 3.0, true, true)
 	_glow(ci, Vector2(1028, 340), 176.0)
 	var tex := big.get_texture()
 	ci.draw_texture_rect(tex, Rect2(850, 110, 356, 480), false)

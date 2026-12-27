@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""game_sounds.py [--voices] [ROM]  -- records original sound effects for the Godot front end from the user's own build + ROM
+"""game_sounds.py [--voices | --menu] [ROM]  -- records original sound effects for the Godot front end from the user's own build + ROM
 (local only, never in git): ~/.landstalker_remake/assets/sounds/<name>.wav.
 
 How: the recompiled game runs headless with the music muted (LANDSTALKER_VOL_MUSIC=0), the test aid
 LANDSTALKER_SNDCMD_TEST sends each sound command at a fixed frame, LANDSTALKER_WAV captures the output (44100 Hz,
 16 bit stereo); every effect is cut from its frame until the sound has died away (trailing silence trimmed).
-Sound ids: $59 SND_Rumble (stone gate, PostUseIdolStone $008C8E), $42 / $43 the menu cursor (move, select; save slots and pause box), $53 jump (HandleJump_JumpSoundId $003FCC), $51 sword swing (GameStartSwordSlashStep $00FFE2), $5E landing after a jump
+Sound ids: $59 SND_Rumble (stone gate, PostUseIdolStone $008C8E), $42 / $43 the menu cursor (move, select; save slots and pause box), $68 SND_MenuOpen (START opens the menu, CheckForMenuOpen $007624; closing it is silent), $53 jump (HandleJump_JumpSoundId $003FCC), $51 sword swing (GameStartSwordSlashStep $00FFE2), $5E landing after a jump
 (CheckForLadderClimb_LandSoundId $0021A2), $48 speech blip of the Massan bears (SpriteIdToTalkSfx $0290CA: sprite 2 and 71 -> $48, dog 14 -> $46, hen 15 -> $45). $5D SND_JumpLand (CheckPickUpEntity $006CB0, lifting), $56 SND_Throw, $63 SND_NigelDropObj1 (both ProcessActionButton), $6E SND_Thud (EB_SpecialAnimation $018D8C, a thrown vase bursts). Needs landstalker/build/landstalker (./build.sh)."""
 import os, sys, wave
 import numpy as np
@@ -41,7 +41,27 @@ def effects(rom, out, tmp, sounds, first, gap):
             o.setnchannels(2); o.setsampwidth(2); o.setframerate(44100); o.writeframes(s.tobytes())
         print(f"game_sounds: {name} (${sid:02X}) {len(s) / 44100:.2f} s, peak {int(np.abs(s).max())} -> {path}")
 
+def menu_open(rom, out):      # $68 SND_MenuOpen: START pressed in the running game.  As a command at the title (effects) the same number dies away, in a room it is held for a second, so it is taken where the player hears it
+    base = os.path.join(out, "capture_menu"); save, keys, tmp = base + ".srm", base + ".txt", base + ".wav"
+    try:
+        G.blank_save(save)
+        open(keys, "w").write(G.LOAD_KEYS + "900 0080\n906 0000\n")
+        print("game_sounds: running the game headless for 1100 frames (START opens the menu) ...")
+        G.run(1100, G.env(save, keys, LANDSTALKER_WAV=tmp, LANDSTALKER_VOL_MUSIC=0), rom)
+        w = wave.open(tmp); s = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, 2)[898 * 735:]
+        loud = np.nonzero(np.abs(s).max(axis=1) > 8)[0]
+        if len(loud) == 0: print("game_sounds: menu_open ($68) is silent, skipped"); return
+        s = s[loud[0]:loud[-1] + 1]; path = os.path.join(out, "menu_open.wav")
+        with wave.open(path, "wb") as o:
+            o.setnchannels(2); o.setsampwidth(2); o.setframerate(44100); o.writeframes(s.tobytes())
+        print(f"game_sounds: menu_open ($68) {len(s) / 44100:.2f} s, peak {int(np.abs(s).max())} -> {path}")
+    finally:
+        for f in (save, keys, tmp):
+            if os.path.exists(f): os.remove(f)
+
 def main():
+    if "--menu" in sys.argv:      # only the sound of the menu
+        rom = next((a for a in sys.argv[1:] if a[:2] != "--"), G.ROM); out = os.path.join(G.ASSETS, "sounds"); os.makedirs(out, exist_ok=True); menu_open(rom, out); return
     only = "--voices" in sys.argv; rom = next((a for a in sys.argv[1:] if a[:2] != "--"), G.ROM)
     out = os.path.join((os.environ.get("LANDSTALKER_REMAKE_ASSETS") or os.path.expanduser("~/.landstalker_remake/assets")), "sounds")
     os.makedirs(out, exist_ok=True)
@@ -53,6 +73,7 @@ def main():
     if only: os.remove(tmp); return
     per_frame = 44100 / 60
     os.remove(tmp)
+    menu_open(rom, out)
     for name, sid in JINGLES.items():
         env = G.env(tmp + ".srm", "", LANDSTALKER_WAV=tmp, LANDSTALKER_SNDCMD_TEST=f"{first}:{sid:X}")
         if name == "rumble":            # an effect, but silent at the end of the long list above: alone, music off

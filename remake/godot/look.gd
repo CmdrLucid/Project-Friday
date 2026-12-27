@@ -6,6 +6,7 @@ const RED := Color(0.86, 0.08, 0.13)
 const LIGHT := Color(1.0, 0.55, 0.68)
 const RIM := Color(0.97, 0.95, 0.97)
 const EMPTY := Color(0.04, 0.02, 0.05)
+const BOX := Color(0x26 / 255.0, 0x13 / 255.0, 0x4c / 255.0, 0.84)   # massan.gd BOX_COLOUR, the text boxes (user 2026-12-27: the menu too)
 const DARK := Color(0.03, 0.01, 0.06, 0.80)
 
 static func assets() -> String:
@@ -110,13 +111,17 @@ static func text(ci: CanvasItem, at: Vector2, s: String, u: float, col := Color(
 		for p in x * (g[1] as PackedVector2Array):
 			ci.draw_circle(p, u * 0.46, col, true, -1, true)
 
-# The window of the classic menus: purple, a black line, a white rim with round corners; off = the dark one of a slot that is not chosen.
-static func window(ci: CanvasItem, r: Rect2, u: float, on := true) -> void:
-	for k in [[0.0, Color(0.93, 0.93, 0.93) if on else Color(0.50, 0.50, 0.50), 3.0], [2.0, Color.BLACK, 1.8], [3.0, Color(0x44 / 255.0, 0x22 / 255.0, 0x88 / 255.0) if on else Color(0.02, 0.01, 0.10), 1.2]]:
+# The window of the classic menus: purple, a black line, a white rim with round corners; off = the dark one of a slot that is not chosen; box = the darker see-through purple of the text boxes.
+static func window(ci: CanvasItem, r: Rect2, u: float, on := true, box := false) -> void:
+	for k in [[0.0, Color(0.93, 0.93, 0.93) if on else Color(0.50, 0.50, 0.50), 3.0, 2.0], [2.0, Color.BLACK, 1.8, 1.0], [3.0, BOX if box else Color(0x44 / 255.0, 0x22 / 255.0, 0x88 / 255.0) if on else Color(0.02, 0.01, 0.10), 1.2, 0.0]]:
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = k[1]
 		sb.set_corner_radius_all(roundi(k[2] * u))
 		sb.corner_detail = 8
+		if box and k[3] > 0.0:           # only the rim, else its white shines through the purple
+			sb.draw_center = false
+			sb.border_color = k[1]
+			sb.set_border_width_all(ceili(k[3] * u))
 		ci.draw_style_box(sb, r.grow(-k[0] * u))
 
 # The selection arrow of the classic game (RightArrowGfx $0249B4: 15 x 9 pixels, a notch at the back); tip = its right end.  It blinks, 16 pictures on, 16 off.
