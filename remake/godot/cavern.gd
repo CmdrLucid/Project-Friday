@@ -1294,7 +1294,7 @@ func follow() -> void:                   # every picture
 		var at: Vector3 = g.cam.position * 16.0
 		for a in arches:
 			var deep: float = ((at.z + org.y if a[1] else at.x + org.x) - a[2]) * a[3]
-			var want := 1.0 if deep > (118.0 if a[4] < 0.5 else 104.0) and (not its_walls.has(a[5]) or its_walls[a[5]].seen > 0.4) else 0.0
+			var want := 1.0 if deep > (118.0 if a[4] < 0.5 else 104.0) and (not its_walls.has(a[5]) or its_walls[a[5]].seen > 0.4) and g.cave == self else 0.0      # the vault of the room beside this one hung before the lens (133, 2026-12-27)
 			a[4] = move_toward(a[4], want, g.get_process_delta_time() * 5.0) if started else want
 			a[0].visible = a[4] > 0.01
 			a[0].transparency = 1.0 - smoothstep(0.0, 1.0, a[4])

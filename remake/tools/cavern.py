@@ -144,6 +144,7 @@ def veil(n):        # the rooms beside it that are not shown while he is in n: t
         if m == n: continue
         B = cells(m, True); hid = sum(any(B.get((x + k, y + k), -1e9) > z + 20 + k * 16.44 for k in range(1, 26)) for (x, y), z in A.items()) / max(1, len(A))
         if len(set(cells(n, True)) & set(B)) > 2 or hid > .04: out.append(m)
+    out += [m for m in {0: [5], 1: [5], 10: [5], 118: [119], 120: [121]}.get(n, []) if m not in out]      # the wooden gallery of 5 hung right before the lens; who fights in 119 and 121 is a surprise (user 2026-12-27)
     far = {n: 0}; todo = [n]          # doors from here; of two that stand in one another only the nearer one is shown
     for a in todo:
         for e in R[a]["exits"]:
