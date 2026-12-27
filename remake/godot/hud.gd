@@ -115,6 +115,13 @@ func show_poison(n: int) -> void:
 	flash = maxf(0.0, flash - 0.05)
 	queue_redraw()
 
+var ill := []                         # what else ails him, in words beside the hearts
+func show_ill(numb: Array, confused: bool, cursed: bool) -> void:
+	var l: Array = numb + (["Confused"] if confused else []) + (["Cursed"] if cursed else [])
+	if l == ill: return
+	ill = l
+	queue_redraw()
+
 func show_values(now: float, most: int, golds: int) -> void:
 	if is_equal_approx(now, life) and most == life_max and golds == gold:
 		return
@@ -202,6 +209,7 @@ func _draw() -> void:
 			draw_circle(c, r + 1.5, Color(0.12, 0.02, 0.18, 0.8 * (1.0 - u)), true, -1, true)
 			draw_circle(c, r, Color(0.72, 0.36, 0.95, 1.0 - u * u), true, -1, true)
 			draw_circle(c - Vector2(r, r) * 0.3, r * 0.3, Color(1, 0.9, 1, 1.0 - u), true, -1, true)
+	for i in ill.size(): _text(Vector2(at.x + 86.0 + (0.0 if i == 0 else font.get_string_size("  ".join(ill.slice(0, i)) + "  ", HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x), at.y), ill[i], 24, {"Confused": Color(1.0, 0.86, 0.40), "Cursed": Color(1.0, 0.45, 0.45), "Paralysed": Color(0.60, 0.86, 1.0)}[ill[i]])
 	if not no_sword: _gauge(Vector2(20, 22 + Look.hearts_high(life_max, 3.6) + 34.0))
 	# ---- discs, top right (modern HUD: sword left, the item beside it) ----
 	var vw := get_viewport_rect().size.x

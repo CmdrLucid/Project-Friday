@@ -277,7 +277,11 @@ func _try_talk() -> void:
 		return
 	var acts: Array = talk_entry.get("act", []).map(func(v): return int(v))
 	if number == 680 and who.talk == 0 and sham != null: acts = [62]
-	if number == 685 and who.talk == 0 and _flag("5.6") and not _flag("3.4") and not _flag("3.5"): acts = [61]
+	if number == 685 and who.talk == 0 and _flag("5.6") and not _flag("3.4") and not _flag("3.5"):
+		if ILL.any(func(k): return journey.has(k)):      # the fortune teller: first to the church
+			_say_lines(["05EE"], who)
+			return
+		acts = [61]
 	if version == 52 and who.get("type", 0) == 79 and not temp.has("1.0"): acts = [80]      # the maid at the door
 	for a in acts:
 		if LINES.has(a):

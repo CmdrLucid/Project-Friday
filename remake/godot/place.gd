@@ -127,7 +127,7 @@ func _stick() -> Vector2:
 
 func _pack() -> Dictionary:
 	var j := {"feel": feel}
-	for k in ["chests", "bag", "life", "gold", "bought", "hearts", "armour", "own", "ring", "sword", "charge", "golden", "boots", "seen", "quick", "time", "flags", "greenpea", "hens"]:   # flags = what has happened for good (swamp_gate); opened chests, things found, life stocks: until the game is closed (no saving yet)
+	for k in ["chests", "bag", "life", "gold", "bought", "hearts", "armour", "own", "ring", "sword", "charge", "golden", "boots", "seen", "quick", "time", "flags", "greenpea", "hens", "poison", "confused", "cursed", "paralysed"]:   # flags = what has happened for good (swamp_gate); opened chests, things found, life stocks: until the game is closed (no saving yet)
 		if journey.has(k):
 			j[k] = journey[k]
 	if music and music.playing:
@@ -193,6 +193,30 @@ func _use_idol() -> bool:               # route.gd: before the gate in 433
 func _use_here(_item: String) -> bool: return false      # King Nole's labyrinth (areas/labyrinth.gd): lantern, logs
 func _gaia() -> bool: return false     # the caves of the lake (areas/destel.gd); enemies nearby: still missing
 
+# The four bad conditions of the original (AddStatusEffect $01776C): poison (training.gd), confusion (he walks the other way round, until it is cured), curse (he cannot draw his sword, until it is cured), paralysis (20 seconds, or a blow wakes
+# him).  Black mushrooms (56) give all of them; the priest cures the first three, 10 / 50 / 50 golds.  The Mars Stone keeps poison and paralysis away, the Moon Stone the other two.
+const ILL := ["poison", "paralysed", "confused", "cursed"]
+const CURES := {"mind_repair": ["confused"], "anti_paralyze": ["paralysed"], "detox_grass": ["poison"], "restoration": ILL}
+const NUMB := 1600                        # passes ($04B0 = 1200 pictures there)
+func _ill(what: String) -> bool:          # does it work on him now (not in a scene that leads him)
+	return journey.has(what) and talk_mode == "" and walk_left == 0 and not ("held" in self and get("held"))
+
+func _strike_ill(what: String) -> void:
+	var ring: String = journey.get("ring", "")
+	if ring == "mars_stone" and what in ["poison", "paralysed"] or ring == "moon_stone" and what in ["confused", "cursed"]: return
+	if what == "poison":
+		if has_method("_poisoned"): call("_poisoned")
+		return
+	journey[what] = {"n": NUMB, "blows": 0} if what == "paralysed" else true
+	_play("poison")
+	if testing: print("ill: %s" % what)
+
+func _ill_works() -> void:
+	if journey.has("paralysed") and _ill("paralysed"):
+		journey.paralysed.n = int(journey.paralysed.n) - 1
+		if int(journey.paralysed.n) <= 0: journey.erase("paralysed")
+	if hud: hud.show_ill(["Paralysed"] if journey.has("paralysed") else [], journey.has("confused"), journey.has("cursed"))
+
 func _quick(item: String) -> void:
 	var bag: Dictionary = journey.get("bag", {})
 	if item == "" or int(bag.get(item, 0)) <= 0:
@@ -207,6 +231,16 @@ func _quick(item: String) -> void:
 		journey.bag = bag
 		_play("heal")
 		print("quick: Dahl drunk, %d left" % bag.dahl)
+	if CURES.has(item):
+		var gone: Array = CURES[item].filter(func(k): return journey.has(k))
+		if gone.is_empty():
+			_play("move")
+			return
+		for k in gone: journey.erase(k)
+		bag[item] = int(bag[item]) - 1
+		journey.bag = bag
+		_play("heal")
+		return
 	if item in ["detox_grass", "restoration"]:      # ItemUseDetoxGrass $008718; ItemUseRestoration: all three conditions, of which the remake knows the poison
 		if not journey.has("poison"):
 			_play("move")
@@ -221,6 +255,19 @@ func _quick(item: String) -> void:
 			bag.gaia_statue = int(bag.gaia_statue) - 1
 			journey.bag = bag
 		else: _play("move")
+		return
+	if item == "pawn_ticket":                # ItemUsePawnTicket $0088CC: once (57.7), every heart he has becomes 10 golds, hardly one stays
+		var has: Dictionary = journey.get_or_add("flags", {})
+		var hearts: int = floori(_hud_values()[0])
+		if has.has("57.7") or hearts < 1:
+			_play("move")
+			return
+		has["57.7"] = 1
+		_set_life(255.0 / 256.0)
+		var purse_ := mini(9999, int(_hud_values()[2]) + 10 * hearts)
+		journey.gold = purse_
+		if "gold" in self: set("gold", purse_)
+		_play("heal")
 		return
 	if item == "golden_statue":              # ItemUseGoldenStatue: 600 passes with a full charge; without a sword that can be charged it is not wasted
 		if not GAUGED.has(journey.get("sword", "")):
@@ -273,7 +320,7 @@ func _odd_thing(item: String, bag: Dictionary) -> void:
 			item_says = "Something totally baffling happened!"
 			if n < 8:
 				sound = "poison"
-				if has_method("_poisoned"): call("_poisoned")
+				_strike_ill(ILL[n % 4])
 			elif n < 12: _set_life(_hud_values()[1])
 			else:
 				var gift: String = LUCKY[n - 12]
@@ -371,6 +418,7 @@ func _shoes() -> void:
 func _physics_process(dt: float) -> void:
 	super(dt)
 	_been_here()
+	_ill_works()
 	_shoes()
 	if worn != journey.get("armour", ""):
 		var own: Array = journey.get("own", [])      # every armour he ever wore stays his (menu.gd)

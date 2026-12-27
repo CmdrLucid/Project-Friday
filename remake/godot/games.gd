@@ -2,10 +2,11 @@ extends RefCounted
 # The games in the houses of Mercator (user 2026-12-27: 'dann 2 direkt dran'; what each does in the original: remake/GAPS.md, lib/areas/klein.md).  castle.gd makes one of these for its room, asks `talk` when he speaks to somebody
 # and calls `step` every pass.  Speeds are those of the programs, TEMPO as everywhere (the original moves its things 60 times a second, the remake counts passes of 4 / 3).
 #   672 Greenpea's ball game: 50 golds, over the counter on to a moving plate, 50 / 100 / 400; who has won 1600 is thrown out          694 / 709 the jars of the old woman: all seven on the furniture, 2 golds (3.2 3.3)
+#   681 the skeleton gets a thrashing (20.3)   704 the drink that comes up through the floor (41.2): small scenes
 #   664 roulette: he rides the ball, red plates win 200          665 the race: he rides behind one of four runners, 200          666 chicken toss: into the well in 30 seconds, 5 golds each, record
 const TEMPO := 0.75
 const Way := [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]      # as DIRS in acts.gd
-const HERE := [664, 665, 666, 672, 694, 709]
+const HERE := [664, 665, 666, 672, 681, 694, 704, 709]
 const BANNED := 1600
 
 var g                                     # the room (castle.gd)
@@ -31,6 +32,7 @@ func setup(room) -> void:
 	rng.randomize()
 	var s := OS.get_environment("LANDSTALKER_GODOT_LUCK")      # test aid: a fixed seed for the games of Mercator (games.gd)
 	if s != "": rng.seed = int(s)
+	if int(g.number) == 694 and str(g.journey.get("from", "")).begins_with("out"): g.journey.get("flags", {}).erase("3.3")      # whoever comes from the street finds the jars scattered again (630 .. 632: ClearFlag 3.3)
 	match int(g.number):
 		664: ball = g.wares.filter(func(w): return w.item == "ball")[0]
 		665: _set_race()
@@ -138,6 +140,8 @@ func step() -> void:
 		666: _toss()
 		672: _throwing()
 		709: _jars()
+		681: _thrashing()
+		704: _served()
 
 func clock() -> Array: return [stage, t]
 
@@ -466,3 +470,87 @@ func _hen_free(h: Dictionary, n: Vector2) -> bool:
 	if absf(n.x - g.pos.x) < 14.0 and absf(n.y - g.pos.y) < 14.0 and g.pos.z < h.at.z + 11.0 and g.pos.z > h.at.z - 20.0: return false      # on top of her he stands in nobody's way
 	for w in g.wares: if not is_same(w, h) and w.act == "lies" and w.get("in", true) and absf(w.at.x - n.x) < 14.0 and absf(w.at.y - n.y) < 14.0 and absf(w.at.z - h.at.z) < 12.0 and Vector2(w.at.x - n.x, w.at.y - n.y).length() < Vector2(w.at.x - h.at.x, w.at.y - h.at.y).length(): return false
 	return true
+
+# ---- small scenes ------------------------------------------------------------------------------------------------------------------------------------------------------
+func _person(file: String, p: Vector3, face: float, high: float) -> Dictionary:
+	var d := {"node": _node(file), "pos": p, "prev": p, "home": p, "face": face, "mode": "game", "clip": "Stand", "talk": -1, "talking": false, "speed": 1.0, "target": p, "wait": 0, "rng": rng, "height": high, "kind": "person", "lie": false}
+	d.ap = g._find_player(d.node)
+	if d.ap:
+		for c in d.ap.get_animation_list(): d.ap.get_animation(c).loop_mode = Animation.LOOP_LINEAR
+		d.ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
+		if d.ap.has_animation("Stand"): d.ap.play("Stand")
+	g.npcs.append(d)
+	return d
+
+var dexter: Dictionary = {}
+func _thrashing() -> void:                # 681: he runs up to it, three blows, three leaps for joy
+	if stage == "" and not g._flag("20.3") and g.walk_left == 0 and g.grounded and g.talk_mode == "" and g.pos.y < 224.0:
+		for d in g.npcs: if d.talk == 5: dexter = d
+		if dexter.is_empty(): return
+		stage = "goes"
+		dexter.mode = "game"
+		t = 0.0
+		_hold(true)
+	elif stage == "goes":
+		dexter.prev = dexter.pos
+		dexter.pos.x -= TEMPO
+		dexter.face = -PI / 2
+		t += TEMPO
+		_clip(dexter, "Walk")
+		if t < 16.0: return
+		_clip(dexter, "Stand")
+		stage = "says"
+		g._say_lines(["065F", "0660"], dexter, func():
+			stage = "hits"
+			t = 0.0)
+	elif stage == "hits":
+		if int(t) % 24 == 0: g._play("foe_hit" if g.sfx.has("foe_hit") else "sword")
+		var u := fmod(t, 24.0) / 24.0
+		dexter.prev = dexter.pos
+		dexter.pos.x = dexter.home.x - 16.0 - 9.0 * sin(PI * minf(1.0, u * 2.0))
+		t += 1.0
+		if t < 72.0: return
+		dexter.pos.x = dexter.home.x - 16.0
+		stage = "says"
+		g._say_lines(["0661"], dexter, func():
+			stage = "leaps"
+			t = 0.0)
+	elif stage == "leaps":
+		if int(t) % 40 == 0: g._play("jump")
+		dexter.prev = dexter.pos
+		dexter.pos.z = dexter.home.z + 14.0 * maxf(0.0, sin(PI * fmod(t, 40.0) / 26.0) if fmod(t, 40.0) < 26.0 else 0.0)
+		t += 1.0
+		if t < 120.0: return
+		dexter.pos.z = dexter.home.z
+		dexter.mode = "stand"
+		g._set_flag("20.3")
+		stage = "done"
+		_hold(false)
+
+var keeper: Dictionary = {}
+func serves() -> void:                    # 704: the keeper himself comes up out of the floor with the glass (the hatch is drawn as floor there)
+	keeper = _person("castle_folk/Shopkeeper.glb", Vector3(328, 296, -40), 0.0, 33.0)
+	stage = "comes"
+	t = 60.0
+	_hold(true)
+
+func _served() -> void:
+	if keeper.is_empty(): return
+	keeper.prev = keeper.pos
+	keeper.face = atan2(g.pos.x - keeper.pos.x, g.pos.y - keeper.pos.y)
+	if stage == "comes":
+		t -= 1.0
+		if t > 0.0: return
+		if t == 0.0: g._play("found")
+		keeper.pos.z = minf(0.0, keeper.pos.z + TEMPO)
+		if keeper.pos.z >= 0.0:
+			stage = "says"
+			g._say_lines(["0806"], keeper, func(): stage = "goes")
+	elif stage == "goes":
+		keeper.pos.z -= TEMPO
+		if keeper.pos.z <= -40.0:
+			g.npcs.erase(keeper)
+			keeper.node.queue_free()
+			keeper = {}
+			stage = ""
+			_hold(false)

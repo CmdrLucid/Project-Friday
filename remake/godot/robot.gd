@@ -288,6 +288,12 @@ func tick(g) -> void:
 			god = false
 			if "safe" in g: g.safe = 0
 			_done(g, "")
+		"ill":                            # ill:confused / cursed / paralysed / poison: strikes him with it (place.gd ILL)
+			g._strike_ill(arg)
+			_done(g, "")
+		"cure":                           # cure:mind_repair: uses it as from a quick button
+			g._quick(arg)
+			_done(g, "")
 		"poison":                         # poisoned from now on (training.gd)
 			g.journey.poison = {"left": 8, "n": 0}
 			_done(g, "")

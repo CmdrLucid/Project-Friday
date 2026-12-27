@@ -1778,7 +1778,8 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 				if _untouchable():
 					d.done = true
 					_narrow(d)
-				elif d.type != 54 and not journey.has("poison") and dice.randf() < 0.4:      # EnemyAI_Mushroom2 $1AAB60: poison instead of harm, 40 of 100
+				elif d.type == 56 and _bad_luck(): d.done = true      # EnemyAI_Mushroom3: of 100 30 poison, 20 paralysis, 15 confusion, 5 a curse, else harm
+				elif d.type == 55 and not journey.has("poison") and dice.randf() < 0.4:      # EnemyAI_Mushroom2 $1AAB60: poison instead of harm, 40 of 100
 					d.done = true
 					_poisoned()
 				elif _hurt(d): d.done = true
@@ -2105,3 +2106,10 @@ func _lane_shift(d: Vector2) -> Vector2:      # who walks against the frame besi
 
 func _note(jump: bool, slash: bool) -> void:
 	super(jump, slash and sham == null)      # as Pockets he has no sword
+
+func _bad_luck() -> bool:                 # the spores of the black mushrooms
+	var k := dice.randi_range(0, 99)
+	var what := "poison" if k < 30 else "paralysed" if k < 50 else "confused" if k < 65 else "cursed" if k < 70 else ""
+	if what == "" or journey.has(what): return false
+	_strike_ill(what)
+	return true

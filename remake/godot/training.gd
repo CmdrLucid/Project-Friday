@@ -831,6 +831,10 @@ func _hurt(d: Dictionary) -> bool:
 		return false
 	var power := _power(d)
 	health = maxi(0, health - roundi((power + dice.randi_range(0, 95) * power / 256) * _armour_share()))
+	if journey.has("paralysed"):             # sub_16420: a blow may wake him, the third one does
+		var k := mini(2, int(journey.paralysed.blows))
+		journey.paralysed.blows = k + 1
+		if dice.randi_range(0, 2 - k) == 0: journey.erase("paralysed")
 	safe = SAFE
 	hurt_f = 0.0
 	hurt_push = Vector2(pos.x - d.pos.x, pos.y - d.pos.y).normalized() * 16.0
@@ -861,7 +865,7 @@ func _heal_or_fall() -> void:
 			print("training: pass %d EkeEke eaten, %d left" % [pass_no, journey.bag.ekeeke])
 	if health <= 0 and leaving == "":
 		# practice: no game over, Nigel starts again at the cave with full hearts
-		journey.erase("poison")
+		for k in ILL: journey.erase(k)
 		leaving = scene_file_path         # the same place again (orcs.gd too)
 		left = 0
 		health = _max_hearts() * 256

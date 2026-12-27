@@ -45,8 +45,36 @@ static func talk(g, who: Dictionary) -> bool:
 				g.texts["0822"] = {"t": str(g.texts.get("0822", {}).get("t", "")).replace("{Item}", "a Casino Ticket")}
 				g._say_lines(["0822"], who)
 			return true
+		676: return _fahl(g, who)
+		704:                                  # the guest upstairs orders with the new machine (stage 29), it brings one drink and breaks (41.2)
+			if int(who.get("talk", -1)) != 0 or g._stage() < 29 or who.get("lie", false): return false
+			if g._flag("41.2"): g._say_lines(["0807"], who)
+			else: g._say_lines(["0805"], who, func():
+				g._set_flag("41.2")
+				g.games.serves())
+			return true
 		664, 665, 666, 672, 694: return g.games != null and g.games.talk(who)      # games.gd
 	return false
+
+# Fahl (676): 20 golds, then the room becomes areas/duel.gd (scene 48, XS_0037)
+static func _fahl(g, who: Dictionary) -> bool:
+	if int(who.get("talk", -1)) != 0: return false
+	if g._flag("28.4"):
+		g._say_lines(["05C6"], who)
+		return true
+	g.texts["05AC"] = {"t": str(g.texts.get("05AC", {}).get("t", "")).replace("{Number}", "20")}
+	var both := {"yes": [], "no": []}
+	g._say_lines(["05AA", "05AB"], who, func():
+		if not g.talk_yes: g._say_lines(["05AE"], who)
+		else: g._say_lines(["05AC"], who, func():
+			if not g.talk_yes: g._say_lines(["05AE"], who)
+			elif int(g.journey.get("gold", 200)) < 20: g._say_lines(["05AD"], who)
+			else:
+				g.journey.gold = int(g.journey.get("gold", 200)) - 20
+				g._say_lines(["05AF"], who, func(): g._say_lines(["05B0", "05B1", "05B2", "05B3", "05B4"] if g.talk_yes else ["05B5"], who, func():
+					g.to_dun = 676
+					g._leave("res://areas/duel.tscn", Vector2.ZERO)), both), both), both)
+	return true
 
 static func _advice(g, who: Dictionary, before: Array) -> void:      # CS_00C0_3: he asks until he hears yes once
 	g._say_lines(before + ["02D7"], who, func():
