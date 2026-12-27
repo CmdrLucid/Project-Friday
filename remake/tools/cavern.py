@@ -114,8 +114,10 @@ GROUPS = [# 2026-12-27: more of them, up to six rooms (tools/dungeon_plan.py; us
 OUTSIDE = {177: "E"}      # the way in from outdoors: solid rock on that side too, he has just come through it (user 2026-12-25), with a tunnel and daylight at its end
 # Built rooms (swamp shrine, crypt, tower) keep their own walls and vaults: no common cave, each is set up beside the other with all it has (2026-12-26); where they lie follows from their doors (lay)
 # Not 649: which landing stage the ferryman of 647 waits at depends on where he comes from (kerker.gd _spawn_foes)
-INSIDE = [[0, 3, 6, 7], [1, 9], [10, 11], [2, 4, 8], [12, 19, 20], [13, 16], [17, 18], [21, 22, 23, 24], [28, 29], [108, 109], [646, 647, 648, 653, 655], [650, 651], [755, 756, 757], [758, 760, 761, 762], [771, 774], [779, 780]]
-# not joined though they fit, one would stand between the lens and him in the other: 5 and 15 (their gallery) with the rooms north and west of them, 27 - 13, 36 - 37, 775 - 772
+INSIDE = [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], [12, 15, 17, 18, 19, 20], [13, 16, 21, 22, 23, 24, 25, 27], [28, 29, 30], [108, 109], [646, 647, 648, 653, 655], [650, 651], [755, 756, 757], [758, 760, 761, 762], [771, 774], [779, 780],
+          # the palace and the rest of the swamp shrine (user 2026-12-27: 'macht das nicht Sinn bei Sumpf, Palast .. mit dem neuen Ansatz'; Mir's tower stays as it is, his decision): rooms that stand in or before one another are shown by turns (veil)
+          [115, 118, 119, 120, 121], [116, 117], [122, 123, 124], [125, 126, 127], [129, 130, 131, 132, 133, 134, 135, 136, 137, 138]]
+# not joined though they fit, one would stand between the lens and him in the other: 36 - 37, 775 - 772
 def lay(rooms):
     D = {n: json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % n))) for n in rooms}; at = {rooms[0]: (0, 0, 0)}; B = {"N": (0, -1, "S"), "S": (0, 1, "N"), "W": (-1, 0, "E"), "E": (1, 0, "W")}
     for _ in rooms:
@@ -132,6 +134,25 @@ def beside(n):      # the rooms that are set up beside a built room
     g = next((g for g in INSIDE if n in g), None)
     if g is None: return []
     at = lay(g); return [[m, (v[0] - at[n][0]) * 16, (v[1] - at[n][1]) * 16, v[2] - at[n][2]] for m, v in at.items() if m != n]
+def veil(n):        # the rooms beside it that are not shown while he is in n: they cover its floor or stand between it and the lens (south east, 36 degrees down)
+    g = next((g for g in INSIDE if n in g), None)
+    if g is None or 640 < n: return []      # the crypt has its own list (areas/kerker.gd), Mir's tower needs none
+    at = lay(g); R = {m: json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % m))) for m in g}; out = []
+    def cells(m, every): x, y, w, h, _ = R[m]["box"]; return {(c[0] + at[m][0], c[1] + at[m][1]): 16 * c[2] + at[m][2] for c in R[m]["cells"] if c[4] != 7 and (every or not c[3]) and x <= c[0] < x + w and y <= c[1] < y + h}
+    A = cells(n, False)
+    for m in g:
+        if m == n: continue
+        B = cells(m, True); hid = sum(any(B.get((x + k, y + k), -1e9) > z + 20 + k * 16.44 for k in range(1, 26)) for (x, y), z in A.items()) / max(1, len(A))
+        if len(set(cells(n, True)) & set(B)) > 2 or hid > .04: out.append(m)
+    far = {n: 0}; todo = [n]          # doors from here; of two that stand in one another only the nearer one is shown
+    for a in todo:
+        for e in R[a]["exits"]:
+            if e["to"] in at and e["to"] not in far and not int(e.get("stairs", 0)): far[e["to"]] = far[a] + 1; todo.append(e["to"])
+    seen = []
+    for m in sorted((m for m in g if m != n and m not in out), key=lambda m: far.get(m, 99)):
+        if far.get(m, 99) > 2 or any(len(set(cells(m, True)) & set(cells(o, True))) > 2 for o in seen): out.append(m)      # and what lies three doors away need not be drawn
+        else: seen.append(m)
+    return out
 def group_of(n): return next((g for g in GROUPS if n in g), None)
 def joined(G, m, e, D):      # does this level door of room m lead straight into its neighbour, as they lie in the common map?  (two rooms may have a second door between them that does not fit: 196 - 200)
     if e["to"] not in G or e["to"] == m or int(e.get("stairs", 0)): return False      # 367 has doors that lead back into itself
@@ -367,7 +388,7 @@ def main(n):
                  open=[[e["to"], e["cells"][0][0], e["cells"][0][1], int(any(q["own"] == m_ and q["side"] == e["side"] and q["joined"] for q in screens)), between(G, m_, e, ALL_)] for e in (ALL_[m_]["exits"] if G else []) if joined(G, m_, e, ALL_)],
                  next=[[k, v[0] * 16 - ux, v[1] * 16 - uy, v[2] - oz] for k, v in (G or {}).items() if k != m_])
         if T: J.update(low=low - oz, hi=hi - oz, wisps=at_(more["wisps"], 1))
-        if keep and beside(n): J.update(next=beside(n), apart=1, near=[[b[0] * 16 + q[1], b[1] * 16 + q[2], (b[0] + b[2]) * 16 + q[1], (b[1] + b[3]) * 16 + q[2]] for q in beside(n) for b in [json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % q[0])))["box"]]])
+        if keep and beside(n): J.update(next=beside(n), apart=1, veil=veil(n), veils=int(any(veil(q) for q in [n] + [b[0] for b in beside(n)])), near=[[b[0] * 16 + q[1], b[1] * 16 + q[2], (b[0] + b[2]) * 16 + q[1], (b[1] + b[3]) * 16 + q[2]] for q in beside(n) for b in [json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % q[0])))["box"]]])
         if not keep: J["walk"] = _drawn(m_, json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % m_)))) + [[x - ox, y - oy, round((z - oz) / 16)] for (x, y), z in fill.items()] + ends[m_]
         (h - oz).astype("<f2").tofile(os.path.join(o, "dun%d.bin" % m_)); json.dump(J, open(os.path.join(o, "dun%d.json" % m_), "w"))
     print("  opened %d drawn cells" % len(more.get("walk", []))) if more.get("walk") else None

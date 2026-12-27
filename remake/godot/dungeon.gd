@@ -909,7 +909,7 @@ func _own_way(e: Dictionary) -> float:     # cells of our own between this door 
 	if cave == null or not e.has("cells") or e.cells.is_empty(): return 0.0
 	for q in cave.open_ways(number): if int(q[0]) == int(e.to) and int(q[1]) == int(e.cells[0][0]) and int(q[2]) == int(e.cells[0][1]) and q.size() > 4: return float(q[4])
 	return 0.0
-func _door_deep(e: Dictionary) -> float: return (8.0 if e.dir[0] < 0 or e.dir[1] < 0 else -4.0) + 8.0 * _own_way(e)      # so far behind the middle of the door the next room begins; in the north and west that middle lies two cells out: a ledge of two cells was too short, he stood over its edge and could not move (273 -> 271, 2026-12-27)
+func _door_deep(e: Dictionary) -> float: return (8.0 if e.dir[0] < 0 or e.dir[1] < 0 else -17.5) + 8.0 * _own_way(e)      # so far behind the middle of the door the next room begins; in the north and west that middle lies two cells out: he must land on the very cell of the other door: where the ledge is one or two cells wide he stood over its edge and could not move (134 -> 135, 273 -> 271, 2026-12-27)
 func _set_up_beside() -> void: pass        # areas: what else a room needs when it is set up beside the one he is in
 func _went_over(_from: int) -> void: pass
 
@@ -1011,11 +1011,17 @@ func _ready() -> void:
 		var low := 0.0
 		for n in rooms_here: low = minf(low, lies_at[n].z + float(rooms_here[n].cave.info.get("low", 0.0)) - float(cave.info.get("low", 0.0)))
 		for n in get_children(): if n is WorldEnvironment: n.environment.fog_height += low / CELL
+	if not holders.is_empty(): _show_rooms()
 	print("route: beside it: ", rooms_here.keys())
 
 # Rooms that lie over each other in the common map (the chambers of the crypt, user 2026-12-27: no change of room there either): each hangs under a node of its own, and only those that do not stand in one another are shown
 func _rooms_beside() -> Array: return cave.info.get("next", [])      # [room, x, y, z of its zero seen from this one]
-func _overlaps() -> bool: return false     # areas/kerker.gd
+func _overlaps() -> bool: return cave != null and int(cave.info.get("veils", 0)) == 1     # areas/kerker.gd has its own
+func _show_rooms() -> void:               # rooms that stand in or before this one wait unseen (cavern.py veil)
+	if cave == null or not cave.info.has("veil"): return
+	for n in holders:
+		var on: bool = n == number or not cave.info.veil.any(func(q): return int(q) == n)
+		for h in holders[n]: if is_instance_valid(h): h.visible = on
 var holders := {}                         # room -> [nodes all its pictures hang under]
 func _kids() -> Array: return world.get_children() + get_children().filter(func(n): return n is Node3D and n != world)
 func _hold(n: int, had: Array) -> void:
@@ -1049,6 +1055,7 @@ func _step_over() -> bool:
 		var dir := Vector2(e.dir[0], e.dir[1])
 		if by.dot(dir) > -_door_deep(e) or absf(by.dot(Vector2(-dir.y, dir.x))) > 40.0: continue
 		if absf(pos.z - float(e.z)) > 40.0 + 16.0 * _own_way(e): continue      # he walks over or under that door (the gallery of the crypt runs over the doors of 657 658 659: he fell into them, user 2026-12-27)
+		if Vector2(pos.x - prev_pos.x, pos.y - prev_pos.y).dot(dir) > -0.01: continue      # only who walks out through the door goes over: where two doors lie a cell into each other the rooms changed in every pass (131, 138)
 		var t := Time.get_ticks_usec()
 		var from := number
 		var way: Vector3 = lies_at[to] - lies_at[from]
@@ -1087,6 +1094,7 @@ func _step_over() -> bool:
 			walk_dir = -dir
 			walk_left = 34
 		_went_over(from)
+		if not holders.is_empty(): _show_rooms()
 		if _music_piece() != song: _change_song(song)
 		print("route: on into %d at (%.0f, %.0f, %.0f), %.1f ms" % [number, pos.x, pos.y, pos.z, (Time.get_ticks_usec() - t) / 1000.0])
 		return true

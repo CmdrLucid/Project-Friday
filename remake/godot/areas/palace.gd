@@ -84,6 +84,7 @@ func _spawn_foes(base: String) -> void:
 	slab_up = -1.0
 	if number < 170 and number >= 115: _treasure()
 	if not DOORS.has(number) or DOORS[number][1] != "" and _flag(DOORS[number][1]): return
+	if lies_at.get(DOORS[number][0], Vector3.INF) == Vector3.ZERO: return      # set up beside the room behind that door: he has been through it
 	for e in data.exits:
 		if int(e.to) != DOORS[number][0]: continue
 		slab = _model(base, {"file": "palace_things/Door_Palace.glb"})
@@ -95,12 +96,16 @@ func _spawn_foes(base: String) -> void:
 		slab.set_meta("foot", slab.position.y)
 		e.free_zone = e.zone
 		e.zone = [-9999.0, -9999.0, 1.0, 1.0]
+		for k in passage:                     # the room behind it is there already: the shut door really bars the way
+			if Vector2(k.x * 16.0 + 8.0 - e.at[0], k.y * 16.0 + 8.0 - e.at[1]).length() < 72.0: cells[k] = [cells[k][0], true]
+func _joined(e: Dictionary) -> bool: return not e.has("free_zone") and super(e)
 
 func _tile_swap(n: int, d: Dictionary) -> void:
 	super(n, d)
 	if slab != null and slab_up < 0.0:
 		slab_up = 0.0
 		_play("gate")
+	elif slab == null and number == 115: held = false      # he came from behind, it is open already
 
 func _update_slab() -> void:
 	if slab == null or slab_up < 0.0: return
@@ -114,6 +119,7 @@ func _update_slab() -> void:
 		if e.has("free_zone"):
 			e.zone = e.free_zone
 			e.erase("free_zone")
+			for k in passage: if Vector2(k.x * 16.0 + 8.0 - e.at[0], k.y * 16.0 + 8.0 - e.at[1]).length() < 72.0: cells[k] = [cells[k][0], false]
 	if number == 115: held = false
 
 func _unit() -> float: return _at(0, 0, 16).y - _at(0, 0, 0).y      # one step of the map in the world
@@ -180,6 +186,10 @@ func _treasure() -> void:
 	while y < box[3] + 40.0:
 		spots.append(Vector2(box[2] + rnd.randf_range(70.0, 110.0), y))
 		y += rnd.randf_range(95.0, 130.0)
+	for q in _rooms_beside():              # none in the rooms beside this one
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(assets_base.path_join("rooms/dun%d.json" % int(q[0]))))
+		var r := Rect2(d.box[0] * 16.0 + q[1], d.box[1] * 16.0 + q[2], d.box[2] * 16.0, d.box[3] * 16.0).grow(40.0)
+		spots = spots.filter(func(p): return not r.has_point(p))
 	for i in spots.size():
 		var n := _model(assets_base, {"file": "finale_things/Gold_Heap_%s.glb" % ["A", "B", "C"][i % 3]})
 		if n == null: return
