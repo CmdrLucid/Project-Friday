@@ -849,7 +849,7 @@ func _hurt(d: Dictionary) -> bool:
 		print("training: pass %d Nigel hit by type %d, hearts %.2f" % [pass_no, d.type, health / 256.0])
 	return true
 
-# ---- the last heart is gone (LoadPlayerSpecialAnimation $010AD8, OnFaint): he falls and lies there, everything stands still; with an EkeEke in the bag Friday comes out of the pack, does her magic, he has half of
+# ---- the last heart is gone (LoadPlayerSpecialAnimation $010ACE, OnFaint): he falls and lies there, everything stands still; with an EkeEke in the bag Friday comes out of the pack, does her magic, he has half of
 # his most hearts again (at least ten) and gets up.  Until 2026-12-27 the hearts were simply full again with the sound of a chest (user).  Without an EkeEke: the place begins again with full hearts, as before (practice).
 const LIES_FOR := 95                          # passes until she comes
 const DARK_AT := 170                       # and until it gets dark when nobody comes

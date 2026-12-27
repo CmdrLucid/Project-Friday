@@ -204,7 +204,7 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 			"MoveRelative", "MoveNoClip", "MoveTimed":
 				if d.left < 0.0: d.left = n
 				var part := minf(beat, d.left)
-				if d.speed <= 0.0:                    # Freeze ($1822E): he stands and only the time runs (Ludwig at the piano walked out of the room, user 2026-12-27)
+				if d.speed <= 0.0:                    # Freeze ($01822A): he stands and only the time runs (Ludwig at the piano walked out of the room, user 2026-12-27)
 					if d.kind != "person" and c[0] != "MoveTimed": return
 					_walks(d, false)
 					d.left -= part
@@ -218,7 +218,7 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 					if not d.get("stiff", false): d.face = atan2(way.x, way.y)      # he had turned to Nigel for a talk
 				if c[0] == "MoveNoClip":
 					d.pos += v
-				elif c[0] == "MoveTimed": _shift(d, v)      # EB_MoveTimed $017B10: the clock runs on, whether he gets forward or not
+				elif c[0] == "MoveTimed": _shift(d, v)      # EB_MoveTimed $017B12: the clock runs on, whether he gets forward or not
 				elif not _shift(d, v):
 					d.jam = int(d.get("jam", 0)) + 1      # a person in a scene does not wait for ever behind somebody
 					if d.kind != "person" or d.jam < 14 or blocker.get("type", 0) == ROCK and _free_for(d, d.pos + v) == "thing": return      # a boulder is pushed, not walked through: they wait until it rolls (449, user 2026-12-25)

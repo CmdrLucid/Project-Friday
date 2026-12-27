@@ -83,3 +83,16 @@ One line per point; done only with a check in motion (LESSONS). M = agent Mercat
 | L | Magic Sword | no sound when it is charged; no flames on the sword in the HUD; the red trail harder to see than the white one; a dodge in time fills the charge instead of the slow time | LIVE 2026-12-26: sound and flames gone (glow and flash stay), trail denser and redder (compared in pictures), a narrow escape = + half of the charge at once (`training.gd ESCAPE_FILLS`), no slow time, no double hit with this sword; the first sword keeps the double hit, its slow time is off too (user, same day). Robot job `evade`; not played by the user yet |
 | L | 433 (7,7) 463 (25,4) 482 (11,25) | he would stand on air: the bush of that cell was missing in the island (found by the tool) | LIVE 2026-12-26: bushes stand there, seen in pictures, robot walks clean; 641 (45,14) was a false alarm, a bollard carries him |
 | look | 443 459 484 488 567 711 726 | the new outdoor areas, `~/Project-Friday-Test/Neue_Gebiete.sh` | LIVE 2026-12-26, robot only; wait for his look and his OK of the models |
+| L | 710 707 | Nigel and Arthur stand in the wrong places | measured against the original, same places now; robot, wait for his look (2026-12-27) |
+| L | scenes | X talks to people while a scene runs | done; robot, wait for his look (2026-12-27) |
+| L | all | figures must not simply vanish; the duke goes out by the door | they walk to the nearest door and out; robot, wait for his look (2026-12-27) |
+| L | 86 | behind the maid he hangs at the stairs | hops without a stop; robot, wait for his look (2026-12-27) |
+| L | 98 100 | Ink / Wally runs out of the map | same dance as the original; robot, wait for his look (2026-12-27) |
+| L | houses, castle | plain sword instead of the Magic Sword, the gauge stands still | done; robot, wait for his look (2026-12-27) |
+| L | houses | figures turned wrong | 133 of 199 were turned; only from walls now; robot, wait for his look (2026-12-27) |
+| L | 85 | a guard runs to the right, Ludwig is gone, it does not go on | done; the length of the piece: another session; robot, wait for his look (2026-12-27) |
+| L | crypt | enemies unseen, unseen stairs seen, stone arch in the narrow door | done (647 .. 659); robot, wait for his look (2026-12-27) |
+| L | fights | no falling and no Friday with an EkeEke | done; robot, wait for his look (2026-12-27) |
+| L | 443 | crate cannot be lifted, platforms move unseen | done (after leaving a house); robot, wait for his look (2026-12-27) |
+| L | Mercator | drawn into houses he only passes | he has to walk towards the door; robot, wait for his look (2026-12-27) |
+| L | 630 | drawbridge only by jumping | walks over it; robot, wait for his look (2026-12-27) |
