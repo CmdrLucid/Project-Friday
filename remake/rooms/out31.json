@@ -2642,7 +2642,22 @@
     ["castle_front/Pale_Slab.glb",663.0,375.0,0,0,1],
     ["castle_front/Pale_Slab.glb",695.0,375.0,0,0,1],
     ["castle_front/Pale_Slab.glb",727.0,375.0,0,0,1],
-    ["castle_front/Pale_Slab.glb",759.0,375.0,0,0,1]
+    ["castle_front/Pale_Slab.glb",759.0,375.0,0,0,1],
+    ["city_wall/City_Wall_64.glb",32,-304,0,0,1],
+    ["north_gate/Wall_Tower.glb",64,-304,0,0,1],
+    ["city_wall/City_Wall_64.glb",96,-304,0,0,1],
+    ["city_wall/City_Wall_64.glb",160,-304,0,0,1],
+    ["city_wall/City_Wall_64.glb",224,-304,0,0,1],
+    ["north_gate/Wall_Tower.glb",256,-304,0,0,1],
+    ["city_wall/City_Wall_64.glb",288,-304,0,0,1],
+    ["city_wall/City_Wall_64.glb",352,-304,0,0,1],
+    ["city_wall/City_Wall_64.glb",416,-304,0,0,1],
+    ["north_gate/Wall_Tower.glb",448,-304,0,0,1],
+    ["city_wall/City_Wall_64.glb",480,-304,0,0,1],
+    ["city_wall/City_Wall_64.glb",544,-304,0,0,1],
+    ["city_wall/City_Wall_64.glb",608,-304,0,0,1],
+    ["north_gate/Wall_Tower.glb",640,-304,0,0,1],
+    ["city_wall/City_Wall_64.glb",672,-304,0,0,1]
   ],
   "exits": [
     {"to":32,"at":[2,384.0],"dir":[1,0],"zone":[-50,364.0,60,40],"z":0},

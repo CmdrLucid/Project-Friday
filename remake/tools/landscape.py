@@ -202,7 +202,7 @@ def main(name, PART_=None):
                 else: core[q] = (16.0 * (h if b else min(h, top)) + T[n][2], k if k != "r" else "g", b or top > h, n)
                 if item and not b and k != "w" and top - h == 1 and any(C[n].get((x + a, y + c), (0, 1))[0] == top + 1 and not C[n][(x + a, y + c)][1] for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1))): core[q] = (16.0 * top + T[n][2], "g", False, n); climbs.append((n, x, y)); h = top; item = False      # the way leads on up from here: a step, no bush (458: two bushes stood on the first step up to the chest, user 2026-12-26)
                 if not b and top > h and k != "w": (solid if (x, y) in COVER[n] else bushes if item else lone if not trunk(n, x, y) else solid).add(q)
-            elif (x, y) in way: core.setdefault(q, (SEA - 26, "w", True, n) if bridged(n, x, y) and n in SWAMP | PIERS else (16.0 * way[(x, y)] + T[n][2], "d", False, n))
+            elif (x, y) in way: core.setdefault(q, (SEA - 26, "w", True, n) if bridged(n, x, y) and n in SWAMP | PIERS else (16.0 * way[(x, y)] + T[n][2], "k" if k == "k" else "d", False, n))
             elif k != "w" and BOX[n][0] <= x <= BOX[n][1] and BOX[n][2] <= y <= BOX[n][3]: core.setdefault(q, (16.0 * h + T[n][2], k, True, n)); holes.add(q)      # a hole in the map inside the room is its rock or its lawn
             elif k == "w" and (x, y) in POND.get(n, ()): core.setdefault(q, (SEA - 26, "w", True, n))      # a pond, or the moat of the town: the water of the original, shore on the cell
             else: (ringw if k == "w" else ringl).setdefault(q, n)

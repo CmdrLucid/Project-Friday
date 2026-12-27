@@ -2536,7 +2536,15 @@
     ["city_wall/City_Wall_16.glb",504,0,16,0,1],
     ["city_wall/City_Wall_64.glb",48,840,16,90,1],
     ["city_wall/City_Wall_64.glb",48,904,16,90,1],
-    ["north_gate/Wall_Tower.glb",32,940,16,90,1]
+    ["north_gate/Wall_Tower.glb",32,940,16,90,1],
+    ["city_wall/City_Wall_64.glb",16,0,16,0,1],
+    ["north_gate/Wall_Tower.glb",-16,0,16,90,1],
+    ["city_wall/City_Wall_16.glb",48,200,16,90,1],
+    ["city_wall/City_Wall_16.glb",48,208,16,90,1],
+    ["city_wall/City_Wall_16.glb",48,464,16,90,1],
+    ["city_wall/City_Wall_16.glb",48,480,16,90,1],
+    ["city_wall/City_Wall_16.glb",48,704,16,90,1],
+    ["city_wall/City_Wall_16.glb",48,720,16,90,1]
   ],
   "exits": [
     {"to":630,"at":[430,496.0],"dir":[-1,0],"zone":[422,476.0,60,40],"z":16},

@@ -205,6 +205,7 @@ uniform float rough = 0.9;
 uniform float bumps = 0.0;
 uniform vec3 him;        // metres of the world
 uniform vec3 lens;
+uniform float window = 1.0;    // 0 = no wall stands between the lens and him (_wall_before)
 uniform float shut = 0.0;      // he and the lens stand before the front: nothing opens
 varying vec3 at;
 void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
@@ -212,7 +213,9 @@ void fragment() {
 	vec3 way = him - lens;
 	float t = dot(at - lens, way) / max(dot(way, way), 0.01);
 	float off = distance(at, lens + way * t);
-	float open = max(smoothstep(4.6, 2.6, off) * smoothstep(0.97, 0.90, t) * (1.0 - shut), smoothstep(5.0, 2.0, distance(at, lens)));      // and nothing of it right before the lens
+	vec3 n = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	float hides = abs(n.y) > 0.5 ? 1.0 : smoothstep(0.25, -0.15, dot(him.xz - at.xz, n.xz));      // the wall he stands BEFORE stays whole (user 2026-12-27)
+	float open = max(smoothstep(4.6, 2.6, off) * smoothstep(0.97, 0.90, t) * (1.0 - shut) * window * hides, smoothstep(5.0, 2.0, distance(at, lens)));      // and nothing of it right before the lens
 	float dots = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 	if (open > dots) { discard; }
 	ALBEDO = texture(skin, UV).rgb * tone.rgb;
@@ -241,8 +244,28 @@ func windowed(old: Material) -> Material:
 			w.set_shader_parameter("bumps", old.normal_scale)
 		windows[old] = w
 	return windows[old]
+var wall_open := 0.0
+var wall_seen := false
+static var wall_boxes := {}            # MeshInstance3D or MultiMeshInstance3D -> true
+func _wall_before() -> bool:           # does a wall stand between the lens and him?  Head, middle and feet are looked at
+	var lens: Vector3 = g.cam.global_position
+	for m in wall_boxes.keys():
+		if not is_instance_valid(m):
+			wall_boxes.erase(m)
+			continue
+		if not m.is_inside_tree(): continue
+		var places := [m.global_transform]
+		var box: AABB = m.mesh.get_aabb() if m is MeshInstance3D else m.multimesh.mesh.get_aabb()
+		if m is MultiMeshInstance3D: places = range(m.multimesh.instance_count).map(func(i): return m.global_transform * m.multimesh.get_instance_transform(i))
+		for p: Transform3D in places:
+			if (p * box.get_center()).distance_to(g.hero.global_position) > 45.0: continue
+			var back := p.affine_inverse()
+			for up in [0.2, 1.0, 1.8]:
+				if box.intersects_segment(back * lens, back * (g.hero.global_position + Vector3(0, up, 0))) != null: return true
+	return false
 func open_walls(n: Node3D) -> void:
 	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		wall_boxes[m] = true
 		for i in m.mesh.get_surface_count(): m.set_surface_override_material(i, windowed(m.get_active_material(i)))
 
 const SHADER := """
@@ -908,6 +931,9 @@ func follow(at: Vector3, eye: Vector3) -> void:      # route.gd, every picture: 
 		for w in windows.values():
 			w.set_shader_parameter("him", g.hero.global_position + Vector3(0, 1.2, 0))
 			w.set_shader_parameter("lens", g.cam.global_position)
+			w.set_shader_parameter("window", wall_open)
+		if Engine.get_process_frames() % 6 == 0: wall_seen = _wall_before()
+		wall_open = move_toward(wall_open, 1.0 if wall_seen else 0.0, g.get_process_delta_time() * 5.0)
 		if info.rooms.has("31"):            # the front of the castle, seen from the garden
 			var y: float = info.rooms["31"][1] + FRONT - off.y
 			var before := at.y > y and eye.y > y
