@@ -19,6 +19,8 @@ def own(n):
     if d.get("town", 0) is not None:
         J["town"] = d.get("town") or DD.TOWN.get(n, 726); r, dr, at, di, p = side_way(d["inner"], *d["door"]); J["out"] = d.get("out") or {"rect": r, "dir": dr, "scene": "res://route.tscn"}; J["in"] = d.get("enter") or {"at": at, "dir": di, "passes": p}
     J["ways"] = []; J["arrive"] = {}
+    if n in DD.DUN:                          # Kazalt: the town is a room of dungeon.gd
+        r, dr, at, di, p = side_way(d["inner"], *d["door"]); [J.pop(k, None) for k in ("town", "out", "in")]; J["ways"].append({"rect": r, "dir": dr, "room": 0, "dun": DD.DUN[n]}); J["arrive"]["dun%d" % DD.DUN[n]] = {"at": at, "dir": di, "passes": p}
     for w in d.get("to", []):
         r, dr, at, di, p = side_way(d["inner"], w["side"], w["a"], w["b"]); J["ways"].append({"rect": r, "dir": dr, "room": w["room"]}); J["arrive"]["room%d" % w["room"]] = {"at": at, "dir": di, "passes": p}
     J.setdefault("in", next(iter(J["arrive"].values()), None))
@@ -27,7 +29,7 @@ def own(n):
     pcs = list(d["F"]) + list(d.get("extra", []))
     for s in "WN":
         for name, t, z, *size in [("Rope_Garland", t, 51.3) for t in d["rope"][s]] + d[s]:
-            o = 2.0 if name == "Spear_Short" else .4; f = ("massan_household/" if name == "Spear_Short" else "destel_things/" if name == "Hide_Grey" else D) + name + ".glb"
+            o = 2.0 if name == "Spear_Short" else .4; f = ("lamps/" if name == "Wall_Candles" else "massan_household/" if name == "Spear_Short" else "destel_things/" if name == "Hide_Grey" else D) + name + ".glb"
             pcs.append({"file": f, "x": X0 + o if s == "W" else t, "y": t if s == "W" else Y0 + o, "z": z, "yaw": 90 if s == "W" else 0, "wall": s, **({"size": size[0]} if size else {})})
     J["pieces"] = pcs; return J, [list(q) for q in d.get("solid", [])]
 

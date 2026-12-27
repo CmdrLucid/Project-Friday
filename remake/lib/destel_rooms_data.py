@@ -5,6 +5,8 @@ G, H, I, D, T = "gumi_things/", "massan_furniture/", "massan_inn_church/", "mass
 def P(file, x, y, z=0, yaw=0, **k): return {"file": file + ".glb", "x": x, "y": y, **({"z": z} if z else {}), "yaw": yaw, **k}
 W = lambda t: (t - 7, t + 7, 24, 48)
 def shells(at_map):
+    import kazalt_rooms_data; r = _shells(at_map); r.update(kazalt_rooms_data.shells(at_map, r)); return r
+def _shells(at_map):
     N = {"N": (4.2, 108.5), "W": (3.2, 108.5), "S": (4, 108), "E": (4, 108)}
     sq = lambda door, wins, posts={}, **k: at_map(32, 32, 112, 112, {**N, **posts}, tuple((s, *W(t)) for s, t in wins), door=door, out=34, **k)
     return {
@@ -61,3 +63,6 @@ ROOMS = {
 }
 ROOMS[491] = dict(ROOMS[735], title="The boatman's house")
 TOWN = {491: 489, 526: 503}      # everything else: 726
+import kazalt_rooms_data
+ROOMS.update(kazalt_rooms_data.rooms(ROOMS))
+DUN = {n: 737 for n in (740, 741, 742, 743, 744, 745, 747, 749)}      # houses of Kazalt: their door leads into an inside map

@@ -1,0 +1,128 @@
+{
+ "note": "seeded by tools/furnish_destel.py from lib/destel_rooms_data.py",
+ "title": "The inn of Kazalt, the beds",
+ "shell": "destel_rooms/Room746",
+ "inner": [
+  48,
+  48,
+  320,
+  128
+ ],
+ "dist": 17,
+ "windows": [],
+ "ways": [
+  {
+   "rect": [
+    78,
+    138,
+    20,
+    30
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "room": 745
+  }
+ ],
+ "arrive": {
+  "room745": {
+   "at": [
+    88.0,
+    152
+   ],
+   "dir": [
+    0,
+    -1
+   ],
+   "passes": 24
+  }
+ },
+ "in": {
+  "at": [
+   88.0,
+   152
+  ],
+  "dir": [
+   0,
+   -1
+  ],
+  "passes": 24
+ },
+ "people": [],
+ "talk": {},
+ "solid": [
+  [
+   3,
+   3,
+   80
+  ],
+  [
+   3,
+   4,
+   80
+  ],
+  [
+   4,
+   3,
+   80
+  ],
+  [
+   4,
+   4,
+   80
+  ],
+  [
+   5,
+   3,
+   80
+  ],
+  [
+   5,
+   4,
+   80
+  ],
+  [
+   10,
+   3,
+   80
+  ],
+  [
+   10,
+   4,
+   80
+  ],
+  [
+   15,
+   3,
+   80
+  ],
+  [
+   15,
+   4,
+   80
+  ]
+ ],
+ "pieces": [
+  {"file": "massan_furniture/Straw_Bed.glb", "x": 120.5, "y": 64, "yaw": 90},
+  {"file": "massan_furniture/Straw_Bed.glb", "x": 200.5, "y": 64, "yaw": 90},
+  {"file": "massan_furniture/Straw_Bed.glb", "x": 280.5, "y": 64, "yaw": 90},
+  {"file": "gumi_things/Mat_32x48.glb", "x": 120, "y": 112, "yaw": 90},
+  {"file": "gumi_things/Mat_32x48.glb", "x": 200, "y": 112, "yaw": 90},
+  {"file": "gumi_things/Mat_32x48.glb", "x": 280, "y": 112, "yaw": 90},
+  {"file": "gumi_things/Shelf_48.glb", "x": 56.2, "y": 104, "yaw": 90},
+  {"file": "massan_furniture/Sack.glb", "x": 57, "y": 118, "z": 34.1, "yaw": 30, "stretch": [0.9, 0.9, 0.9]},
+  {"file": "massan_deco/Stone_Idol.glb", "x": 57, "y": 98, "z": 34.1, "yaw": 0},
+  {"file": "massan_furniture/Sack.glb", "x": 74, "y": 89, "yaw": 60},
+  {"file": "massan_stone/Boulder.glb", "x": 88, "y": 89, "yaw": 0, "stretch": [0.6, 0.6, 0.6]},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 48.4, "y": 86, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 48.4, "y": 122, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 104, "y": 48.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 134, "y": 48.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 214, "y": 48.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 310, "y": 48.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Hanging_Fern.glb", "x": 112, "y": 48.4, "z": 26, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Hanging_Fern.glb", "x": 204, "y": 48.4, "z": 14, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Hanging_Fern.glb", "x": 284, "y": 48.4, "z": 14, "yaw": 0, "wall": "N"},
+  {"file": "lamps/Wall_Candles.glb", "x": 300, "y": 48.4, "z": 26, "yaw": 0, "wall": "N"}]
+}

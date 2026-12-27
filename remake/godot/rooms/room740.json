@@ -1,0 +1,79 @@
+{
+ "note": "seeded by tools/furnish_destel.py from lib/destel_rooms_data.py",
+ "title": "Empty house in Kazalt",
+ "shell": "destel_rooms/Room740",
+ "inner": [
+  48,
+  48,
+  160,
+  160
+ ],
+ "dist": 17,
+ "windows": [],
+ "ways": [
+  {
+   "rect": [
+    94,
+    170,
+    20,
+    30
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "room": 0,
+   "dun": 737
+  }
+ ],
+ "arrive": {
+  "dun737": {
+   "at": [
+    104.0,
+    184
+   ],
+   "dir": [
+    0,
+    -1
+   ],
+   "passes": 24
+  }
+ },
+ "in": {
+  "at": [
+   104.0,
+   184
+  ],
+  "dir": [
+   0,
+   -1
+  ],
+  "passes": 24
+ },
+ "people": [],
+ "talk": {},
+ "pieces": [
+  {"file": "massan_furniture/Straw_Bed.glb", "x": 64, "y": 72.5, "yaw": 0},
+  {"file": "massan_furniture/Shelf.glb", "x": 143.5, "y": 56.2, "yaw": 0},
+  {"file": "massan_furniture/Jar.glb", "x": 150, "y": 56.5, "z": 34.1, "yaw": 40, "stretch": [0.95, 0.95, 0.95]},
+  {"file": "massan_deco/Bowl.glb", "x": 132, "y": 56, "z": 34.1, "yaw": 0},
+  {"file": "massan_furniture/Sack.glb", "x": 119, "y": 57, "yaw": -20},
+  {"file": "massan_stone/Boulder.glb", "x": 58, "y": 151, "yaw": 0, "stretch": [0.8, 0.8, 0.8]},
+  {"file": "massan_inn_church/Mat_48.glb", "x": 120, "y": 120, "yaw": 0},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 48.4, "y": 56, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 48.4, "y": 90, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 48.4, "y": 106, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 48.4, "y": 152, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Painted_Cloth.glb", "x": 48.4, "y": 73, "z": 30, "yaw": 90, "wall": "W"},
+  {"file": "massan_household/Spear_Short.glb", "x": 50.0, "y": 113, "z": 0, "yaw": 90, "wall": "W"},
+  {"file": "massan_household/Spear_Short.glb", "x": 50.0, "y": 129, "z": 0, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Mask.glb", "x": 48.4, "y": 139, "z": 30, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 135, "y": 48.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 151, "y": 48.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Fringe_Hanging.glb", "x": 63, "y": 48.4, "z": 41, "yaw": 0, "wall": "N"},
+  {"file": "lamps/Wall_Candles.glb", "x": 72, "y": 48.4, "z": 26, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Hanging_Fern.glb", "x": 90, "y": 48.4, "z": 4, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 107, "y": 48.4, "z": 18, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Mask.glb", "x": 105, "y": 48.4, "z": 36, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Mask.glb", "x": 121, "y": 48.4, "z": 36, "yaw": 0, "wall": "N"}]
+}

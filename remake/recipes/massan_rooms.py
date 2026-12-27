@@ -78,6 +78,13 @@ def wall(name, side, spec, seed):
             for i in range(8): log(P, f(p, 0.25 - r, PITCH * (i + 0.5)), f(q, 0.25 - r, PITCH * (i + 0.5)), r * g.uniform(0.985, 1.02), "log")
             beams(f, p, q); u, v = f(p, -r - 0.7, 0.3), f(q, -r + 0.7, 74.0); P.box(min(u[0], v[0]), max(u[0], v[0]), min(u[1], v[1]), max(u[1], v[1]), 0.3, 74.0, 0.1, P.m("shade"))
     else: beams(at, a - over - 2, b + over + 2)
+    for bx0, by0, bx1, by1 in spec.get("blocks", ()) if side == ("W" if all(b[2] - b[0] <= 16 for b in spec.get("blocks", ())) else "N") else ():      # a corner where the wall stands further into the room: logs on its free sides, dark inside
+        P.box(bx0 - 2, bx1 - 1.2, -by1 + 1.2, -by0 + 2, .3, 74.0, .1, P.m("shade"))
+        for (ax, ay, cx, cy) in ([(bx0, by1, bx1, by1)] if by1 < y1 else []) + ([(bx1, by0, bx1, by1)] if bx1 < x1 else []) + ([(bx0, by0, bx0, by1)] if bx0 > x0 else []) + ([(bx0, by0, bx1, by0)] if by0 > y0 else []):
+            o = V3((0, 0, 0)); e = (V3((cx, -cy, 0)) - V3((ax, -ay, 0))).normalized() * 1.2
+            for i in range(8): log(P, V3((ax, -ay, PITCH * (i + .5))) - e, V3((cx, -cy, PITCH * (i + .5))) + e, r * .9 * g.uniform(.985, 1.02), "log")
+            for z in (68.4, 76.0): log(P, V3((ax, -ay, z)) - e * 2, V3((cx, -cy, z)) + e * 2, 4.6, "log", 16)
+        for cx, cy in ((bx1, by1), (bx0, by1), (bx1, by0)): x0 < cx < x1 and y0 < cy < y1 and log(P, V3((cx, -cy, .05)), V3((cx, -cy, 66.0)), 3.6, "tan", 14, .2)
     for t in spec["posts"][side]:
         t, z = t if isinstance(t, tuple) else (t, 0.05); log(P, at(t, 0.2, z), at(t, 0.2, 66.0), 3.1, "tan" if side in "NW" else "log", 14, 0.2)
     for k, w in enumerate(spec.get("windows", ())):     # same order as "windows" in remake/godot/rooms/room<N>.json: the leaves carry the number of their window

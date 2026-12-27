@@ -1,0 +1,181 @@
+{
+ "note": "seeded by tools/furnish_destel.py from lib/destel_rooms_data.py",
+ "title": "The church of Kazalt",
+ "shell": "destel_rooms/Room749",
+ "inner": [
+  64,
+  64,
+  208,
+  176
+ ],
+ "dist": 17,
+ "windows": [],
+ "ways": [
+  {
+   "rect": [
+    218,
+    110,
+    30,
+    36
+   ],
+   "dir": [
+    1,
+    0
+   ],
+   "room": 0,
+   "dun": 737
+  }
+ ],
+ "arrive": {
+  "dun737": {
+   "at": [
+    232,
+    128.0
+   ],
+   "dir": [
+    -1,
+    0
+   ],
+   "passes": 24
+  }
+ },
+ "in": {
+  "at": [
+   232,
+   128.0
+  ],
+  "dir": [
+   -1,
+   0
+  ],
+  "passes": 24
+ },
+ "people": [
+  {
+   "file": "game/near/castle_folk/Gnome.glb",
+   "x": 88,
+   "y": 120,
+   "z": 0,
+   "face": 90,
+   "mode": "stand",
+   "tall": 34,
+   "speed": 0,
+   "talk": 0
+  }
+ ],
+ "talk": {
+  "0": {
+   "lines": [
+    "0525",
+    "0526"
+   ]
+  }
+ },
+ "shop": {
+  "hello": [
+   "0059"
+  ],
+  "bye": [
+   "005A"
+  ],
+  "thief": [
+   "005B"
+  ],
+  "counter": [
+   96,
+   112,
+   16,
+   16
+  ],
+  "wares": [
+   {
+    "item": "record",
+    "file": "massan_items/Book_Record.glb",
+    "x": 88,
+    "y": 72,
+    "z": 16.1,
+    "yaw": 180,
+    "size": 1,
+    "deal": "record",
+    "price": 0
+   },
+   {
+    "item": "detox",
+    "file": "massan_items/Book_Detox.glb",
+    "x": 112,
+    "y": 72,
+    "z": 16.1,
+    "yaw": 180,
+    "size": 1,
+    "deal": "detox",
+    "price": 0
+   },
+   {
+    "item": "anticurse",
+    "file": "massan_items/Book_AntiCurse.glb",
+    "x": 136,
+    "y": 72,
+    "z": 16.1,
+    "yaw": 180,
+    "size": 1,
+    "deal": "curse",
+    "price": 0
+   },
+   {
+    "item": "awakening",
+    "file": "massan_items/Book_Awakening.glb",
+    "x": 160,
+    "y": 72,
+    "z": 16.1,
+    "yaw": 180,
+    "size": 1,
+    "deal": "awake",
+    "price": 0
+   }
+  ],
+  "deals": {}
+ },
+ "solid": [
+  [
+   4,
+   4,
+   80
+  ],
+  [
+   4,
+   5,
+   80
+  ],
+  [
+   4,
+   9,
+   80
+  ],
+  [
+   4,
+   10,
+   80
+  ]
+ ],
+ "pieces": [
+  {"file": "massan_household/Angel_Stage.glb", "x": 72.4, "y": 120, "yaw": 90},
+  {"file": "massan_angel/Angel_Statue.glb", "x": 73, "y": 120, "z": 16.1, "yaw": 90, "stretch": [0.86, 0.86, 1]},
+  {"file": "massan_inn_church/Carpet_Church.glb", "x": 128, "y": 120, "yaw": 0, "stretch": [1.25, 1.08, 1]},
+  {"file": "massan_inn_church/Lectern.glb", "x": 104, "y": 120, "yaw": 90},
+  {"file": "massan_inn_church/Book_Bench_3.glb", "x": 104.4, "y": 72.8, "yaw": 0},
+  {"file": "massan_inn_church/Book_Bench_3.glb", "x": 152, "y": 72.8, "yaw": 0},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 64.4, "y": 104, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 64.4, "y": 136, "z": 51.3, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Church_Window.glb", "x": 64.4, "y": 82, "z": 26, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Church_Window.glb", "x": 64.4, "y": 160, "z": 26, "yaw": 90, "wall": "W"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 88, "y": 64.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 104, "y": 64.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Rope_Garland.glb", "x": 160, "y": 64.4, "z": 51.3, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 100, "y": 64.4, "z": 26, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Hanging_Fern.glb", "x": 128, "y": 64.4, "z": 16, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Paper_Note.glb", "x": 146, "y": 64.4, "z": 24, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Hanging_Fern.glb", "x": 168, "y": 64.4, "z": 12, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Fringe_Hanging.glb", "x": 189, "y": 64.4, "z": 41, "yaw": 0, "wall": "N"},
+  {"file": "massan_household/Spear_Short.glb", "x": 184, "y": 66.0, "z": 0, "yaw": 0, "wall": "N"},
+  {"file": "massan_deco/Hanging_Fern.glb", "x": 200, "y": 64.4, "z": 8, "yaw": 0, "wall": "N"}]
+}
