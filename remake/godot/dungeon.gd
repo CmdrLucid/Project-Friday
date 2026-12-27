@@ -155,6 +155,7 @@ func _build_training() -> Array:
 		n.position = _at(0, 0, 0)
 		world.add_child(n)
 		if part == "Floor":
+			if cave != null and not cave.keeps(number, assets_base): Cavern.cut_floor(n, number, assets_base)
 			if cave != null and cave.keeps(number, assets_base):
 				cave.prepare(self)
 				for m in _meshes(n):
@@ -891,6 +892,7 @@ func arch_stands(e: Dictionary) -> bool:
 	var c: Array = e.cells[0] if e.has("cells") and not e.cells.is_empty() else []
 	for q in cave.open_ways(number):
 		if int(q[0]) != int(e.to) or not c.is_empty() and (int(q[1]) != int(c[0]) or int(q[2]) != int(c[1])): continue
+		if int(q[3]) == 1: return false      # a wall that is seen only from this room: with its own arch
 		if int(q[3]) == 0 and not things.any(func(d): return d.door and Vector2(d.pos.x - e.at[0], d.pos.y - e.at[1]).length() < 44.0 and absf(d.pos.z - float(e.z)) < 24.0): return true
 	var at := Vector3(e.at[0] - ORIGIN.x, float(e.z) + FLOOR, e.at[1] - ORIGIN.y)
 	if arches_up.any(func(q): return q[0] == int(e.to) and q[1] == number and Vector2(q[2].x - at.x, q[2].z - at.z).length() < 52.0 and absf(q[2].y - at.y) < 20.0): return true
