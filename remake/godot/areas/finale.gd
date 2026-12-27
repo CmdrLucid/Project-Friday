@@ -6,7 +6,6 @@ const UP := Vector3(-272, 448, -112)   # HandleNoleStaircase $006482: from the t
 var flights: Array = []                # 421: the steps of each flight
 var flight := 0                        # 0 = the first (east), 2 = the last
 
-func _music_piece() -> String: return "15"
 func _room_vars() -> Array: return super() + ["flights", "flight", "said", "free_f", "shine", "shown", "dragon_in", "burnt", "over", "rain", "riches", "ending", "trunk", "hold", "neck", "neck_mats", "arms"]
 
 func _build_environment() -> void:

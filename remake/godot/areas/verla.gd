@@ -125,7 +125,6 @@ func _run(d: Dictionary) -> void:          # HiCutscene n = scene 256 + n
 
 # ---- 722 while the golden knight holds it: the house with its furniture (rooms/room722.json), the fight begins two steps inside (TA_63, CSA_00D7), then 38.4 -------------------------------------------------------
 const LADDER_AT := Vector2(344, 192)
-func _music_piece() -> String: return "1" if number == 722 else super()
 func _build_training() -> Array:
 	var items := super()
 	if number == 462: _doors()

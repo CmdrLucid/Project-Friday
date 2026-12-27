@@ -55,7 +55,7 @@ func _build_training() -> Array:
 	return []
 
 func _marks_the_way() -> bool: return false
-func _music_piece() -> String: return "7"
+func _music_piece() -> String: return _piece_of(3)      # the music of the house goes on, as in the original
 func _open_menu() -> void: pass            # g_LockPlayerActions bit 2
 func _drop_bag(_at_: Vector3, _worth: int, _turn: float) -> void: pass
 

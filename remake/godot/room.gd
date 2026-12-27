@@ -1061,9 +1061,10 @@ func _update_label() -> void:
 	if label and label.text != "":
 		label.text = "%s\n" % spec.title + label.text.get_slice("\n", 1) + "\n" + label.text.get_slice("\n", 2)
 
-func _music_piece() -> String:              # 5 = the churches, 6 = the houses of Gumi, all others play the piece of the towns
-	if spec.get("shell", "").begins_with("castle_rooms"): return _piece_of(7)
-	return _piece_of(5 if number in [597, 607, 613, 699] else 6 if number in [604, 605, 606, 608, 609] else 3)
+const TUNES := {5: [597, 607, 613, 699, 721, 736], 6: [604, 605, 606, 608, 609], 2: [477, 491, 499, 516, 517, 526, 527], 12: [713, 715, 717, 719, 722, 724], 14: [740, 741, 742, 743, 744, 745, 746, 747, 748, 749], 1: [480], 9: [51]}      # music byte of the houses in the ROM (all compared 2026-12-27)
+func _music_piece() -> String:              # churches, Gumi, lonely huts, Verla under the soldiers, Kazalt, Helga, throne room; the castle, all others = the towns
+	for k in TUNES: if (version if version > 0 else number) in TUNES[k]: return _piece_of(k)
+	return _piece_of(0 if spec.get("shell", "").begins_with("castle_rooms") else 3)
 
 # ---- waking up in the mayor's house (593, scenes 28 and 29 of the original): he lies in the bed, Friday sits over him, the mayor comes to the foot of the bed -------------------------------
 var wake_t := -1
