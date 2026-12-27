@@ -39,6 +39,7 @@ WELL_LEVEL = {283: -9.0, 289: -7.0}      # here the ground water is the water of
 # the cave behind Massan (803 .. 807, area klein): the green stone of the waterfall shrine, quiet: still water, no falls; the two shafts one falls through (803 804) lie high over the dark
 LOOKS["grotto"] = dict(LOOKS["well"], glow=8, vines=22, moss=.75, deep_c=[.004, .030, .034], mid_c=[.010, .060, .066], swell_c=[.022, .100, .100], glint_c=[.40, .70, .66], up_c=[.04, .18, .12], fog=[.016, .032, .026], roof=[.016, .028, .020], dark=[.006, .011, .008], ambient=[.58, .72, .64], sun=[.86, .94, .84], tint=[.96, 1.06, .92], caps=[[.18, .66, .40], [.50, .70, .16], [.16, .50, .60]])
 WELL_LEVEL.update({805: -10.0, 803: 170.0, 804: 170.0})
+WELL_LEVEL[737] = -8.8      # Kazalt: the water in the court and before the lower square is the lake itself, half a step under the paving
 LAVA_FLOOR = (251, 263, 264)      # here one stands on the lava itself: it lies as high as the lowest floor
 # KING NOLE'S LABYRINTH (355 .. 423, user 2026-12-27: 'die markanten Farben, Hoehlenaesthetik fuer diesen Dungeon'): blue rock with violet crystals, green moss, a black deep with still water; the shaft of Ifrit 399 .. 404 glows
 LOOKS["labyrinth"] = dict(LOOKS["nole"], towers=1, crag="labyrinth_things/lab_rock", moss_c=[.020, .190, .040], low=150, falls=0, posts=0, glow=0, crystals=1, vines=8, shafts=1, moss=.85, deep_c=[.002, .014, .034], mid_c=[.004, .034, .074], swell_c=[.010, .070, .130], glint_c=[.40, .72, 1.0], up_c=[.05, .16, .42], fog=[.008, .022, .050], roof=[.008, .022, .046], dark=[.002, .008, .016],
@@ -46,7 +47,11 @@ LOOKS["labyrinth"] = dict(LOOKS["nole"], towers=1, crag="labyrinth_things/lab_ro
 LOOKS["ember"] = dict(LOOKS["lava"], towers=1, crag="labyrinth_things/lab_rock_hot", low=120)
 LOOKS["cataract"] = dict(LOOKS["labyrinth"], low=11, falls=1, deep_c=[.006, .040, .170], mid_c=[.014, .090, .300], swell_c=[.040, .180, .480], glint_c=[.60, .86, 1.0], up_c=[.05, .22, .60], mist=[.24, .34, .56])      # the river 406 .. 411: the water of the drawing right below the floors
 LOOKS["ember_low"] = dict(LOOKS["ember"], low=12)
+# KAZALT (737 the town, 739 the grove): a wide cave of ochre rock, grass, still blue water; no day, no night (user 2026-12-27: 'Kazalt wie eine Hoehle ja'): lamps and a soft light from high above
+LOOKS["kazalt"] = dict(LOOKS["labyrinth"], crag="labyrinth_things/lab_rock_kaz", low=9, towers=0, falls=0, shafts=3, vines=26, moss=.9, moss_c=[.016, .130, .075], deep_c=[.004, .030, .120], mid_c=[.008, .070, .220], swell_c=[.020, .140, .360], glint_c=[.55, .80, 1.0], up_c=[.04, .14, .34], fog=[.034, .036, .022], roof=[.040, .042, .024], dark=[.010, .011, .006],
+                       ambient=[.88, .86, .70], sun=[1.0, .93, .76], shaft=[1.0, .92, .66], mist=[.22, .26, .20], dust=[1.0, .92, .60], tint=[1.0, 1.0, 1.0])
 def look_of(n):
+    if n in (737, 739): return "kazalt"
     if n in (403, 404): return "ember_low"
     if 399 <= n <= 404: return "ember"
     if 406 <= n <= 411: return "cataract"
@@ -144,6 +149,7 @@ def main(n):
     board = set()
     if not (T and T['keep']):
         for m_, (ox, oy, oz) in (G or {n: (0, 0, 0)}).items(): board |= {(x + ox, y + oy) for x, y in _drawn(m_, json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % m_))), True)}
+    if n == 737 and not G: board |= {(x, y) for (x, y), c in C.items() if c[5] == 'b'}      # the hollows full of water: the ground lies deep under it
     planks = np.zeros((H, W), bool)
     for x, y in board:
         if 0 <= y - y0 < H and 0 <= x - x0 < W: planks[y - y0, x - x0] = True
@@ -223,7 +229,7 @@ def main(n):
     posts = []; line = [] and [(bx * 16 + k * 118 + 40, by * 16 - 15) for k in range(int((bw * 16 - 40) // 118) + 1)] + [(bx * 16 - 15, by * 16 + k * 118 + 70) for k in range(int((bh * 16 - 60) // 118) + 1)] + [((bx + bw) * 16 + 15, (by + bh) * 16 - 24), (bx * 16 + 24, (by + bh) * 16 + 15), ((bx + bw) * 16 + 15, by * 16 + 40)]
     if T and not T['posts']: line = []
     line = []
-    for w in ways if not (T and T.get("towers")) else []:               # fire only where somebody would set it: a pair beside every way in and out (user: so many stones just right for a torch are not natural)
+    for w in ways if not (T and "towers" in T) else []:               # fire only where somebody would set it: a pair beside every way in and out (user: so many stones just right for a torch are not natural)
         for k in (-1, 1):
             o_ = k * (w["wide"] / 2 + 17); bx_, by_, bw_, bh_ = w["box"]; line.append({"N": (w["x"] + o_, by_ * 16 - 12), "S": (w["x"] + o_, (by_ + bh_) * 16 + 14), "W": (bx_ * 16 - 12, w["y"] + o_), "E": ((bx_ + bw_) * 16 + 14, w["y"] + o_)}[w["side"]] + (w["z"],))
     pairs = len(line)
@@ -299,7 +305,7 @@ def main(n):
         li = np.clip(.62 + (-gx - gy) * .3 / np.sqrt(1 + slope ** 2), .15, 1.2)[..., None]; col = np.where((h < LAKE)[..., None], np.array([20, 110, 130]), np.array([120, 140, 120])); col = np.where((Kn)[..., None], np.array([210, 200, 160]), col); Image.fromarray(np.clip(col * li, 0, 255).astype(np.uint8)).save(os.environ["SHOW"] % n)
 def _drawn(n, D, bridges=False):      # what is drawn as floor beside a way but was shut in the map of the original: he may walk there (user 2026-12-25: 'alle Flaechen, die aussehen, als koennte man sie begehen').  Only cells wholly covered by level floor of the model, next to a way of the same height, no farther than three cells
     import struct
-    f = os.path.join(ASSETS, "brunnen_rooms" if look_of(n) == "well" else "see_rooms" if 291 <= n <= 354 else "mine_rooms" if 227 <= n <= 269 or n == 471 else "labyrinth_rooms" if 355 <= n <= 423 or n == 738 else "dungeon_rooms", "Dun%d_Floor.glb" % n)
+    f = os.path.join(ASSETS, "brunnen_rooms" if look_of(n) == "well" else "see_rooms" if 291 <= n <= 354 else "mine_rooms" if 227 <= n <= 269 or n == 471 else "labyrinth_rooms" if 355 <= n <= 423 or n == 738 else "kazalt_rooms" if n in (737, 739) else "dungeon_rooms", "Dun%d_Floor.glb" % n)
     if not os.path.exists(f): return []
     b = open(f, "rb").read(); l = struct.unpack("<I", b[12:16])[0]; j = json.loads(b[20:20 + l]); B = b[28 + l:]; C = {(c[0], c[1]): c for c in D["cells"]}; top = {}; wood = {}
     def arr(i, ty, k):

@@ -45,4 +45,7 @@ Four figures (types 112, 118, 128, 79) act one after the other through the flags
 ## State 2026-12-27, end of the day
 - By robot, piece by piece: 486 (Eye of Gola, flag 42.6, the goddess moves 16 aside) -> hatch -> 148 -> 150 .. 166 -> 170 -> plate -> 173; back 148 -> 486 too (out_destel.gd HATCH, `_use_here`). Not run in one go, the ledge 158 (crate) not climbed.
 - FIXED the same evening: the scene of 170 runs with all 40 lines (palace.gd TELE, WHO_SAYS); he arrives on the plate itself (mir.gd `e.at`, all plates). Arches of the palace: palace_things/Arch_Palace.
-- Not built: 737, 739, houses 740 .. 749 (742 = 527, 745 = 526 can be taken over).
+- BUILT: 737, 739 (`lib/areas/kazalt.py`, `recipes/areas/kazalt.py`, `godot/areas/kazalt.*`) and the houses 740 .. 749 (`lib/kazalt_rooms_data.py`). All 14 ways of 737 / 738 / 739, all house doors and the inner doors 745 / 746 and 747 / 748 pass by robot in both directions.
+- The water of 737 (cells of kind 'b') is the lake of the cave itself, 7 units under the paving (`cavern.py` WELL_LEVEL[737], `board`): a sheet of its own looked dead.
+- Only approximate: walls of the houses mixed of stone and log; the house doors in the town are plain arches (drawing: grey door slabs of stone); lamps and crosses at 749 not built; a dark sliver over the western arch of 739. Not tried: buying, sleeping, saving in 747 / 745 / 749.
+- Pictures: use the camera of the game (robot without `cam`): the free camera of the test does not stand behind him in the town and goes into the walls of the court.

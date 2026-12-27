@@ -8,9 +8,10 @@ from gameprop import Paint
 from groundkit import tilenoise
 from joinery import own
 TONE = {0: dict(rock=((22, 78, 142), (16, 60, 120), (30, 92, 152), (18, 70, 104)), edge=(84, 152, 214), gem=(146, 84, 250), moss=(24, 108, 42), leaf=(58, 160, 56), earth=(72, 78, 38), spike=((22, 70, 140), (206, 226, 250))),
-        1: dict(rock=((142, 46, 26), (112, 34, 24), (164, 62, 30), (100, 40, 34)), edge=(232, 132, 62), gem=(255, 190, 70), moss=(120, 62, 34), leaf=(170, 92, 42), earth=(88, 44, 30), spike=((120, 40, 20), (255, 214, 160)))}
+        1: dict(rock=((142, 46, 26), (112, 34, 24), (164, 62, 30), (100, 40, 34)), edge=(232, 132, 62), gem=(255, 190, 70), moss=(120, 62, 34), leaf=(170, 92, 42), earth=(88, 44, 30), spike=((120, 40, 20), (255, 214, 160))),
+        2: dict(rock=((112, 108, 50), (82, 80, 38), (134, 128, 64), (56, 72, 44)), edge=(168, 160, 92), gem=(150, 176, 104), moss=(14, 92, 74), leaf=(38, 150, 92), earth=(60, 74, 44), spike=((80, 80, 60), (220, 220, 200)))}      # 2 = Kazalt (palette 33): ochre rock, blue green grass
 hot = 0
-def _n(s): return "lab_%s%s" % (s, "_hot" if hot else "")
+def _n(s): return "lab_%s%s" % (s, ("", "_hot", "_kaz")[hot])
 S = 128; PX = 8; N = S * PX; _F = {}
 def _blur(h, r): f = np.fft.fftfreq(N) * PX; return np.real(np.fft.ifft2(np.fft.fft2(h) * np.exp(-2 * (np.pi * r) ** 2 * (f[None] ** 2 + f[:, None] ** 2))))
 def _smooth(x, a, b): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
