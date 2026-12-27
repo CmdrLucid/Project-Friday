@@ -489,7 +489,8 @@ void fragment() {      // the opening of the arch: round at the top, dark, or th
 func _mouth(q: Array) -> void:
 	var n := MeshInstance3D.new()
 	var p := QuadMesh.new()
-	p.size = Vector2(float(q[4]) + 10.0, 54.0)
+	var low := 7.0 if str(g.data.get("area", "")) in ["labyrinth", "kazalt"] else 0.0      # their arch of loose lumps is round and thin: the corners stood out above it
+	p.size = Vector2(float(q[4]) + 10.0 - low, 54.0 - low)
 	n.mesh = p
 	var m := ShaderMaterial.new()
 	m.shader = Shader.new()
@@ -499,7 +500,8 @@ func _mouth(q: Array) -> void:
 	n.material_override = m
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(n)
-	n.position = g._at(q[0], q[1], q[2] + 26.0)
+	var near := 11.0 if low > 0.0 else 0.0      # there the rock bulges and closed the way: the dark stands right behind the arch
+	n.position = g._at(q[0] + {"E": -near, "W": near}.get(q[3], 0.0), q[1] + {"S": -near, "N": near}.get(q[3], 0.0), q[2] + 26.0 - low * 0.5)
 	n.rotation_degrees.y = {"N": 0.0, "S": 180.0, "W": 90.0, "E": -90.0}[q[3]]
 	if int(q[5]) == 0: return
 	var l := OmniLight3D.new()            # some of the day falls in

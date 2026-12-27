@@ -140,7 +140,7 @@ def main(n):
     if abyss: LAKE = -150.0; up_ = 138.0
     ways = []
     for e in D["exits"]:             # the ways out go on: into the rock in the north and west, as a causeway through the water in the south and east
-        if int(e.get("stairs", 0)): continue
+        if int(e.get("stairs", 0)) or e.get("pad") and not (T and T["keep"]): continue      # a warp plate lies in the floor, there is no opening in the rock
         dx, dy = {"N": (0, -1), "S": (0, 1), "W": (-1, 0), "E": (1, 0)}[e["side"]]; q = e["cells"]; ways.append(dict(out=int(OUTSIDE.get(e.get("own", n)) == e["side"] and e["to"] > 230), own=e.get("own", n), box=BOX[e.get("own", n)], side=e["side"], z=float(e["z"]), x=16 * sum(c[0] for c in q) / len(q) + 8, y=16 * sum(c[1] for c in q) / len(q) + 8, wide=16 * len(q)))
         for c in q:
             if not (T and T['keep']) and (e["side"] in "NW" or OUTSIDE.get(e.get("own", n)) == e["side"]): continue      # the rock stays whole, only the arch is open (_mouth)

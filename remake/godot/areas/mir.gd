@@ -3,9 +3,10 @@ extends "res://dungeon.gd"
 # The programs of the original run in acts.gd; here is what only this tower has: warp plates, lifts between two rooms, ladders, Mir's voice at the signs and his false walls, the garlic, the chests that are
 # monsters, Miro who looks like Nigel, the priest's goods and the two fights at the top.
 
-const LOOK := {   # as OTHER in route.gd: units per pass, distance he strikes from, reach ahead / to the sides, height, sees him from
+var LOOK := {   # as OTHER in route.gd: units per pass, distance he strikes from, reach ahead / to the sides, height, sees him from
 	0: {"pace": 0.75, "from": 34.0, "front": 36.0, "side": 15.0, "high": 32.0, "notice": 999.0},       # Miro
 	124: {"pace": 1.1, "from": 0.0, "front": 0.0, "side": 0.0, "high": 40.0, "notice": 999.0}}         # Mir
+var BOSS := {0: "miro", 124: "mir"}      # type -> whose fight (labyrinth.gd has more)
 const LIFT_UP := {755: [751, 178.0], 759: [764, 160.0]}      # RoomClimbDestination $00A35A: standing on the lift, higher than the walls (g_RoomMaxHeight): the room above
 const HIS := "game/near/castle_folk/Mir.glb"
 const HIM := "game/near/nigel_study/charm01/Nigel.glb"
@@ -577,7 +578,7 @@ func _add_boss(base: String, e: Dictionary) -> void:
 	world.add_child(cloud)
 	cloud.t = 999.0
 	var p := Vector3(e.x, e.y, e.z)
-	var d := {"node": n, "ap": ap, "cloud": cloud, "long": long, "look": LOOK[t], "hit_at": 8.0, "stats": e.stats, "type": t, "kind": "foe", "mode": "foe", "boss": "miro" if t == 0 else "mir", "talk": -1, "talking": false, "height": LOOK[t].high, "tall": LOOK[t].high,
+	var d := {"node": n, "ap": ap, "cloud": cloud, "long": long, "look": LOOK[t], "hit_at": 8.0, "stats": e.stats, "type": t, "kind": "foe", "mode": "foe", "boss": BOSS[t], "talk": -1, "talking": false, "height": LOOK[t].high, "tall": LOOK[t].high,
 		"pos": p, "prev": p, "home": p, "face": atan2(DIRS[int(e.dir)].x, DIRS[int(e.dir)].y), "health": e.stats[0] * 256, "act": "Script", "f": 0.0, "wait": 0, "dir": int(e.dir), "dir_nr": int(e.dir), "push": Vector2.ZERO, "struck": -1, "since": 999, "tired": 0, "walk_f": 0.0, "chase": false,
 		"fall_at": -1, "spat": 0, "floor": float(e.z), "rel": 0.0, "drop": 0.0, "fall_n": 0, "half": 8.0, "calm": false, "rooted": false, "script": e.prog, "pc": 0, "left": -1.0, "speed": float(e.speed), "i": int(e.i), "on": true, "show": 1.0, "gone": false, "hop_t": -1.0, "hop_way": Vector2.ZERO, "walking": false}
 	foes.append(d)
@@ -764,6 +765,27 @@ func _mir(d: Dictionary, to: Vector2) -> void:
 func _straight(to: Vector2) -> Vector2:      # $1AC010: only along the four directions, also when Nigel stands beside that line (watched: who stands 13 beside it is never hit)
 	return Vector2(signf(to.x), 0.0) if absf(to.x) > absf(to.y) else Vector2(0.0, signf(to.y))
 
+const FLAMES := """
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, shadows_disabled, cull_back;
+varying vec3 q;
+void vertex() {
+	q = normalize(VERTEX);
+	float t = TIME * 9.0;
+	float back = smoothstep(-0.2, 1.0, -q.z);
+	float lick = 0.5 + 0.5 * sin(q.x * 7.0 + t) * sin(q.y * 6.0 - t * 1.3);
+	VERTEX.z -= back * back * (9.0 + 9.0 * lick);
+	VERTEX.xy *= 1.0 - 0.55 * back + 0.12 * lick;
+}
+void fragment() {
+	float t = TIME * 7.0;
+	float rim = pow(clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.4);
+	float n = 0.55 + 0.45 * sin(q.x * 9.0 + t) * sin(q.y * 8.0 - t * 0.8 + q.z * 5.0);
+	float back = smoothstep(-0.3, 1.0, -q.z);
+	ALBEDO = mix(vec3(1.0, 0.62, 0.16), vec3(0.95, 0.16, 0.02), back) * 1.5;
+	ALPHA = rim * n * (0.95 - 0.5 * back);
+}
+"""
 var fire: Array[Dictionary] = []
 func _fire(d: Dictionary, to: Vector2) -> void:
 	var way := _straight(to)
@@ -786,6 +808,21 @@ func _fire(d: Dictionary, to: Vector2) -> void:
 	l.light_energy = 2.2
 	l.omni_range = 4.0
 	n.add_child(l)
+	var halo := MeshInstance3D.new()         # flames round the ball (Mir's own balls stay as they were approved)
+	var hm := SphereMesh.new()
+	hm.radius = 7.4
+	hm.height = 14.8
+	hm.radial_segments = 24
+	hm.rings = 12
+	var fm := ShaderMaterial.new()
+	fm.shader = Shader.new()
+	fm.shader.code = FLAMES
+	hm.material = fm
+	halo.mesh = hm
+	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if d.boss != "mir": n.add_child(halo)
+	else: halo.free()
+	if d.boss != "mir": halo.rotation.y = atan2(way.x, way.y)
 	world.add_child(n)
 	_play("magic")
 	var ball := d.duplicate()

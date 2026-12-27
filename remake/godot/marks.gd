@@ -27,7 +27,7 @@ func start(owner_) -> void:
 				if f: frames.append(f)
 		else:
 			for e in doors:
-				var n: Node3D = g._model(g.assets_base, {"file": "door_arches/%s.glb" % ARCHES.get(g.data.style, "Arch_Nole") if not g.data.get("area", "") in ["mine", "labyrinth", "palace", "kazalt"] else {"kazalt": "labyrinth_things/Arch_Kazalt.glb", "palace": "palace_things/Arch_Palace.glb", "mine": "mine_things/Arch_Mine.glb", "labyrinth": "labyrinth_things/Arch_Labyrinth.glb"}[g.data.area]})
+				var n: Node3D = g._model(g.assets_base, {"file": "door_arches/%s.glb" % ARCHES.get(g.data.style, "Arch_Nole") if not g.data.get("area", "") in ["mine", "labyrinth", "palace", "kazalt"] else {"kazalt": "labyrinth_things/Arch_Kazalt.glb", "palace": "palace_things/Arch_Palace.glb", "mine": "mine_things/Arch_Mine.glb", "labyrinth": "labyrinth_things/Arch_Labyrinth%s.glb" % ("_Hot" if int(g.data.get("hot", 0)) else "")}[g.data.area]})
 				if n == null: continue
 				var a := edge(g, e)
 				n.position = g._at(a.x, a.y, float(e.z))
