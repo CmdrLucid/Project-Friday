@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 67-72
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1554-1565
-- 1. Where we are: lines 1566-1800
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1801-2391
-- 3. How the user works (important): lines 2392-2407
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2408-2432
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2433-2441
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2442-2447
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2448-2496
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2497-2506
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2507-2508
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2509-2511
-- NEXT STEPS, newest first: -550 1803, -549 1804, -548 1805, -547 1806, -546 1807, -545 1808, -541 1809, -540 1810, -539 1811, -538 1812
+- 1. Where we are: lines 1566-1801
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1802-2393
+- 3. How the user works (important): lines 2394-2409
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2410-2434
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2435-2443
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2444-2449
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2450-2498
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2499-2508
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2509-2510
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2511-2513
+- NEXT STEPS, newest first: -551 1804, -550 1805, -549 1806, -548 1807, -547 1808, -546 1809, -545 1810, -541 1811, -540 1812, -539 1813
 - Newest entries:
   - 0a854 line 73: 2026-12-27 session 28, part 4 (Deck, own work copy, branch agent/leitung28): ALL 123 OUTDOOR ROOMS LAID BES...
   - 0a853 line 82: 2026-12-27 session 28, part 3 (Deck, own work copy, branch agent/twinkle28): THE WOOD ABOVE TWINKLE (461) A...
@@ -1564,6 +1564,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-27 (end of session 28, dev after 159e0d9a, Opus lead, no agents; 3D remake only, classic game untouched):** walls no longer glitter (his own report through the teaser session), moat, crypt mended after his play, wood above Twinkle, Greenmaze, all 123 outdoor rooms laid beside the original (0a850 .. 0a854). SEEN BY THE USER on pictures: hole with ladder ('passt'), ways of 461 (asked for wider ones, got them). BY ROBOT AND PICTURES ONLY: everything else. NOT PLAYED yet. Disk: 33 GB freed with his yes (old work copies, trial packages, ALL old trailers with their footage: `~/.landstalker_trailer` holds only venv, crtpipe, music now; the trailer entries below name files that are gone). Not ours and left uncommitted in the working tree: `areas/finale.gd`, `finale.md`, `charm01/Nigel.glb` (another session).
 - **2026-12-25 (end of session 14, dev after d148195e, Opus lead, no agents; classic build md5 19c3aeec96 with LK_TPICK v3):** way to Mir's tower joined (636 637 457 458), room files of our own in remake/rooms (public, without programs), room package tool, smaller packages (light shapes 98 -> 56 MB, zig trimmed, numpy switch), Godot cache fixed, many play marks of his fixed (449, 195, 216, 183, 185, 207, Fara, Friday at the door, church books), title choice with nothing picked. Verified by robot runs + pictures; the user played NONE of it yet (he saw pictures of 636 and the churches). Details 0a818.
 - **2026-12-24 (end of session 12, dev after 6a78b9ce, Opus lead + three Opus agents; 3D remake only, `landstalker/` code untouched, no new build):** thieves' hideout, crypt, dungeon of Mercator with the castle rooms on the way, Mir Tower built and open (0a815); shrines at the right speed, swamp shrine 27 mended. CHECKED BY CLAUDE ONLY (robot runs, contact sheets). PLAYED / CONFIRMED BY THE USER: nothing of it yet; he reported room 27 from playing. DECIDED by him: models approved, chest of 761 from the rim and gate of 40 open longer are fine. The worktrees `.claude/worktrees/{thieves,kerker,mir}` are merged and level with dev at 6a78b9ce: bring them up to dev (`git merge --ff-only dev`) and use them again for the next wave.
 - **2026-12-22 (end of the SIXTH room editor session, dev 45f70832 + docs, Opus lead, no agents; build md5 76cc8e975e, LK_OWNROOM v46, LK_OWNFOE v43, verify_build 244 ok):** the open points of the bug test: card names on two lines, house door + exit one undo step, holes take away what stood there (0a778); the untested list worked off, two gate faults fixed (0a780). CHECKED BY CLAUDE ONLY (scripted editor, game runs with RAM dumps, pictures); PLAYED / CONFIRMED BY THE USER: nothing yet. ASKED: two rooms, the second with enemies and an exit with an iron gate: walk in, the gate shuts behind him, opens after the fight. Next question to him: house colours sheet, yes or no.
@@ -1800,6 +1801,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
 - **Remake art (2026-12-20, dev 3a60c6db base, 0a750).** Review `~/.landstalker_remake/assets/massan_child/Gehen.gif` and `Groesse.png` with the user before starting another model. The two adult female colours are sufficient. Keep editor playtesting separate.
+-551. **NEXT (0a850 .. 0a854, session 28): HE PLAYS: a round through the Greenmaze (560 .. 571), the wood above Twinkle (461) and Twinkle, the crypt again (raft, Dexter, sign, gate, armlet), a look at 503. He marks pictures with circles, that works very well: give him sheets original | ours. Then: (1) ledges of 502 503 are still quiet: tufts or tendrils over the edge were offered, no answer yet; (2) scenes of 135 269 293 (people come down to the floor now) never looked at; (3) `room_models` in git is older than all of this (NEXT -548); a whole island build before the release brings the brook rule and the thick woods everywhere.**
 -550. **NEXT (0a849, sixth round): (1) the golem rows of 163 and 165 with the picture of the original beside ours (his mark of 2026-12-27: 'so asymmetrisch stehen die sicher nicht im Original'). (2) His play test: opening cave (does the wall still flicker?), palace, swamp shrine, walls of Mercator. (3) The four open points of the sixth round.**
 -549. **0a851: nothing open for the teaser. A short version (about 30 s) was offered, not asked for. The next work is his play test, -547 / -546.**
 -548. **NEXT PACKAGE, only when he says his bug testing is done: (1) `pack_rooms.py remake/room_models all` + `game_models.py collect` + check (island in git is older than the Greenmaze and the later fixes), (2) starter rehearsal, (3) AppImage with --remake, Windows zip (numpy for its python), release.yml, (4) he plays it on the Deck, then PR dev -> main and the tag when he asks. Not to be tried again: thinner shrines / crypt / dungeon (the package grows). DONE since: music of the scenes (`acts.gd _scene_song`, seven more pieces recorded, each scene started by robot, NOT heard by a person), chest 177 on the stone bear of Massan (user: missed it; `"shows": "step"` in out592) and chest 191 behind the wall of the hen game (666, new model `klein_things/Hen_Passage`, waits for his look, then into `game_models.py`).**
