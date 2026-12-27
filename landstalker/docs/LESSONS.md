@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1167
-  - 871 entries, newest at the END; the last 12: 1155 (2026-12-27, remake) Whoever changes rooms by p...; 1156 (2026-12-27, remake) A glb read at run time has...; 1157 (2026-12-27, remake) Between two rooms set side...; 1158 (2026-12-27, Deck) timeout N slot.py godot .. c...; 1159 (2026-12-27, remake) A scene that builds the is...; 1160 (2026-12-27, remake) Small extras (thumbnail, a...; 1161 (2026-12-27, remake) Picture runs share ONE gra...; 1162 (2026-12-27, remake) Data into the live folder...; 1163 (2026-12-27, remake) A robot that pushes a wall...; 1164 (2026-12-27, remake) A scene is filmed with the...; 1165 (2026-12-27, remake) A way one cell wide is as...; 1166 (2026-12-27, remake) Compare every outdoor room...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1169
+  - 873 entries, newest at the END; the last 12: 1157 (2026-12-27, remake) Between two rooms set side...; 1158 (2026-12-27, Deck) timeout N slot.py godot .. c...; 1159 (2026-12-27, remake) A scene that builds the is...; 1160 (2026-12-27, remake) Small extras (thumbnail, a...; 1161 (2026-12-27, remake) Picture runs share ONE gra...; 1162 (2026-12-27, remake) Data into the live folder...; 1163 (2026-12-27, remake) A robot that pushes a wall...; 1164 (2026-12-27, remake) A scene is filmed with the...; 1165 (2026-12-27, remake) A way one cell wide is as...; 1166 (2026-12-27, remake) Compare every outdoor room...; 1167 (2026-12-27, remake) A shut cell without a plan...; 1168 (2026-12-27, remake) Heights of plants are draw...
 
 <!-- /TOC -->
 
@@ -1164,3 +1164,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-27, remake) A scene is filmed with the robot's `film:name,every,count` BEFORE the walk that starts it; `shot:` waits until the scene is over.  `god` makes Nigel blink: half of the pictures show him not.
 - (2026-12-27, remake) A way one cell wide is as wide as Nigel: in 3D it reads as the top of a wall, not as a way. Two cells, flat, earth up to the edge, the wood beside it lower than the way. In the height map a shut cell with a fir holds the TOP of the tree: taken as ground it lifts the whole wood to the level of the way.
 - (2026-12-27, remake) Compare every outdoor room with `rom_picture.py` before calling it done: what leads the eye there (bright ways, walls of rock, dense wood) must lead it here too.
+- (2026-12-27, remake) A shut cell without a plant can be a rock, the top of a tree the list lacks, a bush or an UNSEEN barrier: never lift the ground to its height without looking at the picture (468 469: rock stood before the stairs).
+- (2026-12-27, remake) Heights of plants are drawn by lot at every build: a way that hangs on ONE bush of ours comes and goes (487). Compare ways by the map alone, firs and our bushes left out.

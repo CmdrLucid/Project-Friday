@@ -31,13 +31,14 @@ SIDES = {438: "WEN", 439: "WN", 427: "W", 434: "W", 435: "W", 428: "W", 437: "W"
 # areas built by helpers (remake/AREAS.md 'Outdoor areas 2'): remake/rooms/land_<area>.json = {"rooms": [..], "sea": {"-114.0": [rooms]}, "coast": [], "town": [], "garden": [], "moat": [], "swamp": [], "gated": [], "piers": [], "stairs": [], "maze": [], "exact": [], "narrow": [rooms whose ways under a cliff are no ramps], "steps": [rooms made of terraces: no ramps on their own map at all], "sides": {"room": "WEN"}, "same": {"484": 1}}
 STAIRS = set()                    # stairs cut into a cliff ("stairs" of land_<area>.json): the ramp over their steps is made from the heights of the way alone, else the rock on one side and the drop on the other tilt it (468, 2026-12-26)
 MAZE = set()                     # "maze": the Greenmaze: every pine of the room stays on its cell, close together (they ARE the walls); the game opens a window through them round the line of sight (landscape.gd TREE)
+CLEAR = set()                    # "clear": steps, terraces and pillars of rock keep the edges of their cells, tops flat and painted as drawn; before, every corner was softened and stairs of single cells became cones (563 571 514, user 2026-12-27: 'visuelle Klarheit').  Tops as in the original: tools/drawn_tops.py
 DAM = set()                      # "dam": raised ways of earth between firs (461): flat, earth up to a clear edge, a little wider than where he walks, no green hem (user 2026-12-27: 'duerfen gern blockiger sein, wenn sie dafuer klarer aussehen')
 EXACT = set()                    # "exact" (and every "maze" room): stairs of single cells stay stairs there, no ramps (567 571: the soft ramp took a step out of the middle of a stair, the next one was too high)
 import glob as _glob
 for _f in sorted(_glob.glob(os.path.join(HERE, "..", "rooms", "land_*.json"))):
     _j = json.load(open(_f))
     for _v, _r in _j.get("sea", {}).items(): LANDS["insel"]["sea"].update({int(n): float(_v) for n in _r if os.path.exists(os.path.join(HERE, "..", "rooms", "out%d.json" % int(n)))})
-    for _k, _s in (("coast", COAST), ("town", TOWN), ("garden", GARDEN), ("moat", MOAT), ("swamp", SWAMP), ("gated", GATED), ("piers", PIERS), ("maze", MAZE), ("dam", DAM), ("exact", EXACT), ("narrow", NARROW), ("steps", STEPS)): _s.update(int(n) for n in _j.get(_k, []))
+    for _k, _s in (("coast", COAST), ("town", TOWN), ("garden", GARDEN), ("moat", MOAT), ("swamp", SWAMP), ("gated", GATED), ("piers", PIERS), ("maze", MAZE), ("dam", DAM), ("clear", CLEAR), ("exact", EXACT), ("narrow", NARROW), ("steps", STEPS)): _s.update(int(n) for n in _j.get(_k, []))
     SIDES.update({int(k): v for k, v in _j.get("sides", {}).items()})
     STAIRS.update(int(n) for n in _j.get("stairs", []))
 HARD = (TOWN - {454}) | GARDEN | {493}
@@ -382,7 +383,7 @@ def main(name, PART_=None):
     Sh = np.where(port > .1, np.minimum(Sh, SEA - 28 * smooth(.1, .5, port)), Sh)
     Oh = np.where(L > .5, Lh, Sh); rim_ = smooth(16, 6, np.where(belt, ND.distance_transform_edt(belt) * RES, db)) * smooth(4, 14, dk) * smooth(140, 100, dk); Oh = Oh * (1 - rim_) + FF.gauss(Oh, 1.6) * rim_      # the edge of the belt is a bank, not a cut
     # what belongs nowhere: puddles on the land (a slit of foam in the meadow, 450; a pool in the sand, 455), flat banks of sand that lie loose before a beach (464)
-    lab, m = ND.label((Oh < SEA + 2) & ~(Kn & (hw < SEA))); size_ = ND.sum(np.ones(S), lab, range(m + 1)); hits = np.unique(lab[big(known & seacell) > .5]); ok = np.ones(m + 1, bool); ok[1:] = size_[1:] > 1100; ok[hits] = True; pud = (lab > 0) & ~ok[lab]; Oh = np.where(ND.binary_dilation(pud, iterations=3) & (dk > 0), np.maximum(Oh, SEA + 6), Oh)
+    lab, m = ND.label((Oh < SEA + 2) & ~(Kn & (hw < SEA))); size_ = ND.sum(np.ones(S), lab, range(m + 1)); hits = np.unique(lab[big(known & seacell) > .5]); ok = np.ones(m + 1, bool); ok[1:] = size_[1:] > 1100; ok[hits] = True; ok[np.unique(lab[big(river) > .5])] = True; pud = (lab > 0) & ~ok[lab]; Oh = np.where(ND.binary_dilation(pud, iterations=3) & (dk > 0), np.maximum(Oh, SEA + 6), Oh)
     lab, m = ND.label((Oh > SEA - 3) | Kn); top_l = ND.maximum(Oh, lab, range(m + 1)); size_ = ND.sum(np.ones(S), lab, range(m + 1)); mine_ = np.unique(lab[Kn]); lose = np.zeros(m + 1, bool); lose[1:] = (np.asarray(top_l)[1:] < SEA + 12) & (size_[1:] < 9000); lose[mine_] = False; loose_ = lose[lab]; Oh = np.where(loose_, SEA - 14, Oh); print("landscape: puddles filled %d texels, loose banks of sand sunk %d texels" % (pud.sum(), loose_.sum()))
     # where a room looks out on the open sea from its beach, the sea goes on: no bank of sand comes up again behind the edge of the room (455: a slit of water in the sand)
     if (kind == "s").any():
@@ -460,7 +461,11 @@ def main(name, PART_=None):
     for y, x in np.argwhere(known & ~wall & (kind == "d")):
         for a, b in near8[:4]:
             q = (y + b, x + a)
-            if known[q] and not wall[q] and kind[q] == "d" and 8 < abs(hc[q] - hc[y, x]) < 17 and core[(x + x0, y + y0)][3] not in {31, 32} | MAZE | EXACT: ramp[y, x] = ramp[q] = True
+            if known[q] and not wall[q] and kind[q] == "d" and 8 < abs(hc[q] - hc[y, x]) < 17 and core[(x + x0, y + y0)][3] not in {31, 32} | MAZE | EXACT:
+                if core[(x + x0, y + y0)][3] in CLEAR:
+                    flat = lambda i, d: next((k for k in range(1, 4) if not known[i[0] + d[1] * k, i[1] + d[0] * k] or wall[i[0] + d[1] * k, i[1] + d[0] * k] or abs(hc[i[0] + d[1] * k, i[1] + d[0] * k] - hc[i]) > 8), 4)
+                    if min(flat(q, (a, b)), flat((y, x), (-a, -b))) < 3: continue      # a stair: its steps stay steps
+                ramp[y, x] = ramp[q] = True
     ramp = ND.binary_dilation(ramp, np.ones((3, 3)), iterations=1) & ~(L_.thing | L_.stone).reshape(H, K, W, K).any((1, 3)); hi_, lo_ = ND.maximum_filter(np.where(known & ~wall, hc, -1e9), 3), ND.minimum_filter(np.where(known & ~wall, hc, 1e9), 3); ramp &= hi_ - lo_ < 17
     for y, x in np.argwhere(ramp) if NARROW else ():      # a way right under a high wall keeps its steps: smoothed, the wall would come down over it (505, 508: he hung there)
         v = core.get((x + x0, y + y0)); w_ = (slice(max(0, y - 2), y + 3), slice(max(0, x - 2), x + 3)); l_ = (slice(max(0, y - 1), y + 2), slice(max(0, x - 1), x + 2))
@@ -718,6 +723,18 @@ def main(name, PART_=None):
     step = 16; low = field[step // 2::step, step // 2::step]; level = dict(x=x0 * 16, y=y0 * 16, res=step * RES, w=low.shape[1], h=low.shape[0], data=[round(float(v), 2) for v in low.ravel()]); green = small_(green_)[step // 2::step, step // 2::step]; level["swamp"] = [round(float(v), 2) for v in green.ravel()]
     for n in R:                      # "deep" cells of a basin that runs dry later (638, the fountain): the land lies below the floor of its model, also under the statue
         for x, y in D[n].get("deep", []): a, b = (y + T[n][1] - y0) * K, (x + T[n][0] - x0) * K; h[a:a + K, b:b + K] = np.minimum(h[a:a + K, b:b + K], SEA - 58)
+    if CLEAR:
+        fir_ = np.zeros((H, W), bool); ours_ = np.zeros((H, W), bool)
+        for n in R:
+            if n not in CLEAR: continue
+            for i in D[n]["items"]:
+                if plant(i[0]): y, x = int(i[2] // 16) + T[n][1] - y0, int(i[1] // 16) + T[n][0] - x0; 0 <= y < H and 0 <= x < W and fir_.__setitem__((y, x), True)
+        for q, v in core.items():
+            if v[3] in CLEAR and v[1] in "gdr" and 0 <= q[1] - y0 < H and 0 <= q[0] - x0 < W: ours_[q[1] - y0, q[0] - x0] = True
+        ours_ &= known & ~seacell & ~fir_ & ~ramp & ~(L_.thing | L_.stone | L_.house).reshape(H, K, W, K).any((1, 3))
+        near_ = np.where(known & ~seacell, hc, np.nan); lo5 = ND.minimum_filter(np.where(known & ~seacell, hc, 1e9), 3); hi5 = ND.maximum_filter(np.where(known & ~seacell, hc, -1e9), 3); ours_ &= (hi5 - lo5) > 8      # only where there is an edge; the flat meadow keeps its small waves
+        C_ = big(ours_) > .5; h = np.where(C_, big(np.where(ours_, hc, 0.0)), h); d_c = big(ours_ & (kind == "d")) > .5; g_c = C_ & ~d_c
+        paint[d_c, 0] = 1.0; paint[d_c, 1] = 0.0; paint[g_c, 0] = 0.0; paint[C_, 2] = 0.0; print("landscape: cells of steps and terraces with clear edges: %d" % ours_.sum())
     if DAM:
         way_ = np.zeros((H, W), bool)
         for q, v in core.items():

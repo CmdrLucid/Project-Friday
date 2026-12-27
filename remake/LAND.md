@@ -13,6 +13,7 @@ Helpers and trials work in an asset folder of their own: `land.sh auto FOLDER` (
 
 ## Land beyond the map of a room (keys of `out<N>.json`, in cells of that room; only where no room has a cell of its own)
 - `"lake": [[x from, x to, y from, y to], ..]` = open water, as deep as the sea or the moat there.
+- `"clear": [rooms]` = steps, terraces and rocks keep the edges of their cells, stairs stay stairs. Before: `tools/drawn_tops.py ROM ROOM .. --write` (earth or grass on every top, from the picture of the original).
 - `"dam": [rooms]` in `land_<area>.json` = raised ways of earth get a flat top and a clear edge (461 560 567); make them two cells wide first: `tools/wide_ways.py`. `"maze": [rooms]` = every fir of the room stays.
 - `"lawn": [[x from, x to, y from, y to, height], ..]` = meadow at that height (in steps of 16 units, as in `ground`). Needed in the gap between two rooms beside water: else the land sinks there and the water puts out a tongue (630, moat of Mercator).
 

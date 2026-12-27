@@ -3,17 +3,19 @@
 In the map of the original such a way is one cell wide, as wide as Nigel, and the firs beside it are as high as the way (their TOP is what the map knows), so the drawn wood stood level with it.
 Here: (1) every cell of earth (kind d) that is one cell wide between shut cells gets the fir cell east / south (else west / north) of it, as high as itself; never where that would open a way between two places that are more
 than NEAR steps apart (the maze stays a maze); (2) the ground of the firs up to three cells beside a raised way goes down two steps, but not below the lowest ground near it.
-Changes remake/rooms/out<N>.json and room<N>_cells.json; then list the room under "dam" in land_<area>.json (landscape.py: flat top, clear edge) and build the land.  Without --write only the numbers.  Run it ONCE per room."""
+Changes remake/rooms/out<N>.json and room<N>_cells.json; then list the room under "dam" in land_<area>.json (landscape.py: flat top, clear edge) and build the land.  Without --write only the numbers.  --grass = the raised ways whose top is grass (two steps and more above the wood), they become earth as well (563 571).  Run it ONCE per room."""
 import json, os, sys
 from collections import deque
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import rooms
 R = os.path.join(HERE, "..", "rooms"); N4 = ((1, 0), (-1, 0), (0, 1), (0, -1)); N8 = N4 + ((1, 1), (-1, -1), (1, -1), (-1, 1)); NEAR = 3
-def run(n, write):
+def run(n, write, grass=False):
     po, pc = (os.path.join(R, f % n) for f in ("out%d.json", "room%d_cells.json")); d, c = json.load(open(po)), json.load(open(pc)); C = {(q[0], q[1]): q for q in c["cells"]}; g = {(q[0], q[1]): q for q in d["ground"]}
     is_fir = lambda i: i[0].endswith(("Pine.glb", "Shrub.glb")); at = lambda i: (int(i[1] // 16), int(i[2] // 16)); firs = {at(i) for i in d["items"] if i[0].endswith("Pine.glb")}; other = {at(i) for i in d["items"] if not is_fir(i)}
     free = lambda k: k in C and not C[k][3]; wood = lambda k: k in C and C[k][3] and k not in other and k in g and g[k][2] != "r" and (k in firs or any((k[0] + a, k[1] + b) in firs for a, b in N4))
-    way = {k for k in C if free(k) and k in g and g[k][2] == "d" and any(not free((k[0] + a, k[1] + b)) and not free((k[0] - a, k[1] - b)) for a, b in ((1, 0), (0, 1))) and any(wood((k[0] + a, k[1] + b)) for a, b in N8)}
-    lowest = lambda k, r: min([g[q][3] for q in ((k[0] + a, k[1] + b) for a in range(-r, r + 1) for b in range(-r, r + 1)) if q in g and (free(q) or q in firs)] or [0]); way = {k for k in way if C[k][2] - lowest(k, 5) >= 1}
+    way = {k for k in C if free(k) and k in g and g[k][2] in ("g" if grass else "d") and any(not free((k[0] + a, k[1] + b)) and not free((k[0] - a, k[1] - b)) for a, b in ((1, 0), (0, 1))) and any(wood((k[0] + a, k[1] + b)) for a, b in N8)}
+    lowest = lambda k, r: min([g[q][3] for q in ((k[0] + a, k[1] + b) for a in range(-r, r + 1) for b in range(-r, r + 1)) if q in g and (free(q) or q in firs)] or [0]); way = {k for k in way if C[k][2] - lowest(k, 5) >= (2 if grass else 1)}
+    if grass:
+        for k in way: g[k][2] = "d"
     def steps(a):                       # so far can he walk from here in NEAR steps
         S = {a: 0}; Q = deque([a])
         while Q:
@@ -44,8 +46,8 @@ def run(n, write):
         top = max([C[q][2] for q in way | set(added) if abs(q[0] - k[0]) <= 3 and abs(q[1] - k[1]) <= 3]); to = max(min(top - 2, g[k][3]), lowest(k, 6))
         if g[k][3] > to and g[k][3] <= top: g[k][3] = to; low += 1
     print("wide_ways: %d: %d narrow cells of raised ways, %d made beside them, ground of %d firs lowered, still narrow %d" % (n, len(way), len(added), low, sum(1 for k in way if any(not free((k[0] + a, k[1] + b)) and not free((k[0] - a, k[1] - b)) for a, b in ((1, 0), (0, 1))))))
-    if write and added: open(po, "w").write(rooms.dump(d)); open(pc, "w").write(rooms.dump(c))
+    if write and (added or grass): open(po, "w").write(rooms.dump(d)); open(pc, "w").write(rooms.dump(c))
     return len(added)
 if __name__ == "__main__":
     for a in sys.argv[1:]:
-        if a.isdigit(): run(int(a), "--write" in sys.argv)
+        if a.isdigit(): run(int(a), "--write" in sys.argv, "--grass" in sys.argv)
