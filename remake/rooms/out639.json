@@ -899,7 +899,14 @@
     ["massan_square/Shrub.glb",184,216,0,270,1],
     ["massan_square/Shrub.glb",200,216,0,0,1],
     ["massan_square/Shrub.glb",216,216,0,90,1],
-    ["massan_square/Shrub.glb",232,216,0,180,1]
+    ["massan_square/Shrub.glb",232,216,0,180,1],
+    ["city_wall/City_Wall_64.glb",-112,48,0,0,1],
+    ["city_wall/City_Wall_64.glb",-48,48,0,0,1],
+    ["city_wall/City_Wall_64.glb",16,48,0,0,1],
+    ["city_wall/City_Wall_64.glb",256,48,0,0,1],
+    ["city_wall/City_Wall_64.glb",320,48,0,0,1],
+    ["city_wall/City_Wall_64.glb",384,48,0,0,1],
+    ["north_gate/Wall_Tower.glb",384,48,0,0,1]
   ],
   "exits": [
     {"to":638,"at":[236,88],"dir":[-1,0],"zone":[240,76,24,24],"z":0,"door":1},

@@ -268,6 +268,7 @@ func _put_many(k: int, file: String, places: Array) -> void:
 			var inst: MultiMeshInstance3D = scape._group([f[0], f[1], f[2], 0.0, 220.0 if f[3] else 0.0, GeometryInstance3D.SHADOW_CASTING_SETTING_ON if f[4] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF], groups[g])
 			scape.root.remove_child(inst)
 			scape.parts[k].add_child(inst)
+			if scape.WALLS.any(func(w): return file.contains(w)): scape.wall_boxes[inst] = true
 
 func _put_item(k: int, i: Array) -> void:
 	if not scape.parts.has(k): return
