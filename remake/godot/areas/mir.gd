@@ -216,7 +216,7 @@ func _spawn_foes(base: String) -> void:
 			pl.volume_db = 2.0
 			add_child(pl)
 			sfx[n] = pl
-	if number == 775: _setup_goods(base)
+	if TABLES.has(number): _setup_goods(base)
 	if number == 779 and not _flag("23.3"):      # Miro has not shut it yet
 		for d in things:
 			if d.i >= 100:
@@ -959,6 +959,7 @@ func _take(c: Dictionary) -> void:
 
 # ---- 775: the dead priest, his goods and the Record Book (shop table $0307: modifier $10 = the prices of the item table $029304: 15 and 20) ---------------------------------------------------------------------------------------
 const GOODS := {0: ["ekeeke", "massan_items/EkeEke.glb", "EkeEke", 15, 0.62], 18: ["detox_grass", "room_things/Detox_Grass.glb", "Detox Grass", 20, 0.9], 35: ["record", "massan_items/Book_Record.glb", "Record Book", 0, 0.9]}
+const TABLES := {775: Vector2(20 * 16.0 + 8.0, 9 * 16.0 + 8.0), 392: Vector2(51 * 16.0 + 8.0, 31 * 16.0 + 8.0)}      # the priest's table (392: King Nole's labyrinth, only the Record Book, it falls down there with its platform)
 var goods: Array = []
 func _setup_goods(base: String) -> void:
 	for e in data.things:
@@ -972,7 +973,7 @@ func _setup_goods(base: String) -> void:
 		n.scale = Vector3.ONE * g[4]
 		var p := Vector3(e.x, e.y, e.z)
 		var d := {"kind": "thing", "i": int(e.i), "type": 900 + int(e.type), "pos": p, "prev": p, "home": p, "half": 8.0, "tall": 14.0, "height": 14.0, "dir": 0, "face": 0.0, "speed": 0.0, "prog": [["Pause", 0]], "pc": 0, "left": -1.0, "on": true, "show": 1.0, "gone": false, "foe": false, "stats": [0, 1, 0],
-			"grav": false, "fall": 0, "act": "", "lift": true, "door": false, "lock": "", "spin": 0.0, "start": p, "was_hidden": false, "pressed": false, "shift": Vector3.ZERO, "flash": 0, "talk": -1, "talking": false, "mode": "thing", "node": holder, "good": g}
+			"grav": number == 392, "fall": 0, "act": "", "lift": true, "door": false, "lock": "", "spin": 0.0, "start": p, "was_hidden": false, "pressed": false, "shift": Vector3.ZERO, "flash": 0, "talk": -1, "talking": false, "mode": "thing", "node": holder, "good": g}
 		things.append(d)
 		slot[d.i] = d
 		goods.append(d)
@@ -986,7 +987,10 @@ func _update_goods() -> void:                    # a thing set down before the p
 	if goods.is_empty() or talk_mode != "": return
 	for d in goods:
 		if d.act != "" or d.pos.distance_to(d.start) < 1.0: continue
-		var there := Vector2(d.pos.x, d.pos.y).distance_to(Vector2(20 * 16.0 + 8.0, 9 * 16.0 + 8.0)) < 30.0
+		var there := Vector2(d.pos.x, d.pos.y).distance_to(TABLES[number]) < 30.0
+		if not there and number == 392:         # a long way from the platform to the priest: it lies where he puts it
+			d.start = d.pos
+			continue
 		var g: Array = d.good
 		if there and g[0] == "record":
 			_ask_words("Record your journey in the book?", func(yes: bool):

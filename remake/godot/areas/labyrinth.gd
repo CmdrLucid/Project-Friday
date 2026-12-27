@@ -10,7 +10,7 @@ var lamp_was: Array = []
 func _init() -> void:
 	super()
 	fighters.merge({6: "orc", 25: "monsters/Ninja_Violet.glb", 37: "monsters/Mummy_Red.glb", 43: "monsters/Skeleton_Green.glb", 130: "slime", 131: "slime", 151: "monsters/Spectre_Purple.glb"}, true)
-	forms.merge({113: "shrine_movers/Platform_Wood", 114: "shrine_movers/Platform_Earth", 17: "massan_furniture/Jar"}, true)
+	forms.merge({113: "shrine_movers/Platform_Wood", 114: "shrine_movers/Platform_Earth", 17: "massan_furniture/Jar", 75: "massan_square/Sacred_Tree"}, true)
 	LIES_MORE.merge({196: ["gaia_sword", "labyrinth_items/Gaia_Sword.glb", "Found the Gaia Sword.", 1.0], 198: ["iron_boots", "labyrinth_items/Iron_Boots.glb", "Found the Iron Boots. Put on, they carry Nigel over spikes unharmed.", 1.0],
 		200: ["spike_boots", "labyrinth_items/Spike_Boots.glb", "Found the Spike Boots. Put on, they do not slip on ice.", 1.0], 204: ["hyper_breast", "nigel_armours/Hyper_Breast.glb", "Found the Hyper Breast.", 0.9],
 		208: ["venus_stone", "labyrinth_items/Venus_Stone.glb", "Found the Venus Stone.", 0.8], 239: ["logs", "labyrinth_items/Logs.glb", "Got logs.", 0.9]}, true)
@@ -87,6 +87,7 @@ func _process(dt: float) -> void:
 func _physics_process(dt: float) -> void:
 	super(dt)
 	_update_ride()
+	if number == 413 and leaving == "": _over_the_piles()
 	var want := 0.0 if _is_dark() else 1.0
 	if absf(lamp_k - want) > 0.001 or Engine.get_physics_frames() % 60 == 0:
 		lamp_k = move_toward(lamp_k, want, 0.02) if Engine.get_physics_frames() > 30 else want
@@ -95,6 +96,7 @@ func _physics_process(dt: float) -> void:
 # ---- conditions (TA_77 .. TA_86, triggeractions.asm; cells = RAM cells minus 12) ------------------------------------------------------------------------------------------
 func _condition(n: int, d: Dictionary) -> bool:
 	var c := _cell_here()
+	if n in [1, 30] and d.type in [84, 85] and things.any(func(o): return o.type in [19, 73, 74] and o.on and _ball_on(o, d)): return n == 1      # 413: the balls press the plates he has piled up under them
 	match n:
 		119: return _flag("41.5") and not _flag("43.1") and c.x == 8 and _bag("logs") < 2
 		120: return _bag("lantern") > 0
@@ -128,6 +130,12 @@ func _next_message() -> void:
 	super()
 
 func _command(c: Array, d: Dictionary) -> bool:
+	if c[0] in ["MoveDownTimed", "MoveUpTimed"]:      # so many passes, whatever is in the way does not stop the clock (as tibor.gd): the lids over the hatches of 379, 386
+		if d.left < 0.0: d.left = float(c[1])
+		var part := minf(_tempo(), d.left)
+		_shift(d, Vector3(0, 0, d.speed * part * (1.0 if c[0] == "MoveUpTimed" else -1.0)))
+		d.left -= part
+		return d.left > 0.001
 	if c[0] != "HiCutscene" or not TOLD.has(int(c[1])): return super(c, d)
 	var n := int(c[1])
 	if telling == n:
@@ -162,7 +170,7 @@ func _boss_leaves() -> void:
 
 # ---- warp plates in the floor ---------------------------------------------------------------------------------------------------------------------------------------------
 var plates: Array = []                 # [node, place in pads, opened by]
-const OPENS := {404: "56.5", 410: "56.0", 406: "56.0"}      # the plate only lies there once the boss is beaten (TileSwap 1; the one of 406 leads to 411 behind the Spinner)
+const OPENS := {404: "56.5", 410: "56.0", 406: "56.0", 359: "never"}      # the plate only lies there once the boss is beaten (TileSwap 1; the one of 406 leads to 411 behind the Spinner)
 func _room_vars() -> Array: return super() + ["plates"]
 func _spawn_foes(base: String) -> void:
 	super(base)
@@ -194,7 +202,7 @@ func _set_boss(d: Dictionary) -> void:
 		d.floor = d.pos.z
 
 func _alive() -> int:                     # they count here: gates and chests wait for them
-	return super() + (foes.filter(func(f): return f.get("boss", "") != "" and not _out(f) and not f.get("calm", false)).size())
+	return super() + _trees() + (foes.filter(func(f): return f.get("boss", "") != "" and not _out(f) and not f.get("calm", false)).size())
 
 func _down(d: Dictionary) -> bool:
 	if d.get("boss", "") == "ifrit": return d.act in ["Sink", "Dash", "Beaten", "Gone"]
@@ -405,6 +413,9 @@ func _ride_on(d: Dictionary) -> void:
 func _arrive_here() -> void:
 	super()
 	ride = {}
+	if number == 414 and _flag("41.4") and slot.has(0):      # DoCustomRoomActions: he has long stepped aside
+		slot[0].pos = Vector3(184, 200, 32)
+		slot[0].prev = slot[0].pos
 	if not slot.has(0) or slot[0].get("type", 0) != 53: return
 	var r: Dictionary = slot[0]
 	if number == 407:
@@ -583,3 +594,72 @@ func _update_ride() -> void:
 	if ride.is_empty(): r.lean = Vector3.ZERO
 	else: r.lean = lean
 	if held: _carry(r)
+
+# ---- the gnomes (406 the father, 414 the son, 415) and the sacred trees (362, 415: only a sword with the Axe Magic cuts them) ----------------------------------------------------
+func _add_thing(base: String, e: Dictionary) -> void:
+	super(base, e)
+	if int(e.type) in [84, 85] and e.lift and slot.has(int(e.i)):      # 405, 413: the plates lie loose, he carries and piles them
+		slot[int(e.i)].lift = true
+		slot[int(e.i)].grav = true
+	if int(e.type) != 75: return
+	if not slot.has(int(e.i)): return
+	var d: Dictionary = slot[int(e.i)]
+	d.trunk = d.get("node")
+	d.half = 8.0
+	d.tall = 64.0
+	d.height = 64.0
+
+func _trees() -> int: return things.filter(func(t): return t.type == 75 and not t.gone).size()
+
+func _strike() -> void:
+	super()
+	if stroke_cut == "" or int(journey.get("bag", {}).get("axe_magic", 0)) <= 0: return
+	var ahead := Vector2(sin(facing), cos(facing))
+	for d in things:
+		if d.type != 75 or d.gone or absf(d.pos.z - pos.z) > 30.0: continue
+		var to := Vector2(d.pos.x - pos.x, d.pos.y - pos.y)
+		if to.dot(ahead) <= 0.0 or to.dot(ahead) > 40.0 or absf(to.cross(ahead)) > 16.0: continue
+		d.on = false
+		d.gone = true
+		_play("smash")
+		print("labyrinth: a sacred tree falls in room %d, %d left" % [number, _trees()])
+		var n: Node3D = d.trunk
+		if n == null: continue
+		var t := create_tween()
+		t.tween_property(n, "rotation:x", 1.45, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		t.tween_property(n, "scale", Vector3.ONE * 0.02, 0.5)
+		t.tween_callback(func(): if is_instance_valid(n): n.visible = false)
+
+func _try_talk() -> void:
+	for k in ["0829", "082A"]: if texts.has(k): texts[k] = {"t": str(texts[k].get("t", "")).replace("{Item}", "Logs")}
+	if number == 406 and slot.has(1):         # CS_0142
+		talk_table[0] = {"lines": ["0828", "0829"] if not _flag("41.5") else ["082B"] if _flag("43.3") else ["082A"]}
+		super()
+		if talk_mode != "" and not talk_npc.is_empty(): _set_flag("28.0")
+		return
+	if number == 414 and slot.has(0):         # XS_012B: once his father has sent Nigel he steps aside
+		var first := _flag("28.0") and not _flag("28.1")
+		talk_table[0] = {"lines": ["0826"] if _flag("28.1") else ["0825"] if first else ["0823", "0824"]}
+		super()
+		if first and talk_mode != "" and not talk_npc.is_empty():
+			_set_flag("28.1")
+			after_talk = "41.4"
+		return
+	super()
+
+func _free_for(d: Dictionary, p: Vector3) -> String:      # 415: he comes from above and goes back there, outside of the room
+	if number == 415 and d.type == 132: return ""
+	return super(d, p)
+
+func _playback(n: int) -> void:
+	if n == 53: walk_to = Vector2(pos.x + 44.0, pos.y)      # 415: he goes back for the logs
+	else: super(n)
+
+func _ball_on(o: Dictionary, d: Dictionary) -> bool:
+	return absf(o.pos.x - d.pos.x) < o.half + d.half - 2.0 and absf(o.pos.y - d.pos.y) < o.half + d.half - 2.0 and absf(o.pos.z - d.pos.z - d.tall) < 1.6
+
+func _over_the_piles() -> void:           # a plate laid down where a ball is just coming down: the ball lies on it, it does not stick inside
+	for o in things:
+		if o.type != 73: continue
+		for d in things:
+			if d.type == 84 and d.act == "" and absf(o.pos.x - d.pos.x) < 14.0 and absf(o.pos.y - d.pos.y) < 14.0 and o.pos.z < d.pos.z + d.tall and o.pos.z > d.pos.z - 12.0: o.pos.z = d.pos.z + d.tall
