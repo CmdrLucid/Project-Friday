@@ -96,6 +96,10 @@ def ship():
     I += [[H_ + "Dock_Crate.glb", 16 * x + 8, 16 * y + 8, 0, 0, 1] for x, y in ((26, 25), (27, 25), (30, 26))]      # the last one = the step back over the rail
     E = [dict(to=641, at=[544, 206], dir=[0, 1], zone=[514, 130, 60, 62], z=0)]; P, T = people(494, C, 493)
     save(n, items=I, exits=E, people=P, talk=T, inner=[24, 34, 10, 39], extra_cells=[[32, 27, 1], [26, 25, 1], [27, 25, 1], [30, 26, 1]], ground=[[x, y, "w", 0] for x in (-90, -89) for y in (-90, -89)])
+def pier2():
+    """544: the second pier of the harbour, empty: nobody and no ship"""
+    I = [[H_ + "Pier_End.glb", 536, 448, 0, 0, 1]] + [[H_ + "Pier_Straight.glb", 544, 400 - 64 * k, 0, 0, 1] for k in range(10)] + sea(-640, -400, 1664, 1300, -22)
+    E = [dict(to=641, at=[544, 206], dir=[0, 1], zone=[514, 130, 60, 62], z=0)]; save(544, items=I, exits=E, inner=[31, 34, 10, 29], ground=[[x, y, "w", 0] for x in (-90, -89) for y in (-90, -89)])
 def pieces(G, z):
     """cobbles (kind k) with quay walls where they meet water (kind w): the pieces of harbour_ground"""
     kob = {k for k, v in G.items() if v[0] == "k"}; wat = {k for k, v in G.items() if v[0] == "w"}; B = []; done = set(); D = {"S": (0, 1, 0), "E": (1, 0, 90), "N": (0, -1, 180), "W": (-1, 0, 270)}; edge = {s: {k for k in kob if (k[0] + d[0], k[1] + d[1]) in wat} for s, d in D.items()}
@@ -141,4 +145,4 @@ def kalva():
         if v[0] == "g" and (x + y) % 2 == 0 and rnd.random() < .72 and not (-3 <= x <= 2 and 3 <= y <= 19): I.append(["massan_square/Pine.glb", 16 * x + 8 + rnd.uniform(-3, 3), 16 * y + 8 + rnd.uniform(-3, 3), Z, rnd.randrange(360), round(rnd.uniform(.9, 1.2), 2)])
     save(n, ground=[[x, y, k, h] for (x, y), (k, h) in sorted(G.items())], baked=pieces(G, Z), items=I)
 if __name__ == "__main__":
-    for a in sys.argv[1:] or ["641", "493"]: {"641": docks, "493": ship, "142": kalva}[a]()
+    for a in sys.argv[1:] or ["641", "493"]: {"641": docks, "493": ship, "544": pier2, "142": kalva}[a]()
