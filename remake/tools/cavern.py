@@ -40,7 +40,13 @@ WELL_LEVEL = {283: -9.0, 289: -7.0}      # here the ground water is the water of
 LOOKS["grotto"] = dict(LOOKS["well"], glow=8, vines=22, moss=.75, deep_c=[.004, .030, .034], mid_c=[.010, .060, .066], swell_c=[.022, .100, .100], glint_c=[.40, .70, .66], up_c=[.04, .18, .12], fog=[.016, .032, .026], roof=[.016, .028, .020], dark=[.006, .011, .008], ambient=[.58, .72, .64], sun=[.86, .94, .84], tint=[.96, 1.06, .92], caps=[[.18, .66, .40], [.50, .70, .16], [.16, .50, .60]])
 WELL_LEVEL.update({805: -10.0, 803: 170.0, 804: 170.0})
 LAVA_FLOOR = (251, 263, 264)      # here one stands on the lava itself: it lies as high as the lowest floor
+# KING NOLE'S LABYRINTH (355 .. 423, user 2026-12-27: 'die markanten Farben, Hoehlenaesthetik fuer diesen Dungeon'): blue rock with violet crystals, green moss, a black deep with still water; the shaft of Ifrit 399 .. 404 glows
+LOOKS["labyrinth"] = dict(LOOKS["nole"], towers=1, crag="labyrinth_things/lab_rock", moss_c=[.020, .190, .040], low=150, falls=0, posts=0, glow=0, crystals=1, vines=8, shafts=1, moss=.85, deep_c=[.002, .014, .034], mid_c=[.004, .034, .074], swell_c=[.010, .070, .130], glint_c=[.40, .72, 1.0], up_c=[.05, .16, .42], fog=[.008, .022, .050], roof=[.008, .022, .046], dark=[.002, .008, .016],
+                          ambient=[.56, .72, 1.0], sun=[.86, .92, 1.0], shaft=[.50, .70, 1.0], mist=[.12, .16, .34], caps=[[.45, .25, 1.0], [.20, .60, 1.0], [.70, .35, 1.0]], dust=[.60, .62, 1.0], tint=[.92, .98, 1.06])
+LOOKS["ember"] = dict(LOOKS["lava"], towers=1, crag="labyrinth_things/lab_rock_hot", low=120)
 def look_of(n):
+    if 399 <= n <= 404: return "ember"
+    if 355 <= n <= 423 and n != 362: return "labyrinth"
     if n in (236, 249, 251, 252, 263, 264, 267): return "lava"
     if 227 <= n <= 269 or n == 471: return "mine"
     if n <= 30: return "swamp"
@@ -213,7 +219,7 @@ def main(n):
     posts = []; line = [] and [(bx * 16 + k * 118 + 40, by * 16 - 15) for k in range(int((bw * 16 - 40) // 118) + 1)] + [(bx * 16 - 15, by * 16 + k * 118 + 70) for k in range(int((bh * 16 - 60) // 118) + 1)] + [((bx + bw) * 16 + 15, (by + bh) * 16 - 24), (bx * 16 + 24, (by + bh) * 16 + 15), ((bx + bw) * 16 + 15, by * 16 + 40)]
     if T and not T['posts']: line = []
     line = []
-    for w in ways:               # fire only where somebody would set it: a pair beside every way in and out (user: so many stones just right for a torch are not natural)
+    for w in ways if not (T and T.get("towers")) else []:               # fire only where somebody would set it: a pair beside every way in and out (user: so many stones just right for a torch are not natural)
         for k in (-1, 1):
             o_ = k * (w["wide"] / 2 + 17); bx_, by_, bw_, bh_ = w["box"]; line.append({"N": (w["x"] + o_, by_ * 16 - 12), "S": (w["x"] + o_, (by_ + bh_) * 16 + 14), "W": (bx_ * 16 - 12, w["y"] + o_), "E": ((bx_ + bw_) * 16 + 14, w["y"] + o_)}[w["side"]] + (w["z"],))
     pairs = len(line)
@@ -228,6 +234,12 @@ def main(n):
             if k_ >= pairs: print("  no light at", round(x), round(y), "floor" if Kn[i, j] else "fall")
             continue
         top = z_ + 3; d = np.hypot(X - x, Y - y) * (1 + .12 * small); m = smooth(15, 9, d); h = h * (1 - m) + top * m; posts.append([x, y, round(float(top), 1)] + [1] * (k_ >= pairs))
+    if T and T.get("towers"):     # (labyrinth) stacks of rock stand in the deep round the room
+        r_ = random.Random(seed + 7); spots = np.argwhere((dk > 44) & (dk < 330) & (h < LAKE + 6)); tower = []
+        for y, x in [spots[r_.randrange(len(spots))] for _ in range(900)] if len(spots) else []:
+            if len(tower) >= 9 + 3 * len(G or [0]): break
+            if any(math.hypot(y - q[0], x - q[1]) * RES < 86 for q in tower): continue
+            tower.append((y, x)); rad = r_.uniform(20, 46); top = LAKE + r_.uniform(26, max(40, hn[y, x] - LAKE - 26)) if front[y, x] else low + r_.uniform(-40, 130); d = np.hypot(yy - y, xx - x) * RES * (1 + .25 * small); h = np.where(d < rad * 1.5, np.maximum(h, LAKE - 30 + (top - LAKE + 30) * (1 - .55 * smooth(rad * .35, rad * 1.5, d))), h)
     # the room itself: under its own floor; pits go down into the dark
     inn = np.where(big(planks) > .5, LAKE - 40.0, np.where(big(hole) > .5, LAKE - 138.0, big(hc) - (18.0 if keep and _flows(n) else 6.0 if keep else 5.0))); out = smooth(1, 7, dk); h = np.where(Kn, inn, h * out + np.where(big(hole)[iy, ix] > .5, np.minimum(h, LAKE - 48), np.minimum(h, hn - 6)) * (1 - out)); post_ = np.zeros(S, bool)
     for x, y, *_ in posts: post_ |= np.hypot(X - x, Y - y) < 17
@@ -283,7 +295,7 @@ def main(n):
         li = np.clip(.62 + (-gx - gy) * .3 / np.sqrt(1 + slope ** 2), .15, 1.2)[..., None]; col = np.where((h < LAKE)[..., None], np.array([20, 110, 130]), np.array([120, 140, 120])); col = np.where((Kn)[..., None], np.array([210, 200, 160]), col); Image.fromarray(np.clip(col * li, 0, 255).astype(np.uint8)).save(os.environ["SHOW"] % n)
 def _drawn(n, D, bridges=False):      # what is drawn as floor beside a way but was shut in the map of the original: he may walk there (user 2026-12-25: 'alle Flaechen, die aussehen, als koennte man sie begehen').  Only cells wholly covered by level floor of the model, next to a way of the same height, no farther than three cells
     import struct
-    f = os.path.join(ASSETS, "brunnen_rooms" if look_of(n) == "well" else "see_rooms" if 291 <= n <= 354 else "mine_rooms" if 227 <= n <= 269 or n == 471 else "dungeon_rooms", "Dun%d_Floor.glb" % n)
+    f = os.path.join(ASSETS, "brunnen_rooms" if look_of(n) == "well" else "see_rooms" if 291 <= n <= 354 else "mine_rooms" if 227 <= n <= 269 or n == 471 else "labyrinth_rooms" if 355 <= n <= 423 else "dungeon_rooms", "Dun%d_Floor.glb" % n)
     if not os.path.exists(f): return []
     b = open(f, "rb").read(); l = struct.unpack("<I", b[12:16])[0]; j = json.loads(b[20:20 + l]); B = b[28 + l:]; C = {(c[0], c[1]): c for c in D["cells"]}; top = {}; wood = {}
     def arr(i, ty, k):

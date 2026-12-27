@@ -53,6 +53,8 @@ float web(vec2 q) {      // the net of light the water throws on the rock
 	return pow(clamp(1.0 - n * 5.0, 0.0, 1.0), 2.0);
 }
 uniform float plain = 0.0;       // plaster and timber: one colour with stains
+uniform float vivid = 0.0;       // the rock keeps the colours of its picture (labyrinth)
+uniform vec3 moss_c = vec3(0.085, 0.165, 0.050);
 vec3 rock_at(vec3 p, vec3 n, out vec3 bump, out float wet) {
 	vec3 k = pow(abs(n), vec3(4.0));
 	k /= k.x + k.y + k.z;
@@ -91,16 +93,16 @@ vec3 rock_at(vec3 p, vec3 n, out vec3 bump, out float wet) {
 	vec3 c = texture(crag, p.zy * f / s).rgb * k.x + texture(crag, p.xy * f / s).rgb * k.z + texture(crag, p.xz / s).rgb * k.y;
 	bump = texture(crag_n, p.zy * f / s).xyz * k.x + texture(crag_n, p.xy * f / s).xyz * k.z + texture(crag_n, p.xz / s).xyz * k.y;
 	vec3 wide = texture(crag, p.zy * f / 370.0 + 0.31).rgb * k.x + texture(crag, p.xy * f / 370.0 + 0.17).rgb * k.z + c * k.y;      // no pattern of equal stones on the great walls
-	c = mix(c, wide, 0.55);
+	c = mix(c, wide, 0.55 * (1.0 - 0.45 * vivid));
 	bump = mix(bump, vec3(0.5, 0.5, 1.0), 0.25);
 	float grey = dot(c, vec3(0.33, 0.45, 0.22));
 	float side = p.x + p.z;
 	float runs = textureLod(soft_noise, vec2(side / 210.0, p.y / 1700.0), 0.0).r;
 	float layer = textureLod(soft_noise, vec2(side / 1500.0, p.y / 190.0), 0.0).r;
-	c = mix(c, vec3(grey) * vec3(0.92, 1.06, 1.10), 0.45);
+	c = mix(c, vec3(grey) * vec3(0.92, 1.06, 1.10), 0.45 * (1.0 - vivid));
 	c *= mix(0.70, 1.25, smoothstep(0.36, 0.64, layer)) * mix(0.72, 1.10, smoothstep(0.34, 0.60, runs));
 	float moss = smoothstep(0.42, 0.62, textureLod(soft_noise, p.xz / 330.0 + p.y / 900.0, 0.0).r + (n.y - 0.72) * 0.55) * smoothstep(lake + 6.0, lake + 26.0, p.y) * smoothstep(190.0, 80.0, p.y - ground) * mossy;
-	c = mix(c, vec3(0.085, 0.165, 0.050) * (0.6 + 1.5 * grey), moss * 0.70);
+	c = mix(c, moss_c * (0.6 + 1.5 * grey), moss * 0.70);
 	wet = smoothstep(0.52, 0.36, runs) * (1.0 - moss) * (1.0 - arid);
 	c *= mix(1.0, 0.62, smoothstep(lake + 10.0, lake + 1.0, p.y) * (1.0 - arid)) * tint;       // dark where the water stands
 	return c;
@@ -353,6 +355,11 @@ func _paint(code: String) -> ShaderMaterial:
 		if look.has(q): m.set_shader_parameter(q, _v(look[q]))
 	if look.get("dry", 0) != 0: m.set_shader_parameter("arid", 1.0)
 	if look.has("moss"): m.set_shader_parameter("mossy", float(look.moss))
+	if look.has("crag"):
+		m.set_shader_parameter("vivid", 1.0)
+		m.set_shader_parameter("crag", _tex(look.crag + ".png"))
+		m.set_shader_parameter("crag_n", _tex(look.crag + "_n.png", true))
+	if look.has("moss_c"): m.set_shader_parameter("moss_c", _v(look.moss_c))
 	if code.contains("COMMON"):
 		for q in [["high", _high()], ["zero", Vector2(info.x, info.y)], ["span", Vector2(info.w, info.h) * info.res], ["box", Vector4(info.box[0], info.box[1], info.box[2], info.box[3])]]: m.set_shader_parameter(q[0], q[1])
 	m.set_shader_parameter("ground", float(info.get("low", 0.0)))
@@ -396,6 +403,7 @@ func build(owner_: Node) -> void:
 	_air()
 	_warm_light()
 	for p in info.posts:
+		if p.size() <= 3: continue        # beside the doors: torches on the arch instead (marks.gd; user 2026-12-27: no lanterns on stalagmites)
 		var n: Node3D = g._model(g.assets_base, {"file": "lamps/Fire_Cup.glb"})
 		if n == null: continue
 		root.add_child(n)

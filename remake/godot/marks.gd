@@ -27,7 +27,7 @@ func start(owner_) -> void:
 				if f: frames.append(f)
 		else:
 			for e in doors:
-				var n: Node3D = g._model(g.assets_base, {"file": "door_arches/%s.glb" % ARCHES.get(g.data.style, "Arch_Nole") if g.data.get("area", "") != "mine" else "mine_things/Arch_Mine.glb"})
+				var n: Node3D = g._model(g.assets_base, {"file": "door_arches/%s.glb" % ARCHES.get(g.data.style, "Arch_Nole") if not g.data.get("area", "") in ["mine", "labyrinth"] else {"mine": "mine_things/Arch_Mine.glb", "labyrinth": "labyrinth_things/Arch_Labyrinth.glb"}[g.data.area]})
 				if n == null: continue
 				var a := edge(g, e)
 				n.position = g._at(a.x, a.y, float(e.z))
@@ -38,7 +38,20 @@ func start(owner_) -> void:
 				add_child(n)
 				for q in g._meshes(n): q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				frames.append(n)
+				if g.cave != null and not g.cave.keeps(g.number, g.assets_base): _torches(n, a, e, wide)
 		w.frames = frames
+
+# In the caves the light beside a door hangs on the arch itself (user 2026-12-27: no lanterns on stalagmites, 'auch in anderen Labyrinthen')
+func _torches(arch: Node3D, a: Vector2, e: Dictionary, wide: float) -> void:
+	var into := Vector2(e.dir[0], e.dir[1])
+	var out := 20.5 * (clampf(wide / 32.0, 0.8, 1.5) if wide > 20.0 else 1.0)
+	for k in [-1.0, 1.0]:
+		var t: Node3D = g._model(g.assets_base, {"file": "mir_things/Torch.glb"})
+		if t == null: return
+		var p: Vector2 = a + into * 4.5 + Vector2(into.y, -into.x) * k * out
+		t.position = g._at(p.x, p.y, float(e.z) + 29.0)
+		t.rotation.y = atan2(into.x, into.y)
+		add_child(t)
 
 static func edge(g_, e: Dictionary) -> Vector2:      # where the way through the wall comes out into the room
 	var at := Vector2(e.at[0], e.at[1])
