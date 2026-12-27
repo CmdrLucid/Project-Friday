@@ -96,7 +96,7 @@ func _physics_process(dt: float) -> void:
 # ---- conditions (TA_77 .. TA_86, triggeractions.asm; cells = RAM cells minus 12) ------------------------------------------------------------------------------------------
 func _condition(n: int, d: Dictionary) -> bool:
 	var c := _cell_here()
-	if n in [1, 30] and d.type in [84, 85] and things.any(func(o): return o.type in [19, 73, 74] and o.on and _ball_on(o, d)): return n == 1      # 413: the balls press the plates he has piled up under them
+	if n in [1, 30] and d.type in [84, 85] and things.any(func(o): return o.type in [19, 73, 74, 189, 190] and o.on and _ball_on(o, d)): return n == 1      # 413: the balls press the plates he has piled up under them
 	match n:
 		119: return _flag("41.5") and not _flag("43.1") and c.x == 8 and _bag("logs") < 2
 		120: return _bag("lantern") > 0

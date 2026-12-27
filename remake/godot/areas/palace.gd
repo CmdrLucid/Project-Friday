@@ -121,6 +121,12 @@ func _unit() -> float: return _at(0, 0, 16).y - _at(0, 0, 0).y      # one step o
 func _physics_process(dt: float) -> void:
 	super(dt)
 	_update_slab()
+	if number == 135 and temp.has("1.0"):
+		for f in foes:
+			if f.has("bars"):
+				f.erase("bars")
+				_play("smash")
+				_fell(f)
 
 func _condition(n: int, d: Dictionary) -> bool:
 	match n:
@@ -134,6 +140,7 @@ func _add_thing(base: String, e: Dictionary) -> void:
 	q.type = 19 if int(e.type) == 153 else 20
 	super(base, q)
 	if not slot.has(int(e.i)) or slot[int(e.i)].get("node") == null: return
+	slot[int(e.i)].dir0 = slot[int(e.i)].dir
 	for m in slot[int(e.i)].node.find_children("*", "MeshInstance3D", true, false):
 		for i in m.mesh.get_surface_count():
 			var w: Material = m.mesh.surface_get_material(i)
@@ -145,6 +152,10 @@ func _add_thing(base: String, e: Dictionary) -> void:
 func _add_fighter(base: String, e: Dictionary) -> void:
 	var before := foes.size()
 	super(base, e)
+	if number == 135 and int(e.type) == 41 and foes.size() > before:      # no enemy: bones that bar the ladder until the white golem stands on the second plate
+		foes[-1].bars = true
+		foes[-1].calm = true
+		foes[-1].erase("by_flag")
 	if int(e.type) == 171 and foes.size() > before:      # Quake again, in gold, with 150 hearts: he fights as the one of the well
 		foes[-1].type = 167
 		foes[-1].look = LOOK_HERE[167]

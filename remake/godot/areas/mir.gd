@@ -123,7 +123,7 @@ func _exits() -> void:
 					on_pad = true
 					_warp(p[1])
 					return
-		if not here and grounded: on_pad = false
+		if not here and grounded and not pads.any(func(p): return absf(at.x - p[0].x) < 9.0 and absf(at.y - p[0].y) < 9.0): on_pad = false      # 122: he arrives on a board over the plate that melts away under him
 		var lift_: Dictionary = {}
 		for d in things:
 			if d.on and d.type == 76 and _rides(d): lift_ = d

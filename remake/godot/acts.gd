@@ -340,6 +340,7 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 				d.pos = d.home
 				d.prev = d.home
 				d.fall = 0
+				if d.has("dir0"): d.dir = d.dir0      # InitRotAndSize ($0183..); so far only where it was looked at (134)
 			"SetFlag": _put_flag(int(c[1]), int(c[2]), true)
 			"ClearFlag": _put_flag(int(c[1]), int(c[2]), false)
 			"WaitFlagSet":
