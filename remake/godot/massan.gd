@@ -632,6 +632,7 @@ func _carrier():
 
 func _physics_process(_dt: float) -> void:
 	pass_no += 1
+	if grounded: floor_z = pos.z         # _lift_camera: a step he only touches counts too
 	prev_pos = pos
 	# ride along: standing on someone who walks moves Nigel with them (user 2026-12-21; like the original)
 	var carrier = _carrier()
@@ -882,7 +883,7 @@ func _physics_process(_dt: float) -> void:
 			hero_ap.seek(f / 60.0, true)
 		elif moving:
 			var pace := clampf(vel.length() / SPEED, 0.45 * d.length(), 1.0) if feel.run else d.length()
-			hero_ap.speed_scale = RUN_ANIM * pace * lerpf(1.0, 1.28, sprint) if clip == "Run" else clampf(pace / 0.6, 0.5, 1.35) * (2.1 if clip == "CarryWalk" else 1.4)
+			hero_ap.speed_scale = RUN_ANIM * pace * lerpf(1.0, 1.28, sprint) if clip == "Run" else clampf(pace / 0.6, 0.5, 1.65 if clip == "CarryWalk" else 1.35) * (2.1 if clip == "CarryWalk" else 1.4)
 		else:
 			hero_ap.speed_scale = 1.0
 		_pose_hero()
@@ -2008,6 +2009,14 @@ func _setup_audio(base: String) -> void:
 			sfx[name] = pl
 
 static var jump_sound := true            # menu, page Options, row Jump Sound (place.gd): only his own, not that of others who leap
+# The height of the camera follows the floor he last stood on, also while he is in the air: up a flight of stairs in quick jumps he touches each step for one pass only, and it came after him much too late (user 2026-12-27).
+# A single jump still does not move it; the farther it is behind, the faster it goes; a deep fall takes it along.
+var floor_z := 0.0
+func _lift_camera(dt: float) -> void:
+	if grounded: floor_z = pos.z
+	elif absf(floor_z - pos.z) > 60.0 or pos.z < floor_z - 20.0: floor_z = pos.z
+	var far := absf(floor_z - cam_z)
+	cam_z = lerpf(cam_z, floor_z, clampf(dt * (4.0 + 5.0 * smoothstep(14.0, 48.0, far)), 0.0, 1.0))
 func _play(name: String) -> void:
 	if sfx.has(name):
 		sfx[name].play()
@@ -2022,7 +2031,7 @@ func _process(dt: float) -> void:
 		_place_npc(d, dt)
 	if testing:
 		_place_hero(dt)
-		if grounded: cam_z = lerpf(cam_z, pos.z, 0.07)
+		_lift_camera(1.0 / 60.0)
 		target = _hero_point() if OS.get_environment("LANDSTALKER_GODOT_SEQ") == "" or OS.get_environment("LANDSTALKER_GODOT_FOLLOW") != "" else target   # test aid FOLLOW=1: the camera goes along in a picture sequence
 		_update_camera()
 		return
@@ -2034,8 +2043,7 @@ func _process(dt: float) -> void:
 	if abs(zt) > 0.1: dist *= 1.0 - zt * 1.2 * dt
 	if Input.is_key_pressed(KEY_Q): yaw += 90.0 * dt
 	if Input.is_key_pressed(KEY_E): yaw -= 90.0 * dt
-	if grounded:
-		cam_z = lerpf(cam_z, pos.z, clampf(dt * 4.0, 0.0, 1.0))
+	_lift_camera(dt)
 	_place_hero(dt)
 	target = target.lerp(_hero_point(), clampf(dt * 10.0, 0.0, 1.0))
 	_update_camera()

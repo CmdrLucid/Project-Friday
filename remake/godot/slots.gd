@@ -84,7 +84,7 @@ func _nigel() -> void:                # the real figure, walking on the spot
 	for a: AnimationPlayer in n.find_children("*", "AnimationPlayer", true, false):
 		if a.has_animation("Walk"):
 			a.get_animation("Walk").loop_mode = Animation.LOOP_LINEAR
-			a.play("Walk", -1, 1.4)
+			a.play("Walk", -1, 1.0)
 			if a.has_animation("Stand"): a.get_animation("Stand").loop_mode = Animation.LOOP_LINEAR
 			mover = a
 	var cam := Camera3D.new()
@@ -130,7 +130,9 @@ func _clothes() -> void:              # he wears what the chosen slot has
 func _stroke(then: String) -> void:
 	if mover == null or not mover.has_animation("Slash"): return
 	mover.clear_queue()
+	if mover.current_animation == "Slash": mover.stop(true)      # he still strikes for the slot before: play() alone would only let that one run on, and there was no stroke for this one (user 2026-12-27)
 	mover.play("Slash", 0.05, 1.25)
+	mover.seek(0.0, true)
 	mover.set_meta("then", then)
 
 func _moves() -> void:
@@ -140,7 +142,7 @@ func _moves() -> void:
 	if mover.has_meta("then") and (not on or mover.current_animation_position > 0.97):
 		var then: String = mover.get_meta("then")
 		mover.remove_meta("then")
-		mover.play(then, 0.12, 1.4 if then == "Walk" else 1.0)
+		mover.play(then, 0.12)
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventJoypadButton and Pad.mine(ev) and ev.pressed:

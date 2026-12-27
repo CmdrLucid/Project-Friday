@@ -8,7 +8,7 @@ extends "res://hands.gd"
 const PUSH := 20                      # passes against the door
 const GATES := [103, 104, 108]
 var fighters := {4: "orc", 5: "orc", 54: "monsters/Mushroom_Green.glb", 60: "slime", 61: "slime"}
-var forms := {53: "nole_things/Raft", 100: "massan_angel/Angel_Statue", 103: "shrine_movers/Iron_Gate", 104: "shrine_movers/Iron_Gate", 108: "shrine_movers/Door_Locked", 19: "shrine_movers/Ball_Small", 20: "shrine_movers/Ball_Large", 21: "shrine_movers/Platform_Drip", 22: "shrine_movers/Crate_Iron",
+var forms := {53: "nole_things/Raft", 144: "game/near/monsters/Bone_Heap", 145: "game/near/monsters/Bone_Heap", 100: "massan_angel/Angel_Statue", 103: "shrine_movers/Iron_Gate", 104: "shrine_movers/Iron_Gate", 108: "shrine_movers/Door_Locked", 19: "shrine_movers/Ball_Small", 20: "shrine_movers/Ball_Large", 21: "shrine_movers/Platform_Drip", 22: "shrine_movers/Crate_Iron",
 	73: "shrine_movers/Spike_Ball_Small", 74: "shrine_movers/Spike_Ball_Large", 76: "shrine_movers/Platform_Wood", 83: "shrine_movers/Block_Great", 84: "shrine_movers/Switch_Square", 85: "shrine_movers/Switch_Round", 89: "shrine_movers/Platform_Earth", 90: "shrine_movers/Platform_Stone", 93: "shrine_movers/Platform_Stone_Large"}
 var key_door := "shrine_movers/Door_Shrine.glb"      # drawn in the wall; an area may have its own
 var walls := {}
@@ -231,13 +231,14 @@ func _before_him(w: Dictionary, beside: float) -> bool:   # does this wall of a 
 	var p: Vector3 = cam.global_position.lerp(him, a / (a - b_))
 	return p.x > w.low.x - beside and p.x < w.high.x + beside and p.z > w.low.z - beside and p.z < w.high.z + beside
 
+func _least_seen(_w: Dictionary) -> float: return 0.0      # areas/kerker.gd: a wall that must not go
 func _fade_walls(those: Dictionary, dt: float, own: bool) -> void:
 	var gone := []                          # a wall in several pieces goes as one
 	if not own:
 		for w in those.values(): if _before_him(w, 1.0 if is_same(those, walls) else 6.0): gone.append(w)
 	for w in those.values():
 		var seen: bool = (cam.global_position - w.at).dot(w.to) > 0.0 and not gone.any(func(q): return q.to == w.to and absf((q.at - w.at).dot(w.to)) < 1.5)
-		w.seen = move_toward(w.seen, 1.0 if seen else 0.0, dt * 5.0)
+		w.seen = move_toward(w.seen, 1.0 if seen else _least_seen(w), dt * 5.0)
 		var state: Array = [w.seen, w.parts.size()]
 		if w.get("state") != state:          # only when something changes: finding and setting all of it in every picture cost half of the processor's time (647, 2026-12-26)
 			w.state = state
@@ -548,7 +549,7 @@ func _spawn_foes(base: String) -> void:
 			continue
 		if fighters.has(int(e.type)):
 			_add_fighter(base, e)
-		elif PEOPLE.has(int(e.type)):
+		elif PEOPLE.has(int(e.type)) and int(e.type) != 53:      # 53 = the raft: outdoors one of the people of the duke (488 525), here a thing one stands on (647: he sank through it, user 2026-12-27)
 			_add_person(base, e)
 		else:
 			_add_thing(base, e)
@@ -896,6 +897,7 @@ func _joined(e: Dictionary) -> bool:      # does this door lead straight into a 
 		e.joined = rooms_here[int(e.to)].data.exits.any(func(q): return int(q.to) == number and int(q.stairs) == 0 and Vector2(q.dir[0], q.dir[1]).dot(Vector2(e.dir[0], e.dir[1])) < -0.5 and Vector2(q.at[0] + way.x - e.at[0], q.at[1] + way.y - e.at[1]).length() < 52.0 and absf(float(q.z) + way.z - float(e.z)) < 20.0)
 	return e.joined
 func _version_beside(n: int) -> int: return n      # areas/nole.gd: which version of a room stands beside this one
+func _door_deep(_e: Dictionary) -> float: return 8.0      # so far behind the middle of the door the next room begins
 func _set_up_beside() -> void: pass        # areas: what else a room needs when it is set up beside the one he is in
 func _went_over(_from: int) -> void: pass
 
@@ -941,9 +943,12 @@ func _physics_process_ahead() -> void:
 func _ready() -> void:
 	super()
 	Kept.keep = true
-	if cave == null or cave.info.get("next", []).is_empty(): return
+	if cave == null or _rooms_beside().is_empty(): return
 	lies_at[number] = Vector3.ZERO
-	for q in cave.info.next:
+	var kids := _kids()
+	if _overlaps(): _hold(number, [])
+	for q in _rooms_beside():
+		kids = _kids()
 		var mine := _take_set()
 		var by := Vector3(q[1], q[2], q[3])
 		for v in fresh:
@@ -985,6 +990,7 @@ func _ready() -> void:
 		if OS.get_environment("LANDSTALKER_GODOT_BESIDE") != "":
 			for d in foes + people + npcs: if d.get("node") != null: print("beside %d: %s type %s pos %s node %s seen %s" % [number, d.get("i"), d.get("type"), d.pos, d.node.position, d.node.visible])
 		_set_up_beside()
+		if _overlaps(): _hold(number, kids)
 		rooms_here[number] = _take_set()
 		lies_at[number] = by
 		_shift_to(-by)
@@ -994,6 +1000,28 @@ func _ready() -> void:
 		for n in rooms_here: low = minf(low, lies_at[n].z + float(rooms_here[n].cave.info.get("low", 0.0)) - float(cave.info.get("low", 0.0)))
 		for n in get_children(): if n is WorldEnvironment: n.environment.fog_height += low / CELL
 	print("route: beside it: ", rooms_here.keys())
+
+# Rooms that lie over each other in the common map (the chambers of the crypt, user 2026-12-27: no change of room there either): each hangs under a node of its own, and only those that do not stand in one another are shown
+func _rooms_beside() -> Array: return cave.info.get("next", [])      # [room, x, y, z of its zero seen from this one]
+func _overlaps() -> bool: return false     # areas/kerker.gd
+var holders := {}                         # room -> [nodes all its pictures hang under]
+func _kids() -> Array: return world.get_children() + get_children().filter(func(n): return n is Node3D and n != world)
+func _hold(n: int, had: Array) -> void:
+	var out := []
+	for parent in [world, self]:
+		var h := Node3D.new()
+		h.name = "Room%d" % n
+		for k in parent.get_children():
+			if not k is Node3D or k == world or k in had or k in [hero, flyer, friday, cam] or k is Camera3D or k is DirectionalLight3D or k.name.begins_with("Room"): continue
+			if had.is_empty() and (k is OmniLight3D or k is CPUParticles3D or k.get_script() != null and k.get_script().resource_path.get_file() in ["impact.gd", "focus.gd", "fire.gd"]): continue      # what goes along with him
+			k.reparent(h, false) if h.is_inside_tree() else _move_under(k, h)
+		parent.add_child(h)
+		out.append(h)
+		if OS.get_environment("LANDSTALKER_GODOT_BESIDE") != "": print("holds %d under %s: %s" % [n, parent.name, h.get_children().map(func(k): return "%s/%s" % [k.name, k.get_script().resource_path.get_file() if k.get_script() else k.get_class()])])
+	holders[n] = out
+func _move_under(k: Node, h: Node3D) -> void:
+	k.get_parent().remove_child(k)
+	h.add_child(k)
 
 func _door_sides() -> Array:
 	var o := []
@@ -1007,7 +1035,7 @@ func _step_over() -> bool:
 		if not _joined(e): continue
 		var by := Vector2(pos.x, pos.y) - Vector2(e.at[0], e.at[1])
 		var dir := Vector2(e.dir[0], e.dir[1])
-		if by.dot(dir) > -8.0 or absf(by.dot(Vector2(-dir.y, dir.x))) > 40.0: continue
+		if by.dot(dir) > -_door_deep(e) or absf(by.dot(Vector2(-dir.y, dir.x))) > 40.0: continue
 		var t := Time.get_ticks_usec()
 		var from := number
 		var way: Vector3 = lies_at[to] - lies_at[from]

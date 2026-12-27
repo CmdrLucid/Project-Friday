@@ -154,7 +154,7 @@ def doorway(P, x0, x1, z, h, M, shut=False, depth=26.0, st="crypt"):
     for a, b in ((x0, 0), (x1, 1)): P.face([M @ V3(q) for q in ((a, 4.5, z), (a, 14, z), (a, 14, z + h), (a, 4.5, z + h))][::1 if b == 0 else -1], [(0, 0), (.6, 0), (.6, h / 16), (0, h / 16)], T[1]); P.face([M @ V3(q) for q in ((a, 14, z), (a, depth, z), (a, depth, z + h), (a, 14, z + h))][::1 if b == 0 else -1], [(0, 0)] * 4, v)
     P.face([M @ V3(q) for q in ((x0, 4.5, z + h), (x0, depth, z + h), (x1, depth, z + h), (x1, 4.5, z + h))], [(0, 0)] * 4, v); P.face([M @ V3(q) for q in ((x0, depth, z), (x1, depth, z), (x1, depth, z + h), (x0, depth, z + h))], [(0, 0)] * 4, v)
     if shut: bars(P, x0, x1, z, z + h, M, 2.0, None, 3)
-    else:                                                                           # leaf of bars, opened into the passage
+    elif st != "crypt":                                                             # leaf of bars, opened into the passage (the crypt has its own gates since 2026-12-27: kerker_things/Gate_Crypt, godot/areas/kerker.gd)
         w = x1 - x0; N = M @ Matrix.Translation((x0 + .9, 4.5, 0)) @ Matrix.Rotation(math.radians(80), 4, "Z"); bars(P, 0, min(w, 17.0), z + 1, z + h - 2, N, 0, None, 3)
 
 # ---- things on the floor ------------------------------------------------------------------------------------------------------------------------------------------------

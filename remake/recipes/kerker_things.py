@@ -67,3 +67,6 @@ if want("Throne_Pit"):     # 53: the floor before the throne has opened: a dark 
     for a, b, c, e in ((-33.4, 33.4, 30.6, 33.4), (-33.4, 33.4, -33.4, -30.6), (-33.4, -30.6, -30.6, 30.6), (30.6, 33.4, -30.6, 30.6)): P.box(a, b, c, e, 0, 1.3, .4, d, "x" if b - a > e - c else "y", 32)
     for e in (-1, 1): P.box(min(e * 30.4, e * 24), max(e * 30.4, e * 24), -30, 30, .3, .8, .2, K.dkgrey(P), "y", 32)
     out(P)
+
+if want("Gate_Crypt"):       # the gate of bars before every chamber of the crypt (647), as drawn there: shut; hinge at x 0, 14 wide, 39 high; godot/areas/kerker.gd swings it open before him (user 2026-12-27)
+    P = Piece("Gate_Crypt", 8); K.bars(P, .3, 13.7, .6, 38.6, Matrix.Identity(4), 0, 4, 3); out(P)

@@ -12,7 +12,7 @@ extends RefCounted
 #   strict       from now on the first FAIL closes the game
 #   god          nothing hurts him any more, also in the next rooms      mortal       takes it back
 #   fight:n      goes to the nearest enemy and strikes, with the real buttons, until all are down (at most n passes, 3000)      life:n   so many hearts more than the four of the start      use:n   the quick button n (place.gd QUICK)      quick:item   uses this thing
-#   poison       he is poisoned from now on      dies   his last heart is gone
+#   poison       he is poisoned from now on      dies   his last heart is gone      land:x,y,r   prints the walk map and the drawn land round a cell
 #   film:name,n,k   k pictures, one every n passes, also in the middle of scenes
 #   when:i,x,y,z,r   waits until thing i is that near to a place (cells, z in units; r in units) and keeps still: platforms, balls; several at once with +
 #   menu         opens the menu (menu.gd, LANDSTALKER_GODOT_MENU = presses)
@@ -319,6 +319,17 @@ func tick(g) -> void:
 		"cure":                           # cure:mind_repair: uses it as from a quick button
 			g._quick(arg)
 			_done(g, "")
+		"land":                           # land:x,y,r  the cells round a place: walk height (# = shut, ~ = the drawn land carries him) and the height of the drawn land
+			var c0 := Vector2i(int(arg.get_slice(",", 0)), int(arg.get_slice(",", 1)))
+			var r_ := int(arg.get_slice(",", 2))
+			for y in range(c0.y - r_, c0.y + r_ + 1):
+				var row := "LAND %3d:" % y
+				for x in range(c0.x - r_, c0.x + r_ + 1):
+					var c = g.cells.get(Vector2i(x, y))
+					row += " %5s%s/%-4.0f" % ["-" if c == null else str(snappedf(c[0], 0.1)), "" if c == null else "#" if c[1] else "~" if g.books[g.number].get("soft", {}).has(Vector2i(x, y)) else " ", g.scape.lies(x * 16.0 + 8.0, y * 16.0 + 8.0)]
+				print(row)
+			for d in g.things + g.npcs: if absf(d.pos.x / 16.0 - c0.x) < r_ and absf(d.pos.y / 16.0 - c0.y) < r_: print("LAND thing ", d.get("type"), " ", d.pos, " tall ", d.get("tall", d.get("height")))
+			_done(g, "")
 		"dies":
 			g.health = 0
 			g._show_hearts()
@@ -386,6 +397,9 @@ func tick(g) -> void:
 				while hunt.size() > 2 and at.distance_to((Vector2(hunt[1]) + Vector2(0.5, 0.5)) * 16.0) < 4.0: hunt.pop_front()
 				if hunt.size() > 2: to = (Vector2(hunt[1]) + Vector2(0.5, 0.5)) * 16.0 - at
 				_steps(g, to, 1 if stuck > 6 and stuck % 16 < 3 else 0)
+		"exits":
+			for e in g.data.exits: print("EXIT %d at %s zone %s dir %s z %s joined %s" % [int(e.to), e.at, e.zone, e.dir, e.z, g._joined(e)])
+			_done(g, "")
 		"say":
 			var moved := []
 			for d in g.things:
