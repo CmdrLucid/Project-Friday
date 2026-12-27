@@ -237,7 +237,7 @@ func _picture(file: String, id: String) -> void:
 	var v := _stage(Vector2i(168, 168), false)
 	v.add_child(n)
 	n.rotation.y = 0.45
-	_aim(v, _box(n), 0.86)
+	_aim(v, _box(n), 1.02 if id == "lithograph" else 0.86)
 	pics[key] = v.get_texture()
 
 func _show_big() -> void:              # right: the chosen thing, or Nigel as he is dressed
@@ -312,7 +312,10 @@ func _process(dt: float) -> void:
 	say_t = maxf(0.0, say_t - dt)
 	(back.material as ShaderMaterial).set_shader_parameter("open", smoothstep(0.0, 1.0, open))
 	if is_instance_valid(turner):
-		turner.rotation.y = 0.35 + (t * 0.9 if big_what.begins_with("item ") else 0.30 * sin(t * 0.8))
+		if big_what == "item lithograph":      # keep Gola and the five jewels in sight
+			turner.rotation.y = 0.38 * sin(t * 0.8)
+		else:
+			turner.rotation.y = 0.35 + (t * 0.9 if big_what.begins_with("item ") else 0.30 * sin(t * 0.8))
 		if hop >= 0.0: hop += dt / 0.34
 		turner.position.y = 2.6 * sin(PI * minf(hop, 1.0)) if hop >= 0.0 else 0.0
 		if hop >= 1.0: hop = -1.0

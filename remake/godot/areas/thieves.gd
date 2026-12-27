@@ -533,8 +533,40 @@ func _update_npcs() -> void:
 			door_slab.visible = false
 			for y in [10, 11, 12]: cells[Vector2i(5, y)] = [64.0, false]
 
+# The complete relief is above the last 26% of the picture, where the dialogue goes.
+func _fit_lithograph(screen: ColorRect, picture: TextureRect) -> void:
+	var h := minf(screen.size.y, maxf(1.0, screen.size.y - 205.0) / 0.74)
+	h = minf(h, screen.size.x / picture.texture.get_size().aspect())
+	picture.size = Vector2(h * picture.texture.get_size().aspect(), h)
+	picture.position.x = (screen.size.x - picture.size.x) * 0.5
+
 func _show_lithograph() -> void:
+	var screen := ColorRect.new()
+	screen.name = "Lithograph"
+	screen.color = Color("0d0c19")
+	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var layer := talk_box.get_parent()
+	layer.add_child(screen)
+	layer.move_child(screen, talk_box.get_index())
+	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var path := preload("res://where.gd").assets().path_join("thieves_things/Lithograph_Scene.png")
+	var image := Image.load_from_file(path) if FileAccess.file_exists(path) else null
+	var had_hud := hud != null and hud.visible
+	if image != null and not image.is_empty():
+		if had_hud: hud.hide()
+		var picture := TextureRect.new()
+		picture.texture = ImageTexture.create_from_image(image)
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		screen.add_child(picture)
+		screen.resized.connect(_fit_lithograph.bind(screen, picture))
+		_fit_lithograph(screen, picture)
+	else:
+		screen.hide()
 	_tell({}, LINES[1040], func():
+		screen.hide()
+		screen.queue_free()
+		if had_hud: hud.show()
 		_set_flag("4.1")
 		stand_again = true
 		_go(225))
