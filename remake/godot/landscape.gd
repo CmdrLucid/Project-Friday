@@ -856,7 +856,7 @@ var window := 0.0                      # how far the trees of the Greenmaze are 
 var trail := Vector2(1e9, 1e9)         # map units (BLADES)
 func follow(at: Vector3, eye: Vector3) -> void:      # route.gd, every picture: his drawn place and that of the lens, in units
 	_lay_tiles(at)
-	if g.cam != null and g.hero != null:
+	if g.get("cam") != null and g.get("hero") != null:      # the town of the opening (kalva.gd) has neither
 		for w in windows.values():
 			w.set_shader_parameter("him", g.hero.global_position + Vector3(0, 1.2, 0))
 			w.set_shader_parameter("lens", g.cam.global_position)

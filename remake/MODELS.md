@@ -1006,7 +1006,7 @@ FINAL = with material, approved by the user.
 
 ## Faces that move (2026-12-24)
 `tools/face_shapes.py FIGURE` gives a finished figure the small mesh `Face` with the keys Talk, Smile, Brows up, Brows down, Shut (what the figure needs): nigel, kayla, wally, ink, old_man, friday. Last step after the recipe and its moves; at rest the model is the approved one. `godot/acting.gd` moves the keys, the look and the arms. Nigel: no lips, nothing red in the mouth, teeth yes, angry = the plain line (user). Pictures: `godot/act_view.tscn`.
-- **Kayla_Bath** (111, `tools/kayla_bath.py`): her finished head, mane, shoulders and arms above dense foam that lies in the basin of 101; no body below the foam. Reference: sprite of entity 111; two rounds with the user.
+- **Kayla_Bath** (111, room 101, approved 2026-12-27). `game/near/castle_folk/Kayla_Bath.glb` (38,362 triangles) uses the reclined pose with relaxed arms, one hand resting in the foam and knees just above the surface. The bath surface reaches both sides of Pool.glb. Stand and facial shapes are preserved. Reference is sprite $20, frame 0. Local rebuild from the archived first model in `kayla/bath_review04/` runs `bath_review01/bath.py`, `bath_review02/foam.py` and `bath_review04/arms.py` under `kayla/` in order. `tools/kayla_bath.py` only makes the earlier base model.
 - **Buds_Green / _Red / _Black** (54 to 56 asleep, `recipes/mushroom_buds.py`): three little mushrooms on a heap of earth, sprite graphic $1C frames 4/5, 5/4. The big ones waddle since 2026-12-24.
 - **Massan_M** (`tools/mirror_glb.py`): Massan_D mirrored, two houses of Gumi. **Castle_Front, Block_Wall, Pale_Slab** (`recipes/castle_front.py`): Mercator castle from the garden. User OK 2026-12-24, in git.
 - **Castle_Court, Court_Seat** (`recipes/castle_court.py`): left court of Mercator castle (32), measured on picture 32. User OK 2026-12-24, in git.
@@ -1041,3 +1041,15 @@ FINAL = with material, approved by the user.
 - `game/near/trees/` contains the two exterior trees for areas such as rooms 451 and 488. `Forest_Tree` and `Forest_Large` use the overlapping foliage from version 03 and have 6,823 triangles each.
 - The same folder contains Tibor with a face (room 533, 26,526 triangles closed and 26,266 open) and the travel tree without a face (room 512, 21,501 closed and 21,552 open). Each pair shares its crown and roots. The closed and open models come from version 01.
 - Blender sources and previews remain local in `monsters/quake03/` and `tree_study/01/` and `tree_study/03/`. Room placements are unchanged.
+
+## Destel dwarves (2026-12-27)
+- Types 48 and 72 use `game/near/castle_folk/Dwarf.glb` (17,378 triangles) and `Dwarf_Woman.glb` (31,857). The fitted wool caps in local `townsfolk/caps02/` replace the old cap and brim. Each cap has 2,400 triangles and follows the Head bone.
+- The other geometry, skeleton and original Stand and Walk tracks are unchanged. Godot loaded both models and played both clips from the GLBs and again from the scene cache. The older game files are backed up in `lktest/sicherung/zwergenmuetzen_2026-12-27/castle_folk/`.
+
+## Bunny Suit (2026-12-27)
+- Japanese item 54, approved. The inventory and rooms 660 and 695 share `klein_things/Bunny_Suit.glb` (4,778 triangles). The satin suit, white pom and separate ear band form one unworn item. The bag key stays `short_cake`.
+- Rebuild with `ONLY=Bunny_Suit python3 remake/tools/build_asset.py klein_things`. Godot loaded the approved model through the inventory and again from the scene cache.
+
+## Twinkle (2026-12-27, approved)
+- `twinkle_things/Fairy_House_Rose / _Sky / _Gold / _Leaf` (`recipes/twinkle_things.py`): hollow in the rock with a ring of stones, small door with a lit window, bell flower lamp, ivy; placed where the original draws four dark openings in 462. About 11,700 triangles each.
+- `friday/anim02/Fairy_Rose / Fairy_Sky` (`tools/fairy_colours.py`): Friday's figure and clips with other colour tables, her sisters.

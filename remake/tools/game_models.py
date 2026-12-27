@@ -63,6 +63,8 @@ FILES += ['ship/Ship.glb']      # with the new figurehead (user 2026-12-23: 'yes
 FILES += ['harbour_ground/%s.glb' % f for f in ('Cobble_64', 'Cobble_16', 'Quay_64', 'Quay_16', 'Quay_Corner', 'Sand_Small', 'Sand_Big', 'Sea_128')]
 # Mir and Lara after the drawings of the manual (user OK 2026-12-24 'passt so')
 FILES += [N + 'castle_folk/%s.glb' % f for f in ('Mir', 'Lara')]
+# Destel, fitted cloth caps with the existing Stand and Walk clips (2026-12-27)
+FILES += [N + 'castle_folk/%s.glb' % f for f in ('Dwarf', 'Dwarf_Woman')]
 # Zak after the two official drawings, with the axe he throws (user 2026-12-23: 'passt')
 FILES += [N + 'castle_folk/%s.glb' % f for f in ('Zak', 'Zak_Axe')]
 # the four harnesses Nigel wears, built on his body (user 2026-12-23: 'much better', 'Das ist viel besser')
@@ -102,6 +104,8 @@ FILES += [N + 'monsters/Quake_%s.glb' % c for c in ('Grey', 'Gold')]      # anim
 FILES += [N + 'monsters/quake03/Quake_%s.glb' % c for c in ('Grey', 'Gold')]
 FILES += ['klein_things/%s.glb' % f for f in ('Anti_Paralyze', 'Bunny_Chan', 'Bunny_Suit', 'Buyer_Card', 'Casino_Ticket', 'Death_Statue', 'Pink_Book')]      # user 2026-12-27
 FILES += [N + 'trees/%s.glb' % f for f in ('Forest_Tree', 'Forest_Large', 'Tibor_Closed', 'Tibor_Open', 'Warp_Closed', 'Warp_Open')]
+# Twinkle, the home of the fairies, and Friday's two sisters (462; user 2026-12-27: '1 ja')
+FILES += ['twinkle_things/Fairy_House_%s.glb' % c for c in ('Rose', 'Sky', 'Gold', 'Leaf')] + ['friday/anim02/Fairy_%s.glb' % c for c in ('Rose', 'Sky')]
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'massan_square/Steps', 'MassanTerrain')
 
 # the outdoor areas of 2026-12-26: woods and Greenmaze, Verla, Destel (user the same day: 'neue Einzelmodelle schonmal hoch'; NOT looked at by him yet, what he does not like is changed later)

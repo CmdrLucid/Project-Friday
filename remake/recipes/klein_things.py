@@ -99,7 +99,7 @@ def ticket():
     for x, y in ((2.2, -1.4), (4.6, -2.0)): slab(P, [(x - 1.3, y), (x, y - 1.7), (x + 1.3, y), (x, y + 1.7)], .3, .8, rd, T)
     for y in (1.4, 2.6): P.tube([T @ V3((1.2, y, .5)), T @ V3((6.2, y, .5))], .22, dk, 6)
     return P
-# ---- the three wares that are other things in the Japanese version (user 2026-12-27: 'nimm die Items aus der japanischen Version'; landstalker/docs/TEXT_LAYER.md section 9).  The pictures there show a pin-up and a bunny girl: here a plain cover with a heart, a rabbit and folded clothes
+# ---- the three wares that are other things in the Japanese version (user 2026-12-27: 'nimm die Items aus der japanischen Version'; landstalker/docs/TEXT_LAYER.md section 9).  The pictures there show a pin-up and a bunny girl: here a plain cover with a heart, a rabbit and an unworn satin suit
 def pinkbook():
     P = Piece("Pink_Book", 36); pk = plain(P, "pink_cover", (238, 112, 150), .42, 0, .05, 871); dp = plain(P, "pink_deep", (206, 40, 84), .42, 0, .05, 872); pg = plain(P, "pink_pages", (236, 230, 216), .92, 0, .05, 873); ln = plain(P, "pink_page_line", (176, 168, 156), .95, 0, .04, 874); wh = plain(P, "pink_white", (250, 244, 240), .5, 0, .03, 875)
     T = Matrix.Translation((0, 0, .2)) @ Rz(-24) @ Rx(-7); W, D, H = 6.4, 2.6, 16.5
@@ -123,16 +123,106 @@ def rabbit():
     P.lathe((-5.3, -2.0, 11.2), [(.05, 0), (2.6, 0), (3.1, .45), (2.9, .5), (2.5, .2), (.05, .2)], si, 32); P.lathe((-5.3, -2.0, 11.4), [(.05, 0), (.9, 0), (.16, .2), (.16, 1.2), (.9, 1.9), (1.15, 3.2), (1.05, 3.2), (.8, 2.0)], si, 20); P.lathe((-5.3, -2.0, 13.3), [(.05, 0), (.8, 0), (.98, .9), (.05, .9)], gl, 20)
     return P
 def bunnysuit():
-    P = Piece("Bunny_Suit", 54); vi = plain(P, "suit_violet", (74, 34, 128), .38, 0, .07, 891); dv = plain(P, "suit_fold", (48, 20, 88), .5, 0, .07, 892); wh = plain(P, "suit_white", (242, 242, 246), .7, 0, .05, 893); pk = plain(P, "suit_pink", (238, 168, 182), .7, 0, .04, 894); rd = plain(P, "suit_red", (208, 34, 40), .4, 0, .04, 895)
-    T = Rz(-14)                                          # neatly folded, collar and bow tie on top, the head band with the ears stands behind it, the tail beside it
-    for k, (w, d, z) in enumerate(((7.2, 5.4, 0), (7.0, 5.2, 1.9), (6.7, 5.0, 3.7))): P.box(-w, w, -d, d, z, z + 1.95, .85, (vi, dv, vi)[k], "x", 16, M=T)
-    P.tube([T @ V3((2.9 * math.cos(tau * i / 36), -1.6 + 2.3 * math.sin(tau * i / 36), 6.15)) for i in range(37)], .62, wh, 12)
-    for sg in (-1, 1): P.blob(T @ V3((sg * 1.25, -4.1, 6.4)), 1.15, rd, (1.2, .7, .75), 16, 10); P.box(sg * 5.0 - .9, sg * 5.0 + .9, -4.4, -.6, 5.6, 6.3, .3, wh, "y", 16, M=T)
-    P.blob(T @ V3((0, -4.3, 6.4)), .55, rd, (1, 1, 1), 12, 8); P.blob(T @ V3((8.6, -3.6, 1.7)), 1.75, wh, (1, 1, .95), 20, 14); [P.blob(T @ V3((8.6 + 1.3 * math.cos(a) * math.cos(b), -3.6 + 1.3 * math.sin(a) * math.cos(b), 1.8 + 1.3 * math.sin(b))), .62, wh, (1, 1, 1), 8, 6) for a in np.linspace(0, tau, 8)[:-1] for b in (0, .8)]
-    P.tube([T @ V3((4.0 * math.cos(math.pi * i / 20), 2.9, 5.5 + 4.0 * math.sin(math.pi * i / 20))) for i in range(21)], .45, vi, 12)
-    for sg in (-1, 1):
-        q = [T @ V3((sg * (1.7 + 1.9 * t + .7 * t * t), 2.9 + .3 * t, 9.0 + 8.2 * t)) for t in np.linspace(0, 1, 10)]; r = [1.25 * math.sin(math.pi * (.16 + .78 * i / 9)) + .2 for i in range(10)]; P.tube(q, r, wh, 14); P.blob(q[-1], r[-1], wh, (1, 1, 1), 12, 8); P.tube([a + V3((0, -.85, 0)) for a in q[1:-1]], [v * .55 for v in r[1:-1]], pk, 10)
+    """Japanese item 54. An empty satin suit, with its ear band propped up on the left."""
+    from math import sin, cos, pi
+    P = Piece("Bunny_Suit", 54)
+    # A painted satin sheen that holds up at icon size, even between the two menu lights.
+    v, u = np.mgrid[0:1:192j, -pi:pi:256j]
+    a = abs(u)
+    def gleam(x, y, w, h, slope=0):
+        return np.exp(-((a - x - slope * (v-y)) / w)**2 - ((v-y) / h)**2)
+    light = (.48 * gleam(.88, .43, .22, .39, .55) + .62 * gleam(.60, .914, .36, .116, -.9)
+             + .24 * gleam(1.42, .69, .21, .27) + .42 * gleam(2.27, .32, .39, .37, -.5))
+    shine = gleam(.59, .93, .275, .07, -1.6) + .37 * gleam(.94, .46, .065, .24, .69)
+    dye = [31, 16, 54] + light[:,:,None] * [73, 88, 106] + shine[:,:,None] * [115, 135, 117]
+    silk = P.custom(G.material("suit_ink", dye, .31, .18, double=True))
+    edge = plain(P, "suit_binding", (84, 66, 115), .32, .12, .03, 892)
+    wh = plain(P, "suit_ivory", (246, 241, 238), .72, 0, .04, 893)
+    pink = plain(P, "suit_lining", (209, 182, 191), .56, 0, .03, 894)
+    T = Rz(-13)
+    turn = Rz(-55)
+    def pt(x, y, z):
+        return V3((3.75, .28, 0)) + turn @ V3((x, y, z))
+    # Front and back joined at the sides and by a narrow gusset. Twin scallops at the
+    # neckline, a low back and sweeping open leg holes edged with rolled binding.
+    n = 16
+    panels = []
+    for side in (-1, 1):
+        front = side < 0
+        rows = []
+        for i in range(-n, n+1):
+            t = i*pi/(2*n)
+            x, d = sin(t), cos(t)
+            q = i/n
+            cup = max(0, sin(abs(t)*2))**.81
+            profile = [
+                (1.00*q, 0, .105), (1.10*q, .97, .33), (1.45*q, 1.60, 1.02),
+                (2.18*q, 2.1, 2.12), (2.99*q, 2.49, 3.47), (3.89*q, 2.52, 4.93),
+                (4.22*x, 2.39*d, 5.95), (3.98*x, 2.20*d, 6.75), (3.37*x, 1.94*d, 7.72),
+                (3.24*x, 1.87*d, 8.82), (3.43*x, 1.99*d, 9.91), (3.73*x, 2.18*d, 10.83),
+                (4.03*x, 2.24*d+.36*cup, 11.46), (4.21*x, 2.38*d+.92*cup, 12.22+.25*cup),
+                (4.31*x, 2.34*d+1.16*cup, 12.78+.78*cup),
+                (4.28*x, 2.21*d+.99*cup, 13.04+1.38*cup),
+                (4.13*x, 2.07*d+.68*cup, 13.21+1.79*cup)]
+            col = []
+            for j, (xx, yy, z) in enumerate(profile):
+                if 0 < j < 6:
+                    # Rounded front and a wider seat. Lift the outer hem up to the hip.
+                    k = j/6
+                    f = k**2.5 if front else k
+                    xx = xx*(1-f) + 4.22*x*f
+                    yy *= 1 - k**1.56 * (1-d)
+                    z += (5.95-z) * (.86 if front else .76) * k * x*x
+                    if not front: yy *= 1+.08*sin(pi*k)
+                if j >= 12 and not front:
+                    f = (j-11)/5
+                    yy = (2.18-.26*f)*d
+                    z = 10.83 + f*(2.38-1.42*d)
+                col.append(pt(xx, side*yy, z))
+            rows.append(col)
+        rows = [list(r) for r in zip(*rows)]
+        for start in (0, n):
+            uv = [[(.5+(i/n-1)*.25 if front else (.25 if start==0 else 1.25)-i/(4*n), j/16)
+                   for i in range(start, start+n+1)] for j in range(17)]
+            P.grid([r[start:start+n+1] for r in rows], uv, silk, flip=not front)
+        panels.append(rows)
+    F, B = panels
+    P.tube(F[-1] + B[-1][-2:0:-1], .113, edge, 6, closed=True)
+    for i in (0,-1):
+        P.tube([r[i] for r in F[:7]] + [r[i] for r in B[5:0:-1]], .105, edge, 6, closed=True)
+    for k in (-1, 1):
+        P.tube([F[j][n+k*i] for j,i in ((1,12),(2,11),(3,10),(4,9),(5,8),(6,7),(7,7),(8,7),(9,7),(10,7),(11,7),(12,7))],
+               [.015,.027,.039,.045,.045,.045,.045,.045,.045,.04,.03,.01], edge, 5)
+    # Pom at the right hip.
+    c = pt(2.84, 1.79, 6.97)
+    P.blob(c, 1.58, wh, (1.02,1,1.04), 16, 11, .13)
+    for i in range(9):
+        t = i*tau/9
+        P.blob(c + turn @ V3((1.22*sin(t), .61*cos(t*3), 1.22*cos(t))), .56, wh, n=6, m=4, lump=.15)
+    # Ivory band with two bent fabric ears. Inner panels share the rim vertices.
+    def band(t):
+        return T @ V3((-3.65 + 2.15*sin(t), -1.98+.32*cos(t), .78+3.26*cos(t)))
+    P.tube([band(t) for t in np.linspace(-1.73, 1.73, 21)], .26, wh, 9)
+    for root, tilt, length in ((-.81, 1.53, 5.29), (.10, .60, 7.96)):
+        base = band(root)
+        rows = []
+        for t, w in ((0,.22),(.12,.43),(.32,.68),(.52,.89),(.69,1),(.82,.94),(.92,.72),(.975,.43),(1,.11)):
+            a = tilt + .34*t
+            mid = base + T @ V3((-length*t*sin(tilt+.17*t), .77*sin(pi*t)-.46*t, length*t*cos(tilt+.17*t)))
+            cross = []
+            for i in range(13):
+                h = (i%12)*pi/6
+                x = w*cos(h)
+                y = .37*w*sin(h)
+                if i == 9: y += .22*w
+                cross.append(mid + T @ V3((cos(a)*x, y, sin(a)*x)))
+            rows.append(cross)
+        for i in range(12):
+            P.grid([r[i:i+2] for r in rows], [[(i/12,j/8),((i+1)/12,j/8)] for j in range(9)], pink if 8<=i<10 else wh)
+        for r in (rows[0][-2::-1], rows[-1][:-1]):
+            P.face(r, [(0,0)]*12, wh)
     return P
+
 L = dict(Pink_Book=pinkbook, Bunny_Chan=rabbit, Bunny_Suit=bunnysuit, Buyer_Card=medal, Anti_Paralyze=pot, Spell_Book=book, Death_Statue=idol, Oracle_Stone=egg, Short_Cake=cake, Casino_Ticket=ticket)
 for n, f in L.items():
     if ONLY and n not in ONLY.split(","): continue

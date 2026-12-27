@@ -130,6 +130,7 @@ func _read_room() -> void:
 		cells[Vector2i(21, 23)] = [-72.0, false]
 	_hang_ladder.call_deferred()
 
+func _made(l: Dictionary) -> Array: return [3.0, 2.4, 6.8, fposmod(float(l.top) - 212.0 - float(l.low) + 1.0, 5.0) - 1.0]      # Ladder_Tower: its rungs begin 212 below the top
 func _hang_ladder() -> void:
 	ladders = []
 	for l in data.get("ladders", []):
@@ -144,7 +145,7 @@ func _hang_ladder() -> void:
 		if number == 93: walls.W.parts.append_array(_meshes(ladder_node))
 
 func _climbing(d: Vector2, jump: bool) -> bool:
-	if leaving != "" and not rail.is_empty(): return true
+	if leaving != "" and not rail.is_empty(): return _climb_away()
 	var r := super(d, jump)
 	if r and climb_way == "climb" and not rail.is_empty() and leaving == "":
 		var push := d.dot(Vector2(rail.dir[0], rail.dir[1]))

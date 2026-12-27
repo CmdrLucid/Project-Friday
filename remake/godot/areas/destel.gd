@@ -14,7 +14,7 @@ func _read_room() -> void:
 	super()
 	ladders = []
 	if number == 549:
-		ladders = [{"x": 264.0, "y": 337.2, "dir": [0, -1], "low": 0.0, "top": 96.0}]
+		ladders = [{"x": 264.0, "y": 337.2, "dir": [0, -1], "low": 0.0, "top": 96.0, "tip": 107.0}]
 		data.props.append(["destel_things/Ladder_96.glb", 264, 337.2, 0, 0])
 	for k in floor_kind:
 		if floor_kind[k] == LAVA and cells.has(k) and not cells[k][1]: cells[k] = [cells[k][0] - 5.0, false]

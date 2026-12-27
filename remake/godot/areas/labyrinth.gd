@@ -115,6 +115,8 @@ func _condition(n: int, d: Dictionary) -> bool:
 const TOLD := {57: ["0827"], 58: ["0830", "0831", "0832", "0833", "0834"], 60: ["082C", "082D"], 61: ["082E", "082F"], 67: ["0841", "0842"], 69: ["0843"], 71: ["0844", "0845", "0846"], 72: ["0847", "0848"], 76: ["085E"]}
 const SPOKEN := {"Friday": ["082C", "082E", "0830", "0832", "0834"], "Nigel": ["082D", "082F", "0831", "0833"], "Spinner": ["0841", "0842", "0843"], "Miro": ["0844", "0845", "0846", "0847", "0848"]}
 var telling := -1                      # the scene being told: its program waits until the last word
+func _made(_l: Dictionary) -> Array: return [18.0, 2.2, 6.8, -1.0]      # its ladders and those of the palace stand out 14 more (recipes/areas/labyrinth.py, palace.py)
+
 func _speaker(id: String) -> String:
 	for w in SPOKEN: if id in SPOKEN[w]: return w + "\n"
 	return super(id)

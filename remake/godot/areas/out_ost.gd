@@ -112,6 +112,7 @@ func _add_people(base: String) -> void:
 		var way: Array = l.dir if l.has("dir") else [l.dx, l.dy]
 		var e := {"x": float(l.x), "y": float(l.y), "dir": [int(way[0]), int(way[1])], "low": float(l.low), "top": float(l.top), "edge": float(l.get("edge", 10.0))}
 		if not l.has("dir"): e["vine"] = true
+		else: e["tip"] = float(l.top) + 1.0      # the well of Verla: its posts end at the rim
 		ladders.append(e)
 	pits = {}
 	for q in data.get("pits", []): for c in q.cells: pits[Vector2i(int(c[0]), int(c[1]))] = int(q.to)
