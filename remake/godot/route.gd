@@ -158,6 +158,7 @@ func _ground_at(x: float, y: float, z: float, airborne: bool):
 
 const BANK := 17.0
 const SILL := 3.0
+const BUSH_HIGH := 14.6
 func _glides(ground: float) -> bool:       # down a bank he walks, he does not fall
 	if scape == null or not grounded or jump_i >= 0 or air_f >= 0.0 or pos.z - ground > 7.0 or not books.has(number): return false
 	return books[number].get("soft", {}).has(Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0)))
@@ -499,6 +500,17 @@ func _cells_of(n: int, d: Dictionary) -> Dictionary:
 			var k := Vector2i(int(c[0]), int(c[1]))
 			out[k] = [float(c[2]), int(c[3]) != 0]
 			if int(c[4]) != n: beyond_[k] = int(c[4])
+		# a bush or stone one step below a ledge, its top as high as the ledge: he walks on over it.  It was shut, he hung at the edge of a meadow and saw nothing there (user 2026-12-27; 680 places, tools/find_unseen.py)
+		for again in 3:                       # rows of them, one after the other
+			for c in walk.get("set", []):
+				var k := Vector2i(int(c[0]), int(c[1]))
+				if int(c[3]) == 0 or not out[k][1]: continue
+				for w in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var q = out.get(k + w)
+					if q != null and not q[1] and absf(q[0] - float(c[2])) < 3.0:
+						out[k] = [float(c[2]), false]
+						break
+		for c in Landscape.more_bushes().get(str(n), []): out[Vector2i(int(c[0]), int(c[1]))] = [float(c[2]) + BUSH_HIGH, true]      # shut in the map of the original, nothing was drawn there: a bush now
 		books[n].beyond = beyond_
 		var soft := {}
 		for y in walk.get("soft", []).size():

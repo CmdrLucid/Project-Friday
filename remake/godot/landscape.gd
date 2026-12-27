@@ -414,6 +414,11 @@ static func of(room: int, assets: String):
 # A bush shuts the whole cell it stands on, but it was planted up to half a cell beside the middle: at its empty side he hung on nothing, and jumped upon it he stood in the air (630 at 45, 30; every third bush of the
 # island, user 2026-12-27).  So it stands within two units of the middle of its cell.  Done when the land is read: the island need not be built anew.
 const BESIDE := 2.0
+# rooms/bushes.json: cells that are shut in the map of the original although nothing was drawn there (tools/find_unseen.py --bushes): [x, y, height of the ground] by room
+static var bushes_ = null
+static func more_bushes() -> Dictionary:
+	if bushes_ == null: bushes_ = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/bushes.json")) if FileAccess.file_exists("res://rooms/bushes.json") else {}
+	return bushes_
 func _bushes_on_their_cells() -> void:
 	var shut := {}                          # cell of the world -> true
 	for n in walk:
@@ -421,6 +426,13 @@ func _bushes_on_their_cells() -> void:
 		var r: Array = info.rooms[n]
 		for c in walk[n].get("set", []):
 			if int(c[3]) != 0: shut[Vector2i(int(c[0]) + roundi(r[0] / 16.0), int(c[1]) + roundi(r[1] / 16.0))] = true
+	for n in more_bushes():
+		if not info.rooms.has(n): continue
+		var r: Array = info.rooms[n]
+		for c in more_bushes()[n]:
+			var x: float = c[0] * 16.0 + 8.0
+			var y: float = c[1] * 16.0 + 8.0
+			info.plants.shrub.append([x + r[0], y + r[1], float(c[2]) + r[2] - 0.6, posmod(int(c[0]) * 73 + int(c[1]) * 151, 360), 0.92 + 0.02 * posmod(int(c[0]) + int(c[1]) * 3, 7)])
 	var moved := 0
 	for q in info.plants.get("shrub", []):
 		var own_ := Vector2i(floori(q[0] / 16.0), floori(q[1] / 16.0))

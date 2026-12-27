@@ -208,6 +208,10 @@ func _throw() -> void:
 	_snap(3)
 
 func _update_throw() -> void:
+	if not thrown_on.is_empty() and grounded and talk_mode == "" and leaving == "" and load_act == "":
+		var w := thrown_on
+		thrown_on = {}
+		if w.act == "lies": _ask(w)
 	if throw_f < 0.0:
 		return
 	throw_f += 1.6
@@ -248,6 +252,7 @@ func _floor_under(x: float, y: float):
 	var c = cells.get(Vector2i(floori(x / 16.0), floori(y / 16.0)))
 	return null if c == null else c[0]
 
+var thrown_on := {}                       # what he has thrown onto the counter: asked for as soon as he stands
 func _update_flight(w: Dictionary) -> void:
 	var speed: float = w.table[w.f] if w.f < w.table.size() else 0.0
 	w.f += 1
@@ -274,6 +279,9 @@ func _update_flight(w: Dictionary) -> void:
 	if w.at.z <= g:
 		w.at.z = g + 0.1
 		w.act = "lies"
+		if spec.has("shop") and w.has("deal") and w.at.z > 8.0:      # thrown onto the counter: the keeper asks as if he had set it down, in churches for the books too (user 2026-12-27: so in the original)
+			var c: Array = spec.shop.counter
+			if Rect2(c[0], c[1], c[2], c[3]).grow(2.0).has_point(Vector2(w.at.x, w.at.y)): thrown_on = w
 	_place_ware(w)
 	w.node.rotation.y = w.turn
 
