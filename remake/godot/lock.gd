@@ -538,7 +538,7 @@ func _update_dodge() -> void:
 		if flip_f > FLIP_END:
 			flip_f = -1.0
 		elif flip_f == FLIP_UP:
-			_play("jump")
+			if jump_sound: _play("jump")
 		elif flip_f == FLIP_DOWN:
 			_play("land")
 			flip_rest = 10

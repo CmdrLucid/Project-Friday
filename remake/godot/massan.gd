@@ -793,7 +793,7 @@ func _physics_process(_dt: float) -> void:
 		jump_i = 0
 		fall_i = 0
 		gap_pace = _over_gap(d) if moving and d.length() > 0.7 and load_free() else 1.0
-		_play("jump")   # the original jump sound $53 (user 2026-12-21: now with it, first only the landing)
+		if jump_sound: _play("jump")   # the original jump sound $53 (user 2026-12-21: now with it, first only the landing)
 	jump_wish = maxi(0, jump_wish - 1)
 	if air_f >= 0.0:
 		landed = _plunge(ground)
@@ -2007,6 +2007,7 @@ func _setup_audio(base: String) -> void:
 			add_child(pl)
 			sfx[name] = pl
 
+static var jump_sound := true            # menu, page Options, row Jump Sound (place.gd): only his own, not that of others who leap
 func _play(name: String) -> void:
 	if sfx.has(name):
 		sfx[name].play()

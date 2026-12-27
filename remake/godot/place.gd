@@ -31,6 +31,7 @@ func _test_run() -> bool:
 func _take_journey() -> void:
 	Menu.use_settings()
 	cam_speed = Menu.camera()
+	jump_sound = bool(Menu.settings().get("jump_sound", true))
 	Saves.adopt_old()
 	if get_tree().root.has_meta("journey"):
 		journey = get_tree().root.get_meta("journey")

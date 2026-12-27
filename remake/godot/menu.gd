@@ -167,7 +167,7 @@ func _armours() -> Array:
 	return [""] + g.ARMOURS.keys().filter(func(k): return k in g.journey.get("own", []) or k == g.journey.get("armour", ""))
 
 func _rows() -> Array:                 # the page Options
-	return ["Continue", "Music", "Effects", "Display", "Resolution", "Camera", "Vibration", "File Select", "Title" if Saves.can_go_back() else "Quit"]
+	return ["Continue", "Music", "Effects", "Jump Sound", "Display", "Resolution", "Camera", "Vibration", "File Select", "Title" if Saves.can_go_back() else "Quit"]
 
 # ---- small stages for the 3D pictures -------------------------------------------------------------------------------------
 func _stage(size: Vector2i, always: bool) -> SubViewport:
@@ -532,9 +532,9 @@ func _leather(ci: Control, r: Rect2, y: int) -> void:      # what Nigel wears fr
 func _paint_options(ci: Control) -> void:
 	var rows := _rows()
 	for i in rows.size():
-		var o := Vector2(120, 178 + i * 52)
+		var o := Vector2(120, 176 + i * 47)
 		var on: bool = i == at[2]
-		if on: _bar(ci, Rect2(80, o.y - 36, 720, 50))
+		if on: _bar(ci, Rect2(80, o.y - 34, 720, 46))
 		Look.text(ci, o, rows[i], 2.3, Color.WHITE if on else Color(0.90, 0.89, 0.95), Vector2.ONE, 0.0)
 		var v := ""
 		match rows[i]:
@@ -544,6 +544,7 @@ func _paint_options(ci: Control) -> void:
 				var z := size_of(height())
 				v = "%d x %d" % [z.x, z.y]
 			"Vibration": v = "On" if g.feel.rumble else "Off"
+			"Jump Sound": v = "On" if g.jump_sound else "Off"
 		if v != "": Look.text(ci, Vector2(430, o.y), v, 2.3, GOLD, Vector2.ONE, 0.0)
 		if on and (v != "" or rows[i] in LEVELS):      # can be turned with left / right
 			for d in [-1, 1]:
@@ -572,7 +573,7 @@ func _help() -> String:
 			2: return ["What Nigel set out in", "Heal Nigel while he walks", "Carry Nigel over lava unharmed", "Carry Nigel over spikes unharmed", "Do not slip on ice"][x]
 		return ["Keeps poison and paralysis away", "Keeps confusion and curses away", "The sword charges twice as fast", "The sword charges three times as fast"][x]
 	return {"Continue": "Back to the game", "Music": "How loud the music is", "Effects": "How loud voices and effects are", "Display": "A window, borderless or the full screen",
-		"Resolution": "Smaller runs faster, larger looks finer", "Camera": "How fast the right stick turns the view", "Vibration": "The controller shakes when a blow lands",
+		"Resolution": "Smaller runs faster, larger looks finer", "Camera": "How fast the right stick turns the view", "Vibration": "The controller shakes when a blow lands", "Jump Sound": "The sound when Nigel jumps, as in the classic game",
 		"File Select": "To the four save slots, what is not saved is lost"}.get(_rows()[at[2]], "Leave the remake, what is not saved is lost")
 
 func _paint_help(ci: Control) -> void:
@@ -719,6 +720,10 @@ func _in_options(k: String) -> void:
 				var h := heights()
 				keep("height", h[posmod(h.find(height()) + way, h.size())])
 				use_height()
+			elif what == "Jump Sound":
+				g.jump_sound = not g.jump_sound
+				keep("jump_sound", g.jump_sound)
+				if g.jump_sound: Look.sound(get_tree(), "jump")
 			elif what == "Vibration":
 				g.feel.rumble = not g.feel.rumble
 				if g.feel.rumble: g.feel.shake = true
