@@ -1049,3 +1049,7 @@ FINAL = with material, approved by the user.
 ## Bunny Suit (2026-12-27)
 - Japanese item 54, approved. The inventory and rooms 660 and 695 share `klein_things/Bunny_Suit.glb` (4,778 triangles). The satin suit, white pom and separate ear band form one unworn item. The bag key stays `short_cake`.
 - Rebuild with `ONLY=Bunny_Suit python3 remake/tools/build_asset.py klein_things`. Godot loaded the approved model through the inventory and again from the scene cache.
+
+## Twinkle (2026-12-27, approved)
+- `twinkle_things/Fairy_House_Rose / _Sky / _Gold / _Leaf` (`recipes/twinkle_things.py`): hollow in the rock with a ring of stones, small door with a lit window, bell flower lamp, ivy; placed where the original draws four dark openings in 462. About 11,700 triangles each.
+- `friday/anim02/Fairy_Rose / Fairy_Sky` (`tools/fairy_colours.py`): Friday's figure and clips with other colour tables, her sisters.
