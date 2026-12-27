@@ -456,6 +456,14 @@ func _scene(n: int, d: Dictionary) -> void:
 				if d.prog[k][0] == "MoveNoClip": d.prog[k] = ["MoveNoClip", d.pos.x - 42.0])
 		79:                                   # the duke has gone: the same room a little later
 			_set_flag("18.1")
+			var stay: Array = spec.get("later", []).filter(func(l): return l.flag == "18.1").map(func(l): return l.people)
+			var late := 60
+			for o in npcs.duplicate():        # and his guard behind him: who is not there any more in the room of afterwards
+				if stay.is_empty() or is_same(o, d) or o.has("prog") or stay[0].any(func(q): return absf(q.x - o.home.x) < 20.0 and absf(q.y - o.home.y) < 20.0): continue
+				o.half = 8.0
+				if _walks_off(o, Callable(), late):
+					npcs.erase(o)
+					late += 14
 			if not _walks_off(d, func():      # he goes out by the door before the room is set up anew (user 2026-12-27)
 					held = false
 					_stay_here()):
@@ -541,6 +549,8 @@ func _piece(what: String) -> void:       # the music of a scene (assets/music, t
 	if own_piece.get_parent() == null: add_child(own_piece)
 	own_piece.play()
 	hush = 1 << 30                            # room.gd: the room's piece is quiet meanwhile
+
+func _piece_over() -> bool: return own_piece.stream != null and not own_piece.playing
 
 func _caption(n: int) -> void:
 	song_label.text = SONG.get(n, "")

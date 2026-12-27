@@ -63,6 +63,14 @@ func _trace(g, every: int) -> void:      # LANDSTALKER_GODOT_SCENETRACE=n: every
 		who[str(i)] = [d.get("type", -1), snappedf(d.pos.x, 0.1), snappedf(d.pos.y, 0.1), snappedf(d.pos.z, 0.1), (int(d.dir) if d.get("dir") is int or d.get("dir") is float else -1), snappedf(rad_to_deg(d.get("face", 0.0)), 1.0), int(d.get("pc", -1)), bool(d.get("on", true)) and (not d.has("node") or not is_instance_valid(d.node) or d.node.visible)]
 	var bare: Array = g.things.filter(func(d): return d.get("on", true) and not d.get("gone", false) and not int(d.type) in [0, 81] and (not d.has("node") or not is_instance_valid(d.node))).map(func(d): return [int(d.i), int(d.type)])
 	if not bare.is_empty(): print("UNSEEN %d %s" % [int(g.number), bare])      # moves or stands in the way without a picture
+	for d in g._fighters():                 # alive, in the room and not to be seen
+		if g._out(d) or str(d.act) == "Asleep" or d.get("waits", false) or d.get("veiled", false) or not d.has("node") or not is_instance_valid(d.node) or d.node.is_visible_in_tree(): continue
+		if g._cell_top(d.pos.x, d.pos.y) != null: print("HIDDEN %d type %d act %s at (%.0f, %.0f, %.0f)" % [int(g.number), int(d.type), str(d.act), d.pos.x, d.pos.y, d.pos.z])
+	for d in g.people:
+		if d.get("ghost", false) or not d.node.visible: continue
+		var on = g._cell_top(d.pos.x, d.pos.y)
+		if on == null: print("OUTSIDE %d person %d type %d pc %d at (%.0f, %.0f, %.0f)" % [int(g.number), int(d.i), int(d.type), int(d.pc), d.pos.x, d.pos.y, d.pos.z])
+		elif d.pos.z > on + 60.0: print("HIGH %d person %d type %d pc %d %.0f over %.0f" % [int(g.number), int(d.i), int(d.type), int(d.pc), d.pos.z, on])
 	print("TRACE " + JSON.stringify([trace_n, int(g.number), [snappedf(g.pos.x, 0.1), snappedf(g.pos.y, 0.1), snappedf(g.pos.z, 0.1), snappedf(rad_to_deg(g.facing), 1.0)], bool(g.held), g.talk_mode, who]))
 func tick(g) -> void:
 	g.testing = true

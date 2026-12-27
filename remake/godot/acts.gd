@@ -327,7 +327,7 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 			"RepeatBegin": d.rounds = int(n) - 4 if number == 85 else int(n)      # Ludwig at the piano: 18 rounds there; a round takes a third longer here, 14 are as long as his piece (83 s)
 			"RepeatEnd":
 				d.rounds = int(d.get("rounds", 1)) - 1
-				if number == 85 and Input.is_action_pressed("ui_accept"): d.rounds = 0      # who has heard enough holds the button
+				if number == 85 and (Input.is_action_pressed("ui_accept") or _piece_over()): d.rounds = 0      # who has heard enough holds the button; and when the piece is over he gets up (he sat on in silence, user 2026-12-27)
 				if d.rounds > 0:
 					var back := int(d.pc)
 					while back > 0 and prog[back][0] != "RepeatBegin": back -= 1
@@ -397,6 +397,7 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 		d.pc += 1
 		d.left = -1.0
 
+func _piece_over() -> bool: return false      # castle.gd: the music of the scene has come to its end
 func _command(_c: Array, _d: Dictionary) -> bool:      # true = not finished in this pass
 	return false
 
@@ -492,7 +493,7 @@ const GOES_FAR := 45                     # so many cells it walks at most
 var walkers: Array = []                  # [figure, corners, passes, passes of fading, what comes then]
 func _ways_out() -> Array: return []     # room.gd, dungeon.gd: [place before the door, way out]
 
-func _walks_off(d: Dictionary, then := Callable()) -> bool:
+func _walks_off(d: Dictionary, then := Callable(), late := 0) -> bool:      # late = passes he waits before he goes
 	if walkers.any(func(w): return is_same(w[0], d)): return true      # he is on his way already
 	if d.get("ap") == null or not d.has("node") or not is_instance_valid(d.node) or not d.node.visible or d.get("half", 0.0) <= 0.0 or not (d.ap as AnimationPlayer).has_animation("Walk"): return false
 	var road := _way_out_of(d)
@@ -500,7 +501,7 @@ func _walks_off(d: Dictionary, then := Callable()) -> bool:
 		var on := Vector2(d.pos.x, d.pos.y) + Vector2(sin(d.face), cos(d.face)) * 24.0
 		var g = _cell_top(on.x, on.y)
 		road = [on if g != null and absf(g - d.pos.z) < 17.0 else Vector2(d.pos.x, d.pos.y)]
-	walkers.append([d, road, 0, 0.0, then])
+	walkers.append([d, road, -late, 0.0, then])
 	return true
 
 func _way_out_of(d: Dictionary) -> Array:
@@ -542,6 +543,7 @@ func _walk_off() -> void:                # one pass
 			continue
 		w[2] += 1
 		d.prev = d.pos
+		if w[2] < 0: continue
 		var road: Array = w[1]
 		var to: Vector2 = road[0] - Vector2(d.pos.x, d.pos.y)
 		if to.length() > 0.01:

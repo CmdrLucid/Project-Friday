@@ -111,7 +111,7 @@ def wall_on(P, st, s, tall, holes, z=0.0, ends=(5.0, 5.0), wood=True, marks=()):
         for z0, z1, o, sl in ((tall - 10, tall - 8, -1.2, br), (tall - 8, tall - 3.4, -2.0, m), (tall - 3.4, tall, -3.0, br)): P.box(-e0, L + e1, o, 4, z0, z1, .5, sl, "x", 32, M=M)
         for i in range(int(L / 5)): P.box(5 * i + .6, 5 * i + 3.4, -2.8, 0, tall - 6.6, tall - 4.2, .3, br, "x", 16, M=M)
     else:                                                                          # church
-        w = plaster(P, "plaster_olive", (146, 144, 108) if side in "NS" else (190, 188, 150), 85 + (side in "NS")) if False else plaster(P, "plaster_olive_%d" % (side in "NS"), (146, 144, 108) if side in "NS" else (186, 184, 148), 85); m = plain(P, "mould_olive", (126, 126, 92), .8, 0, .08, 87); core = w
+        w = plaster(P, "plaster_olive", (146, 144, 108) if s.side in "NS" else (190, 188, 150), 85 + (s.side in "NS")) if False else plaster(P, "plaster_olive_%d" % (s.side in "NS"), (146, 144, 108) if s.side in "NS" else (186, 184, 148), 85); m = plain(P, "mould_olive", (126, 126, 92), .8, 0, .08, 87); core = w
         for p, q in cut(-e0, L + e1, free(0, tall)): P.box(p, q, 0, 4, 0, tall, .3, w, "z", 32, M=M)
         for a, b, u, v in hs: P.box(a, b, 0, 4, v, tall, .3, w, "z", 32, M=M)
         for z0, z1, o in ((0, 7, -1.6), (7, 10, -.8)): [P.box(p, q, o, 1, z0, z1, .6, m, "x", 32, M=M) for p, q in cut(-e0, L + e1, free(z0, z1))]

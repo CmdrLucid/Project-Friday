@@ -376,14 +376,14 @@ func _sunbeam(side: String, list: Array) -> void:
 func _turn_from_walls() -> void:
 	# user 2026-12-22: in house A father and child stood with the face to the wall. The ROM gives them NE (orient 0); a sprite seen from
 	# behind does not stand out, a 3D face against the logs does. Whoever looks at a wall or a high block right before him turns to the room.
-	# Since 2026-12-27 only a WALL (or something as high as he is) counts, he turns by quarters like everybody in the original, and whoever a program of the story moves keeps the direction it gives him: the guests of the banquet
+	# Since 2026-12-27 only a WALL counts (nothing one can look over or work at: table, stove, counter), he turns by quarters like everybody in the original, and whoever a program of the story moves keeps the direction it gives him: the guests of the banquet
 	# (85) had been turned askew from the table, the people of the castle from the one they speak to (user: 'figuren stehen falsch gedreht').
 	var b: Array = spec.inner
 	var mid := Vector2((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)
 	var walled := func(d: Dictionary, way: Vector2) -> bool:
 		var ahead := Vector2(d.pos.x, d.pos.y) + way * 20.0
 		var t = _cell_top(ahead.x, ahead.y)
-		return t == null or t > d.pos.z + 20.0 or not Rect2(b[0], b[1], b[2] - b[0], b[3] - b[1]).has_point(ahead)
+		return t == null or t > d.pos.z + 56.0 or not Rect2(b[0], b[1], b[2] - b[0], b[3] - b[1]).has_point(ahead)
 	for d in npcs:
 		if d.get("lie", false) or d.has("prog"): continue
 		if not walled.call(d, Vector2(sin(d.face), cos(d.face))): continue
@@ -934,9 +934,22 @@ func _sword_glows() -> void:
 
 func _tint_arc(mi: MeshInstance3D) -> void: preload("res://wardrobe.gd").tint([mi], str(journey.get("sword", "")))
 
+# who waits for his part of a scene outside the walls (Ludwig in 85, Ink and Wally in 98) is not seen there, only once he comes in
+func _waits_outside() -> void:
+	var b: Array = spec.get("inner", [])
+	if b.size() < 4: return
+	for d in people:
+		if d.get("ghost", false) or not d.has("node") or not is_instance_valid(d.node): continue
+		var out := not Rect2(b[0] - 12.0, b[1] - 12.0, b[2] - b[0] + 24.0, b[3] - b[1] + 24.0).has_point(Vector2(d.pos.x, d.pos.y))
+		if out and not d.has("unseen") and d.node.visible: d.unseen = true
+		if d.has("unseen"):
+			d.node.visible = not out
+			if not out: d.erase("unseen")
+
 func _physics_process(dt: float) -> void:
 	_sword_glows()
 	super(dt)
+	_waits_outside()
 	_update_wake()
 	_update_chests()
 	_fall_through()
