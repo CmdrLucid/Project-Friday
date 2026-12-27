@@ -39,6 +39,13 @@ func _lift_board() -> Dictionary:
 func _run(d: Dictionary) -> void:          # a board that comes down waits above his head
 	if d.get("type", 0) == 113 and d.pc < d.prog.size() and str(d.prog[d.pc][0]).begins_with("MoveDown") and pos.z < d.pos.z - 1.0 and pos.z + 36.0 > d.pos.z and absf(pos.x - d.pos.x) < d.half + 7.0 and absf(pos.y - d.pos.y) < d.half + 7.0: return
 	if number == 40 and d.get("type", 0) == 85 and temp.has("1.0") and d.left > 0.0: d.left += TEMPO * 0.28      # the gate stays open for 750 passes: at our jumps the way up over all the steps would only just fail
+	if number == 647 and d.get("type", 0) == 53 and held and d.pc < d.prog.size() and d.prog[d.pc][0] == "MoveNoClip" and d.pos == d.home and not _rides(d):      # the ferry waits until he is on it: it left while he still came (he walks slower here than there) and he fell into the lake (user 2026-12-27)
+		if way_on.is_empty() and walk_to == Vector2.INF:
+			pos = Vector3(d.pos.x, d.pos.y, d.pos.z + d.tall)
+			prev_pos = pos
+			vel = Vector2.ZERO
+			grounded = true
+		return
 	super(d)
 
 func _update_lift() -> void:
@@ -252,6 +259,7 @@ func _spawn_foes(base: String) -> void:
 			d.pos.x = 302.0
 			d.prev = d.pos
 			d.home = d.pos
+	if number == 647 and bar_gates.is_empty(): _hang_gates(base)
 	if number == 647:                     # CustomRoomActions1 $019B62: the ferryman comes when all eight riddles are solved; which of the two landing stages depends on where he comes from
 		talk_table[8] = {"lines": ["0670", "0671"], "yes": ["0673"], "no": ["0672"], "act": [129]}
 		var far: bool = str(journey.get("from", "")) == "dun649" or float(OS.get_environment("LANDSTALKER_GODOT_START").get_slice(",", 0)) >= 21.0
@@ -308,12 +316,81 @@ func _fly_on(d: Dictionary) -> void:      # what he throws hits like a stroke of
 		d.way = Vector2.ZERO
 		return
 
+# What the words of a riddle speak of, as there: the original gives the figures of a room their colours by the palette line of their record, not by their type.  655: the second slime is not blue but red (Nigel's
+# line), the third yellow; 652: 'Dirk the Dark' has bones of dark brown (the line of the room), the other three are white (user 2026-12-27)
+func _riddle_colours(d: Dictionary) -> void:
+	if number == 655 and d.type in [61, 62] and d.get("seen") != null:
+		var c: Array = {61: [Color("e8503c"), Color("8c1818")], 62: [Color("f0cc3c"), Color("a06810")]}[d.type]
+		var mats: Array = [(d.seen as MeshInstance3D).get_surface_override_material(0)]
+		if d.get("pop") != null: for m in d.pop.find_children("*", "GeometryInstance3D", true, false): mats.append(m.material_override)
+		for m in mats:
+			if m is ShaderMaterial:
+				m.set_shader_parameter("light", c[0])
+				m.set_shader_parameter("dark", c[1])
+	if number == 652 and int(d.i) == 0:
+		for m: MeshInstance3D in d.node.find_children("*", "MeshInstance3D", true, false):
+			if m.mesh == null: continue
+			for i in m.mesh.get_surface_count():
+				var own: Material = m.mesh.surface_get_material(i)
+				if not own is BaseMaterial3D or own.resource_name.begins_with("Weapon"): continue
+				var dark := own.duplicate() as BaseMaterial3D
+				dark.albedo_color = Color(0.24, 0.15, 0.10)
+				m.set_surface_override_material(i, dark)
+
+# ---- the gates of the chambers (647): shut as drawn there, each swings open when he walks up to it and falls shut behind him (user 2026-12-27: all doors stood open, and behind three of them one saw a wall) ----
+const NO_WAY_SEEN := [657, 658, 659]      # their doors lie in the lower terrace: the stone of it stood in the opening, here it is dark
+var bar_gates: Array = []                 # [node, place in the picture, how far open 0 .. 1, does it open]
+func _hang_gates(base: String) -> void:
+	for e in data.exits:
+		if e.side != "W" or int(e.to) in [646, 649]: continue
+		var n := _model(base, {"file": "kerker_things/Gate_Crypt.glb"})
+		if n == null: return
+		world.add_child(n)
+		var line: float = 192.0 if int(e.to) in NO_WAY_SEEN else 112.0
+		var y: float = floorf(float(e.at[1]) / 16.0) * 16.0
+		n.position = _at(line + (0.9 if int(e.to) in NO_WAY_SEEN else -2.5), y + 1.0, float(e.z))
+		n.rotation.y = -PI / 2
+		bar_gates.append([n, _at(line, y + 8.0, float(e.z)), 0.0, false])
+		if int(e.to) in NO_WAY_SEEN:
+			var q := MeshInstance3D.new()
+			q.mesh = QuadMesh.new()
+			q.mesh.size = Vector2(14.0, 40.0)
+			var m := StandardMaterial3D.new()
+			m.albedo_color = Color(0.01, 0.01, 0.012)
+			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			q.material_override = m
+			q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			world.add_child(q)
+			q.position = _at(line - 0.6, y + 8.0, float(e.z) + 20.0)
+			q.rotation.y = PI / 2
+
+func _swing_gates() -> void:
+	if bar_gates.is_empty(): return
+	var him := _at(pos.x, pos.y, pos.z)
+	for g in bar_gates:
+		if not is_instance_valid(g[0]): continue
+		var to: Vector3 = g[1] - him
+		var beside := absf(to.z)
+		var before := -to.x                   # so far before the gate, minus = behind it
+		var near := absf(to.y) < 24.0 and beside < 13.0 and absf(before) < 34.0
+		var opens: bool = near and (g[3] or before < 10.0 or vel.x < -0.4 or walk_left > 0)
+		if opens and not g[3] and g[2] < 0.3 and leaving == "": _play("gate")
+		g[3] = opens
+		g[2] = move_toward(g[2], 1.0 if opens else 0.0, 0.07)
+		g[0].rotation.y = -PI / 2 - 1.42 * smoothstep(0.0, 1.0, g[2])
+
+# 648 (Whodini): the way goes THROUGH the wall behind the tablet: it never goes away wholly before the lens, else nobody understands the riddle (user 2026-12-27)
+func _least_seen(w: Dictionary) -> float:
+	var those: Dictionary = walls if number == 648 else rooms_here[648].walls if rooms_here.has(648) else {}
+	return 0.55 if those.has("W") and is_same(those.W, w) else super(w)
+
 func _add_fighter(base: String, e: Dictionary) -> void:
 	super(base, e)
 	if foes.is_empty() or foes[-1].get("i", -1) != int(e.i): return
 	var d: Dictionary = foes[-1]
 	d.merge({"tall": 34.0, "foe": false})      # acts.gd asks for them when he walks in a scene
 	if LOOKS.has(d.type): d.look = LOOKS[d.type]
+	_riddle_colours(d)
 	if d.type == 139:                     # 49: one of the four golems of stone can be broken, that opens the gate
 		d.rooted = true
 		d.chase = false
@@ -681,6 +758,7 @@ func _update_npcs() -> void:
 	_zak_flies()
 	_shut_tower()
 	_strike_armour()
+	_swing_gates()
 	_update_lift()
 	if not TOWER.has(number):             # who waits outside the walls is not seen over them (108)
 		for p in people:

@@ -90,7 +90,7 @@ FILES += [N + 'castle_folk/Kayla_Bath.glb', N + 'massan_homes/Massan_M.glb', N +
 FILES += ['mushroom_buds/Buds_%s.glb' % c for c in ('Green', 'Red', 'Black')] + [N + 'monsters/Mushroom_%s.glb' % c for c in ('Green', 'Red', 'Black')]
 # the four areas of 2026-12-24: thieves' hideout, crypt and dungeon of Mercator, Mir Tower (user: 'Neue Modelle freigegeben'); the rooms themselves follow the ROM's map and stay local
 FILES += ['thieves_things/%s.glb' % f for f in ('Body', 'Dark_Mouth', 'Lithograph', 'Platform_Plank', 'Raft_Dock', 'Treasure_Gate', 'Treasure_Gate_Slab', 'Wall_Candle')]
-FILES += ['kerker_things/%s.glb' % f for f in ('Armlet', 'Bowl_Cold', 'Bowl_Fire', 'Far_Pine', 'Fireball', 'Hatch_Open', 'Hatch_Shut', 'Ladder_Tower', 'Shackles', 'Throne_Pit')]
+FILES += ['kerker_things/%s.glb' % f for f in ('Armlet', 'Bowl_Cold', 'Bowl_Fire', 'Far_Pine', 'Fireball', 'Gate_Crypt', 'Hatch_Open', 'Hatch_Shut', 'Ladder_Tower', 'Shackles', 'Throne_Pit')]
 FILES += ['mir_things/%s.glb' % f for f in ('Barrier', 'Curtain', 'Garlic', 'Holy_Sign', 'Key_Door', 'Purple_Jewel', 'Rug', 'Shelf_32', 'Shelf_48', 'Shelf_80', 'Torch')] + ['mir_tower/Mir_Tower.glb', 'hud/Garlic.png']
 # way to Mir's tower: north gate 637 and rocky arch 636 (user 2026-12-25: 'Modelle, okay')
 FILES += ['north_gate/%s.glb' % f for f in ('North_Tower_S', 'North_Tower_N', 'Wall_Tower', 'Rock_Bridge')]

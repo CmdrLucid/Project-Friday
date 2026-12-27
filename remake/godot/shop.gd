@@ -452,7 +452,7 @@ func _load_busy() -> bool:                # massan.gd: he stands still
 	return load_act in ["lift", "lower"] or rest_f >= 0
 
 func _load_pace() -> float:
-	return 0.62 if load_act == "hold" else 1.0
+	return 0.999 if load_act == "hold" else 1.0      # hands.gd
 
 func _load_clip(want: String) -> String:
 	if load_act == "lift":

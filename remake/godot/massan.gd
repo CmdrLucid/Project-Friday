@@ -882,7 +882,7 @@ func _physics_process(_dt: float) -> void:
 			hero_ap.seek(f / 60.0, true)
 		elif moving:
 			var pace := clampf(vel.length() / SPEED, 0.45 * d.length(), 1.0) if feel.run else d.length()
-			hero_ap.speed_scale = RUN_ANIM * pace * lerpf(1.0, 1.28, sprint) if clip == "Run" else clampf(pace / 0.6, 0.5, 1.35) * (2.1 if clip == "CarryWalk" else 1.4)
+			hero_ap.speed_scale = RUN_ANIM * pace * lerpf(1.0, 1.28, sprint) if clip == "Run" else clampf(pace / 0.6, 0.5, 1.65 if clip == "CarryWalk" else 1.35) * (2.1 if clip == "CarryWalk" else 1.4)
 		else:
 			hero_ap.speed_scale = 1.0
 		_pose_hero()

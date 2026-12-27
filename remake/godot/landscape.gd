@@ -407,8 +407,43 @@ static func of(room: int, assets: String):
 			l.off = Vector3(d.rooms[str(room)][0], d.rooms[str(room)][1], d.rooms[str(room)][2])
 			if FileAccess.file_exists(dir.path_join(f.replace(".json", ".walk"))): l.walk = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join(f.replace(".json", ".walk"))))
 			l.info.paint = Image.load_from_file(dir.path_join(f.replace(".json", ".png")))
+			l._bushes_on_their_cells()
 			return l
 	return null
+
+# A bush shuts the whole cell it stands on, but it was planted up to half a cell beside the middle: at its empty side he hung on nothing, and jumped upon it he stood in the air (630 at 45, 30; every third bush of the
+# island, user 2026-12-27).  So it stands within two units of the middle of its cell.  Done when the land is read: the island need not be built anew.
+const BESIDE := 2.0
+func _bushes_on_their_cells() -> void:
+	var shut := {}                          # cell of the world -> true
+	for n in walk:
+		if not info.rooms.has(n): continue
+		var r: Array = info.rooms[n]
+		for c in walk[n].get("set", []):
+			if int(c[3]) != 0: shut[Vector2i(int(c[0]) + roundi(r[0] / 16.0), int(c[1]) + roundi(r[1] / 16.0))] = true
+	var moved := 0
+	for q in info.plants.get("shrub", []):
+		var own_ := Vector2i(floori(q[0] / 16.0), floori(q[1] / 16.0))
+		var at := Vector2.INF
+		var near := 14.0
+		for y in range(-1, 2):              # its own cell first, else the shut one beside it that it was meant for
+			for x in range(-1, 2):
+				var c := own_ + Vector2i(x, y)
+				if not shut.has(c): continue
+				var m := (Vector2(c) + Vector2(0.5, 0.5)) * 16.0
+				var far := maxf(absf(m.x - q[0]), absf(m.y - q[1])) - (4.0 if c == own_ else 0.0)
+				if far < near:
+					near = far
+					at = m
+		if at == Vector2.INF: continue
+		var x2 := clampf(q[0], at.x - BESIDE, at.x + BESIDE)
+		var y2 := clampf(q[1], at.y - BESIDE, at.y + BESIDE)
+		if absf(x2 - q[0]) + absf(y2 - q[1]) < 0.01: continue
+		q[2] += lies(x2 - off.x, y2 - off.y) - lies(q[0] - off.x, q[1] - off.y)
+		q[0] = x2
+		q[1] = y2
+		moved += 1
+	print("landscape: %d bushes set on their cells" % moved)
 
 func drop() -> void:
 	for n in [root, flies, gulls] + flocks.map(func(f): return f[0]): if n != null and is_instance_valid(n): n.queue_free()

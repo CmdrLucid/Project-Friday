@@ -402,7 +402,7 @@ func _scene(n: int, d: Dictionary) -> void:
 		31: _tell(slot.get(5, d), LINES[31])
 		113: _kayla_music()
 		116:
-			texts["058B"] = {"t": str(texts["058B"].t).replace("{Item}", "Lithograph")}
+			texts["058B"] = {"t": str(texts.get("058B", {}).get("t", "")).replace("{Item}", "Lithograph")}
 			_tell(slot.get(5, d), LINES[116])
 		118: _tell(d, LINES[118], func(): _bag("lithograph", -1))
 		_:

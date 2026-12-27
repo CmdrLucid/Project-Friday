@@ -317,7 +317,7 @@ func _load_busy() -> bool:
 	return carry_act in ["lift", "lower"] or super()
 
 func _load_pace() -> float:
-	return 0.62 if carry_act == "hold" else super()
+	return 0.999 if carry_act == "hold" else super()      # as fast as without, like the original (user 2026-12-27; 0.62 before: the orc of 659 was much harder); below 1 = no sprint, no ladder (climb.gd, massan.gd)
 
 func _load_clip(want: String) -> String:
 	match carry_act:
