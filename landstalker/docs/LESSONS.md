@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1172
-  - 876 entries, newest at the END; the last 12: 1160 (2026-12-27, remake) Small extras (thumbnail, a...; 1161 (2026-12-27, remake) Picture runs share ONE gra...; 1162 (2026-12-27, remake) Data into the live folder...; 1163 (2026-12-27, remake) A robot that pushes a wall...; 1164 (2026-12-27, remake) A scene is filmed with the...; 1165 (2026-12-27, remake) A way one cell wide is as...; 1166 (2026-12-27, remake) Compare every outdoor room...; 1167 (2026-12-27, remake) A shut cell without a plan...; 1168 (2026-12-27, remake) Heights of plants are draw...; 1169 (2026-12-28, remake) Joining rooms has two side...; 1170 (2026-12-28, remake) Golems and great blocks in...; 1171 (2026-12-28, remake) Nothing big may be shown o...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1175
+  - 879 entries, newest at the END; the last 12: 1163 (2026-12-27, remake) A robot that pushes a wall...; 1164 (2026-12-27, remake) A scene is filmed with the...; 1165 (2026-12-27, remake) A way one cell wide is as...; 1166 (2026-12-27, remake) Compare every outdoor room...; 1167 (2026-12-27, remake) A shut cell without a plan...; 1168 (2026-12-27, remake) Heights of plants are draw...; 1169 (2026-12-28, remake) Joining rooms has two side...; 1170 (2026-12-28, remake) Golems and great blocks in...; 1171 (2026-12-28, remake) Nothing big may be shown o...; 1172 (2026-12-28, remake) A new function in massan.g...; 1173 (2026-12-28, Deck) subprocess.run(timeout=) rou...; 1174 (2026-12-28, remake) Pictures find what no robo...
 
 <!-- /TOC -->
 
@@ -1169,3 +1169,6 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-28, remake) Joining rooms has two sides: an open border needs floor AND walk map AND the change of room along its whole length, else there is an unseen wall; and a room needs its walls, else it is one great floor. Decide per border: may he go here? Then nothing stands there. May he not? Then he must see why.
 - (2026-12-28, remake) Golems and great blocks in doors are gates too: opening the wall beside them opens the riddle (316 318 328). Reckon from every way in what becomes reachable before opening anything.
 - (2026-12-28, remake) Nothing big may be shown or hidden by `visible` when the room changes: fade over time.
+- (2026-12-28, remake) A new function in massan.gd / dungeon.gd can clash with one of the same name in an area script: `_cell` kept Mercator and all outdoor areas after it from loading, houses hung at the door, and 900 dungeon tests saw nothing of it. Before every push: `remake/tools/load_check.sh` (the pre-commit hook runs it too) and ONE run each of a house, an outdoor room, a dungeon.
+- (2026-12-28, Deck) `subprocess.run(timeout=)` round slot.py kills slot.py, not the Godot below it: 35 were still running and slowed everything down. Put `timeout` BEHIND slot.py. "Not finished" of many rooms at once is a real fault until shown otherwise.
+- (2026-12-28, remake) Pictures find what no robot finds: one per room, laid out in sheets of twelve (rock in a doorway, a waterfall or a block before him).

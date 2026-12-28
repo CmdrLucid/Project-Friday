@@ -1061,6 +1061,10 @@ func _arrive_here() -> void:
 			found = e
 			k -= 1
 			if k < 0: break
+	if found == null and data.exits.is_empty():      # rooms of scenes have no way out (142 226 495 497): somewhere on the ground
+		for c in cells: if not cells[c][1]: pos = Vector3(c.x * 16.0 + 8.0, c.y * 16.0 + 8.0, cells[c][0])
+		prev_pos = pos
+		return
 	if found == null:
 		var e: Dictionary = data.exits[0]
 		pos = Vector3(e.at[0] + e.dir[0] * 40.0, e.at[1] + e.dir[1] * 40.0, 0)

@@ -514,20 +514,34 @@ def main(n):
             if (dx, e_, gap_, ma, mb, u - 1) in E_ and abs(max(E_[(dx, e_, gap_, ma, mb, u - 1)]) - max(E_[key])) <= 16: continue      # not the first of its run
             run = [u]
             while (nx := (dx, e_, gap_, ma, mb, run[-1] + 1)) in E_ and abs(max(E_[nx]) - max(E_[nx[:5] + (run[-1],)])) <= 16: run.append(run[-1] + 1)
-            zs = [z_ for v in run for z_ in E_[(dx, e_, gap_, ma, mb, v)]]; hi_ = max(zs); t_ = 8 if gap_ == 0 else min(44, 16 * gap_ - 4); mid = (e_ + gap_ / 2) * 16
+            zs = [z_ for v in run for z_ in E_[(dx, e_, gap_, ma, mb, v)]]; hi_ = max(zs); t_ = 14 if gap_ == 0 else min(44, 16 * gap_ - 4); mid = (e_ + gap_ / 2) * 16
             cell = lambda v: ((e_ - 1, v), (e_ + gap_, v)) if dx else ((v, e_ - 1), (v, e_ + gap_)); end = lambda v: any(q in free for q in cell(v)) or cell(v) in cross      # a door or the wide way beside it?
             a_, b2_ = run[0] * 16 + (2 if end(run[0] - 1) else -3), run[-1] * 16 + 16 - (2 if end(run[-1] + 1) else -3)
+            # beside a door that keeps its arch the wall is thin and ends inside the posts of the arch, whose stones stand free before it (user 2026-12-28: in 805 the arch was half sunk into the wall)
+            for way in (-1, 1):
+                v = run[0] - 1 if way < 0 else run[-1] + 1; k = 0
+                while k < 4 and any(q in free and cell(v + way * k) not in cross for q in cell(v + way * k)): k += 1
+                if not k: continue
+                if gap_ == 0: t_ = 8
+                mid_ = 16 * (v + way * (k - 1) / 2) + 8
+                if way < 0: a_ = mid_ + 22
+                else: b2_ = mid_ - 22
+            if b2_ - a_ < 4: continue
             round_ = {} if 291 <= n <= 354 or len(run) >= HALL or end(run[0] - 1) or end(run[-1] + 1) else {"round": 1}      # raw rock where it stands by itself, beside a door a straight wall that holds arch and lintel
             for v in (run[0] - 1, run[-1] + 1):
                 for q in cell(v):
                     if q in free: ridge_doors[free[q]] = ridge_doors.get(free[q], 0) + 1
             screens.append(dict(own=ma, side="E" if dx else "S", plane=mid - t_ / 2 - 3, a=a_, b=b2_, low=min(zs) - 30 if gap_ == 0 else max(LAKE - 6, min(zs) - 70), top=hi_ + WALL, thick=t_, ridge=1, **round_, holes=[], signs=[], joined=0))
         walls_ = [q for q in screens if q.get("ridge")]      # over a door between two pieces of such a wall it goes on
-        gate_ = {c for c, (m_, k_) in free.items() if shut_.get(tuple(sorted((m_, ALL_[m_]["exits"][k_]["to"]))))}
-        for q in walls_:
-            for o in walls_:
-                if q["side"] == o["side"] and abs(q["plane"] - o["plane"]) < 1 and 20 < o["a"] - q["b"] < 60 and abs(q["top"] - o["top"]) < 20:
-                    if any(abs((c[1] if q["side"] == "E" else c[0]) * 16 + 8 - (q["b"] + o["a"]) / 2) < 14 and abs((c[0] if q["side"] == "E" else c[1]) * 16 + 8 - q["plane"]) < 40 for c in gate_): screens.append(dict(q, a=q["b"] - 4, b=o["a"] + 4, low=max(O[c][1] for c in gate_ if c in O and abs((c[1] if q["side"] == "E" else c[0]) * 16 + 8 - (q["b"] + o["a"]) / 2) < 14 and abs((c[0] if q["side"] == "E" else c[1]) * 16 + 8 - q["plane"]) < 40) + 52, top=min(q["top"], o["top"])))
+        for (m_, k_) in sorted(set(free.values())):      # over a door whose arch stands in such a wall it goes on, cut to the form of the arch
+            e = ALL_[m_]["exits"][k_]
+            if not shut_.get(tuple(sorted((m_, e["to"])))): continue
+            ns = e["side"] in "NS"; ox, oy, oz = G[m_]; mid_ = 16 * sum(c[0 if ns else 1] for c in e["cells"]) / len(e["cells"]) + 8 + 16 * (ox if ns else oy); z_ = e["z"] + oz; at_ = 16 * (e["cells"][0][1 if ns else 0] + (oy if ns else ox)) + 8
+            near_ = [q for q in screens if q.get("ridge") and not q.get("lintel") and (q["side"] == "S") == ns and abs(q["plane"] + 3 + q["thick"] / 2 - at_) < 40 and (abs(q["a"] - mid_ - 22) < 1 or abs(q["b"] - mid_ + 22) < 1)]
+            if len(near_) < 2 or any(q.get("lintel") and abs(q["a"] + q["b"] - 2 * mid_) < 1 and q["side"] == near_[0]["side"] and abs(q["plane"] - near_[0]["plane"]) < 20 for q in screens): continue
+            o = near_[0]; top_ = min(q["top"] for q in near_); wood = look_of(n) in ("mine", "lava")
+            for a_, b2_, low_ in ([(mid_ - 26, mid_ + 26, z_ + 52)] if wood else [(mid_ - 12, mid_ + 12, z_ + 47), (mid_ - 26, mid_ - 12, z_ + 40), (mid_ + 12, mid_ + 26, z_ + 40)]):
+                screens.append({k: v for k, v in dict(o, a=a_, b=b2_, low=low_, top=top_, lintel=1).items() if k != "round"})
     cuts = {m_: [] for m_ in G or {}}    # the floor models have two cells of way behind every door: where the next room begins there now they lay in its floor and flickered (user 2026-12-27)
     for m_, (ox, oy, oz) in (G or {}).items():
         if keep: break

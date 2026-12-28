@@ -10,3 +10,7 @@ done
 python3 "$d/tools/envvars.py" >/dev/null && git add "$d/docs/ENV_VARS.md"
 python3 "$d/tools/check_proxies.py" || { echo "commit blocked: light shapes must be real 3D models (CLAUDE.md)"; exit 1; }
 python3 "$d/tools/check_docs.py" || { echo "commit blocked: fix docs/symbols.json (or git commit --no-verify)"; exit 1; }
+# 2026-12-28: every script of the remake must load (a name clash kept Mercator from loading for hours); only where Godot is there and scripts are part of the commit, 10 s
+if ! git diff --cached --quiet -- "$d/../remake/godot/*.gd" && [ -x "${LANDSTALKER_GODOT:-$HOME/.local/bin/godot}" ]; then
+  sh -c 'bash "$1"' _ "$d/../remake/tools/load_check.sh" || { echo "commit blocked: a script of the remake does not load (remake/tools/load_check.sh)"; exit 1; }
+fi

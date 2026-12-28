@@ -211,7 +211,16 @@ func _show_walls(dt: float) -> void:
 		cave.follow()
 		if cave.look.get("keep", 0) == 0:
 			for w in walls.values():
-				for m in w.get("frames", []): m.visible = true
+				for m in w.get("frames", []):
+					m.visible = true
+					if hero == null: continue
+					if not m.has_meta("mid"):
+						m.set_meta("mid", m.global_position + Vector3(0, 1.8, 0) if not m is MeshInstance3D else m.global_transform * m.get_aabb().get_center())
+						m.set_meta("meshes", _meshes(m))
+					var thin := snappedf(0.9 * (1.0 - smoothstep(4.0, 7.0, cam.global_position.distance_to(m.get_meta("mid")))), 0.02)      # an arch right before the lens (340)
+					if thin == m.get_meta("thin", 0.0): continue
+					m.set_meta("thin", thin)
+					for q in m.get_meta("meshes"): q.transparency = thin
 			return
 	_fade_walls(walls, dt, rooms_here.is_empty() or cave == null or cave.info.get("apart", 0) == 0)      # in a doorway the wall of his own room stands before him too
 	for n in rooms_here:                    # the rooms beside this one have walls of their own

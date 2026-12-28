@@ -41,7 +41,10 @@ var stroke_id := 0
 var stroke_cut := ""
 var stroke_f := 0.0
 var row: Hearts
-var frozen := 0                       # passes the whole place still stands after a hit (feel.hit)
+var frozen := 0                       # passes the place still stands after a hit (feel.hit)
+var only_two := false                 # the stop is for him and those his blow meets (d.stop) alone, the other enemies, sparks and the lens go on (user 2026-12-28: 'Local Hitstop'); false = all of them (the ground trembles, brunnen.gd)
+const WHITE := 0.1                    # seconds a struck enemy fades back from white after the stop (user 2026-12-28: 'white flash .. 1.0 to 0.0 over 0.1 seconds')
+const WHITE_AT := 0.9
 var shake := 0.0                      # metres, dies away
 var shake_t := 0.0
 var impact: Impact
@@ -492,6 +495,7 @@ func _move_bags(step := true) -> void:
 func _move_foes() -> void:
 	for d in foes:
 		d.prev = d.pos
+		if d.get("stop", false): continue
 		d.since += 1
 		d.tired -= 1
 		d.f += 1.0
@@ -581,10 +585,11 @@ func _process(dt: float) -> void:
 	shake_t += dt
 	super(dt)
 	for d in foes:
-		var part := Engine.get_physics_interpolation_fraction() if frozen == 0 else 1.0
+		_fade_white(d, dt)
+		var part := Engine.get_physics_interpolation_fraction() if frozen == 0 or only_two and slow == 0 and not d.get("stop", false) else 1.0
 		var p: Vector3 = d.prev.lerp(d.pos, part if slow == 0 else (slow_k + part) / SLOW_BY)      # one slow step is spread over its passes
 		d.node.position = Vector3(p.x - ORIGIN.x, p.z + FLOOR, p.y - ORIGIN.y)
-		if frozen > 0 and d.since == 0:   # it trembles under the blow while everything stands
+		if frozen > 0 and d.get("stop", false):   # it trembles under the blow while everything stands
 			d.node.position += Vector3(cos(d.face), 0, -sin(d.face)) * (0.8 if frozen % 2 else -0.8)
 		d.node.rotation.y = d.face
 		_draw_foe(d, p)
@@ -743,7 +748,10 @@ func _strike() -> void:
 		else:
 			_act(d, "Hit")
 		if feel.hit:                      # seen during the freeze: struck shape, flash, sparks
+			d.stop = true
+			only_two = true
 			_struck_look(d)
+			_turn_white(d)
 			if burning:
 				d.burn = BURNS
 				d.fire_at = world.to_global(Vector3(d.pos.x - ORIGIN.x, FLOOR + d.pos.z, d.pos.y - ORIGIN.y))
@@ -767,8 +775,50 @@ func _physics_process(dt: float) -> void:
 		if not testing and feel.early:    # a tap during the freeze is not lost
 			var b := _buttons()
 			_note(b[0], b[1])
+		if only_two and slow == 0 and down_t < 0: _move_foes()
+		if testing and OS.get_environment("LANDSTALKER_GODOT_STOPS") != "": print("stop: %d left, %s" % [frozen, " ".join(foes.map(func(d): return "%s%s %.1f (%.1f %.1f)" % ["*" if d.get("stop", false) else "", d.act, d.f, d.pos.x, d.pos.y]))])      # test aid: who stands in the stop of a blow, who goes on
+		if frozen == 0: _stop_over()
 		return
 	super(dt)
+
+func _stop_over() -> void:
+	only_two = false
+	for d in foes: d.stop = false
+
+# The white shape of a struck enemy: a thin layer over its own materials (material_overlay), so it is the same for every model.  Slimes sway in a shader of their own, they turn white there.
+const WHITE_CODE := """
+shader_type spatial;
+render_mode unshaded, blend_mix, cull_back, depth_draw_never, shadows_disabled, fog_disabled;
+uniform float flash_amount = 0.0;
+void fragment() {
+	ALBEDO = vec3(1.0);
+	ALPHA = flash_amount;
+}
+"""
+static var white_shader: Shader
+func _turn_white(d: Dictionary) -> void:
+	if d.get("node") == null: return
+	d.white = 1.0
+	if d.get("seen") is MeshInstance3D: return
+	if not d.has("white_mat"):
+		if white_shader == null:
+			white_shader = Shader.new()
+			white_shader.code = WHITE_CODE
+		d.white_mat = ShaderMaterial.new()
+		d.white_mat.shader = white_shader
+	d.white_on = d.node.find_children("*", "MeshInstance3D", true, false)
+	for m in d.white_on: m.material_overlay = d.white_mat
+	d.white_mat.set_shader_parameter("flash_amount", WHITE_AT)
+
+func _fade_white(d: Dictionary, dt: float) -> void:
+	if d.get("white", 0.0) <= 0.0: return
+	if not d.get("stop", false): d.white = maxf(0.0, d.white - dt / WHITE)
+	if d.get("seen") is MeshInstance3D:
+		Slime.tune(d.seen, "flash", 0.85 * d.white)
+		return
+	d.white_mat.set_shader_parameter("flash_amount", WHITE_AT * d.white)
+	if d.white <= 0.0:
+		for m in d.white_on: if is_instance_valid(m): m.material_overlay = null
 
 func _fell(d: Dictionary) -> void:
 	_act(d, "Burst")
@@ -831,7 +881,7 @@ func _aimed(reach := 56.0) -> Dictionary:
 	return who
 
 func _hurt(d: Dictionary) -> bool:
-	if safe > 0 or leaving != "" or walk_left > 0 or _untouchable():
+	if safe > 0 or leaving != "" or walk_left > 0 or _untouchable() or frozen > 0 and only_two:      # while he stands in the stop of his own blow nobody else gets him
 		return false
 	var power := _power(d)
 	health = maxi(0, health - roundi((power + dice.randi_range(0, 95) * power / 256) * _armour_share()))
@@ -843,6 +893,9 @@ func _hurt(d: Dictionary) -> bool:
 	hurt_f = 0.0
 	hurt_push = Vector2(pos.x - d.pos.x, pos.y - d.pos.y).normalized() * 16.0
 	_play("hurt")
+	if feel.hit and d.has("since"):
+		d.stop = true
+		only_two = true
 	_blow(4, 0.09, 0.6, 0.8, 0.22)
 	_show_hearts()
 	if testing:

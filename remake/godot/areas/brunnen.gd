@@ -157,6 +157,7 @@ func _trembles() -> void:
 	_quake()
 	tremor = STILL
 	frozen = STILL                        # training.gd: nothing moves
+	only_two = false
 
 func _update_camera() -> void:
 	super()

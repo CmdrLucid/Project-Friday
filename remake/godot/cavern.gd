@@ -323,6 +323,7 @@ func _screen(q: Dictionary) -> void:     # a wall of rough rock: side of the roo
 		var o2 := rough.get_noise_3d(u + 300.0, v, d * 40.0)
 		var near := 1.0
 		if ridge: near = smoothstep(0.0, 12.0, minf(u - q.a, q.b - u))
+		if q.has("lintel"): near = 0.0      # small pieces side by side: no swelling, else their edges gape
 		for w in q.holes: near = minf(near, smoothstep(0.0, 26.0, maxf(absf(u - w[0]) - w[1] * 0.5 - 6.0, v - w[2] - 50.0)))      # at an opening it is even
 		var x: float = q.plane - into * (3.0 + d * thick + (k * d if lump else 0.0)) + into * o * swell * near
 		if int(q.joined) == 1 and not ridge and d < 0.5: x = q.plane + into * (1.0 + 2.0 * (o + 1.0) * near)      # wholly before the side of the next room's floor: they cut through each other and flickered (149)

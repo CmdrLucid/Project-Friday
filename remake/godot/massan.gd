@@ -2018,9 +2018,11 @@ func _lift_camera(dt: float) -> void:
 	elif absf(floor_z - pos.z) > 60.0 or pos.z < floor_z - 20.0: floor_z = pos.z
 	var far := absf(floor_z - cam_z)
 	cam_z = lerpf(cam_z, floor_z, clampf(dt * (4.0 + 5.0 * smoothstep(14.0, 48.0, far)), 0.0, 1.0))
+# Seconds of quiet run-up in a sound of the original: left out, so what is heard falls together with what is seen (user 2026-12-28: 'Der Effekt sollte mit dem getroffen Soundeffekt synchron laufen'; measured: $67 is loud only after 50 ms)
+const RUN_UP := {"foe_hit": 0.048, "clang": 0.010}
 func _play(name: String) -> void:
 	if sfx.has(name):
-		sfx[name].play()
+		sfx[name].play(RUN_UP.get(name, 0.0))
 
 # ---- camera and input --------------------------------------------------------------------------------------------
 var stir := 0.0                         # how much he stirs the flowers, dies away after he stops
