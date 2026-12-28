@@ -33,6 +33,8 @@ General project lessons stay in `landstalker/docs/LESSONS.md`.
 - Locks that run over the crown to a knot need their own facing direction in the MIDDLE of their way; facing the brow, they turn dark at the back of the head.
 - No gap between locks may show the cap below in ANOTHER colour: on the old woman it read as the headscarf still lying under the hair (user 2026-12-28). Cap in the middle colour of the hair, locks close.
 - Take the OLD CAP OUT before cutting new hair (shopkeeper, user 2026-12-28: 'die neue Frisur sitzt auf der alten Frisur'): its edge shows below the new locks and they sit like a hat. The locks grow out of the skin at the hairline; only a thin cap made from the skin itself lies below. A lock that goes round more than half the head needs `outward()` in `recipes/tamaki/haar.py` instead of one fixed facing direction.
+- Grey spots in a cloth of two layers are usually not holes: the inner layer lies too close and comes through. Probe with a ray what lies there before filling anything (Lara's train, 2026-12-28); push the inner layer in.
+- Steel that hangs on cloth must not take the bones of the nearest cloth point, it creases: give every row of the plate ONE smooth mean of the bones round it (`plates` in `recipes/tamaki/haar.py`).
 - Hair ornaments (hoop, band) are laid on AFTER the hair: measure the hair along the band, press the hair in under it, fill the hair in front of it, let the ends taper away behind the ears; a free arch floats.
 - One people, one ear: Nigel and Lara share the shape (leaf with a rosy inside). Take it from his model.
 - A head in the old large proportions among the new ones looks wrong whatever its hair is: bring the head to size first, then cut the hair.

@@ -42,6 +42,48 @@ def cut_keeper(lock,cap):      # every lock grows out of the skin at the hairlin
    for h,up,w,t in ((0,-.10,.60,.20),(.18,.14,1.02,.28),(.55,.24,1.16,.32),(1,.30,.98,.34)):u=(np.sin((1-h)*om)*a+np.sin(h*om)*b)/np.sin(om);path.append((*H.at(u,up),w,t))
    q=np.array(path[-1][:3]);path+=[(q[0]*.92,q[1]-1.8*l,q[2]-.35,.74,.32),(q[0]*.95,q[1]-3.4*l,q[2]-.5,.38,.24),(q[0]*1.05,q[1]-4.6*l,q[2]-.8,.014,.012)]
    lock(path,outward(path,24),B=9,L=24,tone=-.12+.03*(k%2),shine=.30)
+def cut_soldier(lock,cap):      # what shows of his hair below the helmet: short ends in the nape and before the ears
+ H=Head(cap)
+ for k,az in enumerate(np.linspace(1.72,4.56,10)):
+  a=ray(az,1.2);r=np.array([np.sin(az),0,np.cos(az)]);side=np.array([np.cos(az),0,-np.sin(az)])*np.sign(np.pi-az+1e-6);p1=H.at(ray(az,1.42),-.42);p2=H.at(ray(az,1.74),.12);low=23.1+.5*(k%2)+.6*abs(np.sin(az))**3;path=[(*H.at(a,-.8),.6,.25),(*p1,1.0,.34),(*p2,1.02,.42),(*(p2*[1,0,1]*.97+[0,(p2[1]+low)/2,0]+side*.12),.70,.36),(*(p2*[1,0,1]*1.0+[0,low,0]+side*.5),.013,.012)];lock(path,outward(path,16),B=9,L=16,tone=-.04+.06*(k%2),shine=.45)
+ for s in (-1,1):
+  for z,l,w in ((2.5,24.1,.66),(1.2,25.3,.8)):path=[(s*3.5,28.6,z-.1,.5,.2),(s*3.92,27.4,z,w,.28),(s*4.16,26.2,z+.05,w*.95,.32),(s*4.16,(26.2+l)/2,z+.05,w*.6,.26),(s*4.08,l-.4,z+.2,.012,.011)];lock(path,(s,.05,.25),B=8,L=13,tone=-.02,shine=.42)
+def plates(P,cloth,J,W):      # four plates of steel over the thighs, front and behind, as the sprite has them; they lie on the skirt of the tunic and take its bones
+ r_=np.hypot(P[cloth,0],P[cloth,2]+.4);A_=np.arctan2(P[cloth,0],P[cloth,2]+.4);out=[]
+ def rad(f,y):w=np.exp(-((A_-f+np.pi)%(2*np.pi)-np.pi)**2/.045-((P[cloth,1]-y)/.8)**2)+1e-9;return (r_*w).sum()/w.sum()
+ for f0 in(.47,-.47,np.pi-.47,np.pi+.47):
+  nu,nv=11,9;G=np.zeros((nv,nu,3));ed=[]
+  def pt(u,v,up):
+   f=f0+u*.40*(1.0+.12*v);y=11.35-(3.9-1.25*abs(u)**2.4)*v;R=rad(f,y)+.36+up;return np.array([R*np.sin(f),y,-.4+R*np.cos(f)])
+  for a,v in enumerate(np.linspace(0,1,nv)):
+   for b_,u in enumerate(np.linspace(-1,1,nu)):G[a,b_]=pt(u,v,.20*(1-u*u)*np.sin(np.pi*(.15+.8*v)))
+  T=[];V=G.reshape(-1,3)
+  for a in range(nv-1):
+   for b_ in range(nu-1):q=a*nu+b_;T+=[(q,q+nu,q+nu+1),(q,q+nu+1,q+1)]
+  out.append((V,np.array(T),0))
+  ring=[pt(-1,v,.03) for v in np.linspace(0,1,9)]+[pt(u,1,.03) for u in np.linspace(-1,1,11)[1:]]+[pt(1,v,.03) for v in np.linspace(1,0,9)[1:]]+[pt(u,0,.03) for u in np.linspace(1,-1,9)[1:-1]];ring=np.array(ring);n=len(ring);t=unit(np.roll(ring,-1,0)-np.roll(ring,1,0));o=unit(ring*[1,0,1]+[0,0,.4]);o=unit(o-t*(o*t).sum(1)[:,None]);c=np.cross(t,o);B=7;V=[]
+  for k in range(B):V.append(ring+.17*np.cos(2*np.pi*k/B)*o+.17*np.sin(2*np.pi*k/B)*c)
+  V=np.concatenate(V);T=[]
+  for k in range(B):
+   for q in range(n):a=k*n+q;b_=k*n+(q+1)%n;c_=((k+1)%B)*n+q;d=((k+1)%B)*n+(q+1)%n;T+=[(a,b_,d),(a,d,c_)]
+  out.append((V,np.array(T),1))
+ res=[]
+ for V,T,m_ in out:
+  u,v,w=V[T].transpose(1,0,2);nf=np.cross(v-u,w-u)
+  mid=V.mean(0)*[1,1,1] if m_ else np.array([0,9.,-.4]);
+  if m_==0 and (nf*(V[T].mean(1)-mid)*[1,0,1]).sum()<0:T=T[:,::-1];nf=-nf
+  N_=np.zeros_like(V)
+  for i in T.T:np.add.at(N_,i,nf)
+  N_=unit(N_)
+  if m_:      # a closed ring: normals away from its own middle line
+   c0=V.reshape(7,-1,3).mean(0);away=V-np.tile(c0,(7,1))
+   if (N_*away).sum()<0:N_=-N_;T=T[:,::-1]
+  full=np.zeros((len(cloth),int(J.max())+1));[np.add.at(full,(np.arange(len(cloth)),J[cloth,c]),W[cloth,c]) for c in range(4)]      # steel does not crease: every point takes the smooth mean of the bones of the cloth round it, across the plate the same
+  ang=np.arctan2(V[:,0],V[:,2]+.4);m0=np.arctan2(np.sin(ang).mean(),np.cos(ang).mean());JJ=[];WW=[]
+  for x in V:
+   mid_=np.array([3.9*np.sin(m0),x[1],-.4+3.9*np.cos(m0)]);k=np.exp(-((P[cloth]-mid_)**2*[1,1.4,1]).sum(1)/1.6);v=(full*k[:,None]).sum(0)/k.sum();o=np.argsort(-v)[:4];JJ.append(o);WW.append(v[o]/v[o].sum())
+  res.append((V,N_,T,np.array(JJ).astype(J.dtype),np.array(WW,'f'),m_))
+ return res
 def cut_lara(lock,cap):      # before the hoop one big sweep from her left over the brow to her right, its end flicks out; behind the hoop LONG hair over the shoulders down to the middle of the back (user 2026-12-28: 'Lara hat lange Haare')
  H=Head(cap);t=(1.9,31.6,1.7)
  for k,a in enumerate(np.linspace(-.80,.80,6)):      # what lies between the hoop and the fringe, drawn forward from under it; without it a hollow showed there
@@ -60,6 +102,7 @@ def cut_lara(lock,cap):      # before the hoop one big sweep from her left over 
  for az in np.linspace(1.9,4.38,6):comb(lock,H,ray(az,.12),ray(az,1.25),1.25,.5,.62,.02,.30,((0,.4),(.2,.95),(.55,1),(.85,.6),(1,.02)))
 K_={'Old_Woman':dict(points=6536,remove=(20,37,41,46,71,73,75,77,78,60),skull=59,line=lambda az:25.7-4.1*smooth(.45,1.5,abs(az)),head=(22.6,.85,.90,.86,.45),c=([.105,.130,.130],[.330,.400,.395],[.600,.680,.670],[.95,.98,.97]),glint=.5,cut=cut_old),
     'Shopkeeper':dict(points=23300,remove='mop',skull=137,line=lambda az:30.55-1.3*smooth(.55,1.05,abs(az))-2.9*smooth(1.05,1.45,abs(az))-2.2*smooth(1.6,2.0,abs(az)),head=(26.1,1.07,1.08,1.05,.0),c=([.026,.010,.003],[.098,.041,.012],[.205,.095,.030],[.52,.29,.14]),glint=.55,cut=cut_keeper),
+    'Soldier':dict(points=14638,remove=(38,),skull=60,line=lambda az:29.0-1.2*smooth(.6,1.0,abs(az))-3.6*smooth(1.15,1.5,abs(az))-.6*smooth(1.7,2.2,abs(az)),head=(25.15,1.07,1.02,1.05,.0),c=([.026,.010,.003],[.105,.043,.013],[.210,.096,.032],[.50,.28,.13]),glint=.45,cut=cut_soldier,tall=1.05),
     'Lara':dict(points=12454,remove=(7,8,12,16,17,20,21,26,29,33,38,40,47,48,49,51,53,57,60,62,63,68,69,75,78,79,81,83,87,88,91,92,93,94,95,96,98,101),cap=55,dye=(.70,.74,.80),hoop=(108,109,112),ears=(9,18,103,114),lips=(42,43,50),head=(27.5,.605,.61,.58,.0),c=([.012,.060,.220],[.050,.235,.660],[.180,.480,.900],[.72,.90,1.]),glint=.6,cut=cut_lara)}
 def best(u):      # where in its column of the palette a colour is fullest
  import io;from PIL import Image
@@ -74,10 +117,20 @@ for who in sys.argv[1:]:
  rem=K['remove']
  if 'hoop' in K:rem=(*rem,*K['hoop'],*K['ears'])
  if rem=='mop':rem=[k for k,q in enumerate(gr) if 70<=len(q)<=100 and P[q][:,1].max()>28.9 and names[np.bincount(J[q,0]).argmax()] in('Head','Mane') and round(float(np.median(uv[q,0])),2) in(.36,.74,.77,.39,.41,.42)]+[83]      # with the old cap
- remove=np.isin(which,rem);keep=~remove;faces=(keep.cumsum()-1)[F[keep[F].all(1)]];C=np.ones_like(P);Q=P.copy()
+ dy=ey-26.1      # the proportions of the new look (mann.py): smaller head on the same shoulders, narrower jaw, the nose drawn in, the body a little slimmer
+ def fit(q):return (q-[0,21.0+dy,.3])*[.80,.82,.79]+[0,21.15+dy,.30]
+ def shape(q):
+  x,y,z=q.T;x=x.copy();y=y-dy;z=z.copy();a=abs(x);nose=np.exp(-(a/1.15)**4)*np.exp(-((y-25.0)/1.35)**4)*smooth(4.5,5.0,z);z-=nose*.42*np.maximum(0,z-4.75);x*=1-.16*nose;x*=1-.115*smooth(25.6,21.8,y)*smooth(-2.5,1.5,z);return np.column_stack([x,y+dy,z])
+ def slim(q):x,y,z=q.T;w=.045+.03*smooth(8,17,y);return np.column_stack([x*(1-w),y,z*(1-w)])
+ def resize(Q,N,J):
+  hd=np.isin(J[:,0],[names.index(n) for n in('Head','Lids','Mane') if n in names])[:,None];f=lambda q:np.where(hd,fit(shape(q)),slim(q));jac=np.stack([(f(Q+e)-f(Q-e))/.002 for e in .001*np.eye(3)],1);return f(Q),unit(np.linalg.solve(jac+1e-9*np.eye(3),N[:,:,None])[:,:,0])
+ more=list(m['primitives'][1:]);remove=np.isin(which,rem);keep=~remove;faces=(keep.cumsum()-1)[F[keep[F].all(1)]];C=np.ones_like(P);Q=P.copy()
  exec(DUKE[DUKE.index('def packed('):DUKE.index('body=packed(')])
  if 'cap' in K:capm=which==K['cap'];C[capm]=K['dye'];capp=P[capm]
  else:capp=P[(which==K['skull'])&(P[:,1]>ey-2.2)]*[1.05,1.02,1.05]
+ if who=='Lara':      # her white cloth is two layers thick, the inner one lay so close that it came through as grey spots: it goes further in
+  for q in gr:
+   if len(q) in(1251,242,329):inn=q[abs(uv[q,1]-.467)<.004];Q[inn]-=N[inn]*.20
  if 'lips' in K:      # her mouth wider and a little fuller (user 2026-12-28), laid on the round of the face again
   from scipy.interpolate import LinearNDInterpolator as LN
   sk=gr[56];sk=sk[(P[sk,2]>1.2)&(P[sk,1]<27)&(N[sk,2]>0)];_,o_=np.unique(P[sk][:,:2].round(3),axis=0,return_index=True);sf=LN(P[sk[o_]][:,:2],P[sk[o_],2]);l=np.isin(which,K['lips']);q=P[l];m_=np.median(q[:,1]);nx=q[:,0]*1.46;ny=m_+(q[:,1]-m_)*1.30+.075*(nx/.85)**2;dz=q[:,2]-sf(q[:,0],q[:,1]);nz=sf(nx,ny)+dz+.012;assert np.isfinite(nz).all();Q[l]=np.c_[nx,ny,nz]
@@ -85,16 +138,8 @@ for who in sys.argv[1:]:
   s=gr[11];uv=uv.copy();loc=np.full(len(P),-1);key=np.unique(np.round(P[s]*500).astype(int),axis=0,return_inverse=True)[1].ravel();loc[s]=key;T_=loc[F[np.isin(F[:,0],s)]];E_=np.concatenate([T_[:,[0,1]],T_[:,[1,2]],T_[:,[2,0]]]);n_=key.max()+1;v=np.bincount(key,uv[s,1],n_)/np.bincount(key,minlength=n_);d_=np.bincount(E_.ravel(),minlength=n_).clip(1)
   for _ in range(40):v=.4*v+.6*(np.bincount(E_[:,0],v[E_[:,1]],n_)+np.bincount(E_[:,1],v[E_[:,0]],n_))/d_
   uv[s,1]=v[key];lo,hi=np.unique(uv[s,0].round(3))[:2];q=s[abs(uv[s,0]-hi)<.002];uv[q,0]=lo      # its light hem was coloured point by point and ran in steps
-  # the proportions of the new look (mann.py): smaller head on the same shoulders, narrower jaw, the nose drawn in, a goatee that ends in a point
-  hd=np.isin(J[:,0],[names.index(n) for n in('Head','Lids','Mane')])
-  def shape(q):
-   q=q.copy();x,y,z=q.T;x=x.copy();y=y.copy();z=z.copy();a=abs(x);front=smooth(.6,3.4,z)
-   nose=np.exp(-(a/1.15)**4)*np.exp(-((y-25.0)/1.35)**4)*smooth(4.5,5.0,z);z-=nose*.42*np.maximum(0,z-4.75);x*=1-.16*nose
-   x*=1-.115*smooth(25.6,21.8,y)*smooth(-2.5,1.5,z);return np.column_stack([x,y,z])
-  def fit(q):q=shape(q);return (q-[0,21.0,.3])*[.80,.82,.79]+[0,21.15,.30]
-  def slim(q):x,y,z=q.T;w=.045+.03*smooth(8,17,y);return np.column_stack([x*(1-w),y,z*(1-w)])
   goat=which==105;gy=P[goat,1];low=smooth(22.3,21.4,gy);Q[goat,0]*=1-.50*low;Q[goat,1]-=.75*low*np.exp(-(P[goat,0]/1.1)**2);Q[goat,0]*=.90
-  Q0=Q.copy();Q=np.where(hd[:,None],fit(Q0),slim(Q0));jac=np.stack([(np.where(hd[:,None],fit(Q0+e),slim(Q0+e))-np.where(hd[:,None],fit(Q0-e),slim(Q0-e)))/.002 for e in .001*np.eye(3)],1);N=unit(np.linalg.solve(jac+1e-9*np.eye(3),N[:,:,None])[:,:,0])
+ if who in('Shopkeeper','Soldier'):Q,N=resize(Q,N,J)
  body=packed(Q[keep],N[keep],C[keep],J[keep],W[keep],faces,0,uv[keep])
  k=DUKE.index('pts=[];cols=[];tri=[]');code=DUKE[k:DUKE.index('for s in [-1,1]:',k)];c=[str(v) for v in K['c']]
  exec(code.replace('[.025,.036,.074]',c[0]).replace('[.128,.162,.235]',c[1]).replace('[.413,.51,.63]',c[2]).replace('[.88,.925,1]',c[3]).replace('glint=.89','glint=%g'%K['glint']))
@@ -108,7 +153,7 @@ for who in sys.argv[1:]:
  P2=small(np.array(pts));F2=np.array(tri);col2=np.array(cols)
  if 'skull' in K:      # a cap under the locks, taken from the skin itself, so that no scalp shows between them
   s=which==K['skull'];az=np.arctan2(P[:,0],P[:,2]-.4);ok=s&(P[:,1]>K['line'](az));f=F[ok[F].all(1)];ids=np.unique(f);o=len(P2);nn=np.zeros(len(P),int);nn[ids]=np.arange(len(ids))+o;P2=np.vstack([P2,P[ids]+N[ids]*.30]);F2=np.vstack([F2,nn[f]]);col2=np.vstack([col2,np.tile(np.array(K['c'][1])*.9,(len(ids),1))])
- if who=='Shopkeeper':P0=P2.copy();P2=(P2-[0,21.0,.3])*[.80,.82,.79]+[0,21.15,.30]
+ if who in('Shopkeeper','Soldier'):P0=P2.copy();P2=fit(P2)
  else:P0=P2
  u,v,w=P2[F2].transpose(1,0,2);nf=unit(np.cross(v-u,w-u));N2=np.zeros_like(P2)
  for i in F2.T:np.add.at(N2,i,nf)
@@ -136,4 +181,9 @@ for who in sys.argv[1:]:
    base=np.array([2.75,24.45,1.55]);R_=(A[ids]-base)*[1.18,1.0,1.08]+base+[.36,2.55,-.62];Rn=unit(B_[ids]/[1.18,1.0,1.08])
    for sx_ in(1,-1):
     V=R_*[sx_,1,1];Nn=Rn*[sx_,1,1];TT=T if sx_>0 else T[:,::-1];bo=np.zeros((cnt,4),np.uint8);bo[:,0]=names.index('Head');we=np.zeros((cnt,4),'f');we[:,0]=1;prims.append(packed(V,Nn,np.tile(tint,(cnt,1)),bo,we,TT,0,np.tile(euv,(cnt,1))))
+ for q in more:      # his steel, brought to size with him
+  t=q['attributes'];Q3,N3=resize(g.get(t['POSITION']).astype(float),g.get(t['NORMAL']).astype(float),g.get(t['JOINTS_0']));prims.append(packed(Q3,N3,np.ones_like(Q3),g.get(t['JOINTS_0']),g.get(t['WEIGHTS_0']),g.get(q['indices']).reshape(-1,3),q['material'],g.get(t['TEXCOORD_0'])))
+  if who=='Soldier':
+   for V,Nn,T,Jn,Wn,rim in plates(P,gr[33],J,W):Q4,N4=resize(V,Nn,Jn);prims.append(packed(Q4,N4,np.ones_like(V),Jn,Wn,T,q['material'],np.tile([.73,.20] if rim else [.34,.41],(len(V),1))))
+ if 'tall' in K:r_=j['scenes'][0]['nodes'][0];j['nodes'][r_]['scale']=[K['tall']]*3
  m['primitives']=prims;print(who,sum(g.get(t['indices']).size//3 for t in m['primitives']),'triangles, height',round(float(max(P2[:,1].max(),Q[keep][:,1].max())),2),'before',round(float(P[:,1].max()),2),'gone',len(rem));g.save(who+'.glb')

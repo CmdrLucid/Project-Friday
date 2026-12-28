@@ -8,7 +8,8 @@ SPEC={'Man':dict(face=(2053,2060,2064),eye=24.45,mouth=22.15,deep=1,y=22.75,s=1.
  'Woman':dict(face=(1918,1925),eye=24.95,mouth=22.35,deep=1,y=22.95,s=1.0,a=(.8,2.2),out=.28,fwd=.17,up=0,back=0),
  'Child':dict(face=(3102,),eye=16.6,mouth=14.9,deep=.5,y=15.4,s=.9,a=(.8,2.),out=0,fwd=0,up=0,back=0,tall=64/3,round=1),      # round cheeks stay; only the bands of light on cheek and neck go
  'Lara':dict(face=(639,),eye=27.5,mouth=25.7,deep=.8,y=26.5,s=.6,a=(.5,1.4),out=0,fwd=0,up=0,back=0,k=.61),
- 'Keeper':dict(face=(3102,),eye=26.1,mouth=23.2,deep=.4,y=24.7,s=1.,a=(.8,2.2),out=0,fwd=0,up=0,back=0,round=1),
+ 'Soldier':dict(face=(3102,),eye=24.38,mouth=21.9,deep=.5,y=23.2,s=.9,a=(.8,2.2),out=0,fwd=0,up=0,back=0,round=1,k=.8),
+ 'Keeper':dict(face=(3102,),k=.8,eye=25.33,mouth=23.0,deep=.4,y=24.1,s=1.,a=(.8,2.2),out=0,fwd=0,up=0,back=0,round=1),
  'Duke':dict(face=(739,),eye=29.75,mouth=27.35,deep=.35,y=26.75,s=1.0,a=(.8,2.2),out=.20,fwd=.12,up=.75,back=.75,neck=0,skin=739,collar=[(24.45,2.2,2.85,1.8,-.42,0),(24.95,2.12,2.52,1.76,-.42,0),(25.45,2.05,2.26,1.72,-.42,.05),(25.95,2.02,2.12,1.7,-.42,.15),(26.1,1.97,2.06,1.65,-.42,.15),(26.06,1.88,1.97,1.56,-.42,.15),(25.5,1.82,1.9,1.5,-.42,.05)],
         rings=[(22.6,2.05,1.55,1.6,-.55,0),(23.6,1.95,1.70,1.6,-.52,0),(24.4,1.84,1.78,1.58,-.48,.1),(25.1,1.76,1.66,1.55,-.44,.45),(25.8,1.72,1.55,1.52,-.40,.85),(26.6,1.66,1.45,1.5,-.36,1),(27.4,1.55,1.35,1.4,-.32,1)]),
  'Kayla':dict(face=(715,),eye=29.45,mouth=27.1,deep=.6,y=27.75,s=.92,a=(.7,1.9),out=.20,fwd=.12,up=0,back=0)}
@@ -131,5 +132,5 @@ def work(kind,who,src,dst,rescale):
 if __name__=='__main__':
  import sys
  L=Path.home()/'Project-Friday-Test/lktest';O=Path('neu');O.mkdir(exist_ok=True)
- T={**{q:('Man',Path(q+'.glb'),1) for q in('Man_Brown','Man_Blue','Sailor','Cook')},'Man_Red':('Man',Path('vor/Man_Red.glb'),1),'Woman_Red':('Woman',L/'dorf_mix04/Woman_Red.glb',0),'Lara':('Lara',Path('Lara.glb'),0),'Shopkeeper':('Keeper',Path('Shopkeeper.glb'),0),'Boy':('Child',Path('Boy.glb'),1),'Girl':('Child',Path('Girl.glb'),1),'Woman_Blond':('Woman',Path('Woman_Blond.glb'),1),'Woman_Brown':('Woman',Path('Woman_Brown.glb'),1),'Duke':('Duke',Path('vor/Duke.glb'),1),'Kayla':('Kayla',L/'kayla_mix02/Kayla.glb',0),'Kayla_Bath':('Kayla',L/'kayla_bad_mix01/Kayla_Bath.glb',0)}
+ T={**{q:('Man',Path(q+'.glb'),1) for q in('Man_Brown','Man_Blue','Sailor','Cook')},'Man_Red':('Man',Path('vor/Man_Red.glb'),1),'Woman_Red':('Woman',L/'dorf_mix04/Woman_Red.glb',0),'Lara':('Lara',Path('Lara.glb'),0),'Soldier':('Soldier',Path('Soldier.glb'),0),'Shopkeeper':('Keeper',Path('Shopkeeper.glb'),0),'Boy':('Child',Path('Boy.glb'),1),'Girl':('Child',Path('Girl.glb'),1),'Woman_Blond':('Woman',Path('Woman_Blond.glb'),1),'Woman_Brown':('Woman',Path('Woman_Brown.glb'),1),'Duke':('Duke',Path('vor/Duke.glb'),1),'Kayla':('Kayla',L/'kayla_mix02/Kayla.glb',0),'Kayla_Bath':('Kayla',L/'kayla_bad_mix01/Kayla_Bath.glb',0)}
  for n in sys.argv[1:] or T:k,s,r=T[n];work(k,n,s,O/(n+'.glb'),r)
