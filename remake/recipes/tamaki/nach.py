@@ -5,7 +5,8 @@ exec(Path('../duke_mix03/duke.py').read_text().split('orig=root')[0])
 #            cheeks: height, spread, from, to (beside the middle), out, forward | head: up, back | face part (points) and old neck (points)
 SPEC={'Man':dict(face=(2053,2060,2064),eye=24.45,mouth=22.15,deep=1,y=22.75,s=1.05,a=(.8,2.3),out=.30,fwd=.20,up=-.10,back=.55,neck=57,
         rings=[(18.5,2.30,1.75,1.75,-.55,0),(19.4,2.16,2.10,1.72,-.52,0),(20.1,2.02,2.12,1.66,-.46,.12),(20.75,1.90,1.92,1.62,-.38,.42),(21.4,1.84,1.72,1.60,-.30,.78),(22.2,1.82,1.60,1.60,-.24,1),(23.2,1.7,1.5,1.5,-.2,1)]),
- 'Woman':dict(face=(1918,),eye=24.95,mouth=22.35,deep=1,y=22.95,s=1.0,a=(.8,2.2),out=.28,fwd=.17,up=0,back=0),
+ 'Woman':dict(face=(1918,1925),eye=24.95,mouth=22.35,deep=1,y=22.95,s=1.0,a=(.8,2.2),out=.28,fwd=.17,up=0,back=0),
+ 'Child':dict(face=(3102,),eye=16.6,mouth=14.9,deep=.5,y=15.4,s=.9,a=(.8,2.),out=0,fwd=0,up=0,back=0,tall=64/3,round=1),      # round cheeks stay; only the bands of light on cheek and neck go
  'Duke':dict(face=(739,),eye=29.75,mouth=27.35,deep=.35,y=26.75,s=1.0,a=(.8,2.2),out=.20,fwd=.12,up=.75,back=.75,neck=0,skin=739,collar=[(24.45,2.2,2.85,1.8,-.42,0),(24.95,2.12,2.52,1.76,-.42,0),(25.45,2.05,2.26,1.72,-.42,.05),(25.95,2.02,2.12,1.7,-.42,.15),(26.1,1.97,2.06,1.65,-.42,.15),(26.06,1.88,1.97,1.56,-.42,.15),(25.5,1.82,1.9,1.5,-.42,.05)],
         rings=[(22.6,2.05,1.55,1.6,-.55,0),(23.6,1.95,1.70,1.6,-.52,0),(24.4,1.84,1.78,1.58,-.48,.1),(25.1,1.76,1.66,1.55,-.44,.45),(25.8,1.72,1.55,1.52,-.40,.85),(26.6,1.66,1.45,1.5,-.36,1),(27.4,1.55,1.35,1.4,-.32,1)]),
  'Kayla':dict(face=(715,),eye=29.45,mouth=27.1,deep=.6,y=27.75,s=.92,a=(.7,1.9),out=.20,fwd=.12,up=0,back=0)}
@@ -17,7 +18,7 @@ def skin(P,N,F,ids,S):      # The face was full of small dents, each caught a sh
  cnt=np.bincount(E.ravel(),minlength=n)[:,None].clip(1);avg=lambda A:np.column_stack([np.bincount(E[:,0],A[E[:,1],k],n)+np.bincount(E[:,1],A[E[:,0],k],n) for k in range(3)])/cnt
  p=mean(P[ids]);x,y,z=p.T;a=abs(x);up=S['up'];z=z+S['back']
  eye=np.exp(-((a-1.4)/1.25)**4-((y-S['eye']-up)/.95)**4);nose=np.exp(-(a/.95)**4)*smooth(S['mouth']+up-.1,S['mouth']+up+.4,y)*smooth(S['eye']+up+1.3,S['eye']+up+.5,y);mouth=np.exp(-(a/1.25)**4-((y-S['mouth']-up)/.55)**4);chin=np.exp(-(a/.8)**4-((y-S['mouth']-up+.8)/.6)**4)*.6
- edge=np.bincount(np.concatenate([T[:,0],T[:,1],T[:,2]]),minlength=n);m=(np.clip(1-eye-nose-mouth-chin,0,1)*smooth(-.6,.6,z))[:,None]
+ edge=np.bincount(np.concatenate([T[:,0],T[:,1],T[:,2]]),minlength=n);m=(np.clip(1-eye-nose-mouth-chin,0,1)*(1 if S.get('round') else smooth(-.6,.6,z)))[:,None]
  q=p.copy()
  for _ in range(14):q+=.5*S['deep']*m*(avg(q)-q)
  d=q-p;u,v,w=q[T].transpose(1,0,2);f=np.cross(v-u,w-u);M=np.zeros_like(q)
@@ -117,7 +118,7 @@ def work(kind,who,src,dst,rescale):
  if rescale:
   def measure(obj):
    tmp=copy.deepcopy(obj);tmp.save=lambda path:None;pose(tmp,who,'');y=np.concatenate([tmp.get(t['attributes']['POSITION'])[:,1] for m in tmp.j['meshes'] for t in m['primitives']]);return float(y.max()-y.min())
-  r=j['scenes'][0]['nodes'][0];s=j['nodes'][r].get('scale',[1,1,1]);h=measure(g);j['nodes'][r]['scale']=[v*32/h for v in s];print('  hoehe',round(h,2),'->',round(measure(g),3))
+  r=j['scenes'][0]['nodes'][0];s=j['nodes'][r].get('scale',[1,1,1]);h=measure(g);j['nodes'][r]['scale']=[v*S.get('tall',32)/h for v in s];print('  hoehe',round(h,2),'->',round(measure(g),3))
  g.save(dst);a,c=Glb(src),Glb(dst)
  assert [q['name'] for q in a.j['animations']]==[q['name'] for q in c.j['animations']] and a.j['skins'][0]['joints']==c.j['skins'][0]['joints']
  for m in c.j['meshes']:
@@ -127,5 +128,5 @@ def work(kind,who,src,dst,rescale):
 if __name__=='__main__':
  import sys
  L=Path.home()/'Project-Friday-Test/lktest';O=Path('neu');O.mkdir(exist_ok=True)
- T={**{q:('Man',Path(q+'.glb'),1) for q in('Man_Brown','Man_Blue','Sailor','Cook')},'Man_Red':('Man',Path('vor/Man_Red.glb'),1),'Woman_Red':('Woman',L/'dorf_mix04/Woman_Red.glb',0),'Duke':('Duke',Path('vor/Duke.glb'),1),'Kayla':('Kayla',L/'kayla_mix02/Kayla.glb',0),'Kayla_Bath':('Kayla',L/'kayla_bad_mix01/Kayla_Bath.glb',0)}
+ T={**{q:('Man',Path(q+'.glb'),1) for q in('Man_Brown','Man_Blue','Sailor','Cook')},'Man_Red':('Man',Path('vor/Man_Red.glb'),1),'Woman_Red':('Woman',L/'dorf_mix04/Woman_Red.glb',0),'Boy':('Child',Path('Boy.glb'),1),'Girl':('Child',Path('Girl.glb'),1),'Woman_Blond':('Woman',Path('Woman_Blond.glb'),1),'Woman_Brown':('Woman',Path('Woman_Brown.glb'),1),'Duke':('Duke',Path('vor/Duke.glb'),1),'Kayla':('Kayla',L/'kayla_mix02/Kayla.glb',0),'Kayla_Bath':('Kayla',L/'kayla_bad_mix01/Kayla_Bath.glb',0)}
  for n in sys.argv[1:] or T:k,s,r=T[n];work(k,n,s,O/(n+'.glb'),r)
