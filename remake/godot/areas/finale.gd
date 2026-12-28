@@ -472,6 +472,28 @@ func _spit(d: Dictionary, way: Vector2, aslant: float) -> void:
 	s.from.stats = [d.stats[0], 20, 0]
 	s.node.scale = Vector3.ONE * 1.3
 	s.node.rotation.y = atan2(s.way.x, s.way.y) - atan2(way.x, way.y)
+	_out_of_mouth(d, s)
+
+# The fire is seen to come out of his throat and sinks to the height it flies at in the first steps (user 2026-12-28: 'Flammen nicht aus dem Maul'); what hits is s.pos as before.
+const SINKS := 14.0
+func _out_of_mouth(d: Dictionary, s: Dictionary) -> void:
+	if not d.has("bones"): return
+	var sk: Skeleton3D = d.bones
+	var at := Vector3.ZERO
+	for q in [["Head", Vector3(0, 87, 52)], ["Jaw", Vector3(0, 84, 52)]]:      # upper and lower lip in the model at rest, a little inside
+		var id := sk.find_bone(q[0])
+		at += sk.get_bone_global_pose(id) * (sk.get_bone_global_rest(id).affine_inverse() * q[1]) * 0.5
+	s.mouth = world.global_transform.affine_inverse() * (sk.global_transform * at) - _at(s.pos.x, s.pos.y, s.pos.z)
+	s.age = 0.0
+	s.node.position = _at(s.pos.x, s.pos.y, s.pos.z) + s.mouth
+
+func _move_fire() -> void:
+	super()
+	if slow_k != 0 or talk_mode != "": return
+	for s in fire:
+		if not s.has("mouth"): continue
+		s.age += 1.0
+		s.node.position += s.mouth * (1.0 - smoothstep(0.0, SINKS, s.age))
 
 func _show_boss(d: Dictionary) -> void:
 	if not d.boss in ["nole", "gola"]: return super(d)
@@ -494,7 +516,7 @@ func _show_boss(d: Dictionary) -> void:
 		match d.act:
 			"Fan": clip = "Attack"; f = remap(d.f, 0.0, 52.0, 6.0, 90.0)
 			"Ball": clip = "Breath"; f = remap(d.f, 0.0, 44.0, 14.0, 100.0)
-			"Stream": clip = "Breath"; f = d.f * 1.6 if d.f < 28.0 else 45.0 + 8.0 * sin(d.f * 0.3) if d.f < 72.0 else 45.0 + (d.f - 72.0) * 3.0
+			"Stream": clip = "Breath"; f = d.f * 2.3 if d.f < 24.0 else 55.0 + 5.0 * sin(d.f * 0.3) if d.f < 72.0 else 55.0 + (d.f - 72.0) * 3.0      # the jaw is open as long as the fire comes
 			_: if said == 83: clip = "Breath"; f = fposmod(Engine.get_physics_frames() * 1.0, 60.0)
 		if d.hit_f < 26.0: clip = "Hit"; f = d.hit_f * 1.2
 	d.ap.play(clip)
@@ -530,7 +552,11 @@ func _draw_foe(d: Dictionary, p: Vector3) -> void:
 	var look_ := Basis(Vector3.UP, d.yaw)
 	var sway := Vector2(sin(t * 0.02), sin(t * 0.031)) * 3.0
 	if d.act == "Beaten": sway = Vector2(sin(t * 0.23) * 14.0, 40.0 * smoothstep(0.0, 40.0, d.f))
-	var goal := _at(p.x + sway.x, p.y, p.z + 34.0 + HIGH * d.up + sway.y) - look_.z * 27.0
+	# He holds his chin clear of the platform, and to breathe fire he lays his head back: the open jaw went 27 units into the ground (user 2026-12-28: 'Kopf zu tief')
+	var wide: bool = d.act in ["Fan", "Ball", "Stream"] or d.has("script") and said == 83
+	d.gape = move_toward(d.get("gape", 0.0), 1.0 if wide else 0.0, get_process_delta_time() * 4.0)
+	var gape := smoothstep(0.0, 1.0, d.gape)
+	var goal := _at(p.x + sway.x, p.y, p.z + 34.0 + (14.0 + 18.0 * gape) * (1.0 - d.up) + HIGH * d.up + sway.y) - look_.z * 27.0
 	if d.has("script"): goal += Vector3.UP * 14.0 - look_.z * 11.0
 	d.glide = d.get("glide", goal).lerp(goal, 0.16)
 	var head: Vector3 = d.glide - Vector3.UP * fall
@@ -540,7 +566,7 @@ func _draw_foe(d: Dictionary, p: Vector3) -> void:
 	var points := PackedVector3Array()
 	for i in 6: points.append(local * base.bezier_interpolate(b, c, head, i / 5.0))
 	_gola_bend(sk, ["N0", "N1", "N2", "N3", "N4", "Head"], points)
-	_gola_aim(sk, "Head", local, head, look_ * Basis(Vector3.RIGHT, 0.18 - 0.43 * d.up), 0.85)
+	_gola_aim(sk, "Head", local, head, look_ * Basis(Vector3.RIGHT, 0.18 - 0.30 * gape * (1.0 - d.up) - 0.43 * d.up), 0.85)
 
 # Orient each bone from its rest direction, independent of the last frame.
 func _gola_bend(sk: Skeleton3D, names: Array, points: PackedVector3Array) -> void:
@@ -585,7 +611,7 @@ func _breath_on(who: Dictionary) -> void:      # CSA_0153
 				_spit(f, way, (a - 2) * 0.16)
 				var s: Dictionary = fire[-1]
 				s.pos = Vector3(f.pos.x + way.x * 10.0, f.pos.y + way.y * 10.0, 91.0)
-				s.node.position = _at(s.pos.x, s.pos.y, s.pos.z)
+				_out_of_mouth(f, s)
 				# Use only the last few steps of Mir's fireball lifetime so the flame ends at the duke.
 				s.f = 131 - ceili((toward.length() - 10.0) / (4.0 * TEMPO))
 
