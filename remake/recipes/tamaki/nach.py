@@ -7,6 +7,8 @@ SPEC={'Man':dict(face=(2053,2060,2064),eye=24.45,mouth=22.15,deep=1,y=22.75,s=1.
         rings=[(18.5,2.30,1.75,1.75,-.55,0),(19.4,2.16,2.10,1.72,-.52,0),(20.1,2.02,2.12,1.66,-.46,.12),(20.75,1.90,1.92,1.62,-.38,.42),(21.4,1.84,1.72,1.60,-.30,.78),(22.2,1.82,1.60,1.60,-.24,1),(23.2,1.7,1.5,1.5,-.2,1)]),
  'Woman':dict(face=(1918,1925),eye=24.95,mouth=22.35,deep=1,y=22.95,s=1.0,a=(.8,2.2),out=.28,fwd=.17,up=0,back=0),
  'Child':dict(face=(3102,),eye=16.6,mouth=14.9,deep=.5,y=15.4,s=.9,a=(.8,2.),out=0,fwd=0,up=0,back=0,tall=64/3,round=1),      # round cheeks stay; only the bands of light on cheek and neck go
+ 'Lara':dict(face=(639,),eye=27.5,mouth=25.7,deep=.8,y=26.5,s=.6,a=(.5,1.4),out=0,fwd=0,up=0,back=0,k=.61),
+ 'Keeper':dict(face=(3102,),eye=26.1,mouth=23.2,deep=.4,y=24.7,s=1.,a=(.8,2.2),out=0,fwd=0,up=0,back=0,round=1),
  'Duke':dict(face=(739,),eye=29.75,mouth=27.35,deep=.35,y=26.75,s=1.0,a=(.8,2.2),out=.20,fwd=.12,up=.75,back=.75,neck=0,skin=739,collar=[(24.45,2.2,2.85,1.8,-.42,0),(24.95,2.12,2.52,1.76,-.42,0),(25.45,2.05,2.26,1.72,-.42,.05),(25.95,2.02,2.12,1.7,-.42,.15),(26.1,1.97,2.06,1.65,-.42,.15),(26.06,1.88,1.97,1.56,-.42,.15),(25.5,1.82,1.9,1.5,-.42,.05)],
         rings=[(22.6,2.05,1.55,1.6,-.55,0),(23.6,1.95,1.70,1.6,-.52,0),(24.4,1.84,1.78,1.58,-.48,.1),(25.1,1.76,1.66,1.55,-.44,.45),(25.8,1.72,1.55,1.52,-.40,.85),(26.6,1.66,1.45,1.5,-.36,1),(27.4,1.55,1.35,1.4,-.32,1)]),
  'Kayla':dict(face=(715,),eye=29.45,mouth=27.1,deep=.6,y=27.75,s=.92,a=(.7,1.9),out=.20,fwd=.12,up=0,back=0)}
@@ -16,7 +18,8 @@ def skin(P,N,F,ids,S):      # The face was full of small dents, each caught a sh
  mean=lambda A:np.column_stack([np.bincount(inv,A[:,k],n) for k in range(3)])/num
  where=np.full(len(P),-1);where[ids]=inv;T=where[F[np.isin(F[:,0],ids)]];E=np.concatenate([T[:,[0,1]],T[:,[1,2]],T[:,[2,0]]]);E=np.unique(np.sort(E,1),axis=0);E=E[E[:,0]!=E[:,1]]
  cnt=np.bincount(E.ravel(),minlength=n)[:,None].clip(1);avg=lambda A:np.column_stack([np.bincount(E[:,0],A[E[:,1],k],n)+np.bincount(E[:,1],A[E[:,0],k],n) for k in range(3)])/cnt
- p=mean(P[ids]);x,y,z=p.T;a=abs(x);up=S['up'];z=z+S['back']
+ p=mean(P[ids]);kk=S.get('k',1.);x,y,z=p.T;x=x/kk;y=S['eye']+(y-S['eye'])/kk;z=z/kk;a=abs(x);up=S['up'];z=z+S['back']
+ S=dict(S,mouth=S['eye']+(S['mouth']-S['eye'])/kk)      # small heads (Lara) are measured in the units of a full one
  eye=np.exp(-((a-1.4)/1.25)**4-((y-S['eye']-up)/.95)**4);nose=np.exp(-(a/.95)**4)*smooth(S['mouth']+up-.1,S['mouth']+up+.4,y)*smooth(S['eye']+up+1.3,S['eye']+up+.5,y);mouth=np.exp(-(a/1.25)**4-((y-S['mouth']-up)/.55)**4);chin=np.exp(-(a/.8)**4-((y-S['mouth']-up+.8)/.6)**4)*.6
  edge=np.bincount(np.concatenate([T[:,0],T[:,1],T[:,2]]),minlength=n);m=(np.clip(1-eye-nose-mouth-chin,0,1)*(1 if S.get('round') else smooth(-.6,.6,z)))[:,None]
  q=p.copy()
@@ -28,7 +31,7 @@ def skin(P,N,F,ids,S):      # The face was full of small dents, each caught a sh
  return d[inv],b[inv]
 def clean(g,b,P,ids,S):      # the shadow of the OLD fringe is painted on the forehead: grey smears under the new hair (user look 2026-12-28); the shade of the cheeks takes its place
  if 'TEXCOORD_0' not in b:return
- T=g.get(b['TEXCOORD_0']).astype(float).copy();x,y,z=P[ids].T;c=(abs(y-S['y'])<1.2)&(z>1)&(abs(x)>.8);good=np.median(T[ids][c],0);k=smooth(S['eye']+1.2,S['eye']+1.9,y)*smooth(-.6,.4,z)
+ T=g.get(b['TEXCOORD_0']).astype(float).copy();x,y,z=P[ids].T;kk=S.get('k',1.);c=(abs(y-S['y'])<1.2*kk)&(z>1)&(abs(x)>.8*kk);good=np.median(T[ids][c],0);k=smooth(S['eye']+1.2*kk,S['eye']+1.9*kk,y)*smooth(-.6,.4,z)
  print('  stirn: u streut %.3f, v %.2f .. %.2f, wange %.2f'%(np.std(T[ids][:,0]),T[ids][:,1].min(),T[ids][:,1].max(),good[1]))
  T[ids]=T[ids]*(1-k[:,None])+good*k[:,None];b['TEXCOORD_0']=add(T,'VEC2')
  col=g.get(b['COLOR_0']).astype(float).copy();gc=np.median(col[ids][c],0);col[ids]=col[ids]*(1-k[:,None])+np.maximum(col[ids],gc)*k[:,None];b['COLOR_0']=add(col,'VEC%d'%col.shape[1])
@@ -128,5 +131,5 @@ def work(kind,who,src,dst,rescale):
 if __name__=='__main__':
  import sys
  L=Path.home()/'Project-Friday-Test/lktest';O=Path('neu');O.mkdir(exist_ok=True)
- T={**{q:('Man',Path(q+'.glb'),1) for q in('Man_Brown','Man_Blue','Sailor','Cook')},'Man_Red':('Man',Path('vor/Man_Red.glb'),1),'Woman_Red':('Woman',L/'dorf_mix04/Woman_Red.glb',0),'Boy':('Child',Path('Boy.glb'),1),'Girl':('Child',Path('Girl.glb'),1),'Woman_Blond':('Woman',Path('Woman_Blond.glb'),1),'Woman_Brown':('Woman',Path('Woman_Brown.glb'),1),'Duke':('Duke',Path('vor/Duke.glb'),1),'Kayla':('Kayla',L/'kayla_mix02/Kayla.glb',0),'Kayla_Bath':('Kayla',L/'kayla_bad_mix01/Kayla_Bath.glb',0)}
+ T={**{q:('Man',Path(q+'.glb'),1) for q in('Man_Brown','Man_Blue','Sailor','Cook')},'Man_Red':('Man',Path('vor/Man_Red.glb'),1),'Woman_Red':('Woman',L/'dorf_mix04/Woman_Red.glb',0),'Lara':('Lara',Path('Lara.glb'),0),'Shopkeeper':('Keeper',Path('Shopkeeper.glb'),0),'Boy':('Child',Path('Boy.glb'),1),'Girl':('Child',Path('Girl.glb'),1),'Woman_Blond':('Woman',Path('Woman_Blond.glb'),1),'Woman_Brown':('Woman',Path('Woman_Brown.glb'),1),'Duke':('Duke',Path('vor/Duke.glb'),1),'Kayla':('Kayla',L/'kayla_mix02/Kayla.glb',0),'Kayla_Bath':('Kayla',L/'kayla_bad_mix01/Kayla_Bath.glb',0)}
  for n in sys.argv[1:] or T:k,s,r=T[n];work(k,n,s,O/(n+'.glb'),r)

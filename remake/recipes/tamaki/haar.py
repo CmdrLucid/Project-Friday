@@ -1,0 +1,130 @@
+"""New hair for figures whose body and face stay: Old_Woman (63), Shopkeeper (51), Lara (118).   haar.py NAME ..  -> NAME.glb, then nach.py (not the old woman)
+The cuts are drawn in the measures of an adult head as in mann.py; `head` = where eye line, size and depth of the figure's own head are.  After the sprites (graphics $47, $57, $64) and, Lara, the drawing of the manual."""
+import sys
+from pathlib import Path
+exec(Path('../duke_mix03/duke.py').read_text().split('orig=root')[0])
+from scipy.interpolate import CubicSpline as CS,PchipInterpolator as PC
+DUKE=Path('../duke_mix03/duke.py').read_text();SRC=Path('../sicherung/dorf_alt');M_=Path('mann.py').read_text();exec(M_[M_.index('def rear('):M_.index('for who in sys.argv')])
+class Head:      # the round of the head, for locks that lie on it
+ def __init__(s,cap):s.C=np.array([0,26.4,.2]);D=cap-s.C;s.R=np.linalg.norm(D,axis=1);s.U=D/s.R[:,None]
+ def at(s,u,up):u=np.asarray(u,float);u=u/np.linalg.norm(u);near=s.R[s.U@u>.97];return s.C+u*((np.percentile(near,85) if len(near) else 5.)+up)
+ def way(s,a,b,up,lift=.14):return lambda h:s.at((np.sin((1-h)*np.arccos(np.clip(a@b,-1,1)))*a+np.sin(h*np.arccos(np.clip(a@b,-1,1)))*b),up+lift*np.sin(h*3))
+def ray(az,ph):return np.array([np.sin(ph)*np.sin(az),np.cos(ph),np.sin(ph)*np.cos(az)])
+def comb(lock,H,a,b,w,th,up=.2,tone=0.,shine=.36,prof=((0,.3),(.16,.9),(.42,1),(.74,.8),(1,.34)),lift=.14):
+ b=b/np.linalg.norm(b);f=H.way(a,b,up,lift);lock([(*f(h),w*k,th*k) for h,k in prof],tuple(a+b),B=10,L=16,tone=tone,shine=shine)
+def coil(lock,q,n,r,turns,w,rise,tone=0.,shine=.4,start=0.):      # a rope of hair wound about the direction n
+ n=np.asarray(n,float)/np.linalg.norm(n);e=np.cross(n,[0,0,1.] if abs(n[2])<.8 else [0,1.,0]);e/=np.linalg.norm(e);f=np.cross(n,e);P_=[]
+ for h in np.linspace(0,1,int(9*turns)):
+  a=start+h*turns*2*np.pi;R_=r*(1-.86*h);P_.append((*(np.asarray(q)+e*R_*np.cos(a)+f*R_*np.sin(a)+n*rise*h),(.3 if h==0 else w*(1-.25*h)),(.28 if h==0 else w*.86*(1-.2*h))))
+ lock(P_,tuple(n),B=10,L=int(26*turns),tone=tone,shine=shine)
+def cut_old(lock,cap):      # parted, drawn over the temples into a coil on each ear, the rest up to a bun on the crown
+ H=Head(cap);top=np.array([0,1.,-.30])
+ for s in (-1,1):
+  lock([(0,31.0,2.6,.2,.16),(s*1.1,31.1,3.6,.95,.52),(s*2.7,30.1,3.9,1.05,.58),(s*3.95,28.5,3.1,.98,.56),(s*4.55,26.9,1.9,.70,.44),(s*4.6,25.9,.9,.03,.03)],(s*.3,.5,.9),B=10,L=18,tone=.05,shine=.42)
+  lock([(0,30.4,3.5,.15,.13),(s*1.0,30.1,4.5,.70,.42),(s*2.3,29.3,4.45,.76,.44),(s*3.5,28.0,3.7,.62,.38),(s*4.3,26.7,2.7,.36,.26),(s*4.6,26.0,1.8,.02,.02)],(s*.2,.4,1),B=9,L=14,tone=.02,shine=.44)
+  for az,ph,t in ((.25,.80,-.02),(.62,.92,.0),(.98,1.06,-.03),(1.24,1.30,.0),(1.5,1.52,.02),(1.85,1.72,-.04),(2.2,2.02,.0),(2.62,2.22,-.05)):comb(lock,H,ray(s*az,ph),top,1.15,.5,.22+.05*(t>=0),t,.36)
+  coil(lock,(s*4.6,25.7,.0),(s,.05,.10),1.75,1.9,.80,.75,.02,.42,start=.8)
+ comb(lock,H,ray(np.pi,2.30),top,1.1,.5,.24,-.03)
+ q=H.at(top,.15);lock([(q[0]+1.55*np.sin(a),q[1]+.05,q[2]+1.45*np.cos(a),.62,.5) for a in np.linspace(0,6.4,13)],(0,1,0),B=9,L=36,tone=-.07,shine=.3);coil(lock,q+[0,.35,0],(0,1,-.12),1.75,2.0,1.0,.85,.04,.46)
+def cut_keeper(lock,cap):      # cropped at the sides, on top a full head of hair combed up from the brow and back over the crown, behind it falls long into the neck (spikes all round read as an artichoke, user 2026-12-28: 'das passt gar nicht')
+ H=Head(cap)
+ for k,x in enumerate((-3.5,-2.35,-1.15,.1,1.35,2.5,3.6)):      # the crest: roots inside the cap, rises over the brow, lies back
+  a=abs(x);u=[.0,.35,-.15,.45,.05,.4,-.1][k];sw=.35+.10*x
+  lock([(x*.95,29.7-a*.10,3.4-a*.30,.62,.34),(x*1.03+.1,31.3-a*.12+u*.3,5.0-a*.36,1.06,.62),(x*1.10+sw*.5,33.5-a*.20+u,4.5-a*.30,1.20,.74),(x*1.10+sw,34.5-a*.26+u,2.1,1.22,.76),(x*1.04+sw,34.1-a*.26+u*.6,-.9,1.16,.70),(x*.92+sw*.7,32.4-a*.2,-3.6,.95,.58),(x*.80+sw*.5,30.2,-5.0,.02,.02)],(x*.10,.85,.35),B=11,L=26,tone=-.03+.05*(k%2),shine=.33+.03*(k%3))
+ for s in (-1,1):
+  for y,z,t in ((30.6,2.7,.02),(29.6,1.9,-.03),(28.5,.9,-.05)):lock([(s*3.7,y-.1,z+.1,.25,.16),(s*4.62,y+.25,z-.9,.70,.34),(s*4.95,y+.1,z-3.0,.95,.50),(s*4.0,y-1.2,-4.2,.80,.48),(s*2.7,y-3.4,-5.3,.03,.03)],(s,.30,.0),B=10,L=18,tone=t,shine=.34)
+ for x,l,w,t in ((-2.7,.80,.95,-.06),(2.7,.84,.95,-.04),(-1.75,.95,1.1,.0),(1.8,.92,1.1,.02),(-.85,1.04,1.15,.04),(.9,1.0,1.15,-.02),(0,1.10,1.15,.02)):      # and long behind
+  z=-4.55+.13*x*x;v=np.sign(x) if x else .6;lock([(x*.9,31.6,z+1.2,.5,.4),(x*1.05,29.6,z-.35,w,.62),(x*1.10,27.0,z-1.0,w*1.05,.66),(x*.90,24.2,z-.85,w*1.0,.60),(x*1.0+v*.15,23.4-2.0*l,z-1.0,w*.85,.52),(x*1.12-v*.1,23.4-4.0*l,z-1.0,w*.45,.32),(x*1.3+v*.35,23.4-5.4*l,z-1.6,.014,.012)],(x*.18,.05,-1),B=10,L=22,tone=t,shine=.30)
+ lock([(1.3,30.9,4.4,.3,.22),(1.9,30.4,5.5,.46,.32),(2.5,29.3,5.5,.34,.24),(2.55,28.4,5.1,.013,.012)],(.2,.2,1),B=8,L=10,tone=.05,shine=.44)
+def cut_lara(lock,cap):      # before the hoop one big sweep from her left over the brow to her right, its end flicks out; behind the hoop LONG hair over the shoulders down to the middle of the back (user 2026-12-28: 'Lara hat lange Haare')
+ H=Head(cap);t=(1.9,31.6,1.7)
+ for k,a in enumerate(np.linspace(-.80,.80,6)):      # what lies between the hoop and the fringe, drawn forward from under it; without it a hollow showed there
+  r=np.array([np.sin(a),np.cos(a),0]);R=6.45-.25*abs(a);lock([(*(r*(R-.75)+[0,26.4,-1.7]),.8,.35),(*(r*(R-.25)+[0,26.4,-.3]),1.42,.55),(*(r*(R-.40)+[0,26.4,1.3]),1.48,.60),(*(r*(R-1.15)+[0,26.4,2.9]),1.20,.55),(*(r*(R-2.3)+[0,26.4,4.0]),.5,.3)],tuple(r+[0,0,.35]),B=10,L=14,tone=-.02+.05*(k%2),shine=.40)
+ for s in (-1,1):lock([(s*4.9,30.2,-1.3,.8,.35),(s*5.35,30.0,-.1,1.25,.52),(s*5.25,29.2,1.3,1.25,.55),(s*4.95,27.6,1.9,1.0,.48),(s*4.75,25.6,1.7,.6,.36),(s*4.7,24.0,1.5,.02,.02)],(s,.35,.2),B=10,L=16,tone=.0,shine=.36)
+ lock([(*t,.2,.16),(.4,32.0,3.0,1.15,.66),(-1.9,31.3,4.2,1.35,.76),(-3.9,29.9,4.1,1.15,.68),(-5.5,29.5,3.2,.62,.44),(-7.1,30.3,2.2,.014,.012)],(-.25,.5,.9),B=12,L=20,tone=.05,shine=.42)
+ lock([(*t,.2,.16),(.6,31.0,4.1,.95,.56),(-1.3,29.7,5.2,1.0,.58),(-2.9,28.2,4.9,.72,.46),(-4.0,27.0,4.2,.013,.012)],(-.1,.4,1),B=10,L=16,tone=.07,shine=.50)
+ lock([(1.8,31.0,3.0,.18,.15),(1.3,30.2,4.8,.80,.48),(.3,28.8,5.45,.72,.44),(-.5,27.4,5.2,.013,.012)],(.05,.3,1),B=9,L=13,tone=.04,shine=.52)
+ lock([(2.0,31.3,2.6,.18,.15),(2.7,30.6,4.0,.88,.54),(3.3,29.0,4.4,.82,.50),(3.5,27.4,4.0,.42,.32),(3.3,26.2,3.9,.013,.012)],(.3,.35,1),B=10,L=14,tone=.03,shine=.46)
+ for s,l in ((-1,1.),(1,.9)):
+  lock([(s*2.6,31.2,1.6,.3,.25),(s*4.25,30.0,2.5,1.0,.60),(s*4.62,27.9,3.05,.86,.50),(s*4.65,27.8-3.4*l,2.95,.80,.48),(s*4.75,27.8-7.4*l,2.6,.70,.44),(s*4.9,27.8-10.6*l,3.5,.42,.30),(s*4.55,27.8-13.0*l,4.1,.013,.012)],(s,.1,.5),B=10,L=24,tone=-.01,shine=.38)
+ L_=[(az,.45) for az in np.linspace(1.98,4.30,8)]
+ for k,(az,p0) in enumerate(L_):      # the bob: long smooth locks from under the hoop, turned in at the nape
+  a=ray(az,p0);r=np.array([np.sin(az),0,np.cos(az)]);p1=H.at(ray(az,.95),.55);p2=H.at(ray(az,1.5),.75);side=np.array([np.cos(az),0,-np.sin(az)])*np.sign(np.pi-az+1e-6);b_=1-abs(np.sin(az));low=13.2-2.6*b_+1.1*(k%2)      # adult measures: 11 = the middle of her back
+  lock([(*H.at(a,.35),.4,.3),(*p1,1.25,.60),(*p2,1.45,.68),(*(r*5.75+[0,24.2,.1]),1.50,.70),(*(r*[5.3,1,5.0]+[0,20.4,-.5]),1.42,.68),(*(r*[4.7,1,4.6]+[0,17.0,-1.3]-side*.2),1.25,.60),(*(r*[4.3,1,4.4]+[0,low+1.6,-1.6]+side*.15),.78,.44),(*(r*[4.3,1,4.9]+[0,low-.9,-1.9]+side*.8),.014,.012)],tuple(r+[0,.10,0]),B=10,L=30,tone=-.05+.05*(k%2),shine=.26)
+ for az in np.linspace(1.9,4.38,6):comb(lock,H,ray(az,.12),ray(az,1.25),1.25,.5,.62,.02,.30,((0,.4),(.2,.95),(.55,1),(.85,.6),(1,.02)))
+K_={'Old_Woman':dict(points=6536,remove=(20,37,41,46,71,73,75,77,78,60),skull=59,line=lambda az:25.7-4.1*smooth(.45,1.5,abs(az)),head=(22.6,.85,.90,.86,.45),c=([.105,.130,.130],[.330,.400,.395],[.600,.680,.670],[.95,.98,.97]),glint=.5,cut=cut_old),
+    'Shopkeeper':dict(points=23300,remove='mop',cap=83,dye=(.74,.66,.60),head=(26.1,1.07,1.08,1.05,.0),c=([.040,.017,.004],[.150,.068,.018],[.300,.150,.048],[.70,.42,.22]),glint=.55,cut=cut_keeper),
+    'Lara':dict(points=12454,remove=(7,8,12,16,17,20,21,26,29,33,38,40,47,48,49,51,53,57,60,62,63,68,69,75,78,79,81,83,87,88,91,92,93,94,95,96,98,101),cap=55,dye=(.70,.74,.80),hoop=(108,109,112),ears=(9,18,103,114),head=(27.5,.605,.61,.58,.0),c=([.012,.060,.220],[.050,.235,.660],[.180,.480,.900],[.72,.90,1.]),glint=.6,cut=cut_lara)}
+def best(u):      # where in its column of the palette a colour is fullest
+ import io;from PIL import Image
+ im=np.asarray(Image.open(io.BytesIO(bytes(g.views[g.j['images'][0]['bufferView']]))).convert('RGB')).astype(int);c=im[:,int(u*im.shape[1])];return (np.argsort(c.sum(1))[int(len(c)*.80)]+.5)/len(c)
+for who in sys.argv[1:]:
+ orig=SRC/(who+'.glb');g=Glb(orig);j=g.j;m=j['meshes'][0];p=m['primitives'][0];b=p['attributes'];K=K_[who];ey,sx,sy,sz,oz=K['head']
+ small=lambda q:(np.asarray(q,float)-[0,25.3,0])*[sx,sy,sz]+[0,ey,oz]
+ big=lambda q:(np.asarray(q,float)-[0,ey,oz])/[sx,sy,sz]+[0,25.3,0]
+ P=g.get(b['POSITION']).astype(float);N=g.get(b['NORMAL']).astype(float);F=g.get(p['indices']).reshape(-1,3);J=g.get(b['JOINTS_0']);W=g.get(b['WEIGHTS_0']);uv=g.get(b['TEXCOORD_0']);gr=list(islands(P,F));names=[j['nodes'][i]['name'] for i in j['skins'][0]['joints']]
+ assert len(P)==K['points'];which=np.zeros(len(P),int)
+ for k,q in enumerate(gr):which[q]=k
+ rem=K['remove']
+ if 'hoop' in K:rem=(*rem,*K['hoop'],*K['ears'])
+ if rem=='mop':rem=[k for k,q in enumerate(gr) if 70<=len(q)<=100 and P[q][:,1].max()>28.9 and names[np.bincount(J[q,0]).argmax()] in('Head','Mane') and round(float(np.median(uv[q,0])),2) in(.36,.74,.77,.39,.41,.42)]
+ remove=np.isin(which,rem);keep=~remove;faces=(keep.cumsum()-1)[F[keep[F].all(1)]];C=np.ones_like(P);Q=P.copy()
+ exec(DUKE[DUKE.index('def packed('):DUKE.index('body=packed(')])
+ if 'cap' in K:capm=which==K['cap'];C[capm]=K['dye'];capp=P[capm]
+ else:capp=P[(which==K['skull'])&(P[:,1]>ey-2.2)]*[1.05,1.02,1.05]
+ if who=='Shopkeeper':      # the shadow in the collar of his shirt was painted in steps
+  s=gr[11];uv=uv.copy();loc=np.full(len(P),-1);key=np.unique(np.round(P[s]*500).astype(int),axis=0,return_inverse=True)[1].ravel();loc[s]=key;T_=loc[F[np.isin(F[:,0],s)]];E_=np.concatenate([T_[:,[0,1]],T_[:,[1,2]],T_[:,[2,0]]]);n_=key.max()+1;v=np.bincount(key,uv[s,1],n_)/np.bincount(key,minlength=n_);d_=np.bincount(E_.ravel(),minlength=n_).clip(1)
+  for _ in range(40):v=.4*v+.6*(np.bincount(E_[:,0],v[E_[:,1]],n_)+np.bincount(E_[:,1],v[E_[:,0]],n_))/d_
+  uv[s,1]=v[key];lo,hi=np.unique(uv[s,0].round(3))[:2];q=s[abs(uv[s,0]-hi)<.002];uv[q,0]=lo      # its light hem was coloured point by point and ran in steps
+  # the proportions of the new look (mann.py): smaller head on the same shoulders, narrower jaw, the nose drawn in, a goatee that ends in a point
+  hd=np.isin(J[:,0],[names.index(n) for n in('Head','Lids','Mane')])
+  def shape(q):
+   q=q.copy();x,y,z=q.T;x=x.copy();y=y.copy();z=z.copy();a=abs(x);front=smooth(.6,3.4,z)
+   nose=np.exp(-(a/1.15)**4)*np.exp(-((y-25.0)/1.35)**4)*smooth(4.5,5.0,z);z-=nose*.42*np.maximum(0,z-4.75);x*=1-.16*nose
+   x*=1-.115*smooth(25.6,21.8,y)*smooth(-2.5,1.5,z);return np.column_stack([x,y,z])
+  def fit(q):q=shape(q);return (q-[0,21.0,.3])*[.80,.82,.79]+[0,21.15,.30]
+  def slim(q):x,y,z=q.T;w=.045+.03*smooth(8,17,y);return np.column_stack([x*(1-w),y,z*(1-w)])
+  goat=which==105;gy=P[goat,1];low=smooth(22.3,21.4,gy);Q[goat,0]*=1-.50*low;Q[goat,1]-=.75*low*np.exp(-(P[goat,0]/1.1)**2);Q[goat,0]*=.90
+  Q0=Q.copy();Q=np.where(hd[:,None],fit(Q0),slim(Q0));jac=np.stack([(np.where(hd[:,None],fit(Q0+e),slim(Q0+e))-np.where(hd[:,None],fit(Q0-e),slim(Q0-e)))/.002 for e in .001*np.eye(3)],1);N=unit(np.linalg.solve(jac+1e-9*np.eye(3),N[:,:,None])[:,:,0])
+ body=packed(Q[keep],N[keep],C[keep],J[keep],W[keep],faces,0,uv[keep])
+ k=DUKE.index('pts=[];cols=[];tri=[]');code=DUKE[k:DUKE.index('for s in [-1,1]:',k)];c=[str(v) for v in K['c']]
+ exec(code.replace('[.025,.036,.074]',c[0]).replace('[.128,.162,.235]',c[1]).replace('[.413,.51,.63]',c[2]).replace('[.88,.925,1]',c[3]).replace('glint=.89','glint=%g'%K['glint']))
+ K['cut'](lock,big(capp))
+ if 'hoop' in K:      # the hoop lies ON the hair and presses it in a little, narrow ends vanish behind the ears (as a free arch it floated, user 2026-12-28)
+  c0=np.array([0,26.4,0]);X=np.array(pts)-c0;zp=lambda th:-.55+.75*np.cos(th);th=np.linspace(-1.62,1.62,61);A_=np.arctan2(X[:,0],X[:,1]);R0=np.hypot(X[:,0],X[:,1]);env=[]
+  for t in th:q=(abs(A_-t)<.10)&(abs(X[:,2]-zp(t))<.9);env.append(np.percentile(R0[q],92) if q.sum()>3 else np.nan)
+  env=np.array(env);ok=np.isfinite(env);env=np.interp(th,th[ok],env[ok]);env=.5*(env+env[::-1])
+  for _ in range(40):env[1:-1]=.5*env[1:-1]+.25*(env[2:]+env[:-2])
+  env-=.16;lim=np.interp(A_,th,env)-.04;k=np.exp(-((X[:,2]-zp(A_))/1.0)**4)*(abs(A_)<1.62);new=np.where(R0>lim,R0+(lim-R0)*k,R0);f=new/np.maximum(R0,1e-6);X[:,:2]*=f[:,None];pts[:]=list(X+c0)
+ P2=small(np.array(pts));F2=np.array(tri);col2=np.array(cols)
+ if 'skull' in K:      # a cap under the locks, taken from the skin itself, so that no scalp shows between them
+  s=which==K['skull'];az=np.arctan2(P[:,0],P[:,2]-.4);ok=s&(P[:,1]>K['line'](az));f=F[ok[F].all(1)];ids=np.unique(f);o=len(P2);nn=np.zeros(len(P),int);nn[ids]=np.arange(len(ids))+o;P2=np.vstack([P2,P[ids]+N[ids]*.30]);F2=np.vstack([F2,nn[f]]);col2=np.vstack([col2,np.tile(np.array(K['c'][1])*.9,(len(ids),1))])
+ if who=='Shopkeeper':P0=P2.copy();P2=(P2-[0,21.0,.3])*[.80,.82,.79]+[0,21.15,.30]
+ else:P0=P2
+ u,v,w=P2[F2].transpose(1,0,2);nf=unit(np.cross(v-u,w-u));N2=np.zeros_like(P2)
+ for i in F2.T:np.add.at(N2,i,nf)
+ N2=unit(N2);bone=np.zeros((len(P2),4),np.uint8);bone[:,0]=names.index('Head');weight=np.zeros((len(P2),4),'f');weight[:,0]=1.
+ if 'Mane' in names:      # what hangs behind swings as the old hair did
+  old=np.where(remove)[0]
+  for i in np.where((P2[:,2]<0)&(P2[:,1]<ey+1.))[0]:q=old[np.argmin(((P[old]-P0[i])**2).sum(1))];bone[i]=J[q];weight[i]=W[q]
+ j['materials'].append({'name':'Chestnut','doubleSided':True,'pbrMetallicRoughness':{'metallicFactor':0,'roughnessFactor':.59}})
+ prims=[body,packed(P2,N2,col2,bone,weight,F2,1)]
+ if 'hoop' in K:
+  n_=len(th);w_=(.30+.52*np.cos(th*.92).clip(0,1)**.7);sink=-.55*smooth(1.32,1.60,abs(th));prof=((-1.,-.30),(-1.,.02),(-.80,.15),(-.34,.21),(-.34,.211),(-.30,.27),(.30,.27),(.34,.211),(.34,.21),(.80,.15),(1.,.02),(1.,-.30));V=[]
+  for dz,dr in prof:V.append(np.c_[(env+dr+sink)*np.sin(th),(env+dr+sink)*np.cos(th),zp(th)+dz*w_]+c0)
+  V=small(np.concatenate(V));T=[]
+  for a in range(len(prof)-1):
+   for q in range(n_-1):s_=a*n_+q;T+=[(s_,s_+1,s_+n_+1),(s_,s_+n_+1,s_+n_)]
+  T=np.array(T);u,v,w=V[T].transpose(1,0,2);nf=np.cross(v-u,w-u)
+  if (nf*(V[T].mean(1)-small(c0))).sum()<0:T=T[:,::-1];nf=-nf
+  Nh=np.zeros_like(V)
+  for i in T.T:np.add.at(Nh,i,nf)
+  U_=np.zeros((len(V),2));base,light=[np.median(uv[gr[q]],0) for q in(108,112)];U_[:]=(base[0],best(base[0]));U_[4*n_:8*n_]=(light[0],best(light[0]));bo=np.zeros((len(V),4),np.uint8);bo[:,0]=names.index('Head');we=np.zeros((len(V),4),'f');we[:,0]=1;prims.append(packed(V,unit(Nh),np.ones_like(V),bo,we,T,0,U_))
+ if 'ears' in K:      # Nigel's ears, she is of his people (user 2026-12-28): his left one on both sides, a little finer
+  gn=Glb(Path.home()/'ProjectL/remake/models/game/near/nigel_study/charm01/Nigel.glb');me=next(q for q in gn.j['meshes'] if len(q['primitives'])>40);euv=np.median(uv[gr[K['ears'][1]]],0)
+  for mat,cnt,tint in (('skin',277,(1,1,1)),('rose',78,(1.,.74,.68))):
+   q=next(t for t in me['primitives'] if gn.j['materials'][t['material']]['name']==mat);A=gn.get(q['attributes']['POSITION']).astype(float);B_=gn.get(q['attributes']['NORMAL']).astype(float);I_=gn.get(q['indices']).reshape(-1,3);ids=next(t for t in islands(A,I_) if len(t)==cnt and A[t][:,0].min()>2);nn=np.full(len(A),-1);nn[ids]=np.arange(cnt);T=nn[I_[np.isin(I_[:,0],ids)]]
+   base=np.array([2.75,24.45,1.55]);R_=(A[ids]-base)*[1.18,1.0,1.08]+base+[.36,2.55,-.62];Rn=unit(B_[ids]/[1.18,1.0,1.08])
+   for sx_ in(1,-1):
+    V=R_*[sx_,1,1];Nn=Rn*[sx_,1,1];TT=T if sx_>0 else T[:,::-1];bo=np.zeros((cnt,4),np.uint8);bo[:,0]=names.index('Head');we=np.zeros((cnt,4),'f');we[:,0]=1;prims.append(packed(V,Nn,np.tile(tint,(cnt,1)),bo,we,TT,0,np.tile(euv,(cnt,1))))
+ m['primitives']=prims;print(who,sum(g.get(t['indices']).size//3 for t in m['primitives']),'triangles, height',round(float(max(P2[:,1].max(),Q[keep][:,1].max())),2),'before',round(float(P[:,1].max()),2),'gone',len(rem));g.save(who+'.glb')
