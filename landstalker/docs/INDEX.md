@@ -5,13 +5,13 @@
 - 1. Status (update this block every session): lines 25-941
   - newest status entries: 26 2026-12-28 (0a858, remake residents) Installed Pockets, p...; 27 2026-12-28 (0a857, classic, room editor; scripted runs +...; 28 2026-12-28 (0a856, remake figures) Lara and Nigel have co...; 29 2026-12-28 session 30, part 2 (HANDOFF 0a855, 3D remake,...; 30 2026-12-28 session 30 (HANDOFF 0a855, 3D remake, robot +...; 31 2026-12-27 session 27, evening (HANDOFF 0a849 fourth to s...; 32 2026-12-27 session 29 (HANDOFF 0a851): teaser 'Project Fr...; 33 2026-12-27 session 28, part 4 (HANDOFF 0a854, 3D remake,...
 - 2. Environment and working rules (do not ask the user again): lines 942-961
-- 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 962-1263
-- 4. Tool cheat sheet (all local, none contain ROM data): lines 1264-1368
-- 5. Debug playbook (what worked): lines 1369-1386
-  - Interpreter fallback policy (decided with the user: NOT a permanent crutch): line 1380
-- 6. Landstalker facts used so far: lines 1387-1395
-- Symbol rule (keep the code human readable; needed for modding): lines 1396-1412
-  - Names for all functions (disassembly <-> ROM address), no assembler needed: line 1406
+- 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 962-1264
+- 4. Tool cheat sheet (all local, none contain ROM data): lines 1265-1369
+- 5. Debug playbook (what worked): lines 1370-1387
+  - Interpreter fallback policy (decided with the user: NOT a permanent crutch): line 1381
+- 6. Landstalker facts used so far: lines 1388-1396
+- Symbol rule (keep the code human readable; needed for modding): lines 1397-1413
+  - Names for all functions (disassembly <-> ROM address), no assembler needed: line 1407
 
 <!-- /TOC -->
 
@@ -978,6 +978,7 @@ _Last update (2026-10-10, evening): dev merged into main (code_ranges, seeds for
 | REMAKE: swamp shrine 27 cannot be left once the orcs are the only ones who could hold the switch (user 2026-12-24) | `_on_top` (acts.gd) asked only for Nigel and crates; TA_01 $010FBA asks all 16 entities | fighters count too | 2026-12-24 session 12 |
 | REMAKE: gates, balls, platforms and falling floors of the shrines run twice as fast (agent 2026-12-24) | `_update_things` was called in dungeon.gd and again by route.gd through `super()` | called once; 29 puzzle runs compared | 2026-12-24 session 12 |
 | Own rooms: Nigel cannot enter a fight room through its locked exit, he stands in front of the shut gate (2026-12-22, own test) | the gates shut in the first game loop step, before he walked out of the corridor | LK_OWNFOE v43 lk_fo_inway: the gate waits until he is 24 units inside | HANDOFF 0a780 |
+| Own rooms: an enemy that walked to a gate sticks in it for good when the gate shuts later (switch, area; 2026-12-28, open point of the editor) | lk_fo_ungate looks only when the room loads; the gate waited for Nigel alone | LK_OWNFOE v44 `lk_fo_gateclear`: pushed into the room, no place = the gate waits | 2026-12-28 Room editor scenes |
 | Own rooms: an enemy placed right at a gate never moves (2026-12-22, own test) | the gate stands half a cell further in than its cell, hit box +-15: both boxes inside each other, every step collides | LK_OWNFOE v43 lk_fo_ungate: moved to the nearest free cell at load | HANDOFF 0a780 |
 | Own rooms: a key door in an exit one cell wide stands half a cell beside the opening (2026-12-22, own test) | the door is 2 cells wide and was always centred on two lanes; the rule was copied three times in patch_ownfoe.py | lk_fo_one / lk_fo_gatecell: one rule, centred on the single cell | HANDOFF 0a760 |
 | Indoor own rooms: a hard dark box behind furniture / torches (2026-12-22, own test) | lk_or_ltswap (the catalogue's light shapes) was called only in the outdoor object part of the light setup: indoors the light saw the height boxes | LK_OWNROOM_LATE v6: called at the start of lk_lt_newroom; reloaded when the same room is saved again | HANDOFF 0a758 |

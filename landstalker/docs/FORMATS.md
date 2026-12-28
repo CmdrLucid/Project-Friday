@@ -11,7 +11,7 @@ Names marked (lordmir) come from the public `lordmir/landstalker_disasm` labels 
 | `$FF1124` / `$FF1125` | g_CameraBlockX/Y | camera in map blocks (byte each); strip loaders reach +-11 blocks | V |
 | `$FF1128` | g_VdpQueueCount | number of queued VDP writes (strip loaders add 12) | V |
 | `$FF1204` | g_RmNum1 | current room number | I |
-| `$FF12DE` | g_PlaybackLock | `$00FE` = input locked (replay/cutscene) | V |
+| `$FF12DE` | g_PlaybackLock | `$00FE` = input locked (replay/cutscene); `$ddFE` (2026-12-28, LK_OWNSCENE): ProcessControlScript `$001788` plays direction `dd` every pass until the word is changed; other low byte = passes left of an InputPlayback pair | V |
 | `$FF1840` | g_VdpQueueWritePtr | long, write pointer into the queue | V |
 | `$FF3900` | g_VdpQueueBuffer | VDP write queue buffer | V |
 | `$FF5400` | Player | player entity struct (see section 4) | V |
