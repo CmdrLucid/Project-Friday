@@ -2985,3 +2985,9 @@ Faults found on the way: 44 inside rooms without their programs after `rooms.py 
 A profile render exposed daylight under Lara's old separate nose. Both bridges now grow from the face. Lara still had a dark vertical mark after the change. The old shadow survived in her atlas coordinates under the bridge. Measured on 59 central vertices of the saved mesh, mean V changed from 0.934 to 0.786 after writing the corrected UV accessor. Compare the front and profile renders in local lktest/gesichter_mix05. The user approved the renders. No play test was reported.
 
 Godot 4.7.2 loaded both installed files headless via GLTFDocument. Sampled each clip at four times and checked the head transform. Lara has 26,340 triangles and 2 clips. Nigel has 84,787 triangles and 21 clips. The rebuild from the two input files at 002a3c0d matched both approved GLBs byte for byte. All 745 game model paths matched the local installation.
+
+## 2026-12-28 Remake residents (dev 102c3a05 inputs) — Pockets, priest and male dwarf
+
+The old ponytail formed a continuous curved tube. Eight shorter locks now share the two existing tail bones. The priest grips the book with continuous palms and fingers that turn around the edges. On the dwarf, the first shoulder shape left a notch next to the sleeveless tunic. The inner shoulder now reaches under the fabric and follows the chest. Sampled the tunic hull at 241 Stand and 49 Walk times and checked the shoulders in the rendered standing and walking poses. The dwarf measures 27.50 including his cap.
+
+Godot 4.7.2 loaded all three installed files headless. Stand and Walk remain on Pockets (43,247 triangles) and Dwarf (24,430). The priest is static (27,840 including the mitre). The three recipes in remake/recipes/tamaki reproduced the approved GLBs byte for byte from the corresponding files at 102c3a05. All 745 installed model paths match the repository copies. The user approved the previews. In-game review remains open.
