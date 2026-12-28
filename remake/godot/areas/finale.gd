@@ -6,7 +6,7 @@ const UP := Vector3(-272, 448, -112)   # HandleNoleStaircase $006482: from the t
 var flights: Array = []                # 421: the steps of each flight
 var flight := 0                        # 0 = the first (east), 2 = the last
 
-func _room_vars() -> Array: return super() + ["flights", "flight", "said", "free_f", "shine", "shown", "dragon_in", "burnt", "over", "rain", "riches", "ending", "trunk", "hold", "neck", "neck_mats", "arms"]
+func _room_vars() -> Array: return super() + ["flights", "flight", "said", "free_f", "shine", "shown", "dragon_in", "burnt", "over", "rain", "riches", "ending"]
 
 func _build_environment() -> void:
 	super()
@@ -258,9 +258,10 @@ func _set_boss(d: Dictionary) -> void:
 	if d.boss == "gola":
 		d.half = 16.0
 		d.up = 1.0                            # 1 = high over the platform, 0 = his head hangs over the edge
-		d.rim = "N"
+		d.rim = "W"
 		d.script = d.script.filter(func(c): return c[0] != "MoveDownAbs")      # he comes down in his own way (_update_arena)
-		d.pos = Vector3(286, 158, 74)
+		d.pos.z = 74.0                         # keep the room placement (208, 192), just west of the duke
+		d.prev = d.pos
 		d.act = "Script"
 
 func _down(d: Dictionary) -> bool:
@@ -499,174 +500,94 @@ func _show_boss(d: Dictionary) -> void:
 	d.ap.play(clip)
 	d.ap.seek(clampf(f, 0.0, d.long[clip] - 0.5) / 60.0, true)
 
-# How he is put together (user 2026-12-27: he holds on with his claws and has his tail round the platform, that shows how big he is): the trunk of the model sits still behind the north west corner, two hands hold the north and the west edge,
-# the tail lies over the east edge (finale_things/Gola_Claw, Gola_Tail); only the head of a second copy of the model comes down, on a long neck that is laid anew in every picture.
-const BIG := 1.45
-const TRUNK := 1.75                     # the trunk: chest and shoulders rise right behind the north corner (drawing of room 112)
-const HEAD_BONES := ["Head", "Jaw", "Fin.L", "Fin.R", "Lid.L", "Lid.R"]
-const GONE_BONES := {"UpperArm.L": "UpperArm.L", "UpperArm.R": "UpperArm.R", "N1": "N0", "N2": "N0", "N3": "N0", "N4": "N0", "Head": "N0", "Jaw": "N0", "Fin.L": "N0", "Fin.R": "N0", "Lid.L": "N0", "Lid.R": "N0", "Forearm.L": "UpperArm.L", "Claws.L": "UpperArm.L", "Forearm.R": "UpperArm.R", "Claws.R": "UpperArm.R"}
-var trunk := {}                        # node, player, skeleton of the still body
-var hold: Array = []                   # hands and tail
-var neck: MeshInstance3D
-var neck_mats: Array = []
-var arms: Array = []                   # his left, his right: from the shoulder over the elbow to the wrist
-func _find_skeleton(n: Node) -> Skeleton3D:
-	for s in n.find_children("*", "Skeleton3D", true, false): return s
-	return null
-
-func _set_up_dragon(d: Dictionary) -> void:
-	d.bones = _find_skeleton(d.node)
-	d.node.scale = Vector3.ONE * BIG
-	var n := _model(assets_base, {"file": "game/near/monsters/Gola.glb"})
-	world.add_child(n)
-	n.scale = Vector3.ONE * TRUNK
-	n.rotation.y = PI / 4.0
-	n.position = _at(214, 166, 22)
-	var ap := _find_player(n)
-	ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-	trunk = {"node": n, "ap": ap, "bones": _find_skeleton(n), "foot": n.position}
-	hold = []
-	for q in [["Gola_Claw", Vector3(238, 146, 64), 0.30], ["Gola_Claw", Vector3(193, 282, 64), PI / 2.0 - 0.12], ["Gola_Tail", Vector3(400, 144, 64), 0.0]]:
-		var h := _put(q[0], q[1], 1.0, q[2])
-		if h == null: continue
-		h.set_meta("foot", h.position)
-		hold.append(h)
-		if q[0] == "Gola_Tail":
-			neck_mats = [null, null]
-			for m in h.find_children("*", "MeshInstance3D", true, false):
-				for i in m.mesh.get_surface_count():
-					var w: Material = m.mesh.surface_get_material(i)
-					if w.resource_name == "gola_scales": neck_mats[0] = w
-					elif w.resource_name == "gola_belly": neck_mats[1] = w
-	neck = MeshInstance3D.new()
-	world.add_child(neck)
-	arms = [MeshInstance3D.new(), MeshInstance3D.new()]
-	for m in arms: world.add_child(m)
-
-func _shrink(sk: Skeleton3D, keep: Callable, to: Callable) -> void:      # what is not wanted of the model shrinks to a point
-	var were := []
-	for i in sk.get_bone_count(): were.append(sk.get_bone_global_pose(i))
-	for i in sk.get_bone_count():
-		if keep.call(sk.get_bone_name(i)): sk.set_bone_global_pose(i, were[i])
-		else: sk.set_bone_global_pose(i, Transform3D(were[i].basis.orthonormalized() * Basis.from_scale(Vector3.ONE * 0.03), were[to.call(sk, i)].origin))
+# Room 112. Use the same skeleton as the gallery. The arena holds the wrists and the
+# tail in place while the head follows the attack point. All targets are in world-local space.
+const GOLA_SCALE := 1.75
 
 func _draw_foe(d: Dictionary, p: Vector3) -> void:
 	super(d, p)
 	if d.get("boss", "") != "gola": return
-	if not d.has("bones"): _set_up_dragon(d)
-	var t := Engine.get_physics_frames() * 1.0
-	var gone_ := pow(clampf((d.f - 50.0) / 190.0, 0.0, 1.0), 2.0) * 460.0 if d.act == "Beaten" else 0.0
-	trunk.ap.play("Stand")
-	trunk.ap.seek(fposmod(t, 230.0) / 60.0, true)
-	_shrink(trunk.bones, func(n: String): return not GONE_BONES.has(n) and not n.begins_with("Tail"), func(sk, i): return sk.find_bone(GONE_BONES.get(sk.get_bone_name(i), "Tail00")))
-	_shrink(d.bones, func(n: String): return n in HEAD_BONES, func(sk, _i): return sk.find_bone("Head"))
-	var head: Vector3 = d.bones.get_bone_global_pose(d.bones.find_bone("Head")).origin
-	var turn := 0.0 if d.rim == "N" else PI / 2.0
+	if not d.has("bones"):
+		d.bones = d.node.find_children("*", "Skeleton3D", true, false)[0]
+	var sk: Skeleton3D = d.bones
+	var t := float(Engine.get_physics_frames())
+	var fall := 0.0
+	if d.act == "Beaten": fall = pow(clampf((d.f - 50.0) / 190.0, 0.0, 1.0), 2.0) * 460.0
+	d.node.visible = d.act != "Gone" and fall < 400.0
+	if not d.node.visible: return
+	d.node.scale = Vector3.ONE * GOLA_SCALE
+	d.node.rotation = Vector3(0, PI / 4.0, 0)
+	d.node.position = _at(214, 166, 22 - fall)
+	var local := sk.global_transform.affine_inverse() * world.global_transform
+	var lift := 0.0
+	if d.act == "Stomp" and d.f < 26.0: lift = 4.0 * absf(sin(d.f * 0.5))
+	_gola_grip(sk, local, ".L", _at(241, 134, 83 + lift - fall), _at(228, 70, 98 - fall), 0.30)
+	_gola_grip(sk, local, ".R", _at(177, 283, 83 + lift - fall), _at(131, 215, 106 - fall), 1.45)
+	_gola_coil(sk, local, fall)
+	var turn := PI / 2.0 if d.rim == "W" else 0.0
+	if d.has("script"): turn += 0.32
 	d.yaw = lerp_angle(d.get("yaw", turn), turn, 0.10)
-	d.nod = lerpf(d.get("nod", 0.0), -0.25 * d.up, 0.1)
-	d.node.rotation = Vector3(d.nod, d.yaw, 0.0)
-	d.node.scale = Vector3.ONE * BIG
-	var sway := Vector3(sin(t * 0.02) * 3.0, sin(t * 0.031) * 3.0, 0.0)
-	if d.act == "Beaten": sway = Vector3(sin(t * 0.23) * 14.0, 40.0 * smoothstep(0.0, 40.0, d.f), 0.0)      # he rears up once more, then his hands slip
-	var goal := _at(p.x + sway.x, p.y - (20.0 if d.rim == "N" else 0.0), p.z + 34.0 + HIGH * d.up + sway.y - gone_) + (_at(-20, 0, 0) - _at(0, 0, 0) if d.rim == "W" else Vector3.ZERO)
-	if not d.has("glide"): d.glide = goal
-	d.glide = d.glide.lerp(goal, 0.16)        # the head never jumps from one edge to the other
-	var in_node: Vector3 = d.node.global_transform.affine_inverse() * (d.bones.global_transform * head)
-	d.node.position = d.glide - Basis.from_euler(d.node.rotation) * in_node * BIG
-	d.node.visible = gone_ < 400.0
-	var down_ := Vector3(0, gone_ / 16.0, 0) * _unit()
-	var shake := Vector3.ZERO if d.act != "Stomp" else Vector3(0, 0.25 * absf(sin(d.f * 0.5)), 0) * float(d.f < 26.0) * _unit()
-	trunk.node.position = trunk.foot - down_ - Vector3(0, 1, 0) * _unit() * 9.0 * (1.0 - smoothstep(0.0, 140.0, dragon_in))
-	for h in hold: h.position = h.get_meta("foot") - down_ + shake
-	_lay_neck(_bone_at("N0"), d.glide, Basis.from_euler(d.node.rotation) * Vector3(0, 0, 1))
-	_lay_arms()
-	neck.visible = d.node.visible
+	var look_ := Basis(Vector3.UP, d.yaw)
+	var sway := Vector2(sin(t * 0.02), sin(t * 0.031)) * 3.0
+	if d.act == "Beaten": sway = Vector2(sin(t * 0.23) * 14.0, 40.0 * smoothstep(0.0, 40.0, d.f))
+	var goal := _at(p.x + sway.x, p.y, p.z + 34.0 + HIGH * d.up + sway.y) - look_.z * 27.0
+	if d.has("script"): goal += Vector3.UP * 14.0 - look_.z * 11.0
+	d.glide = d.get("glide", goal).lerp(goal, 0.16)
+	var head: Vector3 = d.glide - Vector3.UP * fall
+	var base := local.affine_inverse() * sk.get_bone_global_pose(sk.find_bone("N0")).origin
+	var b := base + Vector3(0, 100, 0) + (head - base) * 0.24
+	var c := head - look_.z * 69.0 + Vector3.UP * 58.0
+	var points := PackedVector3Array()
+	for i in 6: points.append(local * base.bezier_interpolate(b, c, head, i / 5.0))
+	_gola_bend(sk, ["N0", "N1", "N2", "N3", "N4", "Head"], points)
+	_gola_aim(sk, "Head", local, head, look_ * Basis(Vector3.RIGHT, 0.18 - 0.43 * d.up), 0.85)
 
-func _bone_at(name_: String) -> Vector3: return world.global_transform.affine_inverse() * (trunk.bones.global_transform * trunk.bones.get_bone_global_pose(trunk.bones.find_bone(name_)).origin)
+# Orient each bone from its rest direction, independent of the last frame.
+func _gola_bend(sk: Skeleton3D, names: Array, points: PackedVector3Array) -> void:
+	for i in names.size() - 1:
+		var id := sk.find_bone(names[i])
+		var rest := sk.get_bone_global_rest(id)
+		var next := sk.get_bone_global_rest(sk.find_bone(names[i + 1]))
+		var turn := Quaternion(rest.origin.direction_to(next.origin), points[i].direction_to(points[i + 1]))
+		sk.set_bone_global_pose(id, Transform3D(Basis(turn) * rest.basis, points[i]))
 
-func _lay_neck(from: Vector3, to: Vector3, look_: Vector3) -> void:
-	var u := _unit() / 16.0
-	var b := from + Vector3(0.45, 1.0, 0.45).normalized() * 105.0 * u
-	var c := to - look_ * 62.0 * u + Vector3(0, 46.0 * u, 0)
-	var e := to - look_ * 4.0 * u
-	var pts := PackedVector3Array()
-	var r := PackedFloat32Array()
-	for i in 27:
-		pts.append(from.bezier_interpolate(b, c, e, i / 26.0))
-		r.append(lerpf(34.0, 17.0, pow(i / 26.0, 0.8)))
-	_limb(neck, pts, r, Vector3.UP)
+func _gola_aim(sk: Skeleton3D, name_: String, local: Transform3D, point: Vector3, facing: Basis, size: float) -> void:
+	var id := sk.find_bone(name_)
+	var axes := local.basis.orthonormalized() * facing * sk.get_bone_global_rest(id).basis
+	sk.set_bone_global_pose(id, Transform3D(axes.scaled(Vector3.ONE * size), local * point))
 
-func _lay_arms() -> void:                 # the right one is stretched far out to the west edge, the left one is bent, its hand stands before his chest
-	for i in 2:
-		var h: Node3D = hold[i]
-		var from := _bone_at("UpperArm.L" if i == 0 else "UpperArm.R")
-		var wrist := h.position + h.basis * Vector3(0, 28, -26)
-		var before := h.position + h.basis * Vector3(0, 40, -40)
-		var out_ := Vector3(0.7071, 0, -0.7071) * (1.0 if i == 0 else -1.0)      # away from his side
-		var elbow := from.lerp(before, 0.52) + (out_ * 34.0 + Vector3(0, 4, 0) if i == 0 else out_ * 6.0 + Vector3(0, 16, 0))
-		var knots := [from - out_ * 14.0, from + out_ * 4.0 + Vector3(0, 3, 0), from.lerp(elbow, 0.5) + Vector3(0, 5, 0), elbow, elbow.lerp(before, 0.42) + Vector3(0, 3, 0), before, wrist]
-		var wide := [24.0, 30.0, 27.0, 18.5, 23.0, 14.5, 11.5]
-		var pts := PackedVector3Array()
-		var r := PackedFloat32Array()
-		for k in knots.size() - 1:
-			for q in 5:
-				var t := q / 5.0
-				pts.append(knots[k].cubic_interpolate(knots[k + 1], knots[maxi(k - 1, 0)], knots[mini(k + 2, knots.size() - 1)], t))
-				r.append(lerpf(wide[k], wide[k + 1], smoothstep(0.0, 1.0, t)))
-		pts.append(knots[-1])
-		r.append(wide[-1])
-		_limb(arms[i], pts, r, Vector3(-0.35, 0.8, -0.35))
+func _gola_grip(sk: Skeleton3D, local: Transform3D, side: String, wrist: Vector3, elbow: Vector3, turn: float) -> void:
+	var names := ["UpperArm" + side, "Forearm" + side, "Claws" + side]
+	var shoulder := sk.get_bone_global_pose(sk.find_bone(names[0])).origin
+	_gola_bend(sk, names, PackedVector3Array([shoulder, local * elbow, local * wrist]))
+	_gola_aim(sk, names[2], local, wrist, Basis(Vector3.UP, turn), 1.0)
 
-func _limb(into: MeshInstance3D, pts: PackedVector3Array, radii: PackedFloat32Array, up_: Vector3) -> void:      # a scaly tube along points: back in blue scales, the underside in violet bands
-	const S := 16
-	var n := pts.size() - 1
-	var parts := [[PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedFloat32Array(), PackedInt32Array()], [PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedFloat32Array(), PackedInt32Array()]]
-	var way := 0.0
-	var side := Vector3.ZERO
-	for i in n + 1:
-		var t := (pts[mini(i + 1, n)] - pts[maxi(i - 1, 0)]).normalized()
-		if i > 0: way += pts[i].distance_to(pts[i - 1])
-		var s := t.cross(up_)
-		s = s.normalized() if s.length() > 0.05 else side
-		if side != Vector3.ZERO and s.dot(side) < 0.0: s = -s
-		side = s
-		var w := s.cross(t)
-		for q in 2:
-			for k in range(5 if q == 0 else 0, (S if q == 0 else 5) + 1):
-				var ang := -PI / 2.0 - PI * 5.0 / S + TAU * k / S
-				var o := s * cos(ang) + w * sin(ang)
-				parts[q][0].append(pts[i] + o * radii[i])
-				parts[q][1].append(o)
-				parts[q][2].append(Vector2(k * 5.0 / S, way / 40.0) if q == 0 else Vector2(k / 8.0, way / 32.0))
-				parts[q][3].append_array([t.x, t.y, t.z, 1.0])
-	var mesh := ArrayMesh.new()
-	for q in 2:
-		var row := S - 5 + 1 if q == 0 else 6
-		for i in n:
-			for k in row - 1:
-				var v := i * row + k
-				parts[q][4].append_array([v, v + 1, v + row, v + 1, v + row + 1, v + row])
-		var arr := []
-		arr.resize(Mesh.ARRAY_MAX)
-		arr[Mesh.ARRAY_VERTEX] = parts[q][0]
-		arr[Mesh.ARRAY_NORMAL] = parts[q][1]
-		arr[Mesh.ARRAY_TEX_UV] = parts[q][2]
-		arr[Mesh.ARRAY_TANGENT] = parts[q][3]
-		arr[Mesh.ARRAY_INDEX] = parts[q][4]
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-		var m: Material = neck_mats[q]
-		if m is BaseMaterial3D and m.cull_mode != BaseMaterial3D.CULL_DISABLED:
-			m = m.duplicate()
-			m.cull_mode = BaseMaterial3D.CULL_DISABLED
-			neck_mats[q] = m
-		mesh.surface_set_material(q, m)
-	into.mesh = mesh
+# The tail follows the outside wall. Leave the two narrow towers behind the dragon clear.
+const GOLA_TAIL := [
+	Vector3(136, 88, 1), Vector3(152, 86, -24), Vector3(190, 65, -33), Vector3(233, 46, -21),
+	Vector3(273, 52, 3), Vector3(317, 78, 29), Vector3(362, 96, 44), Vector3(404, 119, 51),
+	Vector3(425, 159, 47), Vector3(424, 205, 40), Vector3(416, 245, 32), Vector3(413, 275, 39), Vector3(408, 302, 51)
+]
+
+func _gola_coil(sk: Skeleton3D, local: Transform3D, fall: float) -> void:
+	var points := PackedVector3Array()
+	for p in GOLA_TAIL: points.append(local * _at(p.x, p.y, p.z - fall))
+	_gola_bend(sk, ["Tail00", "Tail01", "Tail02", "Tail03", "Tail04", "Tail05", "Tail06", "Tail07", "Tail08", "Tail09", "Tail10", "Tail11", "Tail12"], points)
 
 func _breath_on(who: Dictionary) -> void:      # CSA_0153
 	if who.is_empty(): return
 	for f in foes:
 		if f.get("boss", "") == "gola":
-			for a in 5: _spit(f, Vector2(who.pos.x - f.pos.x, who.pos.y - f.pos.y).normalized(), (a - 2) * 0.16)
+			# The duke is only 25 units away. A normal shot starts 26 units out, already past him.
+			var toward := Vector2(who.pos.x - f.pos.x, who.pos.y - f.pos.y)
+			var way := toward.normalized()
+			for a in 5:
+				_spit(f, way, (a - 2) * 0.16)
+				var s: Dictionary = fire[-1]
+				s.pos = Vector3(f.pos.x + way.x * 10.0, f.pos.y + way.y * 10.0, 91.0)
+				s.node.position = _at(s.pos.x, s.pos.y, s.pos.z)
+				# Use only the last few steps of Mir's fireball lifetime so the flame ends at the duke.
+				s.f = 131 - ceili((toward.length() - 10.0) / (4.0 * TEMPO))
 
 func _update_arena() -> void:
 	if number == 112:
