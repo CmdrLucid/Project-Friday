@@ -1,7 +1,12 @@
 extends RefCounted
 # The Healing Boots on Nigel's own feet (user 2026-12-26: 'muss man dann auch an Nigel sehen'): his boots are surfaces of their own in his model, by material.  While he wears the others, a second mesh on the same
 # bones shows the same leather parts in the colours of the item (recipes/brunnen_things.py), the old surfaces are not drawn.  His model stays as it is.
-static func _above(name: String, p: Vector3) -> bool:      # units of his model, front = +z: which part of the boot this is
+static func _above(name: String, p: Vector3, fresh := false) -> bool:      # units of his model, front = +z: which part of the boot this is
+	if fresh:                              # the boots of 2026-12-28 (recipes/nigel/boots_mix09.py): round toe cap up to 3.3, edges of the opening from 4.2, strap up to 3.8, tongue from 4.2
+		match name:
+			"Cognac toe": return p.y > 3.75
+			"Bridle leather": return p.y > 4.0
+		return p.y > 2.0
 	match name:
 		"Cognac toe": return not (p.y < 2.75 and p.z > 0.0 or p.y < 3.7 and p.z < 0.0)      # below = toe cap and heel, above = facings beside the laces and cuff
 		"Bridle leather": return p.y > 3.15     # strap | tongue
@@ -44,6 +49,8 @@ static func dress(figure: Node3D, on: bool, which := "healing_boots") -> int:   
 			for i in m.get_meta("boots_were"): m.set_surface_override_material(i, m.get_meta("boots_were")[i])
 			m.remove_meta("boots_were")
 		if not on: continue
+		var fresh := false                     # the shaft of the older boots (his own figures still have them) ends at 7.7, that of the new ones at 7.0
+		for i in mine: if _name(m, i) == "Oiled calfskin": fresh = m.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX].size() > 0 and _top(m.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]) < 7.3
 		var made := ArrayMesh.new()
 		var were := {}
 		for i in mine:
@@ -56,7 +63,7 @@ static func dress(figure: Node3D, on: bool, which := "healing_boots") -> int:   
 				var idx := PackedInt32Array()
 				var from: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 				for k in range(0, from.size(), 3):
-					if int(_above(name, (at[from[k]] + at[from[k + 1]] + at[from[k + 2]]) / 3.0)) == high: idx.append_array([from[k], from[k + 1], from[k + 2]])
+					if int(_above(name, (at[from[k]] + at[from[k + 1]] + at[from[k + 2]]) / 3.0, fresh)) == high: idx.append_array([from[k], from[k + 1], from[k + 2]])
 				if idx.is_empty(): continue
 				var b := a.duplicate()
 				b[Mesh.ARRAY_INDEX] = idx
@@ -89,6 +96,11 @@ static func dress(figure: Node3D, on: bool, which := "healing_boots") -> int:   
 		for i in mine: m.set_surface_override_material(i, none)
 		m.set_meta("boots_were", were)
 	return n
+
+static func _top(at: PackedVector3Array) -> float:
+	var t := -INF
+	for p in at: t = maxf(t, p.y)
+	return t
 
 static func _name(m: MeshInstance3D, i: int) -> String:
 	var q: Material = m.mesh.surface_get_material(i)

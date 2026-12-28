@@ -13,6 +13,8 @@ func _init():
 		if d.append_from_file(L[k], t) != OK: print("fehlt ", L[k]); continue
 		var n: Node3D = d.generate_scene(t); w.add_child(n)
 		n.position = Vector3((k % per - (per - 1) / 2.0) * (26.0 if OS.get_environment("KOPF") == "" else float(OS.get_environment("WEIT")) if OS.get_environment("WEIT") != "" else 15.0), -(k / per) * 44.0, 0); n.rotation_degrees.y = float(OS.get_environment("DREH")) if OS.get_environment("DREH") != "" else 20.0
+		var kl := OS.get_environment("KLEID").split(",")      # armour:boots of each figure, as the game dresses him
+		if k < kl.size() and kl[k] != "": load("res://wardrobe.gd").dress(n, kl[k].split(":")[0], kl[k].split(":")[1], "")
 		var a := n.find_children("*", "AnimationPlayer", true, false)
 		var c := OS.get_environment("CLIP") if OS.get_environment("CLIP") != "" else "Stand"
 		if not a.is_empty() and not a[0].has_animation(c): c = "Run" if a[0].has_animation("Run") else a[0].get_animation_list()[0]

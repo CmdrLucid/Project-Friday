@@ -36,6 +36,10 @@ General project lessons stay in `landstalker/docs/LESSONS.md`.
 - Grey spots in a cloth of two layers are usually not holes: the inner layer lies too close and comes through. Probe with a ray what lies there before filling anything (Lara's train, 2026-12-28); push the inner layer in.
 - Steel that hangs on cloth must not take the bones of the nearest cloth point, it creases: give every row of the plate ONE smooth mean of the bones round it (`plates` in `recipes/tamaki/haar.py`).
 - Glasses are measured on the finished face (ring round the iris, bridge on the nose, arms over the ears); when head or nose are reshaped they must be built anew, not bent along (Moralis, 2026-12-28).
+- Thinned game models tear at their edges (Nigel's old boots): do not bend them into a new form, build the part anew from a formula (melted ellipsoids, rings cast from inside) and take the bones from the old part.
+- What goes INTO something (trouser leg into a boot) needs the same bone weights as its rim at the same height, then nothing comes through at any bend; the rim must lie below the knee joint (7.5 at Nigel).
+- A cap over the last ring of a loft: point its faces the same way as the rest, else it shows as a dent (the knobs on the first toe caps).
+- Painted shadow of old long hair also lies on SLEEVES and backs: look at the figure from behind with NURFARBE=1.
 - Points of a lock at EQUAL distances (`even()` in `recipes/tamaki/haar.py`), else the spline swings back and the hair shows a step.
 - Hair ornaments (hoop, band) are laid on AFTER the hair: measure the hair along the band, press the hair in under it, fill the hair in front of it, let the ends taper away behind the ears; a free arch floats.
 - One people, one ear: Nigel and Lara share the shape (leaf with a rosy inside). Take it from his model.

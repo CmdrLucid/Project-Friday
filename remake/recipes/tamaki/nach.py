@@ -78,6 +78,15 @@ def work(kind,who,src,dst,rescale):
  def warp(P,w):
   x,y,z=P.T;a=abs(x);k=smooth(*S['a'],a)*np.exp(-((y-S['y'])/S['s'])**2)*smooth(-.9,.9,z)*w
   Q=P.copy();Q[:,0]+=np.sign(x)*S['out']*k;Q[:,2]+=S['fwd']*k*smooth(.2,1.6,z)-S['back']*w;Q[:,1]+=S['up']*w;return Q
+ if kind=='Woman' and who!='Woman_Brown':      # the shadow of the OLD long hair was painted on the backs of the sleeves: they take the shade of their fronts
+  p=j['meshes'][0]['primitives'][0];b=p['attributes'];P=g.get(b['POSITION']).astype(float);T=g.get(b['TEXCOORD_0']).astype(float).copy();J0=g.get(b['JOINTS_0'])[:,0];up=[names.index(n) for n in('Upper.L','Upper.R')];done=0
+  for q in islands(P,g.get(p['indices']).reshape(-1,3)):
+   if not 90<=len(q)<=115 or np.isin(J0[q],up).mean()<.6 or P[q][:,1].max()<18.5:continue
+   mz=P[q,2].mean();fr=q[P[q,2]>mz+.2]
+   for i in q:
+    if P[i,2]<mz+.5:near=fr[np.argsort(abs(P[fr,1]-P[i,1]))[:7]];T[i,1]=min(T[i,1],np.median(T[near,1]))
+   done+=1
+  assert done==2,done;b['TEXCOORD_0']=add(T,'VEC2')
  for mesh in j['meshes']:
   for p in mesh['primitives']:
    b=p['attributes']
