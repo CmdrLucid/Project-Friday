@@ -381,3 +381,4 @@
 - L2964: Cheats and Russian revision 3 (session 18, 2026-12-26, classic, headless; source checksum 64776bd5ca)
 - L2972: Enemies of the original watched for the remake (session 17, 2026-12-26; remake only, no change in the classic game, no new build)
 - L2979: Small rooms, Tibor, travel trees, Helga (session 24, 2026-12-26 / 27; remake only, no change in the classic game, no new build)
+- L2983: 2026-12-28 Remake figures (dev after 002a3c0d) — Lara and Nigel

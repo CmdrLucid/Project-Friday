@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1178
-  - 882 entries, newest at the END; the last 12: 1166 (2026-12-27, remake) Compare every outdoor room...; 1167 (2026-12-27, remake) A shut cell without a plan...; 1168 (2026-12-27, remake) Heights of plants are draw...; 1169 (2026-12-28, remake) Joining rooms has two side...; 1170 (2026-12-28, remake) Golems and great blocks in...; 1171 (2026-12-28, remake) Nothing big may be shown o...; 1172 (2026-12-28, remake) A new function in massan.g...; 1173 (2026-12-28, Deck) subprocess.run(timeout=) rou...; 1174 (2026-12-28, remake) Pictures find what no robo...; 1175 (2026-12-28, remake) A picture sheet with a fix...; 1176 (2026-12-28, remake) Starting a room in a test:...; 1177 (2026-12-28, remake) A look the user circles is...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1179
+  - 883 entries, newest at the END; the last 12: 1167 (2026-12-27, remake) A shut cell without a plan...; 1168 (2026-12-27, remake) Heights of plants are draw...; 1169 (2026-12-28, remake) Joining rooms has two side...; 1170 (2026-12-28, remake) Golems and great blocks in...; 1171 (2026-12-28, remake) Nothing big may be shown o...; 1172 (2026-12-28, remake) A new function in massan.g...; 1173 (2026-12-28, Deck) subprocess.run(timeout=) rou...; 1174 (2026-12-28, remake) Pictures find what no robo...; 1175 (2026-12-28, remake) A picture sheet with a fix...; 1176 (2026-12-28, remake) Starting a room in a test:...; 1177 (2026-12-28, remake) A look the user circles is...; 1178 (2026-12-28, remake) After replacing a separate...
 
 <!-- /TOC -->
 
@@ -1175,3 +1175,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-28, remake) A picture sheet with a fixed name shows the OLD picture when a step before it failed (`&&` chain broken off): twice judged by mistake. Read the output first, or delete the sheet before making it.
 - (2026-12-28, remake) Starting a room in a test: `out` = outdoor (rooms/outN.json), `dun` = dungeon, palace (assets/rooms/dunN.json), `room` = houses (roomN_cells.json); the wrong word gives a hundred script errors that are no bug. Variants (494, 632, 642 ..) cannot be started alone. Scenes that run by themselves (170) must be filmed from the first pass (`film:`), waking up in 593 needs LANDSTALKER_GODOT_WAKE=1.
 - (2026-12-28, remake) A look the user circles is nearly always a real fault, name the cause to him before the cure: hair on hair = the old cap was left in; cloth over the boot = trousers and boot moved by different bones.
+- (2026-12-28, remake) After replacing a separate nose, inspect the face atlas down to the lip. A shadow baked into the original UVs can survive an entirely new profile. Read back the saved accessor because Glb.add copies its input. Compare front and profile in identical light.

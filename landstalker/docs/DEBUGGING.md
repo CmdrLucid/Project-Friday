@@ -2979,3 +2979,9 @@ Build md5 7383debda2, verify_build 244 ok, LK_OWNROOM v42, LK_OWNROOM_LATE v6. T
 ## Small rooms, Tibor, travel trees, Helga (session 24, 2026-12-26 / 27; remake only, no change in the classic game, no new build)
 Two helpers in worktrees of their own (`lktest/aussen/klein`, `/tibor`), merged on `lead/klein-tibor`, tested again merged and then in the live game: 14 outdoor rooms by random walk (no hole, no script error), 806 -> 807, pair 510 / 511 there and back, 801 without sprint, casino, shop, 480, 532; one room each of well, mines and swamp shrine. With graphics (invisible window): menu Use and Equip, boots worn, 807, 660, 695, 533, 451. NOT with graphics in the live game: casino, insides of Tibor, Helga's tunnels (pictures of the helpers only).
 Faults found on the way: 44 inside rooms without their programs after `rooms.py install` (dungeon_room.py has to run first), no icon for boots and rings in Equip, word of a find under the sword gauge, Fireproof Boots never visible (shoes.gd), chosen boots lost behind a door (`_pack`).
+
+## 2026-12-28 Remake figures (dev after 002a3c0d) — Lara and Nigel
+
+A profile render exposed daylight under Lara's old separate nose. Both bridges now grow from the face. Lara still had a dark vertical mark after the change. The old shadow survived in her atlas coordinates under the bridge. Measured on 59 central vertices of the saved mesh, mean V changed from 0.934 to 0.786 after writing the corrected UV accessor. Compare the front and profile renders in local lktest/gesichter_mix05. The user approved the renders. No play test was reported.
+
+Godot 4.7.2 loaded both installed files headless via GLTFDocument. Sampled each clip at four times and checked the head transform. Lara has 26,340 triangles and 2 clips. Nigel has 84,787 triangles and 21 clips. The rebuild from the two input files at 002a3c0d matched both approved GLBs byte for byte. All 745 game model paths matched the local installation.
