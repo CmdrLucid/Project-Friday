@@ -40,6 +40,8 @@ General project lessons stay in `landstalker/docs/LESSONS.md`.
 - What goes INTO something (trouser leg into a boot) needs the same bone weights as its rim at the same height, then nothing comes through at any bend; the rim must lie below the knee joint (7.5 at Nigel).
 - A cap over the last ring of a loft: point its faces the same way as the rest, else it shows as a dent (the knobs on the first toe caps).
 - Painted shadow of old long hair also lies on SLEEVES and backs: look at the figure from behind with NURFARBE=1.
+- Keys of the face ADD UP: Nigel's clip Sleep had 'Eyes shut' and 'Resting face' at 1 together, the lids went down twice and the lashes tore over his cheeks (unseen since the clip was made). Look at every key at 0.5, at 1 and in the pairs that the clips use (`TASTE="Eyes shut=1+Gasp=1"` in `recipes/tamaki/kopf.gd`).
+- An astonished mouth is a round O (user 2026-12-28: the old one was 'zu oval'), width and height nearly the same; at rest it lies just behind the skin (0.03), else it is still sunk at half way.
 - Points of a lock at EQUAL distances (`even()` in `recipes/tamaki/haar.py`), else the spline swings back and the hair shows a step.
 - Hair ornaments (hoop, band) are laid on AFTER the hair: measure the hair along the band, press the hair in under it, fill the hair in front of it, let the ends taper away behind the ears; a free arch floats.
 - One people, one ear: Nigel and Lara share the shape (leaf with a rosy inside). Take it from his model.

@@ -19,6 +19,12 @@ func _init():
 		var c := OS.get_environment("CLIP") if OS.get_environment("CLIP") != "" else "Stand"
 		if not a.is_empty() and not a[0].has_animation(c): c = "Run" if a[0].has_animation("Run") else a[0].get_animation_list()[0]
 		if not a.is_empty(): a[0].play(c); a[0].seek(float(OS.get_environment("ZEIT")) if OS.get_environment("ZEIT") != "" else 0.0, true); a[0].pause()
+		var ta := OS.get_environment("TASTE").split(",")      # keys of the face for each figure: "Eyes shut=1" (several with +)
+		if k < ta.size() and ta[k] != "":
+			for m in n.find_children("*", "MeshInstance3D", true, false):
+				for q in ta[k].split("+"):
+					var at: int = m.find_blend_shape_by_name(q.get_slice("=", 0)) if m.mesh is ArrayMesh else -1
+					if at >= 0: m.set_blend_shape_value(at, float(q.get_slice("=", 1)))
 	var rows := (L.size() + per - 1) / per
 	var cam := Camera3D.new(); w.add_child(cam); cam.projection = Camera3D.PROJECTION_ORTHOGONAL; cam.keep_aspect = Camera3D.KEEP_WIDTH; cam.size = per * 26.0 + 4.0 if OS.get_environment("KOPF") == "" else per * float(OS.get_environment("WEIT") if OS.get_environment("WEIT") != "" else "15.0"); cam.far = 2000; cam.look_at_from_position(Vector3(0, 16.0 - (rows - 1) * 22.0 + 30.0, 400), Vector3(0, 16.0 - (rows - 1) * 22.0, 0)); cam.make_current()
 	if OS.get_environment("KOPF") != "": cam.look_at_from_position(Vector3(0, float(OS.get_environment("AUGE")) if OS.get_environment("AUGE") != "" else 60.0, 400), Vector3(0, float(OS.get_environment("HOCH")) if OS.get_environment("HOCH") != "" else 25.5, 0))

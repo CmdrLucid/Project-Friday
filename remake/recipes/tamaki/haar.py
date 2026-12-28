@@ -132,7 +132,7 @@ K_={'Old_Woman':dict(points=6536,remove=(20,37,41,46,71,73,75,77,78,60),skull=59
     'Shopkeeper':dict(points=23300,remove='mop',skull=137,line=lambda az:30.55-1.3*smooth(.55,1.05,abs(az))-2.9*smooth(1.05,1.45,abs(az))-2.2*smooth(1.6,2.0,abs(az)),head=(26.1,1.07,1.08,1.05,.0),c=([.026,.010,.003],[.098,.041,.012],[.205,.095,.030],[.52,.29,.14]),glint=.55,cut=cut_keeper),
     'Soldier':dict(points=14638,remove=(38,),skull=60,line=lambda az:29.0-1.2*smooth(.6,1.0,abs(az))-3.6*smooth(1.15,1.5,abs(az))-.6*smooth(1.7,2.2,abs(az)),head=(25.15,1.07,1.02,1.05,.0),c=([.026,.010,.003],[.105,.043,.013],[.210,.096,.032],[.50,.28,.13]),glint=.45,cut=cut_soldier,tall=1.05),
     'Moralis':dict(points=21182,remove=(7,8,10,15,16,17,19,20,24,36,39,40,46,49,56,57,61,72,78,82,85,87,89,91,92,96,97),glasses=19,iris=(28,80),skull=90,line=lambda az:23.6+60*(abs(az)<1.55),upto=lambda az:28.95-1.7*smooth(2.3,1.6,abs(az)),head=(25.05,1.07,1.02,1.05,.0),c=([.058,.008,.005],[.215,.030,.018],[.390,.075,.042],[.82,.34,.20]),glint=.5,cut=cut_moralis,tall=1.09,belt=50,mouth=90),
-    'Lara':dict(points=12454,remove=(7,8,12,16,17,20,21,26,29,33,38,40,47,48,49,51,53,57,60,62,63,68,69,75,78,79,81,83,87,88,91,92,93,94,95,96,98,101),cap=55,dye=(.70,.74,.80),hoop=(108,109,112),ears=(9,18,103,114),lips=(42,43,50),head=(27.5,.605,.61,.58,.0),c=([.012,.060,.220],[.050,.235,.660],[.180,.480,.900],[.72,.90,1.]),glint=.6,cut=cut_lara)}
+    'Lara':dict(points=12454,remove=(7,8,12,16,17,20,21,26,29,33,38,40,47,48,49,51,53,57,60,62,63,68,69,75,78,79,81,83,87,88,91,92,93,94,95,96,98,101),cap=55,dye=(.70,.74,.80),hoop=(108,109,112),ears=(9,18,103,114),lips=(42,43,50),pupils=(36,74),head=(27.5,.605,.61,.58,.0),c=([.012,.060,.220],[.050,.235,.660],[.180,.480,.900],[.72,.90,1.]),glint=.6,cut=cut_lara)}
 def best(u):      # where in its column of the palette a colour is fullest
  import io;from PIL import Image
  im=np.asarray(Image.open(io.BytesIO(bytes(g.views[g.j['images'][0]['bufferView']]))).convert('RGB')).astype(int);c=im[:,int(u*im.shape[1])];return (np.argsort(c.sum(1))[int(len(c)*.80)]+.5)/len(c)
@@ -171,6 +171,9 @@ for who in sys.argv[1:]:
  if who in('Moralis','Shopkeeper'):      # shadow of the old beard painted on cheeks and chin
   q=gr[K['skull']];uv=uv.copy();y_=P[q,1]-ey;c_=(abs(y_+1.1)<.5)&(P[q,2]>1.5)&(abs(P[q,0])>1.6);k=smooth(-1.0,-1.8,y_)*smooth(-1.5,.5,P[q,2]);uv[q,1]=uv[q,1]*(1-k)+np.minimum(uv[q,1],np.median(uv[q,1][c_])+.05)*k
  if 'belt' in K:q=gr[K['belt']];uv=uv.copy();uv[q]=np.median(uv[gr[K['skull']]],0)*[1,0]+[0,.12];C[q]=[.13,.075,.30]      # the dark violet of the sprite
+ if 'pupils' in K:      # the soft almond pupil of her people, as Nigel has it (recipes/nigel/eyes01.py)
+  for i in K['pupils']:
+   q=gr[i];lo_,hi_=Q[q].min(0),Q[q].max(0);cx=(lo_[0]+hi_[0])/2;cy=(lo_[1]+hi_[1])/2;hw,hh=(hi_[0]-lo_[0])/2,(hi_[1]-lo_[1])/2;u_,v_=(Q[q,0]-cx)/hw,(Q[q,1]-cy)/hh;r_=np.maximum(np.hypot(u_,v_),1e-6);c_=u_/r_;Q[q,0]=cx+hw*.72*r_*np.sign(c_)*abs(c_)**1.35
  if 'lips' in K:      # her mouth wider and a little fuller (user 2026-12-28), laid on the round of the face again
   from scipy.interpolate import LinearNDInterpolator as LN
   sk=gr[56];sk=sk[(P[sk,2]>1.2)&(P[sk,1]<27)&(N[sk,2]>0)];_,o_=np.unique(P[sk][:,:2].round(3),axis=0,return_index=True);sf=LN(P[sk[o_]][:,:2],P[sk[o_],2]);l=np.isin(which,K['lips']);q=P[l];m_=np.median(q[:,1]);nx=q[:,0]*1.46;ny=m_+(q[:,1]-m_)*1.30+.075*(nx/.85)**2;dz=q[:,2]-sf(q[:,0],q[:,1]);nz=sf(nx,ny)+dz+.012;assert np.isfinite(nz).all();Q[l]=np.c_[nx,ny,nz]

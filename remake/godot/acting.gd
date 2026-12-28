@@ -161,7 +161,13 @@ func after(dt: float) -> void:
 		blink_t = 0.0
 	var shut := 1.0 - absf(blink_t - 0.075) / 0.075 if blink_t < 0.15 else 0.0
 	if shut > 0.0 and not own_lids and not g.keys.has("Shut"):
+		shut *= 1.0 - clampf(_value("Resting face"), 0.0, 1.0)      # Nigel's calm or sleeping face has let the lids down already: twice tears the lashes over the cheeks
 		for e in ["Eyes shut", "Shut", "Blink.L", "Blink.R"]: _key(e, shut)
+
+func _value(name: String) -> float:      # how far this key of the face stands now
+	var v := 0.0
+	for q in keys.get(name, []): v = maxf(v, q[0].get_blend_shape_value(q[1]))
+	return v
 
 func _arm(side: String, q: Dictionary) -> void:
 	var b: Array = arms[side]
