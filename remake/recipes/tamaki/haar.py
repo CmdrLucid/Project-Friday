@@ -5,6 +5,15 @@ from pathlib import Path
 exec(Path('../duke_mix03/duke.py').read_text().split('orig=root')[0])
 from scipy.interpolate import CubicSpline as CS,PchipInterpolator as PC
 DUKE=Path('../duke_mix03/duke.py').read_text();SRC=Path('../sicherung/dorf_alt');M_=Path('mann.py').read_text();exec(M_[M_.index('def rear('):M_.index('for who in sys.argv')])
+def tube(path,r,closed=False,B=8):      # an even wire along points
+ q=np.array(path,float);n=len(q);t=unit(np.roll(q,-1,0)-np.roll(q,1,0)) if closed else unit(np.gradient(q,axis=0));o=np.cross(t,[0,1.,0]);bad=np.linalg.norm(o,axis=1)<.3;o[bad]=np.cross(t[bad],[1.,0,0]);o=unit(o)
+ for k in range(1,n):o[k]=o[k-1]-t[k]*(o[k-1]@t[k]);o[k]/=np.linalg.norm(o[k])
+ c=np.cross(t,o);a=np.arange(B)*2*np.pi/B;N_=(o[:,None]*np.cos(a)[None,:,None]+c[:,None]*np.sin(a)[None,:,None]);V=q[:,None]+N_*r;T=[]
+ for k in range(n if closed else n-1):
+  for b in range(B):i=k*B+b;j=k*B+(b+1)%B;m_=((k+1)%n)*B;T+=[(i,j,m_+(b+1)%B),(i,m_+(b+1)%B,m_+b)]
+ V=V.reshape(-1,3);N_=N_.reshape(-1,3);T=np.array(T);u,v,w=V[T].transpose(1,0,2)
+ if (np.cross(v-u,w-u)*N_[T].mean(1)).sum()<0:T=T[:,::-1]
+ return V,N_,T
 class Head:      # the round of the head, for locks that lie on it
  def __init__(s,cap):s.C=np.array([0,26.4,.2]);D=cap-s.C;s.R=np.linalg.norm(D,axis=1);s.U=D/s.R[:,None]
  def at(s,u,up):u=np.asarray(u,float);u=u/np.linalg.norm(u);near=s.R[s.U@u>.97];return s.C+u*((np.percentile(near,85) if len(near) else 5.)+up)
@@ -26,6 +35,8 @@ def cut_old(lock,cap):      # parted, drawn over the temples into a coil on each
   coil(lock,(s*4.6,25.7,.0),(s,.05,.10),1.75,1.9,.80,.75,.02,.42,start=.8)
  comb(lock,H,ray(np.pi,2.30),top,1.1,.5,.24,-.03)
  q=H.at(top,.15);lock([(q[0]+1.55*np.sin(a),q[1]+.05,q[2]+1.45*np.cos(a),.62,.5) for a in np.linspace(0,6.4,13)],(0,1,0),B=9,L=36,tone=-.07,shine=.3);coil(lock,q+[0,.35,0],(0,1,-.12),1.75,2.0,1.0,.85,.04,.46)
+def even(P_,n,wide,thick):      # points at equal distances along a way (unequal ones make the spline swing back: steps in the hair); wide, thick = functions of the way 0 .. 1
+ q=np.array(P_,float);d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))];t=np.linspace(0,1,n);return [(*[np.interp(h*d[-1],d,q[:,c]) for c in range(3)],wide(h),thick(h)) for h in t]
 def outward(path,L):      # facing direction of a lock that runs round more than half the head: away from the head at every point (one fixed direction turns the lock over somewhere)
  q=np.array(path)[:,:3];p=CS(np.linspace(0,1,len(q)),q,bc_type='natural')(np.linspace(0,1,L));a=p-[0,26.4,.2];a[:,1]*=smooth(25.2,28.6,p[:,1]);return unit(a)
 def cut_keeper(lock,cap):      # every lock grows out of the skin at the hairline, rises, goes back over the crown and falls in ONE piece into the neck (on the old cap with its scalloped edge the new hair sat like a hat, user 2026-12-28)
@@ -42,6 +53,22 @@ def cut_keeper(lock,cap):      # every lock grows out of the skin at the hairlin
    for h,up,w,t in ((0,-.10,.60,.20),(.18,.14,1.02,.28),(.55,.24,1.16,.32),(1,.30,.98,.34)):u=(np.sin((1-h)*om)*a+np.sin(h*om)*b)/np.sin(om);path.append((*H.at(u,up),w,t))
    q=np.array(path[-1][:3]);path+=[(q[0]*.92,q[1]-1.8*l,q[2]-.35,.74,.32),(q[0]*.95,q[1]-3.4*l,q[2]-.5,.38,.24),(q[0]*1.05,q[1]-4.6*l,q[2]-.8,.014,.012)]
    lock(path,outward(path,24),B=9,L=24,tone=-.12+.03*(k%2),shine=.30)
+def cut_moralis(lock,cap):      # bald on top; a thick wreath grows out of the skin from ear to ear and falls to the shoulders; bushy brows, a moustache that hangs down past the mouth, no beard on the chin
+ H=Head(cap)
+ wd=PC([0,.10,.30,.62,.86,1],[.10,.72,1.10,1.12,.62,.012]);tk=PC([0,.10,.30,.62,.86,1],[.08,.30,.48,.50,.36,.012])
+ for row,(n,lift,l0) in enumerate(((12,.0,19.3),(13,.22,20.1))):      # the second row stands in the gaps of the first, both from the same edge
+  for k,q in enumerate(np.linspace(-1,1,n)):
+   az=np.pi+q*(1.50-.04*row);y0=29.6-2.35*abs(q)**2.2;ph=np.arccos(np.clip((y0-26.4)/5.35,-1,1));r=np.array([np.sin(az),0,np.cos(az)]);side=np.array([np.cos(az),0,-np.sin(az)]);v=np.sin(k*2.3+row*1.7);way=[]
+   for h in np.linspace(0,1,7):way.append(H.at(ray(az,ph+(1.66-ph)*h),-.18+(.62+lift)*smooth(0,.55,h)))
+   R=np.hypot(way[-1][0],way[-1][2]);y1=way[-1][1];l=l0+.45*v+.5*abs(q)
+   for h in np.linspace(.12,1,9):way.append(r*(R-.18*np.sin(h*np.pi)+1.0*smooth(.62,1,h))+[0,y1+(l-y1)*h,0]+side*(.22*np.sin(h*5+k*1.9)+.35*v*smooth(.7,1,h)))
+   path=even(way,9,lambda h:float(wd(h)),lambda h:float(tk(h)));lock(path,outward(path,26),B=9,L=26,tone=-.05+.08*(k%2)+.02*row,shine=.34+.05*np.sin(k*1.7))
+ for s in (-1,1):
+  for ph,b in ((1.28,1.42),(1.42,1.66)):
+   way=[H.at(ray(s*a,ph+(b-ph)*h),u) for h,a,u in ((0,1.00,-.34),(.2,1.18,.04),(.45,1.42,.16),(.7,1.72,.26),(1,2.1,.20))];path=even(way,7,lambda h:.06+.62*np.sin(np.pi*min(h*.9+.05,1))**.8,lambda h:.05+.26*np.sin(np.pi*min(h*.9+.05,1)));lock(path,outward(path,14),B=8,L=14,tone=-.02,shine=.4)      # flat over the ear into the wreath
+  lock([(s*.50,26.45,4.70,.13,.10),(s*1.25,26.85,4.78,.42,.30),(s*2.35,27.15,4.42,.46,.30),(s*3.35,27.05,3.65,.30,.22),(s*4.15,27.55,3.05,.012,.011)],(s*.25,.15,1),B=8,L=13,tone=-.02,shine=.4)
+  lock([(s*.02,23.05,4.62,.30,.24),(s*.72,23.12,4.92,.60,.44),(s*1.62,22.62,4.55,.70,.46),(s*2.34,21.5,3.85,.58,.40),(s*2.44,20.4,3.50,.36,.28),(s*2.25,19.5,3.55,.013,.012)],(s*.35,.15,1),B=10,L=18,tone=.04,shine=.34)
+  lock([(s*.04,22.8,4.62,.26,.2),(s*.62,22.55,4.76,.50,.36),(s*1.28,21.95,4.42,.40,.30),(s*1.62,21.2,4.08,.013,.012)],(s*.2,0,1),B=9,L=12,tone=-.03,shine=.4)
 def cut_soldier(lock,cap):      # what shows of his hair below the helmet: short ends in the nape and before the ears
  H=Head(cap)
  for k,az in enumerate(np.linspace(1.72,4.56,10)):
@@ -100,9 +127,11 @@ def cut_lara(lock,cap):      # before the hoop one big sweep from her left over 
   a=ray(az,p0);r=np.array([np.sin(az),0,np.cos(az)]);p1=H.at(ray(az,.95),.55);p2=H.at(ray(az,1.5),.75);side=np.array([np.cos(az),0,-np.sin(az)])*np.sign(np.pi-az+1e-6);b_=1-abs(np.sin(az));low=13.2-2.6*b_+1.1*(k%2)      # adult measures: 11 = the middle of her back
   lock([(*H.at(a,.35),.4,.3),(*p1,1.25,.60),(*p2,1.45,.68),(*(r*5.75+[0,24.2,.1]),1.50,.70),(*(r*[5.3,1,5.0]+[0,20.4,-.5]),1.42,.68),(*(r*[4.7,1,4.6]+[0,17.0,-1.3]-side*.2),1.25,.60),(*(r*[4.3,1,4.4]+[0,low+1.6,-1.6]+side*.15),.78,.44),(*(r*[4.3,1,4.9]+[0,low-.9,-1.9]+side*.8),.014,.012)],tuple(r+[0,.10,0]),B=10,L=30,tone=-.05+.05*(k%2),shine=.26)
  for az in np.linspace(1.9,4.38,6):comb(lock,H,ray(az,.12),ray(az,1.25),1.25,.5,.62,.02,.30,((0,.4),(.2,.95),(.55,1),(.85,.6),(1,.02)))
+OLDSIZE=('Shopkeeper','Soldier','Moralis')      # figures of the castle folk whose heads were still large
 K_={'Old_Woman':dict(points=6536,remove=(20,37,41,46,71,73,75,77,78,60),skull=59,line=lambda az:25.7-4.1*smooth(.45,1.5,abs(az)),head=(22.6,.85,.90,.86,.45),c=([.105,.130,.130],[.330,.400,.395],[.600,.680,.670],[.95,.98,.97]),glint=.5,cut=cut_old),
     'Shopkeeper':dict(points=23300,remove='mop',skull=137,line=lambda az:30.55-1.3*smooth(.55,1.05,abs(az))-2.9*smooth(1.05,1.45,abs(az))-2.2*smooth(1.6,2.0,abs(az)),head=(26.1,1.07,1.08,1.05,.0),c=([.026,.010,.003],[.098,.041,.012],[.205,.095,.030],[.52,.29,.14]),glint=.55,cut=cut_keeper),
     'Soldier':dict(points=14638,remove=(38,),skull=60,line=lambda az:29.0-1.2*smooth(.6,1.0,abs(az))-3.6*smooth(1.15,1.5,abs(az))-.6*smooth(1.7,2.2,abs(az)),head=(25.15,1.07,1.02,1.05,.0),c=([.026,.010,.003],[.105,.043,.013],[.210,.096,.032],[.50,.28,.13]),glint=.45,cut=cut_soldier,tall=1.05),
+    'Moralis':dict(points=21182,remove=(7,8,10,15,16,17,19,20,24,36,39,40,46,49,56,57,61,72,78,82,85,87,89,91,92,96,97),glasses=19,iris=(28,80),skull=90,line=lambda az:23.6+60*(abs(az)<1.55),upto=lambda az:28.95-1.7*smooth(2.3,1.6,abs(az)),head=(25.05,1.07,1.02,1.05,.0),c=([.058,.008,.005],[.215,.030,.018],[.390,.075,.042],[.82,.34,.20]),glint=.5,cut=cut_moralis,tall=1.09,belt=50,mouth=90),
     'Lara':dict(points=12454,remove=(7,8,12,16,17,20,21,26,29,33,38,40,47,48,49,51,53,57,60,62,63,68,69,75,78,79,81,83,87,88,91,92,93,94,95,96,98,101),cap=55,dye=(.70,.74,.80),hoop=(108,109,112),ears=(9,18,103,114),lips=(42,43,50),head=(27.5,.605,.61,.58,.0),c=([.012,.060,.220],[.050,.235,.660],[.180,.480,.900],[.72,.90,1.]),glint=.6,cut=cut_lara)}
 def best(u):      # where in its column of the palette a colour is fullest
  import io;from PIL import Image
@@ -131,6 +160,17 @@ for who in sys.argv[1:]:
  if who=='Lara':      # her white cloth is two layers thick, the inner one lay so close that it came through as grey spots: it goes further in
   for q in gr:
    if len(q) in(1251,242,329):inn=q[abs(uv[q,1]-.467)<.004];Q[inn]-=N[inn]*.20
+ if who=='Moralis':      # walking, the hem of his vest flapped and the legs came through the robe: the hem stays with the hips, legs and boot tops are thinner under the cloth
+  J=J.copy();W=W.copy();q=gr[33];lo=q[P[q,1]<11.9];J[lo]=0;J[lo,0]=names.index('Hips');W[lo]=0;W[lo,0]=1;f=1-.10*smooth(11.9,10.8,P[lo,1]);Q[lo,0]*=f;Q[lo,2]=-.3+(P[lo,2]+.3)*f
+  for q in gr:
+   n_=len(q);y_=P[q,1]
+   if n_==442 or (n_ in(88,90,110) and 5.8<y_.max()<6.3):ax=np.median(P[q][:,[0,2]][y_>min(4.5,y_.max()-.5)],0);f=1-(.30 if n_==442 else .17)*smooth(3.4,5.4,y_);Q[q,0]=ax[0]*(1-(.16 if n_==442 else 0)*smooth(4.5,8,y_))+(P[q,0]-ax[0])*f;Q[q,2]=ax[1]+(P[q,2]-ax[1])*f
+  q=gr[93];k=smooth(-.5,1.5,P[q,2])*smooth(1.5,7.,P[q,1])*smooth(13.5,10.,P[q,1]);Q[q,2]+=.75*k;Q[q,0]+=np.sign(P[q,0])*.25*k      # and the front of the robe stands off a little
+ if who=='Moralis':      # the shadow of the old, longer hair was painted on the back of his robe
+  q=gr[93];uv=uv.copy();b_=q[P[q,2]<.5];low_=b_[(P[b_,1]>11)&(P[b_,1]<13.8)];k=smooth(13.6,14.8,P[b_,1])*smooth(.4,-1.2,P[b_,2]);az=np.arctan2(P[b_,0],-P[b_,2]);al=np.arctan2(P[low_,0],-P[low_,2]);ref=np.array([np.average(uv[low_,1],weights=np.exp(-((al-x)/.12)**2)+1e-9) for x in az]);uv[b_,1]=uv[b_,1]*(1-k)+np.minimum(uv[b_,1],ref)*k
+ if who in('Moralis','Shopkeeper'):      # shadow of the old beard painted on cheeks and chin
+  q=gr[K['skull']];uv=uv.copy();y_=P[q,1]-ey;c_=(abs(y_+1.1)<.5)&(P[q,2]>1.5)&(abs(P[q,0])>1.6);k=smooth(-1.0,-1.8,y_)*smooth(-1.5,.5,P[q,2]);uv[q,1]=uv[q,1]*(1-k)+np.minimum(uv[q,1],np.median(uv[q,1][c_])+.05)*k
+ if 'belt' in K:q=gr[K['belt']];uv=uv.copy();uv[q]=np.median(uv[gr[K['skull']]],0)*[1,0]+[0,.12];C[q]=[.13,.075,.30]      # the dark violet of the sprite
  if 'lips' in K:      # her mouth wider and a little fuller (user 2026-12-28), laid on the round of the face again
   from scipy.interpolate import LinearNDInterpolator as LN
   sk=gr[56];sk=sk[(P[sk,2]>1.2)&(P[sk,1]<27)&(N[sk,2]>0)];_,o_=np.unique(P[sk][:,:2].round(3),axis=0,return_index=True);sf=LN(P[sk[o_]][:,:2],P[sk[o_],2]);l=np.isin(which,K['lips']);q=P[l];m_=np.median(q[:,1]);nx=q[:,0]*1.46;ny=m_+(q[:,1]-m_)*1.30+.075*(nx/.85)**2;dz=q[:,2]-sf(q[:,0],q[:,1]);nz=sf(nx,ny)+dz+.012;assert np.isfinite(nz).all();Q[l]=np.c_[nx,ny,nz]
@@ -139,7 +179,7 @@ for who in sys.argv[1:]:
   for _ in range(40):v=.4*v+.6*(np.bincount(E_[:,0],v[E_[:,1]],n_)+np.bincount(E_[:,1],v[E_[:,0]],n_))/d_
   uv[s,1]=v[key];lo,hi=np.unique(uv[s,0].round(3))[:2];q=s[abs(uv[s,0]-hi)<.002];uv[q,0]=lo      # its light hem was coloured point by point and ran in steps
   goat=which==105;gy=P[goat,1];low=smooth(22.3,21.4,gy);Q[goat,0]*=1-.50*low;Q[goat,1]-=.75*low*np.exp(-(P[goat,0]/1.1)**2);Q[goat,0]*=.90
- if who in('Shopkeeper','Soldier'):Q,N=resize(Q,N,J)
+ if who in OLDSIZE:Q,N=resize(Q,N,J)
  body=packed(Q[keep],N[keep],C[keep],J[keep],W[keep],faces,0,uv[keep])
  k=DUKE.index('pts=[];cols=[];tri=[]');code=DUKE[k:DUKE.index('for s in [-1,1]:',k)];c=[str(v) for v in K['c']]
  exec(code.replace('[.025,.036,.074]',c[0]).replace('[.128,.162,.235]',c[1]).replace('[.413,.51,.63]',c[2]).replace('[.88,.925,1]',c[3]).replace('glint=.89','glint=%g'%K['glint']))
@@ -152,8 +192,8 @@ for who in sys.argv[1:]:
   env-=.16;lim=np.interp(A_,th,env)-.04;k=np.exp(-((X[:,2]-zp(A_))/1.0)**4)*(abs(A_)<1.62);new=np.where(R0>lim,R0+(lim-R0)*k,R0);f=new/np.maximum(R0,1e-6);X[:,:2]*=f[:,None];pts[:]=list(X+c0)
  P2=small(np.array(pts));F2=np.array(tri);col2=np.array(cols)
  if 'skull' in K:      # a cap under the locks, taken from the skin itself, so that no scalp shows between them
-  s=which==K['skull'];az=np.arctan2(P[:,0],P[:,2]-.4);ok=s&(P[:,1]>K['line'](az));f=F[ok[F].all(1)];ids=np.unique(f);o=len(P2);nn=np.zeros(len(P),int);nn[ids]=np.arange(len(ids))+o;P2=np.vstack([P2,P[ids]+N[ids]*.30]);F2=np.vstack([F2,nn[f]]);col2=np.vstack([col2,np.tile(np.array(K['c'][1])*.9,(len(ids),1))])
- if who in('Shopkeeper','Soldier'):P0=P2.copy();P2=fit(P2)
+  s=which==K['skull'];az=np.arctan2(P[:,0],P[:,2]-.4);ok=s&(P[:,1]>K['line'](az));ok&=P[:,1]<(K['upto'](az) if 'upto' in K else 99);f=F[ok[F].all(1)];ids=np.unique(f);o=len(P2);nn=np.zeros(len(P),int);nn[ids]=np.arange(len(ids))+o;P2=np.vstack([P2,P[ids]+N[ids]*.30]);F2=np.vstack([F2,nn[f]]);col2=np.vstack([col2,np.tile(np.array(K['c'][1])*.9,(len(ids),1))])
+ if who in OLDSIZE:P0=P2.copy();P2=fit(P2)
  else:P0=P2
  u,v,w=P2[F2].transpose(1,0,2);nf=unit(np.cross(v-u,w-u));N2=np.zeros_like(P2)
  for i in F2.T:np.add.at(N2,i,nf)
@@ -181,6 +221,25 @@ for who in sys.argv[1:]:
    base=np.array([2.75,24.45,1.55]);R_=(A[ids]-base)*[1.18,1.0,1.08]+base+[.36,2.55,-.62];Rn=unit(B_[ids]/[1.18,1.0,1.08])
    for sx_ in(1,-1):
     V=R_*[sx_,1,1];Nn=Rn*[sx_,1,1];TT=T if sx_>0 else T[:,::-1];bo=np.zeros((cnt,4),np.uint8);bo[:,0]=names.index('Head');we=np.zeros((cnt,4),'f');we[:,0]=1;prims.append(packed(V,Nn,np.tile(tint,(cnt,1)),bo,we,TT,0,np.tile(euv,(cnt,1))))
+ if 'mouth' in K:      # a lower lip under the moustache
+  from scipy.interpolate import LinearNDInterpolator as LN
+  sk=gr[K['mouth']];sk=sk[(P[sk,2]>1.2)&(P[sk,1]<ey)&(N[sk,2]>0)];_,o_=np.unique(P[sk][:,:2].round(3),axis=0,return_index=True);sf=LN(P[sk[o_]][:,:2],P[sk[o_],2]);xx=np.linspace(-.62,.62,11);yy=ey-3.62+.16*(xx/.62)**2;cc=np.c_[xx,yy,sf(xx,yy)+.03];assert np.isfinite(cc).all();rr=.19*np.sqrt(np.clip(1-(xx/.64)**2,.01,1));an=np.arange(8)*np.pi/4;V=np.concatenate([np.c_[np.full(8,c_[0]),c_[1]+r*np.cos(an),c_[2]+r*.8*np.sin(an)] for c_,r in zip(cc,rr)]);T=[]
+  for a in range(10):
+   for q in range(8):b_=a*8+q;d=a*8+(q+1)%8;T+=[(b_,d,d+8),(b_,d+8,b_+8)]
+  T=np.array(T);Nl=unit(V-np.repeat(cc,8,0));u,v,w=V[T].transpose(1,0,2)
+  if (np.cross(v-u,w-u)*Nl[T].mean(1)).sum()<0:T=T[:,::-1]
+  bo=np.zeros((88,4),np.uint8);bo[:,0]=names.index('Head');we=np.zeros((88,4),'f');we[:,0]=1;Q4,N4=resize(V,Nl,bo);prims.append(packed(Q4,N4,np.tile([.80,.46,.42],(88,1)),bo,we,T,0,np.tile(np.median(uv[sk],0),(88,1))))
+ if 'glasses' in K:      # round the eyes themselves, the bridge ON the nose, the arms over the ears and down behind them (they were bent when the nose was drawn in, user 2026-12-28)
+  from scipy.interpolate import LinearNDInterpolator as LN
+  sk=gr[K['skull']];S_=shape(P[sk]);f_=(S_[:,2]>1.)&(N[sk,2]>0);_,o_=np.unique(S_[f_][:,:2].round(3),axis=0,return_index=True);sf=LN(S_[f_][o_][:,:2],S_[f_][o_,2]);guv=np.median(uv[gr[K['glasses']]],0);w3=[]
+  for i in K['iris']:
+   e=shape(P[gr[i]]);m_=(e.min(0)+e.max(0))/2;s_=np.sign(m_[0]);n_=unit(np.array([[s_*.26,-.06,1.]]))[0];x_=unit(np.cross([[0,1.,0]],n_))[0];y_=np.cross(n_,x_);c_=np.array([m_[0]+s_*.04,m_[1]-.03,e[:,2].max()+.34]);a=np.arange(36)*np.pi/18;ring=c_+1.14*(x_[None]*np.cos(a)[:,None]+y_[None]*.98*np.sin(a)[:,None])
+   lack=np.nanmax(sf(ring[:,0],ring[:,1])+.10-ring[:,2]);ring[:,2]+=max(0,lack);w3.append(tube(ring,.105,True));out_=ring[np.argmax(ring[:,0]*s_)];inn=ring[np.argmin(ring[:,0]*s_)]
+   w3.append(tube(CS([0,.35,.72,.9,1],[out_,[s_*4.15,out_[1]+.30,2.9],[s_*4.72,out_[1]+.52,.75],[s_*4.72,out_[1]+.20,-.15],[s_*4.62,out_[1]-.65,-.55]])(np.linspace(0,1,22)),.09))
+   if s_>0:left=inn
+   else:right=inn
+  yb=(left[1]+right[1])/2+.34;zb=float(sf(0,yb))+.09;w3.append(tube(CS([0,.25,.5,.75,1],[left,[left[0]*.62,yb-.06,max(zb,left[2]-.02)-.05],[0,yb,zb],[right[0]*.62,yb-.06,max(zb,right[2]-.02)-.05],right])(np.linspace(0,1,15)),.105))
+  for V,Nn,T in w3:bo=np.zeros((len(V),4),np.uint8);bo[:,0]=names.index('Head');we=np.zeros((len(V),4),'f');we[:,0]=1;prims.append(packed(fit(V),unit(Nn/[.80,.82,.79]),np.ones_like(V),bo,we,T,0,np.tile(guv,(len(V),1))))
  for q in more:      # his steel, brought to size with him
   t=q['attributes'];Q3,N3=resize(g.get(t['POSITION']).astype(float),g.get(t['NORMAL']).astype(float),g.get(t['JOINTS_0']));prims.append(packed(Q3,N3,np.ones_like(Q3),g.get(t['JOINTS_0']),g.get(t['WEIGHTS_0']),g.get(q['indices']).reshape(-1,3),q['material'],g.get(t['TEXCOORD_0'])))
   if who=='Soldier':
