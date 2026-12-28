@@ -1099,6 +1099,9 @@ On 2026-12-28 the user chose the shared direction for village and town residents
 | Kayla in the bath, type 111 | `kayla_bad_mix01/Kayla_Bath.glb` | Separate head update. Preserve the seated pose, arms and foam |
 | Man_Red, type 11 | `dorf_mix04/Man_Red.glb` | 17,782 triangles. Keep the green inset. Remove the horizontal brown rolls, clasp and painted shadow |
 | Woman_Red, type 12 | `dorf_mix04/Woman_Red.glb` | 22,814 triangles. Skin continues from jaw to chest. The red edging follows the entire neckline |
+| Man_Brown, type 80 | `dorf_mix05/neu/Man_Brown.glb` | First one done after the rules without Codex: `recipes/tamaki/mann.py`, body of Man_Blue and Sailor too (9458 points, 90 parts) |
+
+Second pass of 2026-12-28 over ALL of them (`recipes/tamaki/vorher.py`, then `nach.py`; run in `lktest/dorf_mix05`, results in `neu/`, in the game): cheeks filled, skin smoothed, heads of the men and the duke set back on a neck of their own, stand-up collar for the duke, locks on the backs of the heads, Nigel's collar drawn in to his smaller head. Look at figures side by side: `recipes/tamaki/zeige.sh OUT.png PER W H TURN a.glb ..` with KOPF=1 (heads), LICHT=1 (steep hard light as in the game), NURFARBE=1, OHNE=1 (no cast shadow), CLIP / ZEIT. Before: `sicherung/figuren_2026-12-28b/`.
 
 The adult studies measure 32 units in the standing pose. The two residents use the existing `Stand` and `Walk` clips. The torso widths below are fit examples for these sprites only. In the front view, measure the horizontal span including sleeves between heights 16 and 20 in the first `Stand` frame.
 
