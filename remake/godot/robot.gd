@@ -17,6 +17,7 @@ extends RefCounted
 #   when:i,x,y,z,r   waits until thing i is that near to a place (cells, z in units; r in units) and keeps still: platforms, balls; several at once with +
 #   menu         opens the menu (menu.gd, LANDSTALKER_GODOT_MENU = presses)
 #   cam:yaw,pitch,dist,n   moves the camera there evenly in n passes ("-" = stays as it is), he goes on with nothing      frame:text   prints the number of the picture (with --write-movie: where something begins, lktest tools for things that jump)
+#   borders      walks over every open border between this room and those beside it, there and back (caves whose rooms go into each other)
 #   shot:name    a picture beside the log (folder of LANDSTALKER_GODOT_ROBOTDIR)       end   closes the game
 # LANDSTALKER_GODOT_STRICT=1 ends the run at the first FAIL.  LANDSTALKER_GODOT_TRACE=1 prints his place every four passes.
 # Texts are clicked away by themselves.  Every room change is printed.
@@ -413,6 +414,8 @@ func tick(g) -> void:
 				for l in sets[k]:
 					for d in l: if int(d.type) in [119, 139, 146, 147, 148, 188, 189, 190, 191]: print("GOLEM %d i %d type %d at %s seen %s" % [k, int(d.get("i", -1)), int(d.type), d.pos, d.get("node") != null and d.node.is_visible_in_tree()])
 			_done(g, "")
+		"borders":                        # over every open border of this room and back, cell by cell (dungeon.gd next_cells): BORDER n: ok .., and one line for each that fails
+			_borders(g)
 		"exits":
 			for e in g.data.exits: print("EXIT %d at %s zone %s dir %s z %s joined %s" % [int(e.to), e.at, e.zone, e.dir, e.z, g._joined(e)])
 			_done(g, "")
@@ -485,3 +488,42 @@ func _done(g, note: String) -> void:
 	n = 0
 	stuck = 0
 	_steps(g, Vector2.ZERO, 0)
+
+var seams := []                        # [own cell, way, room beyond]
+var seam_home := 0
+var seam_ok := 0
+func _borders(g) -> void:
+	if n == 1:
+		seam_home = g.number
+		seam_ok = 0
+		seams = []
+		for c: Vector2i in g.next_cells:
+			for w: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var own = g.cells.get(c - w)
+				var there = g._cell(c)
+				if not Rect2(g.box[0], g.box[1], g.box[2] - g.box[0], g.box[3] - g.box[1]).has_point(Vector2(c - w) * 16.0 + Vector2(8, 8)): continue      # the floor of a way through a door
+				if g.next_cells.has(c - w) or g.passage.has(c - w) or own == null or own[1] or there == null or there[1] or there[0] > own[0] + 0.1: continue
+				if g._npc_at((c.x - w.x) * 16.0 + 8.0, (c.y - w.y) * 16.0 + 8.0, own[0], {}) == null: seams.append([c - w, w, g.next_cells[c], own[0], there[0]])
+	var k := (n - 1) / 110
+	if k >= seams.size():
+		_done(g, "borders of %d: %d of %d ok; " % [seam_home, seam_ok, seams.size()])
+		return
+	var s: Array = seams[k]
+	var i := (n - 1) % 110
+	if i == 0:
+		if g.number != seam_home: g._go_over(seam_home, Vector2.ZERO, true)
+		g.pos = Vector3(s[0].x * 16.0 + 8.0, s[0].y * 16.0 + 8.0, s[3])
+		g.prev_pos = g.pos
+		g.vel = Vector2.ZERO
+	var to := Vector2(s[1])
+	if g.leaving != "" or not g.number in [seam_home, s[2]]:
+		print("BORDER FAIL %d cell %s way %s: led elsewhere, %d %s" % [seam_home, s[0], s[1], g.number, g.leaving])
+		n += 109 - i
+		return
+	if i == 36:
+		s.append(int(g.number))
+		if g.number != s[2]: print("BORDER FAIL %d -> %d from cell %s way %s: in %d at (%.1f, %.1f, %.0f) blocks %s" % [seam_home, s[2], s[0], s[1], g.number, g.pos.x / 16.0, g.pos.y / 16.0, g.pos.z, g._npc_at(g.pos.x + to.x * 3.0, g.pos.y + to.y * 3.0, g.pos.z, {})])
+	if i == 109:
+		if s[-1] == s[2] and (g.number == seam_home or s[3] > s[4]): seam_ok += 1
+		elif s[-1] == s[2]: print("BORDER FAIL back %d <- %d at cell %s way %s: in %d at (%.1f, %.1f, %.0f) blocks %s" % [seam_home, s[2], s[0], s[1], g.number, g.pos.x / 16.0, g.pos.y / 16.0, g.pos.z, g._npc_at(g.pos.x - to.x * 3.0, g.pos.y - to.y * 3.0, g.pos.z, {})])
+	_steps(g, (to if g.number == seam_home else Vector2.ZERO) if i < 36 else -to if i < 100 and g.number != seam_home else Vector2.ZERO, 1 if i >= 36 and i < 90 and g.number != seam_home and i % 3 == 0 else 0)

@@ -40,24 +40,7 @@ func start(owner_) -> void:
 				add_child(n)
 				for q in g._meshes(n): q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				frames.append(n)
-				if g.cave != null and not g.cave.keeps(g.number, g.assets_base):
-					var had := get_children()
-					_torches(n, a, e, wide)
-					if g.cave.open_ways(g.number).any(func(q): return int(q[0]) == int(e.to) and int(q[3]) == 1):      # it stands in a wall that is only seen from this room
-						for q in [n] + get_children().filter(func(k): return not k in had): g.cave.with_wall.append([int(g.number), q])
 		w.frames = frames
-
-# In the caves the light beside a door hangs on the arch itself (user 2026-12-27: no lanterns on stalagmites, 'auch in anderen Labyrinthen')
-func _torches(arch: Node3D, a: Vector2, e: Dictionary, wide: float) -> void:
-	var into := Vector2(e.dir[0], e.dir[1])
-	var out := 20.5 * (clampf(wide / 32.0, 0.8, 1.5) if wide > 20.0 else 1.0)
-	for k in [-1.0, 1.0]:
-		var t: Node3D = g._model(g.assets_base, {"file": "mir_things/Torch.glb"})
-		if t == null: return
-		var p: Vector2 = a + into * 4.5 + Vector2(into.y, -into.x) * k * out
-		t.position = g._at(p.x, p.y, float(e.z) + 29.0)
-		t.rotation.y = atan2(into.x, into.y)
-		add_child(t)
 
 static func edge(g_, e: Dictionary) -> Vector2:      # where the way through the wall comes out into the room
 	var at := Vector2(e.at[0], e.at[1])

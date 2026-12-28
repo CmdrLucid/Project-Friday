@@ -235,6 +235,9 @@ void vertex() {
 	nw = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 void fragment() {
+	vec3 way = him - lens;            // what hangs between the lens and him opens (325: a dripstone hid him wholly)
+	float at_ = clamp(dot(p - lens, way) / max(dot(way, way), 1.0), 0.0, 1.0);
+	if (max((1.0 - smoothstep(50.0, 75.0, distance(p, lens + way * at_))) * (1.0 - smoothstep(0.93, 1.0, at_)), 1.0 - smoothstep(80.0, 120.0, distance(p, lens))) > fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))))) { discard; }
 	vec3 bump;
 	float wet;
 	vec3 n = normalize(nw);
@@ -284,13 +287,15 @@ const SCREEN_WINDOW := """
 	vec3 way = him - lens;
 	float at_ = dot(p - lens, way) / max(dot(way, way), 1.0);
 	float off = distance(p, lens + way * at_);
-	float hides = smoothstep(4.0, -3.0, (dot(him.xz, wall.xy) - wall.z) * sign(dot(lens.xz, wall.xy) - wall.z));      // the wall as a whole: does it stand between them?
+	float hides = wall.w;             // the wall as a whole: does it stand between them?  Opens and closes slowly (_follow_screens)
 	float open = max(smoothstep(50.0, 30.0, off) * smoothstep(0.98, 0.92, at_) * hides, smoothstep(70.0, 30.0, distance(p, lens)));
 	if (open > fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))))) { discard; }
 """
-var screens: Array = []                # [node, own room, seen only from there]
-var with_wall: Array = []              # [room, arch or torch that stands in such a wall]
+var screens: Array = []                # [node, own room, -, its line (direction across it, place), how far it is open, -1 = not set yet]
+const WALL_FADE := 0.7                 # seconds
 var screen_mat: ShaderMaterial
+var stone_mat: ShaderMaterial
+func free_cells(n: int) -> Array: return _book(file_of(n, g.assets_base)).get("free", []) if FileAccess.file_exists(file_of(n, g.assets_base)) else []      # cells of the rooms beside it he may walk on to
 func open_ways(n: int) -> Array: return _book(file_of(n, g.assets_base)).get("open", []) if FileAccess.file_exists(file_of(n, g.assets_base)) else []
 
 func _more(w: Array) -> float: return 6.0 if int(w[3]) == 0 else 1.0      # a dark niche stays behind the round arch: its corners stood out beside it
@@ -308,7 +313,7 @@ func _screen(q: Dictionary) -> void:     # a wall of rough rock: side of the roo
 	var swell := 9.0 if lump else clampf(thick * 0.10, 0.9, 3.0) if ridge else 6.0
 	var place := func(u: float, v: float, d: float) -> Vector3:      # d = 0 the face to the room .. 1 the back
 		var k := 0.0
-		if lump:
+		if lump or q.has("round"):
 			var e := absf((u - (q.a + q.b) * 0.5) / ((q.b - q.a) * 0.5))
 			var h := clampf((v - q.low) / (q.top - q.low), 0.0, 1.0)
 			u = lerpf(u, (q.a + q.b) * 0.5, 0.20 * smoothstep(0.55, 1.0, h) * e)      # rounded, not a box
@@ -365,10 +370,11 @@ func _screen(q: Dictionary) -> void:     # a wall of rough rock: side of the roo
 		screen_mat.set_shader_parameter("high0", 9999.0)
 	n.material_override = screen_mat
 	var mid: float = q.plane - into * (3.0 + thick * 0.5)
-	n.set_instance_shader_parameter("wall", Vector4(0, 1, mid, 0) if ns else Vector4(1, 0, mid, 0))
+	var line := Vector3(0, 1, mid) if ns else Vector3(1, 0, mid)
+	n.set_instance_shader_parameter("wall", Vector4(line.x, line.y, mid, 0))
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(n)
-	screens.append([n, int(q.own), int(q.joined) == 1])
+	screens.append([n, int(q.own), false, line, -1.0])
 	for s in q.signs:
 		var b := MeshInstance3D.new()
 		var plate := BoxMesh.new()
@@ -441,11 +447,19 @@ func _both(st: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, 
 	for v in ([p0, p2, p1, p0, p3, p2] if way.dot(out_) > 0.0 else [p0, p1, p2, p0, p2, p3]): st.add_vertex(v)
 
 func _follow_screens() -> void:
-	if screens.is_empty(): return
-	screen_mat.set_shader_parameter("him", (g.hero.global_position + Vector3(0, 1.0, 0)) * 16.0 + Vector3(org.x, -flo, org.y))
-	screen_mat.set_shader_parameter("lens", g.cam.global_position * 16.0 + Vector3(org.x, -flo, org.y))
-	for s in screens: if s[2] and s[0].visible != (int(g.number) == s[1]): s[0].visible = not s[0].visible
-	for s in with_wall: if is_instance_valid(s[1]): s[1].visible = int(g.number) == s[0]
+	for m in [screen_mat, stone_mat]:
+		if m == null: continue
+		m.set_shader_parameter("him", (g.hero.global_position + Vector3(0, 1.0, 0)) * 16.0 + Vector3(org.x, -flo, org.y))
+		m.set_shader_parameter("lens", g.cam.global_position * 16.0 + Vector3(org.x, -flo, org.y))
+	var him := Vector2(g.hero.global_position.x * 16.0 + org.x, g.hero.global_position.z * 16.0 + org.y)
+	var lens := Vector2(g.cam.global_position.x * 16.0 + org.x, g.cam.global_position.z * 16.0 + org.y)
+	for s in screens:                      # nothing here is switched on or off at once (user 2026-12-28: the wall of 149 was gone hard as soon as he stood in 151: 'Das ist wirklich nicht gut')
+		var n := Vector2(s[3].x, s[3].y)
+		var between: bool = (him.dot(n) - s[3].z) * signf(lens.dot(n) - s[3].z) < 2.0
+		var to := move_toward(s[4], 1.0 if between else 0.0, g.get_process_delta_time() / WALL_FADE) if s[4] >= 0.0 else 1.0 if between else 0.0
+		if to == s[4]: continue
+		s[4] = to
+		s[0].set_instance_shader_parameter("wall", Vector4(n.x, n.y, s[3].z, smoothstep(0.0, 1.0, to)))
 
 const CAPS := """
 shader_type spatial;
@@ -641,7 +655,7 @@ func build(owner_: Node) -> void:
 	_air()
 	_warm_light()
 	for p in info.posts:
-		if p.size() <= 3: continue        # beside the doors: torches on the arch instead (marks.gd; user 2026-12-27: no lanterns on stalagmites)
+		if p.size() <= 3: continue        # beside the doors: nothing burns there any more (user 2026-12-27: no lanterns on stalagmites, later: no torches on the arches either)
 		var n: Node3D = g._model(g.assets_base, {"file": "lamps/Fire_Cup.glb"})
 		if n == null: continue
 		root.add_child(n)
@@ -902,6 +916,7 @@ func _cone(seed_: int) -> ArrayMesh:      # a dripstone, 1 high and 1 wide: ring
 func _stones() -> void:
 	var mat := _paint(STONE)
 	mat.set_shader_parameter("mossy", 0.0)
+	stone_mat = mat
 	for kind in 3:
 		var spots := []
 		for i in range(kind, info.up.size(), 3):

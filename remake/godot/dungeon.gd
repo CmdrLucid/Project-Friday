@@ -448,8 +448,41 @@ const DOOR_HIGH := 46.0                  # so far above its floor he still fits 
 func _over_door(x: float, y: float, z: float) -> bool:
 	for d in [Vector2(-HALF, -HALF), Vector2(HALF, -HALF), Vector2(-HALF, HALF), Vector2(HALF, HALF)]:
 		var c := Vector2i(floori((x + d.x) / 16.0), floori((y + d.y) / 16.0))
-		if passage.has(c) and z > passage[c] + DOOR_HIGH: return true
+		if passage.has(c) and z > passage[c] + DOOR_HIGH and not next_cells.has(c): return true
 	return false
+
+# Open borders (cavern.py borders, user 2026-12-27: no arches and walls where two rooms go into each other, 'nur darf Nigel dann auch nirgends blockiert sein'): the floor of the next room carries him wherever the two touch.
+# Its cells near the border, in the count of this room: cell -> [its room, its own cell].  Not while he carries something: that stays in its room, and in a scene.
+var next_cells := {}
+func _read_borders() -> void:
+	next_cells = {}
+	if cave == null: return
+	for q in cave.free_cells(number): next_cells[Vector2i(int(q[0]), int(q[1]))] = int(q[2])
+func _may_cross() -> bool: return not rooms_here.is_empty() and carry_act == "" and not held
+func _cell(k: Vector2i):
+	if next_cells.has(k) and _may_cross():
+		var n: int = next_cells[k]
+		if rooms_here.has(n):
+			var by: Vector3 = lies_at[n] - lies_at[number]
+			var c = rooms_here[n].cells.get(k - Vector2i(roundi(by.x / 16.0), roundi(by.y / 16.0)))
+			if c != null: return [c[0] + by.z, c[1]]
+	return cells.get(k)
+func _next_room(x: float, y: float) -> int:
+	var k := Vector2i(floori(x / 16.0), floori(y / 16.0))
+	return next_cells[k] if next_cells.has(k) and rooms_here.has(next_cells[k]) and _may_cross() else -1
+func _npc_at(x: float, y: float, z: float, me: Dictionary):      # what stands right behind the border is in his way before he is over it
+	var who = super(x, y, z, me)
+	if who != null or not me.is_empty() or next_cells.is_empty(): return who
+	var n := -1
+	for o in [Vector2(-HALF, -HALF), Vector2(HALF, -HALF), Vector2(-HALF, HALF), Vector2(HALF, HALF)]: n = maxi(n, _next_room(x + o.x, y + o.y))
+	if n < 0: return null
+	var by: Vector3 = lies_at[n] - lies_at[number]
+	for d in rooms_here[n].things:
+		var r: float = d.half + HALF
+		if d.on and d.act == "" and absf(x - by.x - d.pos.x) < r and absf(y - by.y - d.pos.y) < r and z - by.z < d.pos.z + d.tall - d.get("step", 4.0) and z - by.z + 32.0 > d.pos.z + 0.01:
+			if absf(pos.x - by.x - d.pos.x) < r and absf(pos.y - by.y - d.pos.y) < r: continue      # he stands in it already: out of it he may
+			return d
+	return null
 
 func _ground_at(x: float, y: float, z: float, _airborne: bool):
 	if not passage.is_empty() and _over_door(x, y, z) and not _over_door(pos.x, pos.y, pos.z): return null
@@ -959,6 +992,7 @@ func _physics_process_ahead() -> void:
 func _ready() -> void:
 	super()
 	Kept.keep = true
+	_read_borders()
 	if cave == null or _rooms_beside().is_empty(): return
 	lies_at[number] = Vector3.ZERO
 	var kids := _kids()
@@ -1052,54 +1086,61 @@ func _door_sides() -> Array:
 
 func _step_over() -> bool:
 	if rooms_here.is_empty() or leaving != "" or walk_left > 0 or not grounded or talk_mode != "" or held or carry_act != "": return false      # nothing is carried into the next room: it could break puzzles (user 2026-12-26)
+	var over := _next_room(pos.x, pos.y)
+	if over >= 0: return _go_over(over, Vector2(pos.x - prev_pos.x, pos.y - prev_pos.y).normalized(), true)
 	for e in data.exits:
 		var to := int(e.to)
-		if not _joined(e): continue
+		if not _joined(e) or _open_door(e): continue
 		var by := Vector2(pos.x, pos.y) - Vector2(e.at[0], e.at[1])
 		var dir := Vector2(e.dir[0], e.dir[1])
 		if by.dot(dir) > -_door_deep(e) or absf(by.dot(Vector2(-dir.y, dir.x))) > 40.0: continue
 		if absf(pos.z - float(e.z)) > 40.0 + 16.0 * _own_way(e): continue      # he walks over or under that door (the gallery of the crypt runs over the doors of 657 658 659: he fell into them, user 2026-12-27)
 		if Vector2(pos.x - prev_pos.x, pos.y - prev_pos.y).dot(dir) > -0.01: continue      # only who walks out through the door goes over: where two doors lie a cell into each other the rooms changed in every pass (131, 138)
-		var t := Time.get_ticks_usec()
-		var from := number
-		var way: Vector3 = lies_at[to] - lies_at[from]
-		var song := _music_piece()
-		rooms_here[from] = _take_set()
-		_put_set(rooms_here[to])
-		rooms_here.erase(to)
-		_shift_to(way)
-		pos -= way
-		prev_pos -= way
-		cam_z -= way.z
-		lock_at -= way
-		dodge_at -= way
-		for g in bags: g.pos -= way
-		journey.from = "dun%d" % from
-		for k in ["ride", "bird", "at", "fall", "which"]: journey.erase(k)
-		armed = true
-		waits_at = Vector3.INF
-		hover_at = Vector3.INF
-		fly_look = NAN
-		for q in data.exits: if int(q.to) == from: came_by = q
-		var gates := false                  # gates come down behind him: open until he has taken the steps into the room, else one would stand in him (212, 190)
-		for d in things:
-			if not d.door or d.gone or d.prog.is_empty() or d.prog[0][0] != "ShowWhenClear": continue
-			gates = true
-			if absf(d.pos.x - pos.x) < 44.0 and absf(d.pos.y - pos.y) < 44.0:
-				d.on = false
-				d.show = 0.0
-				d.pc = 0
-				d.left = -1.0
-		for d in things:                    # through a key door from behind: it is open from now on (as in _arrive_here)
-			if d.get("lock", "") != "" and not d.gone and absf(d.pos.x - pos.x) < 44.0 and absf(d.pos.y - pos.y) < 44.0 and absf(d.pos.z - pos.z) < 40.0:
-				_set_flag(d.lock)
-				_vanish(d, true)
-		if gates:
-			walk_dir = -dir
-			walk_left = 34
-		_went_over(from)
-		if not holders.is_empty(): _show_rooms()
-		if _music_piece() != song: _change_song(song)
-		print("route: on into %d at (%.0f, %.0f, %.0f), %.1f ms" % [number, pos.x, pos.y, pos.z, (Time.get_ticks_usec() - t) / 1000.0])
-		return true
+		return _go_over(to, -dir)
 	return false
+func _open_door(e: Dictionary) -> bool:      # its border is open: there the first step into the next room counts, not the middle of the door
+	return range(1, 3 + int(_own_way(e))).any(func(k): return e.cells.all(func(c): return next_cells.get(Vector2i(int(c[0]) - int(e.dir[0]) * k, int(c[1]) - int(e.dir[1]) * k), -1) == int(e.to)))
+func _go_over(to: int, out: Vector2, border := false) -> bool:      # border = somewhere along an open border, where no gate hangs
+	var t := Time.get_ticks_usec()
+	var from := number
+	var way: Vector3 = lies_at[to] - lies_at[from]
+	var song := _music_piece()
+	rooms_here[from] = _take_set()
+	_put_set(rooms_here[to])
+	_read_borders()
+	rooms_here.erase(to)
+	_shift_to(way)
+	pos -= way
+	prev_pos -= way
+	cam_z -= way.z
+	lock_at -= way
+	dodge_at -= way
+	for g in bags: g.pos -= way
+	journey.from = "dun%d" % from
+	for k in ["ride", "bird", "at", "fall", "which"]: journey.erase(k)
+	armed = true
+	waits_at = Vector3.INF
+	hover_at = Vector3.INF
+	fly_look = NAN
+	for q in data.exits: if int(q.to) == from: came_by = q
+	var gates := false                  # gates come down behind him: open until he has taken the steps into the room, else one would stand in him (212, 190)
+	for d in things:
+		if not d.door or d.gone or d.prog.is_empty() or d.prog[0][0] != "ShowWhenClear": continue
+		gates = not border
+		if absf(d.pos.x - pos.x) < 44.0 and absf(d.pos.y - pos.y) < 44.0:
+			d.on = false
+			d.show = 0.0
+			d.pc = 0
+			d.left = -1.0
+	for d in things:                    # through a key door from behind: it is open from now on (as in _arrive_here)
+		if d.get("lock", "") != "" and not d.gone and absf(d.pos.x - pos.x) < 44.0 and absf(d.pos.y - pos.y) < 44.0 and absf(d.pos.z - pos.z) < 40.0:
+			_set_flag(d.lock)
+			_vanish(d, true)
+	if gates:
+		walk_dir = out
+		walk_left = 34
+	_went_over(from)
+	if not holders.is_empty(): _show_rooms()
+	if _music_piece() != song: _change_song(song)
+	print("route: on into %d at (%.0f, %.0f, %.0f), %.1f ms" % [number, pos.x, pos.y, pos.z, (Time.get_ticks_usec() - t) / 1000.0])
+	return true

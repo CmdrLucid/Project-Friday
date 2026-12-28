@@ -168,6 +168,102 @@ def between(G, m, e, D, rise=0):      # how many cells of our own lie between th
         q = min(map(tuple, f["cells"])); u, v = q[0] + b[0] - p[0] - a[0], q[1] + b[1] - p[1] - a[1]; k = u * dx + v * dy - 1
         if not u * dy and not v * dx and (1 < k <= 9 or k == 1 and abs(e["z"] + a[2] - f["z"] - b[2]) > 16) and abs(e["z"] + a[2] - f["z"] - b[2]) <= 16 * (k + 1): return (k, f["z"] + b[2] - e["z"] - a[2])[:1 + rise] if rise else k
     return 0
+GATES = (103, 104, 108)      # dungeon.gd
+GUARDS = GATES + (83, 119, 139, 146, 147, 148)      # great blocks and stone golems stand in doors like a gate (316 318 328)
+HALL, WIDE = 9, 6; WALL = 80      # height of the walls between the rooms, as the original draws them (box of the lake shrine: 112, floor 32)
+def gate_at(Q, e):      # does something in this door shut the way?
+    x, y = (sum(c[k] for c in e["cells"]) / len(e["cells"]) * 16 + 8 for k in (0, 1)); return any(t["type"] in GUARDS and abs(t["x"] - x) < 48 and abs(t["y"] - y) < 48 and (abs(t["z"] - e["z"]) < 24 or t["type"] == 83) for t in Q["things"])      # a great block hangs above the door and comes down (328)
+def borders(G, D, walk):      # OPEN BORDERS (user 2026-12-27: 'da sind ueberall Felsboegen und Waende, wo sonst nichts ist .. nur darf Nigel dann auch nirgends blockiert sein'): where the floors of two joined rooms touch, he walks over anywhere, not
+    # only at the old door; no wall, no arch.  Gaps of up to three cells are filled with floor of our own.  It stays shut (wall of rock) where a grate or a locked door hangs in a door between the two (he is locked in there), and where he would get to
+    # something he could not reach before (reckoned over the cells from every door that leads out of the group).  Returns ({pairs of cells he may cross}, {fill cell: z}, {pairs of rooms that are open})
+    O = {}
+    for m, (ox, oy, oz) in G.items():
+        for c in D[m]["cells"]:
+            if not c[3] and c[4] != 7: O.setdefault((c[0] + ox, c[1] + oy), (m, 16 * c[2] + oz))
+    for m, (ox, oy, oz) in G.items():
+        for x, y, h in walk[m]: O.setdefault((x + ox, y + oy), (m, 16 * h + oz))
+    solid = {(c[0] + ox, c[1] + oy) for m, (ox, oy, oz) in G.items() for c in D[m]["cells"]}
+    J = {}; doors = set(); starts = []; other = set()      # other = through a door that leads elsewhere: there stands its rock
+    for m, (ox, oy, oz) in G.items():
+        for e in D[m]["exits"]:
+            q = [(c[0] + ox, c[1] + oy) for c in e["cells"] if O.get((c[0] + ox, c[1] + oy), (0,))[0] == m]
+            if joined(G, m, e, D):
+                p = tuple(sorted((m, e["to"]))); J[p] = J.get(p, False) or gate_at(D[m], e) or any(gate_at(D[e["to"]], f) for f in D[e["to"]]["exits"] if f["to"] == m)
+                d = {"N": (0, -1), "S": (0, 1), "W": (-1, 0), "E": (1, 0)}[e["side"]]
+                for c in e["cells"]:      # from the last cell of this room to the first of the next, whether they lie into each other or a cell apart
+                    a = next(((c[0] + ox - d[0] * k, c[1] + oy - d[1] * k) for k in range(4) if O.get((c[0] + ox - d[0] * k, c[1] + oy - d[1] * k), (0,))[0] == m), None)
+                    b = next(((a[0] + d[0] * k, a[1] + d[1] * k) for k in range(1, 12) if O.get((a[0] + d[0] * k, a[1] + d[1] * k), (0,))[0] == e["to"]), None) if a else None
+                    if b: doors.add((a, b))
+            else:
+                if q: starts.append(q)
+                if not int(e.get("stairs", 0)): d = {"N": (0, -1), "S": (0, 1), "W": (-1, 0), "E": (1, 0)}[e["side"]]; other |= {frozenset(((c[0] + ox, c[1] + oy), (c[0] + ox + d[0] * k, c[1] + oy + d[1] * k))) for c in e["cells"] for k in range(1, 5)}
+    traps = {m for m in G if any(t["type"] in GUARDS for t in D[m]["things"])}
+    for p in {tuple(sorted((a, b))) for a in G for b in G if a != b}: J.setdefault(p, bool(set(p) & traps))
+    runs = {}
+    for (x, y), (a, za) in O.items():
+        for dx, dy in ((1, 0), (0, 1)):
+            k = next((k for k in range(1, 5) if (x + dx * k, y + dy * k) in O), 0)
+            if not k: continue
+            q = (x + dx * k, y + dy * k); b, zb = O[q]
+            if frozenset(((x, y), q)) in other: continue
+            if a == b or J[tuple(sorted((a, b)))] or k > 1 and (abs(za - zb) > 16 * k or any((x + dx * i, y + dy * i) in solid for i in range(1, k))): continue
+            runs[(dx, x if dx else y, k, a, b, y if dx else x)] = ((x, y), q)
+    # Still rooms, not one great floor (user 2026-12-28: 'es soll ja schon noch eine Raumsache bleiben. Nicht zu offen werden, aber da wo es Sinn macht, verbinden und Waende drumherum ziehen'):
+    # halls that touch along HALL cells or more keep a wall with a way WIDE cells wide round the old door; shorter borders are open all along
+    sides = {}
+    for key in runs: sides.setdefault((key[0], tuple(sorted(key[3:5]))), []).append(key)
+    for (dx, p), keys in sides.items():
+        if len({key[5] for key in keys}) < HALL or 144 <= min(G) <= 172: continue      # the cave of the opening is raw rock: it stays open
+        mids = [sum(c) / len(c) for c in [[a[1 if dx else 0] for a, b in doors if {O[a][0], O[b][0]} == set(p) and (a[1] == b[1]) == bool(dx)]] if c]
+        for key in keys:
+            if not mids or key[2] > 1 or abs(key[5] - mids[0]) > WIDE / 2: del runs[key]
+    lines = []                       # cells beside each other are opened together
+    for key in sorted(runs):
+        if lines and lines[-1][-1][:5] == key[:5] and lines[-1][-1][5] == key[5] - 1: lines[-1].append(key)
+        else: lines.append([key])
+    near = {}
+    for q, (m, z) in O.items(): near[q] = [o for o in ((q[0] + 1, q[1]), (q[0] - 1, q[1]), (q[0], q[1] + 1), (q[0], q[1] - 1)) if o in O and O[o][0] == m and O[o][1] <= z + 16]
+    ways = {}
+    for a, b in doors:
+        if b in O: ways.setdefault(a, []).append(b); ways.setdefault(b, []).append(a)
+    def reach(s, more):
+        seen = set(s); todo = list(s)
+        while todo:
+            q = todo.pop()
+            for o in near[q] + ways.get(q, []) + [o for o in more.get(q, []) if O[o][1] <= O[q][1] + 16 or abs(q[0] - o[0]) + abs(q[1] - o[1]) > 1]:
+                if o not in seen: seen.add(o); todo.append(o)
+        return seen
+    before = [reach(s, {}) for s in starts]; prize = {}
+    for m, (ox, oy, oz) in G.items():
+        for t in D[m]["things"]:
+            if t["type"] in (18, 84, 85): prize.update({(int(t["x"] // 16) + ox + i, int(t["y"] // 16) + oy + k): 1 for i in (-1, 0, 1) for k in (-1, 0, 1)})
+        for e in D[m]["exits"]: prize.update({(c[0] + ox, c[1] + oy): 1 for c in e["cells"]})
+    more = {}; cross = set(); fill = {}; opened = set()
+    for line in sorted(lines, key=lambda l: (l[0][2], -len(l), l[0])):
+        test = {q: list(v) for q, v in more.items()}
+        for key in line: a, b = runs[key]; test.setdefault(a, []).append(b); test.setdefault(b, []).append(a)
+        bad = False
+        for s, was in zip(starts, before):
+            new = reach(s, test) - was
+            if any(q in prize for q in new) or new and not any(q in was for q in reach([next(iter(new))], test)): bad = True; break
+        if bad: continue
+        more = test
+        for key in line:
+            a, b = runs[key]; cross |= {(a, b), (b, a)}; k = key[2]; opened.add(tuple(sorted((O[a][0], O[b][0]))))
+            for i in range(1, k): fill.setdefault((a[0] + (b[0] - a[0]) // k * i, a[1] + (b[1] - a[1]) // k * i), float(O[a][1] + 16 * round((O[b][1] - O[a][1]) * i / k / 16)))
+    return O, cross, fill, opened, J
+def beyond(m, G, O, cross):      # the cells of the other rooms he may step on from room m, in its own cells: from the open border six cells deep, so a long jump over it ends on ground too (dungeon.gd _cell)
+    out = {}; todo = []
+    for a, b in cross:
+        if O[a][0] == m and b not in out: out[b] = 0; todo.append(b)
+    for q in todo:
+        if out[q] >= 6: continue
+        for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            o = (q[0] + d[0], q[1] + d[1])
+            if o in out or o not in O or O[o][0] != O[q][0]: continue
+            if any(O.get((o[0] + i, o[1] + k), (0,))[0] == m and ((o[0] + i, o[1] + k), o) not in cross for i, k in ((1, 0), (-1, 0), (0, 1), (0, -1))): continue      # a wall stands there
+            out[o] = out[q] + 1; todo.append(o)
+    return [[x - G[m][0], y - G[m][1], O[(x, y)][0]] for x, y in sorted(out)]
 def main(n):
     G = group_of(n)
     if G and n != min(G): return main(min(G))
@@ -199,6 +295,8 @@ def main(n):
         for c in q:
             if not (T and T['keep']): continue      # the rock stays whole, only the arch is open (_mouth); in the south and east a rock of its own stands there (_screens)
             for k in range(1, 1 if T and T.get('cloud') else 3 if T and float(e["z"]) > low + 40 else 7): H0.setdefault((c[0] + dx * k, c[1] + dy * k), float(e["z"]))
+    open_ = None
+    if G and len(G) > 1 and not keep: open_ = borders(G, ALL_, {m_: _drawn(m_, ALL_[m_]) for m_ in G})
     fill = {}; ends = {m_: [] for m_ in G or {n: 0}}      # the pieces of way of our own between two doors: rock at the height of the door, he walks on it from both rooms
     for m_, (ox, oy, oz) in (G or {}).items():
         for e in ALL_[m_]["exits"]:
@@ -207,6 +305,7 @@ def main(n):
                 w_ = between(G, m_, e, ALL_, 1)
                 for k in range(1, w_[0] + 1 if w_ else 1): q = (c[0] + ox + dx * k, c[1] + oy + dy * k); fill.setdefault(q, float(e["z"] + oz + 16 * round(w_[1] * k / (w_[0] + 1) / 16))); H0[q] = fill[q]      # level, or stairs
                 if w_: ends[m_] += [[c[0] + dx * k, c[1] + dy * k, round((e["z"] + w_[1]) / 16)] for k in (w_[0] + 1, w_[0] + 2)]      # the first cells of the neighbour: he is still in this room when he steps on them
+    for q, z_ in (open_[2] if open_ else {}).items(): H0[q] = fill.setdefault(q, z_)
     x0, y0 = bx - BACK, by - BACK; W, H = bw + BACK + FRONT, bh + BACK + FRONT; S = (H * K, W * K); seed = 1000 + n; f = lambda size, k, *a: fbm(S, size, seed + k, *a)
     board = set()
     if not (T and T['keep']):
@@ -381,11 +480,9 @@ def main(n):
             for side in "NW":
                 got = [c for c in Q["cells"] if 0x11 <= c[4] <= 0x18 and (c[4] >= 0x15) == (side == "W") and not c[3]]
                 if not got or n in NICHES or _has_tablet(m_): continue
-                ns = side == "N"; along = [e for e in Q["exits"] if e["side"] == side and not int(e.get("stairs", 0))]; j_ = [e for e in along if G and joined(G, m_, e, ALL_)]
+                ns = side == "N"
                 signs = [[(c[0 if ns else 1] + (ox if ns else oy)) * 16 + 8, 16 * c[2] + oz + 34] for c in got]; signs = signs[:1] if len({(q[1]) for q in signs}) == 1 and abs(signs[0][0] - signs[-1][0]) < 20 else signs
-                holes = [[sum(c[0 if ns else 1] for c in e["cells"]) / len(e["cells"]) * 16 + 8 + (ox if ns else oy) * 16, 16 * len(e["cells"]), e["z"] + oz, 0 if e in j_ else 1] for e in along]
-                screens.append(dict(own=m_, side=side, plane=(b_[1] if ns else b_[0]) * 16, a=(b_[0] if ns else b_[1]) * 16 - 8, b=(b_[0] + b_[2] if ns else b_[1] + b_[3]) * 16 + 4, low=min(16 * c[2] for c in Q["cells"]) + oz - 30, top=max(Q["box"][4] + oz, max(q[1] for q in signs) + 40), thick=15, holes=holes if j_ else [], signs=signs, joined=1) if j_ else
-                               dict(own=m_, side=side, plane=(b_[1] if ns else b_[0]) * 16, a=min(q[0] for q in signs) - 34, b=max(q[0] for q in signs) + 34, low=min(q[1] for q in signs) - 60, top=max(q[1] for q in signs) + 34, thick=20, holes=[], signs=signs, joined=0))
+                screens.append(dict(own=m_, side=side, plane=(b_[1] if ns else b_[0]) * 16, a=min(q[0] for q in signs) - 34, b=max(q[0] for q in signs) + 34, low=min(q[1] for q in signs) - 60, top=max(q[1] for q in signs) + 34, thick=20, holes=[], signs=signs, joined=0))
     ridge_doors = {}
     if G and not keep:
         O = {}
@@ -397,33 +494,39 @@ def main(n):
             for k_, e in enumerate(ALL_[m_]["exits"]):
                 if joined(G, m_, e, ALL_):
                     for c in e["cells"]: free[(c[0] + ox, c[1] + oy)] = (m_, k_)
-        signed = {(q["own"], q["side"]) for q in screens if q["signs"] and q["joined"]}; E_ = {}
+        E_ = {}; cross = open_[1] if open_ else set(); shut_ = open_[4] if open_ else {}; wide_ = open_[3] if open_ else set()
         for (x, y), (ma, za) in O.items():
             for dx, dy in ((1, 0), (0, 1)):
-                for k in range(1, 5):
+                for k in range(1, 9):      # two rooms that face each other but have no way between them are parted by rock, else it looks as if one could go on there (user 2026-12-28)
                     q = (x + dx * k, y + dy * k)
                     if q not in O:
                         c = C.get(q)
                         if c is not None and 16 * c[2] > za + 24: break      # rock stands between them
                         continue
                     mb, zb = O[q]
+                    if k > 4 and (not ma or not mb or any(e["to"] == mb for e in ALL_[ma]["exits"])): break
                     if mb != ma and ma and mb and not ((x, y) in free and q in free) and zb - za >= -64 and (zb - za <= 64 or k <= 2) and max(za, zb) - min(za, zb) < 260:
-                        if (mb, "W" if dx else "N") in signed: only = ma
-                        else: only = 0
-                        E_[(dx, (x + 1) if dx else (y + 1), k - 1, ma, mb, only, y if dx else x)] = (za, zb)
+                        if ((x, y), q) in cross or k > 1 and tuple(sorted((ma, mb))) in wide_ and abs(za - zb) > 16 * k and any(joined(G, ma, e, ALL_) and e["to"] == mb for e in ALL_[ma]["exits"]): break      # open, or a ledge over a gap between two rooms that do hang together
+                        E_[(dx, (x + 1) if dx else (y + 1), k - 1, ma, mb, y if dx else x)] = (za, zb)
                     break
         for key in sorted(E_):
-            dx, e_, gap_, ma, mb, only, u = key
-            if (dx, e_, gap_, ma, mb, only, u - 1) in E_ and abs(max(E_[(dx, e_, gap_, ma, mb, only, u - 1)]) - max(E_[key])) <= 16: continue      # not the first of its run
+            dx, e_, gap_, ma, mb, u = key
+            if (dx, e_, gap_, ma, mb, u - 1) in E_ and abs(max(E_[(dx, e_, gap_, ma, mb, u - 1)]) - max(E_[key])) <= 16: continue      # not the first of its run
             run = [u]
-            while (nx := (dx, e_, gap_, ma, mb, only, run[-1] + 1)) in E_ and abs(max(E_[nx]) - max(E_[nx[:6] + (run[-1],)])) <= 16: run.append(run[-1] + 1)
-            zs = [z_ for v in run for z_ in E_[(dx, e_, gap_, ma, mb, only, v)]]; hi_ = max(zs); t_ = 8 if gap_ == 0 else min(44, 16 * gap_ - 4); mid = (e_ + gap_ / 2) * 16
-            cell = lambda v: ((e_ - 1, v), (e_ + gap_, v)) if dx else ((v, e_ - 1), (v, e_ + gap_)); end = lambda v: any(q in free for q in cell(v))      # a door beside it?
+            while (nx := (dx, e_, gap_, ma, mb, run[-1] + 1)) in E_ and abs(max(E_[nx]) - max(E_[nx[:5] + (run[-1],)])) <= 16: run.append(run[-1] + 1)
+            zs = [z_ for v in run for z_ in E_[(dx, e_, gap_, ma, mb, v)]]; hi_ = max(zs); t_ = 8 if gap_ == 0 else min(44, 16 * gap_ - 4); round_ = {} if 291 <= n <= 354 or len(run) >= HALL else {"round": 1}; mid = (e_ + gap_ / 2) * 16
+            cell = lambda v: ((e_ - 1, v), (e_ + gap_, v)) if dx else ((v, e_ - 1), (v, e_ + gap_)); end = lambda v: any(q in free for q in cell(v)) or cell(v) in cross      # a door or the wide way beside it?
             a_, b2_ = run[0] * 16 + (2 if end(run[0] - 1) else -3), run[-1] * 16 + 16 - (2 if end(run[-1] + 1) else -3)
             for v in (run[0] - 1, run[-1] + 1):
                 for q in cell(v):
                     if q in free: ridge_doors[free[q]] = ridge_doors.get(free[q], 0) + 1
-            screens.append(dict(own=only or ma, side="E" if dx else "S", plane=mid - t_ / 2 - 3, a=a_, b=b2_, low=min(zs) - 30 if gap_ == 0 else max(LAKE - 6, min(zs) - 70), top=hi_ + 44, thick=t_, ridge=1, holes=[], signs=[], joined=int(only > 0)))
+            screens.append(dict(own=ma, side="E" if dx else "S", plane=mid - t_ / 2 - 3, a=a_, b=b2_, low=min(zs) - 30 if gap_ == 0 else max(LAKE - 6, min(zs) - 70), top=hi_ + WALL, thick=t_, ridge=1, **round_, holes=[], signs=[], joined=0))
+        walls_ = [q for q in screens if q.get("ridge")]      # over a door between two pieces of such a wall it goes on
+        gate_ = {c for c, (m_, k_) in free.items() if shut_.get(tuple(sorted((m_, ALL_[m_]["exits"][k_]["to"]))))}
+        for q in walls_:
+            for o in walls_:
+                if q["side"] == o["side"] and abs(q["plane"] - o["plane"]) < 1 and 20 < o["a"] - q["b"] < 60 and abs(q["top"] - o["top"]) < 20:
+                    if any(abs((c[1] if q["side"] == "E" else c[0]) * 16 + 8 - (q["b"] + o["a"]) / 2) < 14 and abs((c[0] if q["side"] == "E" else c[1]) * 16 + 8 - q["plane"]) < 40 for c in gate_): screens.append(dict(q, a=q["b"] - 4, b=o["a"] + 4, low=max(O[c][1] for c in gate_ if c in O and abs((c[1] if q["side"] == "E" else c[0]) * 16 + 8 - (q["b"] + o["a"]) / 2) < 14 and abs((c[0] if q["side"] == "E" else c[1]) * 16 + 8 - q["plane"]) < 40) + 52, top=min(q["top"], o["top"])))
     cuts = {m_: [] for m_ in G or {}}    # the floor models have two cells of way behind every door: where the next room begins there now they lay in its floor and flickered (user 2026-12-27)
     for m_, (ox, oy, oz) in (G or {}).items():
         if keep: break
@@ -450,21 +553,25 @@ def main(n):
         ux, uy = ox * 16, oy * 16; at_ = lambda l, *z: [[round(q[0] - ux, 1), round(q[1] - uy, 1)] + [round(q[2] - oz, 1)] * bool(z) + q[2 + bool(z):] for q in l]
         J = dict(more, abyss=int(abyss), res=RES, x=x0 * 16 - ux, y=y0 * 16 - uy, w=S[1], h=S[0], lake=LAKE - oz, water=lake, falls=[dict(q, x=q["x"] - ux, y=q["y"] - uy, top=q["top"] - oz) for q in falls], glow=at_(glow, 1), up=at_(up, 1), down=at_(down, 1), vines=at_(vines, 1), shafts=at_(shaft), posts=at_(posts, 1),
                  box=[bx * 16 - ux, by * 16 - uy, (bx + bw) * 16 - ux, (by + bh) * 16 - uy], mouths=[[round((w["dark"] if "dark" in w and w["side"] in "EW" else {"W": (w["box"][0] * 16 if w["x"] < w["box"][0] * 16 + 40 else w["x"] - 24) - 13, "E": (w["box"][0] + w["box"][2]) * 16 + 13}.get(w["side"], w["x"])) - ux, 1), round((w["dark"] if "dark" in w and w["side"] in "NS" else {"N": (w["box"][1] * 16 if w["y"] < w["box"][1] * 16 + 40 else w["y"] - 24) - 13, "S": (w["box"][1] + w["box"][3]) * 16 + 13}.get(w["side"], w["y"])) - uy, 1), w["z"] - oz, w["side"], w["wide"], w["out"]] for w in ways if not keep],
-                 cuts=cuts.get(m_, []),
-                 slabs=[[x - ox, y - oy, z - oz, int((x, y) in C)] for (x, y), z in fill.items()],
+                 cuts=cuts.get(m_, []), free=beyond(m_, G, open_[0], open_[1]) if open_ else [],
+                 slabs=[[x - ox, y - oy, z - oz, int((x, y) in C and not (open_ and (x, y) in open_[2]))] for (x, y), z in fill.items()],
                  screens=[dict(q, plane=q["plane"] - (uy if q["side"] in "NS" else ux), a=q["a"] - (ux if q["side"] in "NS" else uy), b=q["b"] - (ux if q["side"] in "NS" else uy), low=q["low"] - oz, top=q["top"] - oz, holes=[[h_[0] - (ux if q["side"] in "NS" else uy), h_[1], h_[2] - oz, h_[3]] for h_ in q["holes"]], signs=[[h_[0] - (ux if q["side"] in "NS" else uy), h_[1] - oz] for h_ in q["signs"]]) for q in screens],
                  open=[[e["to"], e["cells"][0][0], e["cells"][0][1], (1 if any(q["own"] == m_ and q["side"] == e["side"] and q["joined"] and (q["signs"] or q.get("ridge")) for q in screens) else 2 if ridge_doors.get((m_, ALL_[m_]["exits"].index(e)), 0) >= 2 else 0), between(G, m_, e, ALL_)] for e in (ALL_[m_]["exits"] if G else []) if joined(G, m_, e, ALL_)],
                  next=[[k, v[0] * 16 - ux, v[1] * 16 - uy, v[2] - oz] for k, v in (G or {}).items() if k != m_])
         if T: J.update(low=low - oz, hi=hi - oz, wisps=at_(more["wisps"], 1))
         if keep and beside(n): J.update(next=beside(n), apart=1, veil=veil(n), veils=int(any(veil(q) for q in [n] + [b[0] for b in beside(n)])), near=[[b[0] * 16 + q[1], b[1] * 16 + q[2], (b[0] + b[2]) * 16 + q[1], (b[1] + b[3]) * 16 + q[2]] for q in beside(n) for b in [json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % q[0])))["box"]]])
-        if not keep: J["walk"] = _drawn(m_, json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % m_)))) + [[x - ox, y - oy, round((z - oz) / 16)] for (x, y), z in fill.items()] + ends[m_]
+        if not keep: J["walk"] = list(_drawn(m_, json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % m_))))) + [[x - ox, y - oy, round((z - oz) / 16)] for (x, y), z in fill.items()] + ends[m_]
         (h - oz).astype("<f2").tofile(os.path.join(o, "dun%d.bin" % m_)); json.dump(J, open(os.path.join(o, "dun%d.json" % m_), "w"))
     print("  opened %d drawn cells" % len(more.get("walk", []))) if more.get("walk") else None
     print("cavern %d: %d x %d texels, heights %.0f .. %.0f, falls %d, mushrooms %d, dripstones %d + %d, vines %d, ways %d, fires %d" % (n, S[1], S[0], h.min(), h.max(), len(falls), len(glow), len(up), len(down), len(vines), len(ways), len(posts)))
     if os.environ.get("SHOW"):
         from PIL import Image
         li = np.clip(.62 + (-gx - gy) * .3 / np.sqrt(1 + slope ** 2), .15, 1.2)[..., None]; col = np.where((h < LAKE)[..., None], np.array([20, 110, 130]), np.array([120, 140, 120])); col = np.where((Kn)[..., None], np.array([210, 200, 160]), col); Image.fromarray(np.clip(col * li, 0, 255).astype(np.uint8)).save(os.environ["SHOW"] % n)
-def _drawn(n, D, bridges=False):      # what is drawn as floor beside a way but was shut in the map of the original: he may walk there (user 2026-12-25: 'alle Flaechen, die aussehen, als koennte man sie begehen').  Only cells wholly covered by level floor of the model, next to a way of the same height, no farther than three cells
+DRAWN = {}
+def _drawn(n, D, bridges=False):
+    if (n, bridges) not in DRAWN: DRAWN[(n, bridges)] = _drawn_(n, D, bridges)
+    return DRAWN[(n, bridges)]
+def _drawn_(n, D, bridges):      # what is drawn as floor beside a way but was shut in the map of the original: he may walk there (user 2026-12-25: 'alle Flaechen, die aussehen, als koennte man sie begehen').  Only cells wholly covered by level floor of the model, next to a way of the same height, no farther than three cells
     import struct
     f = os.path.join(ASSETS, "brunnen_rooms" if look_of(n) == "well" else "see_rooms" if 291 <= n <= 354 else "mine_rooms" if 227 <= n <= 269 or n == 471 else "labyrinth_rooms" if 355 <= n <= 423 or n == 738 else "kazalt_rooms" if n in (737, 739) else "palace_rooms" if look_of(n) == "palace" else "dungeon_rooms", "Dun%d_Floor.glb" % n)
     if not os.path.exists(f): return []
