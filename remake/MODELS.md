@@ -1093,7 +1093,7 @@ On 2026-12-28 the user chose the shared direction for village and town residents
 
 | Figure | Local reference | What to compare |
 | --- | --- | --- |
-| Nigel (in the game since 2026-12-28: `nigel_mix07`, recipe `recipes/nigel/head_mix07.py`, runs beside the study folders: hollow under the cheekbones filled, chin a little stronger, top of the head 7 % narrower, ears a fifth shorter, 16 locks on the back of the head; then `nigel_mix08`, recipe `head_mix08.py`: three shorter locks swing along behind the swept one, backs of the front locks blond) | `nigel_mix08/Nigel.glb`, before `nigel_mix07`, `nigel_mix06` | Leather armour, long fringe, shorter back of the head, swept ears partly covered by side locks |
+| Nigel (in the game since 2026-12-28: `nigel_mix07`, recipe `recipes/nigel/head_mix07.py`, runs beside the study folders: hollow under the cheekbones filled, chin a little stronger, top of the head 7 % narrower, ears a fifth shorter, 16 locks on the back of the head; then `nigel_mix08`, recipe `head_mix08.py`: three shorter locks swing along behind the swept one, backs of the front locks blond; OK by the user 2026-12-28: 'viel besser, so ins Spiel uebernehmen') | `nigel_mix08/Nigel.glb`, before `nigel_mix07`, `nigel_mix06` | Leather armour, long fringe, shorter back of the head, swept ears partly covered by side locks |
 | Duke | `duke_nigel_32/Duke.glb` | Mature face and distinctive expression at Nigel's height |
 | Kayla | `kayla_mix02/Kayla.glb` | Shaped cheeks, narrow chin, level smile and asymmetrical curls |
 | Kayla in the bath, type 111 | `kayla_bad_mix01/Kayla_Bath.glb` | Separate head update. Preserve the seated pose, arms and foam |
