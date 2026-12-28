@@ -26,16 +26,22 @@ def cut_old(lock,cap):      # parted, drawn over the temples into a coil on each
   coil(lock,(s*4.6,25.7,.0),(s,.05,.10),1.75,1.9,.80,.75,.02,.42,start=.8)
  comb(lock,H,ray(np.pi,2.30),top,1.1,.5,.24,-.03)
  q=H.at(top,.15);lock([(q[0]+1.55*np.sin(a),q[1]+.05,q[2]+1.45*np.cos(a),.62,.5) for a in np.linspace(0,6.4,13)],(0,1,0),B=9,L=36,tone=-.07,shine=.3);coil(lock,q+[0,.35,0],(0,1,-.12),1.75,2.0,1.0,.85,.04,.46)
-def cut_keeper(lock,cap):      # cropped at the sides, on top a full head of hair combed up from the brow and back over the crown, behind it falls long into the neck (spikes all round read as an artichoke, user 2026-12-28: 'das passt gar nicht')
+def outward(path,L):      # facing direction of a lock that runs round more than half the head: away from the head at every point (one fixed direction turns the lock over somewhere)
+ q=np.array(path)[:,:3];p=CS(np.linspace(0,1,len(q)),q,bc_type='natural')(np.linspace(0,1,L));a=p-[0,26.4,.2];a[:,1]*=smooth(25.2,28.6,p[:,1]);return unit(a)
+def cut_keeper(lock,cap):      # every lock grows out of the skin at the hairline, rises, goes back over the crown and falls in ONE piece into the neck (on the old cap with its scalloped edge the new hair sat like a hat, user 2026-12-28)
  H=Head(cap)
- for k,x in enumerate((-3.5,-2.35,-1.15,.1,1.35,2.5,3.6)):      # the crest: roots inside the cap, rises over the brow, lies back
-  a=abs(x);u=[.0,.35,-.15,.45,.05,.4,-.1][k];sw=.35+.10*x
-  lock([(x*.95,29.7-a*.10,3.4-a*.30,.62,.34),(x*1.03+.1,31.3-a*.12+u*.3,5.0-a*.36,1.06,.62),(x*1.10+sw*.5,33.5-a*.20+u,4.5-a*.30,1.20,.74),(x*1.10+sw,34.5-a*.26+u,2.1,1.22,.76),(x*1.04+sw,34.1-a*.26+u*.6,-.9,1.16,.70),(x*.92+sw*.7,32.4-a*.2,-3.6,.95,.58),(x*.80+sw*.5,30.2,-5.0,.02,.02)],(x*.10,.85,.35),B=11,L=26,tone=-.03+.05*(k%2),shine=.33+.03*(k%3))
- for s in (-1,1):
-  for y,z,t in ((30.6,2.7,.02),(29.6,1.9,-.03),(28.5,.9,-.05)):lock([(s*3.7,y-.1,z+.1,.25,.16),(s*4.62,y+.25,z-.9,.70,.34),(s*4.95,y+.1,z-3.0,.95,.50),(s*4.0,y-1.2,-4.2,.80,.48),(s*2.7,y-3.4,-5.3,.03,.03)],(s,.30,.0),B=10,L=18,tone=t,shine=.34)
- for x,l,w,t in ((-2.7,.80,.95,-.06),(2.7,.84,.95,-.04),(-1.75,.95,1.1,.0),(1.8,.92,1.1,.02),(-.85,1.04,1.15,.04),(.9,1.0,1.15,-.02),(0,1.10,1.15,.02)):      # and long behind
-  z=-4.55+.13*x*x;v=np.sign(x) if x else .6;lock([(x*.9,31.6,z+1.2,.5,.4),(x*1.05,29.6,z-.35,w,.62),(x*1.10,27.0,z-1.0,w*1.05,.66),(x*.90,24.2,z-.85,w*1.0,.60),(x*1.0+v*.15,23.4-2.0*l,z-1.0,w*.85,.52),(x*1.12-v*.1,23.4-4.0*l,z-1.0,w*.45,.32),(x*1.3+v*.35,23.4-5.4*l,z-1.6,.014,.012)],(x*.18,.05,-1),B=10,L=22,tone=t,shine=.30)
- lock([(1.3,30.9,4.4,.3,.22),(1.9,30.4,5.5,.46,.32),(2.5,29.3,5.5,.34,.24),(2.55,28.4,5.1,.013,.012)],(.2,.2,1),B=8,L=10,tone=.05,shine=.44)
+ for k,q in enumerate(np.linspace(-1,1,9)):      # the top: roots side by side along the brow
+  az=q*1.02;ph=.93+.10*abs(q)**2;a=ray(az,ph);b=ray(np.pi-q*.62,1.05);om=np.arccos(np.clip(a@b,-1,1));path=[];v=(.0,.25,-.12,.2,.0,.3,-.1,.18,.05)[k]
+  for h,up,w,t in ((0,-.12,.86,.36),(.09,.42,1.06,.54),(.24,1.35+v,1.20,.72),(.46,1.75+v,1.26,.74),(.70,1.30+v*.5,1.22,.68),(.92,.72,1.12,.62)):u=(np.sin((1-h)*om)*a+np.sin(h*om)*b)/np.sin(om);path.append((*H.at(u,up*(1-.52*q*q) if up>0 else up),w*(1-.10*abs(q)),t))
+  x=q*3.0;s_=np.sign(q) if q else .6;l=1.05-.22*abs(q)+.06*(k%2)
+  path+=[(x*1.02,27.3,-5.35+.10*x*x,1.12,.62),(x*.92,24.4,-5.45+.10*x*x,1.05,.58),(x*.98+s_*.15,24.0-2.6*l,-5.5+.09*x*x,.82,.48),(x*1.08-s_*.1,24.0-4.6*l,-5.6+.08*x*x,.42,.30),(x*1.2+s_*.3,24.0-6.0*l,-6.1+.08*x*x,.014,.012)]
+  lock(path,outward(path,44),B=11,L=44,tone=-.07+.05*(k%2),shine=.20+.03*(k%3))
+ for s in (-1,1):      # the sides lie flat and close, combed back and down past the ear into the long hair
+  for k,(az,ph,e,l) in enumerate(((1.08,1.08,(2.50,1.42),1.),(1.18,1.24,(2.36,1.62),.92),(1.30,1.40,(2.22,1.80),.84),(1.72,1.30,(2.10,2.00),.78),(2.10,1.35,(2.45,2.05),.80))):
+   a=ray(s*az,ph);b=ray(s*e[0],e[1]);om=np.arccos(np.clip(a@b,-1,1));path=[]
+   for h,up,w,t in ((0,-.10,.60,.20),(.18,.14,1.02,.28),(.55,.24,1.16,.32),(1,.30,.98,.34)):u=(np.sin((1-h)*om)*a+np.sin(h*om)*b)/np.sin(om);path.append((*H.at(u,up),w,t))
+   q=np.array(path[-1][:3]);path+=[(q[0]*.92,q[1]-1.8*l,q[2]-.35,.74,.32),(q[0]*.95,q[1]-3.4*l,q[2]-.5,.38,.24),(q[0]*1.05,q[1]-4.6*l,q[2]-.8,.014,.012)]
+   lock(path,outward(path,24),B=9,L=24,tone=-.12+.03*(k%2),shine=.30)
 def cut_lara(lock,cap):      # before the hoop one big sweep from her left over the brow to her right, its end flicks out; behind the hoop LONG hair over the shoulders down to the middle of the back (user 2026-12-28: 'Lara hat lange Haare')
  H=Head(cap);t=(1.9,31.6,1.7)
  for k,a in enumerate(np.linspace(-.80,.80,6)):      # what lies between the hoop and the fringe, drawn forward from under it; without it a hollow showed there
@@ -53,8 +59,8 @@ def cut_lara(lock,cap):      # before the hoop one big sweep from her left over 
   lock([(*H.at(a,.35),.4,.3),(*p1,1.25,.60),(*p2,1.45,.68),(*(r*5.75+[0,24.2,.1]),1.50,.70),(*(r*[5.3,1,5.0]+[0,20.4,-.5]),1.42,.68),(*(r*[4.7,1,4.6]+[0,17.0,-1.3]-side*.2),1.25,.60),(*(r*[4.3,1,4.4]+[0,low+1.6,-1.6]+side*.15),.78,.44),(*(r*[4.3,1,4.9]+[0,low-.9,-1.9]+side*.8),.014,.012)],tuple(r+[0,.10,0]),B=10,L=30,tone=-.05+.05*(k%2),shine=.26)
  for az in np.linspace(1.9,4.38,6):comb(lock,H,ray(az,.12),ray(az,1.25),1.25,.5,.62,.02,.30,((0,.4),(.2,.95),(.55,1),(.85,.6),(1,.02)))
 K_={'Old_Woman':dict(points=6536,remove=(20,37,41,46,71,73,75,77,78,60),skull=59,line=lambda az:25.7-4.1*smooth(.45,1.5,abs(az)),head=(22.6,.85,.90,.86,.45),c=([.105,.130,.130],[.330,.400,.395],[.600,.680,.670],[.95,.98,.97]),glint=.5,cut=cut_old),
-    'Shopkeeper':dict(points=23300,remove='mop',cap=83,dye=(.74,.66,.60),head=(26.1,1.07,1.08,1.05,.0),c=([.040,.017,.004],[.150,.068,.018],[.300,.150,.048],[.70,.42,.22]),glint=.55,cut=cut_keeper),
-    'Lara':dict(points=12454,remove=(7,8,12,16,17,20,21,26,29,33,38,40,47,48,49,51,53,57,60,62,63,68,69,75,78,79,81,83,87,88,91,92,93,94,95,96,98,101),cap=55,dye=(.70,.74,.80),hoop=(108,109,112),ears=(9,18,103,114),head=(27.5,.605,.61,.58,.0),c=([.012,.060,.220],[.050,.235,.660],[.180,.480,.900],[.72,.90,1.]),glint=.6,cut=cut_lara)}
+    'Shopkeeper':dict(points=23300,remove='mop',skull=137,line=lambda az:30.55-1.3*smooth(.55,1.05,abs(az))-2.9*smooth(1.05,1.45,abs(az))-2.2*smooth(1.6,2.0,abs(az)),head=(26.1,1.07,1.08,1.05,.0),c=([.026,.010,.003],[.098,.041,.012],[.205,.095,.030],[.52,.29,.14]),glint=.55,cut=cut_keeper),
+    'Lara':dict(points=12454,remove=(7,8,12,16,17,20,21,26,29,33,38,40,47,48,49,51,53,57,60,62,63,68,69,75,78,79,81,83,87,88,91,92,93,94,95,96,98,101),cap=55,dye=(.70,.74,.80),hoop=(108,109,112),ears=(9,18,103,114),lips=(42,43,50),head=(27.5,.605,.61,.58,.0),c=([.012,.060,.220],[.050,.235,.660],[.180,.480,.900],[.72,.90,1.]),glint=.6,cut=cut_lara)}
 def best(u):      # where in its column of the palette a colour is fullest
  import io;from PIL import Image
  im=np.asarray(Image.open(io.BytesIO(bytes(g.views[g.j['images'][0]['bufferView']]))).convert('RGB')).astype(int);c=im[:,int(u*im.shape[1])];return (np.argsort(c.sum(1))[int(len(c)*.80)]+.5)/len(c)
@@ -67,11 +73,14 @@ for who in sys.argv[1:]:
  for k,q in enumerate(gr):which[q]=k
  rem=K['remove']
  if 'hoop' in K:rem=(*rem,*K['hoop'],*K['ears'])
- if rem=='mop':rem=[k for k,q in enumerate(gr) if 70<=len(q)<=100 and P[q][:,1].max()>28.9 and names[np.bincount(J[q,0]).argmax()] in('Head','Mane') and round(float(np.median(uv[q,0])),2) in(.36,.74,.77,.39,.41,.42)]
+ if rem=='mop':rem=[k for k,q in enumerate(gr) if 70<=len(q)<=100 and P[q][:,1].max()>28.9 and names[np.bincount(J[q,0]).argmax()] in('Head','Mane') and round(float(np.median(uv[q,0])),2) in(.36,.74,.77,.39,.41,.42)]+[83]      # with the old cap
  remove=np.isin(which,rem);keep=~remove;faces=(keep.cumsum()-1)[F[keep[F].all(1)]];C=np.ones_like(P);Q=P.copy()
  exec(DUKE[DUKE.index('def packed('):DUKE.index('body=packed(')])
  if 'cap' in K:capm=which==K['cap'];C[capm]=K['dye'];capp=P[capm]
  else:capp=P[(which==K['skull'])&(P[:,1]>ey-2.2)]*[1.05,1.02,1.05]
+ if 'lips' in K:      # her mouth wider and a little fuller (user 2026-12-28), laid on the round of the face again
+  from scipy.interpolate import LinearNDInterpolator as LN
+  sk=gr[56];sk=sk[(P[sk,2]>1.2)&(P[sk,1]<27)&(N[sk,2]>0)];_,o_=np.unique(P[sk][:,:2].round(3),axis=0,return_index=True);sf=LN(P[sk[o_]][:,:2],P[sk[o_],2]);l=np.isin(which,K['lips']);q=P[l];m_=np.median(q[:,1]);nx=q[:,0]*1.46;ny=m_+(q[:,1]-m_)*1.30+.075*(nx/.85)**2;dz=q[:,2]-sf(q[:,0],q[:,1]);nz=sf(nx,ny)+dz+.012;assert np.isfinite(nz).all();Q[l]=np.c_[nx,ny,nz]
  if who=='Shopkeeper':      # the shadow in the collar of his shirt was painted in steps
   s=gr[11];uv=uv.copy();loc=np.full(len(P),-1);key=np.unique(np.round(P[s]*500).astype(int),axis=0,return_inverse=True)[1].ravel();loc[s]=key;T_=loc[F[np.isin(F[:,0],s)]];E_=np.concatenate([T_[:,[0,1]],T_[:,[1,2]],T_[:,[2,0]]]);n_=key.max()+1;v=np.bincount(key,uv[s,1],n_)/np.bincount(key,minlength=n_);d_=np.bincount(E_.ravel(),minlength=n_).clip(1)
   for _ in range(40):v=.4*v+.6*(np.bincount(E_[:,0],v[E_[:,1]],n_)+np.bincount(E_[:,1],v[E_[:,0]],n_))/d_
