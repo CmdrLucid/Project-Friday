@@ -16,6 +16,15 @@ General project lessons stay in `landstalker/docs/LESSONS.md`.
 - Record every model in `MODELS.md` (game reference: rooms, cells, blocks, reference window; code; fit numbers; state; open points).
 - Massan character scale (user decision, 2026-12-20). Adults match Nigel, children are half his standing height. Measure the evaluated skin from sole to crown in Stand at frame 1, ignoring held props. Use `recipes/figure_height.py` for the shared targets. Bake the factor into vertices, rest bones and animated translations together. Check the exported GLB at unit scale.
 
+### Adult village and town residents in the Tamaki mix (2026-12-28)
+
+- Start from the resident's sprite for silhouette, palette, job and clothing. Use the character drawing where one exists. Compare with the current Nigel, Duke and Kayla studies in [the model register](MODELS.md#tamaki-mix-studies). Keep village and town residents in the same visual style. Vary faces, hair and clothing details by individual, age and occupation.
+- Match the adults to **two stacked crates**. Each crate is 16 model units high. Check 32 units from the soles to the highest hair in the first evaluated `Stand` frame, excluding props. Use the same floor, camera and zoom for everyone. This target covers ordinary standing adults. Keep the existing scale for children, other species and seated variants.
+- Compare the whole silhouette with Nigel before polishing the face. Keep the smaller adult head, slope the shoulders down from the neck and balance the width of sleeves, torso, arms and hips together. Check the hands against the waist. The two red-haired examples have different builds. Fit each new sprite individually.
+- Model the brow, bridge of the nose, cheekbones, jaw and chin as connected planes. Keep the eyes almond-shaped with a readable upper lid and a restrained expression. Use gentle cheek shading. Group the hair in unequal, tapering locks with a clear part, an overlap at the ear root and highlights following the curve. Inspect the crown from above.
+- Carry the skin from under the jaw into the chest. Build the garment opening, exposed skin and trim on one outline. Blend the skin weights from chest to head. Check the profile and both sides for steps, gaps and strips of cloth across the throat. Remove the baked shadow when removing a collar.
+- Preserve the existing rig, clips and facial controls. Check the exported GLB in Godot in `Stand` and `Walk`, including a lifted arm and the neckline. Record triangle counts. Show the previous and proposed versions side by side, a profile and a high three-quarter view next to Nigel. Keep studies and the current game files separate until the user asks for replacement.
+
 ## 2. Measuring
 - **Take the object's OWN pixels by COLOUR.** Plane A (layer A) also holds PAINTED SHADOWS of objects (church angel: dark olive 108,108,72 / 72,72,36 on the
   wall) and neighbouring parts (pedestal rims, red tops). A silhouette fit on the raw layer A mask grows into the drawn shadow (user caught it twice, 2026-11-10).
