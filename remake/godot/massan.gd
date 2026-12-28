@@ -391,13 +391,13 @@ func _pose_sprint(w: float) -> void:   # over the clip Run: leans into it, longe
 		var lean := Quaternion(Vector3.RIGHT, deg_to_rad(b[1] * w))
 		skel.set_bone_pose_rotation(i, (up.inverse() * lean * up * skel.get_bone_pose_rotation(i)).normalized())
 
-func _cell(k: Vector2i): return cells.get(k)      # dungeon.gd: the floor of the next room goes on without a wall
+func _floor_of(k: Vector2i): return cells.get(k)      # dungeon.gd: the floor of the next room goes on without a wall
 func _ground_at(x: float, y: float, z: float, airborne: bool):
 	# highest top under the 15 x 15 box, or null if a corner is too high / not enterable
 	var g := -1e9
 	var on_blocked := _blocked_under(pos.x, pos.y)
 	for d in [Vector2(-HALF, -HALF), Vector2(HALF, -HALF), Vector2(-HALF, HALF), Vector2(HALF, HALF)]:
-		var c = _cell(Vector2i(floori((x + d.x) / 16.0), floori((y + d.y) / 16.0)))
+		var c = _floor_of(Vector2i(floori((x + d.x) / 16.0), floori((y + d.y) / 16.0)))
 		if c == null or c[0] > z + 0.01:
 			return null
 		if c[1] and not airborne and not on_blocked:
@@ -419,7 +419,7 @@ const LANE_PACE := 1.2                # sideways, units per pass at full stick
 var lane_help := OS.get_environment("LANDSTALKER_GODOT_LANE") != "0"   # test aid: 0 = without this help
 
 func _lane_open(c: Vector2i) -> bool:
-	var k = _cell(c)
+	var k = _floor_of(c)
 	return k != null and not k[1] and k[0] <= pos.z + 0.01
 
 func _lane_shift(d: Vector2) -> Vector2:
@@ -452,7 +452,7 @@ func _blocked_under(x: float, y: float) -> bool:
 	# Nigel stands on a blocked cell (a bush top) with ANY corner of his box: he may walk on along the bushes and walk
 	# off their edge (user 2026-12-21: he hung at the edge while his centre was already over the lower ground)
 	for d in [Vector2(-HALF, -HALF), Vector2(HALF, -HALF), Vector2(-HALF, HALF), Vector2(HALF, HALF)]:
-		var c = _cell(Vector2i(floori((x + d.x) / 16.0), floori((y + d.y) / 16.0)))
+		var c = _floor_of(Vector2i(floori((x + d.x) / 16.0), floori((y + d.y) / 16.0)))
 		if c != null and c[1] and absf(pos.z - c[0]) < 0.01:
 			return true
 	return false

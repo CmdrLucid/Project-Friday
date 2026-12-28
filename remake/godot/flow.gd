@@ -94,6 +94,8 @@ const FALL := """
 shader_type spatial;
 //MODE
 uniform int part;
+uniform vec3 seer = vec3(0.0, -9999.0, 0.0);      // where he stands in the world: a fall between the lens and him opens (192: it hid him wholly)
+varying vec3 world_at;
 varying vec2 q;            // x across, y = the way of the water down (glb files turn v round)
 varying vec3 pos;
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -118,9 +120,16 @@ void vertex() {
 	if (part == 0) { VERTEX += NORMAL * (noise(vec2(q.x * 9.0, way(q.y) * 2.2 - TIME * 2.6)) - 0.5) * 1.3 * smoothstep(0.15, 0.6, q.y); }
 	if (part == 1) { VERTEX += NORMAL * (noise(vec2(q.x * 3.0, way(q.y) * 2.0 - TIME * 2.9)) - 0.4) * 1.8; VERTEX.x += (noise(vec2(floor(q.x) * 5.3, way(q.y) * 1.5 - TIME * 1.9)) - 0.5) * 1.6; }
 	if (part == 2) { VERTEX += NORMAL * (noise(vec2(q.x * 3.0, q.y * 2.0 - TIME * 1.6)) - 0.3) * 3.2; }
+	world_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 void fragment() {
 	float t = TIME;
+	if (seer.y > -9000.0) {
+		vec3 see = seer + vec3(0.0, 1.0, 0.0) - CAMERA_POSITION_WORLD;
+		float on = clamp(dot(world_at - CAMERA_POSITION_WORLD, see) / max(dot(see, see), 0.01), 0.0, 1.0);
+		float open = (1.0 - smoothstep(2.4, 3.8, distance(world_at, CAMERA_POSITION_WORLD + see * on))) * (1.0 - smoothstep(0.93, 1.0, on));
+		if (open > fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))))) { discard; }
+	}
 	SPECULAR = 0.6;
 	if (part == 0) {
 		float s = strands(q);
@@ -172,6 +181,7 @@ void fragment() {
 """
 const FALLS := ["flow_fall", "flow_veil", "flow_spray", "flow_foam"]
 static var falls: Array[Shader] = []
+static var fall_mats: Array = []        # weak: the falls that are there at the moment
 static func _fall(part: int) -> ShaderMaterial:
 	if falls.is_empty():
 		for k in 4:
@@ -182,6 +192,8 @@ static func _fall(part: int) -> ShaderMaterial:
 	m.shader = falls[part]
 	m.set_shader_parameter("part", part)
 	m.render_priority = part
+	fall_mats = fall_mats.filter(func(w): return w.get_ref() != null)
+	fall_mats.append(weakref(m))
 	return m
 # The sea (2026-12-23, harbour of Mercator): material flow_sea on a flat piece (recipes/harbour_ground.py Sea_128). Everything is reckoned from the place in the world, so pieces join without a seam.
 # Colours and the short level glints after the drawing of 641; foam wherever something stands in the water (depth picture); near the wall one sees a little way down.
@@ -436,6 +448,7 @@ static func walk(at: Vector3, speed: float) -> void:      # massan.gd, every pic
 	for k in flora:
 		flora[k].set_shader_parameter("trail", spring)
 		flora[k].set_shader_parameter("walker", Vector4(at.x, at.y, at.z, speed))
+	for w in fall_mats: if w.get_ref() != null: w.get_ref().set_shader_parameter("seer", at)
 static func _flower(old: StandardMaterial3D, tall: float) -> ShaderMaterial:
 	var key := "%s %.0f" % [old.resource_name, tall]
 	if not flora.has(key):

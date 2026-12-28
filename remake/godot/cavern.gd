@@ -399,7 +399,7 @@ func _screen(q: Dictionary) -> void:     # a wall of rough rock: side of the roo
 		face.position.z = 1.45
 		b.add_child(face)
 
-func _slabs() -> void:                   # pieces of way of our own between two rooms whose doors do not meet (cavern.py between), of the stone of their floors
+func _stone_of_floor() -> Array:         # [top, side] of the floor of this room
 	var floor_: Node3D = g._model(g.assets_base, {"file": "%s/Dun%d_Floor.glb" % [preload("res://areas.gd").folder(int(g.number)), preload("res://areas.gd").form(int(g.number))]})
 	var top: Material = null
 	var side: Material = null
@@ -411,6 +411,34 @@ func _slabs() -> void:                   # pieces of way of our own between two 
 				if top == null and ["_floor", "_earth", "_plates", "_moss"].any(func(w): return q.resource_name.contains(w)): top = q
 				elif side == null and ["_block", "_wall", "_crag", "lab_rock"].any(func(w): return q.resource_name.contains(w)): side = q
 		floor_.queue_free()
+	return [top, side]
+func _skirts() -> void:                  # sides for the thin pieces of way through a door that stand free now (cavern.py skirts)
+	var mat: Material = _stone_of_floor()[1]
+	if mat == null or info.get("skirts", []).is_empty(): return
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for c in info.skirts:
+		for k in 4:
+			if float(c[3 + k]) <= 0.0: continue
+			var n: Vector2 = [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)][k]
+			var mid := Vector2(c[0] * 16.0 + 8.0, c[1] * 16.0 + 8.0) + n * 7.9
+			var a := mid + Vector2(-n.y, n.x) * 8.0
+			var b := mid - Vector2(-n.y, n.x) * 8.0
+			st.set_normal(Vector3(n.x, 0, n.y))
+			for q in [[a, 0.4], [b, 0.4], [b, c[3 + k]], [a, 0.4], [b, c[3 + k]], [a, c[3 + k]]]:
+				st.set_uv(Vector2(q[0].x + q[0].y, q[1]) / 128.0)
+				st.add_vertex(g._at(q[0].x, q[0].y, float(c[2]) - float(q[1])))
+	st.generate_tangents()
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit()
+	mat = mat.duplicate()
+	if mat is BaseMaterial3D: mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.material_override = mat
+	root.add_child(m)
+func _slabs() -> void:                   # pieces of way of our own between two rooms whose doors do not meet (cavern.py between), of the stone of their floors
+	var stone := _stone_of_floor()
+	var top: Material = stone[0]
+	var side: Material = stone[1]
 	var cells := {}
 	for c in info.slabs: if int(c[3]) == 0: cells[Vector2i(int(c[0]), int(c[1]))] = float(c[2])
 	var tops := SurfaceTool.new()
@@ -645,6 +673,7 @@ func build(owner_: Node) -> void:
 	for q in info.get("mouths", []): _mouth(q)
 	for q in info.get("screens", []): _screen(q)
 	if info.get("slabs", []).any(func(q): return int(q[3]) == 0): _slabs()      # else they belong to the floor of a room (its cells in rooms/dun<N>.json): the same stones with their cut edges (user 2026-12-27)
+	_skirts()
 	_stones()
 	_mushrooms()
 	_vines()
@@ -740,7 +769,8 @@ void fragment() {      // the opening of the arch: round at the top, dark, or th
 func _mouth(q: Array) -> void:
 	var n := MeshInstance3D.new()
 	var p := QuadMesh.new()
-	var low := 7.0 if str(g.data.get("area", "")) in ["labyrinth", "kazalt"] else 0.0      # their arch of loose lumps is round and thin: the corners stood out above it
+	var close: bool = q.size() > 6 and int(q[6]) == 1      # cavern.py has set it right behind the arch, because the rock comes that near
+	var low := 7.0 if close or str(g.data.get("area", "")) in ["labyrinth", "kazalt"] else 0.0      # their arch of loose lumps is round and thin: the corners stood out above it
 	p.size = Vector2(float(q[4]) + 10.0 - low, 54.0 - low)
 	n.mesh = p
 	var m := ShaderMaterial.new()
@@ -751,7 +781,7 @@ func _mouth(q: Array) -> void:
 	n.material_override = m
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(n)
-	var near := 11.0 if low > 0.0 else 0.0      # there the rock bulges and closed the way: the dark stands right behind the arch
+	var near := 11.0 if low > 0.0 and not close else 0.0      # there the rock bulges and closed the way: the dark stands right behind the arch
 	n.position = g._at(q[0] + {"E": -near, "W": near}.get(q[3], 0.0), q[1] + {"S": -near, "N": near}.get(q[3], 0.0), q[2] + 26.0 - low * 0.5)
 	n.rotation_degrees.y = {"N": 0.0, "S": 180.0, "W": 90.0, "E": -90.0}[q[3]]
 	if int(q[5]) == 0: return
@@ -1393,8 +1423,11 @@ func follow() -> void:                   # every picture
 	_keep_out()
 	_follow_screens()
 	var c := Vector2(g.cam.position.x * 16.0 + org.x, g.cam.position.z * 16.0 + org.y)
+	var h := Vector2(g.hero.global_position.x * 16.0 + org.x, g.hero.global_position.z * 16.0 + org.y)
 	for f in falls:
 		var clear := 1.0 - smoothstep(60.0, 130.0, c.distance_to(f[1]))
+		var t := clampf((f[1] - c).dot(h - c) / maxf((h - c).length_squared(), 1.0), 0.0, 1.0)
+		if t < 0.97: clear = maxf(clear, 1.0 - smoothstep(80.0, 110.0, f[1].distance_to(c.lerp(h, t))))      # nor one that falls between the lens and him (192)
 		if absf(clear - f[0].get_meta("clear", -1.0)) > 0.01:
 			f[0].set_meta("clear", clear)
 			for m in f[0].find_children("*", "GeometryInstance3D", true, false):
@@ -1405,12 +1438,53 @@ func follow() -> void:                   # every picture
 		for w in wander: w[0].position = w[1] + Vector3(sin(now * 0.23 + w[2]) * 26.0, sin(now * 0.9 + w[2] * 2.0) * 4.0, cos(now * 0.17 + w[2] * 1.3) * 26.0)
 
 var near_by := -1.0                    # metres from him to the lens at the moment
+func _block_beside(x: float, y: float) -> float:      # how high the floor of a room beside his stands there, in the count of his room
+	if not "rooms_here" in g or not g.lies_at.has(g.number) or g.cells.has(Vector2i(floori(x / 16.0), floori(y / 16.0))): return -9999.0
+	var top := -9999.0
+	for n in g.rooms_here:
+		var by: Vector3 = g.lies_at[n] - g.lies_at[g.number]
+		var b: Array = g.rooms_here[n].box
+		if x - by.x < b[0] or x - by.x >= b[2] or y - by.y < b[1] or y - by.y >= b[3]: continue
+		var c = g.rooms_here[n].cells.get(Vector2i(floori((x - by.x) / 16.0), floori((y - by.y) / 16.0)))
+		if c != null and not c[1]: top = maxf(top, c[0] + by.z)
+	return top
+var tilt := 0.0                        # how much steeper the lens looks down, radians
+var hid_for := 0.0
+func _covered(from: Vector3, way: Vector3, far: float) -> bool:      # does a block of floor stand between him and the lens?
+	var s := 0.9
+	while s < far:
+		var p := (from + way * s) * 16.0
+		var x: float = p.x + g.ORIGIN.x
+		var y: float = p.z + g.ORIGIN.y
+		var c = g.cells.get(Vector2i(floori(x / 16.0), floori(y / 16.0)))
+		if maxf(c[0] if c != null and not c[1] else -9999.0, _block_beside(x, y)) > p.y - g.FLOOR + 1.0: return true
+		s += 0.35
+	return false
 func _keep_out() -> void:                # the lens never goes into the rock: it comes nearer to him, quickly, and goes back slowly
 	var from: Vector3 = g.target
 	var way: Vector3 = g.cam.position - from
 	var far := way.length()
 	if far < 0.1: return
 	way /= far
+	# A high block right before him, on the side of the lens (246 281): he was not to be seen at all.  The lens rises until it looks over the edge
+	var dt_: float = g.get_process_delta_time()
+	var axis := Vector3(-way.z, 0, way.x)
+	axis = Vector3.RIGHT if axis.length() < 0.01 else axis.normalized()
+	var steep := asin(clampf(way.y, -1.0, 1.0))
+	var want := 0.0
+	if _covered(from, way, far):
+		want = tilt
+		for k in 15:
+			want = minf(k * 0.07, maxf(0.0, 1.45 - steep))
+			if not _covered(from, way.rotated(axis, want), far): break
+	hid_for = hid_for + dt_ if want > 0.0 else 0.0
+	if want > 0.0 and hid_for < 0.25: want = 0.0
+	if tilt < 0.0: tilt = want
+	tilt = lerpf(tilt, want, clampf(dt_ * (4.0 if want > tilt else 2.2), 0.0, 1.0))
+	if tilt > 0.004:
+		way = way.rotated(axis, tilt)
+		g.cam.position = from + way * far
+		g.cam.look_at(from, Vector3.UP)
 	var free := far
 	var s := 1.4
 	while s < far:

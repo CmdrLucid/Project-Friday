@@ -500,7 +500,7 @@ func _borders(g) -> void:
 		for c: Vector2i in g.next_cells:
 			for w: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 				var own = g.cells.get(c - w)
-				var there = g._cell(c)
+				var there = g._floor_of(c)
 				if not Rect2(g.box[0], g.box[1], g.box[2] - g.box[0], g.box[3] - g.box[1]).has_point(Vector2(c - w) * 16.0 + Vector2(8, 8)): continue      # the floor of a way through a door
 				if g.next_cells.has(c - w) or g.passage.has(c - w) or own == null or own[1] or there == null or there[1] or there[0] > own[0] + 0.1: continue
 				if g._npc_at((c.x - w.x) * 16.0 + 8.0, (c.y - w.y) * 16.0 + 8.0, own[0], {}) == null: seams.append([c - w, w, g.next_cells[c], own[0], there[0]])

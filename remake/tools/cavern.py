@@ -514,9 +514,10 @@ def main(n):
             if (dx, e_, gap_, ma, mb, u - 1) in E_ and abs(max(E_[(dx, e_, gap_, ma, mb, u - 1)]) - max(E_[key])) <= 16: continue      # not the first of its run
             run = [u]
             while (nx := (dx, e_, gap_, ma, mb, run[-1] + 1)) in E_ and abs(max(E_[nx]) - max(E_[nx[:5] + (run[-1],)])) <= 16: run.append(run[-1] + 1)
-            zs = [z_ for v in run for z_ in E_[(dx, e_, gap_, ma, mb, v)]]; hi_ = max(zs); t_ = 8 if gap_ == 0 else min(44, 16 * gap_ - 4); round_ = {} if 291 <= n <= 354 or len(run) >= HALL else {"round": 1}; mid = (e_ + gap_ / 2) * 16
+            zs = [z_ for v in run for z_ in E_[(dx, e_, gap_, ma, mb, v)]]; hi_ = max(zs); t_ = 8 if gap_ == 0 else min(44, 16 * gap_ - 4); mid = (e_ + gap_ / 2) * 16
             cell = lambda v: ((e_ - 1, v), (e_ + gap_, v)) if dx else ((v, e_ - 1), (v, e_ + gap_)); end = lambda v: any(q in free for q in cell(v)) or cell(v) in cross      # a door or the wide way beside it?
             a_, b2_ = run[0] * 16 + (2 if end(run[0] - 1) else -3), run[-1] * 16 + 16 - (2 if end(run[-1] + 1) else -3)
+            round_ = {} if 291 <= n <= 354 or len(run) >= HALL or end(run[0] - 1) or end(run[-1] + 1) else {"round": 1}      # raw rock where it stands by itself, beside a door a straight wall that holds arch and lintel
             for v in (run[0] - 1, run[-1] + 1):
                 for q in cell(v):
                     if q in free: ridge_doors[free[q]] = ridge_doors.get(free[q], 0) + 1
@@ -539,6 +540,25 @@ def main(n):
             if dx: x_0, x_1 = (16 * (max(xs) + 1 + k), 16 * (max(xs) + 1 + k) + 72) if dx > 0 else (16 * (min(xs) - k) - 72, 16 * (min(xs) - k))
             else: y_0, y_1 = (16 * (max(ys) + 1 + k), 16 * (max(ys) + 1 + k) + 72) if dy > 0 else (16 * (min(ys) - k) - 72, 16 * (min(ys) - k))
             cuts[m_].append([x_0, y_0, x_1, y_1, e["side"]])
+    skirts = []                          # the pieces of way through a door are thin sheets in the floor models: where no wall stands beside them any more they need sides (179, user test 2026-12-28)
+    if open_:
+        have = {q: z for q, (m_, z) in open_[0].items()}; have.update(fill); way_ = {}
+        for m_, (ox, oy, oz) in G.items():
+            bx_, by_, bw_, bh_ = BOX[m_]
+            for e in ALL_[m_]["exits"]:
+                if not joined(G, m_, e, ALL_): continue
+                d = {"N": (0, -1), "S": (0, 1), "W": (-1, 0), "E": (1, 0)}[e["side"]]
+                for c in e["cells"]:
+                    for k in range(-2, 3):
+                        q = (c[0] + ox + d[0] * k, c[1] + oy + d[1] * k)
+                        if bx_ <= q[0] < bx_ + bw_ and by_ <= q[1] < by_ + bh_ or q in fill or have.get(q, e["z"] + oz) != e["z"] + oz or open_[0].get(q, (m_,))[0] != m_: continue
+                        if k > 0 and q not in have: continue
+                        way_[q] = e["z"] + oz
+        for q, z_ in sorted(way_.items()):
+            deep = []
+            for i, k in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                o = (q[0] + i, q[1] + k); zo = way_.get(o, have.get(o)); deep.append(round(z_ - zo if zo is not None and zo > z_ - 64 else 64) if zo is None or zo < z_ else 0)
+            if any(deep): skirts.append([q[0], q[1], z_] + deep)
     lake = ["".join("." if abyss or hole[y, x] or ND_near(hole, y, x) else "~" for x in range(W)) for y in range(H)]
     if keep:
         more["halls"] = _halls(n); vines = [v for v in vines if v[2] > D["box"][4] + 40] if hewn else vines; top_ = max([t for q in more["halls"] for t in q["tops"]], default=0)
@@ -548,12 +568,30 @@ def main(n):
                 if q["tops"][min(len(q["tops"]) - 1, int((u - q["u0"]) / 8))] > top_ - 20: a_ = q["wall"][0] == "N"; vines.append([round(u if a_ else q["plane"] + 9, 1), round(q["plane"] + 9 if a_ else u, 1), round(top_ + 8, 1), 0 if a_ else 90, round(r.uniform(16, 44), 1)])
                 u += r.uniform(55, 150) * (1 if T["vines"] > 50 else 1.8)
     o = os.path.join(ASSETS, "cavern"); os.makedirs(o, exist_ok=True)
+    # Where the dark of a way out stands: behind the arch, but never behind rock (user 2026-12-28: 'Hier ist wieder Felswand im Eingang', 266 267; reckoned: about 40 of 171)
+    for w in ways:
+        if keep: break
+        b_, sd = w["box"], w["side"]; ns = sd in "NS"; o_ = -1 if sd in "NW" else 1
+        px = w["dark"] if "dark" in w and not ns else {"W": (b_[0] * 16 if w["x"] < b_[0] * 16 + 40 else w["x"] - 24) - 13, "E": (b_[0] + b_[2]) * 16 + 13}.get(sd, w["x"])
+        py = w["dark"] if "dark" in w and ns else {"N": (b_[1] * 16 if w["y"] < b_[1] * 16 + 40 else w["y"] - 24) - 13, "S": (b_[1] + b_[3]) * 16 + 13}.get(sd, w["y"])
+        mid = w["y"] if ns else w["x"]; e0, e1 = (16 * b_[1], 16 * (b_[1] + b_[3])) if ns else (16 * b_[0], 16 * (b_[0] + b_[2])); arch = mid - 32 if o_ < 0 else mid
+        pl_ = (e0 if arch < e0 + 24 else arch) if o_ < 0 else (e1 if arch > e1 - 24 else arch); depth = abs((py if ns else px) - pl_); moved = 0
+        def rock(d, u):
+            X_, Y_ = (px + u, pl_ + o_ * d) if ns else (pl_ + o_ * d, py + u); a, b = int((Y_ - y0 * 16) / RES), int((X_ - x0 * 16) / RES)
+            return 0 <= a < S[0] and 0 <= b < S[1] and h[a, b] > w["z"] + 1.5
+        for d in range(1, int(depth) + 1):
+            if any(rock(d, u) for u in range(-(w["wide"] // 2) + 3, w["wide"] // 2 - 2, 3)):
+                moved = 1; at_d = pl_ + o_ * max(1.5, d - 2.5)
+                if ns: py = at_d
+                else: px = at_d
+                break
+        w["hole"] = [px, py, moved]
     for w in ways: w["box"] = list(w["box"])
     for m_, (ox, oy, oz) in (G or {n: (0, 0, 0)}).items():      # the same cave, seen from each of its rooms
         ux, uy = ox * 16, oy * 16; at_ = lambda l, *z: [[round(q[0] - ux, 1), round(q[1] - uy, 1)] + [round(q[2] - oz, 1)] * bool(z) + q[2 + bool(z):] for q in l]
         J = dict(more, abyss=int(abyss), res=RES, x=x0 * 16 - ux, y=y0 * 16 - uy, w=S[1], h=S[0], lake=LAKE - oz, water=lake, falls=[dict(q, x=q["x"] - ux, y=q["y"] - uy, top=q["top"] - oz) for q in falls], glow=at_(glow, 1), up=at_(up, 1), down=at_(down, 1), vines=at_(vines, 1), shafts=at_(shaft), posts=at_(posts, 1),
-                 box=[bx * 16 - ux, by * 16 - uy, (bx + bw) * 16 - ux, (by + bh) * 16 - uy], mouths=[[round((w["dark"] if "dark" in w and w["side"] in "EW" else {"W": (w["box"][0] * 16 if w["x"] < w["box"][0] * 16 + 40 else w["x"] - 24) - 13, "E": (w["box"][0] + w["box"][2]) * 16 + 13}.get(w["side"], w["x"])) - ux, 1), round((w["dark"] if "dark" in w and w["side"] in "NS" else {"N": (w["box"][1] * 16 if w["y"] < w["box"][1] * 16 + 40 else w["y"] - 24) - 13, "S": (w["box"][1] + w["box"][3]) * 16 + 13}.get(w["side"], w["y"])) - uy, 1), w["z"] - oz, w["side"], w["wide"], w["out"]] for w in ways if not keep],
-                 cuts=cuts.get(m_, []), free=beyond(m_, G, open_[0], open_[1]) if open_ else [],
+                 box=[bx * 16 - ux, by * 16 - uy, (bx + bw) * 16 - ux, (by + bh) * 16 - uy], mouths=[[round(w["hole"][0] - ux, 1), round(w["hole"][1] - uy, 1), w["z"] - oz, w["side"], w["wide"], w["out"], w["hole"][2]] for w in ways if not keep],
+                 cuts=cuts.get(m_, []), skirts=[[x - ox, y - oy, z - oz] + dd for x, y, z, *dd in skirts], free=beyond(m_, G, open_[0], open_[1]) if open_ else [],
                  slabs=[[x - ox, y - oy, z - oz, int((x, y) in C and not (open_ and (x, y) in open_[2]))] for (x, y), z in fill.items()],
                  screens=[dict(q, plane=q["plane"] - (uy if q["side"] in "NS" else ux), a=q["a"] - (ux if q["side"] in "NS" else uy), b=q["b"] - (ux if q["side"] in "NS" else uy), low=q["low"] - oz, top=q["top"] - oz, holes=[[h_[0] - (ux if q["side"] in "NS" else uy), h_[1], h_[2] - oz, h_[3]] for h_ in q["holes"]], signs=[[h_[0] - (ux if q["side"] in "NS" else uy), h_[1] - oz] for h_ in q["signs"]]) for q in screens],
                  open=[[e["to"], e["cells"][0][0], e["cells"][0][1], (1 if any(q["own"] == m_ and q["side"] == e["side"] and q["joined"] and (q["signs"] or q.get("ridge")) for q in screens) else 2 if ridge_doors.get((m_, ALL_[m_]["exits"].index(e)), 0) >= 2 else 0), between(G, m_, e, ALL_)] for e in (ALL_[m_]["exits"] if G else []) if joined(G, m_, e, ALL_)],

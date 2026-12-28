@@ -7,7 +7,7 @@ extends "res://hands.gd"
 # Key doors as in our classic build (Auto Key Doors, patch_autokey.py): walk against the door for 20 passes with a key in the bag.
 const PUSH := 20                      # passes against the door
 const GATES := [103, 104, 108]
-var fighters := {4: "orc", 5: "orc", 54: "monsters/Mushroom_Green.glb", 60: "slime", 61: "slime"}
+var fighters := {27: "monsters/Lizard_Red.glb", 28: "monsters/Lizard_Blue.glb", 4: "orc", 5: "orc", 54: "monsters/Mushroom_Green.glb", 60: "slime", 61: "slime"}
 var forms := {53: "nole_things/Raft", 144: "game/near/monsters/Bone_Heap", 145: "game/near/monsters/Bone_Heap", 100: "massan_angel/Angel_Statue", 103: "shrine_movers/Iron_Gate", 104: "shrine_movers/Iron_Gate", 108: "shrine_movers/Door_Locked", 19: "shrine_movers/Ball_Small", 20: "shrine_movers/Ball_Large", 21: "shrine_movers/Platform_Drip", 22: "shrine_movers/Crate_Iron",
 	73: "shrine_movers/Spike_Ball_Small", 74: "shrine_movers/Spike_Ball_Large", 76: "shrine_movers/Platform_Wood", 83: "shrine_movers/Block_Great", 84: "shrine_movers/Switch_Square", 85: "shrine_movers/Switch_Round", 89: "shrine_movers/Platform_Earth", 90: "shrine_movers/Platform_Stone", 93: "shrine_movers/Platform_Stone_Large"}
 var key_door := "shrine_movers/Door_Shrine.glb"      # drawn in the wall; an area may have its own
@@ -459,7 +459,7 @@ func _read_borders() -> void:
 	if cave == null: return
 	for q in cave.free_cells(number): next_cells[Vector2i(int(q[0]), int(q[1]))] = int(q[2])
 func _may_cross() -> bool: return not rooms_here.is_empty() and carry_act == "" and not held
-func _cell(k: Vector2i):
+func _floor_of(k: Vector2i):
 	if next_cells.has(k) and _may_cross():
 		var n: int = next_cells[k]
 		if rooms_here.has(n):

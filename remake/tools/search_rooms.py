@@ -17,8 +17,8 @@ def scene(n):
 def one(n):
     d = os.path.join(OUT, "tmp_%s%d" % (kind, n)); os.makedirs(d, exist_ok=True); var, tscn = {"dun": ("DUN", scene(n)), "room": ("ROOM", "room.tscn"), "out": ("OUT", "route.tscn")}[kind]
     e = dict(os.environ, LANDSTALKER_GODOT_SCENETRACE="20", LANDSTALKER_GODOT_NO="again", LANDSTALKER_REMAKE_DATA=d, LANDSTALKER_GODOT_SAVES=d, LANDSTALKER_GODOT_MODS=d, LANDSTALKER_GODOT_FLAGS=FLAGS, LANDSTALKER_GODOT_ROBOT="god;wait:120;roam:300;end"); e["LANDSTALKER_GODOT_" + var] = str(n)
-    try: r = subprocess.run([sys.executable, os.path.join(HERE, "slot.py"), "headless", GODOT, "--headless", "--path", GD, "res://" + tscn, "--disable-vsync", "--fixed-fps", "60"], env=e, capture_output=True, text=True, errors="replace", timeout=150); t = r.stdout + r.stderr; out = [] if r.returncode == 0 else ["exit %d" % r.returncode]
-    except subprocess.TimeoutExpired as x: t = (x.stdout or b"").decode(errors="replace"); out = ["not finished after 150 s"]
+    q = subprocess.Popen([sys.executable, os.path.join(HERE, "slot.py"), "headless", "timeout", "150", GODOT, "--headless", "--path", GD, "res://" + tscn, "--disable-vsync", "--fixed-fps", "60"], env=e, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)      # the limit counts from the free place on, and nothing stays behind
+    t = q.communicate()[0].decode(errors="replace"); out = [] if q.returncode == 0 else ["not finished after 150 s"] if q.returncode == 124 else ["exit %d" % q.returncode]
     for k in ("UNSEEN", "HIDDEN", "OUTSIDE", "HIGH"):
         got = [l for l in t.splitlines() if l.startswith(k + " ")]; out += ["%s (%d x)" % (l[:120], len(got)) for l in sorted({re.sub(r" at \(.*", "", l) for l in got})[:4]]
     out += [l[:150] for l in dict.fromkeys(re.findall(r"(SCRIPT ERROR.*|Parse Error.*|led: no way.*|led: the scene.*|.*missing model.*|dungeon: missing.*)", t))][:5]
