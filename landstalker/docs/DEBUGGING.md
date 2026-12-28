@@ -2986,6 +2986,11 @@ A profile render exposed daylight under Lara's old separate nose. Both bridges n
 
 Godot 4.7.2 loaded both installed files headless via GLTFDocument. Sampled each clip at four times and checked the head transform. Lara has 26,340 triangles and 2 clips. Nigel has 84,787 triangles and 21 clips. The rebuild from the two input files at 002a3c0d matched both approved GLBs byte for byte. All 745 game model paths matched the local installation.
 
+## 2026-12-28 Room editor scenes (Deck; scripted editor, dummy-video game runs; NOT played)
+- Scripted cutscene pad: `$FF12DE` = direction << 8 | $FE keeps ProcessControlScript `$001788` playing that direction until it is changed; our pass runs after it and writes `$FF0F8E` too, so the change acts in the same pass. Any other low byte = the game itself plays (door walk): hands off.
+- Test aids: `pr.py run(...)` with a `scenes` folder beside the room files; log lines `ownscene: ...` name every step with its frame. A scene played from the editor: `LANDSTALKER_WSOPEN=1050` + `LANDSTALKER_RESCRIPT=...;START` inside a running test game (`spiel.py`).
+- The kit needs `run4/lang` -> `landstalker/lang` (the editor's fonts are looked for in <exe dir>/../lang); without them the page is never drawn and the script waits for ever.
+
 ## 2026-12-28 Remake residents (dev 102c3a05 inputs) — Pockets, priest and male dwarf
 
 The old ponytail formed a continuous curved tube. Eight shorter locks now share the two existing tail bones. The priest grips the book with continuous palms and fingers that turn around the edges. On the dwarf, the first shoulder shape left a notch next to the sleeveless tunic. The inner shoulder now reaches under the fabric and follows the chest. Sampled the tunic hull at 241 Stand and 49 Walk times and checked the shoulders in the rendered standing and walking poses. The dwarf measures 27.50 including his cap.

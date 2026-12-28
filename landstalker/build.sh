@@ -184,6 +184,8 @@ python3 tools/patch_region.py .deps/genrecomp
 python3 tools/patch_lang.py .deps/genrecomp
 # Own figures of own rooms in the game: drawn from their own colours, hidden by scenery / figures in front, talk with the editor's pages (tools/patch_ownfig.py; needs patch_lang.py + patch_ownroom.py first; inert outside own rooms)
 python3 tools/patch_ownfig.py .deps/genrecomp
+# Scenes (cutscenes) in own rooms: <rooms>/scenes/scene_<n>.json, over several rooms (tools/patch_ownscene.py; after patch_ownfoe.py + patch_ownfig.py)
+python3 tools/patch_ownscene.py .deps/genrecomp
 # Friday Hints: Select = Friday says where to go next (game's story stage GetFlagProgress + our texts lang/friday_hints.json, text box of the chest messages; tools/patch_friday.py; needs patch_lang / patch_options)
 python3 tools/patch_friday.py .deps/genrecomp
 # sound diagnostics + separate music / effect volumes (tools/patch_sndsep.py, LANDSTALKER_SNDLOG / LANDSTALKER_ZRAMDUMP)

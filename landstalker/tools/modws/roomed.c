@@ -20,17 +20,18 @@ typedef struct { int x, y, nw; char name[16]; } re_ladder;   /* a ladder (2026-1
 typedef struct { int x, y, dir, width, to, tx, ty, toe, lock, swp, swoff, key, hd, swk, swkoff; char look[16]; } re_exit;   /* swk / swkoff (2026-12-22): the switch chosen before a key door took its place */   /* hd (2026-12-21): the door of a house (its cell = the free cell in front of the door) */   /* key (2026-12-19, user): a key door (the original locked door) until its switch swp is on - the key turns it on */   /* swp / swoff (2026-12-18, SWITCHES): open only while switch swp - 1 is on (swoff 0) / off (1); swp 0 = no switch */   /* lock (2026-12-16): shut (an original gate) until every fighting enemy of the room is defeated */   /* toe: the target room's exit it is linked with (-1 = by order; 2026-12-12) */
 #define RE_MAXF 128   /* own figures per room in the editor (the game's own figure table has no fixed limit) */
 #define RE_FPG 8
-typedef struct { char fig[24]; int x, y, face, move, area, speed, fight, wave, count, item, gold, after, mark, swp, swoff; char name[48];   /* swp / swoff (2026-12-18): a chest shown only while switch swp - 1 is on / off (0 = always) */   /* wave: 0 from the start, 1..9 wave number; count 1..20 (2026-12-16) */ int npage; char page[RE_FPG][200]; int ph, np, pt[16][3], pwait, ploop, pspd; } re_fig;   /* ph .. pspd (2026-12-19, moving platforms): start height (floor steps), waypoints x y h, wait (frames), loop 0 there and back / 1 round, speed 1 / 2 */   /* an own figure (user 2026-12-12): stage 1 = one text tab 'Always' with pages */
+typedef struct { char fig[24]; int x, y, face, move, area, speed, fight, wave, count, item, gold, after, mark, swp, swoff; char name[48];   /* swp / swoff (2026-12-18): a chest shown only while switch swp - 1 is on / off (0 = always) */   /* wave: 0 from the start, 1..9 wave number; count 1..20 (2026-12-16) */ int npage; char page[RE_FPG][200]; int ph, np, pt[16][3], pwait, ploop, pspd; int id, hid; } re_fig;   /* id (2026-12-28): the number scenes name a person by; hid: not there until a scene step lets it appear */   /* ph .. pspd (2026-12-19, moving platforms): start height (floor steps), waypoints x y h, wait (frames), loop 0 there and back / 1 round, speed 1 / 2 */   /* an own figure (user 2026-12-12): stage 1 = one text tab 'Always' with pages */
 /* TRIGGER AREAS (2026-12-18, user: 'Nigel steps on an area -> something happens'; general: an area holds a LIST of actions, more come later: sound, open a door, a chest appears, a text ...):
    a rectangle of editor cells (the same cells as a figure's "at") + a bit set of the actions below.  A new action = one more row in re_tacts (its JSON name must be one the
    composer tools/ownroom_compose.c knows, LKR_TA_*); the window, save and load loop over the table.  Room file: "triggers": [{"area": [x0, y0, x1, y1], "do": ["fight"]}] */
 #define RE_MAXT 16   /* areas per room (the composer's lkr_room.trig[16]) */
-typedef struct { int x0, y0, x1, y1, acts, swp, plate, hold, npage; char page[RE_FPG][200]; } re_trig;   /* npage / page (2026-12-18, action 'text'): the text box pages (room file "text": [...]) */   /* x0 <= x1, y0 <= y1; acts: bit k = re_tacts[k]; swp = the switch of 'switch_on / off' + 1 (0 none); plate (2026-12-18): 0 = a trigger area, 1 / 2 = a FLOOR SWITCH (round / square, one cell, room file "plates"), hold = it goes back up when Nigel steps off */
+typedef struct { int x0, y0, x1, y1, acts, swp, plate, hold, scene, npage; char page[RE_FPG][200]; } re_trig;   /* npage / page (2026-12-18, action 'text'): the text box pages (room file "text": [...]) */   /* x0 <= x1, y0 <= y1; acts: bit k = re_tacts[k]; swp = the switch of 'switch_on / off' + 1 (0 none); plate (2026-12-18): 0 = a trigger area, 1 / 2 = a FLOOR SWITCH (round / square, one cell, room file "plates"), hold = it goes back up when Nigel steps off */
 static const struct { const char *json, *label, *help; } re_tacts[] = {
     { "fight", "Start fight", "Gates of locked exits shut and the enemies come when {hero} steps on this area" },   /* LKR_TA_FIGHT (tools/patch_ownfoe.py lk_fo_trigstep) */
     { "switch_on", "Switch on", "The switch chosen below goes on (saved). Exits and chests in any room can wait for it." },   /* LKR_TA_SWON (2026-12-18, patch_ownfoe.py v29 lk_fo_acts) */
     { "switch_off", "Switch off", "The switch chosen below goes off (saved)." },   /* LKR_TA_SWOFF */
     { "text", "Show text", "The game's text box shows the pages below (an area: once each time {hero} enters the room)." },   /* LKR_TA_TEXT (2026-12-18, patch_ownfoe.py v30 lk_fo_acts -> patch_ownfig.py lk_of_say) */
+    { "scene", "Play scene", "Plays the scene chosen below (category Scenes)." },   /* LKR_TA_SCENE (2026-12-28, tools/patch_ownscene.py) */
 };
 #define RE_NTACT ((int)(sizeof re_tacts / sizeof re_tacts[0]))
 static void re_tload_pages(re_trig *T, const lkj *e) { const lkj *tx = lkj_get(e, "text"), *pe; T->npage = 0; for (pe = tx && tx->t == 3 ? tx->v : NULL; pe && T->npage < RE_FPG; pe = pe->next) if (pe->s && pe->s[0]) snprintf(T->page[T->npage++], sizeof T->page[0], "%s", pe->s); }   /* the 'text' pages of a trigger area / floor switch (2026-12-18) */
@@ -39,6 +40,8 @@ typedef struct { int room, tpl, W, H, g; uint8_t h[RE_N][RE_N], gd[RE_N][RE_N], 
 static re_model re_m, *re_undo; static int re_nundo, re_iundo, re_have;   /* undo: snapshots (re_iundo = the current one) */
 static lkc_cat *re_cat; static lkr_room *re_R; static int re_dirty = 1, re_cx = 10, re_cy = 10, re_vx, re_vy, re_view = 0;
 static int re_cat_sel = 5, re_item = 0, re_tool = 0, re_hsel = 1, re_coll, re_lay[5] = { 1, 1, 1, 1, 0 }, re_rect = 0, re_rx, re_ry;   /* layers: Boden, Objekte, Figuren, Raster */
+static int rs_on(void); static int rs_canundo(int d); static void rs_undogo(int d); static void rs_marks(void); static void rs_goroom(void); static int rs_dragok(int x, int y); static void rs_apply(int x, int y, int erase); static void rs_col(int LX, int CY, int IW, int DX1, int DY1); static int rs_play(void); static int rs_hit(int a); static int rs_pick(int mx, int my, int *x, int *y); static int rs_typeclick(int mx, int my); static void rs_stepsel(int d);
+static int rs_input(uint32_t ed, int kdown, uint32_t ve); static int rs_back(void); static int rs_wheel(int lx, int ly, int d); static int rs_typedone(int kind, int keep); static void rs_scstep(int *num, int d); static const char *rs_scname(int num);   /* roomscn.c: the category 'Scenes' (2026-12-28) */
 static int re_xpop, re_xtop;   /* the exit window (user 2026-12-12: 'diesen Exit anklicken und dann die Optionen, wo der hinfuehren soll'): open while an exit is chosen */
 static int re_ppop, re_ppi = -1, re_pprow, re_padd = -1;   /* the PLATFORM window (2026-12-19): open, figure index, pad row; re_padd = the platform getting waypoints by clicks (-1 none) */
 static int re_selt = -1, re_tpop, re_tprow, re_tdrag, re_tclick = -1, re_tswn = -1;   /* re_tswn: the switch whose name is being typed (2026-12-18) */   /* trigger areas (2026-12-18): the area chosen in 'Triggers', its window open, the pad's row there, a mouse drag drawing a new area */
@@ -61,12 +64,12 @@ static int re_fgtop, re_fglast = -1, re_fgcat = -1, re_fgnc = 3, re_fgx0, re_fgy
 static int re_atop, re_alast = -1, re_anc = 1, re_anv = 1;   /* 'Show all' of the other tabs (2026-12-14): first card shown, the choice it followed, columns, cards that fit */
 static int re_startroom = -2;   /* the start room for 'Test room' (<rooms>/start_room.txt; -1 none, -2 not read yet) */ static char re_fname[512][48]; static int re_nfiles = -1, re_fsel, re_ftop, re_tsel, re_typing; static char re_tbuf[200];   /* re_typing: 1 room name, 2 figure name, 3 figure page re_tpage, 9 a trigger area's / floor switch's 'text' page re_tpage (2026-12-18) */
 static SDL_mutex *re_mx; static lkr_room *re_newR; static volatile int re_busy, re_want; static int re_ly0, re_ly1;   /* background composing; room list rows (logical y) */ static char re_msg[260]; static uint32_t re_msgc; static int re_from_room = -1, re_from_x, re_from_y;
-#define RE_NCAT 12
-static const char *const re_cats[RE_NCAT] = { "Walls & heights", "Scenery", "Stairs", "Exits", "Figures", "Grounds", "Enemies", "Chests", "Triggers", "Interactive", "Houses", "Wall parts" };   /* Wall parts (2026-12-22): what is set on a kit wall */   /* Houses (2026-12-21, user: houses of any size, ridge wood / doors / windows set separately) */   /* (2026-12-20, user: "Objects" / "Game objects" not clear) Scenery = to look at, Interactive = signposts, statue, boulder, crate, vase, books, platforms */   /* Game objects (2026-12-18, user: signposts, goddess statue, sacred tree, boulder ... are no figures for a modder): figures.json group "thing" (FIGG 5), placed and saved like figures */   /* Triggers (2026-12-18): trigger areas (re_trig) */   /* Chests (2026-12-16): the wooden chest, its content in its window */   /* Enemies (user 2026-12-14): the enemy pictures, placed like figures (roomkit/figures.json group "enemy") */
+#define RE_NCAT 13
+static const char *const re_cats[RE_NCAT] = { "Walls & heights", "Scenery", "Stairs", "Exits", "Figures", "Grounds", "Enemies", "Chests", "Triggers", "Interactive", "Houses", "Wall parts", "Scenes" };   /* Scenes (2026-12-28): roomscn.c */   /* Wall parts (2026-12-22): what is set on a kit wall */   /* Houses (2026-12-21, user: houses of any size, ridge wood / doors / windows set separately) */   /* (2026-12-20, user: "Objects" / "Game objects" not clear) Scenery = to look at, Interactive = signposts, statue, boulder, crate, vase, books, platforms */   /* Game objects (2026-12-18, user: signposts, goddess statue, sacred tree, boulder ... are no figures for a modder): figures.json group "thing" (FIGG 5), placed and saved like figures */   /* Triggers (2026-12-18): trigger areas (re_trig) */   /* Chests (2026-12-16): the wooden chest, its content in its window */   /* Enemies (user 2026-12-14): the enemy pictures, placed like figures (roomkit/figures.json group "enemy") */
 #define RE_FIG(c) ((c) == 4 || (c) == 6 || (c) == 7 || (c) == 9)   /* 7 = chests (2026-12-16) */   /* the two figure tabs: 4 = people, 6 = enemies */   /* (A2: tab "Walls & heights", was "Terrain") */
 #define RE_SCR(c) (RE_FIG(c) || (c) == 0 || (c) == 2 || (c) == 1 || (c) == 10 || (c) == 11)   /* tabs whose cards scroll in the drawer: the figure tabs + Objects (2026-12-18: 30 objects, the furniture) */
-static const int re_cord[RE_NCAT] = { 5, 0, 11, 2, 3, 10, 1, 9, 7, 4, 6, 8 };   /* 2026-12-18 (user: one drop-down list instead of the tab rows): grouped Terrain (grounds, walls, stairs, exits), Things (objects, game objects, chests), Beings (figures, enemies), Logic (triggers) */
-static const int re_cgrp[RE_NCAT] = { 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3 };   /* the group of re_cord[i] */
+static const int re_cord[RE_NCAT] = { 5, 0, 11, 2, 3, 10, 1, 9, 7, 4, 6, 8, 12 };   /* 2026-12-18 (user: one drop-down list instead of the tab rows): grouped Terrain (grounds, walls, stairs, exits), Things (objects, game objects, chests), Beings (figures, enemies), Logic (triggers) */
+static const int re_cgrp[RE_NCAT] = { 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3 };   /* the group of re_cord[i] */
 static const char *const re_cgrpn[4] = { "Terrain", "Things", "Beings", "Logic" };
 static int re_ddopen, re_ddx, re_ddy, re_ddw; static Uint32 re_ddshow;   /* the category list is open (click / A) or shown for a moment after a pad step */   /* the drawer's tab order (look A2, 2026-12-11): Grounds first, then Walls & heights */
 static int re_catstep(int d) { int i; for (i = 0; i < RE_NCAT; i++) if (re_cord[i] == re_cat_sel) break; return re_cord[(i + d + RE_NCAT) % RE_NCAT]; }
@@ -301,6 +304,7 @@ static char *re_json(const re_model *m, int objects) {   /* the room file text (
         if (F->fight) { AP("\"fight\": true, "); if (F->wave > 0) AP("\"wave\": %d, ", F->wave); if (F->count > 1) AP("\"count\": %d, ", F->count); }   /* numbered waves + count (2026-12-16) */
         if (re_ischest(F)) { if (F->gold > 0) AP("\"gold\": %d, ", F->gold); else AP("\"item\": %d, ", F->item); if (F->after) AP("\"after_clear\": true, "); if (F->mark >= 0) AP("\"mark\": %d, ", F->mark); if (F->swp > 0) AP("\"switch\": %d, %s", F->swp - 1, F->swoff ? "\"show_when\": \"off\", " : ""); }   /* a chest (2026-12-16) */   /* a fighting enemy (2026-12-14, tools/patch_ownfoe.py) */   /* walking speed in units per frame (2026-12-13; missing = the figure's own, roomkit/figures.json) */
         if (re_isplat(F)) { AP("\"h\": %d, \"path\": [", F->ph); for (int k = 0; k < F->np; k++) AP("%s[%d, %d, %d]", k ? ", " : "", F->pt[k][0], F->pt[k][1], F->pt[k][2]); AP("], \"wait\": %d, \"loop\": \"%s\", \"speed\": %d, ", F->pwait, F->ploop ? "round" : "back", F->pspd > 1 ? 2 : 1); }   /* a moving platform (2026-12-19; tools/ownroom_compose.c lkr_pl_script) */
+        if (!re_ischest(F)) { if (F->id > 0) AP("\"id\": %d, ", F->id); if (F->hid) AP("\"hidden\": true, "); if (F->swp > 0) AP("\"switch\": %d, %s", F->swp - 1, F->swoff ? "\"show_when\": \"off\", " : ""); }   /* people in scenes / that come with a switch (2026-12-28) */
         AP("\"talk\": [{\"if\": \"\", \"pages\": [");
         for (int k = 0; k < F->npage; k++) AP("%s\"%s\"", k ? ", " : "", re_esc(F->page[k])); AP("]}]}"); }
     AP("]");
@@ -310,7 +314,7 @@ static char *re_json(const re_model *m, int objects) {   /* the room file text (
             if (pl) AP("%s\n  {\"at\": [%d, %d], \"kind\": \"%s\", \"do\": [", c > 1 ? "," : "", T->x0, T->y0, T->plate == 2 ? "square" : "round");
             else AP("%s\n  {\"area\": [%d, %d, %d, %d], \"do\": [", c > 1 ? "," : "", T->x0 < T->x1 ? T->x0 : T->x1, T->y0 < T->y1 ? T->y0 : T->y1, T->x0 > T->x1 ? T->x0 : T->x1, T->y0 > T->y1 ? T->y0 : T->y1);
             for (int k = 0; k < RE_NTACT; k++) if (T->acts >> k & 1) { AP("%s\"%s\"", first2 ? "" : ", ", re_tacts[k].json); first2 = 0; }
-            AP("]"); if (T->swp > 0) AP(", \"switch\": %d", T->swp - 1); if (pl && T->hold == 1) AP(", \"hold\": true"); if (pl && T->hold == 2) AP(", \"mode\": \"toggle\"");
+            AP("]"); if (T->swp > 0) AP(", \"switch\": %d", T->swp - 1); if (T->scene > 0) AP(", \"scene\": %d", T->scene); if (pl && T->hold == 1) AP(", \"hold\": true"); if (pl && T->hold == 2) AP(", \"mode\": \"toggle\"");
             if (T->npage > 0) { AP(", \"text\": ["); for (int k = 0; k < T->npage; k++) AP("%s\"%s\"", k ? ", " : "", re_esc(T->page[k])); AP("]"); }   /* the 'text' pages (2026-12-18; kept while the action is off, the game reads them only with it) */
             AP("}"); }
         if (c) AP("]"); }
@@ -359,6 +363,7 @@ static int re_load(const char *file) {   /* a room file -> the model (boxes -> h
         { lkj *sp = lkj_get(e, "speed"); F->speed = sp && sp->t == 1 ? (int)sp->n : 0; }   /* 0 = the figure's own speed */
         { lkj *ft = lkj_get(e, "fight"), *wv = lkj_get(e, "wave"), *cn = lkj_get(e, "count"); F->fight = ft && ft->t == 5; re_miroset(F); F->wave = !F->fight ? 0 : wv && wv->t == 5 ? 1 : wv && wv->t == 1 ? (wv->n < 0 ? 0 : wv->n > 9 ? 9 : (int)wv->n) : 0; F->count = cn && cn->t == 1 ? (cn->n < 1 ? 1 : cn->n > 20 ? 20 : (int)cn->n) : 1; }   /* (old files: "wave": true = wave 1) */
         { lkj *it = lkj_get(e, "item"), *gd = lkj_get(e, "gold"), *af = lkj_get(e, "after_clear"), *mk = lkj_get(e, "mark"); F->gold = gd && gd->t == 1 ? (int)gd->n : 0; F->item = F->gold > 0 ? 0x3A : it && it->t == 1 ? (int)it->n : 0x3F; F->after = af && af->t == 5; F->mark = mk && mk->t == 1 ? (int)mk->n : -1; { lkj *sw = lkj_get(e, "switch"), *sh = lkj_get(e, "show_when"); F->swp = sw && sw->t == 1 && sw->n >= 0 && sw->n < 208 ? (int)sw->n + 1 : 0; F->swoff = sh && sh->s && !strcmp(sh->s, "off"); } }   /* chests (2026-12-16) */   /* fighting enemy (2026-12-14) */
+        { lkj *q1 = lkj_get(e, "id"), *q2 = lkj_get(e, "hidden"); F->id = q1 && q1->t == 1 && q1->n > 0 ? (int)q1->n : 0; F->hid = q2 && q2->t == 5; }
         { lkj *ph = lkj_get(e, "h"), *pa = lkj_get(e, "path"), *wt = lkj_get(e, "wait"), *lp = lkj_get(e, "loop"), *sp = lkj_get(e, "speed"), *pe2;   /* a moving platform (2026-12-19) */
           F->ph = ph && ph->t == 1 ? (int)ph->n : -1; F->pwait = wt && wt->t == 1 ? (int)wt->n : 60; F->ploop = lp && lp->s && !strcmp(lp->s, "round"); F->pspd = sp && sp->t == 1 && sp->n >= 2 ? 2 : 1;
           for (pe2 = pa && pa->t == 3 ? pa->v : NULL; pe2 && F->np < 16; pe2 = pe2->next) { F->pt[F->np][0] = lkj_i(pe2, 0, 0); F->pt[F->np][1] = lkj_i(pe2, 1, 0); F->pt[F->np][2] = lkj_i(pe2, 2, 0); F->np++; } }
@@ -369,11 +374,11 @@ static int re_load(const char *file) {   /* a room file -> the model (boxes -> h
         int x0 = lkj_i(ar, 0, -1), y0 = lkj_i(ar, 1, -1), x1 = lkj_i(ar, 2, -1), y1 = lkj_i(ar, 3, -1); if (x1 < x0) { const int t2 = x0; x0 = x1; x1 = t2; } if (y1 < y0) { const int t2 = y0; y0 = y1; y1 = t2; }
         if (x0 < 0 || y0 < 0 || x1 >= RE_N || y1 >= RE_N) continue; T->x0 = x0; T->y0 = y0; T->x1 = x1; T->y1 = y1; T->acts = 0; T->plate = 0; T->hold = 0;
         for (de = dd && dd->t == 3 ? dd->v : NULL; de; de = de->next) for (int k = 0; k < RE_NTACT; k++) if (de->s && !strcmp(de->s, re_tacts[k].json)) T->acts |= 1 << k;
-        { lkj *sw = lkj_get(e, "switch"); T->swp = sw && sw->t == 1 && sw->n >= 0 && sw->n < 208 ? (int)sw->n + 1 : 0; }
+        { lkj *sn = lkj_get(e, "scene"); T->scene = sn && sn->t == 1 ? (int)sn->n : 0; } { lkj *sw = lkj_get(e, "switch"); T->swp = sw && sw->t == 1 && sw->n >= 0 && sw->n < 208 ? (int)sw->n + 1 : 0; }
         re_tload_pages(T, e); m->nt++; }
     for (e = (a = lkj_get(j, "plates")) ? a->v : NULL; e && m->nt < RE_MAXT; e = e->next) { lkj *at = lkj_get(e, "at"), *dd = lkj_get(e, "do"), *kd = lkj_get(e, "kind"), *sw = lkj_get(e, "switch"), *hd = lkj_get(e, "hold"), *de; re_trig *T = &m->t[m->nt];   /* floor switches (2026-12-18): one cell, the same actions as an area */
         const int x0 = lkj_i(at, 0, -1), y0 = lkj_i(at, 1, -1); if (x0 < 0 || y0 < 0 || x0 >= RE_N || y0 >= RE_N) continue;
-        T->x0 = T->x1 = x0; T->y0 = T->y1 = y0; T->plate = kd && kd->s && !strcmp(kd->s, "square") ? 2 : 1; T->hold = hd && hd->t == 5 ? 1 : 0; { lkj *md = lkj_get(e, "mode"); if (md && md->s && !strcmp(md->s, "toggle")) T->hold = 2; } T->swp = sw && sw->t == 1 && sw->n >= 0 && sw->n < 208 ? (int)sw->n + 1 : 0; T->acts = dd ? 0 : re_tbit("switch_on");
+        T->x0 = T->x1 = x0; T->y0 = T->y1 = y0; T->plate = kd && kd->s && !strcmp(kd->s, "square") ? 2 : 1; T->hold = hd && hd->t == 5 ? 1 : 0; { lkj *md = lkj_get(e, "mode"); if (md && md->s && !strcmp(md->s, "toggle")) T->hold = 2; } T->swp = sw && sw->t == 1 && sw->n >= 0 && sw->n < 208 ? (int)sw->n + 1 : 0; T->acts = dd ? 0 : re_tbit("switch_on"); { lkj *sn = lkj_get(e, "scene"); T->scene = sn && sn->t == 1 ? (int)sn->n : 0; }
         for (de = dd && dd->t == 3 ? dd->v : NULL; de; de = de->next) for (int k = 0; k < RE_NTACT; k++) if (de->s && !strcmp(de->s, re_tacts[k].json)) T->acts |= 1 << k;
         re_tload_pages(T, e); m->nt++; }
     lkj_free(j); free(t); return 1;
@@ -502,6 +507,7 @@ static void re_offholes(const re_model *o) {   /* (2026-12-22) after an edit, o 
 static void re_snap(void) {   /* after an edit: a new undo step */
     { const int n0 = re_m.nf; int j = 0;   /* bug test 2026-12-12: figures outside the room (size made smaller) or on a hole go (the game left them out unseen); undo brings them back */
       for (int i = 0; i < re_m.nf; i++) { const re_fig *F = &re_m.f[i]; if (F->x >= 0 && F->y >= 0 && F->x < re_m.W && F->y < re_m.H && (re_m.h[F->x][F->y] || re_isplat(F))) { if (j != i) re_m.f[j] = *F; j++; } }   /* (bug test 2026-12-19: a moving platform may hover over a hole) */
+      { int mx = 0; for (int i = 0; i < j; i++) if (re_m.f[i].id > mx) mx = re_m.f[i].id; for (int i = 0; i < j; i++) if (!re_m.f[i].id && !re_ischest(&re_m.f[i]) && !re_islift(&re_m.f[i]) && !re_isplat(&re_m.f[i])) re_m.f[i].id = ++mx; }   /* every person has a number for scenes (2026-12-28) */
       re_m.nf = j; if (j < n0) { re_fpi = -1; re_fpop = 0; re_say("Figure taken out (no floor there any more).", WS_GOLD); } }
     for (int i = re_m.ne - 1; i >= 0; i--) { re_exit *q = &re_m.e[i]; int ok = 1; if (q->dir > 3) continue;   /* (bug test 2026-12-22) an exit without floor made the whole room unbuildable ('exit 6,0 is not a floor cell'): one lane left = a narrow exit, else it goes; undo brings it back */
         for (int k = 0; k < q->width && ok; k++) { const int x = q->x + ((q->dir == 0 || q->dir == 2) ? k : 0), y = q->y + ((q->dir == 1 || q->dir == 3) ? k : 0); if (x < 0 || y < 0 || x >= re_m.W || y >= re_m.H || !re_m.h[x][y]) { if (k && !q->hd && !(q->dir == 0 && q->y == 0 && re_m.wdr[0][q->x]) && !(q->dir == 3 && q->x == 0 && re_m.wdr[1][q->y])) q->width = k; else ok = 0; } }
@@ -513,7 +519,7 @@ static void re_snap(void) {   /* after an edit: a new undo step */
     if (re_nundo) re_iundo++; re_undo[re_iundo] = re_m; re_nundo = re_iundo + 1; re_dirty = 1;
     { char p[900]; extern int re_save_q(char *, size_t); re_save_q(p, sizeof p); }   /* every change is saved at once (<mods>/rooms/room_N.json) */
 }
-static void re_undo_go(int d) { int i = re_iundo + d; if (!re_undo || i < 0 || i >= re_nundo) return; re_iundo = i; re_m = re_undo[i]; re_fpop = 0; re_fpi = -1; re_xpop = 0; re_tpop = 0; re_ppop = 0; re_hpop = 0; re_padd = -1; if (re_selt >= re_m.nt) re_selt = -1;   /* (an open figure / exit / trigger window would show another one after undo) */ re_dirty = 1; { char p[900]; extern int re_save_q(char *, size_t); re_save_q(p, sizeof p); } }
+static void re_undo_go(int d) { if (rs_on()) { rs_undogo(d); return; } int i = re_iundo + d; if (!re_undo || i < 0 || i >= re_nundo) return; re_iundo = i; re_m = re_undo[i]; re_fpop = 0; re_fpi = -1; re_xpop = 0; re_tpop = 0; re_ppop = 0; re_hpop = 0; re_padd = -1; if (re_selt >= re_m.nt) re_selt = -1;   /* (an open figure / exit / trigger window would show another one after undo) */ re_dirty = 1; { char p[900]; extern int re_save_q(char *, size_t); re_save_q(p, sizeof p); } }
 static int re_tat(int x, int y) { for (int i = re_m.nt - 1; i >= 0; i--) { const re_trig *T = &re_m.t[i]; if (x >= T->x0 && x <= T->x1 && y >= T->y0 && y <= T->y1) return i; } return -1; }   /* the trigger area at a cell (the last one drawn on top) */
 static void re_tdel(int i) { if (i < 0 || i >= re_m.nt) return; memmove(&re_m.t[i], &re_m.t[i + 1], (size_t)(re_m.nt - i - 1) * sizeof re_m.t[0]); re_m.nt--; re_selt = -1; re_tpop = 0; }
 static int re_tidle(void) {   /* 2026-12-18: 1 = there are trigger areas but nothing for them to start (no fighting enemy, no locked exit) */
@@ -603,7 +609,7 @@ static int re_hchurch(void) { return re_cat && re_item < re_cat->nhs && re_cat->
 static void re_hsetkit(int k) {   /* the cards change with the house type: the chosen card stays chosen if the new type has it */
     char n[32]; const char *q = re_items(10, re_item); if (!re_cat || k < 0 || k >= re_cat->nhs || re_cat->hs[k].style == 3 || k == re_hkit) return; snprintf(n, sizeof n, "%s", q ? q : ""); re_hkit = k;
     if (re_cat_sel != 10 || re_item < re_cat->nhs) return; for (int i = 0; (q = re_items(10, i)); i++) if (!strcmp(q, n)) { re_item = i; return; } re_item = re_cat->nhs; }
-static int re_hdrag(void) { return re_cat_sel == 8 || (re_cat_sel == 10 && re_hpart() == 0 && !re_hchurch()); }   /* tabs whose rectangle is dragged */
+static int re_hdrag(void) { return re_cat_sel == 8 || (re_cat_sel == 12 && (re_rect || rs_dragok(re_cx, re_cy))) || (re_cat_sel == 10 && re_hpart() == 0 && !re_hchurch()); }   /* tabs whose rectangle is dragged */
 static void re_hfront(const lkr_hspec *h, int k, int *x, int *y, int *dir) { if (h->door[k].side) { *x = h->x + h->w; *y = h->y + h->d - 1 - h->door[k].c; *dir = 3; } else { *x = h->x + h->door[k].c; *y = h->y + h->d; *dir = 0; } }   /* the free cell in front of door k */
 static int re_hexit(const lkr_hspec *h, int k) { int x, y, d; re_hfront(h, k, &x, &y, &d); for (int i = 0; i < re_m.ne; i++) if (re_m.e[i].hd && re_m.e[i].x == x && re_m.e[i].y == y && re_m.e[i].dir == d) return i; return -1; }
 static void re_hexdel(int i) { if (i < 0) return; memmove(&re_m.e[i], &re_m.e[i + 1], (size_t)(re_m.ne - i - 1) * sizeof re_m.e[0]); re_m.ne--; re_selx = -1; re_xpop = 0; }
@@ -754,6 +760,7 @@ static void re_wpapply(int x, int y, int tool) {   /* tab 'Wall parts': set a pa
         if (!ok) { re_say("No room for this here.", WS_RED); return; } }
     re_snap(); }
 static void re_apply(int x, int y, int erase) {   /* the tool at a cell (A / a click; erase = X / right click) */
+    if (re_cat_sel == 12) { rs_apply(x, y, erase); return; }   /* scenes (roomscn.c) */
     re_model *m = &re_m; const int cat = re_cat_sel, tool = erase ? 3 : re_tool; const char *it = re_items(cat, re_item);
     if (re_tnpop) { re_tnpop = 0; return; }   /* (the Test Nigel window, 2026-12-18) */
     if (re_xpop) { re_xpop = 0; return; }   /* a click beside the exit window closes it */
@@ -1035,7 +1042,7 @@ static void re_follow(int cw, int ch) {   /* keep the cursor cell in view */
     if (px - re_vx < 40 * Z) re_vx = px - 40 * Z; if (px - re_vx > (cw - 40) * Z) re_vx = px - (cw - 40) * Z; { int mt = 50 * Z; if ((!re_cy && re_kwset(0, re_cx) >= 0) || (!re_cx && re_kwset(1, re_cy) >= 0)) { mt += 16 * re_wup(&re_m); if (mt > (ch - 40) * Z) mt = (ch - 40) * Z; } if (py - re_vy < mt) re_vy = py - mt; }   /* (on the edge cells of a kit wall its top stays in sight) */ if (py - re_vy > (ch - 30) * Z) re_vy = py - (ch - 30) * Z;
 }
 static int re_cx0, re_cy0, re_cx1, re_cy1;   /* the canvas (logical pixels) of the last drawing */
-enum { REH_CAT = 1, REH_ITEM, REH_TOOL, REH_H, REH_LAY, REH_UNDO, REH_REDO, REH_COLL, REH_FILE, REH_NEW, REH_TGT, REH_NAME, REH_END, REH_GRP, REH_REC, REH_VAR, REH_ALL, REH_AREA, REH_ROOMS, REH_TEST, REH_CLOSE, REH_PIN, REH_START, REH_DELX, REH_SIZE, REH_XT, REH_XOK, REH_FNAME, REH_FFACE, REH_FPG, REH_FPDEL, REH_FPADD, REH_FDEL, REH_FOK, REH_FMOVE, REH_FAREA, REH_FOLD, REH_FSET, REH_FREN, REH_FDELF, REH_XLOCK, REH_TACT, REH_TDEL, REH_TOK, REH_TSW, REH_THOLD, REH_XSW, REH_FSW, REH_TPG, REH_TPDEL, REH_TN, REH_RCOPY, REH_RDEL, REH_XKEY, REH_PL, REH_HS };   /* REH_TPG * 1000 + k: type page k of the chosen area's 'text' (k = npage: a new page), REH_TPDEL * 1000 + k: delete it (2026-12-18) */   /* (2026-12-18) switch choosers (* 100 + 0 back, 1 next, 2 rename) of the trigger / floor switch window, its 'only while standing on it', the exit's and the chest's switch */   /* REH_TACT * 1000 + k: switch action k of the chosen trigger area (2026-12-18) */   /* REH_FREN / REH_FDELF * 1000 + k: rename / delete folder k (2026-12-13) */   /* REH_FOLD * 1000 + k: open / close folder k; REH_FSET: the open room's folder (0 previous, 1 next, 2 type a name) */
+enum { REH_CAT = 1, REH_ITEM, REH_TOOL, REH_H, REH_LAY, REH_UNDO, REH_REDO, REH_COLL, REH_FILE, REH_NEW, REH_TGT, REH_NAME, REH_END, REH_GRP, REH_REC, REH_VAR, REH_ALL, REH_AREA, REH_ROOMS, REH_TEST, REH_CLOSE, REH_PIN, REH_START, REH_DELX, REH_SIZE, REH_XT, REH_XOK, REH_FNAME, REH_FFACE, REH_FPG, REH_FPDEL, REH_FPADD, REH_FDEL, REH_FOK, REH_FMOVE, REH_FAREA, REH_FOLD, REH_FSET, REH_FREN, REH_FDELF, REH_XLOCK, REH_TACT, REH_TDEL, REH_TOK, REH_TSW, REH_THOLD, REH_XSW, REH_FSW, REH_TPG, REH_TPDEL, REH_TN, REH_RCOPY, REH_RDEL, REH_XKEY, REH_PL, REH_HS, REH_SC };   /* REH_TPG * 1000 + k: type page k of the chosen area's 'text' (k = npage: a new page), REH_TPDEL * 1000 + k: delete it (2026-12-18) */   /* (2026-12-18) switch choosers (* 100 + 0 back, 1 next, 2 rename) of the trigger / floor switch window, its 'only while standing on it', the exit's and the chest's switch */   /* REH_TACT * 1000 + k: switch action k of the chosen trigger area (2026-12-18) */   /* REH_FREN / REH_FDELF * 1000 + k: rename / delete folder k (2026-12-13) */   /* REH_FOLD * 1000 + k: open / close folder k; REH_FSET: the open room's folder (0 previous, 1 next, 2 type a name) */
 extern int lk_or_testing(void), lk_or_end_test(void);   /* func_table.c (LK_OWNROOM v14): Nigel is in a test room / back to where the test started */
 #define WSH_RE 60
 static uint32_t re_icon_ink = 0xFF261254u;   /* the icons' outline: dark on the old purple, light on the A2 panels */
@@ -1397,6 +1404,7 @@ static void lk_re_page(void) {
     if (re_cat && !re_ncards) { re_buildcards();   /* 'Recent' starts with the grounds of the room */
         for (int y = re_m.H - 1; y >= 0; y--) for (int x = re_m.W - 1; x >= 0; x--) if (re_m.gd[x][y]) { int gi = lkr_ground(re_cat, re_gk[re_m.gd[x][y] - 1]); int dup = 0; for (int i = 0; i < re_nrec; i++) if (gi >= 0 && re_cardof[re_rec[i]] == re_cardof[gi]) dup = 1; if (gi >= 0 && !dup && re_nrec < 3) re_rec[re_nrec++] = gi; } }
     { const int lw = re_inframe() ? RE_N : re_m.W, lh = re_inframe() ? RE_N : re_m.H; if (re_cx >= lw) re_cx = lw - 1; if (re_cy >= lh) re_cy = lh - 1; }   /* the floor pen may stand outside the room (re_frame) */
+    if (re_cat_sel == 12) re_all = 0;
     if (re_all && re_cat) { if (re_cat_sel == 5) re_page_all(X0, Y0, X1, Y1); else re_page_items(X0, Y0, X1, Y1); return; }
     ws_rect(X0, Y0, X1 - X0, Y1 - Y0, RE_BG); re_nvr = 0;
     char t[200];
@@ -1407,8 +1415,8 @@ static void lk_re_page(void) {
     int xr = X1 - 4;
     { const char *ct = lk_ws_tr("Close"); const int w = ws_tw(ct) + 22; xr -= w; re_pill(xr, ty, w, 16, RE_CARD); re_aa_seg(xr + 6, ty + 5, xr + 12, ty + 11, 1.4, RE_TXT, 255); re_aa_seg(xr + 12, ty + 5, xr + 6, ty + 11, 1.4, RE_TXT, 255);
       ws_text(xr + 16, ty + 2, ct, RE_TXT, 0); ws_hit(xr, ty, xr + w, ty + 15, WSH_RE, REH_CLOSE * 1000, NULL); xr -= 6; }   /* leaves the workshop (Back does not, 2026-12-12) */
-    { const char *tt = lk_ws_tr("Test room"); const char *cap = lk_input_kb() ? "F5" : "START"; const int cw2 = ws_tw(cap) + 8, w = 16 + ws_tw(tt) + 6 + cw2 + 4; xr -= w;
-      re_pill(xr, ty, w, 16, WS_GOLD); re_tri(xr + 6, ty + 4, 1, RE_INK); ws_text(xr + 14, ty + 2, tt, RE_INK, 0); re_pill(xr + w - cw2 - 3, ty + 2, cw2, 12, 0xFFC89A2Eu); ws_text(xr + w - cw2 + 1, ty + 2, cap, RE_INK, 0);
+    { const char *tt = lk_ws_tr("Test room"); const char *cap = lk_input_kb() ? "F5" : "START"; const int nocap = rs_on(), cw2 = nocap ? 0 : ws_tw(cap) + 8, w = 16 + ws_tw(tt) + 6 + cw2 + 4; xr -= w;
+      re_pill(xr, ty, w, 16, WS_GOLD); re_tri(xr + 6, ty + 4, 1, RE_INK); ws_text(xr + 14, ty + 2, tt, RE_INK, 0); if (!nocap) { re_pill(xr + w - cw2 - 3, ty + 2, cw2, 12, 0xFFC89A2Eu); ws_text(xr + w - cw2 + 1, ty + 2, cap, RE_INK, 0); }   /* (in a scene START plays the scene) */
       ws_hit(xr, ty, xr + w, ty + 15, WSH_RE, REH_TEST * 1000, NULL); xr -= 8; }
     if (re_cat_sel == 0 || re_cat_sel == 5) {   /* height: [-] level [+]  Hole  (units above the start floor; L2 + up / down); 2026-12-19: only in Grounds / Walls & heights */
       const int ho = re_hsel == RE_HOLE; char v[8]; if (ho) snprintf(v, sizeof v, "-"); else snprintf(v, sizeof v, "%d", re_hsel);
@@ -1418,7 +1426,7 @@ static void lk_re_page(void) {
       ws_text(bx + (26 - ws_tw(v)) / 2, ty + 2, v, ho ? RE_DIM : WS_GOLD, 0); bx += 26;
       ws_rect(bx + 3, ty + 7, 7, 2, RE_TXT); ws_rect(bx + 5, ty + 5, 2, 6, RE_TXT); ws_rect(bx + 6, ty + 4, 1, 1, RE_BG); ws_rect(bx + 5, ty + 4, 2, 8, RE_TXT); ws_hit(bx, ty, bx + 13, ty + 15, WSH_RE, REH_H * 1000 + 2, NULL); bx += 20;
       re_pill(bx, ty + 2, wh, 12, ho ? WS_GOLD : RE_LINE); ws_text(bx + 6, ty + 2, hl, ho ? RE_INK : RE_TXT, 0); ws_hit(bx, ty, bx + wh, ty + 15, WSH_RE, REH_H * 1000, NULL); xr -= 8; }
-    for (int k = 1; k >= 0; k--) { const int on = k ? re_iundo + 1 < re_nundo : re_iundo > 0; xr -= 20; re_pill(xr, ty, 18, 16, RE_CARD); re_icon(xr + 3, ty + 2, k ? "Redo" : "Undo", !on); ws_hit(xr, ty, xr + 18, ty + 15, WSH_RE, (k ? REH_REDO : REH_UNDO) * 1000, NULL); xr -= 2; }
+    for (int k = 1; k >= 0; k--) { const int on = rs_on() ? rs_canundo(k ? 1 : -1) : k ? re_iundo + 1 < re_nundo : re_iundo > 0; xr -= 20; re_pill(xr, ty, 18, 16, RE_CARD); re_icon(xr + 3, ty + 2, k ? "Redo" : "Undo", !on); ws_hit(xr, ty, xr + 18, ty + 15, WSH_RE, (k ? REH_REDO : REH_UNDO) * 1000, NULL); xr -= 2; }
     { const char *nm = re_typing == 1 ? re_tbuf : re_m.name; int w = ws_tw(nm) + 14 + (re_typing == 1 ? 4 : 0); x = xname; if (w > xr - 6 - x) w = xr - 6 - x;   /* the name takes what the right side leaves (narrow windows) */
       w += 12; if (w > xr - 6 - x) w = xr - 6 - x;
       if (w > 20) { re_pill(x, ty, w, 16, (re_setw || re_focus == 3) ? RE_LINE : RE_CARD); if (re_typing == 1) ws_rect(x + 3, ty + 14, w - 6, 1, WS_GOLD);
@@ -1427,7 +1435,7 @@ static void lk_re_page(void) {
         ws_hit(x, ty, x + w, ty + 15, WSH_RE, REH_ROOMS * 1000 + 1, NULL); }
       else if (xr - 6 - x >= 18) { re_pill(x, ty, 18, 16, (re_setw || re_focus == 3) ? RE_LINE : RE_CARD); for (int k = 0; k < 4; k++) ws_rect(x + 5 + k, ty + 6 + k, 7 - 2 * k, 1, WS_GOLD); ws_hit(x, ty, x + 18, ty + 15, WSH_RE, REH_ROOMS * 1000 + 1, NULL); } }   /* (a narrow window: only the arrow) */
     /* tool rail */
-    for (int i = 0; i < 5; i++) { const int ry = Y0 + 26 + i * 28, rx = X0 + 4; re_pill(rx, ry, 26, 24, i == re_tool ? WS_GOLD : RE_PANEL); re_icon_ink = i == re_tool ? RE_INK : RE_DIM; re_icon(rx + 7, ry + 6, re_tools[i], 0); re_icon_ink = RE_DIM;
+    if (re_cat_sel != 12) for (int i = 0; i < 5; i++) { const int ry = Y0 + 26 + i * 28, rx = X0 + 4; re_pill(rx, ry, 26, 24, i == re_tool ? WS_GOLD : RE_PANEL); re_icon_ink = i == re_tool ? RE_INK : RE_DIM; re_icon(rx + 7, ry + 6, re_tools[i], 0); re_icon_ink = RE_DIM;
         ws_hit(rx, ry, rx + 26, ry + 24, WSH_RE, REH_TOOL * 1000 + i, NULL); }
     { const char *tn = lk_ws_tr(re_tools[re_tool]); (void)tn; }
     /* LAYOUT A (user 2026-12-13: 'Materialien lieber rechts', the room as big as possible): the right column = the palette (category tabs, cards in a grid),
@@ -1440,8 +1448,8 @@ static void lk_re_page(void) {
     if (re_focus == 1) re_frame(DX0 - 1, DY0 - 1, DX1 - DX0 + 2, DY1 - DY0 + 2, WS_GOLD);   /* the palette is the pad's area */
     x = DX0 + 8; { int yt = DY0 + 5;
       { int o = 0; while (o < RE_NCAT && re_cord[o] != re_cat_sel) o++; if (o >= RE_NCAT) o = 0;   /* one line: the category (its group small above), a click / A opens the list (2026-12-18, user) */
-        const char *alt = lk_ws_tr("All"); const int aw = ws_tw(alt) + 14, bx = DX0 + 6, bw = DX1 - DX0 - 12 - aw - 4, by = yt - 2; re_pill(bx, by, bw, 26, RE_CARD); ws_rect(bx, by + 2, 2, 22, WS_GOLD);
-        re_pill(bx + bw + 4, by, aw, 26, re_all ? RE_LINE : RE_CARD); ws_text(bx + bw + 11, by + 7, alt, RE_TXT, 0); ws_hit(bx + bw + 4, by, bx + bw + 4 + aw, by + 26, WSH_RE, REH_ALL * 1000, NULL);   /* 'Show all' (2026-12-19: a small button beside the line; SELECT stays in the footer) */
+        const char *alt = lk_ws_tr("All"); const int noall = re_cat_sel == 12, aw = noall ? -4 : ws_tw(alt) + 14, bx = DX0 + 6, bw = DX1 - DX0 - 12 - aw - 4, by = yt - 2; re_pill(bx, by, bw, 26, RE_CARD); ws_rect(bx, by + 2, 2, 22, WS_GOLD);
+        if (!noall) { re_pill(bx + bw + 4, by, aw, 26, re_all ? RE_LINE : RE_CARD); ws_text(bx + bw + 11, by + 7, alt, RE_TXT, 0); ws_hit(bx + bw + 4, by, bx + bw + 4 + aw, by + 26, WSH_RE, REH_ALL * 1000, NULL); }   /* 'Show all' (2026-12-19: a small button beside the line; SELECT stays in the footer) */
         if (SDL_GetTicks() < re_ddshow) re_frame(bx - 1, by - 1, bw + 2, 28, WS_GOLD);   /* (a pad step marks the line for a moment instead of opening the list) */
         ws_text(bx + 8, by + 1, lk_ws_tr(re_cgrpn[re_cgrp[o]]), RE_DIM, bw - 24); ws_text(bx + 8, by + 12, lk_ws_tr(re_cats[re_cat_sel]), RE_TXT, bw - 24);
         for (int k = 0; k < 4; k++) ws_rect(bx + bw - 14 + k, by + 11 + k, 7 - 2 * k, 1, WS_GOLD);   /* small down arrow */
@@ -1487,6 +1495,7 @@ static void lk_re_page(void) {
             ws_hit(px, py, px + cw, py + chh, WSH_RE, REH_ITEM * 1000 + k, NULL); yy = py + chh + 8; }
         { const char *it = re_items(0, re_item); const char *h1 = it && (!strncmp(it, "bw:", 3) || !strncmp(it, "kw:", 3)) ? "Back walls go on the back edges of the room (top left / top right)." : "Paint walls and terraces with the floor height (top bar) and the tools on the left.";
           if (yy + 40 <= DY1) ws_wrap(LX, yy, IW, (DY1 - yy) / 14 > 4 ? 4 : (DY1 - yy) / 14, lk_ws_tr(h1), RE_DIM); } }
+    else if (re_cat_sel == 12) rs_col(LX, CY, IW, DX1, DY1);   /* scenes (roomscn.c) */
     else {   /* objects, stairs, exit looks, figures: cards in a grid; exits: the target list under them */
         int CYo = CY, fxe = 0; if (re_cat_sel == 1) { int x = LX, y = CY; for (int g = -1; g < RE_NOG; g++) { if (g >= 6) { int any = 0; for (int q = 0; q < re_cat->ne; q++) any |= re_cat->el[q].group == g; if (!any) continue; } const char *gn = lk_ws_tr(g < 0 ? "All" : re_ogn[g]); const int w = ws_tw(gn) + 10; if (x + w > DX1 - 6) { x = LX; y += 15; }   /* the Objects filter (2026-12-19) */
               re_pill(x, y, w, 13, re_ogrp == g ? WS_GOLD : RE_CARD); ws_text(x + 5, y, gn, re_ogrp == g ? RE_INK : RE_TXT, 0); ws_hit(x, y, x + w, y + 13, WSH_RE, REH_ALL * 1000 + 20 + g, NULL); x += w + 4; } CYo = y + 18; fxe = x; }
@@ -1539,6 +1548,7 @@ static void lk_re_page(void) {
       if (RE_FIG(re_cat_sel)) { int n = 0, mx = re_cat_sel == 6 ? 72 : re_cat_sel == 7 ? 12 : 0; for (int i = 0; i < re_m.nf; i++) { const int fi = re_cat ? lkr_figure_of(re_cat, re_m.f[i].fig) : -1; const int g = fi >= 0 ? re_cat->fig[fi].group : 0;   /* 2026-12-19 (user: the count of THIS kind, named as the category) */
             n += re_cat_sel == 6 ? (g == 1 ? (re_m.f[i].fight && re_m.f[i].count > 0 ? re_m.f[i].count : 1) : 0) : re_cat_sel == 7 ? g == 2 : re_cat_sel == 9 ? g == 5 : (g == 0 || g == 1) && !(g == 1 && re_m.f[i].fight); }
           if (mx) o += snprintf(sb + o, sizeof sb - (size_t)o, "  (%s %d / %d)", lk_ws_tr(re_cats[re_cat_sel]), n, mx); else o += snprintf(sb + o, sizeof sb - (size_t)o, "  (%s %d)", lk_ws_tr(re_cats[re_cat_sel]), n); }
+      if (re_cat_sel == 12) o += snprintf(sb + o, sizeof sb - (size_t)o, "%s", re_m.name);
       if (re_cat_sel == 8) o += snprintf(sb + o, sizeof sb - (size_t)o, "  (%d / %d)", re_m.nt, RE_MAXT);   /* trigger areas (2026-12-18) */
       const int sx0 = X0 + 36; const int xe = ws_text(sx0 + 4, SY, sb, WS_GOLD, (RX0 - 4 - sx0) * 55 / 100);
       char cb[200]; int q = snprintf(cb, sizeof cb, "%s %d, %d  ·  ", lk_ws_tr("Cell"), re_cx, re_cy);
@@ -1617,6 +1627,7 @@ static void lk_re_page(void) {
     for (int i = 0; i < re_m.nt; i++) { const re_trig *T = &re_m.t[i]; const int on = re_cat_sel == 8, sel = on && i == re_selt; if (T->plate && !on && !(re_cat_sel == 6 && (T->acts & 1))) continue;   /* (floor switches: their picture; the cell only in 'Triggers' - and in Enemies when it starts the fight) */   /* trigger areas (2026-12-18): amber in 'Triggers' (the chosen one brighter), a faint outline in the other tabs */
         const int fw = re_cat_sel == 6 && (T->acts & 1); re_tdraw(T->x0, T->y0, T->x1, T->y1, sel ? 0xFFFFD060u : fw ? 0xFFFF5040u : 0xFFF0A020u, on || fw ? (sel ? 255 : 210) : 110, on ? (sel ? 120 : 70) : fw ? 60 : 0, re_cx0, re_cy0, re_cx1, re_cy1); }   /* (2026-12-19: in Enemies the areas that start the fight in red) */
     if (re_rect && re_cat_sel == 8) re_tdraw(re_rx, re_ry, re_cx, re_cy, 0xFFFFD060u, 255, 90, re_cx0, re_cy0, re_cx1, re_cy1);   /* a new trigger area being drawn */
+    else if (re_rect && re_cat_sel == 12) ;   /* (rs_marks draws it) */
     else if (re_rect && re_cat_sel == 10) { char sz[32]; re_tdraw(re_rx, re_ry, re_cx, re_cy, 0xFFFFD060u, 255, 90, re_cx0, re_cy0, re_cx1, re_cy1); snprintf(sz, sizeof sz, "%d x %d", abs(re_rx - re_cx) + 1, abs(re_ry - re_cy) + 1); re_pill(re_cx0 + 4, re_cy1 - 20, ws_tw(sz) + 12, 16, RE_PANEL); ws_text(re_cx0 + 10, re_cy1 - 18, sz, WS_GOLD, 0); }   /* a new house being drawn */
     else if (re_rect) { for (int yy = (re_ry < re_cy ? re_ry : re_cy); yy <= (re_ry > re_cy ? re_ry : re_cy); yy++) for (int xx = (re_rx < re_cx ? re_rx : re_cx); xx <= (re_rx > re_cx ? re_rx : re_cx); xx++) re_diamond(xx, yy, WS_GOLD, 140, 40, re_cx0, re_cy0, re_cx1, re_cy1); }
     if (re_cat_sel == 1 && re_tool == 0 && !re_plan && re_items(1, re_item)) { const lkc_elem *e = lkr_elem(re_cat, re_items(1, re_item)); if (e) { int h = re_m.h[re_cx][re_cy], shx = 16 * (re_cx - re_cy), shy = 8 * (re_cx + re_cy) - 16 * h;   /* ghost of the element at the cursor */
@@ -1627,6 +1638,7 @@ static void lk_re_page(void) {
     if (re_cat_sel == 9 || re_ppop || re_padd >= 0) for (int i = 0; i < re_m.nf; i++) { const re_fig *P = &re_m.f[i]; if (!re_isplat(P)) continue;   /* platforms: start cyan, waypoints gold (the chosen platform brighter), 2026-12-19 */
         const int on = i == re_ppi || i == re_padd; re_diamond(P->x, P->y, 0xFF40D0F0u, on ? 255 : 150, on ? 90 : 40, re_cx0, re_cy0, re_cx1, re_cy1);
         for (int k = 0; k < P->np; k++) if (P->pt[k][0] < re_m.W && P->pt[k][1] < re_m.H) re_diamond(P->pt[k][0], P->pt[k][1], WS_GOLD, on ? 255 : 140, on ? 80 : 30, re_cx0, re_cy0, re_cx1, re_cy1); }
+    if (re_cat_sel == 12) rs_marks();
     re_diamond(re_cx, re_cy, WS_GOLD, 255, 60, re_cx0, re_cy0, re_cx1, re_cy1);
     if (re_plan && re_cat_sel == 1 && re_tool == 0 && re_cat && re_items(1, re_item)) {   /* Plan: the chosen object see-through at the cursor before it is set (as the View's ghost; user 2026-12-12) */
         const lkc_elem *e = lkr_elem(re_cat, re_items(1, re_item)); const int Z = 1 << re_z, B = 24 / Z < 14 ? 14 : 24 / Z; int px, py;
@@ -1766,7 +1778,7 @@ static void lk_re_page(void) {
         const re_trig *T = &re_m.t[re_selt]; char nb[240]; const int pl = T->plate > 0, RH = 19, px = re_cx0 + (cw - (320 < cw - 16 ? 320 : cw - 16)) / 2, py = re_cy0 + 8, pw = 320 < cw - 16 ? 320 : cw - 16;
         int act = -1; for (int k = 0; k < RE_NTACT; k++) if (T->acts >> k & 1) { act = k; break; }
         const int txa = act >= 0 && !strcmp(re_tacts[act].json, "text"), ntx = txa ? T->npage + (T->npage < RE_FPG) : 0, NR = RE_NTACT + 1 + pl + ntx, swa = act >= 0 && !strncmp(re_tacts[act].json, "switch_", 7);
-        const char *w1 = (txa && !T->npage) ? lk_ws_tr("Write a page below: without one no text appears.") : act < 0 ? lk_ws_tr(pl ? "This floor switch does nothing: choose an action." : "This area does nothing: choose an action.") : (swa && T->swp <= 0) ? lk_ws_tr("Choose a switch: the arrows go through your switches and make a new one at the end.") : (act >= 0 && !strcmp(re_tacts[act].json, "fight")) && re_tidle() ? lk_ws_tr("This area starts nothing yet: place enemies or lock an exit") : NULL;
+        const char *w1 = (txa && !T->npage) ? lk_ws_tr("Write a page below: without one no text appears.") : act < 0 ? lk_ws_tr(pl ? "This floor switch does nothing: choose an action." : "This area does nothing: choose an action.") : (act >= 0 && !strcmp(re_tacts[act].json, "scene") && T->scene <= 0) ? lk_ws_tr("Choose a scene (make one in the category Scenes).") : (swa && T->swp <= 0) ? lk_ws_tr("Choose a switch: the arrows go through your switches and make a new one at the end.") : (act >= 0 && !strcmp(re_tacts[act].json, "fight")) && re_tidle() ? lk_ws_tr("This area starts nothing yet: place enemies or lock an exit") : NULL;
         const int ph = 30 + (2 + pl) * RH + (ntx ? 6 + 14 * ntx : 0) + 4 + 30 + 24; int yy = py + 8;
         re_ox0 = px; re_oy0 = py; re_ox1 = px + pw; re_oy1 = py + ph; re_pill(px, py, pw, ph, RE_PANEL); re_frame(px, py, pw, ph, RE_LINE);
         ws_text(px + 10, yy, lk_ws_tr(pl ? (T->plate == 2 ? "Floor switch (square)" : "Floor switch (round)") : "Trigger area"), WS_GOLD, pw - 20);
@@ -1778,6 +1790,7 @@ static void lk_re_page(void) {
         if (fga) { const int nx = re_nshut(); int nl = 0; char vb2[40]; for (int i = 0; i < re_m.ne; i++) nl += re_m.e[i].lock && !re_m.e[i].hd;
           if (!nx) snprintf(vb2, sizeof vb2, "%s", lk_ws_tr("No exits")); else if (nl == nx) snprintf(vb2, sizeof vb2, "%s (%d)", lk_ws_tr("All"), nl); else if (!nl) snprintf(vb2, sizeof vb2, "%s", lk_ws_tr("None")); else snprintf(vb2, sizeof vb2, lk_ws_tr("%d of %d"), nl, nx);
           re_srow(px, yy, pw, RH, lk_ws_tr("Shuts exits"), vb2, re_tprow == RE_NTACT, !nx, nx ? REH_TSW * 1000 + 0 : -1, nx ? REH_TSW * 1000 + 1 : -1, nx ? REH_TSW * 1000 + 2 : -1, -1, nl ? 0xFFFF7050u : RE_DIM); yy += RH; }
+        else if (act >= 0 && !strcmp(re_tacts[act].json, "scene")) { re_srow(px, yy, pw, RH, lk_ws_tr("Sequence"), rs_scname(T->scene), re_tprow == RE_NTACT, 0, REH_TSW * 1000 + 0, REH_TSW * 1000 + 1, -1, -1, T->scene > 0 ? WS_GOLD : RE_DIM); yy += RH; }   /* (2026-12-28) */
         else { char sb[120]; re_sw_text(sb, sizeof sb, T->swp, NULL); const int tyy = re_typing == 8 && T->swp > 0 && re_tswn == T->swp - 1;
           re_srow(px, yy, pw, RH, lk_ws_tr("Switch"), tyy ? re_tbuf : sb, re_tprow == RE_NTACT, !swa, swa ? REH_TSW * 1000 + 0 : -1, swa ? REH_TSW * 1000 + 1 : -1, swa ? REH_TSW * 1000 + 2 : -1, -1, T->swp > 0 ? WS_GOLD : RE_DIM); yy += RH; }
         ws_rect(px + 1, yy, pw - 2, 1, RE_LINE);
@@ -1837,7 +1850,7 @@ static void lk_re_page(void) {
     if (re_fpop && re_fpi >= 0 && re_fpi < re_m.nf) {   /* the FIGURE window (figures, enemies, chests; redone 2026-12-19, user: one setting per line, label left, < value > right, help at the bottom, centred). Rows (pad re_fprow, handlers unchanged): 0 name, 1 facing, 2 movement / behaviour / content, 3 walk range / comes / gold; then enemies 4 count, chests 4 after-clear + 5 switch, figures the text pages + 'New page'; Delete, Done */
         static const char *const D[4] = { "NE", "SE", "SW", "NW" }; re_fig *F = &re_m.f[re_fpi]; char nb[240], vb[96]; const int foe = re_isfoe(F), fgt = foe && F->fight, chs = re_ischest(F), RH = 19;
         const int pw = 320 < cw - 16 ? 320 : cw - 16, px = re_cx0 + (cw - pw) / 2, py = re_cy0 + 8;
-        const int nset = 4 + (fgt ? 1 : chs ? 2 : 0), npg = (!fgt && !chs) ? F->npage + (F->npage < RE_FPG ? 1 : 0) : 0, ph = 30 + nset * RH + (npg ? 6 + 14 * npg : 0) + 4 + 30 + 24; int yy = py + 8, row = 0;
+        const int nset = 4 + (fgt ? 1 : chs ? 2 : 1), npg = (!fgt && !chs) ? F->npage + (F->npage < RE_FPG ? 1 : 0) : 0, ph = 30 + nset * RH + (npg ? 6 + 14 * npg : 0) + 4 + 30 + 24; int yy = py + 8, row = 0;
         re_ox0 = px; re_oy0 = py; re_ox1 = px + pw; re_oy1 = py + ph; re_pill(px, py, pw, ph, RE_PANEL); re_frame(px, py, pw, ph, RE_LINE);
         ws_text(px + 10, yy, re_elname(F->fig), WS_GOLD, pw - 20);
         snprintf(nb, sizeof nb, "%s %d,%d", lk_ws_tr("Cell"), F->x, F->y); ws_text(px + 10, yy + 11, nb, RE_DIM, pw - 20); yy = py + 30;
@@ -1854,7 +1867,9 @@ static void lk_re_page(void) {
             re_srow(px, yy, pw, RH, lk_ws_tr("After the fight"), lk_ws_tr(F->after ? "On" : "Off"), re_fprow == row, 0, REH_FPADD * 1000, REH_FPADD * 1000, -1, -1, RE_TXT); yy += RH; row++;
             { char sb[120]; re_sw_text(sb, sizeof sb, F->swp, &F->swoff); const int tyy = re_typing == 8 && F->swp > 0 && re_tswn == F->swp - 1;
               re_srow(px, yy, pw, RH, lk_ws_tr("Appears while"), tyy ? re_tbuf : sb, re_fprow == row, 0, REH_FSW * 1000, REH_FSW * 1000 + 1, REH_FSW * 1000 + 2, -1, F->swp > 0 ? WS_GOLD : RE_DIM); yy += RH; row++; } }
-        else { snprintf(vb, sizeof vb, "%d", F->area > 0 ? F->area : 2); re_srow(px, yy, pw, RH, lk_ws_tr("Walk range"), vb, re_fprow == row, !F->move, REH_FAREA * 1000, REH_FAREA * 1000 + 1, -1, -1, RE_TXT); yy += RH; row++; }
+        else { snprintf(vb, sizeof vb, "%d", F->area > 0 ? F->area : 2); re_srow(px, yy, pw, RH, lk_ws_tr("Walk range"), vb, re_fprow == row, !F->move, REH_FAREA * 1000, REH_FAREA * 1000 + 1, -1, -1, RE_TXT); yy += RH; row++;
+            { char sb[120]; re_sw_text(sb, sizeof sb, F->swp, &F->swoff); const int tyy = re_typing == 8 && F->swp > 0 && re_tswn == F->swp - 1;   /* (2026-12-28) always / until a scene shows it / while a switch is on or off */
+              re_srow(px, yy, pw, RH, lk_ws_tr("Is there"), F->hid ? lk_ws_tr("When a scene shows it") : tyy ? re_tbuf : sb, re_fprow == row, 0, REH_FSW * 1000, REH_FSW * 1000 + 1, REH_FSW * 1000 + 2, -1, F->hid || F->swp > 0 ? WS_GOLD : RE_TXT); yy += RH; row++; } }
         ws_rect(px + 1, yy, pw - 2, 1, RE_LINE);
         if (npg) { yy += 6;   /* the text pages (click = type, x = delete, '+ New page') */
             for (int k = 0; k < F->npage; k++) { const int ty = re_typing == 3 && re_tpage == k; snprintf(nb, sizeof nb, "%d", k + 1); ws_text(px + 10, yy, nb, RE_DIM, 0);
@@ -1867,7 +1882,7 @@ static void lk_re_page(void) {
         yy += 4;
         { const char *h = fgt && re_fightwait() && re_fprow <= 3 ? "This room has a 'Start fight' area: every enemy waits until {hero} steps on it." : fgt ? (re_fprow == 3 ? "A wave comes whole when every enemy before it is defeated." : re_fprow == 4 ? "How many of this enemy stand here." : re_fprow == 2 ? "Fights: it attacks. Talks: it speaks like a figure." : "")
                        : chs ? (re_fprow == 2 ? "What is inside: an item, gold, or nothing." : re_fprow >= 4 ? "Hidden until the room is cleared or the switch is on." : "The small chests enemies drop stay the game's own random drops.")
-                       : re_fprow == 2 ? "Stands still or walks around inside its walk range." : re_fprow == 3 ? "How many cells around its place it walks." : re_fprow >= 4 ? "What it says, one text box per page." : "";
+                       : re_fprow == 2 ? "Stands still or walks around inside its walk range." : re_fprow == 3 ? "How many cells around its place it walks." : re_fprow == 4 ? "Always there, only after a scene lets it appear, or only while a switch is on / off." : re_fprow >= 5 ? "What it says, one text box per page." : "";
           ws_wrap(px + 10, yy, pw - 20, 2, lk_ws_trk(h), RE_DIM); }
         yy = py + ph - 20;
         { const char *dt = lk_ws_tr(fgt || foe ? "Delete enemy" : chs ? "Delete chest" : "Delete figure"), *ok = lk_ws_tr("Done"); const int w1 = ws_tw(dt) + 14, w2 = ws_tw(ok) + 14;
@@ -1893,13 +1908,15 @@ static void lk_re_page(void) {
       static const char *const xkeys[] = { "A", "Take", "X", "Delete exit", "B", "Done", NULL };
       static const char *const tnkeys[] = { "<>", "Change", "B", "Done", NULL };
       static const char *const mkeys[] = { "A", "Take", "B", "Close", NULL };
+      static const char *const srkeys[] = { "A", "Choose", "X", "Delete", "L1/R1", "Step", "L2", "Zoom", "R2", "Area", NULL };   /* a scene: the pad in the room */
+      static const char *const skeys[] = { "<>", "Change", "A", "Choose", "X", "Delete", "B", "Back", NULL };   /* the scene column */
       static const char *const lkeys[] = { "A", "Open", "B", "Back", NULL };
       static const char *sk[9] = { "<>", "Change", "A", "", "B", "Done", NULL, NULL, NULL };   /* the room settings: A's word follows the line */
       sk[3] = re_szsel == 5 ? "Music list" : (re_szsel == 2 || re_szsel == 7) ? "Type name" : re_szsel == 6 && re_tn.mode == 1 ? "Own values" : NULL;
       if (!sk[3]) { sk[2] = "B"; sk[3] = "Done"; sk[4] = NULL; } else { sk[2] = "A"; sk[4] = "B"; sk[5] = "Done"; }   /* (bug test 2026-12-19: no second 'Change' when A does what left / right does) */
       const int win = re_tpop || re_fpop || re_ppop || re_hpop || re_xpop || re_tnpop || re_setw || re_focus == 3;
-      const char *const *ks = lk_input_kb() && !win ? kkeys : re_tnpop ? tnkeys : (re_setw || re_focus == 3) ? (re_mdd ? mkeys : sk) : re_xpop ? xkeys : (re_tpop || re_fpop || re_ppop || re_hpop) ? wkeys
-                            : (re_focus == 2 && re_lsel < re_nrow && re_rowk[re_lsel] < 0) ? dkeys : (re_rooms || re_focus == 2) ? lkeys : re_focus == 1 && re_cat_sel == 1 ? okeys : re_focus ? fkeys : keys; const char *rt = lk_ws_tr("START  Test room"); static char rk[120];   /* GitHub #35: the keyboard key F5 instead of START for keyboard players */
+      const char *const *ks = re_cat_sel == 12 && !win && !re_focus && !re_rooms ? srkeys : lk_input_kb() && !win ? kkeys : re_tnpop ? tnkeys : (re_setw || re_focus == 3) ? (re_mdd ? mkeys : sk) : re_xpop ? xkeys : (re_tpop || re_fpop || re_ppop || re_hpop) ? wkeys
+                            : (re_focus == 2 && re_lsel < re_nrow && re_rowk[re_lsel] < 0) ? dkeys : (re_rooms || re_focus == 2) ? lkeys : re_focus == 1 && re_cat_sel == 12 ? skeys : re_focus == 1 && re_cat_sel == 1 ? okeys : re_focus ? fkeys : keys; const char *rt = lk_ws_tr("START  Test room"); static char rk[120];   /* GitHub #35: the keyboard key F5 instead of START for keyboard players */
       if (lk_input_kb() && !strncmp(rt, "START", 5)) { snprintf(rk, sizeof rk, "F5%s", rt + 5); rt = rk; }
       if (re_ddopen && re_ddw > 0) { int y = re_ddy, n = 0; for (int o = 0; o < RE_NCAT; o++) n += 1 + (o == 0 || re_cgrp[o] != re_cgrp[o - 1]);   /* the category list (2026-12-18): group headings + categories, drawn last = on top */
         const int h = 6 + n * 13 + 4; re_pill(re_ddx, y, re_ddw, h, RE_CARD); re_frame(re_ddx, y, re_ddw, h, WS_GOLD); y += 4;
@@ -1907,7 +1924,7 @@ static void lk_re_page(void) {
           if (o == 0 || re_cgrp[o] != re_cgrp[o - 1]) { ws_text(re_ddx + 8, y, lk_ws_tr(re_cgrpn[re_cgrp[o]]), RE_DIM, re_ddw - 16); y += 13; }
           if (i == re_cat_sel) re_pill(re_ddx + 3, y - 1, re_ddw - 6, 13, WS_GOLD);
           ws_text(re_ddx + 16, y, lk_ws_tr(re_cats[i]), i == re_cat_sel ? RE_INK : RE_TXT, re_ddw - 22); if (re_ddopen) ws_hit(re_ddx, y - 1, re_ddx + re_ddw, y + 12, WSH_RE, REH_CAT * 1000 + i, NULL); y += 13; } }
-      if (re_mdd) rt = lk_ws_tr("Plays as you move");
+      if (rs_on()) { static char sk2[120]; snprintf(sk2, sizeof sk2, "%s  %s", lk_input_kb() ? "F5" : "START", lk_ws_tr("Play")); rt = sk2; } if (re_mdd) rt = lk_ws_tr("Plays as you move");
       lk_ws_foot_dark = 1; lk_ws_footer(ks, win && !re_mdd ? NULL : rt); lk_ws_foot_dark = 0; }
 }
 static void re_hstep(int d) { if (re_hsel == RE_HOLE) re_hsel = 0; else re_hsel += d; if (re_hsel < -14) re_hsel = -14; if (re_hsel > 14) re_hsel = 14; }   /* the floor height one unit up / down */
@@ -1994,6 +2011,7 @@ static int re_hit(int code) {   /* a click on a palette / side bar entry */
         if (arg == 3) { re_typing = 5; re_tbuf[0] = 0; SDL_StartTextInput(); return 1; }   /* 'New folder ...' */
         if (arg == 2) { re_typing = 4; snprintf(re_tbuf, sizeof re_tbuf, "%s", re_m.folder); SDL_StartTextInput(); return 1; }
         { int cur = 0; for (int q = 0; q < re_nfold; q++) if (!strcmp(re_foldn[q], re_m.folder)) cur = q + 1; cur = (cur + (arg ? 1 : re_nfold)) % (re_nfold + 1); re_setfolder(cur ? re_foldn[cur - 1] : ""); } return 1;   /* < > : no folder, then the folders in order */
+    case REH_SC: return rs_hit(arg);
     case REH_CAT: if (arg == 99) { re_ddopen = !re_ddopen; return 1; }   /* the category line: open / close its list */
                   re_ddopen = 0; re_pin = 1; re_selx = -1; re_selt = -1; re_tpop = 0;   /* a click on a category opens the drawer */
                   re_tocat(arg); return 1;
@@ -2053,6 +2071,7 @@ static int re_hit(int code) {   /* a click on a palette / side bar entry */
         if (T->acts & re_tbit("fight")) { const int nx = re_nshut(); int nl = 0; for (int i = 0; i < re_m.ne; i++) nl += re_m.e[i].lock && !re_m.e[i].hd;   /* a fight: the row 'Shuts exits' (2026-12-19, user): right = all exits, left = none, A = flip */
             if (!nx) return 1; const int on = arg == 1 ? 1 : arg == 0 ? 0 : nl < nx; for (int i = 0; i < re_m.ne; i++) re_m.e[i].lock = on && !re_m.e[i].hd;
             re_say(on ? "Iron gates shut every exit in this fight until every enemy is defeated." : "No exit shuts in this fight.", on ? WS_GOLD : WS_GREEN); re_snap(); return 1; }   /* the switch of a trigger area / floor switch (2026-12-18): < > choose, a click on the name = rename */
+        if (T->acts & re_tbit("scene")) { rs_scstep(&T->scene, arg == 0 ? -1 : 1); re_snap(); return 1; }
         if (!(T->acts & (re_tbit("switch_on") | re_tbit("switch_off")))) return 1;   /* (bug test 2026-12-22: the greyed row; the pad could still give a text area a switch) */
         if (arg == 2 && T->swp > 0) { re_typing = 8; re_tswn = T->swp - 1; snprintf(re_tbuf, sizeof re_tbuf, "%s", re_sw_name(re_tswn)); SDL_StartTextInput(); return 1; }
         re_sw_step(&T->swp, NULL, arg == 0 ? -1 : 1); re_snap(); } return 1;
@@ -2061,7 +2080,8 @@ static int re_hit(int code) {   /* a click on a palette / side bar entry */
         if (q->key) return 1;   /* (2026-12-20) a key door keeps its own switch */
         if (arg == 2 && q->swp > 0) { re_typing = 8; re_tswn = q->swp - 1; snprintf(re_tbuf, sizeof re_tbuf, "%s", re_sw_name(re_tswn)); SDL_StartTextInput(); return 1; }
         re_sw_step(&q->swp, &q->swoff, arg == 0 ? -1 : 1); if (q->swp > 0) re_say("An iron gate stands in this exit while the switch is not as chosen.", WS_GOLD); re_snap(); } return 1;
-    case REH_FSW: if (re_fpi >= 0 && re_fpi < re_m.nf) { re_fig *F = &re_m.f[re_fpi]; re_fprow = 5;   /* a chest shown only while a switch is on / off (2026-12-18) */
+    case REH_FSW: if (re_fpi >= 0 && re_fpi < re_m.nf) { re_fig *F = &re_m.f[re_fpi]; const int per = !re_ischest(F); re_fprow = per ? 4 : 5; if (per && (re_isfoe(F) && F->fight)) return 1;
+        const int ar = per && arg == 2 && F->swp <= 0 ? 1 : arg; if (per && ar < 2 && (F->hid || F->swp <= 0)) { if (F->hid) { F->hid = 0; if (ar == 1) re_sw_step(&F->swp, &F->swoff, 1); } else if (ar == 1) F->hid = 1; else re_sw_step(&F->swp, &F->swoff, -1); re_snap(); return 1; }   /* always -> when a scene shows it -> the switches */   /* a chest shown only while a switch is on / off (2026-12-18) */
         if (arg == 2 && F->swp > 0) { re_typing = 8; re_tswn = F->swp - 1; snprintf(re_tbuf, sizeof re_tbuf, "%s", re_sw_name(re_tswn)); SDL_StartTextInput(); return 1; }
         re_sw_step(&F->swp, &F->swoff, arg == 0 ? -1 : 1); re_snap(); } return 1;
     case REH_XKEY: if (re_selx >= 0 && re_selx < re_m.ne) { re_exit *q = &re_m.e[re_selx];   /* a key door (2026-12-19): its own new switch; the key (ItemUseKey on the floor cell in front) turns it on */
@@ -2142,16 +2162,17 @@ static int re_input_core(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   
                 if (ed & (U | D | Lf | Rt)) { const int st = (ed & (Lf | Rt)) ? 10 : 1; re_cdsel += (ed & (D | Rt)) ? st : -st; if (re_cdsel < 0) re_cdsel = 0; if (re_cdsel >= RE_CHN) re_cdsel = RE_CHN - 1; return 1; }
                 if ((ve & 1u) || kdown == SDL_SCANCODE_RETURN) { re_chset(&re_m.f[re_fpi], re_cdsel); re_cdd = 0; return 1; }
                 return re_poll(); }
-            const re_fig *F = &re_m.f[re_fpi]; const int npg = (re_ischest(F) || (re_isfoe(F) && F->fight)) ? 0 : F->npage, nr = 4 + npg + (npg < RE_FPG ? 1 : 0) + (re_ischest(F) ? 1 : 0) + 2, r = re_fprow;   /* (chests: row 5 = the switch, 2026-12-18) */   /* (chests / fighting enemies: row 4 = their own row, no text pages) */
+            const re_fig *F = &re_m.f[re_fpi]; const int npg = (re_ischest(F) || (re_isfoe(F) && F->fight)) ? 0 : F->npage, per = !re_ischest(F) && !(re_isfoe(F) && F->fight), p0 = 4 + per, nr = p0 + npg + (npg < RE_FPG ? 1 : 0) + (re_ischest(F) ? 1 : 0) + 2, r = re_fprow;
+            if (per && r == 4) { if (ed & (Lf | Rt)) return re_hit(REH_FSW * 1000 + ((ed & Rt) ? 1 : 0)); if ((ve & 1u) || kdown == SDL_SCANCODE_RETURN) return re_hit(REH_FSW * 1000 + 2); }   /* (chests: row 5 = the switch, 2026-12-18) */   /* (chests / fighting enemies: row 4 = their own row, no text pages) */
             if (ed & U) { if (re_fprow > 0) re_fprow--; return 1; } if (ed & D) { if (re_fprow + 1 < nr) re_fprow++; return 1; }
             if ((ed & (Lf | Rt)) && r == 1) return re_hit(REH_FFACE * 1000 + ((ed & Rt) ? 1 : 0)); if ((ed & (Lf | Rt)) && r == 2) return re_hit(REH_FMOVE * 1000 + ((ed & Rt) ? 1 : 0)); if ((ed & (Lf | Rt)) && r == 3) return re_hit(REH_FAREA * 1000 + ((ed & Rt) ? 1 : 0));
             if ((ed & (Lf | Rt)) && r == 4 && re_isfoe(F) && F->fight) return re_hit(REH_FPADD * 1000 + ((ed & Rt) ? 1 : 0));   /* Count */
             if ((ed & (Lf | Rt)) && r == 5 && re_ischest(F)) return re_hit(REH_FSW * 1000 + ((ed & Rt) ? 1 : 0));   /* the chest's switch */
             if (((ve & 1u) || kdown == SDL_SCANCODE_RETURN) && r == 5 && re_ischest(F)) return re_hit(REH_FSW * 1000 + 2);
             if ((ed & (Lf | Rt)) && r == nr - 2) { re_fprow = nr - 1; return 1; } if ((ed & Lf) && r == nr - 1) { re_fprow = nr - 2; return 1; }
-            if ((ve & 1u) || kdown == SDL_SCANCODE_RETURN) { if (r == 0) return re_hit(REH_FNAME * 1000); if (r == 3 && re_ischest(F)) return re_hit(REH_FAREA * 1000 + 2); if (r == 3 && re_isfoe(F) && F->fight) return re_hit(REH_FAREA * 1000 + 1); if (r == 1 || r == 3) return 1; if (r == 2) return re_hit(REH_FMOVE * 1000 + (re_ischest(F) ? 10 : 1)); if (r >= 4 && r < 4 + npg) return re_hit(REH_FPG * 1000 + r - 4);
-                if (r == 4 && re_isfoe(F) && F->fight) return re_hit(REH_FPADD * 1000 + 1); if (npg < RE_FPG && r == 4 + npg) return re_hit(REH_FPADD * 1000); if (r == nr - 2) return re_hit(REH_FDEL * 1000); return re_hit(REH_FOK * 1000); }
-            if ((ve & 4u) && r >= 4 && r < 4 + npg) return re_hit(REH_FPDEL * 1000 + r - 4);
+            if ((ve & 1u) || kdown == SDL_SCANCODE_RETURN) { if (r == 0) return re_hit(REH_FNAME * 1000); if (r == 3 && re_ischest(F)) return re_hit(REH_FAREA * 1000 + 2); if (r == 3 && re_isfoe(F) && F->fight) return re_hit(REH_FAREA * 1000 + 1); if (r == 1 || r == 3) return 1; if (r == 2) return re_hit(REH_FMOVE * 1000 + (re_ischest(F) ? 10 : 1)); if (r >= p0 && r < p0 + npg) return re_hit(REH_FPG * 1000 + r - p0);
+                if (r == 4 && re_isfoe(F) && F->fight) return re_hit(REH_FPADD * 1000 + 1); if (npg < RE_FPG && r == p0 + npg) return re_hit(REH_FPADD * 1000); if (r == nr - 2) return re_hit(REH_FDEL * 1000); return re_hit(REH_FOK * 1000); }
+            if ((ve & 4u) && r >= p0 && r < p0 + npg) return re_hit(REH_FPDEL * 1000 + r - p0);
             return re_poll(); }
         if (re_hpop && re_hoi >= 0 && re_hoi < re_m.nh) {   /* the house window has the pad (2026-12-21) */
             const int NR = re_hrows(&re_m.ho[re_hoi]); if (ed & U) { if (re_hprow > 0) re_hprow--; return 1; } if (ed & D) { if (re_hprow < NR + 1) re_hprow++; return 1; }
@@ -2211,6 +2232,7 @@ static int re_input_core(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   
             if (ve & 8u) { re_area = re_area + 1 >= re_cat->nar ? -1 : re_area + 1; return 1; }
             if ((ve & 1u) || (ed & (1u << SDL_CONTROLLER_BUTTON_BACK)) || kdown == SDL_SCANCODE_C || kdown == SDL_SCANCODE_RETURN) { re_all = 0; re_focus = 0; return 1; }
             return re_poll(); }
+        if (re_focus == 1 && re_cat_sel == 12) { const int q = rs_input(ed, kdown, ve); if (q != -2) return q; }   /* the scene column (roomscn.c) */
         if (re_focus == 1) {   /* drawer: up / down = tab, left / right = item (grounds: Recent + groups, in a group its grounds; exits: the target), A = choose / back to the room */
             if ((ve & 8u) && re_cat_sel == 1) return re_hit(REH_ALL * 1000 + 20 + (re_ogrp + 1 >= RE_NOG ? -1 : re_ogrp + 1));   /* the Objects filter: the third action steps through the groups (2026-12-19) */
             if (ed & (U | D)) { re_ddshow = SDL_GetTicks() + 700; return re_hit(REH_CAT * 1000 + re_catstep((ed & D) ? 1 : -1)); }   /* (the list shows for a moment: where the step went) */
@@ -2254,12 +2276,15 @@ static int re_input_core(uint32_t ed, uint32_t cur, int kdown, uint32_t ve) {   
             if (re_lsel < re_nrow && re_rowk[re_lsel] < 0 && (ve & 8u)) return re_hit(REH_FREN * 1000 + (-re_rowk[re_lsel] - 1));   /* Y on a folder: rename */
             if (ve & 1u) { int r; if (re_lsel < re_nrow) r = re_hit(REH_FILE * 1000 + re_rowk[re_lsel]); else if (re_lsel == re_nrow) r = re_hit(REH_NEW * 1000); else if (re_lsel == re_nrow + 1) return re_hit(REH_FSET * 1000 + 3); else r = re_hit(REH_END * 1000); if (r >= 0) re_focus = 0; return r; }
             return re_poll(); } }
-    if ((ed & (1u << SDL_CONTROLLER_BUTTON_START)) || kdown == SDL_SCANCODE_F5) return re_test() ? -1 : 1;
+    if ((ed & (1u << SDL_CONTROLLER_BUTTON_START)) || kdown == SDL_SCANCODE_F5) return (rs_on() ? rs_play() : re_test()) ? -1 : 1;
     if (kdown == SDL_SCANCODE_E && lk_or_testing()) return lk_or_end_test() ? -1 : 1;   /* E = End test (the pad: Options > End Test) */   /* -1 = the workshop closes */
     if ((ed & (1u << SDL_CONTROLLER_BUTTON_LEFTSTICK)) || kdown == SDL_SCANCODE_F2) { re_typing = 1; snprintf(re_tbuf, sizeof re_tbuf, "%s", re_m.name); SDL_StartTextInput(); return 1; }   /* rename */
     if ((ve & 1u) || kdown == SDL_SCANCODE_RETURN || kdown == SDL_SCANCODE_SPACE) { re_msg[0] = 0; re_apply(re_cx, re_cy, 0); return 1; }
     if ((ve & 4u) || kdown == SDL_SCANCODE_DELETE) { re_msg[0] = 0; re_apply(re_cx, re_cy, 1); return 1; }
     if (kdown == SDL_SCANCODE_T) { re_tool = (re_tool + 1) % 5; re_rect = 0; return 1; }
+    if (re_cat_sel == 12) {   /* scenes: L1 / R1 = the step before / after, no tools (2026-12-28) */
+        const int d = (ed & (1u << SDL_CONTROLLER_BUTTON_LEFTSHOULDER)) || kdown == SDL_SCANCODE_PAGEUP ? -1 : (ed & (1u << SDL_CONTROLLER_BUTTON_RIGHTSHOULDER)) || kdown == SDL_SCANCODE_PAGEDOWN ? 1 : 0; if (d) { rs_stepsel(d); return 1; }
+        if (ve & 8u) return 1; }
     if (lk_ws_edmode && ((ed & (1u << SDL_CONTROLLER_BUTTON_LEFTSHOULDER)) || kdown == SDL_SCANCODE_PAGEUP)) { re_hit(REH_H * 1000 + 1); re_say(re_hsel == RE_HOLE ? "Room eraser" : "Height chosen: A sets it.", WS_GOLD); return 1; }   /* own page: L1 / R1 = the floor height down / up like [-] / [+], the tool goes to Heights (user 2026-12-13; the categories: R2 then up / down) */
     if (lk_ws_edmode && ((ed & (1u << SDL_CONTROLLER_BUTTON_RIGHTSHOULDER)) || kdown == SDL_SCANCODE_PAGEDOWN)) { re_hit(REH_H * 1000 + 2); re_say("Height chosen: A sets it.", WS_GOLD); return 1; }
     if (kdown == SDL_SCANCODE_P || (ed & (1u << SDL_CONTROLLER_BUTTON_RIGHTSTICK))) { re_lay[4] = !re_lay[4]; re_view = 0; return 1; }   /* Plan / View (keyboard P, pad R3) */
@@ -2332,6 +2357,7 @@ static int re_ladcard(void) { const char *it = re_cat ? re_items(re_cat_sel, re_
 static void lk_re_typedone(int keep);
 static int lk_re_mouse(const SDL_Event *ev) {   /* 1 = draw again, 0 = not ours (the workshop handles tabs / footer) */
     int ww = 0, wh = 0, mx, my, x, y; static int drag, dmx, dmy, dvx, dvy;
+    if (re_typing == 11 && ev->type == SDL_MOUSEBUTTONDOWN) { SDL_GetWindowSize(SDL_GetWindowFromID(ev->button.windowID), &ww, &wh); if (ww > 0 && wh > 0 && lk_ws_bw && rs_typeclick(ev->button.x * lk_ws_bw / ww / lk_ws_sc, ev->button.y * lk_ws_bh / wh / lk_ws_sc)) return 1; }
     if (re_typing && ev->type == SDL_MOUSEBUTTONDOWN) lk_re_typedone(1);   /* 2026-12-13 (user: the room name stayed in typing after a click elsewhere): a click ends the typing (kept), then acts as usual */
     if (ev->type == SDL_MOUSEWHEEL) { const float wy = ev->wheel.y ? (float)ev->wheel.y : ev->wheel.preciseY; int d = wy > 0 ? 1 : wy < 0 ? -1 : 0; if (ev->wheel.direction == SDL_MOUSEWHEEL_FLIPPED) d = -d;
         const int lx = lk_ws_mx / lk_ws_sc, ly = lk_ws_my / lk_ws_sc;
@@ -2340,13 +2366,14 @@ static int lk_re_mouse(const SDL_Event *ev) {   /* 1 = draw again, 0 = not ours 
         for (int i = 0; i < re_nvr; i++) if (lx >= re_vx0[i] && lx < re_vx1[i] && ly >= re_vy0[i] && ly < re_vy1[i]) return re_hit(REH_VAR * 1000 + 2 * re_vcard[i] + (d < 0));   /* over a variant card: flip it */
         if (re_all && re_cat_sel != 5) { re_atop -= d * re_anc; if (re_atop < 0) re_atop = 0; return 1; }   /* 'Show all' of a tab: scroll its cards (2026-12-14) */
         if (!re_all && RE_SCR(re_cat_sel) && lx >= re_fgx0 && lx < re_fgx1 && ly >= re_fgy0 && ly < re_fgy1) { re_fgtop -= d * re_fgnc; if (re_fgtop < 0) re_fgtop = 0; return 1; }   /* over the figure cards: scroll them (2026-12-14) */
+        if (rs_wheel(lx, ly, d)) return 1;
         if (re_all || ly >= re_cy1 + 2) return 1;   /* drawer / 'Show all': the wheel does nothing else there */
         if (SDL_GetModState() & KMOD_CTRL) re_zoom(-d); else re_hstep(d); return 1; }   /* wheel = floor height, Ctrl + wheel = zoom */
     if (ev->type == SDL_MOUSEMOTION) { SDL_GetWindowSize(SDL_GetWindowFromID(ev->motion.windowID), &ww, &wh); if (ww <= 0 || wh <= 0 || !lk_ws_bw) return 0;
         mx = ev->motion.x * lk_ws_bw / ww / lk_ws_sc; my = ev->motion.y * lk_ws_bh / wh / lk_ws_sc;
         if (drag && !(ev->motion.state & SDL_BUTTON_MMASK)) drag = 0;   /* the workshop loop passes no button-up (user 2026-12-18: 'middle-mouse panning never ends'): a move without the middle button ends the pan */
         if (drag) { re_vx = dvx - (mx - dmx) * (1 << re_z); re_vy = dvy - (my - dmy) * (1 << re_z); return 1; }
-        if (((re_ladcard() && re_ladfoot(mx, my, &x, &y)) || re_cellat(mx, my, &x, &y)) && (x != re_cx || y != re_cy)) { re_cx = x; re_cy = y; if (ev->motion.state & SDL_BUTTON_LMASK && re_tool == 0 && !RE_FIG(re_cat_sel) && re_cat_sel != 8 && re_cat_sel != 10) re_apply(x, y, 0);   /* (trigger areas: the drag only moves the second corner, the release sets it) */   /* (dragging does not set a figure on every cell: bug test 2026-12-12) */ return 1; }
+        if (((re_ladcard() && re_ladfoot(mx, my, &x, &y)) || re_cellat(mx, my, &x, &y)) && (x != re_cx || y != re_cy)) { re_cx = x; re_cy = y; if (ev->motion.state & SDL_BUTTON_LMASK && re_tool == 0 && !RE_FIG(re_cat_sel) && re_cat_sel != 8 && re_cat_sel != 10 && re_cat_sel != 12) re_apply(x, y, 0);   /* (trigger areas: the drag only moves the second corner, the release sets it) */   /* (dragging does not set a figure on every cell: bug test 2026-12-12) */ return 1; }
         return 0; }
     if (ev->type == SDL_MOUSEBUTTONUP) { drag = 0;   /* a trigger area dragged (2026-12-18; only the RESCRIPT step d sends a button-up, the workshop loop does not: re_input_core polls the button): the release cell = the second corner; released on the first cell = a click, the next click / A sets the second corner (as the pad) */
         if (re_tdrag && ev->button.button == SDL_BUTTON_LEFT) { re_tdrag = 0; const int tk = re_tclick; re_tclick = -1; if (re_rect && re_hdrag() && (re_cx != re_rx || re_cy != re_ry)) { re_hp.on = 0; re_apply(re_cx, re_cy, 0); return 1; }
@@ -2367,14 +2394,14 @@ static int lk_re_mouse(const SDL_Event *ev) {   /* 1 = draw again, 0 = not ours 
         re_wpick(mx, my); if (re_wp.on && !re_rect && (re_cat_sel == 11 || (re_cat_sel == 3 && re_items(3, re_item) && strcmp(re_items(3, re_item), "exit")) || (re_cat_sel == 0 && re_item > 0 && re_tool != 1))) {   /* a click ON a kit wall: a part there / its door / the wall itself */
             re_msg[0] = 0; re_apply(re_wp.sd ? 0 : re_wp.q, re_wp.sd ? re_wp.q : 0, ev->button.button == SDL_BUTTON_RIGHT); re_wp.on = 0; return 1; } re_wp.on = 0;
         re_hpick(mx, my); if (re_hp.on && re_hp.h >= 0 && !re_rect && ev->button.button != SDL_BUTTON_MIDDLE) { re_msg[0] = 0; re_apply(re_cx, re_cy, ev->button.button == SDL_BUTTON_RIGHT); re_hp.on = 0; return 1; }   /* on a house (also its roof above the room's edge): the cell cursor and so the view stay where they are */
-        if ((re_ladcard() && re_ladfoot(mx, my, &x, &y)) || re_cellat(mx, my, &x, &y)) { const int r0 = re_rect; re_cx = x; re_cy = y; re_msg[0] = 0; re_hpick(mx, my); re_apply(x, y, ev->button.button == SDL_BUTTON_RIGHT); re_hp.on = 0; re_tdrag = re_hdrag() && !r0 && re_rect && ev->button.button == SDL_BUTTON_LEFT; }   /* (a trigger area begun: a drag follows) */   /* ladder card: a tap on a wall face = its foot (re_ladfoot) */
+        if ((re_ladcard() && re_ladfoot(mx, my, &x, &y)) || (re_cat_sel == 12 && !re_rect && ev->button.button == SDL_BUTTON_LEFT && rs_pick(mx, my, &x, &y)) || re_cellat(mx, my, &x, &y)) { const int r0 = re_rect; re_cx = x; re_cy = y; re_msg[0] = 0; re_hpick(mx, my); re_apply(x, y, ev->button.button == SDL_BUTTON_RIGHT); re_hp.on = 0; re_tdrag = re_hdrag() && !r0 && re_rect && ev->button.button == SDL_BUTTON_LEFT; }   /* (a trigger area begun: a drag follows) */   /* ladder card: a tap on a wall face = its foot (re_ladfoot) */
         return 1; }
     return 0;
 }
 static void lk_re_enter(void) { re_from_room = -1; re_nfiles = -1; }   /* every visit: where Nigel stands now (the exits' target), the room list again */
 static int lk_re_typing(void) { return lk_ws_tab == 5 && re_typing; }
 static void lk_re_typedone(int keep) {   /* typing finished: Enter / confirm keeps, Esc / back cancels (1 room name, 2 figure name, 3 figure page, 4 the room's folder, 5 a new folder, 6 rename a folder) */
-    const int kind = re_typing; re_typing = 0; SDL_StopTextInput();
+    const int kind = re_typing; re_typing = 0; SDL_StopTextInput(); if (rs_typedone(kind, keep)) return;
     if (kind == 2 && keep && re_fpi >= 0 && re_fpi < re_m.nf) { snprintf(re_m.f[re_fpi].name, sizeof re_m.f[0].name, "%s", re_tbuf); re_snap(); return; }
     if (kind == 3 && keep && re_fpi >= 0 && re_fpi < re_m.nf) { re_fig *F = &re_m.f[re_fpi];
         if (re_tpage < F->npage) { if (re_tbuf[0]) snprintf(F->page[re_tpage], sizeof F->page[0], "%s", re_tbuf); else { for (int k = re_tpage; k + 1 < F->npage; k++) memcpy(F->page[k], F->page[k + 1], sizeof F->page[0]); F->npage--; } re_snap(); }   /* an emptied page goes */
@@ -2396,7 +2423,7 @@ static void lk_re_typedone(int keep) {   /* typing finished: Enter / confirm kee
     if (keep && re_tbuf[0] && strcmp(re_tbuf, re_m.name)) { snprintf(re_m.name, sizeof re_m.name, "%s", re_tbuf); re_snap(); re_nfiles = -1; re_say("Renamed.", WS_GREEN); }
 }
 static int lk_re_event(const SDL_Event *ev) {   /* keyboard while renaming: 1 = draw again */
-    if (ev->type == SDL_TEXTINPUT) { size_t L = strlen(re_tbuf), n = strlen(ev->text.text); const size_t cap = (re_typing == 3 || re_typing == 9) ? sizeof re_tbuf : sizeof re_m.name;   /* bug test 2026-12-12: names hold 47 bytes (a longer one was cut inside a letter = broken UTF-8 in the room file) */
+    if (ev->type == SDL_TEXTINPUT) { size_t L = strlen(re_tbuf), n = strlen(ev->text.text); const size_t cap = (re_typing == 3 || re_typing == 9 || re_typing == 11) ? sizeof re_tbuf : sizeof re_m.name;   /* bug test 2026-12-12: names hold 47 bytes (a longer one was cut inside a letter = broken UTF-8 in the room file) */
         if (L + n < cap && !strpbrk(ev->text.text, "\"\\")) memcpy(re_tbuf + L, ev->text.text, n + 1); return 1; }
     if (ev->type != SDL_KEYDOWN) return 0;
     const SDL_Keycode k = ev->key.keysym.sym;
@@ -2410,6 +2437,7 @@ static int lk_re_back(void) {   /* B / Escape: closes 'Show all' / the room list
     if (re_cdd) { re_cdd = 0; return 1; }   /* the chest content list (2026-12-20) */
     if (re_mdd) { re_mdd = 0; lk_musmod_preview(NULL, 0); return 1; }   /* the music list of the room settings (bug test 2026-12-19: B did not reach its handler) */
     if (re_setw || re_focus == 3) { re_setw = 0; re_focus = 0; lk_musmod_preview(NULL, 0); return 1; }   /* the room settings window (bug test 2026-12-19: B only cleared the focus, the next input gave it back - the window could not be closed with B) */   /* the open category list (bug test 2026-12-19: B / Escape reach this before the editor's input, the list stayed open under every window) */
+    if (rs_back()) return 1;   /* the scene menu / a scene (2026-12-28) */
     if (re_padd >= 0) { const int k = re_padd; re_padd = -1; if (k < re_m.nf) { re_ppi = k; re_ppop = 1; re_pprow = 1; } re_msg[0] = 0; return 1; }   /* waypoints done (2026-12-19): back to the platform window */
     if (re_ppop) { re_ppop = 0; return 1; }   /* the platform window */
     if (re_hpop) { re_hpop = 0; return 1; }   /* the house window */

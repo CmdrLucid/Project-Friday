@@ -273,7 +273,7 @@ static int lkr_straight_s(const lkc_cat *c, int ws, const lkr_world *w, int X, i
 /* an own figure (room file "figures": [{"fig": key, "at": [x, y], "face": 0..3, "name": "...", "move": "stand" | "walk", "speed": 1 | 2 | 4 | 8, "talk": [{"if": "", "pages": ["...", ...]}]}]; user 2026-12-12:
    own table, any number; talk tabs: the rightmost whose flag is set wins (stage 3), stage 1 uses the first tab) */
 #define LKR_PAGES 8
-typedef struct lkr_figure { int fig, x, y, h, face, move, area, speed; char name[48]; int npage; char *page[LKR_PAGES]; } lkr_figure;
+typedef struct lkr_figure { int fig, x, y, h, face, move, area, speed, id, sw, swon, hidden; /* 2026-12-28 scenes: id = the number scene steps name it by (0 none), sw / swon = there only while the switch is on / off (-1 always), hidden = a scene step "show" brings it */ char name[48]; int npage; char *page[LKR_PAGES]; } lkr_figure;
 static void lkr_figs_free(lkr_figure *f, int n) { int i, k; if (!f) return; for (i = 0; i < n; i++) for (k = 0; k < f[i].npage; k++) free(f[i].page[k]); free(f); }
 static int lkr_figure_of(const lkc_cat *c, const char *k) { int i; if (!k) return -1; for (i = 0; i < c->nfig; i++) if (!strcmp(c->fig[i].key, k)) return i; return -1; }
 typedef struct { int room, tpl, W, H, U0, V0, sx, sy, sh, nex, npl; uint8_t ex[32][6]; uint16_t hm[74 * 74]; uint16_t *pic; int16_t *z16; uint32_t *org; int16_t (*pl)[5];
@@ -286,13 +286,14 @@ typedef struct { int room, tpl, W, H, U0, V0, sx, sy, sh, nex, npl; uint8_t ex[3
   int nlock, cflag; int16_t lock[32][4];
   int nchest; struct lkr_chest { int x, y, h, face, content, gold, mark, after, sw, swon; } chest[16];   /* sw / swon (2026-12-18, SWITCHES): shown only while switch sw (0..207, -1 none) is on (swon 1) / off (0) */
   int16_t lock2[32][3];   /* per locked exit (2026-12-18, SWITCHES): [0] 1 = shut until the room is cleared ("locked"), [1] switch 0..207 (-1 none), [2] the exit is OPEN while that switch is on (1) / off (0) */
-  int nplate; struct lkr_plate { int x, y, h, kind, sw, hold, acts, npage; char *page[LKR_PAGES]; } plate[16];   /* FLOOR SWITCHES (2026-12-18, user: 'the switches you jump on, brown then red; they trigger things, also in other rooms'): game cell, floor height, kind 0 round (entity 85) / 1 square (84), switch 0..207 (-1 none), hold 1 = only while Nigel stands on it, acts = LKR_TA_* run when pressed */
+  int nplate; struct lkr_plate { int x, y, h, kind, sw, hold, acts, scene, npage; char *page[LKR_PAGES]; } plate[16];   /* FLOOR SWITCHES (2026-12-18, user: 'the switches you jump on, brown then red; they trigger things, also in other rooms'): game cell, floor height, kind 0 round (entity 85) / 1 square (84), switch 0..207 (-1 none), hold 1 = only while Nigel stands on it, acts = LKR_TA_* run when pressed */
   int nplat; struct lkr_plat { int type, x, y, h, n; uint8_t scr[128]; } plat[8];   /* MOVING PLATFORMS (2026-12-19, user: the wooden and the yellow platform, several waypoints): catalogue figures of group 6, the original entity (type 76 / 21 ...) at game cell x, y, height h (floor steps); scr = its behaviour script made from the room file's "path" (the original's commands: SetDir $0A..$0D, MoveNoClip $4F n, MoveUp/DownRelative $30 / $31 n, Pause $00 n, GoTo $12 back), read by the game through the entity's script pointer (tools/patch_ownfoe.py v40) */
   int nlift; struct lkr_lift { int type, x, y, h; } lift[12];   /* THINGS NIGEL LIFTS (2026-12-18, user: crates, vases ... that also press floor switches): catalogue figures of group 4 (roomkit/figures.json 'lift'), entity type, game cell, floor height; loaded as original entities with their liftable bit (tools/patch_ownfoe.py v31) */
-  int ntrig; struct lkr_trig { int x0, y0, x1, y1, acts, sw, npage; char *page[LKR_PAGES]; } trig[16];
+  int ntrig; struct lkr_trig { int x0, y0, x1, y1, acts, sw, scene, npage; char *page[LKR_PAGES]; } trig[16];
   uint8_t objc[74 * 74];   /* 2026-12-19: 1 = the cell holds a placed object's footprint (the light extrudes only those: a plain height box is terrain) */ } lkr_room;   /* npage / page (2026-12-18, action 'text'): the text box pages (strdup, freed by lkr_room_free unless taken over) */   /* TRIGGER AREAS (2026-12-17, user: 'Nigel steps on an area -> the doors shut and the fight starts'; general: an area can start any action, more actions later): game cells x0..x1 / y0..y1 (inclusive), acts = bits LKR_TA_* */
 #define LKR_TA_SWON 2   /* "switch_on" / "switch_off" (2026-12-18): turn the area's / floor switch's switch on / off (saved with the slot: bit n of the $FF10A6.. pool, shared with the cleared / chest marks) */
 #define LKR_TA_SWOFF 4
+#define LKR_TA_SCENE 16   /* "scene" (2026-12-28): plays the scene file <rooms>/scenes/scene_<n>.json, "scene": n (tools/patch_ownscene.py) */
 #define LKR_TA_TEXT 8   /* "text" (2026-12-18, user's wish list: 'text appears'): the game's text box shows the area's / floor switch's "text" pages (room file "text": ["page", ...]) */
 #define LKR_TA_FIGHT 1   /* "fight": the fighting enemies (every wave one later) and the locked exits' gates wait until Nigel first steps on the area */   /* chests (2026-12-16): game cells, floor height, facing, content byte (item 0..$39, $3A gold, $3E life stock, $3F empty), gold amount, 'opened' mark 0..207 ($FF10A6.., -1 none), after = appears when the room is cleared */   /* 2026-12-16 'room cleared': exits locked until every fighting enemy is defeated (door cell in game cells x, y + direction 0 NE 1 SE 2 SW 3 NW + floor height), cflag = the room's 'cleared' bit (room file "clear_flag", 0..207; -1 none; tools/patch_ownfoe.py) */   /* (72 = 6 pages of 12, tools/patch_ownfoe.py) */   /* foe: FIGHTING enemies (2026-12-14, room file figure with "fight": true): real game entities, loaded by tools/patch_ownroom.py (InitialiseSprites) */   /* afr: frame shown per ground (0..63) and per wall set (64..71) */   /* moving ground pixels (water): picture index, ground, pattern slot, pixel in the block */
 static int lkr_tpages(const lkj *e, char **page) {   /* the "text" pages of a trigger area / floor switch (2026-12-18) -> strdup'd, count */
@@ -301,7 +302,7 @@ static int lkr_tpages(const lkj *e, char **page) {   /* the "text" pages of a tr
   return n; }
 static int lkr_tacts(const lkj *dd) {   /* the action names of a trigger area / floor switch ("do": [...]) -> LKR_TA_* bits; unknown names are left out (a newer file in an older game) */
   const lkj *de; int a = 0;
-  for (de = dd && dd->t == 3 ? dd->v : NULL; de; de = de->next) { if (de->s && !strcmp(de->s, "fight")) a |= LKR_TA_FIGHT; else if (de->s && !strcmp(de->s, "switch_on")) a |= LKR_TA_SWON; else if (de->s && !strcmp(de->s, "switch_off")) a |= LKR_TA_SWOFF; else if (de->s && !strcmp(de->s, "text")) a |= LKR_TA_TEXT; else fprintf(stderr, "compose: trigger action '%s' unknown, left out\n", de->s ? de->s : "?"); }
+  for (de = dd && dd->t == 3 ? dd->v : NULL; de; de = de->next) { if (de->s && !strcmp(de->s, "fight")) a |= LKR_TA_FIGHT; else if (de->s && !strcmp(de->s, "switch_on")) a |= LKR_TA_SWON; else if (de->s && !strcmp(de->s, "switch_off")) a |= LKR_TA_SWOFF; else if (de->s && !strcmp(de->s, "text")) a |= LKR_TA_TEXT; else if (de->s && !strcmp(de->s, "scene")) a |= LKR_TA_SCENE; else fprintf(stderr, "compose: trigger action '%s' unknown, left out\n", de->s ? de->s : "?"); }
   return a; }
 
 /* moving platforms (2026-12-19): waypoints -> the original's behaviour script (commands of SpriteBehaviourTable $09B458; variable length: SetDir 1 byte, the others 2) */
@@ -964,6 +965,7 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
           if (x0 < 0 || y0 < 0 || x1 + 12 >= LKR_N || y1 + 12 >= LKR_N) { fprintf(stderr, "compose: trigger area %d,%d..%d,%d left out (outside the room)\n", x0, y0, x1, y1); continue; }
           T->x0 = x0 + 12; T->y0 = y0 + 12; T->x1 = x1 + 12; T->y1 = y1 + 12; T->acts = lkr_tacts(dd); { lkj *sw = lkj_get(te, "switch"); T->sw = sw && sw->t == 1 && sw->n >= 0 && sw->n < 208 ? (int)sw->n : -1; }
           if (T->sw < 0) T->acts &= ~(LKR_TA_SWON | LKR_TA_SWOFF);
+          { lkj *sn = lkj_get(te, "scene"); T->scene = sn && sn->t == 1 && sn->n >= 1 && sn->n <= 999 ? (int)sn->n : 0; if (!T->scene) T->acts &= ~LKR_TA_SCENE; }
           T->npage = 0; if (T->acts & LKR_TA_TEXT) T->npage = lkr_tpages(te, T->page); if (!T->npage) T->acts &= ~LKR_TA_TEXT;   /* 'text' without a page does nothing */
           if (T->acts) R->ntrig++; else { for (t = 0; t < T->npage; t++) free(T->page[t]); T->npage = 0; } } }
       { lkj *pa = lkj_get(spec, "plates"), *pe;   /* FLOOR SWITCHES (2026-12-18): {"at": [x, y], "kind": "round" | "square", "switch": n, "hold": true, "do": ["switch_on", "fight", ...]} in editor cells; without "do" a plate with a switch turns it on */
@@ -972,6 +974,7 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
           if (px < 0 || py < 0 || px + 12 >= LKR_N || py + 12 >= LKR_N || !inr[px + 12][py + 12] || (w[px + 12][py + 12] & 0x4000) || exd[px + 12][py + 12]) { fprintf(stderr, "compose: floor switch at %d,%d left out (no free floor cell)\n", px, py); continue; }
           P->x = px + 12; P->y = py + 12; P->h = lkr_get(&hm, px, py); P->kind = kd && kd->s && !strcmp(kd->s, "square"); P->sw = sw && sw->t == 1 && sw->n >= 0 && sw->n < 208 ? (int)sw->n : -1; P->hold = hd && hd->t == 5 ? 1 : md && md->s && !strcmp(md->s, "toggle") ? 2 : 0;   /* 0 stays on, 1 only while pressed, 2 (2026-12-18, user) toggles at every new press */
           P->acts = dd ? lkr_tacts(dd) : LKR_TA_SWON; if (P->sw < 0) P->acts &= ~(LKR_TA_SWON | LKR_TA_SWOFF);
+          { lkj *sn = lkj_get(pe, "scene"); P->scene = sn && sn->t == 1 && sn->n >= 1 && sn->n <= 999 ? (int)sn->n : 0; if (!P->scene) P->acts &= ~LKR_TA_SCENE; }
           P->npage = 0; if (P->acts & LKR_TA_TEXT) P->npage = lkr_tpages(pe, P->page); if (!P->npage) P->acts &= ~LKR_TA_TEXT; R->nplate++; } }
       { lkj *fa = lkj_get(spec, "figures"), *fe; int nf = fa && fa->t == 3 ? fa->len : 0, k;   /* own figures: their cells are blocked (stage 1: standing figures; Nigel walks around them); 2026-12-12 bug test: after exits / stairs / objects, a figure on a cell that is not free plain floor (exit door / corridor, stair, object, water, wall) is left out (on the cell behind a top exit it made the exit check FAIL the whole room) */
         R->fig = (lkr_figure *)calloc((size_t)nf + 1, sizeof *R->fig);
@@ -1020,6 +1023,8 @@ static lkr_room *lkr_compose(const lkc_cat *c, const lkj *spec, int room, int tp
           { lkj *sp = lkj_get(fe, "speed"); const int v = sp && sp->t == 1 ? (int)sp->n : c->fig[fi].speed; F->speed = v >= 8 ? 8 : v >= 4 ? 4 : v >= 2 ? 2 : 1;   /* "speed": units per frame 1 / 2 / 4 / 8 (the original's SpeedLUT steps; default: the figure's own, roomkit/figures.json) */
             if (!c->fig[fi].walks) F->move = 0; }   /* a figure without a real walk animation in the original never walks (user 2026-12-13: the girl only slid) */
           snprintf(F->name, sizeof F->name, "%s", nm && nm->s ? nm->s : "");
+          { lkj *q1 = lkj_get(fe, "id"), *q2 = lkj_get(fe, "switch"), *q3 = lkj_get(fe, "show_when"), *q4 = lkj_get(fe, "hidden");   /* scenes (2026-12-28) */
+            F->id = q1 && q1->t == 1 && q1->n > 0 ? (int)q1->n : 0; F->sw = q2 && q2->t == 1 && q2->n >= 0 && q2->n < 208 ? (int)q2->n : -1; F->swon = !(q3 && q3->s && !strcmp(q3->s, "off")); F->hidden = q4 && q4->t == 5; }
           { lkj *t0 = tk && tk->t == 3 ? tk->v : NULL, *pg = t0 ? lkj_get(t0, "pages") : NULL, *pe; for (pe = pg && pg->t == 3 ? pg->v : NULL; pe && F->npage < LKR_PAGES; pe = pe->next) if (pe->s) F->page[F->npage++] = strdup(pe->s); }
           w[fx + 12][fy + 12] |= 0x4000; R->nfig++; } (void)k; }
       { int t, fight = 0; for (t = 0; t < R->ntrig; t++) fight |= R->trig[t].acts & LKR_TA_FIGHT;

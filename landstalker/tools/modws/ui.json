@@ -14643,5 +14643,805 @@
   "uk": "використано чити",
   "ko": "치트 사용",
   "ja": "チート使用"
+ },
+ "(choose)": {
+  "de": "(wählen)",
+  "fr": "(choisir)",
+  "es": "(elegir)",
+  "it": "(scegli)",
+  "ru": "(выбрать)",
+  "uk": "(вибрати)",
+  "ko": "(선택)",
+  "ja": "(えらぶ)"
+ },
+ "(click)": {
+  "de": "(klicken)",
+  "fr": "(cliquer)",
+  "es": "(clic)",
+  "it": "(clicca)",
+  "ru": "(клик)",
+  "uk": "(клік)",
+  "ko": "(클릭)",
+  "ja": "(クリック)"
+ },
+ "(gone)": {
+  "de": "(weg)",
+  "fr": "(disparu)",
+  "es": "(no está)",
+  "it": "(assente)",
+  "ru": "(нет)",
+  "uk": "(немає)",
+  "ko": "(없음)",
+  "ja": "(なし)"
+ },
+ "(no scene)": {
+  "de": "(keine Sequenz)",
+  "fr": "(aucune scène)",
+  "es": "(sin escena)",
+  "it": "(nessuna scena)",
+  "ru": "(нет сцены)",
+  "uk": "(немає сцени)",
+  "ko": "(장면 없음)",
+  "ja": "(シーンなし)"
+ },
+ "+ Add step": {
+  "de": "+ Schritt",
+  "fr": "+ Étape",
+  "es": "+ Paso",
+  "it": "+ Passo",
+  "ru": "+ Шаг",
+  "uk": "+ Крок",
+  "ko": "+ 단계 추가",
+  "ja": "+ ステップ"
+ },
+ "+ New scene": {
+  "de": "+ Neue Sequenz",
+  "fr": "+ Nouvelle scène",
+  "es": "+ Nueva escena",
+  "it": "+ Nuova scena",
+  "ru": "+ Новая сцена",
+  "uk": "+ Нова сцена",
+  "ko": "+ 새 장면",
+  "ja": "+ あたらしいシーン"
+ },
+ "A scene plays by itself: people speak, walk and turn, also through several rooms.": {
+  "de": "Eine Sequenz läuft von selbst ab: Figuren sprechen, gehen und drehen sich, auch über mehrere Räume.",
+  "fr": "Une scène se joue toute seule : les personnages parlent, marchent et se tournent, même dans plusieurs salles.",
+  "es": "Una escena se desarrolla sola: los personajes hablan, caminan y se giran, también por varias salas.",
+  "it": "Una scena va avanti da sola: i personaggi parlano, camminano e si girano, anche in più stanze.",
+  "ru": "Сцена идёт сама: персонажи говорят, ходят и поворачиваются, даже через несколько комнат.",
+  "uk": "Сцена йде сама: персонажі говорять, ходять і повертаються, навіть через кілька кімнат.",
+  "ko": "장면은 저절로 진행됩니다: 인물이 말하고 걷고 돌아섭니다. 여러 방에 걸쳐서도 됩니다.",
+  "ja": "シーンは じどうで すすむ: ひとが はなし、あるき、むきを かえる。いくつもの へやでも できる。"
+ },
+ "Always there, only after a scene lets it appear, or only while a switch is on / off.": {
+  "de": "Immer da, erst wenn eine Sequenz sie erscheinen lässt, oder nur solange ein Schalter an / aus ist.",
+  "fr": "Toujours là, seulement quand une scène le fait apparaître, ou tant qu'un interrupteur est activé / désactivé.",
+  "es": "Siempre ahí, solo cuando una escena lo hace aparecer, o mientras un interruptor está activado / desactivado.",
+  "it": "Sempre presente, solo quando una scena lo fa apparire, o finché un interruttore è acceso / spento.",
+  "ru": "Всегда здесь, только после появления в сцене или пока переключатель включён / выключен.",
+  "uk": "Завжди тут, лише після появи у сцені або поки перемикач увімкнено / вимкнено.",
+  "ko": "항상 있음, 장면에서 나타난 뒤에만, 또는 스위치가 켜짐 / 꺼짐일 때만.",
+  "ja": "いつも いる、シーンで あらわれてから、または スイッチが オン / オフの あいだだけ。"
+ },
+ "Another piece of music plays from here on.": {
+  "de": "Ab hier spielt eine andere Musik.",
+  "fr": "Une autre musique joue à partir d'ici.",
+  "es": "Desde aquí suena otra música.",
+  "it": "Da qui suona un'altra musica.",
+  "ru": "Отсюда играет другая музыка.",
+  "uk": "Звідси грає інша музика.",
+  "ko": "여기서부터 다른 음악이 나옵니다.",
+  "ja": "ここから べつの おんがくが ながれる。"
+ },
+ "Appear": {
+  "de": "Erscheinen",
+  "fr": "Apparaître",
+  "es": "Aparecer",
+  "it": "Apparire",
+  "ru": "Появиться",
+  "uk": "З'явитися",
+  "ko": "나타나기",
+  "ja": "あらわれる"
+ },
+ "Area on the floor": {
+  "de": "Bodenfläche",
+  "fr": "Zone au sol",
+  "es": "Zona del suelo",
+  "it": "Zona a terra",
+  "ru": "Зона на полу",
+  "uk": "Зона на підлозі",
+  "ko": "바닥 구역",
+  "ja": "ゆかの エリア"
+ },
+ "Arrives": {
+  "de": "Ankunft",
+  "fr": "Arrivée",
+  "es": "Llega",
+  "it": "Arrivo",
+  "ru": "Прибытие",
+  "uk": "Прибуття",
+  "ko": "도착",
+  "ja": "とうちゃく"
+ },
+ "At its place": {
+  "de": "Am Platz",
+  "fr": "À sa place",
+  "es": "En su sitio",
+  "it": "Al suo posto",
+  "ru": "На своём месте",
+  "uk": "На своєму місці",
+  "ko": "제자리",
+  "ja": "もとの ばしょ"
+ },
+ "At most 120 steps per scene.": {
+  "de": "Höchstens 120 Schritte pro Sequenz.",
+  "fr": "120 étapes au maximum par scène.",
+  "es": "Máximo 120 pasos por escena.",
+  "it": "Al massimo 120 passi per scena.",
+  "ru": "Не больше 120 шагов на сцену.",
+  "uk": "Не більше 120 кроків на сцену.",
+  "ko": "장면당 최대 120단계입니다.",
+  "ja": "1シーンは 120ステップまで。"
+ },
+ "At most 16 points: add another step.": {
+  "de": "Höchstens 16 Punkte: füge einen weiteren Schritt hinzu.",
+  "fr": "16 points au maximum : ajoutez une autre étape.",
+  "es": "Máximo 16 puntos: añade otro paso.",
+  "it": "Al massimo 16 punti: aggiungi un altro passo.",
+  "ru": "Не больше 16 точек: добавьте ещё шаг.",
+  "uk": "Не більше 16 точок: додайте ще крок.",
+  "ko": "최대 16개 지점: 단계를 더 추가하세요.",
+  "ja": "ポイントは 16こまで: ステップを たそう。"
+ },
+ "At the same time": {
+  "de": "Gleichzeitig",
+  "fr": "En même temps",
+  "es": "A la vez",
+  "it": "Insieme",
+  "ru": "Одновременно",
+  "uk": "Одночасно",
+  "ko": "동시에",
+  "ja": "どうじに"
+ },
+ "Back to the start": {
+  "de": "Zurück zum Start",
+  "fr": "Retour au départ",
+  "es": "Volver al inicio",
+  "it": "Torna all'inizio",
+  "ru": "Назад к началу",
+  "uk": "Назад до початку",
+  "ko": "시작으로",
+  "ja": "スタートへ もどる"
+ },
+ "By a switch": {
+  "de": "Durch Schalter",
+  "fr": "Par interrupteur",
+  "es": "Por interruptor",
+  "it": "Con interruttore",
+  "ru": "Переключателем",
+  "uk": "Перемикачем",
+  "ko": "스위치로",
+  "ja": "スイッチで"
+ },
+ "Change room": {
+  "de": "Raumwechsel",
+  "fr": "Changer de salle",
+  "es": "Cambiar de sala",
+  "it": "Cambia stanza",
+  "ru": "Другая комната",
+  "uk": "Інша кімната",
+  "ko": "방 바꾸기",
+  "ja": "へやを かえる"
+ },
+ "Choose a scene (make one in the category Scenes).": {
+  "de": "Wähle eine Sequenz (neue machst du in der Kategorie Sequenzen).",
+  "fr": "Choisissez une scène (à créer dans la catégorie Scènes).",
+  "es": "Elige una escena (créala en la categoría Escenas).",
+  "it": "Scegli una scena (creala nella categoria Scene).",
+  "ru": "Выберите сцену (создаётся в категории «Сцены»).",
+  "uk": "Виберіть сцену (створюється в категорії «Сцени»).",
+  "ko": "장면을 고르세요 (장면 분류에서 만듭니다).",
+  "ja": "シーンを えらぶ (カテゴリー「シーン」で つくる)。"
+ },
+ "Choose a scene on the right or make a new one.": {
+  "de": "Wähle rechts eine Sequenz oder mach eine neue.",
+  "fr": "Choisissez une scène à droite ou créez-en une.",
+  "es": "Elige una escena a la derecha o crea una nueva.",
+  "it": "Scegli una scena a destra o creane una nuova.",
+  "ru": "Выберите сцену справа или создайте новую.",
+  "uk": "Виберіть сцену праворуч або створіть нову.",
+  "ko": "오른쪽에서 장면을 고르거나 새로 만드세요.",
+  "ja": "みぎで シーンを えらぶか あたらしく つくろう。"
+ },
+ "Click a cell to look there, or a person to look at them.": {
+  "de": "Klick ein Feld, um dorthin zu schauen, oder eine Figur, um sie anzusehen.",
+  "fr": "Cliquez une case pour regarder par là, ou un personnage pour le regarder.",
+  "es": "Haz clic en una casilla para mirar hacia allí, o en un personaje para mirarlo.",
+  "it": "Clicca una casella per guardare lì, o un personaggio per guardarlo.",
+  "ru": "Клик по клетке - смотреть туда, по персонажу - смотреть на него.",
+  "uk": "Клік по клітинці - дивитися туди, по персонажу - дивитися на нього.",
+  "ko": "칸을 클릭하면 그쪽을, 인물을 클릭하면 그 인물을 봅니다.",
+  "ja": "マスを クリックで そっちを、ひとを クリックで そのひとを みる。"
+ },
+ "Click in the room where to go: each click adds a point, a right click takes the last one away. Walls are walked round.": {
+  "de": "Klick im Raum, wohin es geht: jeder Klick setzt einen Punkt, Rechtsklick nimmt den letzten weg. Wände werden umgangen.",
+  "fr": "Cliquez dans la salle où aller : chaque clic ajoute un point, un clic droit retire le dernier. Les murs sont contournés.",
+  "es": "Haz clic en la sala adonde ir: cada clic añade un punto, el derecho quita el último. Los muros se rodean.",
+  "it": "Clicca nella stanza dove andare: ogni clic aggiunge un punto, il destro toglie l'ultimo. I muri vengono aggirati.",
+  "ru": "Кликайте в комнате, куда идти: каждый клик - точка, правый убирает последнюю. Стены обходятся.",
+  "uk": "Клікайте в кімнаті, куди йти: кожен клік - точка, правий прибирає останню. Стіни обходяться.",
+  "ko": "방에서 갈 곳을 클릭하세요: 클릭마다 지점 추가, 오른쪽 클릭은 마지막 지점 삭제. 벽은 돌아서 갑니다.",
+  "ja": "いくばしょを クリック: クリックごとに ポイント、みぎクリックで さいごを けす。かべは よけて あるく。"
+ },
+ "Click the person who speaks, then write the text.": {
+  "de": "Klick die Figur an, die spricht, dann schreib den Text.",
+  "fr": "Cliquez le personnage qui parle, puis écrivez le texte.",
+  "es": "Haz clic en quien habla y escribe el texto.",
+  "it": "Clicca chi parla, poi scrivi il testo.",
+  "ru": "Кликните, кто говорит, затем напишите текст.",
+  "uk": "Клікніть, хто говорить, потім напишіть текст.",
+  "ko": "말할 인물을 클릭한 뒤 글을 쓰세요.",
+  "ja": "はなす ひとを クリックして テキストを かこう。"
+ },
+ "Click the same cell again to turn.": {
+  "de": "Klick dasselbe Feld nochmal zum Drehen.",
+  "fr": "Recliquez la même case pour tourner.",
+  "es": "Haz clic otra vez en la casilla para girar.",
+  "it": "Clicca di nuovo la casella per girare.",
+  "ru": "Ещё клик по клетке - поворот.",
+  "uk": "Ще клік по клітинці - поворот.",
+  "ko": "같은 칸을 다시 클릭하면 돌아섭니다.",
+  "ja": "おなじマスを もういちど クリックで むきを かえる。"
+ },
+ "Click who appears, then the cell where.": {
+  "de": "Klick an, wer erscheint, dann das Feld, wo.",
+  "fr": "Cliquez qui apparaît, puis la case où.",
+  "es": "Haz clic en quién aparece y luego en la casilla.",
+  "it": "Clicca chi appare, poi la casella dove.",
+  "ru": "Кликните, кто появится, затем клетку где.",
+  "uk": "Клікніть, хто з'явиться, потім клітинку де.",
+  "ko": "나타날 인물, 그다음 칸을 클릭하세요.",
+  "ja": "あらわれる ひと、つぎに マスを クリック。"
+ },
+ "Click who vanishes.": {
+  "de": "Klick an, wer verschwindet.",
+  "fr": "Cliquez qui disparaît.",
+  "es": "Haz clic en quién desaparece.",
+  "it": "Clicca chi scompare.",
+  "ru": "Кликните, кто исчезнет.",
+  "uk": "Клікніть, хто зникне.",
+  "ko": "사라질 인물을 클릭하세요.",
+  "ja": "きえる ひとを クリック。"
+ },
+ "Delete scene": {
+  "de": "Sequenz löschen",
+  "fr": "Supprimer la scène",
+  "es": "Borrar escena",
+  "it": "Elimina scena",
+  "ru": "Удалить сцену",
+  "uk": "Видалити сцену",
+  "ko": "장면 삭제",
+  "ja": "シーンを けす"
+ },
+ "Entering the room": {
+  "de": "Beim Betreten",
+  "fr": "En entrant",
+  "es": "Al entrar",
+  "it": "All'ingresso",
+  "ru": "При входе",
+  "uk": "При вході",
+  "ko": "방에 들어올 때",
+  "ja": "へやに はいると"
+ },
+ "Every time": {
+  "de": "Jedes Mal",
+  "fr": "Chaque fois",
+  "es": "Cada vez",
+  "it": "Ogni volta",
+  "ru": "Каждый раз",
+  "uk": "Щоразу",
+  "ko": "매번",
+  "ja": "まいかい"
+ },
+ "Fast": {
+  "de": "Schnell",
+  "fr": "Rapide",
+  "es": "Rápido",
+  "it": "Veloce",
+  "ru": "Быстро",
+  "uk": "Швидко",
+  "ko": "빠르게",
+  "ja": "はやい"
+ },
+ "Goes": {
+  "de": "Geht",
+  "fr": "Passe à",
+  "es": "Pasa a",
+  "it": "Diventa",
+  "ru": "Станет",
+  "uk": "Стане",
+  "ko": "상태",
+  "ja": "じょうたい"
+ },
+ "How long": {
+  "de": "Dauer",
+  "fr": "Durée",
+  "es": "Duración",
+  "it": "Durata",
+  "ru": "Сколько",
+  "uk": "Скільки",
+  "ko": "시간",
+  "ja": "ながさ"
+ },
+ "Is there": {
+  "de": "Ist da",
+  "fr": "Présent",
+  "es": "Está",
+  "it": "Presente",
+  "ru": "Здесь",
+  "uk": "Тут",
+  "ko": "있음",
+  "ja": "いるとき"
+ },
+ "Looks": {
+  "de": "Blick",
+  "fr": "Regarde",
+  "es": "Mira",
+  "it": "Guarda",
+  "ru": "Смотрит",
+  "uk": "Дивиться",
+  "ko": "방향",
+  "ja": "むき"
+ },
+ "New scene: choose how it starts, then '+ Add step'.": {
+  "de": "Neue Sequenz: wähle, wie sie startet, dann '+ Schritt'.",
+  "fr": "Nouvelle scène : choisissez comment elle commence, puis '+ Étape'.",
+  "es": "Escena nueva: elige cómo empieza y luego '+ Paso'.",
+  "it": "Nuova scena: scegli come inizia, poi '+ Passo'.",
+  "ru": "Новая сцена: выберите начало, затем '+ Шаг'.",
+  "uk": "Нова сцена: виберіть початок, потім '+ Крок'.",
+  "ko": "새 장면: 시작 방법을 고르고 '+ 단계 추가'.",
+  "ja": "あたらしいシーン: はじまりを えらんで '+ ステップ'。"
+ },
+ "Next step": {
+  "de": "Weiter",
+  "fr": "Suivante",
+  "es": "Siguiente",
+  "it": "Successivo",
+  "ru": "Следующий",
+  "uk": "Наступний",
+  "ko": "다음 단계",
+  "ja": "つぎは"
+ },
+ "No free way there: it would walk through walls.": {
+  "de": "Kein freier Weg: es ginge durch Wände.",
+  "fr": "Pas de chemin libre : il traverserait les murs.",
+  "es": "No hay camino libre: atravesaría muros.",
+  "it": "Nessuna via libera: passerebbe i muri.",
+  "ru": "Нет прохода: путь через стены.",
+  "uk": "Немає проходу: шлях крізь стіни.",
+  "ko": "길이 없음: 벽을 통과하게 됩니다.",
+  "ja": "みちが ない: かべを とおりぬける。"
+ },
+ "No text yet: choose '+ New page' on the right.": {
+  "de": "Noch kein Text: wähle rechts '+ Neue Seite'.",
+  "fr": "Pas encore de texte : choisissez '+ Nouvelle page' à droite.",
+  "es": "Sin texto: elige '+ Página nueva' a la derecha.",
+  "it": "Ancora nessun testo: scegli '+ Nuova pagina' a destra.",
+  "ru": "Текста пока нет: выберите справа новую страницу.",
+  "uk": "Тексту ще немає: виберіть праворуч нову сторінку.",
+  "ko": "아직 글이 없음: 오른쪽에서 새 페이지를 고르세요.",
+  "ja": "まだ テキストが ない: みぎで あたらしい ページを えらぼう。"
+ },
+ "Nothing happens for this long.": {
+  "de": "So lange passiert nichts.",
+  "fr": "Rien ne se passe pendant ce temps.",
+  "es": "Durante este tiempo no pasa nada.",
+  "it": "Per questo tempo non succede nulla.",
+  "ru": "Столько времени ничего не происходит.",
+  "uk": "Стільки часу нічого не відбувається.",
+  "ko": "이 시간 동안 아무 일도 없습니다.",
+  "ja": "この じかん なにも おきない。"
+ },
+ "Now click where to go.": {
+  "de": "Jetzt klick, wohin es geht.",
+  "fr": "Cliquez maintenant où aller.",
+  "es": "Ahora haz clic adonde ir.",
+  "it": "Ora clicca dove andare.",
+  "ru": "Теперь кликните, куда идти.",
+  "uk": "Тепер клікніть, куди йти.",
+  "ko": "이제 갈 곳을 클릭하세요.",
+  "ja": "つぎは いくばしょを クリック。"
+ },
+ "Now the opposite corner of the start area.": {
+  "de": "Jetzt die gegenüberliegende Ecke der Startfläche.",
+  "fr": "Maintenant le coin opposé de la zone de départ.",
+  "es": "Ahora la esquina opuesta de la zona.",
+  "it": "Ora l'angolo opposto della zona.",
+  "ru": "Теперь противоположный угол зоны.",
+  "uk": "Тепер протилежний кут зони.",
+  "ko": "이제 구역의 반대쪽 모서리.",
+  "ja": "つぎは エリアの はんたいの かど。"
+ },
+ "Only once": {
+  "de": "Nur einmal",
+  "fr": "Une seule fois",
+  "es": "Solo una vez",
+  "it": "Solo una volta",
+  "ru": "Только раз",
+  "uk": "Лише раз",
+  "ko": "한 번만",
+  "ja": "いちどだけ"
+ },
+ "Pause": {
+  "de": "Pause",
+  "fr": "Pause",
+  "es": "Pausa",
+  "it": "Pausa",
+  "ru": "Пауза",
+  "uk": "Пауза",
+  "ko": "잠시 멈춤",
+  "ja": "まつ"
+ },
+ "Play": {
+  "de": "Abspielen",
+  "fr": "Jouer",
+  "es": "Ver",
+  "it": "Avvia",
+  "ru": "Играть",
+  "uk": "Грати",
+  "ko": "재생",
+  "ja": "さいせい"
+ },
+ "Play scene": {
+  "de": "Sequenz starten",
+  "fr": "Jouer une scène",
+  "es": "Iniciar escena",
+  "it": "Avvia scena",
+  "ru": "Начать сцену",
+  "uk": "Почати сцену",
+  "ko": "장면 재생",
+  "ja": "シーンを さいせい"
+ },
+ "Plays": {
+  "de": "Läuft",
+  "fr": "Se joue",
+  "es": "Se ve",
+  "it": "Va in scena",
+  "ru": "Играет",
+  "uk": "Грає",
+  "ko": "재생 횟수",
+  "ja": "かいすう"
+ },
+ "Plays the scene chosen below (category Scenes).": {
+  "de": "Startet die unten gewählte Sequenz (Kategorie Sequenzen).",
+  "fr": "Joue la scène choisie ci-dessous (catégorie Scènes).",
+  "es": "Inicia la escena elegida abajo (categoría Escenas).",
+  "it": "Avvia la scena scelta sotto (categoria Scene).",
+  "ru": "Запускает выбранную ниже сцену (категория «Сцены»).",
+  "uk": "Запускає вибрану нижче сцену (категорія «Сцени»).",
+  "ko": "아래에서 고른 장면을 재생합니다 (장면 분류).",
+  "ja": "したで えらんだ シーンを さいせい (カテゴリー「シーン」)。"
+ },
+ "Points": {
+  "de": "Punkte",
+  "fr": "Points",
+  "es": "Puntos",
+  "it": "Punti",
+  "ru": "Точки",
+  "uk": "Точки",
+  "ko": "지점",
+  "ja": "ポイント"
+ },
+ "Really delete?": {
+  "de": "Wirklich löschen?",
+  "fr": "Vraiment supprimer ?",
+  "es": "¿Borrar de verdad?",
+  "it": "Eliminare davvero?",
+  "ru": "Точно удалить?",
+  "uk": "Точно видалити?",
+  "ko": "정말 삭제할까요?",
+  "ja": "ほんとうに けす?"
+ },
+ "Scene deleted (kept as a .deleted file in the scenes folder).": {
+  "de": "Sequenz gelöscht (als .deleted-Datei im Ordner scenes aufgehoben).",
+  "fr": "Scène supprimée (gardée en fichier .deleted dans le dossier scenes).",
+  "es": "Escena borrada (guardada como .deleted en la carpeta scenes).",
+  "it": "Scena eliminata (conservata come .deleted nella cartella scenes).",
+  "ru": "Сцена удалена (сохранена как .deleted в папке scenes).",
+  "uk": "Сцену видалено (збережено як .deleted у папці scenes).",
+  "ko": "장면 삭제됨 (scenes 폴더에 .deleted 파일로 보관).",
+  "ja": "シーンを けした (scenes フォルダーに .deleted で のこる)。"
+ },
+ "Scenes": {
+  "de": "Sequenzen",
+  "fr": "Scènes",
+  "es": "Escenas",
+  "it": "Scene",
+  "ru": "Сцены",
+  "uk": "Сцени",
+  "ko": "장면",
+  "ja": "シーン"
+ },
+ "Slow": {
+  "de": "Langsam",
+  "fr": "Lent",
+  "es": "Lento",
+  "it": "Lento",
+  "ru": "Медленно",
+  "uk": "Повільно",
+  "ko": "느리게",
+  "ja": "おそい"
+ },
+ "Speak": {
+  "de": "Sprechen",
+  "fr": "Parler",
+  "es": "Hablar",
+  "it": "Parlare",
+  "ru": "Говорить",
+  "uk": "Говорити",
+  "ko": "말하기",
+  "ja": "はなす"
+ },
+ "Starts": {
+  "de": "Startet",
+  "fr": "Début",
+  "es": "Empieza",
+  "it": "Inizia",
+  "ru": "Начало",
+  "uk": "Початок",
+  "ko": "시작 조건",
+  "ja": "はじまり"
+ },
+ "Starts after talking to this person. Click another person to change it.": {
+  "de": "Startet nach dem Gespräch mit dieser Figur. Klick eine andere an, um das zu ändern.",
+  "fr": "Commence après avoir parlé à ce personnage. Cliquez-en un autre pour changer.",
+  "es": "Empieza tras hablar con este personaje. Haz clic en otro para cambiarlo.",
+  "it": "Inizia dopo aver parlato con questo personaggio. Clicca un altro per cambiare.",
+  "ru": "Начинается после разговора с этим персонажем. Кликните другого, чтобы сменить.",
+  "uk": "Починається після розмови з цим персонажем. Клікніть іншого, щоб змінити.",
+  "ko": "이 인물과 이야기한 뒤 시작합니다. 바꾸려면 다른 인물을 클릭하세요.",
+  "ja": "このひとと はなすと はじまる。ほかの ひとを クリックで へんこう。"
+ },
+ "Starts as soon as {hero} is in the room. Drag an area on the floor or click a person to start it there instead.": {
+  "de": "Startet, sobald {hero} im Raum ist. Zieh eine Fläche auf dem Boden oder klick eine Figur an, um sie dort zu starten.",
+  "fr": "Commence dès que {hero} est dans la salle. Tracez une zone au sol ou cliquez un personnage pour la lancer là.",
+  "es": "Empieza en cuanto {hero} está en la sala. Arrastra una zona en el suelo o haz clic en un personaje para iniciarla allí.",
+  "it": "Inizia appena {hero} è nella stanza. Trascina una zona a terra o clicca un personaggio per avviarla lì.",
+  "ru": "Начинается, как только {hero} в комнате. Протяните зону на полу или кликните персонажа, чтобы начать там.",
+  "uk": "Починається, щойно {hero} у кімнаті. Протягніть зону на підлозі або клікніть персонажа, щоб почати там.",
+  "ko": "{hero}이(가) 방에 들어오면 시작합니다. 바닥에 구역을 끌거나 인물을 클릭하면 그곳에서 시작합니다.",
+  "ja": "{hero}が へやに はいると はじまる。ゆかに エリアを かくか ひとを クリックすると そこで はじまる。"
+ },
+ "Starts only from a trigger area or a floor switch with the action 'Play scene' (category Triggers).": {
+  "de": "Startet nur über eine Auslösefläche oder einen Bodenschalter mit der Aktion 'Sequenz starten' (Kategorie Auslöser).",
+  "fr": "Commence seulement par une zone ou un interrupteur au sol avec l'action 'Jouer une scène' (catégorie Déclencheurs).",
+  "es": "Empieza solo con una zona o un interruptor de suelo con la acción 'Iniciar escena' (categoría Activadores).",
+  "it": "Inizia solo da una zona o un interruttore a terra con l'azione 'Avvia scena' (categoria Trigger).",
+  "ru": "Начинается только от зоны или напольного переключателя с действием 'Начать сцену' (категория триггеров).",
+  "uk": "Починається лише від зони або підлогового перемикача з дією 'Почати сцену' (категорія тригерів).",
+  "ko": "'장면 재생' 동작이 있는 구역이나 바닥 스위치로만 시작합니다 (트리거 분류).",
+  "ja": "'シーンを さいせい'の エリアか ゆかスイッチだけで はじまる (カテゴリー「トリガー」)。"
+ },
+ "Starts when every enemy of the room is defeated.": {
+  "de": "Startet, wenn alle Gegner des Raums besiegt sind.",
+  "fr": "Commence quand tous les ennemis de la salle sont vaincus.",
+  "es": "Empieza al derrotar a todos los enemigos de la sala.",
+  "it": "Inizia quando tutti i nemici della stanza sono sconfitti.",
+  "ru": "Начинается, когда все враги комнаты побеждены.",
+  "uk": "Починається, коли всіх ворогів кімнати переможено.",
+  "ko": "방의 적을 모두 쓰러뜨리면 시작합니다.",
+  "ja": "へやの てきを ぜんぶ たおすと はじまる。"
+ },
+ "Starts when {hero} steps on the blue area. Drag a rectangle on the floor to move it.": {
+  "de": "Startet, wenn {hero} die blaue Fläche betritt. Zieh ein Rechteck auf dem Boden, um sie zu verlegen.",
+  "fr": "Commence quand {hero} marche sur la zone bleue. Tracez un rectangle au sol pour la déplacer.",
+  "es": "Empieza cuando {hero} pisa la zona azul. Arrastra un rectángulo en el suelo para moverla.",
+  "it": "Inizia quando {hero} calpesta la zona blu. Trascina un rettangolo a terra per spostarla.",
+  "ru": "Начинается, когда {hero} ступает на синюю зону. Протяните прямоугольник на полу, чтобы её перенести.",
+  "uk": "Починається, коли {hero} ступає на синю зону. Протягніть прямокутник на підлозі, щоб її перенести.",
+  "ko": "{hero}이(가) 파란 구역을 밟으면 시작합니다. 바닥에 사각형을 끌면 옮겨집니다.",
+  "ja": "{hero}が あおい エリアを ふむと はじまる。ゆかに しかくを かくと うごかせる。"
+ },
+ "Step deleted.": {
+  "de": "Schritt gelöscht.",
+  "fr": "Étape supprimée.",
+  "es": "Paso borrado.",
+  "it": "Passo eliminato.",
+  "ru": "Шаг удалён.",
+  "uk": "Крок видалено.",
+  "ko": "단계 삭제됨.",
+  "ja": "ステップを けした。"
+ },
+ "Talking to": {
+  "de": "Gespräch mit",
+  "fr": "En parlant à",
+  "es": "Al hablar con",
+  "it": "Parlando con",
+  "ru": "Разговор с",
+  "uk": "Розмова з",
+  "ko": "대화하면",
+  "ja": "はなすと"
+ },
+ "The room of this step is not there any more.": {
+  "de": "Der Raum dieses Schritts ist nicht mehr da.",
+  "fr": "La salle de cette étape n'existe plus.",
+  "es": "La sala de este paso ya no existe.",
+  "it": "La stanza di questo passo non c'è più.",
+  "ru": "Комнаты этого шага больше нет.",
+  "uk": "Кімнати цього кроку більше немає.",
+  "ko": "이 단계의 방이 더 이상 없습니다.",
+  "ja": "この ステップの へやは もう ない。"
+ },
+ "The scene goes on in this room. Click the cell where {hero} arrives.": {
+  "de": "Die Sequenz geht in diesem Raum weiter. Klick das Feld, auf dem {hero} ankommt.",
+  "fr": "La scène continue dans cette salle. Cliquez la case où {hero} arrive.",
+  "es": "La escena sigue en esta sala. Haz clic en la casilla adonde llega {hero}.",
+  "it": "La scena continua in questa stanza. Clicca la casella dove arriva {hero}.",
+  "ru": "Сцена продолжается в этой комнате. Кликните клетку, где появится {hero}.",
+  "uk": "Сцена триває в цій кімнаті. Клікніть клітинку, де з'явиться {hero}.",
+  "ko": "장면이 이 방에서 이어집니다. {hero}이(가) 도착할 칸을 클릭하세요.",
+  "ja": "シーンは このへやで つづく。{hero}が つく マスを クリック。"
+ },
+ "The scene starts after talking to this person.": {
+  "de": "Die Sequenz startet nach dem Gespräch mit dieser Figur.",
+  "fr": "La scène commence après avoir parlé à ce personnage.",
+  "es": "La escena empieza tras hablar con este personaje.",
+  "it": "La scena inizia dopo aver parlato con questo personaggio.",
+  "ru": "Сцена начнётся после разговора с этим персонажем.",
+  "uk": "Сцена почнеться після розмови з цим персонажем.",
+  "ko": "이 인물과 이야기한 뒤 장면이 시작됩니다.",
+  "ja": "このひとと はなすと シーンが はじまる。"
+ },
+ "The scene starts when %s steps on the blue area.": {
+  "de": "Die Sequenz startet, wenn %s die blaue Fläche betritt.",
+  "fr": "La scène commence quand %s marche sur la zone bleue.",
+  "es": "La escena empieza cuando %s pisa la zona azul.",
+  "it": "La scena inizia quando %s calpesta la zona blu.",
+  "ru": "Сцена начнётся, когда %s ступит на синюю зону.",
+  "uk": "Сцена почнеться, коли %s ступить на синю зону.",
+  "ko": "%s이(가) 파란 구역을 밟으면 장면이 시작됩니다.",
+  "ja": "%sが あおい エリアを ふむと シーンが はじまる。"
+ },
+ "There is no floor.": {
+  "de": "Dort ist kein Boden.",
+  "fr": "Il n'y a pas de sol.",
+  "es": "Ahí no hay suelo.",
+  "it": "Lì non c'è pavimento.",
+  "ru": "Там нет пола.",
+  "uk": "Там немає підлоги.",
+  "ko": "바닥이 없습니다.",
+  "ja": "ゆかが ない。"
+ },
+ "This person is now hidden until this step (see 'Is there' in their window).": {
+  "de": "Diese Figur ist jetzt bis zu diesem Schritt versteckt (siehe 'Ist da' in ihrem Fenster).",
+  "fr": "Ce personnage est maintenant caché jusqu'à cette étape (voir 'Présent' dans sa fenêtre).",
+  "es": "Este personaje queda oculto hasta este paso (ver 'Está' en su ventana).",
+  "it": "Questo personaggio ora è nascosto fino a questo passo (vedi 'Presente' nella sua finestra).",
+  "ru": "Персонаж теперь скрыт до этого шага (см. 'Здесь' в его окне).",
+  "uk": "Персонаж тепер прихований до цього кроку (див. 'Тут' у його вікні).",
+  "ko": "이 인물은 이제 이 단계까지 숨겨집니다 (인물 창의 '있음' 참고).",
+  "ja": "このひとは このステップまで かくれる (ウィンドウの 'いるとき'を みよ)。"
+ },
+ "This scene has no steps yet.": {
+  "de": "Diese Sequenz hat noch keine Schritte.",
+  "fr": "Cette scène n'a pas encore d'étapes.",
+  "es": "Esta escena aún no tiene pasos.",
+  "it": "Questa scena non ha ancora passi.",
+  "ru": "В этой сцене ещё нет шагов.",
+  "uk": "У цій сцені ще немає кроків.",
+  "ko": "이 장면에는 아직 단계가 없습니다.",
+  "ja": "このシーンには まだ ステップが ない。"
+ },
+ "Turn": {
+  "de": "Drehen",
+  "fr": "Se tourner",
+  "es": "Girarse",
+  "it": "Girarsi",
+  "ru": "Повернуться",
+  "uk": "Повернутися",
+  "ko": "돌아서기",
+  "ja": "むきを かえる"
+ },
+ "Turns a switch on or off: exits, chests and people can wait for it.": {
+  "de": "Schaltet einen Schalter an oder aus: Ausgänge, Truhen und Figuren können darauf warten.",
+  "fr": "Active ou désactive un interrupteur : sorties, coffres et personnages peuvent l'attendre.",
+  "es": "Activa o desactiva un interruptor: salidas, cofres y personajes pueden esperarlo.",
+  "it": "Accende o spegne un interruttore: uscite, forzieri e personaggi possono aspettarlo.",
+  "ru": "Включает или выключает переключатель: его могут ждать выходы, сундуки и персонажи.",
+  "uk": "Вмикає або вимикає перемикач: на нього можуть чекати виходи, скрині та персонажі.",
+  "ko": "스위치를 켜거나 끕니다: 출구, 상자, 인물이 이를 기다릴 수 있습니다.",
+  "ja": "スイッチを オン / オフ: でぐち、たからばこ、ひとが それを まてる。"
+ },
+ "Usual": {
+  "de": "Normal",
+  "fr": "Normale",
+  "es": "Normal",
+  "it": "Normale",
+  "ru": "Обычно",
+  "uk": "Звичайно",
+  "ko": "보통",
+  "ja": "ふつう"
+ },
+ "Vanish": {
+  "de": "Verschwinden",
+  "fr": "Disparaître",
+  "es": "Desaparecer",
+  "it": "Sparire",
+  "ru": "Исчезнуть",
+  "uk": "Зникнути",
+  "ko": "사라지기",
+  "ja": "きえる"
+ },
+ "Walk": {
+  "de": "Gehen",
+  "fr": "Marcher",
+  "es": "Caminar",
+  "it": "Camminare",
+  "ru": "Идти",
+  "uk": "Іти",
+  "ko": "걷기",
+  "ja": "あるく"
+ },
+ "When a scene shows it": {
+  "de": "Wenn eine Sequenz sie zeigt",
+  "fr": "Quand une scène le montre",
+  "es": "Cuando una escena lo muestra",
+  "it": "Quando una scena lo mostra",
+  "ru": "Когда покажет сцена",
+  "uk": "Коли покаже сцена",
+  "ko": "장면이 보여 줄 때",
+  "ja": "シーンで でてから"
+ },
+ "When there": {
+  "de": "Nach Ankunft",
+  "fr": "Une fois arrivé",
+  "es": "Al llegar",
+  "it": "All'arrivo",
+  "ru": "По прибытии",
+  "uk": "Після прибуття",
+  "ko": "도착한 뒤",
+  "ja": "ついてから"
+ },
+ "Where": {
+  "de": "Wo",
+  "fr": "Où",
+  "es": "Dónde",
+  "it": "Dove",
+  "ru": "Где",
+  "uk": "Де",
+  "ko": "어디",
+  "ja": "どこ"
+ },
+ "Who": {
+  "de": "Wer",
+  "fr": "Qui",
+  "es": "Quién",
+  "it": "Chi",
+  "ru": "Кто",
+  "uk": "Хто",
+  "ko": "누구",
+  "ja": "だれ"
+ },
+ "Sequence": {
+  "de": "Sequenz",
+  "fr": "Scène",
+  "es": "Escena",
+  "it": "Scena",
+  "ru": "Сцена",
+  "uk": "Сцена",
+  "ko": "장면",
+  "ja": "シーン"
+ },
+ "Step": {
+  "de": "Schritt",
+  "fr": "Étape",
+  "es": "Paso",
+  "it": "Passo",
+  "ru": "Шаг",
+  "uk": "Крок",
+  "ko": "단계",
+  "ja": "ステップ"
  }
 }
