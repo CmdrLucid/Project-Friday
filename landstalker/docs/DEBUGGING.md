@@ -2986,6 +2986,12 @@ A profile render exposed daylight under Lara's old separate nose. Both bridges n
 
 Godot 4.7.2 loaded both installed files headless via GLTFDocument. Sampled each clip at four times and checked the head transform. Lara has 26,340 triangles and 2 clips. Nigel has 84,787 triangles and 21 clips. The rebuild from the two input files at 002a3c0d matched both approved GLBs byte for byte. All 745 game model paths matched the local installation.
 
+## 2026-12-29 Scenes: fade, sounds, skipping (Deck; scripted runs; NOT played)
+- Any sound from our code: number in d0, then the game's own trap #0 at RestoreBGM_SoundTrap `$00085E` (inline word $FFFF = from d0): `lk_fo_snd(0x000860)`. Jingles ($05 .. $0F) replace the music: RestoreBGM `$000852` after their length.
+- An open text ends at once: write the control word 0xFFFB (WaitInput) + 0xFFFF at `lk_lg_pos` of our page, then press C.
+- Overlays (fade) are not in LANDSTALKER_SHOT: use `LANDSTALKER_WINSHOT=a-b,c` + `LANDSTALKER_WINSHOT_DIR` (window picture, BMP). Sounds: `LANDSTALKER_SNDTRACE`, lines `M .. 1FFF <number>`.
+- RAM of two runs of the same build differs in `$FF10A2..A5` (run number): not a regression (`reg.sh`).
+
 ## 2026-12-28 Room editor scenes (Deck; scripted editor, dummy-video game runs; NOT played)
 - Scripted cutscene pad: `$FF12DE` = direction << 8 | $FE keeps ProcessControlScript `$001788` playing that direction until it is changed; our pass runs after it and writes `$FF0F8E` too, so the change acts in the same pass. Any other low byte = the game itself plays (door walk): hands off.
 - Test aids: `pr.py run(...)` with a `scenes` folder beside the room files; log lines `ownscene: ...` name every step with its frame. A scene played from the editor: `LANDSTALKER_WSOPEN=1050` + `LANDSTALKER_RESCRIPT=...;START` inside a running test game (`spiel.py`).

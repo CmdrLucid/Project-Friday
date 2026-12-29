@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""SCENES (cutscenes) in own rooms (LK_OWNSCENE v1, 2026-12-28, user: 'a way to play cutscenes as in the original: characters speak, walk given ways at a given moment of the
+"""SCENES (cutscenes) in own rooms (LK_OWNSCENE v2, 2026-12-28, user: 'a way to play cutscenes as in the original: characters speak, walk given ways at a given moment of the
 sequence script, e.g. after text xy; a sequence must work over several rooms as in the original').
+v2 (2026-12-29, user: 'bau die drei'): fade to black / white and back, sounds, skipping (START held 0.75 s).
 A scene = one file <rooms>/scenes/scene_<n>.json (written by the room editor):
   {"scene": n, "name": "...", "once": true, "mark": m, "steps": [ ... ]}      once + mark = plays one time per save (bit m of the $FF10A6.. pool, set when it starts)
 steps run one after the other; a step with "with_next": true does not wait for its end (the next one starts at the same time):
@@ -12,6 +13,10 @@ steps run one after the other; a step with "with_next": true does not wait for i
   {"do": "show" | "hide", "who": W[, "at": [x, y]]}                      a figure appears / goes; W = hero: Nigel unseen (the camera stays with him)
   {"do": "switch", "switch": n, "on": true | false}
   {"do": "music", "music": id}
+  {"do": "fade", "to": "black" | "white" | "clear", "frames": n}         the whole picture, a text box stays readable; what is still dark at the end of the scene comes back by itself
+  {"do": "sound", "sound": id}                                           a sound effect of the game ($41..$7A) or a jingle (the music pauses and goes on after it); does not wait
+"skip": false beside "once" = this scene cannot be skipped (default: START held skips it: the picture goes black, the rest is DONE at once - everybody stands where they would have
+ended, switches, last music, the last room - no text, no sound; trigger areas on the ways left out do not fire).
 W = "hero" or the "id" of a figure of the room the scene is in at that moment.  Cells = the room's editor cells.
 Started by its own "start": {"room": r, "when": "enter" | "area" | "talk" | "cleared" | "none"[, "area": [x0, y0, x1, y1]][, "who": figure id]} (every scene file is looked at
 when a room is entered) or by a trigger area / floor switch action "scene" (tools/patch_ownfoe.py lk_fo_acts).  The editor's 'Play' = lk_sc_force (once does not count).
@@ -22,7 +27,7 @@ Figures a scene moved stay where it left them until the room is entered again (t
 Inert outside own rooms.  Needs patch_ownroom.py, patch_ownfoe.py, patch_ownfig.py first.  Idempotent.  usage: patch_ownscene.py path/to/genrecomp"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_OWNSCENE v1"
+VER = "LK_OWNSCENE v2"
 p = os.path.join(root, "src/func_table.c")
 s = open(p).read()
 if VER not in s:
@@ -31,13 +36,42 @@ if VER not in s:
     s = s.replace("lk_of_install(); }   /* LK_OWNFIG", "lk_of_install(); } { extern void lk_sc_install(void); lk_sc_install(); }   /* " + VER + " */   /* LK_OWNFIG", 1)
     assert "lk_sc_install(); }" in s, "func_table.c: lk_of_install line not found"
     s += r'''
-/* ---- LK_OWNSCENE v1: scenes in own rooms (tools/patch_ownscene.py) ---- */
-enum { LK_SC_WALK = 1, LK_SC_FACE, LK_SC_SAY, LK_SC_WAIT, LK_SC_ROOM, LK_SC_SHOW, LK_SC_HIDE, LK_SC_SWITCH, LK_SC_MUSIC };
+/* ---- LK_OWNSCENE v2: scenes in own rooms (tools/patch_ownscene.py) ---- */
+enum { LK_SC_WALK = 1, LK_SC_FACE, LK_SC_SAY, LK_SC_WAIT, LK_SC_ROOM, LK_SC_SHOW, LK_SC_HIDE, LK_SC_SWITCH, LK_SC_MUSIC, LK_SC_FADE, LK_SC_SOUND };
 #define LK_SC_MAX 256
 typedef struct { int op, who, npt, spd, dir, at, par, n, on, x, y, npage; int16_t pt[16][2]; char *page[LKR_PAGES]; } lk_sc_step;   /* who / at: 0 = the hero, > 0 = figure id, -1 = none; x, y: file cell (-1 none) */
 static lk_sc_step *lk_sc_s; static int lk_sc_n, lk_sc_pc = -1, lk_sc_run, lk_sc_num, lk_sc_sub, lk_sc_pend, lk_sc_room, lk_sc_bk[3];
 static int16_t lk_sc_hp[512][2]; static int lk_sc_hn, lk_sc_hi, lk_sc_hst, lk_sc_hlx, lk_sc_hly;   /* the hero's way (file cells) */
 static gen_func_t lk_sc_o_loop, lk_sc_o_setz;
+static int lk_sc_from, lk_sc_fromroom, lk_sc_canskip, lk_sc_skip, lk_sc_saying, lk_sc_skipw; static long lk_sc_jend;   /* v2: the step and room skipping began at; this scene may be skipped, it is being skipped, a text box of the scene is open; frame at which the music comes back after a jingle */
+/* v2: the fade = a veil drawn over the finished picture (platform_sdl.c lk_sc_veildraw), level 0..255, grey 0 black / 255 white */
+static int lk_sc_v0, lk_sc_v1, lk_sc_g0, lk_sc_g1; static long lk_sc_vt, lk_sc_vd;
+static int lk_sc_vmix(int a, int b) { const long f = platform_frame_number() - lk_sc_vt; return lk_sc_vd <= 0 || f >= lk_sc_vd || f < 0 ? b : a + (int)((b - a) * f / lk_sc_vd); }
+static int lk_sc_vnow(void) { return lk_sc_vmix(lk_sc_v0, lk_sc_v1); }
+static void lk_sc_veilto(int lev, int grey, int frames) { const int v = lk_sc_vnow(), g = v ? lk_sc_vmix(lk_sc_g0, lk_sc_g1) : grey; lk_sc_v0 = v; lk_sc_g0 = g; lk_sc_v1 = lev; lk_sc_g1 = lev ? grey : g; lk_sc_vt = platform_frame_number(); lk_sc_vd = frames; }
+int lk_sc_veil(int *grey, int *box) {   /* every presented frame: how opaque (0 = nothing); box: leave the text box free */
+  static long bf = -1; int own;
+  if (!lk_sc_v1 && !lk_sc_vnow()) return 0;
+  own = lk_or_get(lk_or_cur()) != NULL; if (lk_sc_v1 && (lk_sc_pc < 0 || !own)) lk_sc_veilto(0, 0, 20);   /* no scene any more (ended, another game loaded): never stay dark */
+  if (bus_read8(0xFF0FC5u) != 0xA0 || lk_sc_skip) bf = -1; else if (bf < 0) bf = platform_frame_number();   /* g_HIntLine $A0: the text box is up; one frame later it is in the picture, too */
+  *box = bf >= 0 && platform_frame_number() > bf + 1; *grey = lk_sc_vmix(lk_sc_g0, lk_sc_g1); return lk_sc_vnow(); }
+int lk_sc_dark(void) { return lk_sc_vnow() >= 250; }   /* patch_modernhud.py: nothing of the HUD on the text box */
+int lk_sc_skipnow(void) { return lk_sc_skip; }   /* lk_of_say: no further page */
+int lk_sc_takes_start(void) { return lk_sc_pc >= 0 && lk_sc_canskip && !lk_or_veiling; }   /* lk_or_starthold: START belongs to the scene */
+int lk_sc_pad(int start) {   /* input.c, every read of the pad: 1 = START is not the game's, 2 = press the button that closes a text box */
+  static long t0 = -1, say = -1; static int armed, mask, run; const long f = platform_frame_number(); extern void lk_osd_say(const char *t);
+  if (lk_sc_pc < 0 || lk_or_veiling) { t0 = -1; armed = 0; if (!start) mask = 0; return mask && start ? 1 : 0; }   /* (START that skipped the scene opens no menu until it was let go) */
+  mask = 1; if (run != lk_sc_run) { run = lk_sc_run; armed = 0; t0 = -1; }
+  if (!start) { armed = 1; t0 = -1; }
+  else if (armed && lk_sc_canskip && !lk_sc_skip) { if (t0 < 0) t0 = f;
+    if (f - t0 >= 5 && (say < 0 || f - say >= 30 || f < say)) { say = f; lk_osd_say("HOLD START: SKIP"); }
+    if (f - t0 >= 45) { t0 = -1; lk_sc_skip = 1; lk_sc_skipw = 0; lk_sc_from = -1; lk_sc_veilto(255, lk_sc_vnow() ? lk_sc_g1 : 0, 8); printf("ownscene: frame %ld: scene %d is skipped\n", f, lk_sc_num); fflush(stdout);
+      if (lk_sc_saying && lk_lg_cur == &lk_of_str && lk_lg_pos + 2 < lk_of_str.n) { uint8_t *w = lk_of_w + 2 * lk_lg_pos; w[0] = 0xFF; w[1] = 0xFB; w[2] = w[3] = 0xFF; } } }   /* the rest of the page: WaitInput + end */
+  return lk_sc_skip && lk_sc_saying && f % 8 >= 4 ? 3 : 1; }
+static void lk_sc_sound(int num) {   /* the game's own trap #0 with the number in d0 (RestoreBGM_SoundTrap $00085E, inline word $FFFF) */
+  static const short J[][2] = { { 0x05, 196 }, { 0x06, 527 }, { 0x07, 221 }, { 0x08, 389 }, { 0x0B, 1524 }, { 0x0C, 631 }, { 0x0F, 124 } }; M68kContext sv = g_m68k; int k, ok = num >= 0x41 && num <= 0x7A;   /* the jingles' lengths in 1/100 s (tools/modws/modws.c lk_ws_sfx) */
+  for (k = 0; k < 7; k++) if (J[k][0] == num) { ok = 1; lk_sc_jend = platform_frame_number() + J[k][1] * 6 / 10 + 6; }
+  if (!ok) return; g_m68k.d[0] = (g_m68k.d[0] & 0xFFFF0000u) | (uint32_t)num; lk_fo_snd(0x000860u); g_m68k = sv; }
 int lk_sc_on(void) { return lk_sc_pc >= 0 || lk_sc_pend > 0; }
 void lk_sc_start(int n) { if (n > 0 && !lk_sc_on()) lk_sc_pend = n; }
 static void lk_sc_free(void) { int i, k; for (i = 0; i < lk_sc_n; i++) for (k = 0; k < lk_sc_s[i].npage; k++) free(lk_sc_s[i].page[k]); free(lk_sc_s); lk_sc_s = NULL; lk_sc_n = 0; lk_sc_pc = -1; }
@@ -70,18 +104,20 @@ static void lk_sc_look(int rm) {   /* once per pass: does a scene start here now
     if (lk_sc_done(i)) continue;
     if (in || (lk_sc_st[i].when == 1 && lk_sc_age > 2) || (lk_sc_st[i].when == 4 && lk_sc_seen && !lk_fo_hold && lk_fo_live() == 0)) { lk_sc_st[i].fired = 1; lk_sc_start(lk_sc_st[i].num); } } }
 static int lk_sc_load(int num, int force) {   /* 1 = loaded, its steps wait */
-  static const struct { const char *n; int op; } O[] = { { "walk", LK_SC_WALK }, { "face", LK_SC_FACE }, { "say", LK_SC_SAY }, { "wait", LK_SC_WAIT }, { "room", LK_SC_ROOM }, { "show", LK_SC_SHOW }, { "hide", LK_SC_HIDE }, { "switch", LK_SC_SWITCH }, { "music", LK_SC_MUSIC } };
+  static const struct { const char *n; int op; } O[] = { { "walk", LK_SC_WALK }, { "face", LK_SC_FACE }, { "say", LK_SC_SAY }, { "wait", LK_SC_WAIT }, { "room", LK_SC_ROOM }, { "show", LK_SC_SHOW }, { "hide", LK_SC_HIDE }, { "switch", LK_SC_SWITCH }, { "music", LK_SC_MUSIC }, { "fade", LK_SC_FADE }, { "sound", LK_SC_SOUND } };
   char *txt; lkj *J, *e, *q; int k, mark;
   if (!(J = lk_sc_file(num, &txt))) { free(txt); printf("ownscene: scene %d: no file in %s/scenes\n", num, lk_or_dir); fflush(stdout); return 0; } mark = lk_sc_int(J, "mark", -1);
   if ((q = lkj_get(J, "once")) && q->t == 5 && mark >= 0 && mark < 208) { if (lk_fo_cbit(mark) && !force) { printf("ownscene: scene %d was played before (mark %d)\n", num, mark); fflush(stdout); lkj_free(J); free(txt); return 0; } lk_fo_swset(mark, 1); }
   lk_sc_free(); lk_sc_s = (lk_sc_step *)calloc(LK_SC_MAX, sizeof *lk_sc_s); if (!lk_sc_s) { lkj_free(J); free(txt); return 0; }
+  q = lkj_get(J, "skip"); lk_sc_canskip = !(q && q->t == 6); lk_sc_skip = 0;
   for (e = (q = lkj_get(J, "steps")) && q->t == 3 ? q->v : NULL; e && lk_sc_n < LK_SC_MAX; e = e->next) { lk_sc_step *S = &lk_sc_s[lk_sc_n]; const lkj *d = lkj_get(e, "do"), *a = lkj_get(e, "at"), *pa = lkj_get(e, "path"), *pe;
     memset(S, 0, sizeof *S); for (k = 0; k < (int)(sizeof O / sizeof O[0]); k++) if (d && d->s && !strcmp(d->s, O[k].n)) S->op = O[k].op;
     if (!S->op) { printf("ownscene: scene %d: step '%s' unknown, left out\n", num, d && d->s ? d->s : "?"); continue; }   /* (a newer file in an older game) */
     S->who = lk_sc_who(e, "who", 0); S->dir = lk_sc_int(e, "dir", -1); S->at = a && a->t != 3 ? lk_sc_who(e, "at", -1) : -1; S->x = a && a->t == 3 ? lkj_i(a, 0, -1) : -1; S->y = a && a->t == 3 ? lkj_i(a, 1, -1) : -1;
     { const lkj *w = lkj_get(e, "with_next"); S->par = w && w->t == 5; } { const lkj *w = lkj_get(e, "on"); S->on = !(w && w->t == 6); }
     { const int v = lk_sc_int(e, "speed", 0); S->spd = v >= 4 ? 4 : v >= 2 ? 2 : v == 1 ? 1 : 0; }   /* 0 = the figure's own */
-    S->n = S->op == LK_SC_WAIT ? lk_sc_int(e, "frames", 60) : S->op == LK_SC_ROOM ? lk_sc_int(e, "to", 0) : S->op == LK_SC_SWITCH ? lk_sc_int(e, "switch", -1) : S->op == LK_SC_MUSIC ? lk_sc_int(e, "music", 0) : 0;
+    S->n = S->op == LK_SC_WAIT ? lk_sc_int(e, "frames", 60) : S->op == LK_SC_ROOM ? lk_sc_int(e, "to", 0) : S->op == LK_SC_SWITCH ? lk_sc_int(e, "switch", -1) : S->op == LK_SC_MUSIC ? lk_sc_int(e, "music", 0) : S->op == LK_SC_FADE ? lk_sc_int(e, "frames", 30) : S->op == LK_SC_SOUND ? lk_sc_int(e, "sound", 0) : 0;
+    if (S->op == LK_SC_FADE) { const lkj *w = lkj_get(e, "to"); S->on = w && w->s && !strcmp(w->s, "white") ? 2 : w && w->s && !strcmp(w->s, "clear") ? 0 : 1; if (S->n < 1) S->n = 1; }
     for (pe = pa && pa->t == 3 ? pa->v : NULL; pe && S->npt < 16; pe = pe->next) { S->pt[S->npt][0] = (int16_t)lkj_i(pe, 0, 0); S->pt[S->npt++][1] = (int16_t)lkj_i(pe, 1, 0); }
     if (S->op == LK_SC_SAY) S->npage = lkr_tpages(e, S->page);
     lk_sc_n++; }
@@ -149,7 +185,7 @@ static int lk_sc_do(lk_sc_step *S) {   /* 1 = done (or runs on beside the next s
     if (F) { F->face = d; F->sct = lk_sc_run; lk_of_paint(o); } else { M68kContext sv = g_m68k; bus_write8(0xFF5404u, (uint8_t)((bus_read8(0xFF5404u) & 0x3F) | (d << 6))); g_m68k.a[5] = 0xFF5400u; func_table_jsr(0x017F0Au, 0x0248B2u); g_m68k = sv; }   /* UpdateEntityFacingAnim */
     return 1; }
   case LK_SC_SAY: if (lk_sc_anybusy()) { lk_sc_sub = 1; return 0; } if (lk_sc_sub < 5) return 0;   /* everybody has arrived and stands */
-    if (S->npage) lk_of_say(S->page, S->npage); return 1;
+    if (S->npage) { lk_sc_saying = 1; lk_of_say(S->page, S->npage); lk_sc_saying = 0; } return 1;
   case LK_SC_WAIT: return S->par || lk_sc_sub > S->n;
   case LK_SC_ROOM: { int to = S->n, x = S->x + 12, y = S->y + 12; if (lk_sc_anybusy()) { lk_sc_sub = 1; return 0; }
     if (to <= 0) { to = lk_sc_bk[0]; x = lk_sc_bk[1]; y = lk_sc_bk[2]; }
@@ -166,17 +202,52 @@ static int lk_sc_do(lk_sc_step *S) {   /* 1 = done (or runs on beside the next s
     if (!hide) { if (S->x >= 0 && S->y >= 0 && S->x < 62 && S->y < 62) { F->x = S->x; F->y = S->y; } if (S->dir >= 0 && S->dir < 4) F->face = S->dir; F->h = F->h2 = (o->base[(F->y + 12) * 74 + F->x + 12] >> 8) & 15; F->wz = 16 * F->h; F->wf = 0; lk_of_put(o, F, F->x, F->y, 1); }
     F->wx = (F->x + 12) * 16 + 8; F->wy = (F->y + 12) * 16 + 8; lk_of_paint(o); return 1; }
   case LK_SC_SWITCH: lk_fo_swset(S->n, S->on); return 1;
-  case LK_SC_MUSIC: if (S->n > 0 && S->n <= 0x2F) { M68kContext sv = g_m68k; extern int lk_musmod_roomsong(const char *path, int num); lk_musmod_roomsong(NULL, 0); bus_write8(0xFF1156u, (uint8_t)S->n); func_table_jsr(0x000852u, 0x0029E8u); g_m68k = sv; } return 1;
+  case LK_SC_FADE: if (first) lk_sc_veilto(S->on ? 255 : 0, S->on == 2 ? 255 : 0, S->n); return S->par || lk_sc_sub > S->n;
+  case LK_SC_SOUND: lk_sc_sound(S->n); return 1;
+  case LK_SC_MUSIC: lk_sc_jend = 0; if (S->n > 0 && S->n <= 0x2F) { M68kContext sv = g_m68k; extern int lk_musmod_roomsong(const char *path, int num); lk_musmod_roomsong(NULL, 0); bus_write8(0xFF1156u, (uint8_t)S->n); func_table_jsr(0x000852u, 0x0029E8u); g_m68k = sv; } return 1;
   }
   return 1;
 }
+/* v2: the rest of the scene at once (behind the black picture) */
+static void lk_sc_putat(int who, int x, int y, int dir) {   /* stands there, as if arrived */
+  lk_of_t *o = lk_sc_figs(); lk_of_fig *F = who > 0 ? lk_sc_fig(who) : NULL;
+  if (who == 0) { lk_sc_hn = lk_sc_hi = 0; lk_sc_heroset(x + 12, y + 12); if (dir >= 0) { lk_sc_step t; memset(&t, 0, sizeof t); t.op = LK_SC_FACE; t.dir = dir; t.at = -1; lk_sc_sub = -1; lk_sc_do(&t); } return; }
+  if (!F || x < 0 || y < 0 || x >= 62 || y >= 62) return;
+  if (!F->hid) { lk_of_put(o, F, F->x, F->y, 0); if (F->tx >= 0) lk_of_put(o, F, F->tx, F->ty, 0); }
+  F->tx = F->ty = -1; F->scn = F->sci = 0; F->sct = lk_sc_run; F->x = x; F->y = y; if (dir >= 0) F->face = dir;
+  F->h = F->h2 = (o->base[(y + 12) * 74 + x + 12] >> 8) & 15; F->wz = 16 * F->h; F->wf = 0; if (!F->hid) lk_of_put(o, F, x, y, 1);
+  F->wx = (x + 12) * 16 + 8; F->wy = (y + 12) * 16 + 8; lk_of_paint(o); }
+static int lk_sc_lastdir(int x0, int y0, int16_t (*w)[2], int n) { const int ax = n > 1 ? w[n - 2][0] : x0, ay = n > 1 ? w[n - 2][1] : y0, dx = n ? w[n - 1][0] - ax : 0, dy = n ? w[n - 1][1] - ay : 0; return dx > 0 ? 1 : dx < 0 ? 3 : dy > 0 ? 2 : dy < 0 ? 0 : -1; }   /* looks the way it came */
+static int lk_sc_rmok(const lk_sc_step *S) { return S->op == LK_SC_ROOM && (S->n <= 0 || lk_or_get(S->n) || lk_or_find(S->n)); }
+static void lk_sc_fast(void) {   /* only the last room is entered (one room change; the next pass goes on here).  Figures the scene moved stay moved until its end, also in a room it comes back to: after the
+     room change the steps left out that played in THIS room are done for its figures, too */
+  static int16_t w[512][2]; int i, k, last = -1, mus = -1, rm; lk_of_t *o = lk_sc_figs();
+  if (lk_sc_from < 0) { lk_sc_from = lk_sc_pc; lk_sc_fromroom = lk_or_cur(); }
+  for (i = lk_sc_pc; i < lk_sc_n; i++) { if (lk_sc_rmok(&lk_sc_s[i])) last = i; if (lk_sc_s[i].op == LK_SC_MUSIC) mus = i; }
+  if (last < 0 && lk_sc_hi < lk_sc_hn) lk_sc_putat(0, lk_sc_hp[lk_sc_hn - 1][0], lk_sc_hp[lk_sc_hn - 1][1], lk_sc_hn > 1 ? lk_sc_lastdir(0, 0, lk_sc_hp, lk_sc_hn) : -1);   /* who is still on the way */
+  lk_sc_hn = lk_sc_hi = 0;
+  if (o) for (i = 0; i < o->n; i++) { lk_of_fig *F = &o->f[i]; if (F->sct != lk_sc_run || F->hid) continue; if (F->sci < F->scn) lk_sc_putat(F->id, F->sc[F->scn - 1][0], F->sc[F->scn - 1][1], lk_sc_lastdir(F->x, F->y, F->sc, F->scn)); else if (F->tx >= 0) lk_sc_putat(F->id, F->tx, F->ty, -1); }
+  if (last >= 0) {
+    for (i = lk_sc_pc; i < last; i++) { lk_sc_step *S = &lk_sc_s[i]; lk_sc_sub = -1; if (S->op == LK_SC_SWITCH || (S->op == LK_SC_MUSIC && i == mus)) lk_sc_do(S); else if ((S->op == LK_SC_SHOW || S->op == LK_SC_HIDE) && S->who == 0) lk_sc_herohide(S->op == LK_SC_HIDE); }
+    lk_sc_pc = last + 1; lk_sc_sub = -1; lk_sc_do(&lk_sc_s[last]); lk_sc_sub = 0; return; }
+  for (i = lk_sc_from, rm = lk_sc_fromroom; i < lk_sc_n; i++) { lk_sc_step *S = &lk_sc_s[i]; const int now = i >= lk_sc_pc; lk_sc_sub = -1;
+    if (S->op == LK_SC_ROOM) { if (lk_sc_rmok(S)) rm = S->n > 0 ? S->n : lk_sc_bk[0]; continue; }
+    if (S->op == LK_SC_SWITCH || S->op == LK_SC_MUSIC) { if (now && (S->op == LK_SC_SWITCH || i == mus)) lk_sc_do(S); continue; }
+    if (!now && (S->who <= 0 || rm != lk_or_cur())) continue;
+    if (S->op == LK_SC_FACE || S->op == LK_SC_SHOW || S->op == LK_SC_HIDE) lk_sc_do(S);
+    else if (S->op == LK_SC_WALK && S->npt) { lk_of_fig *F = S->who > 0 ? lk_sc_fig(S->who) : NULL; int x, y, x0, y0, n = 0; if (S->who > 0 && !F) continue;
+      if (F) { x = F->x; y = F->y; if (S->spd) F->spd = S->spd; } else { x = bus_read8(0xFF5400u) - 12; y = bus_read8(0xFF5401u) - 12; } x0 = x; y0 = y;
+      for (k = 0; k < S->npt; k++) { n += lk_sc_way(x, y, S->pt[k][0], S->pt[k][1], F, w + n, 512 - n); x = S->pt[k][0]; y = S->pt[k][1]; }
+      if (n) lk_sc_putat(S->who, x, y, lk_sc_lastdir(x0, y0, w, n)); } }
+  lk_sc_pc = lk_sc_n; lk_sc_sub = 0; }
 static void lk_sc_end(const char *why) { lk_of_t *o = lk_sc_figs(); int i;
   if (o) for (i = 0; i < o->n; i++) if (o->f[i].sct == lk_sc_run) { o->f[i].hx = o->f[i].x; o->f[i].hy = o->f[i].y; }
   lk_sc_herohide(0); if ((bus_read16(0xFF12DEu) & 0xFF) == 0xFE) { bus_write16(0xFF12DEu, 0); bus_write8(0xFF0F8Eu, 0); bus_write8(0xFF113Du, 0x60); }   /* the pad is the player's again; a held button does not act at once */
-  lk_sc_hn = lk_sc_hi = 0; printf("ownscene: frame %ld room %d: scene %d %s\n", platform_frame_number(), lk_or_cur(), lk_sc_num, why); fflush(stdout); lk_sc_free(); }
+  lk_sc_hn = lk_sc_hi = 0; lk_sc_skip = 0; printf("ownscene: frame %ld room %d: scene %d %s\n", platform_frame_number(), lk_or_cur(), lk_sc_num, why); fflush(stdout); lk_sc_free(); }
 extern int lk_sc_force;   /* tools/patch_ownroom.py: the editor's 'Play' */
 static void lk_sc_pass(void) {   /* once per game loop pass */
   int bits, w, g = 0, force = 0; const int rm = lk_or_cur();
+  if (lk_sc_jend && platform_frame_number() >= lk_sc_jend) { lk_sc_jend = 0; if (lk_or_get(rm)) { M68kContext sv = g_m68k; func_table_jsr(0x000852u, 0x0029E8u); g_m68k = sv; } }   /* v2: the jingle is over: RestoreBGM */
   if (lk_or_veiling) return;   /* behind the black veil of a test start nothing is seen */
   if (lk_sc_force > 0 && lk_or_get(rm) && rm == lk_sc_stroom && lk_sc_pc < 0 && ++lk_sc_age > 12) { lk_sc_pend = lk_sc_force; lk_sc_force = 0; force = 1; }
   if (lk_sc_force <= 0) lk_sc_look(rm);
@@ -185,9 +256,13 @@ static void lk_sc_pass(void) {   /* once per game loop pass */
   if (!lk_or_get(rm)) { lk_sc_end("left (no own room)"); return; }
   w = bus_read16(0xFF12DEu); if (w && (w & 0xFF) != 0xFE) return;   /* the game itself walks him through a door */
   if (rm != lk_sc_room) { lk_sc_room = rm; lk_sc_hn = lk_sc_hi = 0; }   /* he went through a door: that way is done */
+  if (lk_sc_skip) {   /* v2: first dark, then (Nigel on the ground) the rest at once; the end one pass later, so that a start area he now stands in counts as used, as when he had walked there */
+    if (lk_sc_pc >= lk_sc_n && !lk_sc_anybusy()) { lk_sc_end("ends (skipped)"); return; }
+    bits = 0; if (lk_sc_vnow() < 255 || ((bus_read8(0xFF542Du) & 0x30) && lk_sc_skipw++ < 90)) goto pad;
+    lk_sc_fast(); goto pad; }
   if (bus_read8(0xFF542Du) & 0x30) { if (lk_sc_hi < lk_sc_hn || lk_sc_sub == 0) { bits = lk_sc_herogo() & 0x0F; goto pad; } }   /* in the air (the scene began in a jump): first down */
   (void)lk_sc_herogo;
-  while (lk_sc_pc < lk_sc_n && g++ < 64) { if (!lk_sc_do(&lk_sc_s[lk_sc_pc])) break; lk_sc_pc++; lk_sc_sub = 0; if (lk_or_cur() != rm) break; }
+  while (lk_sc_pc < lk_sc_n && g++ < 64) { if (!lk_sc_do(&lk_sc_s[lk_sc_pc])) break; lk_sc_pc++; lk_sc_sub = 0; if (lk_or_cur() != rm || lk_sc_skip) break; }   /* (skipped while a text was open: the rest is not played any more) */
   if (lk_sc_pc >= lk_sc_n && !lk_sc_anybusy()) { lk_sc_end("ends"); return; }
   bits = lk_sc_herogo();
 pad: bus_write8(0xFF0F8Eu, (uint8_t)bits); bus_write16(0xFF12DEu, (uint16_t)((bits << 8) | 0xFE)); }   /* as ProcessControlScript plays it; $FE = until told otherwise */
@@ -201,3 +276,9 @@ void lk_sc_install(void) {
 '''
     open(p, "w").write(s)
     print("func_table.c patched:", VER)
+p = os.path.join(root, "src/input.c"); s = open(p).read()
+if "lk_sc_pad" not in s:
+    k = s.find("lk_or_starthold((buttons"); assert k > 0, "input.c: run patch_ownroom.py first"
+    k = s.index("\n", k) + 1
+    s = s[:k] + "    { extern int lk_sc_pad(int start); const int v = lk_sc_pad((buttons & GEN_BTN_START) != 0); if (v & 1) buttons &= ~GEN_BTN_START; if (v & 2) buttons |= GEN_BTN_C; }   /* " + VER + ": START held skips a scene */\n" + s[k:]
+    open(p, "w").write(s); print("input.c patched:", VER)

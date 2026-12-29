@@ -33,7 +33,7 @@ LANDSTALKER_OWNFIG_LOG=1 = test aid (talk probes, layer builds).
 Needs patch_lang.py, patch_ownroom.py (func_table.c + vdp_render.c parts) first.  Idempotent.  usage: patch_ownfig.py path/to/genrecomp [late]"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_OWNFIG v11"   # v11 (2026-12-28, scenes, tools/patch_ownscene.py): figures follow a given way of cells (also up / down a floor step), can be hidden, come with a switch, start a scene when talked to; every room is as built again when it is entered; v10 (2026-12-19, user: Nigel standing on the fox further NW was still drawn behind it): a game figure whose feet are at or above an own figure's top (16 (h + fh) units) is in front of all its pixels (a box never hides what stands above its top); v9 (2026-12-19, user: Nigel standing on the placed fox was drawn behind it): a game figure pixel at or above the own figure pixel's height is in front (the scenery's height rule, foot height clamp of LK_OWNROOM v32); v8 (2026-12-18): lk_of_say, the text box for the trigger areas' / floor switches' action 'text' (tools/patch_ownfoe.py v30); v7 (2026-12-13): walking speed per figure (room file "speed", default roomkit/figures.json), figures without a walk animation never walk
+VER = "LK_OWNFIG v12"   # v12 (2026-12-29): a skipped scene shows no further page; v11 (2026-12-28, scenes, tools/patch_ownscene.py): figures follow a given way of cells (also up / down a floor step), can be hidden, come with a switch, start a scene when talked to; every room is as built again when it is entered; v10 (2026-12-19, user: Nigel standing on the fox further NW was still drawn behind it): a game figure whose feet are at or above an own figure's top (16 (h + fh) units) is in front of all its pixels (a box never hides what stands above its top); v9 (2026-12-19, user: Nigel standing on the placed fox was drawn behind it): a game figure pixel at or above the own figure pixel's height is in front (the scenery's height rule, foot height clamp of LK_OWNROOM v32); v8 (2026-12-18): lk_of_say, the text box for the trigger areas' / floor switches' action 'text' (tools/patch_ownfoe.py v30); v7 (2026-12-13): walking speed per figure (room file "speed", default roomkit/figures.json), figures without a walk animation never walk
 LATE = len(sys.argv) > 2 and sys.argv[2] == "late"
 
 p = os.path.join(root, "src/func_table.c")
@@ -193,7 +193,7 @@ void lk_of_say(char *const *page, int n) {   /* v8: these pages in the game's te
   uint32_t sd[8], sa[7]; int k;
   if (n <= 0 || !lk_of_o_ics) return;
   for (k = 0; k < 8; k++) sd[k] = g_m68k.d[k]; for (k = 0; k < 7; k++) sa[k] = g_m68k.a[k];
-  for (k = 0; k < n; k++) { lk_of_enc(page[k], k == n - 1); lk_of_pend = 1; g_m68k.d[0] = 0x004D; lk_call(0x028DACu); }   /* DisplayTextFromScriptWord (carrier id; InitCompString serves the page) */
+  for (k = 0; k < n; k++) { extern int lk_sc_skipnow(void); if (k && lk_sc_skipnow()) break; lk_of_enc(page[k], k == n - 1); lk_of_pend = 1; g_m68k.d[0] = 0x004D; lk_call(0x028DACu); }   /* DisplayTextFromScriptWord (carrier id; InitCompString serves the page) */
   lk_of_pend = 0; lk_call(0x028FB8u);   /* ClearTextbox */
   for (k = 0; k < 8; k++) g_m68k.d[k] = sd[k]; for (k = 0; k < 7; k++) g_m68k.a[k] = sa[k];
   bus_write8(0xFF0F8Eu, (uint8_t)(bus_read8(0xFF0F8Eu) & 0x60)); bus_write8(0xFF113Du, 0x60);   /* the button that closed the box is used up (as loc_6F5A after a talk) */

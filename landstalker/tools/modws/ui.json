@@ -14724,6 +14724,116 @@
   "ko": "항상 있음, 장면에서 나타난 뒤에만, 또는 스위치가 켜짐 / 꺼짐일 때만.",
   "ja": "いつも いる、シーンで あらわれてから、または スイッチが オン / オフの あいだだけ。"
  },
+ "Fade": {
+  "de": "Blende",
+  "fr": "Fondu",
+  "es": "Fundido",
+  "it": "Dissolvenza",
+  "ru": "Затемнение",
+  "uk": "Затемнення",
+  "ko": "페이드",
+  "ja": "フェード"
+ },
+ "Picture": {
+  "de": "Bild",
+  "fr": "Image",
+  "es": "Imagen",
+  "it": "Schermo",
+  "ru": "Экран",
+  "uk": "Екран",
+  "ko": "화면",
+  "ja": "がめん"
+ },
+ "Black": {
+  "de": "Schwarz",
+  "fr": "Noir",
+  "es": "Negro",
+  "it": "Nero",
+  "ru": "Чёрный",
+  "uk": "Чорний",
+  "ko": "검정",
+  "ja": "くろ"
+ },
+ "White": {
+  "de": "Weiß",
+  "fr": "Blanc",
+  "es": "Blanco",
+  "it": "Bianco",
+  "ru": "Белый",
+  "uk": "Білий",
+  "ko": "하양",
+  "ja": "しろ"
+ },
+ "Picture back": {
+  "de": "Bild zurück",
+  "fr": "Image visible",
+  "es": "Imagen visible",
+  "it": "Immagine visibile",
+  "ru": "Картинка снова",
+  "uk": "Картинка знову",
+  "ko": "화면 복귀",
+  "ja": "もとにもどす"
+ },
+ "Afterwards": {
+  "de": "Danach",
+  "fr": "Ensuite",
+  "es": "Después",
+  "it": "Dopo",
+  "ru": "После этого",
+  "uk": "Після цього",
+  "ko": "끝난 뒤",
+  "ja": "おわってから"
+ },
+ "Skipping": {
+  "de": "Skippen",
+  "fr": "Passer",
+  "es": "Saltar",
+  "it": "Saltare",
+  "ru": "Пропуск",
+  "uk": "Пропуск",
+  "ko": "건너뛰기",
+  "ja": "スキップ"
+ },
+ "Allowed": {
+  "de": "Erlaubt",
+  "fr": "Autorisé",
+  "es": "Permitido",
+  "it": "Permesso",
+  "ru": "Разрешён",
+  "uk": "Дозволено",
+  "ko": "허용",
+  "ja": "できる"
+ },
+ "Not allowed": {
+  "de": "Nicht erlaubt",
+  "fr": "Interdit",
+  "es": "No permitido",
+  "it": "Non permesso",
+  "ru": "Запрещён",
+  "uk": "Заборонено",
+  "ko": "허용 안 함",
+  "ja": "できない"
+ },
+ "The picture turns black or white, or comes back. Texts stay readable. At the end of the scene it comes back by itself.": {
+  "de": "Das Bild wird schwarz oder weiß oder kommt zurück. Texte bleiben lesbar. Am Ende der Sequenz kommt es von selbst zurück.",
+  "fr": "L'image devient noire ou blanche, ou revient. Les textes restent lisibles. À la fin de la scène, elle revient toute seule.",
+  "es": "La imagen se vuelve negra o blanca, o regresa. Los textos siguen legibles. Al final de la escena vuelve sola.",
+  "it": "L'immagine diventa nera o bianca, oppure ritorna. I testi restano leggibili. Alla fine della scena ritorna da sola.",
+  "ru": "Картинка становится чёрной или белой либо возвращается. Тексты видны. В конце сцены она вернётся сама.",
+  "uk": "Картинка стає чорною чи білою або повертається. Тексти видно. Наприкінці сцени вона повернеться сама.",
+  "ko": "화면이 검게 또는 하얗게 되거나 돌아옵니다. 글은 계속 읽을 수 있습니다. 장면이 끝나면 저절로 돌아옵니다.",
+  "ja": "がめんが くろか しろに なるか もとに もどるよ。もじは よめるよ。シーンの おわりに ひとりでに もどるよ。"
+ },
+ "A sound plays while the scene goes on. Confirm or a click on the sound opens the list.": {
+  "de": "Ein Geräusch ertönt, die Sequenz läuft weiter. Bestätigen oder ein Klick auf das Geräusch öffnet die Liste.",
+  "fr": "Un son retentit, la scène continue. Valider ou cliquer sur le son ouvre la liste.",
+  "es": "Suena un sonido y la escena sigue. Confirmar o un clic en el sonido abre la lista.",
+  "it": "Si sente un suono, la scena continua. Conferma o un clic sul suono apre la lista.",
+  "ru": "Звучит звук, сцена идёт дальше. Подтверждение или щелчок по звуку открывает список.",
+  "uk": "Лунає звук, сцена триває. Підтвердження або клац по звуку відкриває список.",
+  "ko": "소리가 나고 장면은 계속됩니다. 확인 또는 소리를 클릭하면 목록이 열립니다.",
+  "ja": "おとが なって シーンは つづくよ。けっていか おとを クリックすると リストが ひらくよ。"
+ },
  "Another piece of music plays from here on.": {
   "de": "Ab hier spielt eine andere Musik.",
   "fr": "Une autre musique joue à partir d'ici.",

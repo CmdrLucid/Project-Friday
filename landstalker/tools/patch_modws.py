@@ -56,7 +56,7 @@ LANDSTALKER_WSSHOT_FILTER 0..3, LANDSTALKER_WSSHOT_LANG code).  Picture only: th
 Needs patch_mapmusic.py and patch_lang.py before it.  Idempotent.  usage: patch_modws.py path/to/genrecomp"""
 import json, os, re, sys
 root = sys.argv[1]
-VER = "LK_MODWS v38"   # v38 (2026-12-28): category Scenes in the room editor (tools/modws/roomscn.c); v37 (2026-12-17): the ANIMATIONS tab (id 6, after Sound effects): replaceable animations, first Nigel - Sprint (tools/patch_animmod.py), on / off per animation in <mods>/switches.json "animations"; v36 (2026-12-12): back walls in the room editor (Walls & heights: Heights, the cave walls of roomkit/backwalls.json, Door in the wall; room file "walls" / "wdoors"); v35 (2026-12-12): the room editor is its own page (Options > Room Editor, lk_ws_edmode: no tab bar, L1 / R1 = categories), the Rooms tab is gone from the workshop; v34 (2026-12-12): the Rooms tab shows again (LANDSTALKER_ROOMEDIT=0 hides it), up to 250 grounds in the editor, D-pad like D-Pad Alternate in the editor, black veil + reopen on Rooms for own rooms Test / End test; v33 (2026-12-11): room editor look A2 (top bar, tool rail, Selection panel, drawer with Recent + group cards, variants, SELECT = Show all) + smooth Noto font on the Rooms tab (lang/ws_aa1..4.dat); v32 (2026-12-11): room editor palette 'Grounds' (fill grounds from roomkit/grounds.json, room file "grounds"); v31 (2026-12-10): ws_text no ellipsis when the text fits
+VER = "LK_MODWS v39"   # v39 (2026-12-29): the scenes' fade (veil under the workshop page, over the picture), steps Fade + Sound, skipping; v38 (2026-12-28): category Scenes in the room editor (tools/modws/roomscn.c); v37 (2026-12-17): the ANIMATIONS tab (id 6, after Sound effects): replaceable animations, first Nigel - Sprint (tools/patch_animmod.py), on / off per animation in <mods>/switches.json "animations"; v36 (2026-12-12): back walls in the room editor (Walls & heights: Heights, the cave walls of roomkit/backwalls.json, Door in the wall; room file "walls" / "wdoors"); v35 (2026-12-12): the room editor is its own page (Options > Room Editor, lk_ws_edmode: no tab bar, L1 / R1 = categories), the Rooms tab is gone from the workshop; v34 (2026-12-12): the Rooms tab shows again (LANDSTALKER_ROOMEDIT=0 hides it), up to 250 grounds in the editor, D-pad like D-Pad Alternate in the editor, black veil + reopen on Rooms for own rooms Test / End test; v33 (2026-12-11): room editor look A2 (top bar, tool rail, Selection panel, drawer with Recent + group cards, variants, SELECT = Show all) + smooth Noto font on the Rooms tab (lang/ws_aa1..4.dat); v32 (2026-12-11): room editor palette 'Grounds' (fill grounds from roomkit/grounds.json, room file "grounds"); v31 (2026-12-10): ws_text no ellipsis when the text fits
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANG = os.path.join(HERE, "..", "lang")
 
@@ -115,6 +115,14 @@ static void lk_ws_ch(const lk_wsf_t *f, int x, int y, uint32_t cp, int sc, uint3
         for (int k = 0; k < 16; k++) if (v & (0x8000 >> k)) lk_ws_fill(x + k * sc, y + r * sc, sc, sc, c); }
 }
 ''' + open(os.path.join(HERE, "modws", "modws.c"), encoding="utf-8").read() + open(os.path.join(HERE, "modws", "roomed.c"), encoding="utf-8").read() + open(os.path.join(HERE, "modws", "roomscn.c"), encoding="utf-8").read() + r'''
+static void lk_sc_veildraw(const lk_rect *r, int sw, int ow, int oh) {   /* v39: a scene's fade (func_table.c LK_OWNSCENE v2): over the whole picture, an open text box (its frame: x 13..306, lines 165..218 of the 320 x 224 picture, measured) stays free */
+    extern int lk_sc_veil(int *grey, int *box); int g = 0, box = 0; const int a = lk_sc_veil(&g, &box); if (a <= 0 || !s_renderer) return;
+    SDL_SetRenderDrawBlendMode(s_renderer, SDL_BLENDMODE_BLEND); SDL_SetRenderDrawColor(s_renderer, (Uint8)g, (Uint8)g, (Uint8)g, (Uint8)(a > 255 ? 255 : a));
+    if (!box) SDL_RenderFillRect(s_renderer, NULL);
+    else { const int e = (sw - 320) / 2, y0 = r->y + r->h * 165 / LK_SRC_H, y1 = r->y + (r->h * 219 + LK_SRC_H - 1) / LK_SRC_H, x0 = r->x + r->w * (e + 13) / sw, x1 = r->x + (r->w * (e + 307) + sw - 1) / sw; const SDL_Rect q[4] = { { 0, 0, ow, y0 }, { 0, y0, x0, oh - y0 }, { x1, y0, ow - x1, oh - y0 }, { x0, y1, x1 - x0, oh - y1 } };
+        for (int i = 0; i < 4; i++) if (q[i].w > 0 && q[i].h > 0) SDL_RenderFillRect(s_renderer, &q[i]); }
+    SDL_SetRenderDrawBlendMode(s_renderer, SDL_BLENDMODE_NONE);
+}
 static void lk_ws_draw(int ow, int oh) {   /* called by lk_disp_present after the map while the page is open */
     { extern int lk_or_veil(void); if (s_renderer && lk_or_veil()) { SDL_SetRenderDrawColor(s_renderer, 0, 0, 0, 255); SDL_RenderFillRect(s_renderer, NULL); } }   /* v34: own rooms' Test room / End test: black until the room is in (func_table.c LK_OWNROOM v17) */
     if (!lk_ws_open || !s_renderer) return;
@@ -211,9 +219,9 @@ else:
     a = "    lk_rm_lastfb = framebuffer; lk_rm_note_frame(); lk_map_shot(s_frame_no);   /* LK_ROOMMAP v13 */\n"
     s = rep(s, a, a + "    lk_ws_shot(s_frame_no);   /* " + VER + " */\n", "map shot")
     a = "    lk_map_draw(ow, oh);   /* LK_ROOMMAP v13 */\n"
-    s = rep(s, a, a + "    lk_ws_draw(ow, oh);   /* " + VER + " */\n", "map draw")
+    s = rep(s, a, a + "    lk_sc_veildraw(&r, sw, ow, oh);   /* " + VER + " */\n    lk_ws_draw(ow, oh);   /* " + VER + " */\n", "map draw")
     a = "static void lk_map_draw(int ow, int oh);   /* LK_ROOMMAP v13 */\n"
-    s = rep(s, a, a + "static void lk_ws_draw(int ow, int oh); static void lk_ws_shot(long frame);   /* " + VER + " */\n", "map draw decl")
+    s = rep(s, a, a + "static void lk_sc_veildraw(const lk_rect *r, int sw, int ow, int oh); static void lk_ws_draw(int ow, int oh); static void lk_ws_shot(long frame);   /* " + VER + " */\n", "map draw decl")
     a = "    if (lk_rm_req) { lk_rm_req = 0; if (!lk_map_modal()) return false; }   /* LK_ROOMMAP v13: the map button was pressed */\n"
     s = rep(s, a, a + "    { static long wo = -2; static int wed; if (wo == -2) { const char *e = getenv(\"LANDSTALKER_WSOPEN\"); wo = e && *e ? atol(e) : -1; wed = e && strchr(e, 'e'); } if (wo >= 0 && s_frame_no >= wo) { wo = -1; lk_ws_req = 1; if (wed) lk_ws_want_rooms = 1; } }   /* test aid: opens the Mod Workshop at frame N (Windows / Wine job tests) */\n"
                        "    { static long eo = -2; if (eo == -2) { const char *e = getenv(\"LANDSTALKER_EDOPEN\"); eo = e && *e ? atol(e) : -1; } if (eo >= 0 && s_frame_no >= eo) { eo = -1; platform_request_editor(); } }   /* test aid: opens the room editor page at frame N */\n"

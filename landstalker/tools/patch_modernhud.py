@@ -202,6 +202,7 @@ static void lk_mh_begin(int w, int e) {
     snprintf(lt, sizeof lt, "%d/%d", cur, mx); lk_mh_otext(6 + hw + 5, 5 + (hh > 7 ? (hh - 7) / 2 : 0), lt, white); }
   if (lk_mh_only) return;   /* Start menu: the hearts only (nothing there overlaps the menu windows) */
   lk_mh_crop(15, 87, top, bot, 6, 5 + (hh ? hh : 14) + 4, fillp, greyp, &sw, &sh, 1, 2);   /* sword + gauge without the dark outline (user 2026-10-30: the black hilt became a dark lump), the hilt's enclosed purple / grey pixels filled */
+  { extern int lk_sc_dark(void); if (lk_sc_dark()) return; }   /* own scenes: on a black / white picture only the text box shows, the gold would stand cut off on its corner (tools/patch_ownscene.py v2) */
   /* bottom right: gold */
   bottom = lk_tall_keep(200) ? 224 : 185;
   { char gt[8]; int g = SW(0xFF120E) & 0xFFFF, n2, k2, gx, gy, yy, xx; if (g > 9999) g = 9999;   /* gold in the small 5 x 7 font with a dark outline (user: the bar's big digits looked too large) */
