@@ -17,6 +17,7 @@ Helpers and trials work in an asset folder of their own: `land.sh auto FOLDER` (
 - `"dense": [rooms]` = woods as thick as drawn, everything else as in an ordinary room.
 - `"dam": [rooms]` in `land_<area>.json` = raised ways of earth get a flat top and a clear edge (461 560 567); make them two cells wide first: `tools/wide_ways.py`. `"maze": [rooms]` = every fir of the room stays.
 - `"stairs": [rooms]` in `land_<area>.json` = a way that climbs by single cells between a high wall and a drop: its ramp is made from the heights of the way alone. Without it the way tilts and breaks off (468, 465 on the way to Mir's tower: up to 55 units, not passable). After building let the robot walk the cliff way (`way:x,y`); 'no way' = broken.
+- **All ways at once:** `tools/way_check.py FOLDER` compares every outdoor room with what the game walks on (robot job `cells` writes `cells_<room>.json`; loop: `lktest/wege/zelle.sh`, 11 min for 123 rooms). SHUT must be 0 (425: five firs, meant so; 567: one cell, the tunnel). Ways mended without a land file of their own area: `rooms/land_ways.json`.
 - `"lawn": [[x from, x to, y from, y to, height], ..]` = meadow at that height (in steps of 16 units, as in `ground`). Needed in the gap between two rooms beside water: else the land sinks there and the water puts out a tongue (630, moat of Mercator).
 
 ## When which build

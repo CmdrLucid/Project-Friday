@@ -17,6 +17,7 @@ extends RefCounted
 #   when:i,x,y,z,r   waits until thing i is that near to a place (cells, z in units; r in units) and keeps still: platforms, balls; several at once with +
 #   menu         opens the menu (menu.gd, LANDSTALKER_GODOT_MENU = presses)
 #   cam:yaw,pitch,dist,n   moves the camera there evenly in n passes ("-" = stays as it is), he goes on with nothing      frame:text   prints the number of the picture (with --write-movie: where something begins, lktest tools for things that jump)
+#   cells        writes the heights the game walks on (tools/way_check.py)
 #   borders      walks over every open border between this room and those beside it, there and back (caves whose rooms go into each other)
 #   shot:name    a picture beside the log (folder of LANDSTALKER_GODOT_ROBOTDIR)       end   closes the game
 # LANDSTALKER_GODOT_STRICT=1 ends the run at the first FAIL.  LANDSTALKER_GODOT_TRACE=1 prints his place every four passes.
@@ -418,6 +419,15 @@ func tick(g) -> void:
 			_borders(g)
 		"exits":
 			for e in g.data.exits: print("EXIT %d at %s zone %s dir %s z %s joined %s" % [int(e.to), e.at, e.zone, e.dir, e.z, g._joined(e)])
+			_done(g, "")
+		"cells":                          # the heights the game walks on, land and all: <ROBOTDIR>/cells_<room>.json [x, y, z, shut] (tools/way_check.py)
+			var tops := {}
+			if "scape" in g and g.scape != null: for c in g.scape.walk.get(str(g.number), {}).get("set", []): if int(c[3]) != 0: tops[Vector2i(int(c[0]), int(c[1]))] = true
+			var all := []
+			for c: Vector2i in g.cells: all.append([c.x, c.y, snappedf(g.cells[c][0], 0.1), int(g.cells[c][1] and not tops.has(c))])
+			var f := FileAccess.open(OS.get_environment("LANDSTALKER_GODOT_ROBOTDIR").path_join("cells_%d.json" % g.number), FileAccess.WRITE)
+			f.store_string(JSON.stringify(all))
+			f.close()
 			_done(g, "")
 		"say":
 			var moved := []

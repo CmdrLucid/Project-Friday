@@ -474,7 +474,11 @@ def main(name, PART_=None):
     r_ = np.clip(1.7 * FF.gauss(big(ramp), 2.2), 0, 1); hr = FF.gauss(np.where(np.abs(h - FF.gauss(h, 5)) < 14, h, FF.gauss(h, 5)), 4.2)
     if STAIRS & set(R):
         lane = big(known & ~wall & np.isin(nearest, list(STAIRS)) & (kind == "d")).astype(np.float32); own = FF.gauss(lane, 3.4); near_l = np.isin(nearest, list(STAIRS)); near_l = big(near_l) > .5; hr = np.where(near_l & (own > .02), FF.gauss(lane * big(hc), 3.4) / np.maximum(own, .02), hr)
-    h = h * (1 - r_) + hr * r_; gy, gx = np.gradient(h, RES); slope = np.hypot(gx, gy); print("landscape: ramps on the ways: %d cells" % ramp.sum())
+    h = h * (1 - r_) + hr * r_; lifted_ = 0
+    for q in bushes:                 # a bush he is meant to climb stands as deep as in the room, whatever hill begins under the firs beside it (569: the way in to the lane hidden in the wood was 30 high, nobody got in; 2026-12-29)
+        y, x = q[1] - y0, q[0] - x0
+        if 0 <= y < H and 0 <= x < W and np.median(h[y * K:y * K + K, x * K:x * K + K]) > hc[y, x] + 6: h[y * K:y * K + K, x * K:x * K + K] = hc[y, x]; lifted_ += 1
+    print("landscape: bushes a hill had lifted, set down again: %d" % lifted_); gy, gx = np.gradient(h, RES); slope = np.hypot(gx, gy); print("landscape: ramps on the ways: %d cells" % ramp.sum())
     # ---- plants: those of the rooms on their cells, ours in woods and as single trees; positions in world units
     plants = {"pine": [], "shrub": [], "rock": []}
     e = (dk > 8) & (dk < 28); gap_ = np.abs(h - hs) < 9; print("landscape: rim that looks open: %.1f %% of the strip beside the ways" % (100 * (gap_ & e).sum() / max(1, e.sum())))
