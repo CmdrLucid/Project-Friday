@@ -22,7 +22,7 @@ const STANDS_IN := {656: [655], 654: [655, 653], 652: [648, 653]}
 const ONLY_NEAR := [656, 654, 652, 657, 658, 659]      # shown only while he is in them
 func _overlaps() -> bool: return LIES.has(number)
 func _rooms_beside() -> Array:
-	if not LIES.has(number) or _solved_all() and not _flag("22.3") and number != 647: return super()
+	if not JOIN or not LIES.has(number) or _solved_all() and not _flag("22.3") and number != 647: return super()
 	cave.info.apart = 1
 	var out := []
 	for n in LIES:

@@ -2986,6 +2986,11 @@ A profile render exposed daylight under Lara's old separate nose. Both bridges n
 
 Godot 4.7.2 loaded both installed files headless via GLTFDocument. Sampled each clip at four times and checked the head transform. Lara has 26,340 triangles and 2 clips. Nigel has 84,787 triangles and 21 clips. The rebuild from the two input files at 002a3c0d matched both approved GLBs byte for byte. All 745 game model paths matched the local installation.
 
+## 2026-12-29 Remake: broken cliff way of 465, dungeon rooms alone under domes (Deck; robot + pictures; NOT played)
+- **465, way to Mir's tower:** ground against walk map (`lktest/mirweg2/mess.py`): x 18..19, y 18..24 up to 55 units too high / 49 too low, robot 'no way'. Ramp smoothed together with cliff and drop. After `land_mir.json` "stairs": 0 .. 8 on the outer cells, single inner cells at the rock still 10 .. 50; robot 464 -> 465 -> 475 and back.
+- **Joined rooms off** (`JOIN`): 389 caves built anew, none has a "next". Doors: `lktest/kuppeln/tuer.sh ROOM TO x y z SIDE`. First run stopped on the threshold: `armed` (route.gd) is set only outside the door zone, on a ledge one cell deep he never gets out of it; `_turns_back` cures it. 'NO GROUND' in 400 and 402 at (10.5, 12.6, 130): the same with the old caves, not looked into.
+- Not proven: 122 <-> 123, 131 <-> 138 and other doors behind riddles, bosses and scenes played through with single rooms.
+
 ## 2026-12-29 Scenes: fade, sounds, skipping (Deck; scripted runs; NOT played)
 - Any sound from our code: number in d0, then the game's own trap #0 at RestoreBGM_SoundTrap `$00085E` (inline word $FFFF = from d0): `lk_fo_snd(0x000860)`. Jingles ($05 .. $0F) replace the music: RestoreBGM `$000852` after their length.
 - An open text ends at once: write the control word 0xFFFB (WaitInput) + 0xFFFF at `lk_lg_pos` of our page, then press C.

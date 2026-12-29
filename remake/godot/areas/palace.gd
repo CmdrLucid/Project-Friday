@@ -84,6 +84,7 @@ func _spawn_foes(base: String) -> void:
 	slab_up = -1.0
 	if number < 170 and number >= 115: _treasure()
 	if not DOORS.has(number) or DOORS[number][1] != "" and _flag(DOORS[number][1]): return
+	if str(journey.get("from", "")) == "dun%d" % DOORS[number][0]: return      # he comes back through that very door: it is open, else he stood fast in it (rooms alone again, 2026-12-29)
 	if lies_at.get(DOORS[number][0], Vector3.INF) == Vector3.ZERO: return      # set up beside the room behind that door: he has been through it
 	for e in data.exits:
 		if int(e.to) != DOORS[number][0]: continue

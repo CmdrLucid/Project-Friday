@@ -1093,6 +1093,7 @@ func _pack() -> Dictionary:
 	return j
 
 var shaft_at: Array = []                  # where he lands in the room below a shaft
+func _turns_back(_e: Dictionary, _at_: Vector2) -> bool: return false      # dungeon.gd
 func _joined(_e: Dictionary) -> bool: return false      # dungeon.gd: the room beside this one is there already
 func _exits() -> void:
 	if door_wait >= 0: return
@@ -1109,7 +1110,7 @@ func _exits() -> void:
 		if not Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).has_point(at):
 			continue
 		in_exit = true
-		if not armed or leaving != "" or walk_left > 0:
+		if not (armed or _turns_back(e, at)) or leaving != "" or walk_left > 0:
 			continue
 		var out := -Vector2(e.dir[0], e.dir[1])
 		which = count[to]

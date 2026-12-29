@@ -119,6 +119,10 @@ INSIDE = [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], [12, 15, 17, 18, 19, 20], [13,
           # the palace and the rest of the swamp shrine (user 2026-12-27: 'macht das nicht Sinn bei Sumpf, Palast .. mit dem neuen Ansatz'; Mir's tower stays as it is, his decision): rooms that stand in or before one another are shown by turns (veil)
           [115, 118, 119, 120, 121], [116, 117], [122, 123, 124], [125, 126, 127], [129, 130, 131, 132, 133, 134, 135, 136, 137, 138]]
 # not joined though they fit, one would stand between the lens and him in the other: 36 - 37, 775 - 772
+# GIVEN UP (user 2026-12-29: 'bin nicht happy mit den Raumverbindungen .. weglassen und die einzelnen Raeume mit Kuppeln, in Hoehlen optisch daran angepasst'): every room stands alone, doors change the room as in the original.
+# Caves get a dome of their own rock ("dome", cavern.gd _dome), built rooms keep the vaults over their walls.  The lists above stay as knowledge of what lies beside what; JOIN = True brings the joined rooms back.
+JOIN = False
+if not JOIN: GROUPS = [{n: (0, 0, 0)} for g in GROUPS for n in g]; INSIDE = []
 def lay(rooms):
     D = {n: json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % n))) for n in rooms}; at = {rooms[0]: (0, 0, 0)}; B = {"N": (0, -1, "S"), "S": (0, 1, "N"), "W": (-1, 0, "E"), "E": (1, 0, "W")}
     for _ in rooms:
@@ -612,6 +616,7 @@ def main(n):
                  next=[[k, v[0] * 16 - ux, v[1] * 16 - uy, v[2] - oz] for k, v in (G or {}).items() if k != m_])
         if T: J.update(low=low - oz, hi=hi - oz, wisps=at_(more["wisps"], 1))
         if keep and beside(n): J.update(next=beside(n), apart=1, veil=veil(n), veils=int(any(veil(q) for q in [n] + [b[0] for b in beside(n)])), near=[[b[0] * 16 + q[1], b[1] * 16 + q[2], (b[0] + b[2]) * 16 + q[1], (b[1] + b[3]) * 16 + q[2]] for q in beside(n) for b in [json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % q[0])))["box"]]])
+        if not keep: J["dome"] = int(not JOIN or not G or len(G) == 1)
         if not keep: J["walk"] = list(_drawn(m_, json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % m_))))) + [[x - ox, y - oy, round((z - oz) / 16)] for (x, y), z in fill.items()] + ends[m_]
         (h - oz).astype("<f2").tofile(os.path.join(o, "dun%d.bin" % m_)); json.dump(J, open(os.path.join(o, "dun%d.json" % m_), "w"))
     print("  opened %d drawn cells" % len(more.get("walk", []))) if more.get("walk") else None

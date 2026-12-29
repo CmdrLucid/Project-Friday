@@ -928,6 +928,11 @@ func _change(q: Dictionary, file: String, type := 49) -> void:
 # ---- rooms that share one cave (cavern.py GROUPS): no change of scene between them (user 2026-12-25: 'innerhalb der Dungeons weniger Laden') ------------------------------------------------
 # All of them are set up when he comes in; each has its own set of the values that belong to a room, crossing the border only changes which set is alive.  Who stands in the other room waits there as he left him.
 const OF_A_DUNGEON := ["number", "data", "cells", "floor_kind", "box", "passage", "things", "foes", "people", "npcs", "talk_table", "walls", "marks", "came_by", "she_stays", "calm_n", "waits_at", "push_n", "to_fall", "into_pit", "hint_no_key", "heaps", "cave"]
+# He has just come in and turns round at once, still on the threshold (ledges one cell deep: 135, 138, 200, 205, 376): the door counts again as soon as he walks outwards over its middle, else he went through it into nothing (2026-12-29)
+func _turns_back(e: Dictionary, at: Vector2) -> bool:
+	var dir := Vector2(e.dir[0], e.dir[1])
+	return (at - Vector2(e.at[0], e.at[1])).dot(dir) < -2.0 and Vector2(pos.x - prev_pos.x, pos.y - prev_pos.y).dot(dir) < -0.01 and absf(pos.z - float(e.z)) < 24.0
+const JOIN := false                    # given up (user 2026-12-29): every room stands alone, doors change the room (tools/cavern.py JOIN, then no room has a "next"); all below sleeps
 var rooms_here := {}                   # number -> its values while he is not in it
 var arches_up: Array = []              # doors between rooms of one cave whose arch stands already: [room, room, place in the picture]
 func arch_stands(e: Dictionary) -> bool:
@@ -1062,7 +1067,7 @@ func _ready() -> void:
 	print("route: beside it: ", rooms_here.keys())
 
 # Rooms that lie over each other in the common map (the chambers of the crypt, user 2026-12-27: no change of room there either): each hangs under a node of its own, and only those that do not stand in one another are shown
-func _rooms_beside() -> Array: return cave.info.get("next", [])      # [room, x, y, z of its zero seen from this one]
+func _rooms_beside() -> Array: return [] if not JOIN else cave.info.get("next", [])      # [room, x, y, z of its zero seen from this one]
 func _overlaps() -> bool: return cave != null and int(cave.info.get("veils", 0)) == 1     # areas/kerker.gd has its own
 func _show_rooms() -> void:               # rooms that stand in or before this one wait unseen (cavern.py veil)
 	if cave == null or not cave.info.has("veil"): return

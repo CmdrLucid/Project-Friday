@@ -382,6 +382,7 @@
 - L2972: Enemies of the original watched for the remake (session 17, 2026-12-26; remake only, no change in the classic game, no new build)
 - L2979: Small rooms, Tibor, travel trees, Helga (session 24, 2026-12-26 / 27; remake only, no change in the classic game, no new build)
 - L2983: 2026-12-28 Remake figures (dev after 002a3c0d) — Lara and Nigel
-- L2989: 2026-12-29 Scenes: fade, sounds, skipping (Deck; scripted runs; NOT played)
-- L2998: 2026-12-28 Room editor scenes (Deck; scripted editor, dummy-video game runs; NOT played)
-- L3003: 2026-12-28 Remake residents (dev 102c3a05 inputs) — Pockets, priest and male dwarf
+- L2989: 2026-12-29 Remake: broken cliff way of 465, dungeon rooms alone under domes (Deck; robot + pictures; NOT played)
+- L2994: 2026-12-29 Scenes: fade, sounds, skipping (Deck; scripted runs; NOT played)
+- L3003: 2026-12-28 Room editor scenes (Deck; scripted editor, dummy-video game runs; NOT played)
+- L3008: 2026-12-28 Remake residents (dev 102c3a05 inputs) — Pockets, priest and male dwarf

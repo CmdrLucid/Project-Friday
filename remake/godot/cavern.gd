@@ -682,6 +682,7 @@ func build(owner_: Node) -> void:
 	if look.get("dry", 0) == 0: _mist()
 	else: _embers()
 	_roof()
+	if int(info.get("dome", 0)) == 1: _dome()
 	_air()
 	_warm_light()
 	for p in info.posts:
@@ -1092,6 +1093,83 @@ func _roof() -> void:
 	n.material_override = m
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.position = g._at((info.box[0] + info.box[2]) / 2.0, (info.box[1] + info.box[3]) / 2.0, 0.0)
+	root.add_child(n)
+
+# Every cave is a room of its own under a dome of its own rock (user 2026-12-29: the joined rooms are given up, 'einzelne Raeume mit Kuppeln, in Hoehlen optisch daran angepasst').  Only its inner side is drawn:
+# from outside one looks through it, so it never stands between the lens and him.
+const DOME := """
+shader_type spatial;
+render_mode cull_back, diffuse_burley, specular_schlick_ggx, shadows_disabled;
+uniform vec3 origin;
+uniform float top_y = 400.0;
+COMMON
+varying vec3 p;
+varying vec3 nw;
+void vertex() {
+	lay = vec2(-9999.0);
+	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz * 16.0;
+	p = vec3(w.x + origin.x, w.y - origin.y, w.z + origin.z);
+	nw = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+void fragment() {
+	vec3 bump;
+	float wet;
+	vec3 n = normalize(nw);
+	vec3 c = rock_at(p, n, bump, wet);
+	bump = bump * 2.0 - 1.0;
+	vec3 t = normalize(cross(abs(n.y) > 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0), n));
+	vec3 m = normalize(n + (t * bump.x + cross(n, t) * bump.y) * 0.8);
+	NORMAL = normalize((VIEW_MATRIX * vec4(m, 0.0)).xyz);
+	float up = clamp((p.y - ground) / max(top_y - ground, 1.0), 0.0, 1.0);
+	float dark = mix(1.0, 0.42, smoothstep(0.35, 1.0, up)) * smoothstep(lake - 118.0, lake - 33.0, p.y) * lit;
+	ALBEDO = c * dark;
+	EMISSION = shine(p, m, c) * dark + c * dark * 0.10 * (0.6 + 0.4 * m.y * -1.0);      // the sun of the room comes from above and never reaches a ceiling
+	ROUGHNESS = mix(0.88, 0.5, wet);
+	SPECULAR = 0.25;
+}
+"""
+func _dome() -> void:
+	var mid := Vector2(info.box[0] + info.box[2], info.box[1] + info.box[3]) / 2.0
+	var half := Vector2(info.box[2] - info.box[0], info.box[3] - info.box[1]) / 2.0 + Vector2(118, 118)
+	var low: float = minf(float(info.lake) - 24.0, float(info.get("low", 0.0)) - 40.0)
+	var spring: float = float(info.get("hi", 96.0)) + 96.0      # up to here the wall stands nearly upright, then it closes
+	var rise := clampf(minf(half.x, half.y) * 0.75, 170.0, 330.0)
+	var noise := FastNoiseLite.new()
+	noise.seed = 7 + g.number
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = 0.0075
+	noise.fractal_octaves = 3
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const ROUND := 96
+	const WALL := 8
+	const OVER := 20
+	var at := func(i: int, j: int) -> Vector3:
+		var a := TAU * i / ROUND
+		var c := Vector2(cos(a), sin(a))
+		var r := pow(pow(absf(c.x), 4.0) + pow(absf(c.y), 4.0), -0.25)      # a square with round corners: the corners of the room stay inside
+		var t := maxf(0.0, float(j - WALL) / OVER) * PI / 2.0
+		var y := lerpf(low, spring, minf(1.0, float(j) / WALL)) + rise * sin(t)
+		var k := cos(t) * lerpf(r, 1.0, t / (PI / 2.0))
+		var q := mid + c * half * k
+		var n := noise.get_noise_3d(q.x, y, q.y)
+		q += c * n * 44.0 * minf(1.0, cos(t) * 2.0)
+		return g._at(q.x, q.y, y + n * 40.0 * sin(t))
+	for j in WALL + OVER:
+		for i in ROUND:
+			var k := (i + 1) % ROUND
+			var v := [at.call(i, j), at.call(k, j), at.call(k, j + 1), at.call(i, j + 1)]
+			for o in [0, 2, 1, 0, 3, 2] if j < WALL + OVER - 1 else [0, 2, 1]:
+				st.set_smooth_group(0)
+				st.add_vertex(v[o])
+	st.index()
+	st.generate_normals()
+	var m := _paint(DOME)
+	m.set_shader_parameter("top_y", spring + rise)
+	var n := MeshInstance3D.new()
+	n.mesh = st.commit()
+	n.material_override = m
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(n)
 
 func _crystal() -> ArrayMesh:            # a bunch of six sided points

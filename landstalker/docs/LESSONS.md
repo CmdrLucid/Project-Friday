@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1187
-  - 891 entries, newest at the END; the last 12: 1175 (2026-12-28, remake) A picture sheet with a fix...; 1176 (2026-12-28, remake) Starting a room in a test:...; 1177 (2026-12-28, remake) A look the user circles is...; 1178 (2026-12-28, remake) After replacing a separate...; 1179 (2026-12-28, room editor) Build a new editor pa...; 1180 (2026-12-28, Deck) pkill -f 'build.sh ...' in a...; 1181 (2026-12-28, remake) With bare arms, check both...; 1182 (2026-12-29, room editor) To skip a scene, do n...; 1183 (2026-12-29, room editor) The user asked for a...; 1184 (2026-12-29, Deck) git stash for an old build a...; 1185 (2026-12-29, room editor) Random tests found in...; 1186 (2026-12-29, sound) RestoreBGM is for 'after a...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1189
+  - 893 entries, newest at the END; the last 12: 1177 (2026-12-28, remake) A look the user circles is...; 1178 (2026-12-28, remake) After replacing a separate...; 1179 (2026-12-28, room editor) Build a new editor pa...; 1180 (2026-12-28, Deck) pkill -f 'build.sh ...' in a...; 1181 (2026-12-28, remake) With bare arms, check both...; 1182 (2026-12-29, room editor) To skip a scene, do n...; 1183 (2026-12-29, room editor) The user asked for a...; 1184 (2026-12-29, Deck) git stash for an old build a...; 1185 (2026-12-29, room editor) Random tests found in...; 1186 (2026-12-29, sound) RestoreBGM is for 'after a...; 1187 (2026-12-29, remake) A shell round a room (dome...; 1188 (2026-12-29, remake) A robot that says 'nein' a...
 
 <!-- /TOC -->
 
@@ -1184,3 +1184,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-29, Deck) `git stash` for an old build also takes away the uncommitted files of another session in the same folder for minutes: look at `git status` first and stash only our own paths (`git stash push -- PATH ..`).
 - (2026-12-29, room editor) Random tests found in an hour what scripted examples had not in two sessions (freeze between two pieces of music, endless restart, a scene that waits for somebody who is not there): for anything the user can combine freely make random combinations and compare two ways to the same end.
 - (2026-12-29, sound) RestoreBGM is for 'after a jingle' only; to start music use lk_or_bgm.
+- (2026-12-29, remake) A shell round a room (dome, far wall) is drawn from inside only (winding inwards, cull_back): the lens may stand outside and nothing has to be faded. Turned the wrong way it fills the whole picture: that is the winding, not the size.
+- (2026-12-29, remake) A robot that says 'nein' at a door was three times the test (too short a wait, no step into the room) and once a real fault (ledge one cell deep: door not armed). Trace it (LANDSTALKER_GODOT_TRACE=1) before calling it either.
