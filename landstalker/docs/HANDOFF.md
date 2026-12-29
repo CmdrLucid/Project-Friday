@@ -1889,7 +1889,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
 - **Remake art (2026-12-20, dev 3a60c6db base, 0a750).** Review `~/.landstalker_remake/assets/massan_child/Gehen.gif` and `Groesse.png` with the user before starting another model. The two adult female colours are sufficient. Keep editor playtesting separate.
--561. **NEXT remake (0a866): the user plays with the camera of the original (Freecam off) and says whether angle, distance and the shade behind things are right.**
+-561. **NEXT remake (0a866): the user plays with the camera of the original (Freecam off) and says whether angle, distance, zoom (L1 / R1, not tried on the real buttons yet) and the shade behind things are right; look at the big bosses with it. Tools: `~/Project-Friday-Test/lktest/kamera` (bild.sh needs a copy of remake/ beside it, vergleich.py).**
 -560. **Room editor (0a865).** Try Rooms > Actions and resizing a house with the physical Deck controls. Check the visibility of the save icon on the small screen.
 -559. **NEXT remake (0a862): the user plays a few dungeon rooms (cave and shrine) and says whether domes and changes of room are right; then `pack_rooms.py` for cavern + landscape before the next release.**
 -558. **NEXT room editor (0a861): a release soon? v2.3.0 freezes between two own rooms with different music (mended on dev); ask the user.**

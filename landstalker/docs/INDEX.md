@@ -23,7 +23,7 @@ runtime). `lordmir/landstalker_disasm` = documentation only (labels), `lordmir/l
 Details/evidence for every item below: [DEBUGGING.md](DEBUGGING.md) (chronological log, sections referenced as "DBG §").
 
 ## 1. Status (update this block every session)
-- **2026-12-29 part 7 (0a866, remake; robot + pictures, NOT played): camera of the original (30 degrees, 224 lines, no vanishing point, only to be turned) is the standard; Options > Freecam brings back the free one.**
+- **2026-12-29 part 7 (0a866, remake; robot + pictures, NOT played): camera of the original (30 degrees, 224 lines, no vanishing point, to be turned and zoomed out, never nearer) is the standard; Options > Freecam brings back the free one.**
 - **2026-12-29 (0a865, classic room editor v42).** Autosave retry, preserved start and undo history, safe copies, mapped help, room actions, house sidebar and room/scene link checks. Automated editor and game tests on Deck. See DEBUGGING "Room editor audit".
 - **2026-12-29 part 6 (0a864, remake; robot + pictures, NOT played): big test (613 exits, 744 rooms, 272 cave pictures); firs stay whole, great trees from every side, covered stairs shut, no climbing into the sky in 400 .. 402, camera, flowers of 424.**
 - **2026-12-29 part 5 (0a863, remake; robot + pictures, NOT played): all 123 outdoor rooms checked for broken ways; 449 601 569 (440 515 636) mended; new `remake/tools/way_check.py`.**
