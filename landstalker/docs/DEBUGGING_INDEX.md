@@ -386,3 +386,4 @@
 - L2994: 2026-12-29 Scenes: fade, sounds, skipping (Deck; scripted runs; NOT played)
 - L3003: 2026-12-28 Room editor scenes (Deck; scripted editor, dummy-video game runs; NOT played)
 - L3008: 2026-12-28 Remake residents (dev 102c3a05 inputs) — Pockets, priest and male dwarf
+- L3014: 2026-12-29 Room editor audit (dev d057f992, fixed in LK_MODWS v42)

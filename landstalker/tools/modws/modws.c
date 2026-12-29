@@ -130,7 +130,7 @@ static int lk_ws_tsel[7], lk_ws_ttop[7]; static int lk_ws_nsongs = -1;   /* (son
 static const int lk_ws_order_an[7] = { 3, 0, 4, 6, 1, 2, 5 }, lk_ws_order_no[7] = { 3, 0, 4, 1, 2, 5, 6 };
 static int lk_ws_anon(void) { static int a = -1; if (a < 0) { const char *e = getenv("LANDSTALKER_ANIMMODS"); a = e && *e && strcmp(e, "0"); } return a; }   /* the Animations tab is hidden unless LANDSTALKER_ANIMMODS is set (user 2026-12-17: hide it for now) */
 #define lk_ws_order (lk_ws_anon() ? lk_ws_order_an : lk_ws_order_no)   /* the tab bar: Mods (leftmost, user 2026-12-09), Music, Sound effects, Animations, Texts, Names, Rooms (user 2026-12-04: effects beside Music; room editor 2026-12-09; Animations 2026-12-17) */
-static int lk_re_back(void); static void lk_re_page(void); static int lk_re_input(uint32_t ed, uint32_t cur, int kdown, uint32_t ve); static int lk_re_mouse(const SDL_Event *ev); static void lk_re_enter(void);   /* tools/modws/roomed.c (appended) */
+static int re_retry(void); static int lk_re_back(void); static void lk_re_page(void); static int lk_re_input(uint32_t ed, uint32_t cur, int kdown, uint32_t ve); static int lk_re_mouse(const SDL_Event *ev); static void lk_re_enter(void);   /* tools/modws/roomed.c (appended) */
 static int lk_ws_edmode;   /* v35: the room editor on its own page (Options > Room Editor): no tab bar, the page is the editor only */
 static int lk_ws_ntab(void) { static int n; if (!n) { const char *e = getenv("LANDSTALKER_ROOMEDIT"); n = (e && *e == '1' ? 7 : 6) - !lk_ws_anon(); } return n; }   /* the Rooms tab is gone from the workshop (user 2026-12-12: the room editor is its own Options row); LANDSTALKER_ROOMEDIT=1 shows it again (test aid) */
 static int lk_ws_tabpos(int t) { for (int i = 0; i < 7; i++) if (lk_ws_order[i] == t) return i; return 0; }
@@ -1347,7 +1347,7 @@ static int lk_ws_input(uint32_t ed, uint32_t cur, int kdown) {   /* one pass of 
     }
     if (lk_ws_tab == 3 && lk_ws_ask && (WSB(B) || kdown == SDL_SCANCODE_ESCAPE)) { lk_ws_import_answer(-1); return 1; }   /* the question: B cancels it, the page stays */
     if (lk_ws_tab == 5 && (WSB(B) || kdown == SDL_SCANCODE_ESCAPE) && lk_re_back()) return 1;   /* the room editor: B leaves the pad's area first (2026-12-10) */
-    if (WSB(B) || kdown == SDL_SCANCODE_ESCAPE || kdown == SDL_SCANCODE_F8) return -1;
+    if (WSB(B) || kdown == SDL_SCANCODE_ESCAPE || kdown == SDL_SCANCODE_F8) return lk_ws_tab != 5 || re_retry() ? -1 : 1;
     if (LK_WS_LIST() && (WSB(START) || kdown == SDL_SCANCODE_F5 || (kdown == SDL_SCANCODE_S && (SDL_GetModState() & KMOD_CTRL)))) { lk_ws_apply_start(); return 1; }   /* Apply: START / F5 / Ctrl+S, on the Texts / Names pages (it shows there; on the Mods page it ran during the import question and the answer then did nothing; review 3) */
     if (LK_WS_LIST() && (WSB(A) || kdown == SDL_SCANCODE_RETURN)) { lk_ws_edit_begin(); return 1; }
     if (LK_WS_LIST() && (WSB(Y) || kdown == SDL_SCANCODE_DELETE)) { lk_ws_row_t *r = lk_ws_selrow(); if (r && *r->mod && !lk_ws_import_busy()) { lk_ws_set_mod(r, ""); lk_ws_vfilter = -1; } return 1; }   /* own text off: the translation again */

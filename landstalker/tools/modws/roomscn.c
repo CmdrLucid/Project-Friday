@@ -54,7 +54,9 @@ static struct { int l, r, a, x; } rs_r[260]; static int rs_nr, rs_yl0, rs_yl1;
 static int16_t rs_wayc[600][2]; static int rs_nway;
 static void rs_path(char *b, size_t n, int num) { char d[600]; re_roomsdir(d, sizeof d); lk_ws_mkdir(d); snprintf(b, n, "%s/scenes", d); lk_ws_mkdir(b); if (num > 0) snprintf(b, n, "%s/scenes/scene_%d.json", d, num); }
 static lkj *rs_parse(const char *p, char **txt) { FILE *f = fopen(p, "rb"); long n; *txt = NULL; if (!f) return NULL; fseek(f, 0, SEEK_END); n = ftell(f); fseek(f, 0, SEEK_SET); if (n < 0) n = 0; *txt = (char *)calloc(1, (size_t)n + 1);
-    if (*txt && fread(*txt, 1, (size_t)n, f) != (size_t)n) { free(*txt); *txt = NULL; } fclose(f); if (!*txt) return NULL; lkj_p = *txt; return lkj_val(); }
+    if (*txt && fread(*txt, 1, (size_t)n, f) != (size_t)n) { free(*txt); *txt = NULL; } fclose(f); if (!*txt) return NULL; if (!re_mx) re_mx = SDL_CreateMutex();
+    SDL_LockMutex(re_mx); lkj_p = *txt; lkj *root = lkj_val(); SDL_UnlockMutex(re_mx);
+    return root; }
 static int rs_int(const lkj *o, const char *k, int def) { const lkj *q = lkj_get(o, k); return q && q->t == 1 ? (int)q->n : def; }
 static int rs_whoj(const lkj *o, const char *k, int def) { const lkj *q = lkj_get(o, k); return !q ? def : q->t == 1 ? (int)q->n : q->s && !strcmp(q->s, "hero") ? 0 : def; }
 static void rs_strj(const lkj *o, const char *k, char *b, size_t n) { const lkj *q = lkj_get(o, k); snprintf(b, n, "%s", q && q->s ? q->s : ""); }
@@ -106,10 +108,88 @@ static void rs_snap(void) {   /* after a change: a new undo step + the file */
     if (!rs_und) rs_und = (rs_scene *)calloc(24, sizeof *rs_und); if (rs_m.once && rs_m.mark < 0) { static uint8_t u[208]; memset(u, 0, sizeof u); re_marks_io(u, 0); if (!re_swl) re_sw_io(0); for (int v = 0; v < 208; v++) if (re_swn[v][0]) u[v] = 1;   /* the saved bit 'was played' */
         if (re_m.cflag >= 0 && re_m.cflag < 208) u[re_m.cflag] = 1; for (int k = 0; k < re_m.nf; k++) if (re_m.f[k].mark >= 0 && re_m.f[k].mark < 208) u[re_m.f[k].mark] = 1; int v = 0; while (v < 208 && u[v]) v++; if (v < 208) { rs_m.mark = v; u[v] = 1; re_marks_io(u, 1); } }
     if (rs_und) { if (rs_iund + 1 >= 24) { memmove(rs_und, rs_und + 1, 23 * sizeof *rs_und); rs_iund--; } if (rs_nund) rs_iund++; rs_und[rs_iund] = rs_m; rs_nund = rs_iund + 1; }
-    rs_save(&rs_m); }
+    rs_unsaved = !rs_save(&rs_m); }
+static int rs_retry(void) {
+    if (rs_unsaved) rs_unsaved = !rs_save(&rs_m);
+    return !rs_unsaved;
+}
+
+/* Validate the test route, including the configured starting room. An unrelated
+   unfinished room must not prevent a test. For deletion inspect incoming links. */
+static int re_link_error(const char *kind, int src, const char *part, int step, int dest, int deleting) {
+    char num[24] = "";
+    if (step > 0) snprintf(num, sizeof num, " %d", step);
+    snprintf(re_msg, sizeof re_msg, "%s %d / %s%s  >  %s %d  %s",
+             lk_ws_tr(kind), src, lk_ws_tr(part), num, lk_ws_tr("Room"), dest,
+             lk_ws_tr(deleting ? "In use" : "Missing"));
+    re_msgc = WS_RED;
+    re_actions = re_rooms = re_focus = 0;
+    return 0;
+}
+static int re_links(int deleting, int scene) {
+    static rs_scene sc;
+    int queue[512], count = 0, pos = 0;
+    uint8_t seen[512] = {0}, checked[200] = {0};
+    re_scan(); rs_scan();
+    if (re_startroom == -2) re_start_read();
+    for (int i = 0; i < re_nfiles; i++) {
+        const int room = re_froom[i];
+        if (room >= 0 && room != deleting && (deleting || (scene ? room == rs_m.room : room == re_m.room || room == re_startroom))) {
+            seen[i] = 1; queue[count++] = i;
+        }
+    }
+    /* A scene can start in a room about to be deleted, or be played explicitly. */
+    for (int a = 0; a < rs_n; a++) {
+        if (deleting && rs_froom[a] == deleting) return re_link_error("Sequence", rs_num[a], "Start", 0, deleting, 1);
+        if (scene && rs_num[a] == scene && re_gone(rs_froom[a])) return re_link_error("Sequence", scene, "Start", 0, rs_froom[a], 0);
+    }
+    while (pos < count) {
+        const int i = queue[pos++], room = re_froom[i];
+        const int ne = re_fne[i], nt = re_refs[i].ns;
+        const int *triggers = re_refs[i].scenes;
+        for (int k = 0; k < ne + 2; k++) {
+            const int dest = k < ne ? re_feto[i][k] : k == ne ? re_refs[i].above : re_refs[i].below;
+            if (dest < 816) continue;
+            if (deleting ? dest == deleting : re_gone(dest)) {
+                const char *part = k < ne ? "Exit" : k == ne ? "Room above" : "Room below";
+                return re_link_error("Room", room, part, k < ne ? k + 1 : 0, dest, deleting);
+            }
+            for (int j = 0; j < re_nfiles; j++) if (!seen[j] && re_froom[j] == dest) {
+                seen[j] = 1; queue[count++] = j;
+            }
+        }
+        for (int k = 0; !deleting && k < nt; k++) {
+            int found = 0;
+            for (int a = 0; a < rs_n; a++) if (rs_num[a] == triggers[k]) found = 1;
+            if (!found) {
+                snprintf(re_msg, sizeof re_msg, "%s %d > %s %d %s", lk_ws_tr("Room"), room, lk_ws_tr("Sequence"), triggers[k], lk_ws_tr("Missing"));
+                re_msgc = WS_RED; return 0;
+            }
+        }
+        for (int a = 0; a < rs_n; a++) {
+            if (checked[a]) continue;
+            int use = deleting || rs_froom[a] == room || scene == rs_num[a];
+            for (int k = 0; k < nt; k++) if (rs_num[a] == triggers[k]) use = 1;
+            if (!use) continue;
+            checked[a] = 1;
+            if (!deleting && re_gone(rs_froom[a]))
+                return re_link_error("Sequence", rs_num[a], "Start", 0, rs_froom[a], 0);
+            if (!rs_load(rs_num[a], &sc)) continue;
+            for (int k = 0; k < sc.ns; k++) {
+                const int dest = sc.s[k].n;
+                if (sc.s[k].op != RS_ROOM || dest <= 0) continue;
+                if (deleting ? dest == deleting : re_gone(dest)) return re_link_error("Sequence", sc.num, "Step", k + 1, dest, deleting);
+                for (int j = 0; j < re_nfiles; j++) if (!seen[j] && re_froom[j] == dest) {
+                    seen[j] = 1; queue[count++] = j;
+                }
+            }
+        }
+    }
+    return 1;
+}
 static int rs_on(void) { return re_cat_sel == 12 && rs_open; }
 static int rs_canundo(int d) { return d < 0 ? rs_iund > 0 : rs_iund + 1 < rs_nund; }
-static void rs_undogo(int d) { if (!rs_und || !rs_canundo(d)) return; rs_iund += d; rs_m = rs_und[rs_iund]; if (rs_sel >= rs_m.ns) rs_sel = rs_m.ns - 1; rs_menu = 0; rs_save(&rs_m); rs_goroom(); }
+static void rs_undogo(int d) { if (!rs_und || !rs_canundo(d)) return; rs_iund += d; rs_m = rs_und[rs_iund]; if (rs_sel >= rs_m.ns) rs_sel = rs_m.ns - 1; rs_menu = 0; rs_unsaved = !rs_save(&rs_m); rs_goroom(); }
 /* ---------- people, rooms ---------- */
 static int rs_person(const re_fig *F) { return !re_ischest(F) && !re_islift(F) && !re_isplat(F) && !(re_isfoe(F) && F->fight); }   /* own figures only: a fighting enemy obeys the game */
 static int rs_figi(int id) { if (id > 0) for (int i = 0; i < re_m.nf; i++) if (re_m.f[i].id == id && rs_person(&re_m.f[i])) return i; return -1; }
@@ -319,12 +399,13 @@ static void rs_walktoo(void) {   /* '+ Somebody walks too' (user 2026-12-29: sev
     if (rs_sel < 0 || rs_sel >= rs_m.ns || rs_m.s[rs_sel].op != RS_WALK) return; if (rs_m.ns >= RS_MAXS) { re_say("At most 120 steps per scene.", WS_RED); return; }
     int a, b, who = -1, fi = -1; rs_group(rs_sel, &a, &b); for (int c = -1; c < re_m.nf && who < 0; c++) { const int id = c < 0 ? 0 : rs_person(&re_m.f[c]) ? re_m.f[c].id : -1; if (id < 0) continue; int used = 0; for (int i = a; i <= b; i++) if (rs_m.s[i].op == RS_WALK && rs_m.s[i].who == id) used = 1; if (!used) { who = id; fi = c; } }
     if (who < 0) { re_say("Everybody in this room walks already.", WS_GOLD); return; }
-    const int was = rs_m.s[rs_sel].par; rs_m.s[rs_sel].par = 1; rs_add(RS_WALK); rs_step *T = &rs_m.s[rs_sel]; T->par = was; T->cond = rs_m.s[rs_sel - 1].cond; rs_setwho(&T->who, T->wn, sizeof T->wn, fi); if (rs_und) rs_und[rs_iund] = rs_m; rs_save(&rs_m); re_say("Now click where to go.", WS_GOLD); }
+    const int was = rs_m.s[rs_sel].par; rs_m.s[rs_sel].par = 1; rs_add(RS_WALK); rs_step *T = &rs_m.s[rs_sel]; T->par = was; T->cond = rs_m.s[rs_sel - 1].cond; rs_setwho(&T->who, T->wn, sizeof T->wn, fi); if (rs_und) rs_und[rs_iund] = rs_m; rs_unsaved = !rs_save(&rs_m); re_say("Now click where to go.", WS_GOLD); }
 static int rs_play(void) {   /* the scene in the game: its start room, the hero where it starts; 1 = the workshop closes */
     extern int lk_sc_force, lk_sc_tx, lk_sc_ty; extern void lk_fo_forget(int f); const int keep = rs_sel; if (!rs_m.ns) { re_say("This scene has no steps yet.", WS_RED); return 0; }
+    if (!re_retry() || !re_links(0, rs_m.num)) return 0;
     rs_sel = -1; rs_goroom(); if (re_m.room != rs_m.room) { rs_sel = keep; return 0; } if (rs_m.mark >= 0) lk_fo_forget(rs_m.mark); for (int i = 0; i < rs_m.ns; i++) if ((rs_m.s[i].op == RS_SWITCH || rs_m.s[i].op == RS_ASK) && rs_m.s[i].n > 0) lk_fo_forget(rs_m.s[i].n - 1);
     rs_sim(0); lk_sc_force = rs_m.num; lk_sc_tx = -1; if (rs_p[RE_MAXF].x >= 0 && rs_p[RE_MAXF].x < re_m.W && rs_p[RE_MAXF].y >= 0 && rs_p[RE_MAXF].y < re_m.H && re_m.h[rs_p[RE_MAXF].x][rs_p[RE_MAXF].y]) { lk_sc_tx = rs_p[RE_MAXF].x; lk_sc_ty = rs_p[RE_MAXF].y; }
-    if (re_test()) { rs_sel = keep < rs_m.ns ? keep : -1; return 1; } lk_sc_force = 0; lk_sc_tx = -1; rs_sel = keep; rs_goroom(); return 0; }
+    if (re_test(1)) { rs_sel = keep < rs_m.ns ? keep : -1; return 1; } lk_sc_force = 0; lk_sc_tx = -1; rs_sel = keep; rs_goroom(); return 0; }
 static void rs_field(int f, int d) {   /* a setting: d -1 / 1 = left / right, 0 = A */
     rs_step *T = rs_sel >= 0 && rs_sel < rs_m.ns ? &rs_m.s[rs_sel] : NULL; const int dd = d < 0 ? -1 : 1;
     if (f == RF_WHEN) { rs_m.when = (rs_m.when + dd + RSW_N) % RSW_N; if (rs_m.when == RSW_AREA && rs_m.a[0] == 0 && rs_m.a[2] == 0) { rs_m.a[0] = rs_m.a[2] = re_cx < re_m.W ? re_cx : 0; rs_m.a[1] = rs_m.a[3] = re_cy < re_m.H ? re_cy : 0; } if (rs_m.when == RSW_TALK && rs_figi(rs_m.who) < 0) { rs_m.who = -1; rs_whostep(&rs_m.who, rs_m.wn, sizeof rs_m.wn, 0, 0); } rs_snap(); return; }
@@ -349,6 +430,7 @@ static void rs_field(int f, int d) {   /* a setting: d -1 / 1 = left / right, 0 
     case RF_MUS: { const int n = re_mus_n(); int num, p = 0; const char *sg; for (int k = 1; k < n; k++) if (re_mus_at(k, &num, &sg) == 1 && num == T->n) p = k; for (int k = 0; k < n; k++) { p = (p + dd + n) % n; if (re_mus_at(p, &num, &sg) == 1) break; } T->n = num; re_mus_listen(p); break; } }
     rs_snap(); }
 static int rs_hit(int a) {   /* REH_SC * 1000 + a */
+    if ((a == 201 || a == 206 || a == 205 || (a >= 700 && a < 900)) && !re_retry()) return 1;
     if (a < RS_MAXS || a == 200) { rs_menu = 0; rs_select(a == 200 ? -1 : a); re_focus = re_focus ? 1 : 0; return 1; }
     if (a >= 700 && a < 900) { if (a - 700 < rs_n && rs_load(rs_num[a - 700], &rs_m)) { rs_open = 1; rs_menu = 0; rs_nund = rs_iund = 0; rs_top = 0; rs_lasts = -9; rs_row = 3; rs_snap(); rs_select(-1); } return 1; }
     if (a >= 300 && a < 400) { rs_field((a - 300) / 3, (a - 300) % 3 == 0 ? -1 : (a - 300) % 3 == 1 ? 1 : 0); return 1; }

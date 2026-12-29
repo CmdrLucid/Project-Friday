@@ -9072,16 +9072,6 @@
   "ko": "폴더에서 뺐습니다.",
   "ja": "フォルダから だしました。"
  },
- "Height chosen: A sets it.": {
-  "de": "Höhe gewählt: A setzt sie.",
-  "fr": "Hauteur choisie : A la pose.",
-  "es": "Altura elegida: A la pone.",
-  "it": "Altezza scelta: A la imposta.",
-  "ru": "Высота выбрана: A ставит её.",
-  "uk": "Висоту вибрано: A ставить її.",
-  "ko": "높이 선택: A 로 설정.",
-  "ja": "たかさを えらびました: A で おきます。"
- },
  "Zoom": {
   "de": "Zoom",
   "fr": "Zoom",
@@ -10441,16 +10431,6 @@
   "uk": "Не більше 16 зон-тригерів на кімнату.",
   "ko": "방마다 트리거 구역은 최대 16개입니다.",
   "ja": "へや ひとつに しかけ エリアは 16こまで。"
- },
- "Drag a rectangle on the floor (pad: A on two corners). Click an area to choose what it does.": {
-  "de": "Zieh ein Rechteck auf den Boden (Pad: A auf zwei Ecken). Klick eine Fläche an, um zu wählen, was sie auslöst.",
-  "fr": "Tracez un rectangle au sol (manette : A sur deux coins). Cliquez une zone pour choisir ce qu'elle fait.",
-  "es": "Arrastra un rectángulo en el suelo (mando: A en dos esquinas). Haz clic en una zona para elegir qué hace.",
-  "it": "Trascina un rettangolo sul pavimento (pad: A su due angoli). Clicca una zona per scegliere cosa fa.",
-  "ru": "Протяните прямоугольник по полу (геймпад: A на двух углах). Нажмите на зону, чтобы выбрать, что она делает.",
-  "uk": "Протягніть прямокутник по підлозі (геймпад: A на двох кутах). Натисніть на зону, щоб вибрати, що вона робить.",
-  "ko": "바닥에 사각형을 끌어 그리세요 (패드: 두 모서리에서 A). 구역을 누르면 하는 일을 고릅니다.",
-  "ja": "ゆかに しかくを ひいて（パッド：ふたつの かどで A）。エリアを おすと する ことを えらべる。"
  },
  "Turns the switch on": {
   "de": "Schaltet den Switch an",
@@ -13322,16 +13302,6 @@
   "ko": "문과 창문: 카드를 고르고 벽을 클릭하세요. 문을 클릭하면 이어질 곳을 고릅니다.",
   "ja": "ドアと まど: カードを えらんで かべを クリック。 ドアを クリックすると いきさきを えらべる。"
  },
- "Drag a rectangle on the floor (pad: A on two corners). Click a house to change it.": {
-  "de": "Ziehe ein Rechteck auf dem Boden (Pad: A auf zwei Ecken). Klicke ein Haus an, um es zu ändern.",
-  "fr": "Tracez un rectangle au sol (manette : A sur deux coins). Cliquez sur une maison pour la modifier.",
-  "es": "Arrastra un rectángulo en el suelo (mando: A en dos esquinas). Haz clic en una casa para cambiarla.",
-  "it": "Trascina un rettangolo sul pavimento (pad: A su due angoli). Fai clic su una casa per modificarla.",
-  "ru": "Растяните прямоугольник на полу (геймпад: A на двух углах). Щёлкните по дому, чтобы изменить его.",
-  "uk": "Розтягніть прямокутник на підлозі (геймпад: A на двох кутах). Клацніть будинок, щоб змінити його.",
-  "ko": "바닥에서 사각형을 드래그하세요 (패드: 두 모서리에서 A). 집을 클릭하면 바꿀 수 있습니다.",
-  "ja": "ゆかで しかくを ドラッグ (パッド: 2つの かどで A)。 いえを クリックすると かえられる。"
- },
  "Click a wall to set a door, click the door to choose where it leads.": {
   "de": "Klicke eine Wand an, um eine Tür zu setzen; klicke die Tür an, um zu wählen, wohin sie führt.",
   "fr": "Cliquez sur un mur pour poser une porte, puis sur la porte pour choisir où elle mène.",
@@ -15833,5 +15803,145 @@
   "uk": "Крок",
   "ko": "단계",
   "ja": "ステップ"
+ },
+ "Height chosen: [A] sets it.": {
+  "de": "Höhe gewählt: [A] setzt sie.",
+  "fr": "Hauteur choisie : [A] la pose.",
+  "es": "Altura elegida: [A] la pone.",
+  "it": "Altezza scelta: [A] la imposta.",
+  "ru": "Высота выбрана: [A] ставит её.",
+  "uk": "Висоту вибрано: [A] ставить її.",
+  "ko": "높이 선택: [A] 로 설정.",
+  "ja": "たかさを えらびました: [A] で おきます。"
+ },
+ "Drag a rectangle on the floor (pad: [A] on two corners). Click an area to choose what it does.": {
+  "de": "Zieh ein Rechteck auf den Boden (Pad: [A] auf zwei Ecken). Klick eine Fläche an, um zu wählen, was sie auslöst.",
+  "fr": "Tracez un rectangle au sol (manette : [A] sur deux coins). Cliquez une zone pour choisir ce qu'elle fait.",
+  "es": "Arrastra un rectángulo en el suelo (mando: [A] en dos esquinas). Haz clic en una zona para elegir qué hace.",
+  "it": "Trascina un rettangolo sul pavimento (pad: [A] su due angoli). Clicca una zona per scegliere cosa fa.",
+  "ru": "Протяните прямоугольник по полу (геймпад: [A] на двух углах). Нажмите на зону, чтобы выбрать, что она делает.",
+  "uk": "Протягніть прямокутник по підлозі (геймпад: [A] на двох кутах). Натисніть на зону, щоб вибрати, що вона робить.",
+  "ko": "바닥에 사각형을 끌어 그리세요 (패드: 두 모서리에서 [A]). 구역을 누르면 하는 일을 고릅니다.",
+  "ja": "ゆかに しかくを ひいて（パッド：ふたつの かどで [A]）。エリアを おすと する ことを えらべる。"
+ },
+ "Drag a rectangle on the floor (pad: [A] on two corners). Click a house to change it.": {
+  "de": "Ziehe ein Rechteck auf dem Boden (Pad: [A] auf zwei Ecken). Klicke ein Haus an, um es zu ändern.",
+  "fr": "Tracez un rectangle au sol (manette : [A] sur deux coins). Cliquez sur une maison pour la modifier.",
+  "es": "Arrastra un rectángulo en el suelo (mando: [A] en dos esquinas). Haz clic en una casa para cambiarla.",
+  "it": "Trascina un rettangolo sul pavimento (pad: [A] su due angoli). Fai clic su una casa per modificarla.",
+  "ru": "Растяните прямоугольник на полу (геймпад: [A] на двух углах). Щёлкните по дому, чтобы изменить его.",
+  "uk": "Розтягніть прямокутник на підлозі (геймпад: [A] на двох кутах). Клацніть будинок, щоб змінити його.",
+  "ko": "바닥에서 사각형을 드래그하세요 (패드: 두 모서리에서 [A]). 집을 클릭하면 바꿀 수 있습니다.",
+  "ja": "ゆかで しかくを ドラッグ (パッド: 2つの かどで [A])。 いえを クリックすると かえられる。"
+ },
+ "Actions": {
+  "de": "Aktionen",
+  "fr": "Actions",
+  "es": "Acciones",
+  "it": "Azioni",
+  "ru": "Действия",
+  "uk": "Дії",
+  "ko": "작업",
+  "ja": "そうさ"
+ },
+ "Saved": {
+  "de": "Gespeichert",
+  "fr": "Enregistré",
+  "es": "Guardado",
+  "it": "Salvato",
+  "ru": "Сохранено",
+  "uk": "Збережено",
+  "ko": "저장됨",
+  "ja": "ほぞんずみ"
+ },
+ "Retry": {
+  "de": "Erneut versuchen",
+  "fr": "Réessayer",
+  "es": "Reintentar",
+  "it": "Riprova",
+  "ru": "Повторить",
+  "uk": "Повторити",
+  "ko": "재시도",
+  "ja": "やりなおす"
+ },
+ "Door type": {
+  "de": "Türtyp",
+  "fr": "Type de porte",
+  "es": "Tipo de puerta",
+  "it": "Tipo di porta",
+  "ru": "Тип двери",
+  "uk": "Тип дверей",
+  "ko": "문 종류",
+  "ja": "とびらの種類"
+ },
+ "Back to entry": {
+  "de": "Zurück zum Einstieg",
+  "fr": "Retour à l’entrée",
+  "es": "Volver a la entrada",
+  "it": "Torna all’ingresso",
+  "ru": "Назад ко входу",
+  "uk": "Назад до входу",
+  "ko": "입구로 돌아가기",
+  "ja": "いりぐちにもどる"
+ },
+ "Unset start room": {
+  "de": "Start aufheben",
+  "fr": "Retirer le départ",
+  "es": "Quitar inicio",
+  "it": "Togli inizio",
+  "ru": "Убрать старт",
+  "uk": "Скасувати старт",
+  "ko": "시작 해제",
+  "ja": "スタート解除"
+ },
+ "Delete room": {
+  "de": "Raum löschen",
+  "fr": "Supprimer la salle",
+  "es": "Borrar sala",
+  "it": "Elimina stanza",
+  "ru": "Удалить комнату",
+  "uk": "Видалити кімнату",
+  "ko": "방 삭제",
+  "ja": "へやをけす"
+ },
+ "Confirm deletion": {
+  "de": "Löschen bestätigen",
+  "fr": "Confirmer la suppression",
+  "es": "Confirmar borrado",
+  "it": "Conferma eliminazione",
+  "ru": "Подтвердить удаление",
+  "uk": "Підтвердити видалення",
+  "ko": "삭제 확인",
+  "ja": "ほんとうにけす"
+ },
+ "In use": {
+  "de": "In Verwendung",
+  "fr": "Utilisé",
+  "es": "En uso",
+  "it": "In uso",
+  "ru": "Используется",
+  "uk": "Використовується",
+  "ko": "사용 중",
+  "ja": "しようちゅう"
+ },
+ "Missing": {
+  "de": "fehlt",
+  "fr": "introuvable",
+  "es": "no existe",
+  "it": "mancante",
+  "ru": "отсутствует",
+  "uk": "відсутня",
+  "ko": "없음",
+  "ja": "みつかりません"
+ },
+ "Choose the contents and when the chest appears.": {
+  "de": "Wähle den Inhalt und lege fest, wann die Truhe erscheint.",
+  "fr": "Choisis le contenu du coffre et quand il apparaît.",
+  "es": "Elige el contenido del cofre y cuándo aparece.",
+  "it": "Scegli il contenuto del forziere e quando appare.",
+  "ru": "Выбери содержимое сундука и условие его появления.",
+  "uk": "Вибери вміст скрині й умову її появи.",
+  "ko": "상자의 내용물과 등장 시점을 정하세요.",
+  "ja": "たからばこの なかみと あらわれる ときを えらびます。"
  }
 }
