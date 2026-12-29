@@ -5,7 +5,7 @@
 - **Fights:** enemies that really attack, alone or in waves, with "room cleared" gates and chest rewards.
 - **Chests:** any item, gold, life stock or nothing, also appearing once the room is cleared.
 - **Triggers and switches:** floor switches and trigger areas that start fights, switch things or show text.
-- **Scenes:** build your own cutscenes: people speak, walk, turn, appear and vanish, also through several rooms, jump and show feelings, with fades and sounds; all by clicking in the room. Hold START to skip a scene.
+- **Scenes:** build your own cutscenes: people speak, walk, turn, appear and vanish, also through several rooms, jump and show feelings, ask yes / no questions, with fades and sounds; all by clicking in the room. Hold START to skip a scene.
 - **Key doors:** locked exits that open with the game's keys.
 - **Moving platforms, pits and falling:** platforms with paths, holes you fall through, rooms above and below.
 - **Room mood:** music per room, indoor or outdoor, light shafts.

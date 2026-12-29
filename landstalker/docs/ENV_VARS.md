@@ -4,7 +4,7 @@ Generated from the code (the place that reads a switch); refreshed by the pre-co
 (name or description, all words), or grep this file. A description is the code comment at the read; `docs:` names the doc files with more about it.
 Test aids change nothing unless set. Settings of the options menu live in the `~/.landstalker_*` files (second list; the env var of the same option wins).
 
-## Environment variables (636)
+## Environment variables (637)
 
 - `GENRECOMP_ASCII` (tools/ascii_patch.c, tools/patch_gpucomp.py) - /* LANDSTALKER_ASCII: GENRECOMP_ASCII="300,1000" prints those frames as a letter grid */ [docs: DEBUGGING, RENDERER_IDEAS]
 - `GENRECOMP_AUDIO_DEBUG` (tools/patch_runtime.py) - 2. platform_sdl.c: GENRECOMP_AUDIO_DEBUG=1 reports audio device open + sample peaks [docs: DEBUGGING]
@@ -493,6 +493,7 @@ Test aids change nothing unless set. Settings of the options menu live in the `~
 - `LANDSTALKER_ROUNDFIG_K` (tools/patch_gpulight.py) - light on the lit pixel, its deviation x LANDSTALKER_ROUNDFIG_K (2.0 since 2026-11-07, was 2.5 after the user's 'mach den Effekt staerker' 2026-11-06; v2 soft knee towards 0.6 .. 1.9). Step 2: figures shadow each other (flames: another figure's silhouette card turned to the light, as lk_lt_shadowed [docs: HANDOFF, INDEX]
 - `LANDSTALKER_RTSDUMP` (tools/patch_interp.py) - /* LANDSTALKER_RTSDUMP ring: last 64 RTS targets */ [docs: DEBUGGING, HANDOFF]
 - `LANDSTALKER_SAVE` (tools/patch_refsram.py, tools/patch_sram.py, firstrun.py) - This patch loads `<rom>.srm` (or $LANDSTALKER_SAVE) into GPGX's sram after system_reset(), read-only: the reference never writes the file. Idempotent. [docs: DEBUGGING, FORMATS, FRIDAY_HINTS, HANDOFF, INDEX, LESSONS]
+- `LANDSTALKER_SCENESKIP` **(test aid)** (tools/patch_ownscene.py) - test aid: every scene is skipped from this frame on, as if START was held [docs: DEBUGGING]
 - `LANDSTALKER_SEAM` (tools/patch_own.py) - menu row hidden: the saved file is ignored, only LANDSTALKER_SEAM=1 turns it on [docs: HANDOFF, INDEX]
 - `LANDSTALKER_SEAM_ALLFRAMES` **(test aid)** (tools/patch_own.py) - test aid: draw every gap frame (screenshots) [docs: INDEX]
 - `LANDSTALKER_SEAM_DOORNOW` (tools/patch_own.py) - (no comment at the read) [docs: INDEX]

@@ -14994,6 +14994,126 @@
   "ko": "이 방의 모두가 이미 걷고 있습니다.",
   "ja": "この へやの みんなが もう あるいているよ。"
  },
+ "Question": {
+  "de": "Frage",
+  "fr": "Question",
+  "es": "Pregunta",
+  "it": "Domanda",
+  "ru": "Вопрос",
+  "uk": "Запитання",
+  "ko": "질문",
+  "ja": "しつもん"
+ },
+ "Asks with Yes / No below the text. Then add what happens with '+ When Yes' and '+ When No'; what comes after them happens either way.": {
+  "de": "Fragt mit Ja / Nein unter dem Text. Füge dann mit '+ Bei Ja' und '+ Bei Nein' an, was passiert. Was danach kommt, passiert immer.",
+  "fr": "Pose une question Oui / Non sous le texte. Ajoute ensuite la suite avec '+ Si oui' et '+ Si non'. Ce qui vient après se passe toujours.",
+  "es": "Pregunta con Sí / No bajo el texto. Añade luego qué pasa con '+ Si sí' y '+ Si no'. Lo que sigue pasa siempre.",
+  "it": "Chiede Sì / No sotto il testo. Poi aggiungi cosa succede con '+ Se sì' e '+ Se no'. Ciò che segue succede sempre.",
+  "ru": "Вопрос Да / Нет под текстом. Затем добавь, что будет, через '+ Если да' и '+ Если нет'. Дальнейшее будет всегда.",
+  "uk": "Запитання Так / Ні під текстом. Потім додай, що буде, через '+ Якщо так' і '+ Якщо ні'. Подальше буде завжди.",
+  "ko": "글 아래에 예 / 아니요로 묻습니다. '+ 예일 때'와 '+ 아니요일 때'로 이어질 일을 넣으세요. 그 뒤는 항상 일어납니다.",
+  "ja": "ぶんの したで はい / いいえを きくよ。'+ はいの とき'と '+ いいえの とき'で つづきを いれてね。そのあとは いつも おこるよ。"
+ },
+ "By a trigger": {
+  "de": "Per Auslöser",
+  "fr": "Par déclencheur",
+  "es": "Por activador",
+  "it": "Da un attivatore",
+  "ru": "Триггером",
+  "uk": "Тригером",
+  "ko": "트리거로",
+  "ja": "トリガーで"
+ },
+ "Starts when this switch changes while {hero} is in the room.": {
+  "de": "Startet, wenn sich dieser Switch umstellt, während {hero} im Raum ist.",
+  "fr": "Démarre quand cet interrupteur change pendant que {hero} est dans la salle.",
+  "es": "Empieza cuando este interruptor cambia mientras {hero} está en la sala.",
+  "it": "Inizia quando questo interruttore cambia mentre {hero} è nella stanza.",
+  "ru": "Начинается, когда этот переключатель меняется, пока {hero} в комнате.",
+  "uk": "Починається, коли цей перемикач змінюється, поки {hero} у кімнаті.",
+  "ko": "{hero}가 방에 있는 동안 이 스위치가 바뀌면 시작합니다.",
+  "ja": "{hero}が へやに いるとき この スイッチが かわると はじまるよ。"
+ },
+ "Only if": {
+  "de": "Falls",
+  "fr": "Si",
+  "es": "Si",
+  "it": "Se",
+  "ru": "Если",
+  "uk": "Якщо",
+  "ko": "조건",
+  "ja": "もし"
+ },
+ "Answer: Yes": {
+  "de": "Antwort Ja",
+  "fr": "Réponse oui",
+  "es": "Respuesta sí",
+  "it": "Risposta sì",
+  "ru": "Ответ: да",
+  "uk": "Відповідь: так",
+  "ko": "대답: 예",
+  "ja": "こたえ: はい"
+ },
+ "Answer: No": {
+  "de": "Antwort Nein",
+  "fr": "Réponse non",
+  "es": "Respuesta no",
+  "it": "Risposta no",
+  "ru": "Ответ: нет",
+  "uk": "Відповідь: ні",
+  "ko": "대답: 아니요",
+  "ja": "こたえ: いいえ"
+ },
+ "Note in": {
+  "de": "Merken",
+  "fr": "Noter",
+  "es": "Guardar",
+  "it": "Salva in",
+  "ru": "Запись",
+  "uk": "Запис",
+  "ko": "기억",
+  "ja": "きろく"
+ },
+ "+ When Yes": {
+  "de": "+ Bei Ja",
+  "fr": "+ Si oui",
+  "es": "+ Si sí",
+  "it": "+ Se sì",
+  "ru": "+ Если да",
+  "uk": "+ Якщо так",
+  "ko": "+ 예일 때",
+  "ja": "+ はいの とき"
+ },
+ "+ When No": {
+  "de": "+ Bei Nein",
+  "fr": "+ Si non",
+  "es": "+ Si no",
+  "it": "+ Se no",
+  "ru": "+ Если нет",
+  "uk": "+ Якщо ні",
+  "ko": "+ 아니요일 때",
+  "ja": "+ いいえの とき"
+ },
+ "Yes": {
+  "de": "Ja",
+  "fr": "Oui",
+  "es": "Sí",
+  "it": "Sì",
+  "ru": "Да",
+  "uk": "Так",
+  "ko": "예",
+  "ja": "はい"
+ },
+ "No": {
+  "de": "Nein",
+  "fr": "Non",
+  "es": "No",
+  "it": "No",
+  "ru": "Нет",
+  "uk": "Ні",
+  "ko": "아니요",
+  "ja": "いいえ"
+ },
  "Another piece of music plays from here on.": {
   "de": "Ab hier spielt eine andere Musik.",
   "fr": "Une autre musique joue à partir d'ici.",

@@ -33,7 +33,7 @@ LANDSTALKER_OWNFIG_LOG=1 = test aid (talk probes, layer builds).
 Needs patch_lang.py, patch_ownroom.py (func_table.c + vdp_render.c parts) first.  Idempotent.  usage: patch_ownfig.py path/to/genrecomp [late]"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_OWNFIG v13"   # v13 (2026-12-29, scenes): figures can hop (jz above their floor; cell, depth row and shadow stay on the floor); v12 (2026-12-29): a skipped scene shows no further page; v11 (2026-12-28, scenes, tools/patch_ownscene.py): figures follow a given way of cells (also up / down a floor step), can be hidden, come with a switch, start a scene when talked to; every room is as built again when it is entered; v10 (2026-12-19, user: Nigel standing on the fox further NW was still drawn behind it): a game figure whose feet are at or above an own figure's top (16 (h + fh) units) is in front of all its pixels (a box never hides what stands above its top); v9 (2026-12-19, user: Nigel standing on the placed fox was drawn behind it): a game figure pixel at or above the own figure pixel's height is in front (the scenery's height rule, foot height clamp of LK_OWNROOM v32); v8 (2026-12-18): lk_of_say, the text box for the trigger areas' / floor switches' action 'text' (tools/patch_ownfoe.py v30); v7 (2026-12-13): walking speed per figure (room file "speed", default roomkit/figures.json), figures without a walk animation never walk
+VER = "LK_OWNFIG v14"   # v14 (2026-12-29, scenes): lk_of_ask, a question with the game's own Yes / No; v13 (2026-12-29, scenes): figures can hop (jz above their floor; cell, depth row and shadow stay on the floor); v12 (2026-12-29): a skipped scene shows no further page; v11 (2026-12-28, scenes, tools/patch_ownscene.py): figures follow a given way of cells (also up / down a floor step), can be hidden, come with a switch, start a scene when talked to; every room is as built again when it is entered; v10 (2026-12-19, user: Nigel standing on the fox further NW was still drawn behind it): a game figure whose feet are at or above an own figure's top (16 (h + fh) units) is in front of all its pixels (a box never hides what stands above its top); v9 (2026-12-19, user: Nigel standing on the placed fox was drawn behind it): a game figure pixel at or above the own figure pixel's height is in front (the scenery's height rule, foot height clamp of LK_OWNROOM v32); v8 (2026-12-18): lk_of_say, the text box for the trigger areas' / floor switches' action 'text' (tools/patch_ownfoe.py v30); v7 (2026-12-13): walking speed per figure (room file "speed", default roomkit/figures.json), figures without a walk animation never walk
 LATE = len(sys.argv) > 2 and sys.argv[2] == "late"
 
 p = os.path.join(root, "src/func_table.c")
@@ -156,7 +156,7 @@ static void lk_of_enc(const char *t, int last) {   /* a page -> the text layer's
       for (q = 0; q < 7; q++) if (c == um[q]) break;
       if (q < 7) { if (lk_lg_on) LK_OF_PUT(((const int[]){ 0x6C, 0x6D, 0x6E, 0x71, 0x72, 0x73, 0x74 })[q]); else { LK_OF_PUT(lk_chr(fb[q][0])); LK_OF_PUT(lk_chr(fb[q][1])); } }   /* the language file's extra glyphs (tools/langbuild.py EXTRA); English font: two letters */
       else LK_OF_PUT(lk_chr('?')); } }
-  LK_OF_PUT(0xFFFFu & ~(last ? 0x04u : 0x0Fu));   /* WaitInput at the end, ContinuePrompt between pages */
+  if (last == 2) { LK_OF_PUT(0xFFFFu & ~0x0Eu); } else LK_OF_PUT(0xFFFFu & ~(last ? 0x04u : 0x0Fu));   /* (2 = a question: only a new line, Yes / No are printed there) */   /* WaitInput at the end, ContinuePrompt between pages */
   LK_OF_PUT(0xFFFFu);
 #undef LK_OF_PUT
   lk_of_str.id = 0x004D; lk_of_str.n = (uint16_t)n; lk_of_str.w = lk_of_w;
@@ -197,6 +197,16 @@ void lk_of_say(char *const *page, int n) {   /* v8: these pages in the game's te
   lk_of_pend = 0; lk_call(0x028FB8u);   /* ClearTextbox */
   for (k = 0; k < 8; k++) g_m68k.d[k] = sd[k]; for (k = 0; k < 7; k++) g_m68k.a[k] = sa[k];
   bus_write8(0xFF0F8Eu, (uint8_t)(bus_read8(0xFF0F8Eu) & 0x60)); bus_write8(0xFF113Du, 0x60);   /* the button that closed the box is used up (as loc_6F5A after a talk) */
+}
+int lk_of_ask(char *const *page, int n) {   /* v14: the pages, then the game's Yes / No (GetYesNoAnswer $028FE8: prints both words in the running language, arrow, B = No); 1 = yes */
+  uint32_t sd[8], sa[7]; int k, yes;
+  if (!lk_of_o_ics) return 0;
+  for (k = 0; k < 8; k++) sd[k] = g_m68k.d[k]; for (k = 0; k < 7; k++) sa[k] = g_m68k.a[k];
+  for (k = 0; k < n; k++) { lk_of_enc(page[k], k == n - 1 ? 2 : 0); lk_of_pend = 1; g_m68k.d[0] = 0x004D; lk_call(0x028DACu); }
+  lk_of_pend = 0; lk_call(0x028FE8u); yes = bus_read8(0xFF1904u) != 0;   /* g_YesNoPromptResult */
+  lk_call(0x028FB8u);
+  for (k = 0; k < 8; k++) g_m68k.d[k] = sd[k]; for (k = 0; k < 7; k++) g_m68k.a[k] = sa[k];
+  bus_write8(0xFF0F8Eu, (uint8_t)(bus_read8(0xFF0F8Eu) & 0x60)); bus_write8(0xFF113Du, 0x60); return yes;
 }
 static lk_of_t *lk_of_cur;   /* v4: own room with figures the game is in (set by the game loop step) */
 void lk_of_curclear(void) { lk_of_cur = NULL; }

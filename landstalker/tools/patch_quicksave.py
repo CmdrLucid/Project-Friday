@@ -49,7 +49,8 @@ static void lk_qs_off_hint(void) { snprintf(lk_osd_text, sizeof lk_osd_text, "%s
 void platform_quick_request(int what) { if (!lk_qsave_get()) { lk_qs_off_hint(); return; } lk_qs_req = what; lk_qs_req_frame = s_frame_no; }
 static void lk_qs_post(int what) { if (!lk_qsave_get()) { lk_qs_off_hint(); return; } lk_qs_req = what; lk_qs_req_frame = s_frame_no; }
 int lk_qs_take(void) {   /* called by the game side at the start of every GameLoop pass: 0 none, 1 save, 2 load (also the LANDSTALKER_QS test schedule) */
-    static const char *sched; static int init; int r = lk_qs_req;
+    static const char *sched; static int init; int r = lk_qs_req; extern int lk_sc_on(void);
+    if (r == 1 && lk_sc_on()) return 0;   /* an own scene runs (tools/patch_ownscene.py): it is not part of a state, the pad would stay locked after loading: 'NOT NOW' */
     if (!init) { init = 1; sched = getenv("LANDSTALKER_QS"); }
     if (!r && sched) { char key[24]; snprintf(key, sizeof key, "s%ld,", s_frame_no); { char l[256]; snprintf(l, sizeof l, "%s,", sched); if (strstr(l, key)) r = 1; snprintf(key, sizeof key, "l%ld,", s_frame_no); if (strstr(l, key)) r = 2; } }
     lk_qs_req = 0;

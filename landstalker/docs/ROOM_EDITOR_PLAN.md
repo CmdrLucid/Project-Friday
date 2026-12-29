@@ -259,7 +259,8 @@ One catalogue per tileset (Massan, forest, cave, Destel, ...): every 16 x 16 blo
 - PLAYER `tools/patch_ownscene.py` (LK_OWNSCENE v1) + LK_OWNFIG v11 (figures on a given way, up / down a floor step, hidden) + LK_OWNFOE v45 (trigger action). The pad is locked as in the original's cutscenes (`g_PlaybackLock $FF12DE` = direction << 8 | $FE), so Nigel walks by the game's own movement; ways round walls and people by breadth first search. A scene never hangs: who is stuck for 1.5 s is set on (Nigel jumps first). Figures stay where a scene left them until the room is entered again, then the room is as built; lasting changes = switches.
 - SINCE 2026-12-29 (LK_OWNSCENE v2): steps Fade (a veil over the finished picture, the text box frame x 13..306, lines 165..218 left free) and Sound; skipping (`"skip": false` = not allowed): only the last room is entered, the steps left out that played in that room are done for its figures too, because figures a scene moved stay moved until its end.
 - SINCE 2026-12-29 part 2 (LK_OWNSCENE v3): steps Jump and Feeling (bubbles, `rs_em` in roomscn.c), button '+ Somebody walks too' (several walk at the same time).
-- NOT there yet (ask the user): objects in the hand, camera away from Nigel, questions with yes / no, enemies as actors.
+- SINCE 2026-12-29 part 3 (LK_OWNSCENE v4): step Question with branches (`"if": "yes" | "no"`, belongs to the nearest question above), start by a switch / only if a switch is on or off.
+- NOT there yet (ask the user): objects in the hand, camera away from Nigel, enemies as actors.
 
 ## Open
 - HOUSES (2026-12-21, HANDOFF 0a752, pictures only): drawable log houses of any width x depth x height from the original pixels, study in tools/housestudy/ (README); user verdict open, then the 'Houses' tab.

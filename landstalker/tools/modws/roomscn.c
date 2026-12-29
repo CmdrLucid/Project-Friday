@@ -3,7 +3,8 @@
    set by clicks in the room (a person / a cell).  The room shown is always the one the chosen step plays in.  'Play' starts the scene in the game at once.
    File <rooms>/scenes/scene_<n>.json (format + player: tools/patch_ownscene.py), saved after every change; own undo.
    Every line drawn is noted in rs_r[] with what left / right / A / X do there: the pad walks through exactly the lines on the screen. */
-enum { RS_WALK, RS_FACE, RS_SAY, RS_WAIT, RS_ROOM, RS_SHOW, RS_HIDE, RS_SWITCH, RS_MUSIC, RS_FADE, RS_SOUND, RS_JUMP, RS_EMOTE, RS_NOP };
+enum { RS_WALK, RS_FACE, RS_SAY, RS_WAIT, RS_ROOM, RS_SHOW, RS_HIDE, RS_SWITCH, RS_MUSIC, RS_FADE, RS_SOUND, RS_JUMP, RS_EMOTE, RS_ASK, RS_NOP };
+#define RS_TALKS(op) ((op) == RS_SAY || (op) == RS_ASK)   /* has text pages */
 static const struct { const char *json, *label, *help; } rs_op[RS_NOP] = {
     { "walk", "Walk", "Click in the room where to go: each click adds a point, a right click takes the last one away. Walls are walked round." },
     { "face", "Turn", "Click a cell to look there, or a person to look at them." },
@@ -17,7 +18,8 @@ static const struct { const char *json, *label, *help; } rs_op[RS_NOP] = {
     { "fade", "Fade", "The picture turns black or white, or comes back. Texts stay readable. At the end of the scene it comes back by itself." },
     { "sound", "Sound", "A sound plays while the scene goes on. Confirm or a click on the sound opens the list." },
     { "jump", "Jump", "Hops on the spot. Click who jumps." },
-    { "emote", "Feeling", "A sign over the head shows how somebody feels. Click who." } };
+    { "emote", "Feeling", "A sign over the head shows how somebody feels. Click who." },
+    { "ask", "Question", "Asks with Yes / No below the text. Then add what happens with '+ When Yes' and '+ When No'; what comes after them happens either way." } };
 /* the feelings: 9 x 9 pixels in a bubble (own drawings); . = the bubble's paper */
 static const struct { const char *json, *label; uint32_t c1, c2; const char *px[9]; } rs_em[8] = {
     { "surprise", "Surprised", 0xFFD03020u, 0xFF901810u, { "...##....", "...###...", "...###...", "...###...", "...###...", "....#....", ".........", "...##o...", "...ooo..." } },
@@ -34,20 +36,21 @@ static uint32_t rs_empx(int k, int x, int y) {   /* pixel of the bubble 15 x 18 
     if (y == 14 && x >= 5 && x <= 9) return x == 5 || x == 9 ? 0xFF181428u : 0xFFF8F8F0u;
     if (ex == 2 || ey == 2 || ex + ey == 2) return 0xFF181428u; const char c = x >= 3 && x < 12 && y >= 3 && y < 12 ? rs_em[k & 7].px[y - 3][x - 3] : '.'; return c == '#' ? rs_em[k & 7].c1 : c == 'o' ? rs_em[k & 7].c2 : 0xFFF8F8F0u; }
 static const struct { const char *json, *label; } rs_fd[3] = { { "clear", "Picture back" }, { "black", "Black" }, { "white", "White" } };   /* T->on of a fade */
-enum { RSW_ENTER, RSW_AREA, RSW_TALK, RSW_CLEAR, RSW_NONE, RSW_N };
+enum { RSW_ENTER, RSW_AREA, RSW_TALK, RSW_CLEAR, RSW_SWITCH, RSW_NONE, RSW_N };
 static const struct { const char *json, *label, *help; } rs_when[RSW_N] = {
     { "enter", "Entering the room", "Starts as soon as {hero} is in the room. Drag an area on the floor or click a person to start it there instead." },
     { "area", "Area on the floor", "Starts when {hero} steps on the blue area. Drag a rectangle on the floor to move it." },
     { "talk", "Talking to", "Starts after talking to this person. Click another person to change it." },
     { "cleared", "After the fight", "Starts when every enemy of the room is defeated." },
-    { "none", "By a switch", "Starts only from a trigger area or a floor switch with the action 'Play scene' (category Triggers)." } };
-enum { RF_WHO, RF_POINTS, RF_SPEED, RF_PAR, RF_DIR, RF_SECS, RF_ROOM, RF_PLACE, RF_SW, RF_ON, RF_MUS, RF_WHEN, RF_SWHO, RF_ONCE, RF_SKIP, RF_FADE, RF_SND, RF_TIMES, RF_HIGH, RF_EMO };
+    { "switch", "By a switch", "Starts when this switch changes while {hero} is in the room." },
+    { "none", "By a trigger", "Starts only from a trigger area or a floor switch with the action 'Play scene' (category Triggers)." } };
+enum { RF_WHO, RF_POINTS, RF_SPEED, RF_PAR, RF_DIR, RF_SECS, RF_ROOM, RF_PLACE, RF_SW, RF_ON, RF_MUS, RF_WHEN, RF_SWHO, RF_ONCE, RF_SKIP, RF_FADE, RF_SND, RF_TIMES, RF_HIGH, RF_EMO, RF_COND, RF_SSW };
 #define RS_MAXS 120
-typedef struct { int op, who, npt, spd, dir, at, par, n, on, x, y, npage; int16_t pt[16][2]; char wn[32], an[32]; char page[RE_FPG][200]; } rs_step;   /* who / at: 0 the hero, > 0 a figure's id, at -1 = a direction; wn / an: their names (for steps of rooms not open); n: frames / room (0 = back to the start) / switch + 1 / music / sound */
-typedef struct { int num, once, noskip, mark, room, when, a[4], who, ns; char name[48], wn[32]; rs_step s[RS_MAXS]; } rs_scene;
+typedef struct { int op, who, npt, spd, dir, at, par, n, on, x, y, npage, cond; int16_t pt[16][2]; char wn[32], an[32]; char page[RE_FPG][200]; } rs_step;   /* who / at: 0 the hero, > 0 a figure's id, at -1 = a direction; wn / an: their names (for steps of rooms not open); n: frames / room (0 = back to the start) / switch + 1 / music / sound */
+typedef struct { int num, once, noskip, sw, swoff, mark, room, when, a[4], who, ns; char name[48], wn[32]; rs_step s[RS_MAXS]; } rs_scene;
 static rs_scene rs_m, *rs_und; static int rs_nund, rs_iund, rs_open, rs_sel = -1, rs_row = -1, rs_top, rs_menu, rs_msel, rs_n = -1, rs_num[200], rs_froom[200], rs_arm, rs_ltop, rs_lasts = -9; static char rs_fname[200][48];
 static int rs_stop, rs_slast = -1;   /* rs_menu: 1 = which step, 2 = the list of sounds (first row shown) */
-static struct { int l, r, a, x; } rs_r[64]; static int rs_nr, rs_yl0, rs_yl1;
+static struct { int l, r, a, x; } rs_r[260]; static int rs_nr, rs_yl0, rs_yl1;
 static int16_t rs_wayc[600][2]; static int rs_nway;
 static void rs_path(char *b, size_t n, int num) { char d[600]; re_roomsdir(d, sizeof d); lk_ws_mkdir(d); snprintf(b, n, "%s/scenes", d); lk_ws_mkdir(b); if (num > 0) snprintf(b, n, "%s/scenes/scene_%d.json", d, num); }
 static lkj *rs_parse(const char *p, char **txt) { FILE *f = fopen(p, "rb"); long n; *txt = NULL; if (!f) return NULL; fseek(f, 0, SEEK_END); n = ftell(f); fseek(f, 0, SEEK_SET); if (n < 0) n = 0; *txt = (char *)calloc(1, (size_t)n + 1);
@@ -58,13 +61,14 @@ static void rs_strj(const lkj *o, const char *k, char *b, size_t n) { const lkj 
 static int rs_load(int num, rs_scene *S) {
     char p[900], *txt; rs_path(p, sizeof p, num); lkj *J = rs_parse(p, &txt), *st, *q, *e; if (!J || J->t != 4) { if (J) lkj_free(J); free(txt); return 0; }
     memset(S, 0, sizeof *S); S->num = num; S->mark = rs_int(J, "mark", -1); q = lkj_get(J, "once"); S->once = q && q->t == 5; q = lkj_get(J, "skip"); S->noskip = q && q->t == 6; rs_strj(J, "name", S->name, sizeof S->name);
-    st = lkj_get(J, "start"); S->room = rs_int(st, "room", 0); S->who = rs_int(st, "who", 0); rs_strj(st, "who_name", S->wn, sizeof S->wn); for (int k = 0; k < 4; k++) S->a[k] = lkj_i(lkj_get(st, "area"), k, -1); S->when = RSW_NONE;
+    st = lkj_get(J, "start"); S->room = rs_int(st, "room", 0); S->who = rs_int(st, "who", 0); rs_strj(st, "who_name", S->wn, sizeof S->wn); for (int k = 0; k < 4; k++) S->a[k] = lkj_i(lkj_get(st, "area"), k, -1); S->when = RSW_NONE; S->sw = rs_int(st, "switch", -1) + 1; q = lkj_get(st, "switch_on"); S->swoff = q && q->t == 6;
     q = lkj_get(st, "when"); for (int k = 0; k < RSW_N; k++) if (q && q->s && !strcmp(q->s, rs_when[k].json)) S->when = k;
     for (e = (q = lkj_get(J, "steps")) && q->t == 3 ? q->v : NULL; e && S->ns < RS_MAXS; e = e->next) { rs_step *T = &S->s[S->ns]; const lkj *d = lkj_get(e, "do"), *a = lkj_get(e, "at"), *pe; memset(T, 0, sizeof *T); T->op = -1;
         for (int k = 0; k < RS_NOP; k++) if (d && d->s && !strcmp(d->s, rs_op[k].json)) T->op = k; if (T->op < 0) continue;
         T->who = rs_whoj(e, "who", 0); rs_strj(e, "who_name", T->wn, sizeof T->wn); rs_strj(e, "at_name", T->an, sizeof T->an); T->dir = rs_int(e, "dir", -1); T->at = a && a->t != 3 ? rs_whoj(e, "at", -1) : -1; T->x = a && a->t == 3 ? lkj_i(a, 0, -1) : -1; T->y = a && a->t == 3 ? lkj_i(a, 1, -1) : -1;
         q = lkj_get(e, "with_next"); T->par = q && q->t == 5; q = lkj_get(e, "on"); T->on = !(q && q->t == 6); T->spd = rs_int(e, "speed", 0);
-        T->n = T->op == RS_WAIT ? rs_int(e, "frames", 60) : T->op == RS_ROOM ? rs_int(e, "to", 0) : T->op == RS_SWITCH ? rs_int(e, "switch", -1) + 1 : T->op == RS_MUSIC ? rs_int(e, "music", 0) : T->op == RS_FADE ? rs_int(e, "frames", 30) : T->op == RS_SOUND ? rs_int(e, "sound", 0) : T->op == RS_JUMP ? rs_int(e, "times", 1) : T->op == RS_EMOTE ? rs_int(e, "frames", 60) : 0;
+        T->n = T->op == RS_WAIT ? rs_int(e, "frames", 60) : T->op == RS_ROOM ? rs_int(e, "to", 0) : T->op == RS_SWITCH ? rs_int(e, "switch", -1) + 1 : T->op == RS_MUSIC ? rs_int(e, "music", 0) : T->op == RS_FADE ? rs_int(e, "frames", 30) : T->op == RS_SOUND ? rs_int(e, "sound", 0) : T->op == RS_JUMP ? rs_int(e, "times", 1) : T->op == RS_EMOTE ? rs_int(e, "frames", 60) : T->op == RS_ASK ? rs_int(e, "switch", -1) + 1 : 0;
+        q = lkj_get(e, "if"); T->cond = q && q->s ? !strcmp(q->s, "yes") ? 1 : !strcmp(q->s, "no") ? 2 : 0 : 0;
         if (T->op == RS_JUMP) { q = lkj_get(e, "height"); T->on = !(q && q->s && !strcmp(q->s, "small")); }
         if (T->op == RS_EMOTE) { q = lkj_get(e, "kind"); T->on = 0; for (int k = 0; k < 8; k++) if (q && q->s && !strcmp(q->s, rs_em[k].json)) T->on = k; }
         if (T->op == RS_FADE) { q = lkj_get(e, "to"); T->on = 1; for (int k = 0; k < 3; k++) if (q && q->s && !strcmp(q->s, rs_fd[k].json)) T->on = k; }
@@ -73,21 +77,22 @@ static int rs_load(int num, rs_scene *S) {
         S->ns++; }
     lkj_free(J); free(txt); return 1; }
 static int rs_save(const rs_scene *S) {
-    size_t cap = 65536 + (size_t)S->ns * 2600, n = 0; char *b = (char *)malloc(cap), p[900]; if (!b) return 0;
+    size_t cap = 65536 + (size_t)S->ns * 5200, n = 0; char *b = (char *)malloc(cap), p[900]; if (!b) return 0;
 #define SP(...) do { int k_ = snprintf(b + n, cap - n, __VA_ARGS__); if (k_ > 0 && n + (size_t)k_ < cap) n += (size_t)k_; } while (0)
     SP("{\n \"scene\": %d,\n \"name\": \"%s\",\n", S->num, re_esc(S->name)); SP(" \"once\": %s,\n", S->once ? "true" : "false"); if (S->mark >= 0) SP(" \"mark\": %d,\n", S->mark); if (S->noskip) SP(" \"skip\": false,\n");
-    SP(" \"start\": {\"room\": %d, \"when\": \"%s\"", S->room, rs_when[S->when].json); if (S->when == RSW_AREA) SP(", \"area\": [%d, %d, %d, %d]", S->a[0], S->a[1], S->a[2], S->a[3]); if (S->when == RSW_TALK) SP(", \"who\": %d, \"who_name\": \"%s\"", S->who, re_esc(S->wn)); SP("},\n \"steps\": [");
+    SP(" \"start\": {\"room\": %d, \"when\": \"%s\"", S->room, rs_when[S->when].json); if (S->when == RSW_AREA) SP(", \"area\": [%d, %d, %d, %d]", S->a[0], S->a[1], S->a[2], S->a[3]); if (S->when == RSW_TALK) SP(", \"who\": %d, \"who_name\": \"%s\"", S->who, re_esc(S->wn)); if (S->sw > 0) SP(", \"switch\": %d, \"switch_on\": %s", S->sw - 1, S->swoff ? "false" : "true"); SP("},\n \"steps\": [");
     for (int i = 0; i < S->ns; i++) { const rs_step *T = &S->s[i]; SP("%s\n  {\"do\": \"%s\"", i ? "," : "", rs_op[T->op].json);
         if (T->op <= RS_SAY || T->op == RS_SHOW || T->op == RS_HIDE || T->op >= RS_JUMP) { if (T->who) SP(", \"who\": %d, \"who_name\": \"%s\"", T->who, re_esc(T->wn)); else SP(", \"who\": \"hero\""); }
         if (T->op == RS_WALK) { SP(", \"path\": ["); for (int k = 0; k < T->npt; k++) SP("%s[%d, %d]", k ? ", " : "", T->pt[k][0], T->pt[k][1]); SP("]"); if (T->spd && T->who) SP(", \"speed\": %d", T->spd); }
         if (T->op == RS_FACE) { if (T->at > 0) SP(", \"at\": %d, \"at_name\": \"%s\"", T->at, re_esc(T->an)); else if (!T->at) SP(", \"at\": \"hero\""); else SP(", \"dir\": %d", T->dir < 0 ? 2 : T->dir); }
-        if (T->op == RS_SAY) { SP(", \"text\": ["); for (int k = 0; k < T->npage; k++) SP("%s\"%s\"", k ? ", " : "", re_esc(T->page[k])); SP("]"); }
+        if (T->op == RS_ASK && T->n > 0) SP(", \"switch\": %d", T->n - 1); if (T->cond) SP(", \"if\": \"%s\"", T->cond == 1 ? "yes" : "no");
+        if (RS_TALKS(T->op)) { SP(", \"text\": ["); for (int k = 0; k < T->npage; k++) SP("%s\"%s\"", k ? ", " : "", re_esc(T->page[k])); SP("]"); }
         if (T->op == RS_WAIT) SP(", \"frames\": %d", T->n); if (T->op == RS_ROOM) SP(", \"to\": %d", T->n);
         if ((T->op == RS_ROOM && T->n > 0) || T->op == RS_SHOW) { if (T->x >= 0) SP(", \"at\": [%d, %d]", T->x, T->y); if (T->dir >= 0) SP(", \"dir\": %d", T->dir); }
         if (T->op == RS_SWITCH) SP(", \"switch\": %d, \"on\": %s", T->n - 1, T->on ? "true" : "false"); if (T->op == RS_MUSIC) SP(", \"music\": %d", T->n);
         if (T->op == RS_FADE) SP(", \"to\": \"%s\", \"frames\": %d", rs_fd[T->on].json, T->n); if (T->op == RS_SOUND) SP(", \"sound\": %d", T->n);
         if (T->op == RS_JUMP) SP(", \"times\": %d, \"height\": \"%s\"", T->n, T->on ? "high" : "small"); if (T->op == RS_EMOTE) SP(", \"kind\": \"%s\", \"frames\": %d", rs_em[T->on & 7].json, T->n);
-        if (T->par && (T->op == RS_WALK || T->op == RS_FADE || T->op >= RS_JUMP)) SP(", \"with_next\": true"); SP("}"); }
+        if (T->par && (T->op == RS_WALK || T->op == RS_FADE || T->op == RS_JUMP || T->op == RS_EMOTE)) SP(", \"with_next\": true"); SP("}"); }
     SP("\n ]\n}\n");
 #undef SP
     rs_path(p, sizeof p, S->num); const int ok = re_wfile(p, b); free(b); if (!ok) re_say("Could not save!", WS_RED); return ok; }
@@ -109,7 +114,10 @@ static void rs_undogo(int d) { if (!rs_und || !rs_canundo(d)) return; rs_iund +=
 static int rs_person(const re_fig *F) { return !re_ischest(F) && !re_islift(F) && !re_isplat(F) && !(re_isfoe(F) && F->fight); }   /* own figures only: a fighting enemy obeys the game */
 static int rs_figi(int id) { if (id > 0) for (int i = 0; i < re_m.nf; i++) if (re_m.f[i].id == id && rs_person(&re_m.f[i])) return i; return -1; }
 static const char *rs_figname(const re_fig *F) { return F->name[0] ? F->name : re_elname(F->fig); }
-static int rs_roomat(int i) { int r = rs_m.room; for (int k = 0; k <= i && k < rs_m.ns; k++) if (rs_m.s[k].op == RS_ROOM) r = rs_m.s[k].n > 0 ? rs_m.s[k].n : rs_m.room; return r; }   /* the room step i plays in (a 'change room' step: the new one) */
+static int rs_askof(int i) { for (int k = i - 1; k >= 0; k--) if (rs_m.s[k].op == RS_ASK) return k; return -1; }   /* the question a step's 'when Yes / No' belongs to */
+static int rs_live(int j, int sel) {   /* does step j run on the way to step sel?  (questions sel says nothing about: Yes) */
+    const int c = rs_m.s[j].cond, a = rs_askof(j); int want = 1; if (!c || a < 0) return 1; for (int q = sel; q >= 0 && q < rs_m.ns; ) { const int aq = rs_askof(q); if (aq == a && rs_m.s[q].cond) { want = rs_m.s[q].cond; break; } q = aq; } return c == want && rs_live(a, sel); }
+static int rs_roomat(int i) { int r = rs_m.room; for (int k = 0; k <= i && k < rs_m.ns; k++) if (rs_m.s[k].op == RS_ROOM && rs_live(k, i)) r = rs_m.s[k].n > 0 ? rs_m.s[k].n : rs_m.room; return r; }   /* the room step i plays in (a 'change room' step: the new one) */
 static const char *rs_name(int id, const char *cached, int room) { if (id == 0) return re_hero(); if (room == re_m.room) { const int k = rs_figi(id); if (k >= 0) return rs_figname(&re_m.f[k]); return id < 0 ? lk_ws_tr("(choose)") : lk_ws_tr("(gone)"); } return cached && *cached ? cached : "?"; }
 static const char *rs_roomname(int r) { for (int i = 0; i < re_nfiles; i++) if (re_froom[i] == r) return re_froom[i] == re_m.room ? re_m.name : re_fname[i]; return r == re_m.room ? re_m.name : lk_ws_tr("(gone)"); }
 static void rs_goroom(void) {   /* the editor shows the room of the chosen step */
@@ -131,7 +139,7 @@ static void rs_sim(int upto) {
     int cur = rs_m.room, H = RE_MAXF, sx = -1, sy = -1; for (int i = 0; i < re_m.nf; i++) { rs_p[i].x = re_m.f[i].x; rs_p[i].y = re_m.f[i].y; rs_p[i].on = !re_m.f[i].hid; }
     if (rs_m.when == RSW_AREA) { sx = (rs_m.a[0] + rs_m.a[2]) / 2; sy = (rs_m.a[1] + rs_m.a[3]) / 2; } else if (rs_m.when == RSW_TALK && re_m.room == rs_m.room) { const int k = rs_figi(rs_m.who); if (k >= 0) { static const int dx[4] = { 0, 1, 0, -1 }, dy[4] = { -1, 0, 1, 0 }; sx = re_m.f[k].x + dx[re_m.f[k].face & 3]; sy = re_m.f[k].y + dy[re_m.f[k].face & 3]; } }
     rs_p[H].x = sx; rs_p[H].y = sy; rs_p[H].on = 1;
-    for (int i = 0; i < upto && i < rs_m.ns; i++) { const rs_step *T = &rs_m.s[i]; const int k = T->who ? (cur == re_m.room ? rs_figi(T->who) : -1) : H;
+    for (int i = 0; i < upto && i < rs_m.ns; i++) { const rs_step *T = &rs_m.s[i]; if (!rs_live(i, upto)) continue; const int k = T->who ? (cur == re_m.room ? rs_figi(T->who) : -1) : H;
         if (T->op == RS_ROOM) { if (T->n > 0) { cur = T->n; rs_p[H].x = T->x; rs_p[H].y = T->y; } else { cur = rs_m.room; rs_p[H].x = sx; rs_p[H].y = sy; } continue; }
         if (k < 0) continue; if (T->op == RS_WALK && T->npt) { rs_p[k].x = T->pt[T->npt - 1][0]; rs_p[k].y = T->pt[T->npt - 1][1]; }
         if (T->op == RS_SHOW) { rs_p[k].on = 1; if (T->x >= 0) { rs_p[k].x = T->x; rs_p[k].y = T->y; } } if (T->op == RS_HIDE) rs_p[k].on = 0; } }
@@ -169,7 +177,7 @@ static void rs_marks(void) {   /* over the room picture */
     if ((T->op == RS_SHOW || (T->op == RS_ROOM && T->n > 0)) && T->x >= 0) { re_diamond(T->x, T->y, WS_GOLD, 255, 110, re_cx0, re_cy0, re_cx1, re_cy1); if (T->op == RS_ROOM) rs_tag(T->x, T->y, re_hero(), WS_GOLD, 6); else if (k >= 0 && k < H) { int px, py; if (rs_scr(T->x, T->y, &px, &py)) re_figdraw(lkr_figure_of(re_cat, re_m.f[k].fig), T->dir >= 0 ? T->dir : re_m.f[k].face, px, py, 48 / Z, 64 / Z, re_cx0, re_cy0, re_cx1, re_cy1); } }
     if (k >= 0 && rs_p[k].x >= 0) { re_diamond(rs_p[k].x, rs_p[k].y, 0xFF40D0F0u, 255, 90, re_cx0, re_cy0, re_cx1, re_cy1); rs_tag(rs_p[k].x, rs_p[k].y, k == H ? re_hero() : rs_figname(&re_m.f[k]), 0xFF40D0F0u, k == H ? 6 : up); }
     if (T->op == RS_FACE && T->at > 0) { const int a = rs_figi(T->at); if (a >= 0) re_diamond(rs_p[a].x, rs_p[a].y, WS_GOLD, 255, 90, re_cx0, re_cy0, re_cx1, re_cy1); }
-    if (T->op == RS_SAY) { const int ty = re_typing == 11, h = 62, w = re_cx1 - re_cx0 - 16 < 420 ? re_cx1 - re_cx0 - 16 : 420, X = (re_cx0 + re_cx1 - w) / 2, Y = re_cy1 - h - 5, pg = ty ? re_tpage : 0; char tx[260];   /* the text box as it will stand there, big enough to read while typing */
+    if (RS_TALKS(T->op)) { const int ty = re_typing == 11, h = 62, w = re_cx1 - re_cx0 - 16 < 420 ? re_cx1 - re_cx0 - 16 : 420, X = (re_cx0 + re_cx1 - w) / 2, Y = re_cy1 - h - 5, pg = ty ? re_tpage : 0; char tx[260];   /* the text box as it will stand there, big enough to read while typing */
         snprintf(tx, sizeof tx, "%s%s", ty ? re_tbuf : T->npage ? T->page[pg] : "", ty && (SDL_GetTicks() / 400) % 2 ? "_" : ""); re_pill(X, Y, w, h, 0xF0101830u); re_frame(X, Y, w, h, ty ? WS_GOLD : RE_LINE);
         { char hd[96]; snprintf(hd, sizeof hd, "%s  %d / %d", rs_name(T->who, T->wn, re_m.room), pg + 1, ty && re_tpage >= T->npage ? re_tpage + 1 : T->npage > 0 ? T->npage : 1); ws_text(X + 8, Y + 3, hd, 0xFF40D0F0u, w - 16); }
         if (tx[0]) ws_wrap(X + 8, Y + 17, w - 16, 3, tx, RE_TXT); else ws_wrap(X + 8, Y + 17, w - 16, 3, lk_ws_tr("No text yet: choose '+ New page' on the right."), RE_DIM); } }
@@ -213,6 +221,7 @@ static void rs_text(int i, char *b, size_t n) {   /* a step in words */
     const rs_step *T = &rs_m.s[i]; const int r = rs_roomat(i); const char *w = rs_name(T->who, T->wn, r); char k[48];
     switch (T->op) {
     case RS_SAY: snprintf(b, n, "%s: %s", w, T->npage ? T->page[0] : "..."); break;
+    case RS_ASK: snprintf(b, n, "? %s: %s", w, T->npage ? T->page[T->npage - 1] : "..."); break;
     case RS_WAIT: snprintf(b, n, "%s %d.%d s", lk_ws_tr(rs_op[T->op].label), T->n / 60, T->n % 60 / 6); break;
     case RS_ROOM: snprintf(b, n, "> %s", T->n > 0 ? rs_roomname(T->n) : rs_roomname(rs_m.room)); break;
     case RS_SWITCH: snprintf(b, n, "%s %s", T->n > 0 ? re_sw_name(T->n - 1) : lk_ws_tr("(no switch)"), lk_ws_tr(T->on ? "On" : "Off")); break;
@@ -221,7 +230,7 @@ static void rs_text(int i, char *b, size_t n) {   /* a step in words */
     case RS_SOUND: snprintf(k, sizeof k, "%s", lk_ws_tr("Sound")); snprintf(b, n, "%s: %s", k, rs_sndname(T->n)); break;
     case RS_EMOTE: snprintf(b, n, "%s: %s", w, lk_ws_tr(rs_em[T->on & 7].label)); break;
     default: snprintf(k, sizeof k, "%s", lk_ws_tr(rs_op[T->op].label)); snprintf(b, n, "%s: %s%s", w, k, T->op == RS_WALK && !T->npt ? " ?" : ""); } }
-static void rs_reg(int l, int r, int a, int x, int X0, int Y0, int W, int Hh) { if (rs_nr >= 64) return; rs_r[rs_nr].l = l; rs_r[rs_nr].r = r; rs_r[rs_nr].a = a; rs_r[rs_nr].x = x; if (re_focus == 1 && rs_row == rs_nr) re_frame(X0 - 2, Y0 - 1, W + 4, Hh + 2, WS_GOLD); rs_nr++; }
+static void rs_reg(int l, int r, int a, int x, int X0, int Y0, int W, int Hh) { if (rs_nr >= 260) return; rs_r[rs_nr].l = l; rs_r[rs_nr].r = r; rs_r[rs_nr].a = a; rs_r[rs_nr].x = x; if (re_focus == 1 && rs_row == rs_nr) re_frame(X0 - 2, Y0 - 1, W + 4, Hh + 2, WS_GOLD); rs_nr++; }
 static void rs_line(int X, int *y, int W, const char *label, const char *val, int f, int lr, int a, uint32_t c) {   /* one setting: label small above?  no: label left, < value > right as in the windows, a little lower */
     const int c0 = REH_SC * 1000 + 300 + 3 * f, lw = W * 34 / 100, vx = X + lw, vw = W - lw, on = re_focus == 1 && rs_row == rs_nr; ws_text(X, *y + 1, label, RE_DIM, lw - 3); re_pill(vx, *y, vw, 14, RE_CARD);
     if (lr) { re_tri(vx + 3, *y + 4, -1, on ? WS_GOLD : RE_DIM); re_tri(vx + vw - 7, *y + 4, 1, on ? WS_GOLD : RE_DIM); ws_hit(vx, *y, vx + vw / 3, *y + 13, WSH_RE, c0, NULL); ws_hit(vx + vw * 2 / 3, *y, vx + vw, *y + 13, WSH_RE, c0 + 1, NULL); }
@@ -233,16 +242,16 @@ static void rs_col(int LX, int CY, int IW, int DX1, int DY1) {   /* the column o
         const char *h = lk_ws_trk("A scene plays by itself: people speak, walk and turn, also through several rooms."); const int nl = re_nlines(h, IW); ws_wrap(LX, y, IW, nl, h, RE_DIM); y += 14 * nl + 4;
         { const char *nt = lk_ws_tr("+ New scene"); re_pill(LX, y, IW, 16, WS_GOLD); ws_text(LX + (IW - ws_tw(nt)) / 2, y + 2, nt, RE_INK, 0); ws_hit(LX, y, LX + IW, y + 15, WSH_RE, REH_SC * 1000 + 206, NULL); rs_reg(-1, -1, REH_SC * 1000 + 206, -1, LX, y, IW, 15); y += 21; }
         const int rows = (DY1 - y - 2) / 26; const int cur = rs_row - 1; if (re_focus == 1 && cur >= 0) { if (cur < rs_ltop) rs_ltop = cur; if (cur >= rs_ltop + rows) rs_ltop = cur - rows + 1; } if (rs_ltop > rs_n - rows) rs_ltop = rs_n - rows; if (rs_ltop < 0) rs_ltop = 0; rs_yl0 = y; rs_yl1 = DY1;
-        for (int i = 0; i < rs_n; i++) { const int in = i >= rs_ltop && i < rs_ltop + rows; if (!in) { if (rs_nr < 64) { rs_r[rs_nr].l = rs_r[rs_nr].r = rs_r[rs_nr].x = -1; rs_r[rs_nr++].a = REH_SC * 1000 + 400 + i; } continue; }
-            re_pill(LX, y, IW, 24, RE_CARD); ws_text(LX + 5, y + 1, rs_scname(rs_num[i]), RE_TXT, IW - 10); ws_text(LX + 5, y + 12, rs_roomname(rs_froom[i]), RE_DIM, IW - 10); ws_hit(LX, y, LX + IW, y + 23, WSH_RE, REH_SC * 1000 + 400 + i, NULL); rs_reg(-1, -1, REH_SC * 1000 + 400 + i, -1, LX, y, IW, 23); y += 26; }
+        for (int i = 0; i < rs_n; i++) { const int in = i >= rs_ltop && i < rs_ltop + rows; if (!in) { if (rs_nr < 260) { rs_r[rs_nr].l = rs_r[rs_nr].r = rs_r[rs_nr].x = -1; rs_r[rs_nr++].a = REH_SC * 1000 + 700 + i; } continue; }
+            re_pill(LX, y, IW, 24, RE_CARD); ws_text(LX + 5, y + 1, rs_scname(rs_num[i]), RE_TXT, IW - 10); ws_text(LX + 5, y + 12, rs_roomname(rs_froom[i]), RE_DIM, IW - 10); ws_hit(LX, y, LX + IW, y + 23, WSH_RE, REH_SC * 1000 + 700 + i, NULL); rs_reg(-1, -1, REH_SC * 1000 + 700 + i, -1, LX, y, IW, 23); y += 26; }
         if (rs_row >= rs_nr) rs_row = rs_nr - 1; return; }
     /* a scene: back + play, name */
     { const char *bt = lk_ws_tr("Scenes"), *pt = lk_ws_tr("Play"); const int bw = ws_tw(bt) + 16, pw = ws_tw(pt) + 22; re_pill(LX, y, bw, 15, RE_CARD); re_tri(LX + 4, y + 4, -1, RE_TXT); ws_text(LX + 11, y + 1, bt, RE_TXT, 0); ws_hit(LX, y, LX + bw, y + 14, WSH_RE, REH_SC * 1000 + 201, NULL); rs_reg(-1, -1, REH_SC * 1000 + 201, -1, LX, y, bw, 14);
       const int px = LX + IW - pw; re_pill(px, y, pw, 15, WS_GOLD); re_tri(px + 7, y + 4, 1, RE_INK); ws_text(px + 15, y + 1, pt, RE_INK, 0); ws_hit(px, y, px + pw, y + 14, WSH_RE, REH_SC * 1000 + 203, NULL); rs_reg(-1, -1, REH_SC * 1000 + 203, -1, px, y, pw, 14); y += 19; }
     { const int ty = re_typing == 10; re_pill(LX, y, IW, 14, ty ? RE_LINE : RE_PANEL); const int xe = ws_text(LX + 2, y + 1, ty ? re_tbuf : rs_m.name, WS_GOLD, IW - 6); if (ty && (SDL_GetTicks() / 400) % 2) ws_rect(xe + 1, y + 1, 1, 11, WS_GOLD); ws_hit(LX, y, LX + IW, y + 13, WSH_RE, REH_SC * 1000 + 202, NULL); rs_reg(-1, -1, REH_SC * 1000 + 202, -1, LX, y, IW, 13); y += 17; }
     const rs_step *T = rs_sel >= 0 && rs_sel < rs_m.ns ? &rs_m.s[rs_sel] : NULL; const char *help = lk_ws_trk(T ? rs_op[T->op].help : rs_when[rs_m.when].help); char hb[400]; snprintf(hb, sizeof hb, "%s", help);
-    int nset = T ? (T->op == RS_WALK ? (T->who ? 5 : 4) : T->op == RS_FACE ? 2 : T->op == RS_SAY ? 1 : T->op == RS_WAIT ? 1 : T->op == RS_ROOM ? (T->n > 0 ? 2 : 1) : T->op == RS_SHOW ? 2 : T->op == RS_HIDE ? 1 : T->op == RS_SWITCH ? 2 : T->op == RS_FADE ? 3 : T->op == RS_JUMP ? (T->who ? 4 : 3) : T->op == RS_EMOTE ? 4 : 1) : rs_m.when == RSW_TALK ? 4 : 3; int hl = re_nlines(hb, IW); if (hl > 6) hl = 6;
-    const int pgs = T && T->op == RS_SAY ? 14 * (T->npage + (T->npage < RE_FPG)) + 4 : 0; int seth = 20 + 16 * nset + pgs + 14 * hl; int lh = DY1 - y - seth - 22; const int lmin = (rs_m.ns + 1 < 5 ? rs_m.ns + 1 : 5) * 14; if (lh < lmin) { const int cut = (lmin - lh + 13) / 14; hl = hl > cut ? hl - cut : 0; seth = 20 + 16 * nset + pgs + 14 * hl; lh = DY1 - y - seth - 22; } if (lh < 3 * 14) lh = 3 * 14;
+    int nset = T ? (T->op == RS_WALK ? (T->who ? 5 : 4) : T->op == RS_FACE ? 2 : T->op == RS_SAY ? 1 : T->op == RS_WAIT ? 1 : T->op == RS_ROOM ? (T->n > 0 ? 2 : 1) : T->op == RS_SHOW ? 2 : T->op == RS_HIDE ? 1 : T->op == RS_SWITCH ? 2 : T->op == RS_FADE ? 3 : T->op == RS_JUMP ? (T->who ? 4 : 3) : T->op == RS_EMOTE ? 4 : T->op == RS_ASK ? 4 : 1) : rs_m.when == RSW_TALK ? 5 : 4; if (T && rs_askof(rs_sel) >= 0) nset++; int hl = re_nlines(hb, IW); if (hl > 6) hl = 6;
+    const int pgs = T && RS_TALKS(T->op) ? 14 * (T->npage + (T->npage < RE_FPG)) + 4 : 0; int seth = 20 + 16 * nset + pgs + 14 * hl; int lh = DY1 - y - seth - 22; const int lmin = (rs_m.ns + 1 < 5 ? rs_m.ns + 1 : 5) * 14; if (lh < lmin) { const int cut = (lmin - lh + 13) / 14; hl = hl > cut ? hl - cut : 0; seth = 20 + 16 * nset + pgs + 14 * hl; lh = DY1 - y - seth - 22; } if (lh < 3 * 14) lh = 3 * 14;
     int rows = lh / 14; const int n = rs_m.ns + 1, cur = rs_sel + 1; if (rows > n) rows = n;   /* line 0 = the start */
     if (rs_lasts != rs_sel) { if (cur < rs_top) rs_top = cur; if (cur >= rs_top + rows) rs_top = cur - rows + 1; rs_lasts = rs_sel; } if (cur < rs_top && re_focus == 1) rs_top = cur; if (rs_top > n - rows) rs_top = n - rows; if (rs_top < 0) rs_top = 0;
     rs_yl0 = y; rs_yl1 = y + rows * 14;
@@ -250,19 +259,23 @@ static void rs_col(int LX, int CY, int IW, int DX1, int DY1) {   /* the column o
         if (on) { re_pill(LX - 3, y - 1, IW + 6, 14, RE_LINE); ws_rect(LX - 3, y, 2, 12, WS_GOLD); }
         if (i) { snprintf(t, sizeof t, "%d", i); ws_text(LX + 13 - ws_tw(t), y, t, RE_DIM, 0); rs_text(i - 1, t, sizeof t); if (rs_m.s[i - 1].par && i < rs_m.ns) { ws_rect(LX + 15, y + 6, 1, 14, 0xFF40D0F0u); ws_rect(LX + 15, y + 6, 3, 1, 0xFF40D0F0u); ws_rect(LX + 15, y + 19, 3, 1, 0xFF40D0F0u); } }   /* (a blue bracket: at the same time) */
         else snprintf(t, sizeof t, "%s: %s", lk_ws_tr("Start"), lk_ws_tr(rs_when[rs_m.when].label));
-        ws_text(LX + (i ? 19 : 2), y, t, on ? WS_GOLD : !i ? 0xFF40D0F0u : rm ? WS_GREEN : RE_TXT, IW - (i ? 19 : 2)); ws_hit(LX - 3, y - 1, LX + IW, y + 12, WSH_RE, c0, NULL); y += 14; }
+        int xo = i ? 19 : 2; if (i && rs_m.s[i - 1].cond && rs_askof(i - 1) >= 0) { const int yes = rs_m.s[i - 1].cond == 1; const char *yn = lk_ws_tr(yes ? "Yes" : "No"); const int w = ws_tw(yn) + 6; re_pill(LX + xo, y, w, 12, yes ? 0xFF2E6A3Cu : 0xFF7A3030u); ws_text(LX + xo + 3, y, yn, RE_TXT, 0); xo += w + 3; }
+        ws_text(LX + xo, y, t, on ? WS_GOLD : !i ? 0xFF40D0F0u : rm ? WS_GREEN : RE_TXT, IW - xo); ws_hit(LX - 3, y - 1, LX + IW, y + 12, WSH_RE, c0, NULL); y += 14; }
     { const int st = REH_SC * 1000; rs_reg(-1, -1, -1, st + 522, LX, rs_yl0 + (cur - rs_top) * 14 - 1, IW, 12); }   /* the list = ONE line for the pad: up / down walk through the steps (rs_input) */
     y = rs_yl1 + 3;
     { const char *nt = lk_ws_tr("+ Add step"); const int w = T ? IW - 54 : IW; re_pill(LX, y, w, 15, rs_menu ? RE_LINE : WS_GOLD); ws_text(LX + (w - ws_tw(nt)) / 2, y + 1, nt, rs_menu ? RE_TXT : RE_INK, w - 2); ws_hit(LX, y, LX + w, y + 14, WSH_RE, REH_SC * 1000 + 204, NULL); rs_reg(-1, -1, REH_SC * 1000 + 204, -1, LX, y, w, 14);
       if (T) { const int x = LX + w + 4; for (int k = 0; k < 3; k++) { const int bx = x + 17 * k; re_pill(bx, y, 15, 15, k == 2 ? 0xFF6A2A30u : RE_CARD); if (k == 2) ws_text(bx + 5, y + 1, "x", RE_TXT, 0); else for (int q = 0; q < 4; q++) ws_rect(bx + 7 - (k ? 3 - q : q), y + 5 + q, 1 + 2 * (k ? 3 - q : q), 1, RE_TXT); ws_hit(bx, y, bx + 14, y + 14, WSH_RE, REH_SC * 1000 + 520 + k, NULL); }   /* earlier, later, delete */
           rs_reg(REH_SC * 1000 + 520, REH_SC * 1000 + 521, -1, REH_SC * 1000 + 522, x, y, 49, 14); } y += 20; }
-    if (!T) { rs_line(LX, &y, IW, lk_ws_tr("Starts"), lk_ws_tr(rs_when[rs_m.when].label), RF_WHEN, 1, 0, WS_GOLD); if (rs_m.when == RSW_TALK) rs_line(LX, &y, IW, lk_ws_tr("Who"), rs_name(rs_m.who > 0 ? rs_m.who : -1, rs_m.wn, rs_m.room), RF_SWHO, 1, 0, RE_TXT); rs_line(LX, &y, IW, lk_ws_tr("Plays"), lk_ws_tr(rs_m.once ? "Only once" : "Every time"), RF_ONCE, 1, 0, RE_TXT); rs_line(LX, &y, IW, lk_ws_tr("Skipping"), lk_ws_tr(rs_m.noskip ? "Not allowed" : "Allowed"), RF_SKIP, 1, 0, RE_TXT); }
+    if (!T) { rs_line(LX, &y, IW, lk_ws_tr("Starts"), lk_ws_tr(rs_when[rs_m.when].label), RF_WHEN, 1, 0, WS_GOLD); if (rs_m.when == RSW_TALK) rs_line(LX, &y, IW, lk_ws_tr("Who"), rs_name(rs_m.who > 0 ? rs_m.who : -1, rs_m.wn, rs_m.room), RF_SWHO, 1, 0, RE_TXT); rs_line(LX, &y, IW, lk_ws_tr("Plays"), lk_ws_tr(rs_m.once ? "Only once" : "Every time"), RF_ONCE, 1, 0, RE_TXT); rs_line(LX, &y, IW, lk_ws_tr("Skipping"), lk_ws_tr(rs_m.noskip ? "Not allowed" : "Allowed"), RF_SKIP, 1, 0, RE_TXT);
+        { char sb[80]; const int trig = rs_m.when == RSW_SWITCH; if (trig && rs_m.sw <= 0) snprintf(sb, sizeof sb, "%s", lk_ws_tr("(choose)")); else re_sw_text(sb, sizeof sb, rs_m.sw, &rs_m.swoff); rs_line(LX, &y, IW, lk_ws_tr(trig ? "Switch" : "Only if"), sb, RF_SSW, 1, 0, trig && rs_m.sw <= 0 ? 0xFFFF7050u : rs_m.sw > 0 ? WS_GOLD : RE_TXT); } }
     else { const char *w = rs_name(T->who, T->wn, rs_roomat(rs_sel));
         if (T->op == RS_WALK || T->op == RS_FACE || T->op == RS_SAY || T->op == RS_SHOW || T->op == RS_HIDE || T->op >= RS_JUMP) rs_line(LX, &y, IW, lk_ws_tr("Who"), w, RF_WHO, 1, 0, 0xFF40D0F0u);
         if (T->op == RS_WALK) { snprintf(t, sizeof t, "%d", T->npt); rs_line(LX, &y, IW, lk_ws_tr("Points"), t, RF_POINTS, 0, 1, T->npt ? WS_GOLD : 0xFFFF7050u); if (T->who) rs_line(LX, &y, IW, lk_ws_tr("Speed"), lk_ws_tr(T->spd >= 4 ? "Runs" : T->spd == 2 ? "Fast" : T->spd == 1 ? "Slow" : "Usual"), RF_SPEED, 1, 0, RE_TXT); rs_line(LX, &y, IW, lk_ws_tr("Next step"), lk_ws_tr(T->par ? "At the same time" : "When there"), RF_PAR, 1, 0, T->par ? 0xFF40D0F0u : RE_TXT); }
         if (T->op == RS_WALK) { ws_text(LX + 4, y, lk_ws_tr("+ Somebody walks too"), WS_GREEN, IW - 8); ws_hit(LX, y, LX + IW, y + 12, WSH_RE, REH_SC * 1000 + 207, NULL); rs_reg(-1, -1, REH_SC * 1000 + 207, -1, LX, y, IW, 12); y += 16; }
         if (T->op == RS_FACE) { if (T->at >= 0) snprintf(t, sizeof t, "> %s", rs_name(T->at, T->an, rs_roomat(rs_sel))); else snprintf(t, sizeof t, "%s", rs_dn[T->dir < 0 ? 2 : T->dir & 3]); rs_line(LX, &y, IW, lk_ws_tr("Looks"), t, RF_DIR, 1, 0, RE_TXT); }
-        if (T->op == RS_SAY) { for (int k = 0; k < T->npage; k++) { const int ty = re_typing == 11 && re_tpage == k; re_pill(LX, y, IW - 14, 13, ty ? RE_LINE : RE_CARD); ws_text(LX + 4, y, ty ? re_tbuf : T->page[k], RE_TXT, IW - 22); ws_hit(LX, y, LX + IW - 15, y + 12, WSH_RE, REH_SC * 1000 + 500 + k, NULL); ws_text(LX + IW - 9, y, "x", 0xFFE08080u, 0); ws_hit(LX + IW - 13, y, LX + IW, y + 12, WSH_RE, REH_SC * 1000 + 510 + k, NULL); rs_reg(-1, -1, REH_SC * 1000 + 500 + k, REH_SC * 1000 + 510 + k, LX, y, IW, 12); y += 14; }
+        if (rs_askof(rs_sel) >= 0) rs_line(LX, &y, IW, lk_ws_tr("Only if"), lk_ws_tr(!T->cond ? "(always)" : T->cond == 1 ? "Answer: Yes" : "Answer: No"), RF_COND, 1, 0, !T->cond ? RE_TXT : T->cond == 1 ? WS_GREEN : 0xFFFF9080u);
+        if (T->op == RS_ASK) rs_line(LX, &y, IW, lk_ws_tr("Note in"), T->n > 0 ? re_sw_name(T->n - 1) : lk_ws_tr("(no switch)"), RF_SW, 1, 0, T->n > 0 ? WS_GOLD : RE_DIM);
+        if (RS_TALKS(T->op)) { for (int k = 0; k < T->npage; k++) { const int ty = re_typing == 11 && re_tpage == k; re_pill(LX, y, IW - 14, 13, ty ? RE_LINE : RE_CARD); ws_text(LX + 4, y, ty ? re_tbuf : T->page[k], RE_TXT, IW - 22); ws_hit(LX, y, LX + IW - 15, y + 12, WSH_RE, REH_SC * 1000 + 500 + k, NULL); ws_text(LX + IW - 9, y, "x", 0xFFE08080u, 0); ws_hit(LX + IW - 13, y, LX + IW, y + 12, WSH_RE, REH_SC * 1000 + 510 + k, NULL); rs_reg(-1, -1, REH_SC * 1000 + 500 + k, REH_SC * 1000 + 510 + k, LX, y, IW, 12); y += 14; }
             if (T->npage < RE_FPG) { ws_text(LX + 4, y, lk_ws_tr("+ New page"), WS_GREEN, 0); ws_hit(LX, y, LX + IW, y + 12, WSH_RE, REH_SC * 1000 + 500 + T->npage, NULL); rs_reg(-1, -1, REH_SC * 1000 + 500 + T->npage, -1, LX, y, IW, 12); y += 14; } y += 4; }
         if (T->op == RS_WAIT) { snprintf(t, sizeof t, "%d.%d s", T->n / 60, T->n % 60 / 6); rs_line(LX, &y, IW, lk_ws_tr("How long"), t, RF_SECS, 1, 0, RE_TXT); }
         if (T->op == RS_ROOM) { rs_line(LX, &y, IW, lk_ws_tr("Room"), T->n > 0 ? rs_roomname(T->n) : lk_ws_tr("Back to the start"), RF_ROOM, 1, 0, WS_GREEN); if (T->n > 0) { if (T->x >= 0) snprintf(t, sizeof t, "%d,%d  %s", T->x, T->y, T->dir >= 0 ? rs_dn[T->dir & 3] : ""); else snprintf(t, sizeof t, "%s", lk_ws_tr("(click)")); rs_line(LX, &y, IW, lk_ws_tr("Arrives"), t, RF_PLACE, 1, 0, T->x >= 0 ? WS_GOLD : 0xFFFF7050u); } }
@@ -272,7 +285,8 @@ static void rs_col(int LX, int CY, int IW, int DX1, int DY1) {   /* the column o
         if (T->op == RS_FADE) { rs_line(LX, &y, IW, lk_ws_tr("Picture"), lk_ws_tr(rs_fd[T->on].label), RF_FADE, 1, 0, WS_GOLD); snprintf(t, sizeof t, "%d.%d s", T->n / 60, T->n % 60 / 6); rs_line(LX, &y, IW, lk_ws_tr("How long"), t, RF_SECS, 1, 0, RE_TXT); rs_line(LX, &y, IW, lk_ws_tr("Next step"), lk_ws_tr(T->par ? "At the same time" : "Afterwards"), RF_PAR, 1, 0, RE_TXT); }
         if (T->op == RS_JUMP) { snprintf(t, sizeof t, "%d x", T->n); rs_line(LX, &y, IW, lk_ws_tr("How often"), t, RF_TIMES, 1, 0, WS_GOLD); if (T->who) rs_line(LX, &y, IW, lk_ws_tr("Height"), lk_ws_tr(T->on ? "High" : "Low"), RF_HIGH, 1, 0, RE_TXT); }
         if (T->op == RS_EMOTE) { rs_line(LX, &y, IW, lk_ws_tr("Feeling"), lk_ws_tr(rs_em[T->on & 7].label), RF_EMO, 1, 0, WS_GOLD); snprintf(t, sizeof t, "%d.%d s", T->n / 60, T->n % 60 / 6); rs_line(LX, &y, IW, lk_ws_tr("How long"), t, RF_SECS, 1, 0, RE_TXT); }
-        if (T->op >= RS_JUMP) rs_line(LX, &y, IW, lk_ws_tr("Next step"), lk_ws_tr(T->par ? "At the same time" : "Afterwards"), RF_PAR, 1, 0, RE_TXT);
+        if (T->op == RS_ASK) for (int c = 0; c < 2; c++) { ws_text(LX + 4, y, lk_ws_tr(c ? "+ When No" : "+ When Yes"), c ? 0xFFFF9080u : WS_GREEN, IW - 8); ws_hit(LX, y, LX + IW, y + 12, WSH_RE, REH_SC * 1000 + 208 + c, NULL); rs_reg(-1, -1, REH_SC * 1000 + 208 + c, -1, LX, y, IW, 12); y += 15; }
+        if (T->op == RS_JUMP || T->op == RS_EMOTE) rs_line(LX, &y, IW, lk_ws_tr("Next step"), lk_ws_tr(T->par ? "At the same time" : "Afterwards"), RF_PAR, 1, 0, RE_TXT);
         if (T->op == RS_SOUND) rs_line(LX, &y, IW, lk_ws_tr("Sound"), rs_sndname(T->n), RF_SND, 1, 1, WS_GOLD); }
     if (T) { const int nl = re_nlines(hb, IW), fit = (DY1 - y - 2) / 14; hl = nl < fit ? nl : fit; }   /* as much of the help as fits below */
     if (hl > 0) { y += 1; ws_wrap(LX, y, IW, hl, hb, RE_DIM); y += 14 * hl; }
@@ -286,35 +300,40 @@ static void rs_col(int LX, int CY, int IW, int DX1, int DY1) {   /* the column o
     if (rs_row >= rs_nr) rs_row = rs_nr - 1; }
 static void rs_new(void) { if (rs_n < 0) rs_scan(); if (rs_n >= 200) return; int num = 1; for (int i = 0; i < rs_n; i++) if (rs_num[i] >= num) num = rs_num[i] + 1; if (num > 999) return;
     memset(&rs_m, 0, sizeof rs_m); rs_m.num = num; rs_m.once = 1; rs_m.mark = -1; rs_m.room = re_m.room; rs_m.when = RSW_ENTER; snprintf(rs_m.name, sizeof rs_m.name, "%s %d", lk_ws_tr("Sequence"), num); rs_nund = rs_iund = 0; rs_open = 1; rs_menu = 0; rs_sel = -1; rs_top = 0; rs_lasts = -9; rs_snap(); rs_scan(); re_say("New scene: choose how it starts, then '+ Add step'.", WS_GREEN); }
-static void rs_add(int op) { rs_menu = 0; if (rs_m.ns >= RS_MAXS) { re_say("At most 120 steps per scene.", WS_RED); return; }
-    const int i = rs_sel + 1; rs_step *T; memmove(&rs_m.s[i + 1], &rs_m.s[i], (size_t)(rs_m.ns - i) * sizeof rs_m.s[0]); rs_m.ns++; T = &rs_m.s[i]; memset(T, 0, sizeof *T); T->op = op; T->at = -1; T->dir = -1; T->x = T->y = -1; T->on = 1;
+static int rs_branch;   /* the step menu was opened by '+ When Yes' (1) / '+ When No' (2) of the chosen question */
+static void rs_add(int op) { const int br = rs_branch; rs_branch = 0; rs_menu = 0; if (rs_m.ns >= RS_MAXS) { re_say("At most 120 steps per scene.", WS_RED); return; }
+    int cond = rs_sel >= 0 && rs_sel < rs_m.ns ? rs_m.s[rs_sel].cond : 0;   /* a new step goes on in the same branch */
+    if (br && rs_sel >= 0 && rs_sel < rs_m.ns && rs_m.s[rs_sel].op == RS_ASK) { int j = rs_sel + 1; while (j < rs_m.ns && rs_m.s[j].cond == 1 && rs_m.s[j].op != RS_ASK) j++; if (br == 2) while (j < rs_m.ns && rs_m.s[j].cond == 2 && rs_m.s[j].op != RS_ASK) j++; rs_sel = j - 1; cond = br; }   /* behind the steps this answer has already */
+    else if (rs_sel >= 0 && rs_sel < rs_m.ns && rs_m.s[rs_sel].op == RS_ASK) { cond = 0; while (rs_sel + 1 < rs_m.ns && rs_m.s[rs_sel + 1].cond && rs_m.s[rs_sel + 1].op != RS_ASK) rs_sel++; }   /* '+ Step' at a question: after both answers */
+    const int i = rs_sel + 1; rs_step *T; memmove(&rs_m.s[i + 1], &rs_m.s[i], (size_t)(rs_m.ns - i) * sizeof rs_m.s[0]); rs_m.ns++; T = &rs_m.s[i]; memset(T, 0, sizeof *T); T->op = op; T->at = -1; T->dir = -1; T->x = T->y = -1; T->on = 1; T->cond = cond;
     if (op == RS_WAIT) T->n = 60; if (op == RS_SOUND) T->n = 0x55; if (op == RS_JUMP) T->n = 1; if (op == RS_EMOTE) { T->n = 60; T->on = 0; } if (op == RS_FADE) { T->n = 30; for (int k = i - 1; k >= 0; k--) if (rs_m.s[k].op == RS_FADE) { T->on = !rs_m.s[k].on; break; } }   /* after a dark picture: back */
     if (op == RS_FACE) T->dir = 2; if (op == RS_MUSIC) { int num; const char *sg; for (int k = 1; k < re_mus_n(); k++) if (re_mus_at(k, &num, &sg) == 1) { T->n = num; break; } }
     if (op == RS_SAY || op == RS_SHOW || op == RS_HIDE || op >= RS_JUMP) for (int k = 0; k < re_m.nf; k++) if (rs_person(&re_m.f[k])) { rs_setwho(&T->who, T->wn, sizeof T->wn, k); break; }   /* (a person of the room; the one of the step before, if there is one, below) */
-    for (int k = i - 1; k >= 0 && op != RS_SHOW; k--) { const rs_step *P = &rs_m.s[k]; if (P->op == RS_ROOM) break; if (P->op <= RS_SAY || P->op == RS_SHOW || P->op >= RS_JUMP) { T->who = P->who; snprintf(T->wn, sizeof T->wn, "%s", P->wn); break; } }
+    for (int k = i - 1; k >= 0 && op != RS_SHOW; k--) { const rs_step *P = &rs_m.s[k]; if (P->op == RS_ROOM) break; if (RS_TALKS(op) && !P->who) continue; if (P->op <= RS_SAY || P->op == RS_SHOW || P->op >= RS_JUMP) { T->who = P->who; snprintf(T->wn, sizeof T->wn, "%s", P->wn); break; } }
     if (op == RS_ROOM) { if (re_nfiles < 0) re_scan(); T->dir = 2; const int now = rs_roomat(rs_sel); for (int k = 0; k < re_nfiles; k++) if (re_froom[k] >= 816 && re_froom[k] != now) { T->n = re_froom[k]; break; } }
     rs_select(i); rs_snap(); if (op == RS_SHOW) rs_showfix(&rs_m.s[i]); snprintf(re_msg, sizeof re_msg, "%s", lk_ws_trk(rs_op[op].help)); re_msgc = WS_GOLD;
-    if (op == RS_SAY) { re_typing = 11; re_tpage = 0; re_tbuf[0] = 0; SDL_StartTextInput(); } }
+    if (RS_TALKS(op)) { re_typing = 11; re_tpage = 0; re_tbuf[0] = 0; SDL_StartTextInput(); } }
 static void rs_group(int i, int *a, int *b) {   /* the steps that run at the same time as step i */
     *a = *b = i; while (*a > 0 && rs_m.s[*a - 1].par) (*a)--; while (*b + 1 < rs_m.ns && rs_m.s[*b].par) (*b)++; }
 static void rs_walktoo(void) {   /* '+ Somebody walks too' (user 2026-12-29: several people walking at the same time): this step runs on beside a new Walk step of a person who does not walk yet */
     if (rs_sel < 0 || rs_sel >= rs_m.ns || rs_m.s[rs_sel].op != RS_WALK) return; if (rs_m.ns >= RS_MAXS) { re_say("At most 120 steps per scene.", WS_RED); return; }
     int a, b, who = -1, fi = -1; rs_group(rs_sel, &a, &b); for (int c = -1; c < re_m.nf && who < 0; c++) { const int id = c < 0 ? 0 : rs_person(&re_m.f[c]) ? re_m.f[c].id : -1; if (id < 0) continue; int used = 0; for (int i = a; i <= b; i++) if (rs_m.s[i].op == RS_WALK && rs_m.s[i].who == id) used = 1; if (!used) { who = id; fi = c; } }
     if (who < 0) { re_say("Everybody in this room walks already.", WS_GOLD); return; }
-    const int was = rs_m.s[rs_sel].par; rs_m.s[rs_sel].par = 1; rs_add(RS_WALK); rs_step *T = &rs_m.s[rs_sel]; T->par = was; rs_setwho(&T->who, T->wn, sizeof T->wn, fi); if (rs_und) rs_und[rs_iund] = rs_m; rs_save(&rs_m); re_say("Now click where to go.", WS_GOLD); }
+    const int was = rs_m.s[rs_sel].par; rs_m.s[rs_sel].par = 1; rs_add(RS_WALK); rs_step *T = &rs_m.s[rs_sel]; T->par = was; T->cond = rs_m.s[rs_sel - 1].cond; rs_setwho(&T->who, T->wn, sizeof T->wn, fi); if (rs_und) rs_und[rs_iund] = rs_m; rs_save(&rs_m); re_say("Now click where to go.", WS_GOLD); }
 static int rs_play(void) {   /* the scene in the game: its start room, the hero where it starts; 1 = the workshop closes */
     extern int lk_sc_force, lk_sc_tx, lk_sc_ty; extern void lk_fo_forget(int f); const int keep = rs_sel; if (!rs_m.ns) { re_say("This scene has no steps yet.", WS_RED); return 0; }
-    rs_sel = -1; rs_goroom(); if (re_m.room != rs_m.room) { rs_sel = keep; return 0; } if (rs_m.mark >= 0) lk_fo_forget(rs_m.mark); for (int i = 0; i < rs_m.ns; i++) if (rs_m.s[i].op == RS_SWITCH && rs_m.s[i].n > 0) lk_fo_forget(rs_m.s[i].n - 1);
+    rs_sel = -1; rs_goroom(); if (re_m.room != rs_m.room) { rs_sel = keep; return 0; } if (rs_m.mark >= 0) lk_fo_forget(rs_m.mark); for (int i = 0; i < rs_m.ns; i++) if ((rs_m.s[i].op == RS_SWITCH || rs_m.s[i].op == RS_ASK) && rs_m.s[i].n > 0) lk_fo_forget(rs_m.s[i].n - 1);
     rs_sim(0); lk_sc_force = rs_m.num; lk_sc_tx = -1; if (rs_p[RE_MAXF].x >= 0 && rs_p[RE_MAXF].x < re_m.W && rs_p[RE_MAXF].y >= 0 && rs_p[RE_MAXF].y < re_m.H && re_m.h[rs_p[RE_MAXF].x][rs_p[RE_MAXF].y]) { lk_sc_tx = rs_p[RE_MAXF].x; lk_sc_ty = rs_p[RE_MAXF].y; }
     if (re_test()) { rs_sel = keep < rs_m.ns ? keep : -1; return 1; } lk_sc_force = 0; lk_sc_tx = -1; rs_sel = keep; rs_goroom(); return 0; }
 static void rs_field(int f, int d) {   /* a setting: d -1 / 1 = left / right, 0 = A */
     rs_step *T = rs_sel >= 0 && rs_sel < rs_m.ns ? &rs_m.s[rs_sel] : NULL; const int dd = d < 0 ? -1 : 1;
     if (f == RF_WHEN) { rs_m.when = (rs_m.when + dd + RSW_N) % RSW_N; if (rs_m.when == RSW_AREA && rs_m.a[0] == 0 && rs_m.a[2] == 0) { rs_m.a[0] = rs_m.a[2] = re_cx < re_m.W ? re_cx : 0; rs_m.a[1] = rs_m.a[3] = re_cy < re_m.H ? re_cy : 0; } if (rs_m.when == RSW_TALK && rs_figi(rs_m.who) < 0) { rs_m.who = -1; rs_whostep(&rs_m.who, rs_m.wn, sizeof rs_m.wn, 0, 0); } rs_snap(); return; }
-    if (f == RF_SWHO) { rs_whostep(&rs_m.who, rs_m.wn, sizeof rs_m.wn, dd, 0); rs_snap(); return; } if (f == RF_ONCE) { rs_m.once = !rs_m.once; rs_snap(); return; } if (f == RF_SKIP) { rs_m.noskip = !rs_m.noskip; rs_snap(); return; } if (!T) return;
+    if (f == RF_SWHO) { rs_whostep(&rs_m.who, rs_m.wn, sizeof rs_m.wn, dd, 0); rs_snap(); return; } if (f == RF_ONCE) { rs_m.once = !rs_m.once; rs_snap(); return; } if (f == RF_SKIP) { rs_m.noskip = !rs_m.noskip; rs_snap(); return; } if (f == RF_SSW) { re_sw_step(&rs_m.sw, &rs_m.swoff, dd); rs_snap(); return; } if (!T) return;
     switch (f) {
     case RF_WHO: rs_whostep(&T->who, T->wn, sizeof T->wn, dd, 1); rs_snap(); rs_showfix(T); return;
     case RF_POINTS: if (T->npt) T->npt--; break;
     case RF_SPEED: { static const int V[4] = { 0, 1, 2, 4 }; int k = 0; while (k < 3 && V[k] != T->spd) k++; T->spd = V[(k + dd + 4) % 4]; break; }
+    case RF_COND: T->cond = (T->cond + dd + 3) % 3; break;
     case RF_TIMES: T->n = (T->n - 1 + dd + 9) % 9 + 1; break;
     case RF_HIGH: T->on = !T->on; break;
     case RF_EMO: T->on = (T->on + dd + 8) & 7; break;
@@ -331,7 +350,7 @@ static void rs_field(int f, int d) {   /* a setting: d -1 / 1 = left / right, 0 
     rs_snap(); }
 static int rs_hit(int a) {   /* REH_SC * 1000 + a */
     if (a < RS_MAXS || a == 200) { rs_menu = 0; rs_select(a == 200 ? -1 : a); re_focus = re_focus ? 1 : 0; return 1; }
-    if (a >= 400 && a < 500) { a += 0; if (a - 400 < rs_n && rs_load(rs_num[a - 400], &rs_m)) { rs_open = 1; rs_menu = 0; rs_nund = rs_iund = 0; rs_top = 0; rs_lasts = -9; rs_row = 3; rs_snap(); rs_select(-1); } return 1; }
+    if (a >= 700 && a < 900) { if (a - 700 < rs_n && rs_load(rs_num[a - 700], &rs_m)) { rs_open = 1; rs_menu = 0; rs_nund = rs_iund = 0; rs_top = 0; rs_lasts = -9; rs_row = 3; rs_snap(); rs_select(-1); } return 1; }
     if (a >= 300 && a < 400) { rs_field((a - 300) / 3, (a - 300) % 3 == 0 ? -1 : (a - 300) % 3 == 1 ? 1 : 0); return 1; }
     if (a >= 210 && a < 210 + RS_NOP) { rs_add(a - 210); return 1; }
     rs_step *T = rs_sel >= 0 && rs_sel < rs_m.ns ? &rs_m.s[rs_sel] : NULL;
@@ -342,9 +361,10 @@ static int rs_hit(int a) {   /* REH_SC * 1000 + a */
     case 201: rs_open = 0; rs_menu = 0; rs_row = 0; re_rect = 0; lk_musmod_preview(NULL, 0); rs_scan(); return 1;
     case 202: re_typing = 10; snprintf(re_tbuf, sizeof re_tbuf, "%s", rs_m.name); SDL_StartTextInput(); return 1;
     case 203: return rs_play() ? -1 : 1;
-    case 204: rs_menu = !rs_menu; rs_msel = 0; return 1;
+    case 204: rs_menu = !rs_menu; rs_msel = 0; rs_branch = 0; return 1;
     case 205: if (!rs_arm) { rs_arm = 1; return 1; } { char p[900], q[920]; rs_path(p, sizeof p, rs_m.num); snprintf(q, sizeof q, "%s.deleted", p); remove(q); rename(p, q); } rs_arm = 0; rs_open = 0; rs_row = 0; rs_scan(); re_say("Scene deleted (kept as a .deleted file in the scenes folder).", WS_GOLD); return 1;
     case 207: rs_walktoo(); return 1;
+    case 208: case 209: rs_branch = a - 207; rs_menu = 1; rs_msel = 0; return 1;
     case 206: rs_new(); rs_row = 3; return 1;
     case 520: case 521: if (T) { const int j = rs_sel + (a == 520 ? -1 : 1); if (j < 0 || j >= rs_m.ns) return 1; static rs_step t; t = rs_m.s[j]; rs_m.s[j] = *T; *T = t; rs_sel = j; rs_snap(); rs_goroom(); } return 1;
     case 522: if (T) { const int i = rs_sel; memmove(&rs_m.s[i], &rs_m.s[i + 1], (size_t)(rs_m.ns - i - 1) * sizeof rs_m.s[0]); rs_m.ns--; rs_snap(); rs_select(i < rs_m.ns ? i : rs_m.ns - 1); re_say("Step deleted.", WS_GREEN); } return 1; }

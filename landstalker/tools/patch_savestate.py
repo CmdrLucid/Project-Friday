@@ -134,7 +134,7 @@ if VER not in s:
     s = s.replace(old_save, "        { extern int lk_qst_save(int fs); if (lk_qst_save(slot0) < 0) { lk_qst_retry(1); lk_o_gloop(); return; } }   /* LK_QSTATE v1: the whole machine first (busy: next pass) */\n" + old_save, 1)
     old_load = "        if (!lk_qs_have(bus_read8(0xFF0010u))) { lk_snd(LK_SND_MOVE); lk_osd_say(\"NO QUICKSAVE\"); }\n"
     assert s.count(old_load) == 1, "func_table.c: quick load layout changed"
-    s = s.replace(old_load, "        { extern int lk_qst_load(int fs); if (lk_qst_load(bus_read8(0xFF0010u))) { lk_o_gloop(); return; } }   /* LK_QSTATE v1: the state of this file slot, if there is a usable one */\n" + old_load, 1)
+    s = s.replace(old_load, "        { extern int lk_qst_load(int fs); if (lk_qst_load(bus_read8(0xFF0010u))) { extern void lk_sc_abort(void); lk_sc_abort(); lk_o_gloop(); return; } }   /* LK_QSTATE v1: the state of this file slot, if there is a usable one */\n" + old_load, 1)
     old_take = "    int req = lk_qs_take();\n"
     assert s.count(old_take) == 1
     s = s.replace(old_take, "    int req = lk_qs_take(); { extern int lk_qst_retry(int); int rq = lk_qst_retry(0); if (!req) req = rq; }   /* LK_QSTATE v1: a save postponed by a running DMA */\n", 1)
