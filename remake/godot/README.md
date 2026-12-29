@@ -21,7 +21,7 @@ Start on the Deck (Godot 4.7.2 in `~/.local/bin/godot`):
     ~/Project-Friday-Test/Massan_Godot.sh          # writes the cells file once, then starts the scene
     godot --path remake/godot res://massan.tscn    # same, by hand
 
-Controls: left stick / WASD walk (camera relative), A / Space jump, B / X / F sword, right stick / mouse drag camera (Options > Freecam off = standard: view of the original, only to be turned; on: tilt and zoom too; LANDSTALKER_GODOT_FREECAM=0/1 in tests), Q E turn, L1 R1 / wheel zoom, Select / H help, Start / Esc quit. Test aids: `LANDSTALKER_GODOT_SHOT=<png>,passes,yaw,pitch,dist` (picture after the input script), `LANDSTALKER_GODOT_INPUT="passes:mx:my:button;..."` (scripted stick, button 1 = jump, 2 = sword; prints the position after each part; with a SHOT one logic pass per drawn frame), `LANDSTALKER_GODOT_START=x,y` (start cell).
+Controls: left stick / WASD walk (camera relative), A / Space jump, B / X / F sword, right stick / mouse drag camera (Options > Freecam off = standard: view of the original, to be turned and zoomed out (never nearer); on: tilt and zoom too; LANDSTALKER_GODOT_FREECAM=0/1 in tests), Q E turn, L1 R1 / wheel zoom, Select / H help, Start / Esc quit. Test aids: `LANDSTALKER_GODOT_SHOT=<png>,passes,yaw,pitch,dist` (picture after the input script), `LANDSTALKER_GODOT_INPUT="passes:mx:my:button;..."` (scripted stick, button 1 = jump, 2 = sword; prints the position after each part; with a SHOT one logic pass per drawn frame), `LANDSTALKER_GODOT_START=x,y` (start cell).
 
 ### Idle with Friday (2026-12-22, review open)
 

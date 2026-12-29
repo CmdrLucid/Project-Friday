@@ -580,7 +580,7 @@ func _help() -> String:
 			2: return ["What Nigel set out in", "Heal Nigel while he walks", "Carry Nigel over lava unharmed", "Carry Nigel over spikes unharmed", "Do not slip on ice"][x]
 		return ["Keeps poison and paralysis away", "Keeps confusion and curses away", "The sword charges twice as fast", "The sword charges three times as fast"][x]
 	return {"Continue": "Back to the game", "Music": "How loud the music is", "Effects": "How loud voices and effects are", "Display": "A window, borderless or the full screen",
-		"Resolution": "Smaller runs faster, larger looks finer", "Camera": "How fast the right stick turns the view", "Freecam": "Off: view of the classic game, you only turn it", "Vibration": "The controller shakes when a blow lands", "Jump Sound": "The sound when Nigel jumps, as in the classic game",
+		"Resolution": "Smaller runs faster, larger looks finer", "Camera": "How fast the right stick turns the view", "Freecam": "Off: view of the classic game, turn it and zoom out", "Vibration": "The controller shakes when a blow lands", "Jump Sound": "The sound when Nigel jumps, as in the classic game",
 		"File Select": "To the four save slots, what is not saved is lost"}.get(_rows()[at[2]], "Leave the remake, what is not saved is lost")
 
 func _paint_help(ci: Control) -> void:

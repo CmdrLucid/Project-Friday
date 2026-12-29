@@ -2044,7 +2044,9 @@ func _process(dt: float) -> void:
 	var zt := _zoom()
 	if abs(rx) > 0.15: yaw -= rx * 120.0 * cam_speed * dt
 	if free_cam and abs(ry) > 0.15: pitch -= ry * 80.0 * cam_speed * dt
-	if free_cam and abs(zt) > 0.1: dist *= 1.0 - zt * 1.2 * dt
+	if abs(zt) > 0.1:
+		if free_cam: dist *= 1.0 - zt * 1.2 * dt
+		else: _zoom_old(1.0 - zt * 1.2 * dt)
 	if Input.is_key_pressed(KEY_Q): yaw += 90.0 * dt
 	if Input.is_key_pressed(KEY_E): yaw -= 90.0 * dt
 	_lift_camera(dt)
@@ -2056,18 +2058,21 @@ func _process(dt: float) -> void:
 # Its projection is X = x - y, Y = (x + y) / 2 - z with the camera always on Nigel (FORMATS.md 'Screen projection'): no vanishing point, a cell of the floor is 32 x 16 lines,
 # that is a look 30 degrees down with sqrt(2) lines to a unit, 224 lines high; his feet stand 8 lines above the middle.  Compared with the ROM's pictures of 592 and 149: every place
 # of the floor lies on the same spot.  (Only upright things are 1.22 as high as drawn: the original presses them flat, no real camera does; 35.26 degrees would mend that and make the floor too steep.)
-# Nothing but the turn (yaw) can be changed, no hill, wall, enemy or scene moves it.
+# Only the turn (yaw) and how far out (old_zoom, never nearer than the original; user 2026-12-29) can be changed, no hill, wall, enemy or scene moves it.
 const OLD_PITCH := -30.0
 const OLD_HIGH := 224.0 / (16.0 * 1.4142136)      # metres from the upper to the lower edge of the picture
 const OLD_FEET := 8.0 / (16.0 * 1.4142136)
 const OLD_BACK := 26.0                 # without a vanishing point this changes no size, only what is cut off before the lens
+const OLD_FAR := 2.5                   # so many times as much to be seen at most
+static var old_zoom := 1.0             # 1 = the original; stays as he left it from room to room
+func _zoom_old(by: float) -> void: old_zoom = clampf(old_zoom * by, 1.0, OLD_FAR)
 func _camera_of_old() -> void:
 	var p := _drawn_pos()
 	target = Vector3(p.x - ORIGIN.x, FLOOR + cam_z, p.y - ORIGIN.y) / CELL
 	var b := Basis.from_euler(Vector3(deg_to_rad(OLD_PITCH), deg_to_rad(yaw), 0))
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.size = OLD_HIGH
-	cam.transform = Transform3D(b, target + b * Vector3(0, -OLD_FEET, OLD_BACK))
+	cam.size = OLD_HIGH * old_zoom
+	cam.transform = Transform3D(b, target + b * Vector3(0, -OLD_FEET * old_zoom, OLD_BACK + 8.6 * (old_zoom - 1.0)))      # back only as far as the lower edge needs it: the fog of the caves counts from the lens
 	if dof: dof.dof_blur_far_enabled = false      # everything is equally sharp, as drawn
 	_behind_things(true)
 	_update_detail()
@@ -2126,10 +2131,12 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton:
 		if ev.button_index == MOUSE_BUTTON_LEFT or ev.button_index == MOUSE_BUTTON_RIGHT:
 			dragging = ev.pressed
-		elif ev.button_index == MOUSE_BUTTON_WHEEL_UP and ev.pressed and free_cam:
-			dist *= 0.9
-		elif ev.button_index == MOUSE_BUTTON_WHEEL_DOWN and ev.pressed and free_cam:
-			dist *= 1.1
+		elif ev.button_index == MOUSE_BUTTON_WHEEL_UP and ev.pressed:
+			if free_cam: dist *= 0.9
+			else: _zoom_old(0.9)
+		elif ev.button_index == MOUSE_BUTTON_WHEEL_DOWN and ev.pressed:
+			if free_cam: dist *= 1.1
+			else: _zoom_old(1.1)
 	elif ev is InputEventMouseMotion and dragging:
 		yaw -= ev.relative.x * 0.3
 		if free_cam: pitch -= ev.relative.y * 0.3

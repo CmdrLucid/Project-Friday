@@ -2125,7 +2125,8 @@ func _update_camera() -> void:
 	if scape != null: scape.follow(_drawn_pos(), _drawn_pos() if cam == null else Vector3(cam.position.x * 16.0 + ORIGIN.x, cam.position.z * 16.0 + ORIGIN.y, cam.position.y * 16.0 - FLOOR))
 	if not free_cam:                       # no rising, no coming nearer
 		super()
-		if sun_far != null and absf(sun_far.directional_shadow_max_distance - 60.0) > 0.2: sun_far.directional_shadow_max_distance = 60.0
+		var reach := 60.0 + 17.2 * (old_zoom - 1.0)
+		if sun_far != null and absf(sun_far.directional_shadow_max_distance - reach) > 0.2: sun_far.directional_shadow_max_distance = reach
 		return
 	if relief.is_empty():
 		for g in data.get("ground", []):
