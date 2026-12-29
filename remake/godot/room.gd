@@ -619,6 +619,10 @@ func _window(m: MeshInstance3D, side: String) -> void:
 				sm.set_shader_parameter("span", Vector2((w[2] - w[1]) / 2.0 + 1.0, (w[4] - w[3]) / 2.0 + 1.0) / CELL)
 				m.set_surface_override_material(i, sm)
 
+const Arrow := preload("res://stair_arrow.gd")
+var stair_arrows: Array = []             # [node, flag that opens the stair or ""]
+func _open_arrows() -> void:
+	for q in stair_arrows: if q[1] != "": q[0].visible = _flag(q[1])
 func _build_doorway() -> void:
 	# daylight in the door opening, seen only from inside (it belongs to the wall with the door)
 	if spec.out.has("at"): return            # up a rope (663): no door
@@ -753,6 +757,8 @@ func _ready() -> void:
 		w.seen = 1.0 if _wanted(w) else 0.0
 	_show_walls(0.0)
 	_update_label()
+	for q in Arrow.places(number): stair_arrows.append([Arrow.put(world, _at(q[0], q[1], float(q[2]) + (Arrow.UP if int(q[3]) > 0 else Arrow.DOWN)), int(q[3]) > 0), str(q[4]) if q.size() > 4 else ""])
+	_open_arrows()
 	print("room %d: %d pieces, %d missing, %d people, in after %d ms" % [number, spec.pieces.size(), missing.size(), npcs.size(), Time.get_ticks_msec()])
 
 # ---- chests ------------------------------------------------------------------------------------------------------------
@@ -953,6 +959,7 @@ func _physics_process(dt: float) -> void:
 	_update_wake()
 	_update_chests()
 	_fall_through()
+	if not stair_arrows.is_empty(): _open_arrows()
 	var inside := false
 	for w in ([spec.out] if spec.has("out") else []) + spec.get("ways", []):      # the door, stairs to another room
 		if w.has("flag") and not _flag(w.flag): continue      # shut until then

@@ -337,38 +337,9 @@ func _steps_down() -> void:              # they run along the shaft, down toward
 
 # The arrow of the original over every stair (user 2026-12-29: 'mit den Pfeilen uebernehmen bei Treppen', then 'eher schwebend nach unten zeigen lassen wie im Original'): it hovers there, points down or up and always turns its face
 # to the lens.  Not to be seen as long as a plate covers the stair.
-var arrows: Array = []                 # [node, exit, place of the stair, its middle in the world]
+const Arrow := preload("res://stair_arrow.gd")
+var arrows: Array = []                 # [node, exit, place of the stair]
 var arrow_n := 0
-static var arrow_form: ArrayMesh
-static func _arrow_mesh() -> ArrayMesh:      # points down, 1 high, a slab with a rim
-	if arrow_form != null: return arrow_form
-	var form := [Vector2(0, -0.5), Vector2(0.44, -0.02), Vector2(0.18, -0.02), Vector2(0.18, 0.5), Vector2(-0.18, 0.5), Vector2(-0.18, -0.02), Vector2(-0.44, -0.02)]
-	arrow_form = ArrayMesh.new()
-	for layer in [[1.0, 0.07, 0], [1.22, 0.05, 1]]:      # the pale arrow, behind it a dark one a little larger: an outline as in the drawing
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var v := func(q: int, z: float) -> Vector3:
-			var c := Vector2(0, 0.02)
-			var o: Vector2 = form[q]
-			if layer[2] == 1: o += Vector2(signf(o.x) * 0.055, signf(o.y - c.y) * 0.055 if absf(o.y) > 0.1 else 0.045) if q != 0 else Vector2(0, -0.085)
-			return Vector3(o.x, o.y, z)
-		for z in [layer[1], -layer[1]]:
-			for t in [[0, 1, 6], [2, 3, 4], [2, 4, 5]]:
-				for q in (t if z < 0.0 else [t[0], t[2], t[1]]):
-					st.set_normal(Vector3(0, 0, signf(z)))
-					st.add_vertex(v.call(q, z))
-		for q in form.size():
-			var w := (q + 1) % form.size()
-			for o in [[q, 1.0], [w, 1.0], [w, -1.0], [q, 1.0], [w, -1.0], [q, -1.0]]:
-				st.set_normal(Vector3((form[q].x + form[w].x), (form[q].y + form[w].y), 0.01).normalized())
-				st.add_vertex(v.call(o[0], o[1] * layer[1]))
-		st.commit(arrow_form)
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		m.albedo_color = Color(0.97, 0.96, 0.90) if layer[2] == 0 else Color(0.10, 0.13, 0.14)
-		arrow_form.surface_set_material(layer[2], m)
-	return arrow_form
 func _stair_arrows() -> void:
 	arrows.clear()
 	for e in data.exits:
@@ -376,30 +347,12 @@ func _stair_arrows() -> void:
 		var c: Array = e.cells
 		var r := Rect2(c[0][0] * 16.0, c[0][1] * 16.0, (c[-1][0] - c[0][0] + 1) * 16.0, (c[-1][1] - c[0][1] + 1) * 16.0)
 		var at := r.get_center()
-		var n := Node3D.new()
-		var m := MeshInstance3D.new()
-		m.mesh = _arrow_mesh()
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		n.add_child(m)
-		n.scale = Vector3.ONE * 1.05 / world.scale.x      # the world of a room is counted in units and shown sixteen times smaller
-		if int(e.stairs) > 0: n.get_child(0).rotation.z = PI
-		world.add_child(n)
-		arrows.append([n, e, r, _at(at.x, at.y, float(e.z) + (32.0 if int(e.stairs) < 0 else 24.0))])
-		n.position = arrows[-1][3]
+		arrows.append([Arrow.put(world, _at(at.x, at.y, float(e.z) + (Arrow.DOWN if int(e.stairs) < 0 else Arrow.UP)), int(e.stairs) > 0), e, r])
 	_show_arrows()
 func _show_arrows() -> void:
 	for a in arrows:
 		var z := float(a[1].z)
 		if is_instance_valid(a[0]): a[0].visible = not things.any(func(q): return q.on and not q.gone and a[2].grow(2.0).has_point(Vector2(q.pos.x, q.pos.y)) and q.pos.z < z + 15.0 and q.pos.z + q.tall > z + 4.0)
-func _turn_arrows() -> void:               # every picture
-	if cam == null: return
-	var t := Time.get_ticks_msec() / 1000.0
-	for a in arrows:
-		if not is_instance_valid(a[0]) or not a[0].visible: continue
-		a[0].position = a[3] + Vector3(0, 0.09 * sin(t * 2.6) / world.scale.x, 0)
-		var to: Vector3 = cam.global_position - a[0].global_position
-		a[0].rotation.y = atan2(to.x, to.z)
-
 func _show_marks() -> void:
 	if marks == null:
 		_steps_down()
@@ -984,7 +937,6 @@ func _process(dt: float) -> void:
 	_draw_things()
 	_show_walls(dt)
 	_show_marks()
-	_turn_arrows()
 
 func _update_label() -> void:
 	if label != null:

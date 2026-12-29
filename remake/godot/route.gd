@@ -596,6 +596,13 @@ func _stopped_at_gate() -> void:
 		_next_message()
 		return
 
+const OutArrow := preload("res://stair_arrow.gd")
+var holes_shown := {}                  # rooms whose holes in the ground have their arrow already (460 461): they stay when he goes on, as all things of the land do
+func _hole_arrows() -> void:
+	if holes_shown.has(number): return
+	holes_shown[number] = true
+	for q in OutArrow.places(number): OutArrow.put(world, _at(q[0], q[1], float(q[2]) + OutArrow.DOWN), false)
+
 func _physics_process(dt: float) -> void:
 	if go_on > 0:
 		came_from = number
@@ -607,6 +614,7 @@ func _physics_process(dt: float) -> void:
 		_settle_in()
 		_look_beyond()
 		_never_in_the_air()
+		_hole_arrows()
 	_tend_doors()
 	super(dt)
 	_stopped_at_gate()
