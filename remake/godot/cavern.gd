@@ -1529,16 +1529,17 @@ func _block_beside(x: float, y: float) -> float:      # how high the floor of a 
 	return top
 var tilt := 0.0                        # how much steeper the lens looks down, radians
 var hid_for := 0.0
-func _covered(from: Vector3, way: Vector3, far: float) -> bool:      # does a block of floor stand between him and the lens?
-	var s := 0.9
+func _covered(from: Vector3, way: Vector3, far: float) -> bool: return _block_at(from, way, far) < far      # does a block of floor stand between him and the lens?
+func _block_at(from: Vector3, way: Vector3, far: float, start := 0.9) -> float:      # where on that line the first block of floor begins, far = none
+	var s := start
 	while s < far:
 		var p := (from + way * s) * 16.0
 		var x: float = p.x + g.ORIGIN.x
 		var y: float = p.z + g.ORIGIN.y
 		var c = g.cells.get(Vector2i(floori(x / 16.0), floori(y / 16.0)))
-		if maxf(c[0] if c != null and not c[1] else -9999.0, _block_beside(x, y)) > p.y - g.FLOOR + 1.0: return true
+		if maxf(c[0] if c != null and not c[1] else -9999.0, _block_beside(x, y)) > p.y - g.FLOOR + 1.0: return s
 		s += 0.35
-	return false
+	return far
 func _keep_out() -> void:                # the lens never goes into the rock: it comes nearer to him, quickly, and goes back slowly
 	var from: Vector3 = g.target
 	var way: Vector3 = g.cam.position - from
@@ -1553,9 +1554,11 @@ func _keep_out() -> void:                # the lens never goes into the rock: it
 	var want := 0.0
 	if _covered(from, way, far):
 		want = tilt
-		for k in 15:
+		for k in 21:
 			want = minf(k * 0.07, maxf(0.0, 1.45 - steep))
-			if not _covered(from, way.rotated(axis, want), far): break
+			if not _covered(from, way.rotated(axis, want), far):
+				want = minf(want + 0.17, maxf(0.0, 1.45 - steep))      # a little more than just over the edge: its stones hid all but his hair (399, 227)
+				break
 	hid_for = hid_for + dt_ if want > 0.0 else 0.0
 	if want > 0.0 and hid_for < 0.25: want = 0.0
 	if tilt < 0.0: tilt = want
@@ -1565,6 +1568,7 @@ func _keep_out() -> void:                # the lens never goes into the rock: it
 		g.cam.position = from + way * far
 		g.cam.look_at(from, Vector3.UP)
 	var free := far
+	if _block_at(from, way, far, far - 0.05) < far: free = maxf(_block_at(from, way, far) - 0.6, 2.6)      # no rise helps, the block is too high and too near: the lens stood in the stone and saw nothing (227, 2026-12-29); it comes before it
 	var s := 1.4
 	while s < far:
 		var p := (from + way * s) * 16.0
@@ -1572,7 +1576,7 @@ func _keep_out() -> void:                # the lens never goes into the rock: it
 			s += 0.2
 			continue
 		if height(p.x + org.x, p.z + org.y) > p.y - flo - 7.0:
-			free = maxf(s - 0.5, 2.6)
+			free = minf(free, maxf(s - 0.5, 2.6))
 			break
 		s += 0.2
 	var dt: float = g.get_process_delta_time()

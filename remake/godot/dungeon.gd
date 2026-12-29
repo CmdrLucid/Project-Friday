@@ -275,8 +275,135 @@ func _fade_walls(those: Dictionary, dt: float, own: bool) -> void:
 const Marks := preload("res://marks.gd")
 var marks: Node3D
 var came_by = null                    # the door he came in by
+# A way down in the floor of a cave shows steps that lead into the dark (as drawn: a shaft with lit steps and an arrow down); before it was a flat hole, no stair to be seen (181, user 2026-12-29)
+const TREADS := 5
+const STAIR_STONE := {"labyrinth": Color(0.42, 0.58, 0.95), "cataract": Color(0.42, 0.58, 0.95), "ember": Color(0.95, 0.55, 0.32), "mir": Color(0.55, 0.68, 0.95), "well": Color(0.42, 0.55, 0.85), "mine": Color(0.80, 0.70, 0.52)}
+func _steps_down() -> void:              # they run along the shaft, down towards the lens (south or east), so treads and risers are seen, each darker than the one before
+	if cave == null or number <= 30 or number == 93: return      # the swamp shrine and the castle have stairs of their own
+	var stone := []
+	for e in data.exits:
+		if int(e.stairs) >= 0 or e.cells.size() < 2: continue
+		if stone.is_empty(): stone = cave._stone_of_floor()
+		var c: Array = e.cells
+		var r := Rect2(c[0][0] * 16.0, c[0][1] * 16.0, (c[-1][0] - c[0][0] + 1) * 16.0, (c[-1][1] - c[0][1] + 1) * 16.0).grow(-0.3)
+		var along := Vector2(1, 0) if r.size.x >= r.size.y else Vector2(0, 1)
+		var beside := Vector2(along.y, along.x)
+		var long: float = r.size.dot(along)
+		var wide: float = r.size.dot(beside)
+		var top := float(e.z) + 16.0
+		var at := func(a: float, b: float, z: float) -> Vector3:
+			var p: Vector2 = r.position + along * a + beside * b
+			return Vector3(p.x, p.y, z)
+		var tread := long / TREADS
+		for k in TREADS:
+			var z := maxf(top - 1.6 - k * 3.5, float(e.z) + 0.4)
+			var low := maxf(z - 3.5, float(e.z) + 0.2)
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			var edge := SurfaceTool.new()       # its pale edge
+			edge.begin(Mesh.PRIMITIVE_TRIANGLES)
+			var nose := [at.call((k + 1) * tread - 1.1, 0, z + 0.12), at.call((k + 1) * tread - 1.1, wide, z + 0.12), at.call((k + 1) * tread + 0.05, wide, z + 0.12), at.call((k + 1) * tread + 0.05, 0, z + 0.12)]
+			for o in [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]:
+				edge.set_normal(Vector3.UP)
+				edge.add_vertex(_at(nose[o].x, nose[o].y, nose[o].z))
+			for f in [[[at.call(k * tread, 0, z), at.call(k * tread, wide, z), at.call((k + 1) * tread, wide, z), at.call((k + 1) * tread, 0, z)], Vector3.UP], [[at.call((k + 1) * tread, 0, z), at.call((k + 1) * tread, wide, z), at.call((k + 1) * tread, wide, low), at.call((k + 1) * tread, 0, low)], Vector3(along.x, 0, along.y)]]:
+				for o in [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]:
+					var v: Vector3 = f[0][o]
+					st.set_normal(f[1])
+					st.set_uv((Vector2(v.x, v.y) if f[1] == Vector3.UP else Vector2(v.x + v.y, -v.z)) / 90.0)
+					st.add_vertex(_at(v.x, v.y, v.z))
+			st.generate_tangents()
+			var m := MeshInstance3D.new()
+			m.mesh = st.commit()
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = STAIR_STONE.get(str(cave.info.get("name", "")), Color(0.56, 0.68, 0.62)) * lerpf(1.0, 0.04, pow(float(k) / (TREADS - 1), 0.8))
+			mat.albedo_color.a = 1.0
+			mat.roughness = 0.9
+			if stone[1] is BaseMaterial3D:
+				mat.normal_enabled = stone[1].normal_enabled
+				mat.normal_texture = stone[1].normal_texture
+			m.material_override = mat
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			world.add_child(m)
+			if k < TREADS - 1:
+				var n := MeshInstance3D.new()
+				n.mesh = edge.commit()
+				var pale := StandardMaterial3D.new()
+				pale.albedo_color = Color(0.95, 0.97, 0.92) * lerpf(1.0, 0.25, float(k) / (TREADS - 1))
+				pale.albedo_color.a = 1.0
+				n.material_override = pale
+				n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				world.add_child(n)
+
+# The arrow of the original over every stair (user 2026-12-29: 'mit den Pfeilen uebernehmen bei Treppen', then 'eher schwebend nach unten zeigen lassen wie im Original'): it hovers there, points down or up and always turns its face
+# to the lens.  Not to be seen as long as a plate covers the stair.
+var arrows: Array = []                 # [node, exit, place of the stair, its middle in the world]
+var arrow_n := 0
+static var arrow_form: ArrayMesh
+static func _arrow_mesh() -> ArrayMesh:      # points down, 1 high, a slab with a rim
+	if arrow_form != null: return arrow_form
+	var form := [Vector2(0, -0.5), Vector2(0.44, -0.02), Vector2(0.18, -0.02), Vector2(0.18, 0.5), Vector2(-0.18, 0.5), Vector2(-0.18, -0.02), Vector2(-0.44, -0.02)]
+	arrow_form = ArrayMesh.new()
+	for layer in [[1.0, 0.07, 0], [1.22, 0.05, 1]]:      # the pale arrow, behind it a dark one a little larger: an outline as in the drawing
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var v := func(q: int, z: float) -> Vector3:
+			var c := Vector2(0, 0.02)
+			var o: Vector2 = form[q]
+			if layer[2] == 1: o += Vector2(signf(o.x) * 0.055, signf(o.y - c.y) * 0.055 if absf(o.y) > 0.1 else 0.045) if q != 0 else Vector2(0, -0.085)
+			return Vector3(o.x, o.y, z)
+		for z in [layer[1], -layer[1]]:
+			for t in [[0, 1, 6], [2, 3, 4], [2, 4, 5]]:
+				for q in (t if z < 0.0 else [t[0], t[2], t[1]]):
+					st.set_normal(Vector3(0, 0, signf(z)))
+					st.add_vertex(v.call(q, z))
+		for q in form.size():
+			var w := (q + 1) % form.size()
+			for o in [[q, 1.0], [w, 1.0], [w, -1.0], [q, 1.0], [w, -1.0], [q, -1.0]]:
+				st.set_normal(Vector3((form[q].x + form[w].x), (form[q].y + form[w].y), 0.01).normalized())
+				st.add_vertex(v.call(o[0], o[1] * layer[1]))
+		st.commit(arrow_form)
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.albedo_color = Color(0.97, 0.96, 0.90) if layer[2] == 0 else Color(0.10, 0.13, 0.14)
+		arrow_form.surface_set_material(layer[2], m)
+	return arrow_form
+func _stair_arrows() -> void:
+	arrows.clear()
+	for e in data.exits:
+		if int(e.stairs) == 0 or e.get("pad", false): continue
+		var c: Array = e.cells
+		var r := Rect2(c[0][0] * 16.0, c[0][1] * 16.0, (c[-1][0] - c[0][0] + 1) * 16.0, (c[-1][1] - c[0][1] + 1) * 16.0)
+		var at := r.get_center()
+		var n := Node3D.new()
+		var m := MeshInstance3D.new()
+		m.mesh = _arrow_mesh()
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n.add_child(m)
+		n.scale = Vector3.ONE * 1.05 / world.scale.x      # the world of a room is counted in units and shown sixteen times smaller
+		if int(e.stairs) > 0: n.get_child(0).rotation.z = PI
+		world.add_child(n)
+		arrows.append([n, e, r, _at(at.x, at.y, float(e.z) + (32.0 if int(e.stairs) < 0 else 24.0))])
+		n.position = arrows[-1][3]
+	_show_arrows()
+func _show_arrows() -> void:
+	for a in arrows:
+		var z := float(a[1].z)
+		if is_instance_valid(a[0]): a[0].visible = not things.any(func(q): return q.on and not q.gone and a[2].grow(2.0).has_point(Vector2(q.pos.x, q.pos.y)) and q.pos.z < z + 15.0 and q.pos.z + q.tall > z + 4.0)
+func _turn_arrows() -> void:               # every picture
+	if cam == null: return
+	var t := Time.get_ticks_msec() / 1000.0
+	for a in arrows:
+		if not is_instance_valid(a[0]) or not a[0].visible: continue
+		a[0].position = a[3] + Vector3(0, 0.09 * sin(t * 2.6) / world.scale.x, 0)
+		var to: Vector3 = cam.global_position - a[0].global_position
+		a[0].rotation.y = atan2(to.x, to.z)
+
 func _show_marks() -> void:
 	if marks == null:
+		_steps_down()
+		_stair_arrows()
 		for d in things:                    # chests stand 8 units from the wall, the boulders of the caves reach over them (user 2026-12-24: 'Kiste zum Teil in der Wand')
 			if d.type == 18 and not d.has("shift"):
 				var o := _off_wall(d.pos, 16.0 if data.style != "swamp" else 12.0)
@@ -348,6 +475,9 @@ func _physics_process(dt: float) -> void:
 	_stop_walk_in()
 	_physics_process_ahead()
 	super(dt)
+	_out_of_the_void()
+	arrow_n += 1
+	if arrow_n % 12 == 0: _show_arrows()
 
 func _stop_walk_in() -> void:              # the steps into the room stop before spikes, a pit, a ledge or a wall (195, 216: he walked into the spikes / fell, user 2026-12-25)
 	if walk_left <= 0 or leaving != "" or not grounded:
@@ -535,10 +665,22 @@ func _pack() -> Dictionary:
 	if to_fall: j.fall = [pos.x - 16.0, pos.y - 16.0] if number == 15 else [pos.x, pos.y]
 	return j
 
+func _down_in(e: Dictionary) -> bool:      # is he on this stair?  Down in it, or right over it with nothing under his feet that covers it (a stair one cell deep he ran over at full speed: 275 775 779)
+	if pos.z < float(e.z) + 7.0: return true
+	return pos.z < float(e.z) + _stair_reach() and Rect2(e.hole[0], e.hole[1], e.hole[2], e.hole[3]).has_point(Vector2(pos.x, pos.y)) and not _covered_stair(e)
+func _stair_reach() -> float: return 24.0      # labyrinth.gd: 40
+func _covered_stair(e: Dictionary) -> bool:      # does a plate lie on it?
+	var r := Rect2(e.hole[0], e.hole[1], e.hole[2], e.hole[3])
+	return things.any(func(q): return q.on and not q.gone and q.act == "" and (_rides(q) or r.grow(2.0).has_point(Vector2(q.pos.x, q.pos.y)) and absf(q.pos.x - pos.x) < q.half + 6.0 and absf(q.pos.y - pos.y) < q.half + 6.0 and q.pos.z < pos.z + 1.0 and q.pos.z + q.tall > float(e.z) + 4.0))
+
 func _exits() -> void:
 	if _step_over(): return
 	if held and not _raft().is_empty():
 		return
+	for e in data.exits:                    # a way down in the floor is shut as long as a plate lies on it (181: he ran through it with all enemies alive, user 2026-12-29); before, only Mir's tower, the lakes and the labyrinth knew that
+		if int(e.stairs) >= 0 or e.get("pad", false) or e.get("oneway", false): continue
+		if not e.has("hole"): e.hole = e.zone
+		if e.hole[0] > -9000.0: e.zone = e.hole if _down_in(e) else [-9999.0, -9999.0, 1.0, 1.0]
 	for e in data.exits:                    # above the door is not in the door
 		if int(e.stairs) == 0 and pos.z > e.z + DOOR_HIGH and Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).has_point(Vector2(pos.x, pos.y)): return
 	super()
@@ -842,6 +984,7 @@ func _process(dt: float) -> void:
 	_draw_things()
 	_show_walls(dt)
 	_show_marks()
+	_turn_arrows()
 
 func _update_label() -> void:
 	if label != null:
@@ -932,6 +1075,33 @@ const OF_A_DUNGEON := ["number", "data", "cells", "floor_kind", "box", "passage"
 func _turns_back(e: Dictionary, at: Vector2) -> bool:
 	var dir := Vector2(e.dir[0], e.dir[1])
 	return (at - Vector2(e.at[0], e.at[1])).dot(dir) < -2.0 and Vector2(pos.x - prev_pos.x, pos.y - prev_pos.y).dot(dir) < -0.01 and absf(pos.z - float(e.z)) < 24.0
+# No corner of him may stay where the room has no cell at all: the walk takes that for a floor at any height, and he jumped himself up into the sky (401, 400, 402: he slid down a step and stood a hair over the edge, 2026-12-29).
+# He is set back by the few units that are missing (outdoors: route.gd _never_in_the_air).
+var void_n := 0
+func _out_of_the_void() -> void:
+	if scape != null or leaving != "" or held or walk_left > 0 or cells.is_empty(): return
+	var bare := func(p: Vector2) -> bool:
+		for d in [Vector2(-HALF, -HALF), Vector2(HALF, -HALF), Vector2(-HALF, HALF), Vector2(HALF, HALF)]:
+			if _floor_of(Vector2i(floori((p.x + d.x) / 16.0), floori((p.y + d.y) / 16.0))) == null: return true
+		return false
+	var at := Vector2(pos.x, pos.y)
+	if not bare.call(at) or climb_way != "" or things.any(func(d): return d.on and _rides(d)):
+		void_n = 0
+		return
+	void_n += 1
+	if void_n < 8: return
+	void_n = 0
+	for r in [0.5, 1.0, 2.0, 4.0, 8.0, 12.0, 16.0]:
+		for k in 8:
+			var q: Vector2 = at + Vector2.from_angle(k * PI / 4.0) * r * (1.0 if k % 2 == 0 else 1.42)
+			if bare.call(q) or _ground_at(q.x, q.y, 99999.0, true) == null: continue
+			var g: float = _ground_at(q.x, q.y, 99999.0, true)
+			if g > pos.z + 28.0: continue
+			print("dungeon: back from the edge of the map in %d, (%.1f, %.1f, %.0f) by %.1f" % [number, pos.x, pos.y, pos.z, r])
+			pos.x = q.x
+			pos.y = q.y
+			prev_pos = pos
+			return
 const JOIN := false                    # given up (user 2026-12-29): every room stands alone, doors change the room (tools/cavern.py JOIN, then no room has a "next"); all below sleeps
 var rooms_here := {}                   # number -> its values while he is not in it
 var arches_up: Array = []              # doors between rooms of one cave whose arch stands already: [room, room, place in the picture]

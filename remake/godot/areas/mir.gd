@@ -106,14 +106,8 @@ func _too_high(x: float, y: float, z: float) -> bool:
 func _ground_at(x: float, y: float, z: float, airborne: bool):
 	return null if _too_high(x, y, z) and not _too_high(pos.x, pos.y, pos.z) else super(x, y, z, airborne)
 
-func _down_in(e: Dictionary) -> bool: return pos.z < float(e.z) + 7.0
-
 func _exits() -> void:
 	var at := Vector2(pos.x, pos.y)
-	for e in data.exits:                      # a way down in the floor: only when he is down in it; a platform lies on it as a lid until the enemies are down (773 778 782 784)
-		if int(e.stairs) >= 0 or e.get("pad", false): continue
-		if not e.has("hole"): e.hole = e.zone
-		e.zone = e.hole if _down_in(e) else [-9999.0, -9999.0, 1.0, 1.0]
 	var c := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
 	if leaving == "" and walk_left == 0 and not held:
 		var here := false

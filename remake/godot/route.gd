@@ -1093,6 +1093,43 @@ func _pack() -> Dictionary:
 	return j
 
 var shaft_at: Array = []                  # where he lands in the room below a shaft
+# The great trees (warp trees and Tibor): in the original one walks under the crown from the south or the east, which lies behind the trunk for our lens.  Here he goes in from every side, as soon as he walks towards the trunk
+# (user 2026-12-29: 'grosse Warpbaeume und Tibor sollte man von jedem Winkel aus betreten koennen').  He comes out where the original puts him, on the side that lies nearest to his way in.
+const TRUNKS := {"game/near/trees/Forest_Tree.glb": 31.0, "game/near/trees/Forest_Large.glb": 50.0}      # so near its middle he stands at the bark
+var tree_ways := {}                       # room -> [[middle, z, radius, [[number in data.exits, how manieth to that room], ..]], ..]
+func _tree_ways() -> Array:
+	if not tree_ways.has(number):
+		var out := []
+		for i in data.get("items", []):
+			if not TRUNKS.has(str(i[0])): continue
+			var ways_ := []
+			var count := {}
+			for k in data.exits.size():
+				var e: Dictionary = data.exits[k]
+				count[int(e.to)] = int(count.get(int(e.to), -1)) + 1
+				if Vector2(e.at[0] - i[1], e.at[1] - i[2]).length() < 60.0: ways_.append([k, count[int(e.to)]])
+			if not ways_.is_empty(): out.append([Vector2(i[1], i[2]), float(i[3]), TRUNKS[str(i[0])], ways_])
+		tree_ways[number] = out
+	return tree_ways[number]
+func _into_tree(at: Vector2) -> bool:      # true = he stands at a trunk
+	for t in _tree_ways():
+		var to: Vector2 = t[0] - at
+		if to.length() > t[2] * 1.9 or absf(pos.z - t[1]) > 20.0: continue
+		var stands := Vector2(pos.x - prev_pos.x, pos.y - prev_pos.y).length() < 0.4      # the cells of the trunk hold him farther out on one side
+		if to.length() > t[2] and not stands: continue
+		if not armed or leaving != "" or walk_left > 0 or held or vel.length() < 0.3 or vel.normalized().dot(to.normalized()) < 0.6: return to.length() < t[2]
+		var best: Array = t[3][0]
+		for w in t[3]:
+			var e: Dictionary = data.exits[w[0]]
+			var b: Dictionary = data.exits[best[0]]
+			if (Vector2(e.at[0], e.at[1]) - at).length() < (Vector2(b.at[0], b.at[1]) - at).length(): best = w
+		var into := int(data.exits[best[0]].to)
+		if not _dun_built(into): return true
+		which = best[1]
+		to_dun = into
+		_leave(Areas.scene(_variant(into)), to.normalized())
+		return true
+	return false
 func _turns_back(_e: Dictionary, _at_: Vector2) -> bool: return false      # dungeon.gd
 func _joined(_e: Dictionary) -> bool: return false      # dungeon.gd: the room beside this one is there already
 func _exits() -> void:
@@ -1143,6 +1180,7 @@ func _exits() -> void:
 			told = true
 			_say("Hier geht es spaeter weiter (Raum %d)." % to)
 			print("route: room %d is not built yet" % to)
+	if _into_tree(at): in_exit = true
 	for h in data.get("houses", []):      # a house door: the inner half of its cell
 		if int(h.room) == 592: continue   # Massan is no house: its way is in the exits
 		var c := Vector2(h.cell[0] * 16.0 + 8.0, h.cell[1] * 16.0 + 8.0) - at
