@@ -29,9 +29,23 @@ static func _book(file: String) -> Dictionary:
 static func _look(room: int, assets: String) -> Dictionary: return _book(file_of(room, assets)).get("look", {})
 static func walk(room: int, assets: String) -> Array: return _book(file_of(room, assets)).get("walk", []) if covers(room, assets) else []
 static var cut_meshes := {}            # floor file + surface -> what is left of it
-static func cut_floor(n: Node3D, room: int, assets: String) -> void:      # the pieces of way behind doors that lie in the floor of the next room now (cavern.py cuts): two faces in one place flickered
+static var strips := {}
+static func _rim_stone(c: Array, p0: Vector3, p1: Vector3, p2: Vector3) -> bool:      # the little stones along the edge of the floor: not across the way out
+	var ns: bool = c[4] == "S"
+	for p in [p0, p1, p2]:
+		var a: float = p.x if ns else p.z
+		var out: float = p.z - c[1] if ns else p.x - c[0]
+		if a < c[6] or a > c[7] or out < -9.0 or out > 9.0 or absf(p.y - c[8]) > 7.0: return false
+	return maxf(p0.distance_to(p1), maxf(p1.distance_to(p2), p2.distance_to(p0))) < 14.0
+
+static func _narrow(c: Array) -> Array:
+	if c.size() < 6 or not strips.has(c[5]): return c
+	var q: Array = strips[c[5]]
+	return [q[1] - 0.5, c[1], q[2] + 0.5, c[3], c[4]] if c[4] == "S" else [c[0], q[1] - 0.5, c[2], q[2] + 0.5, c[4]]
+
+static func cut_floor(n: Node3D, room: int, assets: String, more: Array = []) -> void:      # the pieces of way behind doors that lie in the floor of the next room now (cavern.py cuts): two faces in one place flickered
 	if not covers(room, assets): return
-	var rects: Array = _book(file_of(room, assets)).get("cuts", [])
+	var rects: Array = _book(file_of(room, assets)).get("cuts", []) + more
 	if rects.is_empty(): return
 	var no := 0
 	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
@@ -41,8 +55,19 @@ static func cut_floor(n: Node3D, room: int, assets: String) -> void:      # the 
 			rel = (k as Node3D).transform * rel
 			k = k.get_parent()
 		no += 1
+		for c in more:                       # how wide the room's own piece of way really is: only that much is cut, the edge beside it stays whole
+			if strips.has(c[5]) and strips[c[5]][0] != no: continue
+			var a := 1e9
+			var b := -1e9
+			for i in m.mesh.get_surface_count():
+				for p: Vector3 in m.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
+					p = rel * p
+					if p.x < c[0] or p.x > c[2] or p.z < c[1] or p.z > c[3] or (p.z - c[1] if c[4] == "S" else p.x - c[0]) < 9.0: continue
+					a = minf(a, p.x if c[4] == "S" else p.z)
+					b = maxf(b, p.x if c[4] == "S" else p.z)
+			if b > a: strips[c[5]] = [no, a, b]
 		var box: AABB = rel * m.mesh.get_aabb()
-		var near: Array = rects.filter(func(c): return box.position.x < c[2] and box.end.x > c[0] and box.position.z < c[3] and box.end.z > c[1])
+		var near: Array = rects.map(_narrow).filter(func(c): return box.position.x < c[2] and box.end.x > c[0] and box.position.z < c[3] and box.end.z > c[1])
 		if near.is_empty(): continue
 		var key := "%d/%d" % [room, no]
 		if not cut_meshes.has(key):
@@ -63,6 +88,7 @@ static func cut_floor(n: Node3D, room: int, assets: String) -> void:      # the 
 				var keep := PackedInt32Array()
 				for t in range(0, ix.size(), 3):
 					var all_: int = inside[ix[t]] & inside[ix[t + 1]] & inside[ix[t + 2]]
+					if more.size() > 0 and more.any(func(c): return _rim_stone(c, v[ix[t]], v[ix[t + 1]], v[ix[t + 2]])): continue
 					if all_ != 0:                    # the face of the floor itself on the line of the door stays
 						var c: Array = near[0]
 						for r in near.size(): if all_ >> r & 1: c = near[r]
@@ -404,15 +430,18 @@ func _stone_of_floor() -> Array:         # [top, side] of the floor of this room
 	var floor_: Node3D = g._model(g.assets_base, {"file": "%s/Dun%d_Floor.glb" % [preload("res://areas.gd").folder(int(g.number)), preload("res://areas.gd").form(int(g.number))]})
 	var top: Material = null
 	var side: Material = null
+	var spare: Material = null
 	if floor_ != null:
 		for m: MeshInstance3D in floor_.find_children("*", "MeshInstance3D", true, false):
 			for i in m.mesh.get_surface_count():
-				var q := m.mesh.surface_get_material(i)
+				var q := m.get_active_material(i)      # as it lies in the room: some stones have real depth (flow.gd)
 				if q == null: continue
+				if spare == null and ["_bank", "_rock"].any(func(w): return q.resource_name.contains(w)): spare = q      # 168: a brook between banks, no floor
 				if top == null and ["_floor", "_earth", "_plates", "_moss"].any(func(w): return q.resource_name.contains(w)): top = q
 				elif side == null and ["_block", "_wall", "_crag", "lab_rock"].any(func(w): return q.resource_name.contains(w)): side = q
 		floor_.queue_free()
-	return [top, side]
+	if top == null: top = spare if spare != null else side
+	return [top, side if side != null else top]      # 177 has plates only
 func _skirts() -> void:                  # sides for the thin pieces of way through a door that stand free now (cavern.py skirts)
 	var mat: Material = _stone_of_floor()[1]
 	if mat == null or info.get("skirts", []).is_empty(): return
@@ -685,6 +714,7 @@ func prepare(owner_: Node) -> void:
 	info = _book(file_of(g.number, g.assets_base))
 	look = info.get("look", {})
 	heights = Image.create_from_data(int(info.w), int(info.h), false, Image.FORMAT_RH, FileAccess.get_file_as_bytes(file_of(g.number, g.assets_base).replace(".json", ".bin")))
+	if int(info.get("dome", 0)) == 1: _no_stumps()
 
 func build(owner_: Node) -> void:
 	prepare(owner_)
@@ -703,8 +733,9 @@ func build(owner_: Node) -> void:
 	_halls()
 	for q in info.falls: _fall(q)
 	for q in info.get("next", []): _neighbour(q)
-	for q in info.get("mouths", []): _mouth(q)
-	for q in info.get("screens", []): _screen(q)
+	for q in info.get("mouths", []): if _way_of(q) == null: _mouth(q)
+	for q in info.get("screens", []): if not _instead(q): _screen(q)
+	if int(info.get("dome", 0)) == 1: _ways_out()
 	if info.get("slabs", []).any(func(q): return int(q[3]) == 0): _slabs()      # else they belong to the floor of a room (its cells in rooms/dun<N>.json): the same stones with their cut edges (user 2026-12-27)
 	_skirts()
 	_stones()
@@ -736,6 +767,25 @@ func _warm_light() -> void:
 	warm.position = Vector3(0, 34, 0)
 	near_him = warm
 	g.world.add_child(warm)
+
+func _no_stumps() -> void:      # the stumps of rock that once carried the fires beside the doors in the south and east: they stood beside the way out like broken pieces of floor
+	var gone: Array = info.posts.filter(func(p): return p.size() <= 3 and (p[0] > info.box[2] or p[1] > info.box[3]))
+	if gone.is_empty(): return
+	info = info.duplicate()
+	for p in gone:
+		var ground := 9999.0
+		for k in 24: ground = minf(ground, height(p[0] + cos(k * TAU / 24.0) * 27.0, p[1] + sin(k * TAU / 24.0) * 27.0))
+		var r := int(26.0 / info.res)
+		var i := int((p[0] - info.x) / info.res)
+		var j := int((p[1] - info.y) / info.res)
+		for b in range(maxi(j - r, 0), mini(j + r + 1, int(info.h))):
+			for a in range(maxi(i - r, 0), mini(i + r + 1, int(info.w))):
+				var x: float = info.x + a * info.res
+				var y: float = info.y + b * info.res
+				if x < info.box[2] + 2.0 and y < info.box[3] + 2.0: continue      # under the room it stays
+				if heights.get_pixel(a, b).r > ground: heights.set_pixel(a, b, Color(ground, 0, 0))
+	for k in ["glow", "up", "vines"]:
+		if info.has(k): info[k] = info[k].filter(func(q): return not gone.any(func(p): return Vector2(q[0] - p[0], q[1] - p[1]).length() < 27.0))
 
 func height(x: float, y: float) -> float:
 	return heights.get_pixel(clampi(int((x - info.x) / info.res), 0, int(info.w) - 1), clampi(int((y - info.y) / info.res), 0, int(info.h) - 1)).r
@@ -1134,6 +1184,9 @@ shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx, shadows_disabled;
 uniform vec3 origin;
 uniform float top_y = 400.0;
+uniform vec4 hall = vec4(0.0);     // middle and half sizes of the dome, 0 = a piece of wall
+uniform vec2 spring = vec2(9000.0, 9001.0);
+uniform vec2 beyond = vec2(0.0);  // the way out through a piece of wall
 COMMON
 varying vec3 p;
 varying vec3 nw;
@@ -1144,6 +1197,10 @@ void vertex() {
 	nw = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 void fragment() {
+	// drawn only for a lens on the inner side of this very spot: folds of the rock looked in from outside (155, 190)
+	vec2 r_ = (p.xz - hall.xy) / max(hall.zw, vec2(1.0));
+	vec3 away = hall.z > 0.0 ? normalize(vec3(sign(r_.x) * pow(abs(r_.x), 9.0) / hall.z, 0.012 * smoothstep(spring.x, spring.y, p.y), sign(r_.y) * pow(abs(r_.y), 9.0) / hall.w) + vec3(0.000001)) : vec3(beyond.x, 0.0, beyond.y);
+	if (dot(lens - p, away) > -2.0) { discard; }
 	vec3 bump;
 	float wet;
 	vec3 n = normalize(nw);
@@ -1160,9 +1217,199 @@ void fragment() {
 	SPECULAR = 0.25;
 }
 """
+const DOME_BACK := 118.0               # so far behind the room (north, west) and before it (south, east) the rock of the dome stands
+const DOME_FRONT := 42.0             # near, so the way to the hole is as short as the tongue of floor in the drawing (user 2026-12-29: too long at 74)
+const DOME_EDGE := 10.0              # how square it is: at 4 its corners cut off those of a room
+func _dome_mid() -> Vector2: return Vector2(info.box[0] + info.box[2] + DOME_FRONT - DOME_BACK, info.box[1] + info.box[3] + DOME_FRONT - DOME_BACK) / 2.0
+func _dome_half() -> Vector2: return Vector2(info.box[2] - info.box[0] + DOME_FRONT + DOME_BACK, info.box[3] - info.box[1] + DOME_FRONT + DOME_BACK) / 2.0
+
+# ---- the ways out of a cave (user 2026-12-29: 'auf Ebene der Tueren muss immer eine Wand sein .. oder, mir sofort lieber, optisch aehnlicher zum Original, also gar kein Tor') -------------------------------------------
+# As drawn: at the back a ragged dark hole right in the rock, no built arch; in front the floor simply runs on, here as a causeway into a hole in the rock of the dome.  Every hole sits in a piece of wall of its own, whose edges run back into
+# the rock, and only the side to the room is drawn, so it never stands between the lens and him.  An arch stays only where a leaf hangs in it (grate, key door): it gets that wall behind it.
+const LEAVES := [83, 103, 104, 108, 139, 146, 147, 148]      # grates, locked doors, golems and blocks in a door
+var one_sided: Array = []              # materials of dome and walls: must know where the lens is, every picture
+var no_arch := {}                      # exits of this room that need none
+func _leaf(e: Dictionary) -> bool:
+	return bool(e.get("key", false)) or g.data.get("things", []).any(func(t): return int(t.type) in LEAVES and absf(t.x - e.at[0]) < 44.0 and absf(t.y - e.at[1]) < 44.0 and absf(float(t.z) - float(e.z)) < 24.0)
+func _level_ways() -> Array: return g.data.exits.filter(func(e): return int(e.stairs) == 0 and not e.get("pad", false))
+func _way_of(q: Array):                # the exit a mouth of cavern.py belongs to, null = it stays as it is
+	if int(info.get("dome", 0)) != 1 or int(q[5]) == 1: return null
+	for e in _level_ways(): if str(e.side) == str(q[3]) and absf((e.at[0] - q[0]) if e.side in ["N", "S"] else (e.at[1] - q[1])) < 20.0 and absf(float(e.z) - float(q[2])) < 4.0: return e
+	return null
+func _instead(q: Dictionary) -> bool:   # a rock with a way through it that is not needed any more
+	if int(info.get("dome", 0)) != 1 or not q.has("lump"): return false
+	return q.holes.any(func(w): return _level_ways().any(func(e): return str(e.side) == str(q.side) and absf((e.at[0] if q.side in ["N", "S"] else e.at[1]) - w[0]) < 20.0 and absf(float(e.z) - float(w[2])) < 4.0))
+func arch_gone(e: Dictionary) -> bool: return no_arch.has("%s %s %s" % [e.side, e.at[0], e.at[1]])
+const BROOK_ENDS := {167: 0.0, 168: 16.0, 169: 0.0}      # the brook falls over the edge there, as drawn: no piece of floor; so far beside the middle of the door
+const OPEN_SIDES := {161: [[288.0, 176.0, 320.0, 176.0, 144.0]]}      # floor models without a side there (x, y to x, y, top; their wall was a piece the cave replaced): one saw under the floor
+func _close_sides() -> void:
+	for q in OPEN_SIDES.get(int(g.number), []):
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_both_uv(st, [Vector3(q[0], q[1], q[4]), Vector3(q[2], q[3], q[4]), Vector3(q[2], q[3], q[4] - 230.0), Vector3(q[0], q[1], q[4] - 230.0)], Vector3.BACK if q[1] == q[3] else Vector3.RIGHT, true, [1.0, 1.0])
+		st.generate_tangents()
+		var n := MeshInstance3D.new()
+		n.mesh = st.commit()
+		n.mesh.surface_set_material(0, _stone_of_floor()[1])
+		root.add_child(n)
+
+func _ways_out() -> void:
+	_close_sides()
+	for e in _level_ways():
+		var ns: bool = e.side in ["N", "S"]
+		var back: bool = e.side in ["N", "W"]
+		var leaf := _leaf(e)
+		if info.get("mouths", []).any(func(q): return int(q[5]) == 1 and str(q[3]) == str(e.side)): continue      # out into the day (177)
+		if not leaf: no_arch["%s %s %s" % [e.side, e.at[0], e.at[1]]] = true
+		var wide: float = float(e.zone[2]) if ns else float(e.zone[3])
+		var u: float = e.at[0] if ns else e.at[1]
+		var edge: Vector2 = preload("res://marks.gd").edge(g, e)
+		var line: float = edge.y if ns else edge.x
+		var out := -1.0 if back else 1.0
+		if back: _hole(ns, line + 5.0, out, u, float(e.z), wide, leaf)      # the rock of the cave bulges a little before that line
+		elif leaf:                            # the grate hangs at the edge of the floor: the wall stands right there
+			_causeway(ns, line, line + 14.0, u, float(e.z), wide)
+			_hole(ns, line + 2.0, out, u, float(e.z), wide, true)
+		else:
+			var wall := _dome_line(ns, u)
+			wall = maxf(wall - 14.0, line + 18.0)
+			if BROOK_ENDS.has(int(g.number)): _fall({"x": line + 2.0, "y": u + BROOK_ENDS[int(g.number)], "yaw": 90, "top": float(e.z) - 1.0, "size": 1.0})
+			else: _causeway(ns, line, wall + 16.0, u, float(e.z), wide)
+			_hole(ns, wall, out, u, float(e.z), wide, false)
+
+const HOLE_WALL := """
+uniform vec4 gap;                // middle along the wall, floor, half width, height of the opening
+uniform float across;            // 1 = the wall runs west - east
+"""
+func _hole(ns: bool, plane: float, out: float, u: float, z: float, wide: float, plain: bool) -> void:      # a piece of rock wall with a ragged hole in it; out = the way out of the room along the axis
+	var rough := FastNoiseLite.new()
+	rough.seed = 40 + int(g.number) + int(u)
+	rough.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	rough.frequency = 0.035
+	rough.fractal_octaves = 3
+	var broad := wide / 2.0 + (46.0 if out < 0.0 else 150.0 if plain else 62.0)
+	var back_by := 46.0 if out < 0.0 else 62.0 if plain else 24.0      # as far as the rock it runs into; in front never steeper than 45 degrees, else its rim is seen from outside (190)
+	var dark_at := 2.5 if out < 0.0 else 13.0
+	var low := z - 90.0
+	var top := z + 128.0
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const N := 30
+	const M := 34
+	var at := func(i: int, j: int) -> Vector3:
+		var a := lerpf(-broad, broad, float(i) / N)
+		var v := lerpf(low, top, float(j) / M)
+		var far := Vector2(maxf(absf(a) - wide / 2.0 - 8.0, 0.0) / (broad - wide / 2.0 - 8.0), maxf(v - z - 56.0, 0.0) / (top - z - 56.0)).length()
+		var o := rough.get_noise_2d(a + u, v) * 9.0 * smoothstep(0.0, 0.5, far) + back_by * smoothstep(0.45 if out < 0.0 else 0.15, 1.15, far)      # its rim runs back into the rock
+		return g._at(u + a, plane + out * o, v) if ns else g._at(plane + out * o, u + a, v)
+	var flip := ns == (out < 0.0)
+	for i in N:
+		for j in M:
+			var c := [at.call(i, j), at.call(i + 1, j), at.call(i + 1, j + 1), at.call(i, j + 1)]
+			for k in ([0, 2, 1, 0, 3, 2] if flip else [0, 1, 2, 0, 2, 3]):
+				st.set_smooth_group(0)
+				st.add_vertex(c[k])
+	st.index()
+	st.generate_normals()
+	var n := MeshInstance3D.new()
+	n.mesh = st.commit()
+	var m := _paint(DOME.replace("COMMON", HOLE_WALL + "COMMON").replace("void fragment() {", """void fragment() {
+	vec2 q = vec2((across > 0.5 ? p.x : p.z) - gap.x, p.y - gap.y);
+	float turn = atan(q.y, q.x);
+	float torn = 1.0 + 0.16 * (textureLod(soft_noise, vec2(turn * 0.55, gap.x * 0.013), 0.0).r - 0.5) * 2.0 + 0.07 * sin(turn * 9.0 + gap.x);
+	float ring = pow(pow(abs(q.x) / gap.z, 2.6) + pow(max(q.y, 0.0) / gap.w, 2.6), 1.0 / 2.6) / torn;
+	if (ring < 1.0 && q.y > -7.0) { discard; }
+""").replace("float dark = mix(1.0, 0.42,", "float dark = mix(0.12, 1.0, q.y > -7.0 ? smoothstep(1.0, 1.42, ring) : 1.0) * mix(1.0, 0.42,"))
+	m.set_shader_parameter("gap", Vector4(u, z, wide / 2.0 + (2.0 if plain else 8.0 if out < 0.0 else 16.0), 46.0 if plain else 53.0))
+	m.set_shader_parameter("across", 1.0 if ns else 0.0)
+	m.set_shader_parameter("beyond", Vector2(0, out) if ns else Vector2(out, 0))
+	one_sided.append(m)
+	m.set_shader_parameter("top_y", z + 420.0)
+	n.material_override = m
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(n)
+	var d := MeshInstance3D.new()         # the dark behind it
+	var s := QuadMesh.new()
+	s.size = Vector2((wide / 2.0 + 8.0) * 2.5 if out < 0.0 else wide + 58.0, 92.0)      # no wider than the hole can be: its corners came through the rock as black splinters
+	d.mesh = s
+	var b := StandardMaterial3D.new()
+	b.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	b.albedo_color = Color(0.030, 0.016, 0.008) * 0.4 if look.get("dry", 0) != 0 else Color(0.004, 0.008, 0.010)
+	b.albedo_color.a = 1.0
+	b.disable_fog = true
+	d.material_override = b
+	d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(d)
+	d.position = g._at(u, plane + out * dark_at, z + 24.0) if ns else g._at(plane + out * dark_at, u, z + 24.0)
+	d.rotation_degrees.y = (0.0 if out < 0.0 else 180.0) if ns else (90.0 if out < 0.0 else -90.0)
+
+func _dome_line(ns: bool, u: float) -> float:      # where the dome stands in the south (ns) or east, at that place along the wall
+	var half := _dome_half()
+	var mid := _dome_mid()
+	var k: float = clampf(absf((u - (mid.x if ns else mid.y)) / (half.x if ns else half.y)), 0.0, 0.97)
+	return (mid.y + half.y * pow(1.0 - pow(k, DOME_EDGE), 1.0 / DOME_EDGE)) if ns else (mid.x + half.x * pow(1.0 - pow(k, DOME_EDGE), 1.0 / DOME_EDGE))
+func _gates_in_dome() -> Array:
+	return _level_ways().filter(func(e): return e.side in ["S", "E"]).map(func(e): return [e.at[0], _dome_line(true, e.at[0])] if e.side == "S" else [_dome_line(false, e.at[1]), e.at[1]])
+func _strip_key(ns: bool, u: float) -> String: return "%d %s %d" % [int(g.number), ns, int(u)]
+func own_cuts(owner_: Node) -> Array:               # the short pieces of way the floor models have beyond the edge in the south and east: _causeway takes their place
+	g = owner_
+	if int(_book(file_of(g.number, g.assets_base)).get("dome", 0)) != 1: return []
+	var out := []
+	for e in _level_ways():
+		if e.side in ["N", "W"]: continue
+		var at: Vector2 = preload("res://marks.gd").edge(g, e)
+		var w: float = (e.zone[2] if e.side == "S" else e.zone[3]) / 2.0 + 26.0      # some are drawn two cells wide
+		var half: float = (e.zone[2] if e.side == "S" else e.zone[3]) / 2.0 + 8.0
+		var key := _strip_key(e.side == "S", e.at[0] if e.side == "S" else e.at[1])
+		out.append([e.at[0] - w, at.y, e.at[0] + w, at.y + 60.0, "S", key, e.at[0] - half, e.at[0] + half, float(e.z)] if e.side == "S" else [at.x, e.at[1] - w, at.x + 60.0, e.at[1] + w, "E", key, e.at[1] - half, e.at[1] + half, float(e.z)])
+	return out
+
+func _causeway(ns: bool, from: float, to: float, u: float, z: float, wide: float) -> void:      # the floor runs on to the hole in the dome, of the stone of this room
+	var stone := _stone_of_floor()
+	var tops := SurfaceTool.new()
+	var sides := SurfaceTool.new()
+	for st in [tops, sides]: st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var place := func(l: float, a: float, v: float) -> Vector3: return Vector3(u + a, l, v) if ns else Vector3(l, u + a, v)
+	# The same sharp rectangle as in the original: two cells wide for a door of one, straight edges, square corners (user 2026-12-29: 'verzogen im Vergleich zum scharfen Viereck des Originals')
+	var out := signf(to - from)
+	var gap := from - out
+	from -= out * 7.0                # over the strip where the rim stones lay (_rim_stone)
+	var half := wide / 2.0 + 8.0
+	var high := z + 0.35
+	var deep := z - 230.0
+	var on := [1.0, 1.0]
+	_both_uv(tops, [place.call(from, -half, high), place.call(from, half, high), place.call(to, half, high), place.call(to, -half, high)], Vector3.UP, false, on)
+	for side in [-1.0, 1.0]:
+		_both_uv(sides, [place.call(from, half * side, high), place.call(to, half * side, high), place.call(to, half * side, deep), place.call(from, half * side, deep)], (Vector3.RIGHT if ns else Vector3.BACK) * side, true, on)
+	_both_uv(sides, [place.call(to, -half, high), place.call(to, half, high), place.call(to, half, deep), place.call(to, -half, deep)], (Vector3.BACK if ns else Vector3.RIGHT) * out, true, on)
+	var was: Array = strips.get(_strip_key(ns, u), [0, u, u])      # where the room's own piece was wider the wall of the room has a gap: closed
+	for q in [[was[1] - u - 1.0, -half], [half, was[2] - u + 1.0]]:
+		if q[1] > q[0]: _both_uv(sides, [place.call(gap, q[0], z), place.call(gap, q[1], z), place.call(gap, q[1], deep), place.call(gap, q[0], deep)], (Vector3.BACK if ns else Vector3.RIGHT) * out, true, on)
+	for q in [[tops, stone[0]], [sides, stone[1]]]:
+		q[0].generate_tangents()
+		var n := MeshInstance3D.new()
+		n.mesh = q[0].commit()
+		var mat: Material = q[1]
+		if mat is BaseMaterial3D:
+			mat = mat.duplicate()
+			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			mat.vertex_color_use_as_albedo = true
+		n.mesh.surface_set_material(0, mat if mat != null else plinth())      # not as an override: some rooms tint their stone afterwards (thieves.gd)
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(n)
+func _both_uv(st: SurfaceTool, v: Array, n: Vector3, upright: bool, light_: Array) -> void:      # turned so that its front looks along n; light_ = at its beginning and end along the way
+	var q := v.map(func(k): return g._at(k.x, k.y, k.z))
+	var front: bool = (q[2] - q[0]).cross(q[1] - q[0]).dot(n) > 0.0
+	for o in ([0, 1, 2, 0, 2, 3] if front else [0, 2, 1, 0, 3, 2]):
+		var l: float = light_[1 if (o in [1, 2] if upright else o in [2, 3]) else 0]
+		st.set_color(Color(l, l, l))
+		st.set_normal(n)
+		st.set_uv(Vector2(v[o].x + v[o].y, -v[o].z) / 128.0 if upright else Vector2(v[o].x, v[o].y) / 128.0)
+		st.add_vertex(q[o])
+
 func _dome() -> void:
-	var mid := Vector2(info.box[0] + info.box[2], info.box[1] + info.box[3]) / 2.0
-	var half := Vector2(info.box[2] - info.box[0], info.box[3] - info.box[1]) / 2.0 + Vector2(118, 118)
+	var mid := _dome_mid()
+	var half := _dome_half()
 	var low: float = minf(float(info.lake) - 24.0, float(info.get("low", 0.0)) - 40.0)
 	var spring: float = float(info.get("hi", 96.0)) + 96.0      # up to here the wall stands nearly upright, then it closes
 	var rise := clampf(minf(half.x, half.y) * 0.75, 170.0, 330.0)
@@ -1176,16 +1423,18 @@ func _dome() -> void:
 	const ROUND := 96
 	const WALL := 8
 	const OVER := 20
+	var gates := _gates_in_dome()
 	var at := func(i: int, j: int) -> Vector3:
 		var a := TAU * i / ROUND
 		var c := Vector2(cos(a), sin(a))
-		var r := pow(pow(absf(c.x), 4.0) + pow(absf(c.y), 4.0), -0.25)      # a square with round corners: the corners of the room stay inside
+		var r := pow(pow(absf(c.x), DOME_EDGE) + pow(absf(c.y), DOME_EDGE), -1.0 / DOME_EDGE)      # a square with round corners: the corners of the room stay inside
 		var t := maxf(0.0, float(j - WALL) / OVER) * PI / 2.0
 		var y := lerpf(low, spring, minf(1.0, float(j) / WALL)) + rise * sin(t)
 		var k := cos(t) * lerpf(r, 1.0, t / (PI / 2.0))
 		var q := mid + c * half * k
 		var n := noise.get_noise_3d(q.x, y, q.y)
-		q += c * n * 44.0 * minf(1.0, cos(t) * 2.0)
+		for w in gates: n *= smoothstep(80.0, 190.0, Vector2(q.x - w[0], q.y - w[1]).length())      # even round a way out: the rock bulged before the hole (155, user 2026-12-29)
+		q += c * n * (28.0 if c.x + c.y > 0.0 else 44.0) * minf(1.0, cos(t) * 2.0)
 		return g._at(q.x, q.y, y + n * 40.0 * sin(t))
 	for j in WALL + OVER:
 		for i in ROUND:
@@ -1198,6 +1447,9 @@ func _dome() -> void:
 	st.generate_normals()
 	var m := _paint(DOME)
 	m.set_shader_parameter("top_y", spring + rise)
+	m.set_shader_parameter("hall", Vector4(mid.x, mid.y, half.x, half.y))
+	one_sided.append(m)
+	m.set_shader_parameter("spring", Vector2(spring, spring + rise))
 	var n := MeshInstance3D.new()
 	n.mesh = st.commit()
 	n.material_override = m
@@ -1534,6 +1786,7 @@ func follow() -> void:                   # every picture
 	_open_before()
 	_keep_out()
 	_follow_screens()
+	for m in one_sided: m.set_shader_parameter("lens", g.cam.global_position * 16.0 + Vector3(org.x, -flo, org.y))
 	var c := Vector2(g.cam.position.x * 16.0 + org.x, g.cam.position.z * 16.0 + org.y)
 	var h := Vector2(g.hero.global_position.x * 16.0 + org.x, g.hero.global_position.z * 16.0 + org.y)
 	for f in falls:

@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1196
-  - 900 entries, newest at the END; the last 12: 1184 (2026-12-29, Deck) git stash for an old build a...; 1185 (2026-12-29, room editor) Random tests found in...; 1186 (2026-12-29, sound) RestoreBGM is for 'after a...; 1187 (2026-12-29, remake) A shell round a room (dome...; 1188 (2026-12-29, remake) A robot that says 'nein' a...; 1189 (2026-12-29, remake) One broken way reported =...; 1190 (2026-12-29, remake) Test a riddle also UNSOLVE...; 1191 (2026-12-29, remake) LANDSTALKER_GODOT_START ou...; 1192 (2026-12-29, remake) _show_marks of dungeon.gd...; 1193 (2026-12-29, classic editor) To check autosave...; 1194 (2026-12-29, remake) 'The angle of the original...; 1195 (2026-12-29, remake) Another session tests in t...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1197
+  - 901 entries, newest at the END; the last 12: 1185 (2026-12-29, room editor) Random tests found in...; 1186 (2026-12-29, sound) RestoreBGM is for 'after a...; 1187 (2026-12-29, remake) A shell round a room (dome...; 1188 (2026-12-29, remake) A robot that says 'nein' a...; 1189 (2026-12-29, remake) One broken way reported =...; 1190 (2026-12-29, remake) Test a riddle also UNSOLVE...; 1191 (2026-12-29, remake) LANDSTALKER_GODOT_START ou...; 1192 (2026-12-29, remake) _show_marks of dungeon.gd...; 1193 (2026-12-29, classic editor) To check autosave...; 1194 (2026-12-29, remake) 'The angle of the original...; 1195 (2026-12-29, remake) Before shaping a thing of...; 1196 (2026-12-29, remake) Another session tests in t...
 
 <!-- /TOC -->
 
@@ -1192,4 +1192,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-29, remake) `_show_marks` of dungeon.gd runs in EVERY picture; what is built once belongs into its `if marks == null`. And `pkill -f NAME` in a command that contains NAME ends its own shell (again).
 - (2026-12-29, classic editor) To check autosave in a disposable kit, block the temporary room filename with a directory. Switch away and back. Compare the file, the picture and marks_used.txt after undo/redo. A correct picture can hide both a lost edit and a new chest identity.
 - (2026-12-29, remake) 'The angle of the original' has two answers, because it presses heights flat: 30 degrees matches the floor, 35.26 the heights. Lay both beside the ROM picture (tools/rom_picture.py) before choosing.
+- (2026-12-29, remake) Before shaping a thing of the original anew, cut its place out of the ROM picture and measure it: the way out is a plain square of 2 x 2 cells; five rounds of curves, flares and fades were wrong. A new piece beside a floor takes the ACTIVE material of the floor and is set on the mesh, not as an override (rooms tint their stone afterwards).
 - (2026-12-29, remake) Another session tests in the same folder: work in a copy of remake/godot, keep the change as a script of replacements, apply it to the live files at the end and commit HEAD + that script only.

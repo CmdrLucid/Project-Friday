@@ -155,7 +155,7 @@ func _build_training() -> Array:
 		n.position = _at(0, 0, 0)
 		world.add_child(n)
 		if part == "Floor":
-			if cave != null and not cave.keeps(number, assets_base): Cavern.cut_floor(n, number, assets_base)
+			if cave != null and not cave.keeps(number, assets_base): Cavern.cut_floor(n, number, assets_base, cave.own_cuts(self))
 			if cave != null and cave.keeps(number, assets_base):
 				cave.prepare(self)
 				for m in _meshes(n):
@@ -1058,6 +1058,7 @@ const JOIN := false                    # given up (user 2026-12-29): every room 
 var rooms_here := {}                   # number -> its values while he is not in it
 var arches_up: Array = []              # doors between rooms of one cave whose arch stands already: [room, room, place in the picture]
 func arch_stands(e: Dictionary) -> bool:
+	if cave != null and cave.arch_gone(e): return true      # a hole in the rock, no arch (cavern.gd _ways_out)
 	if cave == null or not cave.info.has("next"): return false
 	# where two rooms go into each other without a wall no arch stands about by itself (user 2026-12-27); with a wall (cavern.py screens) or a door leaf it has something to hold
 	var c: Array = e.cells[0] if e.has("cells") and not e.cells.is_empty() else []
