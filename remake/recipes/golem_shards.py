@@ -8,13 +8,35 @@ import bpy, bmesh
 import gameprop as G
 from mathutils import Matrix, Vector as V3
 from mathutils.bvhtree import BVHTree
-G.start(); N = 52; BASE = os.path.expanduser(os.environ.get("LANDSTALKER_REMAKE_ASSETS", "~/.landstalker_remake/assets")) + "/game/near/monsters/"
+G.start(); N = 50; BASE = os.path.expanduser(os.environ.get("LANDSTALKER_REMAKE_ASSETS", "~/.landstalker_remake/assets")) + "/game/near/monsters/"
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
-bpy.ops.import_scene.gltf(filepath=BASE + "Golem_Green.glb")
+bpy.ops.import_scene.gltf(filepath=BASE + "Golem_Green.glb", merge_vertices=True)
 rig = next(o for o in bpy.data.objects if o.type == "ARMATURE"); src = max((o for o in bpy.data.objects if o.type == "MESH"), key=lambda o: len(o.data.vertices)); act = next(a for a in bpy.data.actions if a.name.split(".")[0] == "Stand")
 rig.animation_data_create(); [rig.animation_data.nla_tracks.remove(t) for t in list(rig.animation_data.nla_tracks)]; rig.animation_data.action = act
 if hasattr(rig.animation_data, "action_slot") and act.slots: rig.animation_data.action_slot = act.slots[0]
-bpy.context.scene.frame_set(int(act.frame_range[0])); d = src.modifiers.new("less", "DECIMATE"); d.ratio = .36; dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(src.evaluated_get(dg)); me.transform(src.evaluated_get(dg).matrix_world)
+bpy.context.scene.frame_set(int(act.frame_range[0])); dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(src.evaluated_get(dg)); me.transform(src.evaluated_get(dg).matrix_world)
+# Rejoin the duplicated vertices along UV seams before cutting. Keep the
+# per-corner UVs and close any holes with the inner stone material.
+weld=bmesh.new()
+weld.from_mesh(me)
+bmesh.ops.remove_doubles(weld,verts=weld.verts[:],dist=.00005)
+def seal(b,material):
+    edges=[e for e in b.edges if e.is_boundary]
+    if edges:
+        uv=b.loops.layers.uv.active or b.loops.layers.uv.new()
+        for f in bmesh.ops.holes_fill(b,edges=edges,sides=0)['faces']:
+            f.material_index=material
+            f.smooth=False
+            f.normal_update()
+            n=f.normal
+            if n.length<.0001:continue
+            u=n.orthogonal().normalized()
+            v=n.cross(u)
+            for loop in f.loops:loop[uv].uv=(loop.vert.co.dot(u)/12,loop.vert.co.dot(v)/12)
+seal(weld,len(me.materials))
+print("boundaries before cutting",sum(e.is_boundary for e in weld.edges))
+weld.to_mesh(me)
+weld.free()
 P = np.array([v.co[:] for v in me.vertices]); print("golem", [m.name for m in me.materials], [c.name for c in me.color_attributes], len(me.vertices), len(me.polygons), P.min(0), P.max(0)); tree = BVHTree.FromPolygons([v.co for v in me.vertices], [p.vertices for p in me.polygons]); R = random.Random(139)
 def inside(p):
     n = 0; q = V3(p); w = V3((.31, .17, .94)).normalized()
@@ -48,7 +70,9 @@ for i, s in enumerate(S):
                 g.material_index = inner; g.smooth = False
                 if g.normal.dot(n) < 0: g.normal_flip()
                 for l in g.loops: l[uv].uv = (l.vert.co.dot(u) / 12, l.vert.co.dot(w) / 12)
-    if len(b.faces) < 8: b.free(); continue
+    if not b.faces: b.free(); continue
+    seal(b,inner)
+    assert not any(e.is_boundary for e in b.edges), "open shard"
     bmesh.ops.triangulate(b, faces=[f for f in b.faces if len(f.verts) > 3]); m = bpy.data.meshes.new("Shard.%03d" % len(out)); b.to_mesh(m); b.free(); [m.materials.append(q) for q in me.materials]; c = sum((v.co for v in m.vertices), V3()) / len(m.vertices); m.transform(Matrix.Translation(-c)); o = bpy.data.objects.new("Shard.%03d" % len(out), m); o.location = c; out.append(o)
 for o in [o for o in bpy.data.objects if o not in out]: bpy.data.objects.remove(o)
 for o in out: bpy.context.collection.objects.link(o)
