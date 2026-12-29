@@ -14,6 +14,10 @@ Flags set on this way: 22.5 22.6 22.7 (Mir's questions) 3.1 (bridge 752 -> 753) 
 - Scratch `~/Project-Friday-Test/lktest/raeume_agenten/mir/arbeit`: `bau.sh ROOM ..` (NOREAD=1 = build only), `bild.sh NAME ROOM YAW PITCH DIST [START] [FLAGS]`, `rf.sh NAME ROOM START FLAGS JOBS` (robot, short print), `lauf.sh` (job files), `karte.py ROOM ..` (cell map as text), `paare.py` (contact sheet), `klassik.sh` (the original), `verhalten.txt` (all programs).
 - robot: his START is a corner of a cell (+0.5); a gap of cells that are not in the map (void) is a wall at every height.
 
+## Way to the tower broken on the cliff of 465 (user 2026-12-29), repaired
+- Cells x 16..19, y 18..30 of 465: the drawn ground lay up to 55 units above and 50 below the way, he could not pass on foot (robot: 'no way'). Cause: the ramp over the one-cell steps (6 -> 7 -> 8) was smoothed together with the high wall on one side and the drop on the other, the fault of 468 (2026-12-26).
+- Cure: `remake/rooms/land_mir.json` with `"stairs": [464, 465, 475]` (ramp from the heights of the way alone), then `land.sh 464,465,475` (auto does not see land files). Robot without a window: 464 -> 465 -> 475 and back free. The orc of 465 comes back after a while and can bar the narrow way: that is no fault of the land.
+
 ## Facts
 - `TriggerCutscene(n)` / `WaitForCondition(n)` are decimal here, CSA_xxxx / TA_xx of the disassembly hexadecimal (139 = CSA_008B, 60 = TA_3C).
 - Miro (entity type 0) looks exactly like Nigel (graphics of the player), picture of the running game, room 762.
