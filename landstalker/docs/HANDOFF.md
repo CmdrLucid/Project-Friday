@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 67-72
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1600-1611
-- 1. Where we are: lines 1612-1849
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1850-2448
-- 3. How the user works (important): lines 2449-2464
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2465-2489
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2490-2498
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2499-2504
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2505-2553
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2554-2563
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2564-2565
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2566-2568
-- NEXT STEPS, newest first: -558 1852, -557 1853, -556 1854, -555 1855, -554 1856, -553 1857, -552 1858, -551 1859, -550 1860, -549 1861
+- 1. Where we are: lines 1612-1850
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1851-2449
+- 3. How the user works (important): lines 2450-2465
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2466-2490
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2491-2499
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2500-2505
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2506-2554
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2555-2564
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2565-2566
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2567-2569
+- NEXT STEPS, newest first: -558 1853, -557 1854, -556 1855, -555 1856, -554 1857, -553 1858, -552 1859, -551 1860, -550 1861, -549 1862
 - Newest entries:
   - 0a861 line 73: 2026-12-29 part 3 (Deck, lead alone, CLASSIC game, on dev): SCENES: YES / NO QUESTIONS, START WITH SWITCHES...
   - 0a860 line 79: 2026-12-29 part 2 (Deck, lead alone, CLASSIC game, on dev; another session works on the remake figures in t...
@@ -1610,6 +1610,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-29 (0a859 .. 0a861, dev after 13c6b2e5, classic, room editor):** scenes: fade, sounds, skipping, jump, feelings, several walk at once, yes / no questions, start by switches; bug test of the whole scene part; the freeze between own rooms with different music (also in v2.3.0) mended. Scripted runs and pictures only, the user has NOT built or played a scene yet; sound, feel and Windows open.
 - **2026-12-28 (0a858, remake figures)** Pockets, the priest and the male dwarf are installed. Renders approved, imports checked headless, in-game appearance still to be confirmed.
 - **2026-12-28 (0a856, dev after 002a3c0d)** The user approved the new Lara and Nigel portraits. Installed and tested headless. No gameplay confirmation yet. Classic build unchanged.
 - **2026-12-27 (end of session 28, dev after 159e0d9a, Opus lead, no agents; 3D remake only, classic game untouched):** walls no longer glitter (his own report through the teaser session), moat, crypt mended after his play, wood above Twinkle, Greenmaze, all 123 outdoor rooms laid beside the original (0a850 .. 0a854). SEEN BY THE USER on pictures: hole with ladder ('passt'), ways of 461 (asked for wider ones, got them). BY ROBOT AND PICTURES ONLY: everything else. NOT PLAYED yet. Disk: 33 GB freed with his yes (old work copies, trial packages, ALL old trailers with their footage: `~/.landstalker_trailer` holds only venv, crtpipe, music now; the trailer entries below name files that are gone). Not ours and left uncommitted in the working tree: `areas/finale.gd`, `finale.md`, `charm01/Nigel.glb` (another session).
