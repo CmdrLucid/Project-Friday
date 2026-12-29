@@ -2990,6 +2990,7 @@ Godot 4.7.2 loaded both installed files headless via GLTFDocument. Sampled each 
 - Any sound from our code: number in d0, then the game's own trap #0 at RestoreBGM_SoundTrap `$00085E` (inline word $FFFF = from d0): `lk_fo_snd(0x000860)`. Jingles ($05 .. $0F) replace the music: RestoreBGM `$000852` after their length.
 - An open text ends at once: write the control word 0xFFFB (WaitInput) + 0xFFFF at `lk_lg_pos` of our page, then press C.
 - Overlays (fade) are not in LANDSTALKER_SHOT: use `LANDSTALKER_WINSHOT=a-b,c` + `LANDSTALKER_WINSHOT_DIR` (window picture, BMP). Sounds: `LANDSTALKER_SNDTRACE`, lines `M .. 1FFF <number>`.
+- A picture place from RAM for overlays: x = 160 + (wx - px) - (wy - py), feet row = 128 + 3 + ((wx - px) + (wy - py)) / 2 + pz - z (320 x 224 picture, camera = Nigel; the 104 of FORMATS is the VDP sprite origin, not his feet).
 - RAM of two runs of the same build differs in `$FF10A2..A5` (run number): not a regression (`reg.sh`).
 
 ## 2026-12-28 Room editor scenes (Deck; scripted editor, dummy-video game runs; NOT played)

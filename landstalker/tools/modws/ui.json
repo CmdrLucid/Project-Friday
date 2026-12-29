@@ -14834,6 +14834,166 @@
   "ko": "소리가 나고 장면은 계속됩니다. 확인 또는 소리를 클릭하면 목록이 열립니다.",
   "ja": "おとが なって シーンは つづくよ。けっていか おとを クリックすると リストが ひらくよ。"
  },
+ "Feeling": {
+  "de": "Gefühl",
+  "fr": "Émotion",
+  "es": "Emoción",
+  "it": "Emozione",
+  "ru": "Эмоция",
+  "uk": "Емоція",
+  "ko": "감정",
+  "ja": "きもち"
+ },
+ "Hops on the spot. Click who jumps.": {
+  "de": "Hüpft auf der Stelle. Klick an, wer springt.",
+  "fr": "Saute sur place. Clique sur qui saute.",
+  "es": "Salta en el sitio. Haz clic en quien salta.",
+  "it": "Salta sul posto. Clicca chi salta.",
+  "ru": "Прыгает на месте. Щёлкни, кто прыгает.",
+  "uk": "Стрибає на місці. Клацни, хто стрибає.",
+  "ko": "제자리에서 뜁니다. 뛸 인물을 클릭하세요.",
+  "ja": "そのばで はねるよ。だれが はねるか クリックしてね。"
+ },
+ "A sign over the head shows how somebody feels. Click who.": {
+  "de": "Ein Zeichen über dem Kopf zeigt, wie sich jemand fühlt. Klick die Figur an.",
+  "fr": "Un signe au-dessus de la tête montre une émotion. Clique sur la personne.",
+  "es": "Un signo sobre la cabeza muestra cómo se siente. Haz clic en la persona.",
+  "it": "Un segno sopra la testa mostra come si sente. Clicca la persona.",
+  "ru": "Знак над головой показывает чувство. Щёлкни персонажа.",
+  "uk": "Знак над головою показує почуття. Клацни персонажа.",
+  "ko": "머리 위의 표시로 기분을 보여 줍니다. 인물을 클릭하세요.",
+  "ja": "あたまの うえの しるしで きもちを みせるよ。ひとを クリックしてね。"
+ },
+ "Surprised": {
+  "de": "Überrascht",
+  "fr": "Surpris",
+  "es": "Sorpresa",
+  "it": "Sorpresa",
+  "ru": "Удивление",
+  "uk": "Подив",
+  "ko": "놀람",
+  "ja": "びっくり"
+ },
+ "Puzzled": {
+  "de": "Fragend",
+  "fr": "Perplexe",
+  "es": "Duda",
+  "it": "Dubbio",
+  "ru": "Вопрос",
+  "uk": "Питання",
+  "ko": "궁금함",
+  "ja": "はてな"
+ },
+ "Speechless": {
+  "de": "Sprachlos",
+  "fr": "Sans voix",
+  "es": "Sin palabras",
+  "it": "Senza parole",
+  "ru": "Молчание",
+  "uk": "Мовчання",
+  "ko": "말없음",
+  "ja": "だんまり"
+ },
+ "In love": {
+  "de": "Verliebt",
+  "fr": "Amoureux",
+  "es": "Amor",
+  "it": "Amore",
+  "ru": "Любовь",
+  "uk": "Кохання",
+  "ko": "사랑",
+  "ja": "だいすき"
+ },
+ "Angry": {
+  "de": "Wütend",
+  "fr": "En colère",
+  "es": "Enfado",
+  "it": "Rabbia",
+  "ru": "Злость",
+  "uk": "Злість",
+  "ko": "화남",
+  "ja": "おこる"
+ },
+ "Embarrassed": {
+  "de": "Verlegen",
+  "fr": "Gêné",
+  "es": "Vergüenza",
+  "it": "Imbarazzo",
+  "ru": "Смущение",
+  "uk": "Збентеження",
+  "ko": "당황",
+  "ja": "あせる"
+ },
+ "Cheerful": {
+  "de": "Fröhlich",
+  "fr": "Joyeux",
+  "es": "Alegría",
+  "it": "Allegria",
+  "ru": "Радость",
+  "uk": "Радість",
+  "ko": "즐거움",
+  "ja": "ごきげん"
+ },
+ "Asleep": {
+  "de": "Schläft",
+  "fr": "Endormi",
+  "es": "Dormido",
+  "it": "Dorme",
+  "ru": "Спит",
+  "uk": "Спить",
+  "ko": "잠",
+  "ja": "ねむい"
+ },
+ "How often": {
+  "de": "Wie oft",
+  "fr": "Nombre",
+  "es": "Veces",
+  "it": "Volte",
+  "ru": "Раз",
+  "uk": "Разів",
+  "ko": "횟수",
+  "ja": "かいすう"
+ },
+ "High": {
+  "de": "Hoch",
+  "fr": "Haut",
+  "es": "Alto",
+  "it": "Alto",
+  "ru": "Высоко",
+  "uk": "Високо",
+  "ko": "높게",
+  "ja": "たかい"
+ },
+ "Low": {
+  "de": "Niedrig",
+  "fr": "Bas",
+  "es": "Bajo",
+  "it": "Basso",
+  "ru": "Низко",
+  "uk": "Низько",
+  "ko": "낮게",
+  "ja": "ひくい"
+ },
+ "+ Somebody walks too": {
+  "de": "+ Noch jemand geht mit",
+  "fr": "+ Quelqu'un marche aussi",
+  "es": "+ Alguien más camina",
+  "it": "+ Cammina anche un altro",
+  "ru": "+ Ещё кто-то идёт",
+  "uk": "+ Ще хтось іде",
+  "ko": "+ 다른 사람도 걷기",
+  "ja": "+ ほかの ひとも あるく"
+ },
+ "Everybody in this room walks already.": {
+  "de": "Hier gehen schon alle.",
+  "fr": "Tout le monde marche déjà ici.",
+  "es": "Aquí ya caminan todos.",
+  "it": "Qui camminano già tutti.",
+  "ru": "Здесь уже все идут.",
+  "uk": "Тут уже всі йдуть.",
+  "ko": "이 방의 모두가 이미 걷고 있습니다.",
+  "ja": "この へやの みんなが もう あるいているよ。"
+ },
  "Another piece of music plays from here on.": {
   "de": "Ab hier spielt eine andere Musik.",
   "fr": "Une autre musique joue à partir d'ici.",
@@ -14975,7 +15135,7 @@
   "ja": "マスを クリックで そっちを、ひとを クリックで そのひとを みる。"
  },
  "Click in the room where to go: each click adds a point, a right click takes the last one away. Walls are walked round.": {
-  "de": "Klick im Raum, wohin es geht: jeder Klick setzt einen Punkt, Rechtsklick nimmt den letzten weg. Wände werden umgangen.",
+  "de": "Klick im Raum, wohin es geht: jeder Klick ein Punkt, Rechtsklick nimmt ihn weg. Wände werden umgangen.",
   "fr": "Cliquez dans la salle où aller : chaque clic ajoute un point, un clic droit retire le dernier. Les murs sont contournés.",
   "es": "Haz clic en la sala adonde ir: cada clic añade un punto, el derecho quita el último. Los muros se rodean.",
   "it": "Clicca nella stanza dove andare: ogni clic aggiunge un punto, il destro toglie l'ultimo. I muri vengono aggirati.",

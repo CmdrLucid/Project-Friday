@@ -33,7 +33,7 @@ LANDSTALKER_OWNFIG_LOG=1 = test aid (talk probes, layer builds).
 Needs patch_lang.py, patch_ownroom.py (func_table.c + vdp_render.c parts) first.  Idempotent.  usage: patch_ownfig.py path/to/genrecomp [late]"""
 import os, sys
 root = sys.argv[1]
-VER = "LK_OWNFIG v12"   # v12 (2026-12-29): a skipped scene shows no further page; v11 (2026-12-28, scenes, tools/patch_ownscene.py): figures follow a given way of cells (also up / down a floor step), can be hidden, come with a switch, start a scene when talked to; every room is as built again when it is entered; v10 (2026-12-19, user: Nigel standing on the fox further NW was still drawn behind it): a game figure whose feet are at or above an own figure's top (16 (h + fh) units) is in front of all its pixels (a box never hides what stands above its top); v9 (2026-12-19, user: Nigel standing on the placed fox was drawn behind it): a game figure pixel at or above the own figure pixel's height is in front (the scenery's height rule, foot height clamp of LK_OWNROOM v32); v8 (2026-12-18): lk_of_say, the text box for the trigger areas' / floor switches' action 'text' (tools/patch_ownfoe.py v30); v7 (2026-12-13): walking speed per figure (room file "speed", default roomkit/figures.json), figures without a walk animation never walk
+VER = "LK_OWNFIG v13"   # v13 (2026-12-29, scenes): figures can hop (jz above their floor; cell, depth row and shadow stay on the floor); v12 (2026-12-29): a skipped scene shows no further page; v11 (2026-12-28, scenes, tools/patch_ownscene.py): figures follow a given way of cells (also up / down a floor step), can be hidden, come with a switch, start a scene when talked to; every room is as built again when it is entered; v10 (2026-12-19, user: Nigel standing on the fox further NW was still drawn behind it): a game figure whose feet are at or above an own figure's top (16 (h + fh) units) is in front of all its pixels (a box never hides what stands above its top); v9 (2026-12-19, user: Nigel standing on the placed fox was drawn behind it): a game figure pixel at or above the own figure pixel's height is in front (the scenery's height rule, foot height clamp of LK_OWNROOM v32); v8 (2026-12-18): lk_of_say, the text box for the trigger areas' / floor switches' action 'text' (tools/patch_ownfoe.py v30); v7 (2026-12-13): walking speed per figure (room file "speed", default roomkit/figures.json), figures without a walk animation never walk
 LATE = len(sys.argv) > 2 and sys.argv[2] == "late"
 
 p = os.path.join(root, "src/func_table.c")
@@ -55,7 +55,7 @@ if not LATE and VER not in s:
 #ifndef LK_OF_RIDESPD
 #define LK_OF_RIDESPD 1   /* v5: g_PlayerSpeed of the ride push (measured to match the figure's 1 unit per frame) */
 #endif
-typedef struct { int fi, x, y, h, face, npage; char *page[LKR_PAGES]; int hx, hy, wx, wy, tx, ty, move, area, wait, wf, fh, spd; int wz, h2, id, sw, swon, hid0, hx0, hy0, face0, spd0, hid, sct, scn, sci, scw; int16_t sc[256][2]; } lk_of_fig;   /* v11: wz = height in units (16 a floor step), h2 = the step it walks to; hid = not there; hx0 .. face0 = as built; sct = the scene run that moved it, sc / scn / sci = its way (file cells), scw = passes waited for a free cell */   /* v4: fh = height in floor steps (1 small animals, 2 people): its cells are raised by it (Nigel can stand / jump on it as in the original) */   /* v3: x, y = current cell; hx, hy = its place; wx, wy = world position (units, 16 per cell, game cell = file cell + 12) of its centre; tx, ty = the cell it walks to (-1 none); wf = walk frame counter */
+typedef struct { int fi, x, y, h, face, npage; char *page[LKR_PAGES]; int hx, hy, wx, wy, tx, ty, move, area, wait, wf, fh, spd; int wz, h2, id, sw, swon, hid0, hx0, hy0, face0, spd0, hid, sct, scn, sci, scw; int jn, jf, jhigh, jz; int16_t sc[256][2]; } lk_of_fig;   /* v13: hops left, pass of this hop, high / small, height above the floor now */   /* v11: wz = height in units (16 a floor step), h2 = the step it walks to; hid = not there; hx0 .. face0 = as built; sct = the scene run that moved it, sc / scn / sci = its way (file cells), scw = passes waited for a free cell */   /* v4: fh = height in floor steps (1 small animals, 2 people): its cells are raised by it (Nigel can stand / jump on it as in the original) */   /* v3: x, y = current cell; hx, hy = its place; wx, wy = world position (units, 16 per cell, game cell = file cell + 12) of its centre; tx, ty = the cell it walks to (-1 none); wf = walk frame counter */
 typedef struct { int room, W, H, U0, V0, n; lk_of_fig f[LK_OF_MAXF]; uint16_t *col; int16_t *k, *gv; uint8_t *id; uint32_t rnd; int nmove; uint16_t base[74 * 74]; uint8_t touched[74 * 74], inlight[LK_OF_MAXF]; } lk_of_t;   /* v4: base = the composed height map without figures; touched = cells a figure raised (the light reads base there) */   /* col: 9-bit colour (0x200 black, 0xFFFF none); k: depth 8 (x + y + 1); gv: picture row (V) of the figure's feet */
 static lk_of_t *lk_of_rooms[LK_OR_MAX];
 static void *lk_of_grave[8]; static int lk_of_gi;   /* replaced layers / rooms are freed some replacements later (the old one may still be drawn) */
@@ -72,7 +72,7 @@ static void lk_of_paint(lk_of_t *o) {   /* the figure layer, back to front (x + 
   for (i = 0; i < o->n; i++) { const lk_of_fig *F = &o->f[ord[i]]; const struct lkc_fig *G; int r, u, v, fx, fy, K, x0, y0, pw, ph; const uint16_t *pp;
     if (F->hid || F->fi < 0 || F->fi >= lk_or_cat->nfig) continue;
     G = &lk_or_cat->fig[F->fi]; r = F->face & 3;
-    fx = F->wx - F->wy; K = (F->wx + F->wy) / 2 - 192; fy = K - F->wz;   /* = 16 (x - y), 8 (x + y + 1) - 16 h at a cell centre (the editor's View) */
+    fx = F->wx - F->wy; K = (F->wx + F->wy) / 2 - 192; fy = K - F->wz - F->jz;   /* = 16 (x - y), 8 (x + y + 1) - 16 h at a cell centre (the editor's View) */
     { const int wk = F->tx >= 0 ? (F->wf / 6) & 3 : 0;   /* v3: walk frames 1..3 of the catalogue's FIGW (frame 0 = standing) */
       if (wk && G->walk[r][wk - 1].px) { x0 = G->walk[r][wk - 1].x0; y0 = G->walk[r][wk - 1].y0; pw = G->walk[r][wk - 1].w; ph = G->walk[r][wk - 1].h; pp = G->walk[r][wk - 1].px; }
       else { x0 = G->pose[r].x0; y0 = G->pose[r].y0; pw = G->pose[r].w; ph = G->pose[r].h; pp = G->pose[r].px; } }
@@ -81,7 +81,7 @@ static void lk_of_paint(lk_of_t *o) {   /* the figure layer, back to front (x + 
       if (c == 0xFFFF) continue;
       pi = fx + x0 + u - ox; pj = fy + y0 + v - oy;
       if (pi < 0 || pj < 0 || pi >= o->W || pj >= o->H) continue;
-      col[pj * o->W + pi] = c; k[pj * o->W + pi] = (int16_t)K; gv[pj * o->W + pi] = (int16_t)(fy + 192); id[pj * o->W + pi] = (uint8_t)ord[i]; } }
+      col[pj * o->W + pi] = c; k[pj * o->W + pi] = (int16_t)K; gv[pj * o->W + pi] = (int16_t)(fy + F->jz + 192); id[pj * o->W + pi] = (uint8_t)ord[i]; } }
   { uint16_t *oc = o->col; int16_t *okk = o->k, *og = o->gv; uint8_t *oi = o->id; o->col = col; o->k = k; o->gv = gv; o->id = id; if (oc) { lk_of_bury(oc); lk_of_bury(okk); lk_of_bury(og); lk_of_bury(oi); } }
   if (lk_of_log && !o->nmove) printf("ownfig: room %d layer painted, %d figure(s)\n", o->room, o->n);
 }
@@ -121,7 +121,7 @@ int lk_of_top(int room, int U, int V) {   /* v10: top height (units = picture ro
   if (i < 0 || j < 0 || i >= o->W || j >= o->H || o->col[j * o->W + i] == 0xFFFF) return 32767;
   f = o->id[j * o->W + i]; if (f >= o->n) return 32767;
   { static int off = -1; if (off < 0) off = getenv("LANDSTALKER_OWNFIG_NOTOP") != NULL; if (off) return 32767; }   /* test aid: v9 drawing (no top rule), for before / after pictures */
-  return o->f[f].wz + 16 * o->f[f].fh;
+  return o->f[f].wz + o->f[f].jz + 16 * o->f[f].fh;
 }
 static int lk_of_isqrt(int v) { int r = 0; while ((r + 1) * (r + 1) <= v) r++; return r; }   /* (distances up to ~1200 units) */
 int lk_of_light(int room, int16_t (*out)[4], int max) {   /* v2: the own figures for the light's figure list, nearest to Nigel first: world foot x, y, z, tag 200 + index (figures 40.. get no tag) */
@@ -232,6 +232,11 @@ static void lk_of_ride(int face, int spd) {   /* v5: one push step of the player
   bus_write16(0xFF5430u, und); bus_write8(e + 9, s9); bus_write8(e + 0x2D, s2d);
   for (k = 0; k < 8; k++) { g_m68k.d[k] = sd[k]; if (k < 7) g_m68k.a[k] = sa[k]; }
 }
+static int lk_of_hop(lk_of_fig *F) {   /* v13: one pass of a hop, 1 = it moved.  High = Nigel's own curve (JumpAcceleration $00400C: 28 units in 12 passes), small = 10 units in 6; then down the same way, 4 passes on the floor */
+  static const uint8_t hi[13] = { 0, 4, 8, 11, 14, 17, 19, 21, 23, 25, 26, 27, 28 }, lo[7] = { 0, 3, 5, 7, 8, 9, 10 }; const int n = F->jhigh ? 12 : 6, was = F->jz;
+  if (F->jn <= 0) { F->jz = 0; return was != 0; }
+  F->jf++; F->jz = F->jf <= n ? (F->jhigh ? hi : lo)[F->jf] : F->jf <= 2 * n ? (F->jhigh ? hi : lo)[2 * n - F->jf] : 0; if (F->jf >= 2 * n + 4) { F->jf = 0; F->jn--; }
+  return F->jz != was; }
 static void lk_of_step(void) {
   static const int dx[4] = { 0, 1, 0, -1 }, dy[4] = { -1, 0, 1, 0 };
   lk_of_t *o = lk_of_get((int)bus_read16(0xFF1204u)); int i, ch = 0, resync = 0; int pxw, pyw;
@@ -243,7 +248,7 @@ static void lk_of_step(void) {
     for (i = 0; i < 74 * 74; i++) if (o->touched[i]) bus_write16(0xFFD192u + 2u * (uint32_t)i, o->base[i]);
     for (i = 0; i < o->n; i++) if (!o->f[i].hid) { lk_of_put(o, &o->f[i], o->f[i].x, o->f[i].y, 1); if (o->f[i].tx >= 0) lk_of_put(o, &o->f[i], o->f[i].tx, o->f[i].ty, 1); }
     if (lk_of_log) printf("ownfig: frame %ld height map blocks set again\n", platform_frame_number()); }
-  for (i = 0; i < o->n; i++) { lk_of_fig *F = &o->f[i];
+  for (i = 0; i < o->n; i++) { lk_of_fig *F = &o->f[i]; if (!F->hid && (F->jn || F->jz) && lk_of_hop(F)) ch = 1;
     if (F->hid || (F->tx < 0 && F->sci >= F->scn && (!F->move || (F->sct && lk_sc_on())))) continue;   /* (v11: a figure a running scene has used stays where the scene left it) */
     if (F->tx < 0 && F->sci < F->scn) {   /* v11: its given way: the next cell; somebody there: it waits up to 1.5 s, then walks on (a scene never hangs) */
       const int nx = F->sc[F->sci][0], ny = F->sc[F->sci][1], cx = (nx + 12) * 16 + 8, cy = (ny + 12) * 16 + 8;
@@ -272,7 +277,7 @@ static void lk_of_step(void) {
 void lk_of_enter(int room, int run) {   /* v11, LoadRoom_SetPlayerZ (before the picture fades in): the figures as built, except those the running scene moved */
   lk_of_t *o = lk_or_get(room) ? lk_of_rooms[room] : NULL; int i; if (!o) return;
   for (i = 0; i < o->n; i++) { lk_of_fig *F = &o->f[i]; if (run && F->sct == run) continue;
-    if (F->sct) { F->x = F->hx = F->hx0; F->y = F->hy = F->hy0; F->face = F->face0; F->tx = F->ty = -1; F->wx = (F->x + 12) * 16 + 8; F->wy = (F->y + 12) * 16 + 8; F->h = F->h2 = (o->base[(F->y + 12) * 74 + F->x + 12] >> 8) & 15; F->wz = 16 * F->h; F->scn = F->sci = 0; F->sct = 0; F->spd = F->spd0; }
+    if (F->sct) { F->x = F->hx = F->hx0; F->y = F->hy = F->hy0; F->face = F->face0; F->tx = F->ty = -1; F->wx = (F->x + 12) * 16 + 8; F->wy = (F->y + 12) * 16 + 8; F->h = F->h2 = (o->base[(F->y + 12) * 74 + F->x + 12] >> 8) & 15; F->wz = 16 * F->h; F->scn = F->sci = 0; F->sct = 0; F->spd = F->spd0; F->jn = F->jf = F->jz = 0; }
     F->hid = lk_of_away(F); }
   lk_of_paint(o); }
 static void lk_of_h_loop(void) { lk_of_o_loop(); lk_of_step(); }

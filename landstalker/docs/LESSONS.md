@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1183
-  - 887 entries, newest at the END; the last 12: 1171 (2026-12-28, remake) Nothing big may be shown o...; 1172 (2026-12-28, remake) A new function in massan.g...; 1173 (2026-12-28, Deck) subprocess.run(timeout=) rou...; 1174 (2026-12-28, remake) Pictures find what no robo...; 1175 (2026-12-28, remake) A picture sheet with a fix...; 1176 (2026-12-28, remake) Starting a room in a test:...; 1177 (2026-12-28, remake) A look the user circles is...; 1178 (2026-12-28, remake) After replacing a separate...; 1179 (2026-12-28, room editor) Build a new editor pa...; 1180 (2026-12-28, Deck) pkill -f 'build.sh ...' in a...; 1181 (2026-12-28, remake) With bare arms, check both...; 1182 (2026-12-29, room editor) To skip a scene, do n...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1185
+  - 889 entries, newest at the END; the last 12: 1173 (2026-12-28, Deck) subprocess.run(timeout=) rou...; 1174 (2026-12-28, remake) Pictures find what no robo...; 1175 (2026-12-28, remake) A picture sheet with a fix...; 1176 (2026-12-28, remake) Starting a room in a test:...; 1177 (2026-12-28, remake) A look the user circles is...; 1178 (2026-12-28, remake) After replacing a separate...; 1179 (2026-12-28, room editor) Build a new editor pa...; 1180 (2026-12-28, Deck) pkill -f 'build.sh ...' in a...; 1181 (2026-12-28, remake) With bare arms, check both...; 1182 (2026-12-29, room editor) To skip a scene, do n...; 1183 (2026-12-29, room editor) The user asked for a...; 1184 (2026-12-29, Deck) git stash for an old build a...
 
 <!-- /TOC -->
 
@@ -1180,3 +1180,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-28, Deck) `pkill -f 'build.sh ...'` in a command that contains the same words kills its own shell: use `pkill -x` or a script file.
 - (2026-12-28, remake) With bare arms, check both armholes in profile as well as from the front. Weight the inside shoulder partly to the chest so that the swinging arm stays under the tunic. Refit brows to the forehead after adjusting the head. See remake/MODELING_LESSONS.md.
 - (2026-12-29, room editor) To skip a scene, do not 'run it fast': compute its end and compare it with the scene played whole (room, place, switches, height map), skipped at several moments, above all while a text is open: there the step loop went on by itself after the text and still played the next steps.
+- (2026-12-29, room editor) The user asked for a thing the scenes could already do (several people walking at once, hidden in the line 'Next step: at the same time'). A setting that only describes the mechanism is not found: give the wish itself a button in his words.
+- (2026-12-29, Deck) `git stash` for an old build also takes away the uncommitted files of another session in the same folder for minutes: look at `git status` first and stash only our own paths (`git stash push -- PATH ..`).
