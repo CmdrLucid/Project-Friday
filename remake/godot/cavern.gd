@@ -623,10 +623,42 @@ func _high() -> ImageTexture:
 static func _v(a: Array) -> Vector3: return Vector3(a[0], a[1], a[2])
 static func _c(a: Array) -> Color: return Color(a[0], a[1], a[2])
 static var programs := {}
+# The camera of the original does not give way (massan.gd _camera_of_old): turned round, the rock about the room stood before it (175 355).  What lies on the line of sight before the room is left out
+const BEFORE_ROOM := """
+uniform vec3 old_way = vec3(0.0);      // the way it looks, 0 = the free camera
+uniform vec4 old_room = vec4(0.0);     // west, north, east, south
+uniform vec2 old_tall = vec2(0.0);     // lowest and highest floor
+bool before_room(vec3 at) {
+	if (old_way.y == 0.0) { return false; }
+	vec3 a = (vec3(old_room.x, old_tall.x, old_room.y) - at) / old_way;
+	vec3 b = (vec3(old_room.z, old_tall.y, old_room.w) - at) / old_way;
+	vec3 lo = min(a, b);
+	vec3 hi = max(a, b);
+	float in_ = max(lo.x, max(lo.y, lo.z));
+	return in_ > 1.0 && in_ < min(hi.x, min(hi.y, hi.z));
+}
+"""
+var old_way := Vector3(9, 9, 9)
+var old_mats := 0
+func _open_before() -> void:             # every picture
+	var way := Vector3.ZERO
+	if g.get("free_cam") == false:
+		way = -g.cam.global_basis.z
+		for k in 3: if absf(way[k]) < 0.0001: way[k] = 0.0001
+	if way.is_equal_approx(old_way) and old_mats == mats.size(): return
+	old_way = way
+	old_mats = mats.size()
+	for m in mats:
+		if not m is ShaderMaterial: continue
+		m.set_shader_parameter("old_way", way)
+		m.set_shader_parameter("old_room", Vector4(info.box[0], info.box[1], info.box[2], info.box[3]))
+		m.set_shader_parameter("old_tall", Vector2(float(info.get("low", 0.0)), float(info.get("hi", 0.0)) + 40.0))
 func _paint(code: String) -> ShaderMaterial:
 	if not programs.has(code):
 		programs[code] = Shader.new()
-		programs[code].code = code.replace("COMMON", COMMON)
+		var whole := code.replace("COMMON", COMMON)
+		if code.contains("COMMON") and whole.contains("varying vec3 p;"): whole = whole.replace("varying vec3 p;", BEFORE_ROOM + "varying vec3 p;").replace("void fragment() {", "void fragment() {\n	if (!IN_SHADOW_PASS && before_room(p)) { discard; }")
+		programs[code].code = whole
 	var m := ShaderMaterial.new()
 	m.shader = programs[code]
 	for q in [["crag", _tex("cave_kit/cave_crag.png")], ["crag_n", _tex("cave_kit/cave_crag_n.png", true)], ["soft_noise", _noise()], ["lake", info.lake], ["origin", Vector3(g.ORIGIN.x, g.FLOOR, g.ORIGIN.y)]]: m.set_shader_parameter(q[0], q[1])
@@ -1499,6 +1531,7 @@ func follow() -> void:                   # every picture
 			a[0].transparency = 1.0 - smoothstep(0.0, 1.0, a[4])
 		started = true
 		return
+	_open_before()
 	_keep_out()
 	_follow_screens()
 	var c := Vector2(g.cam.position.x * 16.0 + org.x, g.cam.position.z * 16.0 + org.y)
@@ -1541,6 +1574,7 @@ func _block_at(from: Vector3, way: Vector3, far: float, start := 0.9) -> float: 
 		s += 0.35
 	return far
 func _keep_out() -> void:                # the lens never goes into the rock: it comes nearer to him, quickly, and goes back slowly
+	if g.get("free_cam") == false: return      # the camera of the original stays where it is
 	var from: Vector3 = g.target
 	var way: Vector3 = g.cam.position - from
 	var far := way.length()

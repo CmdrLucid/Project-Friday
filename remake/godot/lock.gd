@@ -1018,15 +1018,20 @@ func _process(dt: float) -> void:
 	if note != null:
 		note_left -= dt
 		note.modulate.a = clampf(note_left * 2.0, 0.0, 1.0)
-	if not lock.is_empty() and dist != before:
+	if free_cam and not lock.is_empty() and dist != before:
 		# locked, the camera keeps both in view: no zoom that would only show after the fight
 		var low := 7.5 + Vector2(lock_at.x - pos.x, lock_at.y - pos.y).length() / CELL * 0.75
 		dist = maxf(dist, minf(before, low)) if dist < before else maxf(dist, low)
 	lock_mix = move_toward(lock_mix, 0.0 if lock.is_empty() else 1.0, dt * 3.0)
 	if lock_mix <= 0.0:
 		return
+	var turned := yaw
 	if not lock.is_empty():
 		yaw = held                                     # the right stick chooses enemies now
+	if not free_cam:                                   # the camera of the original stays as it is, only the turn is held
+		if yaw != turned: _update_camera()
+		return
+	if not lock.is_empty():
 		var line := rad_to_deg(atan2(-_flat(lock).x, -_flat(lock).y))
 		var off := wrapf(yaw - line, -180.0, 180.0)
 		var goal := line + clampf(off, -SHOULDER, SHOULDER)
@@ -1042,6 +1047,9 @@ func _solid(_p: Vector3) -> bool:     # game units, height map axes: is this pla
 
 var cam_room := 99.0                  # free way behind the target, opens slowly, closes at once
 func _update_camera() -> void:
+	if not free_cam:
+		super()
+		return
 	# the camera stays on this side of a rock face
 	var b := Basis.from_euler(Vector3(deg_to_rad(clampf(pitch, -80.0, -8.0)), deg_to_rad(yaw), 0))
 	var free := 99.0

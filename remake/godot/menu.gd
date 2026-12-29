@@ -92,6 +92,9 @@ static func use_settings() -> void:    # place.gd at the start of every place, s
 		shown = true
 		if s.has("display"): use_display()
 		elif s.has("height"): use_height()
+static func free_camera(test := false) -> bool:      # off = angle and distance of the original, he can only turn it (user 2026-12-29); test runs keep the free one, their recipes name angles
+	var e := OS.get_environment("LANDSTALKER_GODOT_FREECAM")      # test aid: 0 = camera of the original, 1 = free camera, whatever the settings say
+	return e == "1" if e != "" else test or bool(settings().get("free_camera", false))
 static func camera() -> float: return float(settings().get("camera", 5)) / 5.0
 # Window / Borderless / Full Screen, and how fine the picture is: in a window its size, else the 3D picture is drawn smaller and enlarged (FSR), the writing stays sharp
 const DISPLAYS := ["Window", "Borderless", "Full Screen"]
@@ -167,7 +170,7 @@ func _armours() -> Array:
 	return [""] + g.ARMOURS.keys().filter(func(k): return k in g.journey.get("own", []) or k == g.journey.get("armour", ""))
 
 func _rows() -> Array:                 # the page Options
-	return ["Continue", "Music", "Effects", "Jump Sound", "Display", "Resolution", "Camera", "Vibration", "File Select", "Title" if Saves.can_go_back() else "Quit"]
+	return ["Continue", "Music", "Effects", "Jump Sound", "Display", "Resolution", "Camera", "Freecam", "Vibration", "File Select", "Title" if Saves.can_go_back() else "Quit"]
 
 # ---- small stages for the 3D pictures -------------------------------------------------------------------------------------
 func _stage(size: Vector2i, always: bool) -> SubViewport:
@@ -535,9 +538,9 @@ func _leather(ci: Control, r: Rect2, y: int) -> void:      # what Nigel wears fr
 func _paint_options(ci: Control) -> void:
 	var rows := _rows()
 	for i in rows.size():
-		var o := Vector2(120, 176 + i * 47)
+		var o := Vector2(120, 170 + i * 43)      # eleven rows
 		var on: bool = i == at[2]
-		if on: _bar(ci, Rect2(80, o.y - 34, 720, 46))
+		if on: _bar(ci, Rect2(80, o.y - 32, 720, 42))
 		Look.text(ci, o, rows[i], 2.3, Color.WHITE if on else Color(0.90, 0.89, 0.95), Vector2.ONE, 0.0)
 		var v := ""
 		match rows[i]:
@@ -547,6 +550,7 @@ func _paint_options(ci: Control) -> void:
 				var z := size_of(height())
 				v = "%d x %d" % [z.x, z.y]
 			"Vibration": v = "On" if g.feel.rumble else "Off"
+			"Freecam": v = "On" if g.free_cam else "Off"
 			"Jump Sound": v = "On" if g.jump_sound else "Off"
 		if v != "": Look.text(ci, Vector2(430, o.y), v, 2.3, GOLD, Vector2.ONE, 0.0)
 		if on and (v != "" or rows[i] in LEVELS):      # can be turned with left / right
@@ -576,7 +580,7 @@ func _help() -> String:
 			2: return ["What Nigel set out in", "Heal Nigel while he walks", "Carry Nigel over lava unharmed", "Carry Nigel over spikes unharmed", "Do not slip on ice"][x]
 		return ["Keeps poison and paralysis away", "Keeps confusion and curses away", "The sword charges twice as fast", "The sword charges three times as fast"][x]
 	return {"Continue": "Back to the game", "Music": "How loud the music is", "Effects": "How loud voices and effects are", "Display": "A window, borderless or the full screen",
-		"Resolution": "Smaller runs faster, larger looks finer", "Camera": "How fast the right stick turns the view", "Vibration": "The controller shakes when a blow lands", "Jump Sound": "The sound when Nigel jumps, as in the classic game",
+		"Resolution": "Smaller runs faster, larger looks finer", "Camera": "How fast the right stick turns the view", "Freecam": "Off: view of the classic game, you only turn it", "Vibration": "The controller shakes when a blow lands", "Jump Sound": "The sound when Nigel jumps, as in the classic game",
 		"File Select": "To the four save slots, what is not saved is lost"}.get(_rows()[at[2]], "Leave the remake, what is not saved is lost")
 
 func _paint_help(ci: Control) -> void:
@@ -727,6 +731,10 @@ func _in_options(k: String) -> void:
 				g.jump_sound = not g.jump_sound
 				keep("jump_sound", g.jump_sound)
 				if g.jump_sound: Look.sound(get_tree(), "jump")
+			elif what == "Freecam":
+				g.free_cam = not g.free_cam
+				keep("free_camera", g.free_cam)
+				g._update_camera()
 			elif what == "Vibration":
 				g.feel.rumble = not g.feel.rumble
 				if g.feel.rumble: g.feel.shake = true

@@ -124,7 +124,7 @@ func _opens(n: Node3D) -> void:
 
 func _ready() -> void:
 	super()
-	if _is_tree() and OS.get_environment("LANDSTALKER_GODOT_SHOT") == "":
+	if _is_tree() and free_cam and OS.get_environment("LANDSTALKER_GODOT_SHOT") == "":
 		yaw = 66.0
 		pitch = -21.0
 		dist = 19.0

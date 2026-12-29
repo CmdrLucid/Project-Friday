@@ -881,9 +881,10 @@ func _add_rock(base: String, e: Dictionary) -> void:
 func _process(dt: float) -> void:
 	if cam_scene != Vector2.INF:               # a scene turns the camera to where it can be seen; afterwards it is his again
 		var k := 1.0 - exp(-dt * 2.2)
-		yaw += wrapf(cam_scene.x - yaw, -180.0, 180.0) * k
-		pitch += (cam_scene.y - pitch) * k
-		if cam_near > 0.0: dist += (cam_near - dist) * k
+		if free_cam:                             # the camera of the original does not move in a scene
+			yaw += wrapf(cam_scene.x - yaw, -180.0, 180.0) * k
+			pitch += (cam_scene.y - pitch) * k
+		if free_cam and cam_near > 0.0: dist += (cam_near - dist) * k
 		if not held and talk_mode == "": cam_scene = Vector2.INF
 	super(dt)
 	_draw_rocks()

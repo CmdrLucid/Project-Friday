@@ -153,6 +153,8 @@ func follow(from: Camera3D) -> void:     # every picture
 	var p: Vector3 = Vector3(view.at[0], view.at[2], view.at[1]) + (c - mid) / float(view.size)
 	cam.global_transform = Transform3D(from.global_transform.basis, p / CELL)
 	cam.fov = from.fov
+	cam.projection = from.projection
+	if from.projection == Camera3D.PROJECTION_ORTHOGONAL: cam.size = from.size / float(view.size)
 	var s := Vector2i(host.get_viewport().get_visible_rect().size)
 	if picture.size != s: picture.size = s
 	scape.follow(Vector3(p.x, p.z, p.y), Vector3(p.x, p.z, p.y))

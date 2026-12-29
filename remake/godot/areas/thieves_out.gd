@@ -167,7 +167,7 @@ func _process(dt: float) -> void:
 	if number != 183:
 		super(dt)
 		return
-	if yaw_before < 999.0 and slot.has(4):
+	if free_cam and yaw_before < 999.0 and slot.has(4):
 		var to := Vector2(slot[4].pos.x - pos.x, slot[4].pos.y - pos.y)
 		var want := rad_to_deg(atan2(-to.x, -to.y)) if watch or talk_mode != "" else yaw_before
 		yaw = rad_to_deg(lerp_angle(deg_to_rad(yaw), deg_to_rad(want), minf(1.0, dt * 2.5)))

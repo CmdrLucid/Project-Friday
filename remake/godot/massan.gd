@@ -179,6 +179,7 @@ var talk_asked := false
 var act_held := false
 var x_held := false                   # the talk / hands button alone: it counts while the jump button is still down (the throw, user 2026-12-22)
 var x_role := ""
+var free_cam := true                    # false = the camera of the original (menu.gd Options, row Freecam; place.gd reads it)
 var cam_speed := 1.0                   # the right stick, menu.gd Options
 var music: AudioStreamPlayer
 var sfx := {}                         # name -> AudioStreamPlayer (original effects, tools/game_sounds.py)
@@ -2042,8 +2043,8 @@ func _process(dt: float) -> void:
 	var ry := Pad.axis(JOY_AXIS_RIGHT_Y)
 	var zt := _zoom()
 	if abs(rx) > 0.15: yaw -= rx * 120.0 * cam_speed * dt
-	if abs(ry) > 0.15: pitch -= ry * 80.0 * cam_speed * dt
-	if abs(zt) > 0.1: dist *= 1.0 - zt * 1.2 * dt
+	if free_cam and abs(ry) > 0.15: pitch -= ry * 80.0 * cam_speed * dt
+	if free_cam and abs(zt) > 0.1: dist *= 1.0 - zt * 1.2 * dt
 	if Input.is_key_pressed(KEY_Q): yaw += 90.0 * dt
 	if Input.is_key_pressed(KEY_E): yaw -= 90.0 * dt
 	_lift_camera(dt)
@@ -2051,7 +2052,61 @@ func _process(dt: float) -> void:
 	target = target.lerp(_hero_point(), clampf(dt * 10.0, 0.0, 1.0))
 	_update_camera()
 
+# The camera of the original (user 2026-12-29: 'in den genauen Winkel und die genaue Distanz des Originals .. ich darf sie dann nur drehen').
+# Its projection is X = x - y, Y = (x + y) / 2 - z with the camera always on Nigel (FORMATS.md 'Screen projection'): no vanishing point, a cell of the floor is 32 x 16 lines,
+# that is a look 30 degrees down with sqrt(2) lines to a unit, 224 lines high; his feet stand 8 lines above the middle.  Compared with the ROM's pictures of 592 and 149: every place
+# of the floor lies on the same spot.  (Only upright things are 1.22 as high as drawn: the original presses them flat, no real camera does; 35.26 degrees would mend that and make the floor too steep.)
+# Nothing but the turn (yaw) can be changed, no hill, wall, enemy or scene moves it.
+const OLD_PITCH := -30.0
+const OLD_HIGH := 224.0 / (16.0 * 1.4142136)      # metres from the upper to the lower edge of the picture
+const OLD_FEET := 8.0 / (16.0 * 1.4142136)
+const OLD_BACK := 26.0                 # without a vanishing point this changes no size, only what is cut off before the lens
+func _camera_of_old() -> void:
+	var p := _drawn_pos()
+	target = Vector3(p.x - ORIGIN.x, FLOOR + cam_z, p.y - ORIGIN.y) / CELL
+	var b := Basis.from_euler(Vector3(deg_to_rad(OLD_PITCH), deg_to_rad(yaw), 0))
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.size = OLD_HIGH
+	cam.transform = Transform3D(b, target + b * Vector3(0, -OLD_FEET, OLD_BACK))
+	if dof: dof.dof_blur_far_enabled = false      # everything is equally sharp, as drawn
+	_behind_things(true)
+	_update_detail()
+
+# Turned round, a hill or a block can stand before him and the lens must not give way: there he shines through as a shadow of himself
+const SHADE_OF_HIM := """
+shader_type spatial;
+render_mode unshaded, depth_test_disabled, shadows_disabled, fog_disabled;
+uniform sampler2D deep : hint_depth_texture, repeat_disable, filter_nearest;
+void fragment() {
+	vec4 v = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(deep, SCREEN_UV).r, 1.0);
+	if (v.z / v.w - VERTEX.z < 0.9) { discard; }
+	ALBEDO = mix(vec3(0.10, 0.16, 0.34), vec3(0.62, 0.78, 1.0), pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 1.6));
+	ALPHA = 0.62;
+}
+"""
+static var shade_of_him: ShaderMaterial
+var shade_on := false
+func _behind_things(on: bool) -> void:
+	if hero == null or (on == shade_on and Engine.get_process_frames() % 30 != 0): return      # again and again: he may have put on something else
+	shade_on = on
+	if shade_of_him == null:
+		shade_of_him = ShaderMaterial.new()
+		shade_of_him.shader = Shader.new()
+		shade_of_him.shader.code = SHADE_OF_HIM
+	for m: MeshInstance3D in hero.find_children("*", "MeshInstance3D", true, false):
+		if on and m.material_overlay == null: m.material_overlay = shade_of_him
+		elif not on and m.material_overlay == shade_of_him: m.material_overlay = null
+
 func _update_camera() -> void:
+	if not free_cam:
+		if dof == null:
+			for we in find_children("*", "WorldEnvironment", false, false): dof = (we as WorldEnvironment).camera_attributes as CameraAttributesPractical
+		_camera_of_old()
+		return
+	if cam.projection != Camera3D.PROJECTION_PERSPECTIVE:      # switched on in the menu
+		cam.projection = Camera3D.PROJECTION_PERSPECTIVE
+		if dof: dof.dof_blur_far_enabled = true
+	if shade_on: _behind_things(false)
 	pitch = clamp(pitch, -80.0, -8.0)
 	dist = clamp(dist, 3.0, 40.0)
 	# depth of field starts a little BEHIND Nigel at any zoom (user 2026-12-21: zoomed far out he sat in the blur;
@@ -2071,13 +2126,13 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton:
 		if ev.button_index == MOUSE_BUTTON_LEFT or ev.button_index == MOUSE_BUTTON_RIGHT:
 			dragging = ev.pressed
-		elif ev.button_index == MOUSE_BUTTON_WHEEL_UP and ev.pressed:
+		elif ev.button_index == MOUSE_BUTTON_WHEEL_UP and ev.pressed and free_cam:
 			dist *= 0.9
-		elif ev.button_index == MOUSE_BUTTON_WHEEL_DOWN and ev.pressed:
+		elif ev.button_index == MOUSE_BUTTON_WHEEL_DOWN and ev.pressed and free_cam:
 			dist *= 1.1
 	elif ev is InputEventMouseMotion and dragging:
 		yaw -= ev.relative.x * 0.3
-		pitch -= ev.relative.y * 0.3
+		if free_cam: pitch -= ev.relative.y * 0.3
 	elif ev is InputEventJoypadButton and Pad.mine(ev) and ev.pressed:
 		match ev.button_index:
 			JOY_BUTTON_BACK: help.visible = not help.visible

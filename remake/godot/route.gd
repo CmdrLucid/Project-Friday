@@ -1333,8 +1333,9 @@ func _start_splash() -> void:
 	held = true
 	walk_left = 0
 	cam_scene = Vector2(62, -24)
-	yaw = 62.0
-	pitch = -24.0
+	if free_cam:
+		yaw = 62.0
+		pitch = -24.0
 	for d in npcs.duplicate():
 		d.node.visible = false
 	plunge = Plunge.new()
@@ -2122,6 +2123,10 @@ func _free_way(turn: float, tilt: float, soon := Vector3.ZERO, room_ := 7.0) -> 
 	return 1000.0
 func _update_camera() -> void:
 	if scape != null: scape.follow(_drawn_pos(), _drawn_pos() if cam == null else Vector3(cam.position.x * 16.0 + ORIGIN.x, cam.position.z * 16.0 + ORIGIN.y, cam.position.y * 16.0 - FLOOR))
+	if not free_cam:                       # no rising, no coming nearer
+		super()
+		if sun_far != null and absf(sun_far.directional_shadow_max_distance - 60.0) > 0.2: sun_far.directional_shadow_max_distance = 60.0
+		return
 	if relief.is_empty():
 		for g in data.get("ground", []):
 			relief[Vector2i(int(g[0]), int(g[1]))] = float(g[3]) * 16.0
