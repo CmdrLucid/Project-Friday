@@ -59,6 +59,7 @@ var landing := 0                      # frames of the stationary landing still t
 var cam_z := 0.0                      # camera height: never follows a jump (user 2026-12-21), glides to a new floor after landing
 var dof: CameraAttributesPractical
 var grounded := true                  # Nigel stands on the floor (set by the logic pass; the top of a jump is NOT ground)
+var leapt := false                    # he is in the air because he jumped (not because he walked off a ledge), until he stands again
 var jump_held := false
 # Zero-based samples in the 60 fps jump clips (Jump standing, LeapL / LeapR running). Their airborne section was
 # authored against the same 12 steps up and 12 steps down as this room.
@@ -715,6 +716,7 @@ func _physics_process(_dt: float) -> void:
 		air_clip = _air_clip(_leap_side() if moving and d.length() > 0.6 else "Jump")
 		jump_i = 0
 		fall_i = 0
+		leapt = true
 		gap_pace = _over_gap(d) if moving and d.length() > 0.7 and load_free() else 1.0
 		if jump_sound: _play("jump")   # the original jump sound $53 (user 2026-12-21: now with it, first only the landing)
 	jump_wish = maxi(0, jump_wish - 1)
@@ -738,6 +740,7 @@ func _physics_process(_dt: float) -> void:
 		pos.z = ground
 		fall_i = 0
 	grounded = jump_i < 0 and pos.z <= ground + 0.01
+	if grounded: leapt = false
 	# At the apex both step counters are inactive for one tick. Stay airborne
 	# until there is actual contact, including when a new input arrives there.
 	if landed:

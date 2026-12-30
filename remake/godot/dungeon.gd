@@ -77,7 +77,7 @@ func _read_room() -> void:
 						passage[at] = float(e.z)
 		var zone := r.grow_individual(-2.0 if to.x != 0 else 0.0, -2.0 if to.y != 0 else 0.0, -2.0 if to.x != 0 else 0.0, -2.0 if to.y != 0 else 0.0)
 		var m := r.get_center()
-		out.append({"to": int(e.to), "at": [m.x, m.y], "dir": [to.x, to.y], "cells": q, "zone": [zone.position.x, zone.position.y, zone.size.x, zone.size.y], "z": float(e.z), "stairs": int(e.stairs), "passes": passes, "key": e.key, "side": e.side})
+		out.append({"to": int(e.to), "at": [m.x, m.y], "dir": [to.x, to.y], "cells": q, "zone": [zone.position.x, zone.position.y, zone.size.x, zone.size.y], "z": float(e.z), "stairs": int(e.stairs), "passes": passes, "key": e.key, "side": e.side, "low": minf(float(e.z), q.map(func(c): return cells.get(Vector2i(int(c[0]), int(c[1])), [float(e.z)])[0]).min())})
 	data.exits = out
 	data["houses"] = []
 
@@ -629,9 +629,9 @@ func _pack() -> Dictionary:
 	if to_fall: j.fall = [pos.x - 16.0, pos.y - 16.0] if number == 15 else [pos.x, pos.y]
 	return j
 
-func _down_in(e: Dictionary) -> bool:      # is he on this stair?  Down in it, or right over it with nothing under his feet that covers it (a stair one cell deep he ran over at full speed: 275 775 779)
+func _down_in(e: Dictionary) -> bool:      # is he on this stair?  Down in it, or right over it with nothing under his feet that covers it (a stair one cell deep he ran over at full speed: 275 775 779; not when he jumped over it and only comes down near it: 72 76 90 765 788-796, 2026-12-30)
 	if pos.z < float(e.z) + 7.0: return true
-	return pos.z < float(e.z) + _stair_reach() and Rect2(e.hole[0], e.hole[1], e.hole[2], e.hole[3]).has_point(Vector2(pos.x, pos.y)) and not _covered_stair(e)
+	return pos.z < float(e.z) + _stair_reach() and not leapt and Rect2(e.hole[0], e.hole[1], e.hole[2], e.hole[3]).has_point(Vector2(pos.x, pos.y)) and not _covered_stair(e)
 func _stair_reach() -> float: return 24.0      # labyrinth.gd: 40
 func _covered_stair(e: Dictionary) -> bool:      # does a plate lie on it?
 	var r := Rect2(e.hole[0], e.hole[1], e.hole[2], e.hole[3])
@@ -647,6 +647,7 @@ func _exits() -> void:
 		if e.hole[0] > -9000.0: e.zone = e.hole if _down_in(e) else [-9999.0, -9999.0, 1.0, 1.0]
 	for e in data.exits:                    # above the door is not in the door
 		if int(e.stairs) == 0 and pos.z > e.z + DOOR_HIGH and Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).has_point(Vector2(pos.x, pos.y)): return
+		if int(e.stairs) == 0 and pos.z < float(e.get("low", e.z)) - 24.0 and Rect2(e.zone[0], e.zone[1], e.zone[2], e.zone[3]).has_point(Vector2(pos.x, pos.y)): return      # nor a floor below it (401: under the door to 400 high in the wall, 2026-12-30)
 	super()
 	if leaving != "":
 		return
