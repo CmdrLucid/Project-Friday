@@ -28,6 +28,9 @@ var lock_script := PackedStringArray()     # test aid LANDSTALKER_GODOT_LOCK="fr
 func _targets() -> Array:
 	return []
 
+func _in_combat() -> bool:
+	return sword_wait > 0 or stab_f >= 0.0 or super()
+
 func _fighting() -> bool:
 	return not lock.is_empty()
 
@@ -74,7 +77,10 @@ func _next_target(right: bool) -> void:
 		lock = who
 
 func _update_lock() -> void:
-	var held := _lock_button()
+	if _direct() and lock.is_empty() and not lock_called:
+		lock_since += 1
+		return
+	var held := not _direct() and _lock_button()
 	var fresh := held and not lock_held
 	lock_held = held
 	var alive := false
@@ -130,9 +136,26 @@ func _cut_goal() -> Vector2:
 
 # Right stick pressed (R3) = the whole fight feel on / off, left stick pressed (L3) = shaking of the camera / camera and pad / off, keys 1 .. 6 = its parts (massan.gd `feel`)
 const PARTS := ["hit", "early", "step", "dodge", "run", "narrow"]
+func _change_combat() -> void:
+	feel.direct = not _direct()
+	if _direct():
+		lock = {}
+		lock_held = false
+		flip_wish = 0
+		slash_wish = 0
+		step_len = 0.0
+
 func _unhandled_input(ev: InputEvent) -> void:
 	super(ev)
 	if testing:
+		return
+	var compare: bool = ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_7
+	if compare or (ev is InputEventJoypadButton and Pad.mine(ev) and ev.pressed and ev.button_index == JOY_BUTTON_RIGHT_STICK and _lock_button()):
+		_change_combat()
+		_say("Kampf · Direkt" if _direct() else "Kampf · Bisher")
+		return
+	if _direct() and ev is InputEventJoypadButton and ev.button_index == JOY_BUTTON_RIGHT_STICK:
+		if ev.pressed and Pad.mine(ev): _say("Direkt · L2 + R3 zum Vergleichen")
 		return
 	if ev is InputEventJoypadButton and Pad.mine(ev) and ev.pressed:
 		if ev.button_index == JOY_BUTTON_RIGHT_STICK:
@@ -173,9 +196,11 @@ func _say(text: String) -> void:
 	note_left = 2.0
 
 func _feel_line() -> String:
+	if _direct():
+		return "\nDirekt · ohne Zielhilfe und Ausweichbonus    L2 + R3 / 7 zum Vergleichen"
 	var on := PARTS.filter(func(k): return feel[k])
 	var what := "NEW" if on.size() == PARTS.size() else "OLD" if on.is_empty() else ", ".join(on)
-	return "\nR3 (press right stick): fight feel %s   L3 (left stick): shaking %s   keys 1-6: hit, early press, step, dodge, run, narrow escape" % [what, "off" if not feel.shake else "camera + pad" if feel.rumble else "camera"]
+	return "\nL2 + R3 / 7: Bisher    R3 (press right stick): fight feel %s   L3 (left stick): shaking %s   keys 1-6: hit, early press, step, dodge, run, narrow escape" % [what, "off" if not feel.shake else "camera + pad" if feel.rumble else "camera"]
 
 func _update_label() -> void:
 	super()
@@ -569,7 +594,7 @@ func _update_dodge() -> void:
 	var held := Input.is_key_pressed(KEY_C) or Pad.pressed(JOY_BUTTON_B)
 	if testing:
 		held = not script_steps.is_empty() and script_steps[0][3] == 5      # button 5 of the input script
-	if held and not dodge_held:
+	if not _direct() and held and not dodge_held:
 		flip_wish = 12 if feel.early else 9
 	dodge_held = held
 	if recoil_left > 0:

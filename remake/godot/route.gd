@@ -1614,6 +1614,9 @@ func _act(d: Dictionary, what: String) -> void:
 		return
 	d.act = what
 	d.f = 0.0
+	if what == "Attack": _prepare_blow(d)
+	elif what == "Lunge":
+		d.rush_ticks = (16 if d.look.get("mind", "") == "unicorn" else 15) if _direct() else 0
 	if what == "Stand":
 		d.wait = dice.randi_range(20, 60) if d.chase else dice.randi_range(60, 160)
 	if d.look.pace == 0.0:
@@ -1810,12 +1813,15 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 				d.wait = 0 if near else d.wait
 		"Attack":
 			var rate := _rate(d, "Attack")
-			var at := ceilf(d.hit_at / rate)
+			var window: Vector2i = d.window
+			var at := float(window.x) if window.y > 0 else ceilf(d.hit_at / rate)
+			var finish := float(window.y) if window.y > 0 else float(d.long.Attack) / rate
+			var air_time := minf(LEAP_LONG, finish) if window.y > 0 else LEAP_LONG
 			if d.f == maxf(1.0, at - 7.0) and not d.get("with", "") in ["hop", "leap"]: _play("sword")      # the swing of the weapon; not Nigel's sound of landing (user 2026-12-26: cyclops with their clubs)
 			if d.f < at * 0.65:
 				d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.16 * rate)
 			if d.get("with", "") in ["hop", "leap"]:      # the sabre comes down out of a jump, without Nigel's sound of jumping (user 2026-12-26)
-				var u := clampf((d.f + 2.0) / LEAP_LONG, 0.0, 1.0)
+				var u := clampf((d.f + 2.0) / air_time, 0.0, 1.0)
 				d.air = true
 				d.pos.z = LEAP_HIGH * 4.0 * u * (1.0 - u)
 				if d["with"] == "leap" and u < 1.0: _slide(d, Vector2(sin(d.face), cos(d.face)) * d.look.pace)
@@ -1823,32 +1829,34 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 					d.done = true
 					_play("land")
 			elif d.get("with", "") == "step" and d.f < at + 4.0: _slide(d, Vector2(sin(d.face), cos(d.face)) * d.look.pace)
-			if d.f == at:
-				if d.act == "Attack":
-					if d.type == 57:
-						_blow(0, 0.035, 0.2, 0.4, 0.1)
-					if dodge_since <= NARROW and _reaches(d, dodge_at):
-						_narrow(d)
-					if _reaches(d, pos):
-						if _untouchable():
-							_narrow(d)
-						elif _hurt(d):
-							d.tired = 60
-			if d.f >= d.long.Attack / rate and not (d.get("with", "") in ["hop", "leap"] and d.f < LEAP_LONG):
+			if d.f == at and d.type == 57:
+				_blow(0, 0.035, 0.2, 0.4, 0.1)
+			_test_blow(d, at)
+			if d.f >= finish and not (d.get("with", "") in ["hop", "leap"] and d.f < air_time):
 				_act(d, "Stand")
-				d.wait = dice.randi_range(14, 34) if d.look.has("strikes") else dice.randi_range(45, 95)
+				if window.y > 0: d.wait = 0
+				else: d.wait = dice.randi_range(14, 34) if d.look.has("strikes") else dice.randi_range(45, 95)
 		"Hit":
 			if d.f >= d.long.Hit:
 				_act(d, "Stand")
 				d.wait = dice.randi_range(8, 30)
 		"Lunge":                              # EnemyAI_Skeleton1 state $22: out of nowhere forward, arm and sabre stretched, and it strikes all the way
-			if d.f < 6.0: d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.3)
-			if d.f == 7.0: _play("sword")
-			if d.f > 6.0 and d.f <= 26.0 and d.get("with", "") != "still": _slide(d, Vector2(sin(d.face), cos(d.face)) * LUNGE_PACE)
-			if d.f >= 10.0 and d.f <= 28.0: _strikes_him(d)
-			if d.f >= d.long.Lunge:
-				_act(d, "Stand")
-				d.wait = dice.randi_range(34, 60) if d.look.get("mind", "") == "unicorn" else dice.randi_range(10, 26)      # the unicorn does it every time: own, a chance to answer
+			var ticks: int = d.rush_ticks
+			if ticks > 0:
+				if d.f == 1.0: _play("sword")
+				if d.get("with", "") != "still": _slide(d, Vector2(sin(d.face), cos(d.face)) * LUNGE_PACE * 20.0 / ticks)
+				_strikes_him(d)
+				if d.f >= ticks:
+					_act(d, "Stand")
+					d.wait = 0
+			else:
+				if d.f < 6.0: d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.3)
+				if d.f == 7.0: _play("sword")
+				if d.f > 6.0 and d.f <= 26.0 and d.get("with", "") != "still": _slide(d, Vector2(sin(d.face), cos(d.face)) * LUNGE_PACE)
+				if d.f >= 10.0 and d.f <= 28.0: _strikes_him(d)
+				if d.f >= d.long.Lunge:
+					_act(d, "Stand")
+					d.wait = dice.randi_range(34, 60) if d.look.get("mind", "") == "unicorn" else dice.randi_range(10, 26)
 		"Rush":                               # state $20: 24 passes straight at him, twice as fast
 			var free := _slide(d, d.dir * d.look.pace * 2.0)
 			d.walk_f += d.look.pace * 2.0 / float(d.get("stride", 0.42))
@@ -2049,6 +2057,9 @@ func _as_there(d: Dictionary, to: Vector2) -> bool:      # standing and walking 
 		d.wait = 3
 	return true
 
+func _in_blow(d: Dictionary, at: Vector3) -> bool:
+	return super(d, at) if d.kind == "orc" else _reaches(d, at)
+
 func _reaches(d: Dictionary, at: Vector3) -> bool:
 	return at.z < d.floor + 24.0 and at.z > d.floor - 20.0 and _enemy_strike(d, at)
 
@@ -2060,6 +2071,10 @@ func _show_foe(d: Dictionary, now: float) -> void:
 	if not d.long.has(clip):
 		clip = "Stand"
 	var f: float = fposmod(now, d.long.Stand) if clip == "Stand" else fposmod(d.walk_f, d.long.Walk) if clip == "Walk" else minf(maxf(now - EARTH_FIRST, 0.0) if clip == "Come_Up" else now * _rate(d, clip), d.long[clip] - 0.5)
+	if clip == "Attack" and d.act == "Attack" and d.window.y > 0:
+		f = _attack_frame(d.window, now, d.hit_at, d.long.Attack - 0.5)
+	elif clip == "Lunge" and d.act == "Lunge" and d.rush_ticks > 0:
+		f = remap(now, 0.0, d.rush_ticks, 6.0, d.long.Lunge - 0.5)
 	var own := Minds.frame(d.act, now)
 	if own >= 0.0: f = minf(own, d.long[clip] - 0.5)
 	d.ap.play(clip)

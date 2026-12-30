@@ -1,10 +1,10 @@
 extends "res://training.gd"
 # Orc ground (2026-12-22, user: a room of its own beside the slimes, three orcs): through the gate in the west fence of the training ground.
 # Numbers of the original (EnemyStats $01B6F0, read from the ROM): type 4 yellow health 4 gold 2 attack 2, type 5 dark red 5 / 4 / 4,
-# type 6 light red 8 / 6 / 6. Hits needed = health as with the slimes (one original stroke = 256 + 0..95). The blow takes HALF the original
-# attack (attack x 128 of 1024): the original subtracts the armour, Nigel has none here, and the light red one would end 4 hearts at once.
+# type 6 light red 8 / 6 / 6. Hits needed = health as with the slimes (one original stroke = 256 + 0..95). The blow uses the original strength
+# (attack x 256 before armour).
 # Behaviour since 2026-12-26 from EnemyAI_Orc1 $1A4CD6 / 2 / 3 (user: 'Orks sind auch zu langsam'): runs at him, blows standing, with a step or (yellow) a jump,
-# leaps from two cells away, now and then runs off a little. Own: at most AT_ONCE blow at the same time, the blow lands after 27 passes (there 20), a short rest. Last hit: clip Fall (knees, face down, flat on the belly), a dust cloud rises where he lies,
+# leaps from two cells away, now and then runs off a little. At most AT_ONCE attack together. Direct checks passes 15..30. The previous mode checks once at 27. Last hit: clip Fall (knees, face down, flat on the belly), a dust cloud rises where he lies,
 # he is gone in it and the money bag is left (user 2026-12-22).
 const ORC_FILES := {4: "Orc_yellow", 5: "Orc_dark_red", 6: "Orc_light_red"}
 const ORC_STATS := {4: {"health": 4, "power": 2, "gold": 2}, 5: {"health": 5, "power": 4, "gold": 4}, 6: {"health": 8, "power": 6, "gold": 6}}
@@ -184,6 +184,7 @@ func _act(d: Dictionary, what: String) -> void:
 		return
 	d.act = what
 	d.f = 0.0
+	if what == "Attack": _prepare_blow(d)
 	if what == "Stand":
 		d.wait = dice.randi_range(2, 8) if d.chase else dice.randi_range(60, 110)
 
@@ -201,8 +202,42 @@ func _struck_look(d: Dictionary) -> void:
 	d.ap.play("Fall" if d.act == "Fall" else "Hit")
 	d.ap.seek(3.0 / 60.0, true)
 
+# Record both ends once so changing mode cannot restart an attack or skip a hit.
+# Zero means to use the previous single contact sample or a special move's own clock.
+func _prepare_blow(d: Dictionary) -> void:
+	d.connected = false
+	d.window = Vector2i.ZERO
+	if not _direct(): return
+	match int(d.type):
+		4, 5, 6, 7, 8, 9, 23, 24, 25, 26, 27, 28, 29, 30, 31, 35, 36, 37, 41, 42, 43, 125, 126, 127, 133, 146, 147, 148, 149, 150, 151:
+			d.window = Vector2i(15, 30)
+		57, 58, 59:
+			d.window = Vector2i(30, 45) if d.get("with", "") == "slow" else Vector2i(15, 30)
+		54, 55, 56: d.window = Vector2i(1, 32)
+		33, 34: d.window = Vector2i(1, 15)
+
+# Map the weapon contact pose onto the first active pass. The rest of the
+# animation plays out over the remaining passes, including when the blow misses.
+static func _attack_frame(window: Vector2i, now: float, impact_frame: float, end: float) -> float:
+	if now <= window.x: return impact_frame * now / window.x
+	return remap(now, window.x, window.y, impact_frame, end)
+
+func _test_blow(d: Dictionary, at: float) -> void:
+	var window: Vector2i = d.window
+	if window.y > 0:
+		if d.connected or d.f < window.x or d.f > window.y: return
+		if _in_blow(d, pos) and _hurt(d):
+			d.connected = true
+			d.tired = 60
+	elif d.f == at:
+		if dodge_since <= NARROW and _in_blow(d, dodge_at):
+			_narrow(d)
+		if _in_blow(d, pos):
+			if _untouchable(): _narrow(d)
+			elif _hurt(d): d.tired = 60
+
 func _in_blow(d: Dictionary, at: Vector3) -> bool:
-	return at.z < d.pos.z + 24.0 and _enemy_strike(d, at)
+	return at.z < d.pos.z + d.get("rel", 0.0) + 24.0 and _enemy_strike(d, at)
 
 # EnemyAI_StrikeBoxTest. The common blow is 25 forward, 9 back and 9 either side,
 # plus Nigel's half width. Test the same area for damage and a narrow escape.
@@ -332,28 +367,25 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 				_act(d, "Stand")
 				d.wait = 4
 		"Attack":
-			var at := ceilf(BLOW_AT / ORC_RATE)
+			var window: Vector2i = d.window
+			var at := float(window.x) if window.y > 0 else ceilf(BLOW_AT / ORC_RATE)
+			var finish: float = window.y if window.y > 0 else ORC_LONG.Attack / ORC_RATE
 			if d.f == maxf(1.0, at - 7.0): _play("sword")      # as the other weapons: the swing, not the sound of landing
-			if d.f < TURN_UNTIL / ORC_RATE:
+			if d.f < (at * 0.65 if window.y > 0 else TURN_UNTIL / ORC_RATE):
 				d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.2)
 			if d.get("with", "") == "step" and d.f < at + 4.0:
 				_slide(d, Vector2(sin(d.face), cos(d.face)) * ORC_SPEED)
-			elif d.get("with", "") == "hop" and d.f > 4.0 and d.f <= 4.0 + LEAP_LONG:
+			elif d.get("with", "") == "hop" and d.f > 4.0 and d.f <= minf(finish, 4.0 + LEAP_LONG):
 				d.air = true
-				d.pos.z = LEAP_HIGH * 0.8 * 4.0 * ((d.f - 4.0) / LEAP_LONG) * (1.0 - (d.f - 4.0) / LEAP_LONG)
+				var u := (float(d.f) - 4.0) / minf(finish - 4.0, LEAP_LONG)
+				d.pos.z = LEAP_HIGH * 0.8 * 4.0 * u * (1.0 - u)
 			if d.f == at:
 				impact.dust(Vector3(d.pos.x + sin(d.face) * 26.0 - ORIGIN.x, FLOOR + float(d.get("floor", 0.0)), d.pos.y + cos(d.face) * 26.0 - ORIGIN.y))
 				_blow(0, 0.03, 0.2, 0.4, 0.1)
-				if dodge_since <= NARROW and _in_blow(d, dodge_at):
-					_narrow(d)                    # he rolled out of the place the axe now hits
-				if _in_blow(d, pos):
-					if _untouchable():
-						_narrow(d)
-					elif _hurt(d):
-						d.tired = 60
-			if d.f >= ORC_LONG.Attack / ORC_RATE:
+			_test_blow(d, at)
+			if d.f >= finish:
 				_act(d, "Stand")
-				d.wait = dice.randi_range(14, 34)  # catches his breath: time for Nigel to strike (the original gives none)
+				d.wait = 0 if window.y > 0 else dice.randi_range(14, 34)
 		"Hit":
 			if d.f >= ORC_LONG.Hit:
 				_act(d, "Stand")
@@ -392,7 +424,8 @@ func _show_foe(d: Dictionary, now: float) -> void:
 	match clip:
 		"Stand": f = fposmod(now, ORC_LONG.Stand)
 		"Run": f = fposmod(d.walk_f, ORC_LONG.Run)
-		"Attack": f = minf(now * ORC_RATE, ORC_LONG.Attack)
+		"Attack":
+			f = _attack_frame(d.window, now, BLOW_AT, ORC_LONG.Attack) if d.window.y > 0 else minf(now * ORC_RATE, ORC_LONG.Attack)
 		_: f = minf(now, ORC_LONG[clip])
 	d.ap.play(clip)
 	d.ap.seek(f / 60.0, true)

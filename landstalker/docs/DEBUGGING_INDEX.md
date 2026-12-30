@@ -389,3 +389,4 @@
 - L3014: 2026-12-29 Room editor audit (dev d057f992, fixed in LK_MODWS v42)
 - L3037: 2026-12-30 Sword and jump timing (remake, dev 2497d4c4 base)
 - L3050: 2026-12-30 Mir's tower and the ways out of the caves (remake, dev 2497d4c4 to 132a2c6a; robot, pictures and the original beside, NOT played)
+- L3058: 2026-12-30 Direct combat comparison (remake, dev 86d9641a base)

@@ -74,7 +74,7 @@ var ticks_to_land := 0
 var slash_held := false
 var cut := ""                         # sword clip in progress (CUTS), "" = sword at rest
 var cut_f := 0.0                      # its pass
-var feel := {"hit": true, "early": true, "step": true, "dodge": true, "run": true, "narrow": true, "shake": true, "rumble": false}      # rumble = the pad shakes too, off by default (user 2026-12-22: not needed, optional)
+var feel := {"direct": true, "hit": true, "early": true, "step": true, "dodge": true, "run": true, "narrow": true, "shake": true, "rumble": false}      # rumble = the pad shakes too, off by default (user 2026-12-22: not needed, optional)
 var vel := Vector2.ZERO               # units per pass on the map
 var recoil_left := 0                  # forced movement after an enemy hit (training.gd)
 var recoil_step := Vector2.ZERO
@@ -501,16 +501,35 @@ func _note(jump: bool, slash: bool) -> void:
 	# a new press is remembered for some passes (feel.early), else it counts in this pass only
 	if jump and not jump_held:
 		jump_wish = EARLY_JUMP if feel.early else 1
-	if slash and not slash_held:
-		slash_wish = EARLY if feel.early else 1
+	if _direct():
+		# ProcessActionButton releases the mask on button-up and consumes the
+		# next press only when a cut actually starts. No queued tap after release.
+		slash_held = slash_held and slash
+		slash_wish = 1 if slash and not slash_held else 0
+	else:
+		if slash and not slash_held: slash_wish = EARLY if feel.early else 1
+		slash_held = slash
 	jump_held = jump
-	slash_held = slash
+
+# Sample the existing rig and trail together. The edge clears on pass 5,
+# sweeps quickly through the target and holds the follow-through before guard.
+const DIRECT_POSES := [8.0, 10.0, 12.5, 15.0, 17.0, 18.5, 19.5, 20.0, 20.5, 21.0, 21.5, 22.5, 24.0, 26.5, 29.0, 30.8]
+var direct_cut := false
+var combat_motion := false
+
+func _direct() -> bool:
+	return feel.get("direct", true)      # older journeys have no switch
+
+func _in_combat() -> bool:
+	return _swinging() or _fighting() or recoil_left > 0
 
 func _swing_pose(t: int) -> float:
 	# Hand on hilt -> edge clear -> broad sweep -> return to guard. A drawn
 	# blade skips the draw, never the first four passes of the hit clock.
 	if t <= HIT_FROM:
 		return lerpf(draw_from, 8.0, float(t - 1) / (HIT_FROM - 1))
+	if direct_cut:
+		return DIRECT_POSES[t - HIT_FROM]
 	if t <= 10:
 		return lerpf(8.0, 14.0, (t - 5) / 5.0)
 	if t <= 15:
@@ -538,15 +557,17 @@ func _sword_pass(d: Vector2, jumping: bool) -> void:
 			if d.length() > 0.01 and not _fighting():
 				facing = atan2(d.x, d.y)
 			draw_from = 4.0 if cut != "" and cut_f < 40.0 else _draw_from()
-			_start_cut("Slash", draw_from, 3)
+			direct_cut = _direct()
+			_start_cut("Slash", draw_from, 2 if direct_cut else 3)
 			swing_tick = 1
 			ease_upper = not grounded or jumping
 			# A small step only towards a locked enemy. Never steer or
 			# brake a jump, including when both buttons arrive together.
 			if grounded and not jumping:
 				vel = Vector2.ZERO
-				if feel.step and _fighting():
+				if not direct_cut and feel.step and _fighting():
 					step_len = clampf(_cut_goal().length() - STEP_GAP, 0.0, 8.0)
+		if _direct(): slash_held = true
 		slash_wish = 0
 	slash_wish = maxi(0, slash_wish - 1)
 
@@ -671,10 +692,14 @@ func _physics_process(_dt: float) -> void:
 		moving = false
 	var fast := sprint_launch or (moving and _sprints(d))
 	sprint = move_toward(sprint, 1.0 if fast else 0.0, 0.10)
+	combat_motion = _direct() and not _led() and talk_mode == "" and not _hands_full() and _in_combat()
 	var goal_v := d * SPEED * _load_pace() * (SPRINT if fast else 1.0) if moving else Vector2.ZERO
 	if airborne and gap_pace > 1.0: goal_v = d.normalized() * SPEED * gap_pace if d.length() > 0.5 else goal_v
 	elif not airborne: gap_pace = 1.0
-	vel = vel.move_toward(goal_v, (0.8 if airborne and gap_pace > 1.0 else SPEED_UP) if moving else SLOW_DOWN) if feel.run else goal_v
+	if not feel.run or (combat_motion and grounded and not jumping and not fast):
+		vel = goal_v
+	else:
+		vel = vel.move_toward(goal_v, (0.8 if airborne and gap_pace > 1.0 else SPEED_UP) if moving else SLOW_DOWN)
 	if lane_help and moving and not airborne:
 		var over := _lane_shift(d)
 		if over != Vector2.ZERO:
@@ -1388,7 +1413,11 @@ func _place_hero(dt: float = 1.0) -> void:
 	if hero:
 		var p := _drawn_pos()
 		hero.position = Vector3(p.x - ORIGIN.x, p.z + FLOOR, p.y - ORIGIN.y)
-		hero.rotation.y = lerp_angle(hero.rotation.y, facing, clampf(dt * 18.0, 0.0, 1.0))
+		# A turn and a cut on the same pass must point where the strike lands.
+		if combat_motion and _swinging():
+			hero.rotation.y = facing
+		else:
+			hero.rotation.y = lerp_angle(hero.rotation.y, facing, clampf(dt * (45.0 if combat_motion else 18.0), 0.0, 1.0))
 		_place_flyer()
 
 # Nigel runs 1.5 units per pass here and 2 in the original, but a jump lasts as long as there: every wide jump was a quarter shorter (user 2026-12-24: the chest across the gap in room 182 could not be reached).

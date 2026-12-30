@@ -324,7 +324,8 @@ func _show_hearts() -> void:
 func _update_label() -> void:
 	if label == null:
 		return
-	label.text = "" if shot.size() > 0 else "Training ground  %d fps\nLeft stick / WASD: walk   A / Space: jump   X / F: sword on the ground or in the air\nlocked: stick forward + sword: stab   B / C + stick back: somersault, aside: sidestep\nhold L2 / Shift: lock on (right stick / Tab: next one)\nL1 R1 / wheel: zoom   Y / R: Friday\nThrough the cave: back to Massan   Select / H: hide this   Start / Esc: quit" % Engine.get_frames_per_second()
+	var extra := "" if _direct() else "\nlocked: stick forward + sword: stab   B / C + stick back: somersault, aside: sidestep\nhold L2 / Shift: lock on (right stick / Tab: next one)"
+	label.text = "" if shot.size() > 0 else "Training ground  %d fps\nLeft stick / WASD: walk   A / Space: jump   X / F: sword on the ground or in the air%s\nL1 R1 / wheel: zoom   Y / R: Friday\nThrough the cave: back to Massan   Select / H: hide this   Start / Esc: quit" % [Engine.get_frames_per_second(), extra]
 	if label.text != "":
 		label.text += _feel_line()
 
@@ -335,6 +336,14 @@ func _solid(p: Vector3) -> bool:
 
 func _fighters() -> Array:
 	return foes
+
+func _in_combat() -> bool:
+	if super(): return true
+	# Respond before the first swing too, but leave traversal and bystanders alone.
+	for enemy in foes:
+		if not (enemy.get("chase", false) or enemy.act in ["Attack", "Lunge", "Jump", "Strike"]): continue
+		if not _down(enemy) and pos.distance_squared_to(enemy.pos) <= 64.0 * 64.0: return true
+	return false
 
 func _targets() -> Array:
 	return foes.filter(func(d): return not _down(d))
@@ -363,12 +372,19 @@ func _new_foe(base: String, kind: int, at: Vector3) -> void:
 	foes.append(d)
 	_wake(d)
 
+func _change_combat() -> void:
+	super()
+	dodge_since = 999
+	ready_left = 0
+	ready_id = -1
+	slow = 0
+
 func _dodged() -> void:
 	dodge_at = pos
 	dodge_since = 0
 
 func _narrow(d: Dictionary) -> void:
-	if not feel.narrow or dodge_since > NARROW or slow > 0 or safe > 0 or leaving != "":
+	if _direct() or not feel.narrow or dodge_since > NARROW or slow > 0 or safe > 0 or leaving != "":
 		return
 	dodge_since = 999
 	if _magic_sword():                     # with it no slow time and no double hit, the blade takes the fire at once (user 2026-12-26): two escapes fill it
@@ -730,7 +746,7 @@ func _strike() -> void:
 	if now != stroke_cut or f < stroke_f:
 		stroke_id += 1
 		if now != "": _swing_begins()
-		if now == "Slash" and grounded: _aim()
+		if now == "Slash" and grounded and not direct_cut: _aim()
 	stroke_cut = now
 	stroke_f = f
 	if now == "":
@@ -741,7 +757,7 @@ func _strike() -> void:
 	var ahead := Vector2(sin(facing), cos(facing))
 	var hits := 0
 	var fallen := 0
-	var twice := ready_left > 0 and ready_id in [-1, stroke_id]
+	var twice := not _direct() and ready_left > 0 and ready_id in [-1, stroke_id]
 	for d in foes:
 		if _down(d) or d.struck == stroke_id:
 			continue
