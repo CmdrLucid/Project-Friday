@@ -148,6 +148,7 @@ FILES += ['hud/%s.png' % f for f in ('Idol_Stone', 'Key', 'Key_Flat', 'Money_Bag
 FILES += ['intro_stages/Jypta_%s.glb' % f for f in ('Out', 'Deep', 'Vault', 'Idol')]
 # pictures the game reads by itself: rock of the caves (godot/cavern.gd), the old map on the counter (shop.gd); found by the trial as a new player, 2026-12-27
 FILES += ['cave_kit/cave_crag.png', 'cave_kit/cave_crag_n.png', 'massan_items/Map_face.png']
+FILES += ['cave_kit/cave_crag_%s.png' % k for k in ('mine', 'mine_n', 'lava', 'lava_n')]      # the rock of the mines in the colours of the original (tools/cave_colours.py, 2026-12-30)
 FILES += ['island_map/Island.png']      # the island as seen in the inns, rendered of our models (user 2026-12-27: 'ja', though its coast follows the drawing of the original)
 # names the game puts together itself (lktest/paket/namen.py, 2026-12-27; without lab_rock the labyrinth had white walls): rock of labyrinth / Kazalt, relief of the caves (flow.gd RELIEF), shadow bodies of the plants, steps of Massan (user: ja)
 FILES += ['labyrinth_things/lab_rock%s%s.png' % (k, n) for k in ('', '_hot', '_kaz') for n in ('', '_n')] + ['dungeon_rooms/cave_%s_h.png' % k for k in ('floor', 'block', 'rock', 'moss', 'course')]
