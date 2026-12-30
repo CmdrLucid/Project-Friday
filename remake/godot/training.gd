@@ -420,22 +420,42 @@ static func _slime_contact(x: float, y: float, at: Vector3, strikes: bool) -> bo
 	var gap := maxf(absf(x - at.x), absf(y - at.y))
 	return gap <= HALF * 2.0 if strikes else gap < HALF * 2.0
 
+func _walk_contact(blocker) -> void:
+	if not _direct() or safe > 0 or foes.is_empty(): return
+	if blocker != null: _contact_damage(blocker, true)
+	if grounded and safe == 0 and _on_heads():
+		var under = _carrier()
+		if under != null: _contact_damage(under, true)
+
+func _contact_damage(d: Dictionary, walked := false) -> bool:
+	if not _direct() or safe > 0 or health <= 0 or _led() or talk_mode != "": return false
+	if d.get("kind", "") not in ["foe", "orc", "slime"] or d.get("health", 0) <= 0: return false
+	if d.get("calm", false) or d.get("waits", false) or d.has("box") or _down(d) or _power(d) <= 0: return false
+	var heading := facing
+	if not _hurt(d): return false
+	# Walking into a hostile body keeps Nigel facing along his own step.
+	if walked and recoil_left > 0:
+		facing = heading
+		recoil_step = -Vector2(sin(heading), cos(heading)) * RECOIL_SPEED
+	return true
+
+func _blocked_by_nigel(d: Dictionary, x: float, y: float, z: float) -> bool:
+	var strikes: bool = d.act == "Jump" and d.f > WINDUP
+	if strikes and _slime_contact(x, y, dodge_at, true) and z < dodge_at.z + 30.0:
+		_narrow(d)
+	if not _slime_contact(x, y, pos, strikes) or pos.z >= z + d.height or z >= pos.z + 30.0:
+		return false
+	if strikes and _untouchable(): _narrow(d)
+	var hit := _contact_damage(d) if _direct() else strikes and _hurt(d)
+	if hit and strikes:
+		d.push = Vector2(d.pos.x - pos.x, d.pos.y - pos.y).normalized() * 26.0
+		d.tired = 150
+	return true
+
 func _slide(d: Dictionary, v: Vector2) -> bool:
-	# one step of a slime: walls and other slimes stop it; Nigel stops it and is hurt (EntityMoveStep_ContactDamage)
 	var x: float = d.pos.x + v.x
 	var y: float = d.pos.y + v.y
-	var strikes: bool = d.act == "Jump" and d.f > WINDUP
-	if strikes and _slime_contact(x, y, dodge_at, true) and d.pos.z < dodge_at.z + 30.0:
-		_narrow(d)
-	if _slime_contact(x, y, pos, strikes) and pos.z < d.pos.z + d.height and d.pos.z < pos.z + 30.0:
-		# In the original every step hurts. Here only the jump does (user: too aggressive): it can be seen coming, a slime
-		# that sticks to him while crawling cannot be answered.
-		if strikes and _untouchable():
-			_narrow(d)
-		if strikes and _hurt(d):
-			d.push = Vector2(d.pos.x - pos.x, d.pos.y - pos.y).normalized() * 26.0
-			d.tired = 150
-		return false
+	if _blocked_by_nigel(d, x, y, d.pos.z): return false
 	for o in [Vector2(-HALF, -HALF), Vector2(HALF, -HALF), Vector2(-HALF, HALF), Vector2(HALF, HALF)]:
 		var t = _cell_top(x + o.x, y + o.y)
 		if t == null or t > 0.01 or x > 388.0:   # the cave mouth stays free

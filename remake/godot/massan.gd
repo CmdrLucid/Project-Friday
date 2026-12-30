@@ -710,17 +710,25 @@ func _physics_process(_dt: float) -> void:
 		# The last step faces back towards the attacker. Use the same walls,
 		# ledges and occupants as walking, without acceleration or coasting.
 		vel = -recoil_step if recoil_left == 1 else recoil_step
+	# Only a real step can make contact. _npc_at also serves pathfinding and placement.
+	var blocked_by = null
 	if vel.length() > 0.001:
-		if _ground_at(pos.x + vel.x, pos.y, pos.z, airborne) != null and _npc_at(pos.x + vel.x, pos.y, pos.z, {}) == null:
-			pos.x += vel.x
-		else:
-			if absf(vel.x) > SPEED and _ground_at(pos.x + vel.x * 0.4, pos.y, pos.z, airborne) != null and _npc_at(pos.x + vel.x * 0.4, pos.y, pos.z, {}) == null: pos.x += vel.x * 0.4      # as near as at a run
-			vel.x = 0.0
-		if _ground_at(pos.x, pos.y + vel.y, pos.z, airborne) != null and _npc_at(pos.x, pos.y + vel.y, pos.z, {}) == null:
-			pos.y += vel.y
-		else:
-			if absf(vel.y) > SPEED and _ground_at(pos.x, pos.y + vel.y * 0.4, pos.z, airborne) != null and _npc_at(pos.x, pos.y + vel.y * 0.4, pos.z, {}) == null: pos.y += vel.y * 0.4
-			vel.y = 0.0
+		for axis in 2:
+			if vel[axis] == 0.0: continue
+			var target := pos
+			target[axis] += vel[axis]
+			if _ground_at(target.x, target.y, pos.z, airborne) != null:
+				var who = _npc_at(target.x, target.y, pos.z, {})
+				if who == null:
+					pos[axis] = target[axis]
+					continue
+				if recoil_left == 0 and who.get("kind", "") in ["foe", "orc", "slime"]:
+					blocked_by = who
+			if absf(vel[axis]) > SPEED:
+				target[axis] = pos[axis] + vel[axis] * 0.4
+				if _ground_at(target.x, target.y, pos.z, airborne) != null and _npc_at(target.x, target.y, pos.z, {}) == null:
+					pos[axis] = target[axis]
+			vel[axis] = 0.0
 	if recoil_left > 0:
 		recoil_left -= 1
 		vel = Vector2.ZERO
@@ -836,7 +844,11 @@ func _physics_process(_dt: float) -> void:
 		else:
 			hero_ap.speed_scale = 1.0
 		_pose_hero()
+	_walk_contact(blocked_by)
 	_pass_done()
+
+func _walk_contact(_blocker) -> void:      # training.gd, after facing, recoil and landing are settled
+	pass
 
 func _climbing(_d: Vector2, _jump: bool) -> bool:     # climb.gd
 	return false

@@ -614,7 +614,9 @@ func _step_boss(d: Dictionary, v: Vector2) -> bool:      # over steps up to 24 u
 		for o in [Vector2(-7, -7), Vector2(7, -7), Vector2(-7, 7), Vector2(7, 7)]:
 			var t = _cell_top(x + o.x, y + o.y)
 			if t == null or t < -40.0 or t - d.floor > 24.0: free = false
-		if absf(x - pos.x) < 14.0 and absf(y - pos.y) < 14.0 and absf(pos.z - d.pos.z) < 28.0 and Vector2(x - pos.x, y - pos.y).length() < Vector2(d.pos.x - pos.x, d.pos.y - pos.y).length(): free = false
+		if free and absf(x - pos.x) < 14.0 and absf(y - pos.y) < 14.0 and absf(pos.z - d.pos.z) < 28.0 and Vector2(x - pos.x, y - pos.y).length() < Vector2(d.pos.x - pos.x, d.pos.y - pos.y).length():
+			_contact_damage(d)
+			free = false
 		if free:
 			d.pos.x = x
 			d.pos.y = y

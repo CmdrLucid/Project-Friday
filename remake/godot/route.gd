@@ -1644,16 +1644,7 @@ func _slide(d: Dictionary, v: Vector2) -> bool:
 	var x: float = d.pos.x + v.x
 	var y: float = d.pos.y + v.y
 	var z: float = d.pos.z + d.rel
-	var strikes: bool = d.act == "Jump" and d.f > WINDUP
-	if strikes and _slime_contact(x, y, dodge_at, true) and z < dodge_at.z + 30.0:
-		_narrow(d)
-	if _slime_contact(x, y, pos, strikes) and pos.z < z + d.height and z < pos.z + 30.0:
-		if strikes and _untouchable():
-			_narrow(d)
-		if strikes and _hurt(d):
-			d.push = Vector2(d.pos.x - pos.x, d.pos.y - pos.y).normalized() * 26.0
-			d.tired = 150
-		return false
+	if _blocked_by_nigel(d, x, y, z): return false
 	var top := -999.0
 	for o in [Vector2(-HALF, -HALF), Vector2(HALF, -HALF), Vector2(-HALF, HALF), Vector2(HALF, HALF)]:
 		var t = _foe_top(x + o.x, y + o.y)
