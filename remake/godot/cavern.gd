@@ -1359,7 +1359,7 @@ func _instead(q: Dictionary) -> bool:   # a rock with a way through it that is n
 	return q.holes.any(func(w): return _level_ways().any(func(e): return str(e.side) == str(q.side) and absf((e.at[0] if q.side in ["N", "S"] else e.at[1]) - w[0]) < 20.0 and absf(float(e.z) - float(w[2])) < 4.0))
 func arch_gone(e: Dictionary) -> bool: return no_arch.has("%s %s %s" % [e.side, e.at[0], e.at[1]])
 const BROOK_ENDS := {167: [592.0, 152.0], 168: [784.0, 152.0], 169: [784.0, 152.0]}      # the brook falls over the edge there, as drawn: no piece of floor; the edge and the middle of the brook (three cells wide)
-const OPEN_SIDES := {161: [[319.0, 176.0, 319.0, 222.0, 144.0, 60.0]]}      # floor models without a side there (x, y to x, y, top; their wall was a piece the cave replaced): one saw under the floor
+const OPEN_SIDES := {}      # floor models without a side there (x, y to x, y, top; their wall was a piece the cave replaced): one saw under the floor
 func _close_sides() -> void:
 	for q in OPEN_SIDES.get(int(g.number), []):
 		var st := SurfaceTool.new()

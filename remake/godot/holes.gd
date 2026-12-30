@@ -28,7 +28,7 @@ static func _beyond(p: Vector2, half: float, top: float, square := false) -> flo
 	if p.y < foot: return absf(p.x) - half
 	return Vector2(p.x, (p.y - foot) / 1.15).length() - half
 
-static func doors_of(room: int, exits: Array, side: String, part_ := "") -> Array:      # [along the wall, floor, line of the wall, half width, height]
+static func doors_of(room: int, exits: Array, side: String, part_ := "", tops := {}) -> Array:      # [along the wall, floor, line of the wall, half width, height]
 	var out := []
 	if room in STRAIGHT: return out
 	for e in exits:
@@ -40,12 +40,23 @@ static func doors_of(room: int, exits: Array, side: String, part_ := "") -> Arra
 		var river: bool = RIVER.has(room) and float(e.z) == 0.0
 		mid /= e.cells.size()
 		if river and e.cells.size() == 2: mid -= 8.0      # the brook is three cells wide, the way for the raft two of them
-		out.append([mid, float(e.get("sill", e.z)), e.cells.map(func(c): return c[1 if n else 0] * 16.0).min(), RIVER[room] if river else 15.0 if wide > 20.0 else 11.0, 60.0 if river else 42.0, not river and int(e.to) in SQUARE.get(room, []), room if room != 161 or part_ == "WallN2" else 0])
+		out.append([mid, float(e.get("sill", e.z)), e.cells.map(func(c): return c[1 if n else 0] * 16.0).min(), RIVER[room] if river else 15.0 if wide > 20.0 else 11.0, 60.0 if river else 42.0, not river and int(e.to) in SQUARE.get(room, []), room if room != 161 or part_ == "WallN2" else 0, 0.0, LIP, [], 24.0 if river else wide / 2.0])
+		var d: Array = out[-1]
+		for way in [-1, 1]:                # no floor beside it: a wall or the end of the room
+			var ends: Array = e.cells.map(func(c): return int(c[0 if n else 1]))
+			var by: int = (ends.min() if way < 0 else ends.max()) + way
+			if river: by = floori((d[0] + way * 32.0) / 16.0)
+			var row: int = e.cells.map(func(c): return int(c[1 if n else 0])).max()
+			var top = tops.get(Vector2i(by, row) if n else Vector2i(row, by))
+			if top == null: d[9].append(float(way))
 	return out
 
-static func smooth(n: Node3D, room: int, part: String, exits: Array) -> void:
+static func smooth(n: Node3D, room: int, part: String, exits: Array, cells: Array) -> void:
 	var side := part.substr(4, 1)
-	var doors := doors_of(room, exits, side, part)
+	var tops := {}
+	for c in cells: tops[Vector2i(int(c[0]), int(c[1]))] = float(c[2]) * 16.0
+	_clear_way(n, room, part, exits, tops)
+	var doors := doors_of(room, exits, side, part, tops)
 	if doors.is_empty(): return
 	var no := 0
 	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
@@ -67,14 +78,12 @@ static func _cut(mesh: Mesh, rel: Transform3D, doors: Array, north: bool) -> Mes
 	here = here.filter(func(d): return d[1] > box.position.y - 24.0 and d[1] + 30.0 < box.end.y)
 	if here.is_empty(): return mesh
 	for d in here:
-		if d.size() < 8: d.append(0.0)
+		d[7] = 0.0
 		for way in [1.0, -1.0]:
 			var end: float = ((box.end.x if north else box.end.z) - d[0]) if way > 0.0 else d[0] - (box.position.x if north else box.position.z)
 			if end < d[3] + SIDE - 5.0 and end > 6.0:      # 144 159 161: it stood out over the edge of the floor
 				d[7] = way
-				if d[3] > 18.0: break
-				d[0] -= way * 4.5
-				d[3] -= 2.5
+				if d[3] < 18.0: d[0] += way * 3.0      # as drawn: the opening is as large as everywhere and the rock runs on beyond the edge of the floor (measured in the pictures of 144 and 161; user: 'dann passt in unserem Raum etwas nicht')
 				break
 	var back := rel.affine_inverse()
 	var out := ArrayMesh.new()
@@ -88,8 +97,8 @@ static func _cut(mesh: Mesh, rel: Transform3D, doors: Array, north: bool) -> Mes
 			for p: Vector3 in all_[i][Mesh.ARRAY_VERTEX]:
 				p = rel * p
 				var q := Vector2((p.x if north else p.z) - d[0], p.y - d[1])
-				if q.y < 6.0 or q.y > d[4] + LIP + 9.0: continue
-				var o := _beyond(q, d[3] + LIP, d[4] + LIP * 1.15, d[5])
+				if q.y < 6.0 or q.y > d[4] + d[8] + 9.0: continue
+				var o := _beyond(q, d[3] + d[8], d[4] + d[8] * 1.15, d[5])
 				var t: float = (p.z if north else p.x) - d[2]
 				if o > 0.0 and o < 9.0 and absf(t) < 40.0: l.append(t)
 		l.sort()
@@ -123,7 +132,9 @@ static func _cut(mesh: Mesh, rel: Transform3D, doors: Array, north: bool) -> Mes
 			for k in here.size():
 				if planes[k] == INF: continue
 				var d: Array = here[k]
+				var pillar := 1 << 30              # its corners come behind those of the wall
 				if mesh.surface_get_material(i) == stone:
+					if d[7] != 0.0: pillar = v.size()
 					for way in [1.0, -1.0]:        # the wall ends right beside the opening (144 159 165): a strip of rock beside it as drawn, no thin post
 						if d[7] != way: continue
 						var left := PackedInt32Array()
@@ -131,9 +142,9 @@ static func _cut(mesh: Mesh, rel: Transform3D, doors: Array, north: bool) -> Mes
 							var a: float = 0.0
 							for o in 3: a += ((v[ix[t + o]].x if north else v[ix[t + o]].z) - d[0]) * way / 3.0
 							if a < 1.0: left.append_array([ix[t], ix[t + 1], ix[t + 2]])
-						v = _strip(arr, v, left, d, planes[k], way, 16.0 if d[6] == 161 else SIDE + 2.0, box.end.y, north, scale_, back)
+						v = _strip(arr, v, left, d, planes[k], way, d[8] + 9.0, box.end.y, north, scale_, back)
 						ix = left
-				var arch := outline(d[3] + LIP, d[4] + LIP * 1.15, d[5])
+				var arch := outline(d[3] + d[8], d[4] + d[8] * 1.15, d[5])
 				var flat := PackedVector2Array()
 				flat.resize(v.size())
 				for j in v.size():
@@ -141,10 +152,11 @@ static func _cut(mesh: Mesh, rel: Transform3D, doors: Array, north: bool) -> Mes
 					var q := Vector2((p.x if north else p.z) - d[0], p.y - d[1])
 					var t: float = (p.z if north else p.x) - d[2]
 					flat[j] = q if absf(t) < 44.0 else Vector2(9999, 9999)
-					if absf(t) >= 44.0 or absf(q.x) > d[3] + LIP + FLAT or q.y < -13.0 or q.y > d[4] + LIP + FLAT: continue
-					var o := maxf(_beyond(q, d[3] + LIP, d[4] + LIP * 1.15, d[5]), 0.0)
+					if absf(t) >= 44.0 or absf(q.x) > d[3] + d[8] + FLAT or q.y < -13.0 or q.y > d[4] + d[8] + FLAT: continue
+					var o := maxf(_beyond(q, d[3] + d[8], d[4] + d[8] * 1.15, d[5]), 0.0)
 					var w := 1.0 - smoothstep(0.0, FLAT, o)
 					if w <= 0.0: continue
+					if j >= pillar and t < planes[k] - 13.5: continue      # its side runs back
 					t = lerpf(t, planes[k], w) + d[2]
 					if arr[Mesh.ARRAY_NORMAL] != null: arr[Mesh.ARRAY_NORMAL][j] = (arr[Mesh.ARRAY_NORMAL][j] as Vector3).lerp((back.basis * (Vector3.BACK if north else Vector3.RIGHT)).normalized(), w * 0.9).normalized()
 					if north: p.z = t
@@ -158,7 +170,7 @@ static func _cut(mesh: Mesh, rel: Transform3D, doors: Array, north: bool) -> Mes
 					var a := flat[ix[t]]
 					var b := flat[ix[t + 1]]
 					var c := flat[ix[t + 2]]
-					if minf(a.x, minf(b.x, c.x)) > d[3] + LIP or maxf(a.x, maxf(b.x, c.x)) < -d[3] - LIP or minf(a.y, minf(b.y, c.y)) > d[4] + LIP * 1.15 or maxf(a.y, maxf(b.y, c.y)) < -12.0:
+					if minf(a.x, minf(b.x, c.x)) > d[3] + d[8] or maxf(a.x, maxf(b.x, c.x)) < -d[3] - d[8] or minf(a.y, minf(b.y, c.y)) > d[4] + d[8] * 1.15 or maxf(a.y, maxf(b.y, c.y)) < -12.0:
 						keep.append_array([ix[t], ix[t + 1], ix[t + 2]])
 						continue
 					var piece := [ix[t], ix[t + 1], ix[t + 2]]
@@ -197,7 +209,8 @@ static func _cut(mesh: Mesh, rel: Transform3D, doors: Array, north: bool) -> Mes
 		if here[0][6] == 161:                # under the path to 159: the rock leans back to its edge and ends there, it is no post up to the roof
 			for j in v.size():
 				var p := v[j]
-				if p.y > 60.0: p = Vector3(p.x, minf(p.y, 143.0), p.z - minf((p.y - 60.0) / 84.0, 1.0) * 44.0)
+				if p.y > 62.0: p.x = maxf(p.x, 288.5)
+				if p.y > 60.0: p = Vector3(p.x, minf(p.y, 143.0), maxf(p.z - minf((p.y - 60.0) / 84.0, 1.0) * 44.0, minf(p.z, 176.0)))
 				v[j] = p
 		arr[Mesh.ARRAY_VERTEX] = back * v
 		arr[Mesh.ARRAY_INDEX] = ix
@@ -213,9 +226,9 @@ static func _cut(mesh: Mesh, rel: Transform3D, doors: Array, north: bool) -> Mes
 		any_ = true
 		var d: Array = here[k]
 		var arch := outline(d[3], d[4], d[5])
-		var wide := outline(d[3] + LIP, d[4] + LIP * 1.15, d[5])
+		var wide := outline(d[3] + d[8], d[4] + d[8] * 1.15, d[5])
 		var face: float = planes[k] + d[2]
-		var front: float = face - LIP
+		var front: float = face - d[8]
 		var rough := FastNoiseLite.new()
 		rough.seed = 3 + int(d[0])
 		rough.frequency = 0.045
@@ -223,7 +236,7 @@ static func _cut(mesh: Mesh, rel: Transform3D, doors: Array, north: bool) -> Mes
 		var rings := []                    # from the wall round the lip and on into the way: [share of the outer outline, depth, dark]
 		for z in 6:
 			var turn := PI / 2.0 * z / 5.0
-			rings.append([1.0 - sin(turn), face - LIP * (1.0 - cos(turn)), 0.12 + 0.20 * z / 5.0])
+			rings.append([1.0 - sin(turn), face - d[8] * (1.0 - cos(turn)), 0.12 + 0.20 * z / 5.0])
 		for z in range(1, 9): rings.append([0.0, front - DEEPER * z / 8.0, lerpf(0.32, 1.0, smoothstep(0.0, 0.62, z / 8.0))])
 		var cols := []                     # round the outline: [inner, outer, length so far]
 		var long := 0.0
@@ -242,11 +255,11 @@ static func _cut(mesh: Mesh, rel: Transform3D, doors: Array, north: bool) -> Mes
 		var grid := []
 		var way_ := 0.0
 		for z in rings.size():
-			if z > 0: way_ += Vector2((rings[z][0] - rings[z - 1][0]) * LIP, rings[z][1] - rings[z - 1][1]).length()
+			if z > 0: way_ += Vector2((rings[z][0] - rings[z - 1][0]) * d[8], rings[z][1] - rings[z - 1][1]).length()
 			var row := []
 			for c in cols:
 				var p: Vector2 = c[0].lerp(c[1], rings[z][0])
-				var inside: float = clampf((front + LIP * 0.6 - rings[z][1]) / 10.0, 0.0, 1.0)      # not turned on a lathe: swells and hollows
+				var inside: float = clampf((front + d[8] * 0.6 - rings[z][1]) / 10.0, 0.0, 1.0)      # not turned on a lathe: swells and hollows
 				var by := 1.0 + inside * (0.05 + rough.get_noise_2d(c[2] * 1.3, rings[z][1] * 1.3) * 0.22)
 				row.append([place.call(Vector2(p.x * by, p.y * by if p.y > 0.0 else p.y), rings[z][1]), Vector2(c[2], way_) * scale_, rings[z][2]])
 			grid.append(row)
@@ -261,6 +274,19 @@ static func _cut(mesh: Mesh, rel: Transform3D, doors: Array, north: bool) -> Mes
 					soft.set_uv2(Vector2.ZERO)
 					soft.set_color(Color(0, 0, l[o][2]))
 					soft.add_vertex(back * l[o][0])
+		if d[7] != 0.0:
+			var a0: float = d[7] * (d[10] - 5.0)
+			var a1: float = d[7] * (d[3] + d[8] + 1.0)
+			var l := [Vector2(a0, -0.5), Vector2(a1, -0.5), Vector2(a1, -14.0), Vector2(a0, -14.0)]
+			var top_ := [place.call(l[0], face - 0.6), place.call(l[1], face - 0.6), place.call(l[1], front - DEEPER), place.call(l[0], front - DEEPER)]
+			var front_ := [place.call(l[0], face - 0.6), place.call(l[1], face - 0.6), place.call(l[2], face - 0.6), place.call(l[3], face - 0.6)]
+			for q in [[top_, Vector3.UP], [front_, Vector3.BACK if north else Vector3.RIGHT]]:
+				var turned: bool = (q[0][2] - q[0][0]).cross(q[0][1] - q[0][0]).dot(q[1]) < 0.0
+				for o in ([0, 2, 1, 0, 3, 2] if turned else [0, 1, 2, 0, 2, 3]):
+					st.set_smooth_group(-1)
+					var p: Vector3 = q[0][o]
+					st.set_uv(Vector2(p.x + p.z, p.y if q[1] != Vector3.UP else p.x - p.z) * scale_)
+					st.add_vertex(back * p)
 		for z in 8:                          # its floor is lost in the dark in the same way, without a line
 			for o in [0, 1, 2, 1, 3, 2]:
 				var q := (z + (0 if o < 2 else 1)) / 8.0
@@ -358,35 +384,92 @@ static func _dusk() -> Material:
 		dusk.resource_name = "hole_dusk"
 	return dusk
 
-static func _strip(arr: Array, v: PackedVector3Array, ix: PackedInt32Array, d: Array, plane: float, way: float, side_: float, top: float, north: bool, scale_: float, back: Transform3D) -> PackedVector3Array:
+static func _strip(arr: Array, v: PackedVector3Array, ix: PackedInt32Array, d: Array, plane: float, way: float, side_: float, top: float, north: bool, scale_: float, back: Transform3D) -> PackedVector3Array:      # the end of the wall beside the opening: a solid pillar of rock with a side of its own, down beside the block of the floor (user 2026-12-30: a thin strip that hung in the air was not clean)
 	var rough := FastNoiseLite.new()
 	rough.seed = 11 + int(d[0])
 	rough.noise_type = FastNoiseLite.TYPE_CELLULAR
 	rough.cellular_return_type = FastNoiseLite.RETURN_DISTANCE
-	rough.frequency = 0.045
-	var soft_ := FastNoiseLite.new()
-	soft_.seed = 5 + int(d[0])
-	soft_.frequency = 0.05
+	rough.frequency = 0.04
 	var was := v.size()
-	var cols := int(ceil((d[3] + side_ + 3.0) / 3.0))
-	var rows := int(ceil((top - d[1] + 8.0) / 4.0))
-	var depth := func(a: float, y: float) -> float: return d[2] + plane + (rough.get_noise_2d(a, y) * -9.0 - 4.0 + soft_.get_noise_2d(a, y) * 4.0) * smoothstep(0.0, 8.0, a)
-	for r in rows + 1:
-		for c in cols + 1:
-			var y: float = lerpf(d[1] - 1.5, top, float(r) / rows)      # it ends on the floor, nothing hangs below it
-			var a: float = lerpf(-3.0, d[3] + side_ + soft_.get_noise_2d(300.0, y * 1.6) * 6.0, float(c) / cols)
-			var t: float = depth.call(a, y)
-			var n := Vector3(-(depth.call(a + 1.0, y) - t) * way, -(depth.call(a, y + 1.0) - t), 1.0).normalized()
-			v.append(Vector3(d[0] + a * way, y, t) if north else Vector3(t, y, d[0] + a * way))
+	var end: float = d[3] + side_
+	const ROUND := 6.0
+	const BACK := 48.0
+	var line := []                         # seen from above: along the wall, round the corner, back along its end: [along, depth, outwards, length]
+	var long := -3.0
+	var n_ := int(ceil((end - ROUND + 3.0) / 3.0))
+	for c in n_ + 1: line.append([lerpf(-3.0, end - ROUND, float(c) / n_), 0.0, Vector2(0, 1), 0.0])
+	for c in range(1, 5):
+		var a := PI / 2.0 * c / 4.0
+		line.append([end - ROUND + sin(a) * ROUND, -ROUND * (1.0 - cos(a)), Vector2(sin(a), cos(a)), 0.0])
+	for c in range(1, 13): line.append([end, -ROUND - (BACK - ROUND) * c / 12.0, Vector2(1, 0), 0.0])
+	for c in line.size():
+		if c > 0: long += Vector2(line[c][0] - line[c - 1][0], line[c][1] - line[c - 1][1]).length()
+		line[c][3] = long
+	var ups := []
+	var y: float = d[1] - 200.0
+	while y < top:
+		ups.append(y)
+		y += 4.0 if y > d[1] - 16.0 else 8.0
+	ups.append(top)
+	var at := func(q: Array, y_: float) -> Vector3:      # along, up, depth
+		var o: float = (rough.get_noise_2d(q[3], y_) * -7.0 - 5.0) * smoothstep(0.0, 8.0, q[0])
+		return Vector3(q[0] + q[2].x * o, y_, q[1] + q[2].y * o)
+	for y_ in ups:
+		for c in line.size():
+			var p: Vector3 = at.call(line[c], y_)
+			var along: Vector3 = at.call(line[mini(c + 1, line.size() - 1)], y_) - at.call(line[maxi(c - 1, 0)], y_)
+			var up: Vector3 = at.call(line[c], y_ + 2.0) - at.call(line[c], y_ - 2.0)
+			var n := along.cross(up).normalized()
+			n = Vector3(n.x * way, n.y, n.z)
+			var t: float = d[2] + plane + p.z
+			v.append(Vector3(d[0] + p.x * way, y_, t) if north else Vector3(t, y_, d[0] + p.x * way))
+			var g_ := Vector3(line[c][2].y * way, 0, -line[c][2].x)      # runs along the outline
 			if arr[Mesh.ARRAY_NORMAL] != null: arr[Mesh.ARRAY_NORMAL].append((back.basis * (n if north else Vector3(n.z, n.y, n.x))).normalized())
-			if arr[Mesh.ARRAY_TANGENT] != null: arr[Mesh.ARRAY_TANGENT].append_array([1.0, 0.0, 0.0, 1.0] if north else [0.0, 0.0, -1.0, 1.0])
+			if arr[Mesh.ARRAY_TANGENT] != null: arr[Mesh.ARRAY_TANGENT].append_array([g_.x, 0.0, g_.z, way] if north else [g_.z, 0.0, g_.x, -way])
 			if arr[Mesh.ARRAY_COLOR] != null: arr[Mesh.ARRAY_COLOR].append(Color.WHITE)
-			if arr[Mesh.ARRAY_TEX_UV] != null: arr[Mesh.ARRAY_TEX_UV].append(Vector2(d[0] + a * way, -y) * scale_)
+			if arr[Mesh.ARRAY_TEX_UV] != null: arr[Mesh.ARRAY_TEX_UV].append(Vector2(line[c][3], -y_) * scale_)
 			if arr[Mesh.ARRAY_TEX_UV2] != null: arr[Mesh.ARRAY_TEX_UV2].append(Vector2.ZERO)
-	for r in rows:
-		for c in cols:
-			var q := was + r * (cols + 1) + c
-			var l := [q, q + cols + 1, q + cols + 2, q, q + cols + 2, q + 1]      # clockwise as Godot wants it, seen from the room
+	var wide := line.size()
+	for r in ups.size() - 1:
+		for c in wide - 1:
+			var q := was + r * wide + c
+			var l := [q, q + wide, q + wide + 1, q, q + wide + 1, q + 1]      # clockwise as Godot wants it, seen from the room
 			if (way < 0.0) != (not north): l.reverse()
 			ix.append_array(l)
 	return v
+
+
+# The wall that runs up to a door from the side bulged before the opening (144): beside the way it is as straight as drawn.
+static func _clear_way(n: Node3D, room: int, part: String, exits: Array, tops: Dictionary) -> void:
+	var other := "W" if part[4] == "N" else "N"
+	var north := other == "N"
+	var doors := doors_of(room, exits, other, "", tops).filter(func(d): return d[9].has(-1.0))
+	if doors.is_empty(): return
+	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		var rel := Transform3D.IDENTITY
+		var k: Node = m
+		while k != n and k is Node3D:
+			rel = (k as Node3D).transform * rel
+			k = k.get_parent()
+		var back := rel.affine_inverse()
+		var out := ArrayMesh.new()
+		var moved := false
+		for i in m.mesh.get_surface_count():
+			var arr: Array = m.mesh.surface_get_arrays(i)
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			for j in v.size():
+				var p := rel * v[j]
+				for d in doors:
+					var a: float = (p.x if north else p.z) - d[0]
+					var t: float = (p.z if north else p.x) - d[2]
+					var edge: float = -d[10] - 0.5
+					if a < edge or a > 0.0 or t > 46.0 or t < -60.0 or p.y < d[1] - 6.0 or p.y > d[1] + d[4] + 40.0: continue
+					var w := (1.0 - smoothstep(18.0, 46.0, t)) * (1.0 - smoothstep(d[1] + d[4] + 6.0, d[1] + d[4] + 40.0, p.y))
+					a = d[0] + lerpf(a, edge + (a - edge) * 0.12, w)
+					p = Vector3(a, p.y, p.z) if north else Vector3(p.x, p.y, a)
+					v[j] = back * p
+					moved = true
+			arr[Mesh.ARRAY_VERTEX] = v
+			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+			out.surface_set_material(out.get_surface_count() - 1, m.mesh.surface_get_material(i))
+		if moved: m.mesh = out

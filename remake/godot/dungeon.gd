@@ -175,7 +175,7 @@ func _build_training() -> Array:
 				for i in m.mesh.get_surface_count():
 					if m.mesh.surface_get_material(i) != null and m.mesh.surface_get_material(i).resource_name == "mir_vault": m.set_surface_override_material(i, cave.plinth())
 		if cave != null and not cave.keeps(number, assets_base) and part[4] in ["N", "W"] and int(Cavern._book(Cavern.file_of(number, assets_base)).get("dark", 0)) == 1:
-			preload("res://holes.gd").smooth(n, number, part, data.exits)      # round smooth openings as drawn
+			preload("res://holes.gd").smooth(n, number, part, data.exits, data.cells)      # round smooth openings as drawn
 			for m in _meshes(n):             # and nothing but black in them
 				for i in m.mesh.get_surface_count():
 					if m.mesh.surface_get_material(i) != null and m.mesh.surface_get_material(i).resource_name.ends_with("_dark"): m.set_surface_override_material(i, _nothing())
