@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1207
-  - 911 entries, newest at the END; the last 12: 1195 (2026-12-29, remake) 'The angle of the original...; 1196 (2026-12-29, remake) Before shaping a thing of...; 1197 (2026-12-29, remake) Another session tests in t...; 1198 (2026-12-30, remake) Compare attack clocks from...; 1199 (2026-12-30, remake) Measure melee reach at imp...; 1200 (2026-12-30, remake) A door of the original wor...; 1201 (2026-12-30, remake) A numbers trace of a scene...; 1202 (2026-12-30, remake) Never tell him a thing is...; 1203 (2026-12-30, remake) A sheet original | remake...; 1204 (2026-12-30, remake) After a rule for twelve do...; 1205 (2026-12-30, remake) Record the start and end o...; 1206 (2026-12-30, remake) The world node is scaled 1...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1212
+  - 916 entries, newest at the END; the last 12: 1200 (2026-12-30, remake) A door of the original wor...; 1201 (2026-12-30, remake) A numbers trace of a scene...; 1202 (2026-12-30, remake) Never tell him a thing is...; 1203 (2026-12-30, remake) A sheet original | remake...; 1204 (2026-12-30, remake) After a rule for twelve do...; 1205 (2026-12-30, remake) Record the start and end o...; 1206 (2026-12-30, remake) The world node is scaled 1...; 1207 (2026-12-30, remake) A surface that is left out...; 1208 (2026-12-30, remake) If the opening of a door d...; 1209 (2026-12-30, remake) The form of a door is not...; 1210 (2026-12-30, remake) A picture run that 'hangs'...; 1211 (2026-12-30, remake) Two sessions built the dro...
 
 <!-- /TOC -->
 
@@ -1204,3 +1204,8 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-30, remake) After a rule for twelve doors look at every other door the rule catches as well: 31 more got a hole that hung in the air.
 - (2026-12-30, remake) Record the start and end of an enemy hit window when the move begins. The clip contact pose maps to the first possible hit. Test entering late, then reset protection on each pass to expose duplicate damage. Landing and damage need separate flags for a jumping attack.
 - (2026-12-30, remake) The world node is scaled 1 / 16: a helper node with top_level loses that and is 16 times too large. And a Decal does not darken EMISSION (cave stone): a shadow or mark on the ground = a box with a shader that reads the depth picture (shade.gd).
+- (2026-12-30, remake) A surface that is left out of a rebuilt mesh moves the override materials of all surfaces behind it: keep an empty one (one degenerate triangle) in its place. Sign: water or stone in the wrong place in ONE room only.
+- (2026-12-30, remake) If the opening of a door does not fit into our wall, the wall or the room is wrong (user): every door of the original has the same size. Measure where the drawn wall ends before making the door smaller.
+- (2026-12-30, remake) The form of a door is not the same everywhere (round in rock, square in the labyrinth and in masonry): make an enlarged, brightened sheet of ALL doors of an area from the ROM pictures first (formen.py), dark palettes hide it.
+- (2026-12-30, remake) A picture run that 'hangs' may be Game Over: the start place lies on an enemy and `god` comes too late. Read the log for 'game over', give every picture 60 s, not 240.
+- (2026-12-30, remake) Two sessions built the drop shadow at the same time and one overwrote the file of the other. Before each new topic: git log, git status, ListAgents; never write a file without looking whether it exists.
