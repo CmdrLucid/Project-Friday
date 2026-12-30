@@ -153,6 +153,7 @@ FILES += ['island_map/Island.png']      # the island as seen in the inns, render
 FILES += ['labyrinth_things/lab_rock%s%s.png' % (k, n) for k in ('', '_hot', '_kaz') for n in ('', '_n')] + ['dungeon_rooms/cave_%s_h.png' % k for k in ('floor', 'block', 'rock', 'moss', 'course')]
 FILES += ['plants_land/%s_Shade.glb' % k for k in ('Pine', 'Shrub')] + [N + 'massan_square/Steps.glb']
 FILES += ['labyrinth_things/Pad_%s.glb' % f for f in ('Palace', 'Hall', 'Nole')]      # warp plates after their drawings, with the new Pad_Labyrinth (2026-12-27)
+FILES += ['kazalt_door/Door_Kazalt_%s.glb' % f for f in 'NW']      # battered metal doors of the houses of Kazalt (user 2026-12-30: 'ja die passt so')
 FILES += ['greenmaze_things/Maze_%s.glb' % f for f in ('Cave', 'Fall', 'Mouth', 'Plaza', 'Shaft', 'Slabs', 'Swamp', 'Tunnel')]      # Greenmaze as drawn (user 2026-12-27: 'modelle passen')
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'MassanTerrain')
 
