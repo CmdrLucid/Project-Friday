@@ -155,7 +155,9 @@ func _build_training() -> Array:
 		n.position = _at(0, 0, 0)
 		world.add_child(n)
 		if part == "Floor":
-			if cave != null and not cave.keeps(number, assets_base): Cavern.cut_floor(n, number, assets_base, cave.own_cuts(self))
+			if cave != null and not cave.keeps(number, assets_base):
+				Cavern.cut_floor(n, number, assets_base, cave.own_cuts(self))
+				cave.hang(n)
 			if cave != null and cave.keeps(number, assets_base):
 				cave.prepare(self)
 				for m in _meshes(n):

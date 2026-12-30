@@ -31,7 +31,7 @@ func start(owner_) -> void:
 			for e in doors:
 				var n: Node3D = g._model(g.assets_base, {"file": "door_arches/%s.glb" % ARCHES.get(g.data.style, "Arch_Nole") if not g.data.get("area", "") in ["mine", "labyrinth", "palace", "kazalt", "finale"] else {"finale": "palace_things/Arch_Palace.glb", "kazalt": "labyrinth_things/Arch_Kazalt.glb", "palace": "palace_things/Arch_Palace.glb", "mine": "mine_things/Arch_Mine.glb", "labyrinth": "labyrinth_things/Arch_Labyrinth%s.glb" % ("_Hot" if int(g.data.get("hot", 0)) else "")}[g.data.area]})
 				if n == null: continue
-				var a := edge(g, e)
+				var a: Vector2 = g.cave._edge(e) if g.cave != null and g.cave._in_a_block(e) and int(g.cave.info.get("dome", 0)) == 1 else edge(g, e)
 				n.position = g._at(a.x, a.y, float(e.get("sill", e.z)))
 				n.rotation.y = 0.0 if e.dir[1] != 0 else PI / 2
 				var wide: float = e.zone[3] if key[0] in ["E", "W"] else e.zone[2]

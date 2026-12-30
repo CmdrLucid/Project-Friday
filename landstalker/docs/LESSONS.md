@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1202
-  - 906 entries, newest at the END; the last 12: 1190 (2026-12-29, remake) Test a riddle also UNSOLVE...; 1191 (2026-12-29, remake) LANDSTALKER_GODOT_START ou...; 1192 (2026-12-29, remake) _show_marks of dungeon.gd...; 1193 (2026-12-29, classic editor) To check autosave...; 1194 (2026-12-29, remake) 'The angle of the original...; 1195 (2026-12-29, remake) Before shaping a thing of...; 1196 (2026-12-29, remake) Another session tests in t...; 1197 (2026-12-30, remake) Compare attack clocks from...; 1198 (2026-12-30, remake) Measure melee reach at imp...; 1199 (2026-12-30, remake) A door of the original wor...; 1200 (2026-12-30, remake) A numbers trace of a scene...; 1201 (2026-12-30, remake) Never tell him a thing is...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1204
+  - 908 entries, newest at the END; the last 12: 1192 (2026-12-29, remake) _show_marks of dungeon.gd...; 1193 (2026-12-29, classic editor) To check autosave...; 1194 (2026-12-29, remake) 'The angle of the original...; 1195 (2026-12-29, remake) Before shaping a thing of...; 1196 (2026-12-29, remake) Another session tests in t...; 1197 (2026-12-30, remake) Compare attack clocks from...; 1198 (2026-12-30, remake) Measure melee reach at imp...; 1199 (2026-12-30, remake) A door of the original wor...; 1200 (2026-12-30, remake) A numbers trace of a scene...; 1201 (2026-12-30, remake) Never tell him a thing is...; 1202 (2026-12-30, remake) A sheet original | remake...; 1203 (2026-12-30, remake) After a rule for twelve do...
 
 <!-- /TOC -->
 
@@ -1199,3 +1199,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-30, remake) A door of the original works only when he gets past the middle of its cell: a solid cell behind it means it is a way IN only. Look at the drawing and walk Nigel against it in the original (warp + LANDSTALKER_GOTO) before building an arch.
 - (2026-12-30, remake) A numbers trace of a scene can be right and the picture still wrong: Miro's program ended correctly, our own 'nobody vanishes' rule walked him back afterwards. Film to a few seconds PAST the end of a scene (--write-movie).
 - (2026-12-30, remake) Never tell him a thing is 'just outside the picture': the opening he marked was really bricked up (a material replaced at run time). Look from the front first.
+- (2026-12-30, remake) A sheet original | remake with the SAME window (camera of the original, 358 x 224 lines) for ALL doors found in an hour what 45 single looks had missed: walled up doors, a wall before Nigel, wrong widths. Measure widths in the ROM picture instead of taking one room's for all.
+- (2026-12-30, remake) After a rule for twelve doors look at every other door the rule catches as well: 31 more got a hole that hung in the air.
