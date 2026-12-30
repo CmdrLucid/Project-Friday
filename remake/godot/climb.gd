@@ -15,14 +15,10 @@ const CLIMB_STRIDE := 0.56                  # share of it after which his foot i
 const WOOD := [7.5, 0.0, 7.65, 0.0]       # recipes/gumi_things.py Bunk_Ladder
 const IRON := [4.0, 2.2, 6.8, -1.0]       # lib/thieveskit.py ladder: caves, shrines
 func _made(_l: Dictionary) -> Array: return WOOD
+const Arms := preload("res://arms.gd")          # shoulder, elbow, fist
 const VineClimb := preload("res://vine.gd")      # a ladder with "vine": true: hand over hand on one stem (221, 223, 226: he climbed them like a ladder and with stiff arms, user 2026-12-25)
-# his fist, measured in ClimbUp where it lies round a rung, in the hand's own space: where the thumb points, from the wrist to the middle of the grip, the closed fingers
-const THUMB := {".L": Vector3(-0.232149, 0.157299, -0.959877), ".R": Vector3(0.314596, -0.000209, -0.949226)}
-const PALM := {".L": Vector3(-0.972466, 0.838275, 0.372565), ".R": Vector3(1.030054, 0.780873, 0.341213)}
-const CLOSED := {".L": Quaternion(0.036787, -0.009857, 0.258631, 0.965225), ".R": Quaternion(0.037109, 0.008567, -0.224788, 0.973663)}
 const POST_LOW := 6.0                       # the ends of the posts so far above his soles: lower he does not reach without leaning on them
 const WRIST := 0.42                       # radians: more a wrist on a post does not bend, the forearm turns instead
-var palm_at := {}                         # side -> from the wrist to the grip as the hand lay in the last pass
 const TURN := 14.0                    # passes he turns round in at the top
 const EDGE := 10.0                    # he comes to stand this far behind the rungs
 var ladders: Array = []
@@ -190,39 +186,16 @@ func _hold_posts() -> void:           # above the last rung the clip would grip 
 	var post := rail_tip - 2.6            # middle of the fists
 	var w := smoothstep(post - 26.0, post - 21.0, pos.z)
 	if climb_way in ["over", "back"]:
-		w *= 1.0 - smoothstep(CLIMB_STRIDE, CLIMB_STRIDE + 0.2, climb_f / STEP_OVER)
+		w *= 1.0 - smoothstep(0.42, 0.88, climb_f / STEP_OVER)      # lets go slowly, no jerk where the posts stand high (mines)
 	var free := smoothstep(rail_tip - POST_LOW - 5.0, rail_tip - POST_LOW, pos.z)      # then the arms sink to his sides, not back to the rungs of the clip
 	if w < 0.01:
 		return
 	var to := Vector2(rail.dir[0], rail.dir[1])
-	var here := Transform3D(Basis(Vector3.UP, facing), _spot_at(pos.x, pos.y, pos.z)) * (hero.global_transform.affine_inverse() * skel.global_transform)
-	var body := skel.get_bone_global_pose(skel.find_bone("Body"))
+	var here := Transform3D(Basis(Vector3.UP, facing), _spot_at(pos.x, pos.y, pos.z)) * (hero.global_transform.affine_inverse() * skel.global_transform) * Arms.space(skel)
 	var ahead := (here.basis.inverse() * Vector3(to.x, 0.0, to.y)).normalized()
 	for side: String in [".L", ".R"]:
 		var sg := 1.0 if side == ".L" else -1.0
 		var aside := Vector2(cos(facing), -sin(facing)) * sg * rail_side      # his left is +x of the model
-		var hand := skel.find_bone("Hand" + side)
-		var fore := skel.find_bone("Forearm" + side)
 		var grip := here.affine_inverse() * _spot_at(rail.x + aside.x - to.x * rail_out, rail.y + aside.y - to.y * rail_out, post)
-		var shoulder := body * skel.get_bone_pose_position(skel.find_bone("Upper arm" + side))
-		var reach: Vector3 = grip - (palm_at.get(side, Vector3(-sg * 0.8, 0.0, 0.9)) as Vector3) - shoulder
-		_arm(side, reach.lerp(Vector3(sg * 2.6, -7.0, 1.6), free), Vector3(sg * 0.75, -0.25, -0.8), w)
-		# the fist round the post, thumb up: the forearm turns about its own length, the wrist stays nearly straight
-		var held := skel.get_bone_pose_rotation(hand)
-		var fq := skel.get_bone_global_pose(fore).basis.get_rotation_quaternion()
-		var straight := skel.get_bone_rest(hand).basis.get_rotation_quaternion()
-		var bone: Vector3 = (skel.get_bone_global_pose(hand).origin - skel.get_bone_global_pose(fore) * ELBOW[side]).normalized()
-		var lies: Vector3 = ((fq * straight) * (THUMB[side] as Vector3)).slide(bone)
-		var up := (Vector3.UP + ahead * 0.35 - Vector3.RIGHT * sg * 0.15).slide(bone)      # with the arm straight down over the end of the post the thumb looks ahead and a little inwards
-		if lies.length() > 0.05 and up.length() > 0.05:
-			fq = (Quaternion(bone, clampf(lies.signed_angle_to(up, bone), -1.9, 1.9) * w * (1.0 - free)) * fq).normalized()
-			_turn_to(fore, fq, skel.get_bone_global_pose(skel.find_bone("Upper arm" + side)).basis.get_rotation_quaternion(), 1.0)
-			_seat_elbow(side)
-		var easy := (fq * straight).normalized()
-		var thumb: Vector3 = (easy * (THUMB[side] as Vector3)).normalized()
-		var axis := thumb.cross(Vector3.UP)
-		if axis.length() > 0.02: easy = (Quaternion(axis.normalized(), minf(thumb.angle_to(Vector3.UP), WRIST) * (1.0 - free)) * easy).normalized()
-		skel.set_bone_pose_rotation(hand, held.slerp((fq.inverse() * easy).normalized(), w))
-		var curl := skel.find_bone("Curl" + side)
-		if curl >= 0: skel.set_bone_pose_rotation(curl, skel.get_bone_pose_rotation(curl).slerp(CLOSED[side] as Quaternion, w))
-		palm_at[side] = easy * (PALM[side] as Vector3)
+		var loose := Arms.at(skel, "Body") * (Arms.rest(skel, "Body").affine_inverse() * (Arms.rest(skel, "Upper arm" + side).origin + Vector3(sg * 2.6, -7.0, 1.6)))
+		Arms.hold(skel, side, grip.lerp(loose, free), (Vector3.UP + ahead * 0.35 - Vector3.RIGHT * sg * 0.15).normalized(), Vector3(sg * 0.75, -0.35, -0.7), w, free, Arms.THUMB[side], Arms.PALM[side], Arms.CLOSED[side], WRIST)
