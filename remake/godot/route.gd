@@ -1764,7 +1764,7 @@ func _drop_bag(at: Vector3, worth: int, turn: float) -> void:
 # again.  Here they all stood in the heap and in each other and none could move (user 2026-12-30).
 const NESTS := [143, 144, 145]
 const NEST_GHOSTS := [32, 33, 34]
-const GHOST_SIZE := 0.58                 # about half as high as Nigel (user 2026-12-30)
+const GHOST_SIZE := 0.78                 # about half as high as Nigel (user 2026-12-30)
 const NEXT_GHOST := 55                    # passes between two of them
 func _foe_model(path: String) -> Node3D:
 	var n: Node3D = super(path)
@@ -1787,7 +1787,6 @@ func _fill_nests() -> void:
 		if not d.type in NEST_GHOSTS: continue
 		if not d.has("small"):
 			d.small = true
-			d.node.scale *= GHOST_SIZE
 			d.height *= GHOST_SIZE
 		for h in nests:
 			if d.has("nest") or Vector2(d.home.x - h.pos.x, d.home.y - h.pos.y).length() > 30.0: continue
@@ -2159,7 +2158,7 @@ func _draw_foe(d: Dictionary, p: Vector3) -> void:
 			if d.act in ["Asleep", "Wakes", "Dozes"]: return
 			d.node.visible = d.act != "Gone" and (d.act != "Fall" or d.f < 36.0)
 		if Minds.draw(self, d, p): return
-		d.node.scale = Vector3.ONE * (smoothstep(4.0, 30.0, d.f) * 0.98 + 0.02 if d.act == "Born" else 1.0 - 0.45 * smoothstep(18.0, 36.0, d.f) if d.act == "Fall" else 1.0)
+		d.node.scale = Vector3.ONE * (GHOST_SIZE if d.has("small") else 1.0) * (smoothstep(4.0, 30.0, d.f) * 0.98 + 0.02 if d.act == "Born" else 1.0 - 0.45 * smoothstep(18.0, 36.0, d.f) if d.act == "Fall" else 1.0)
 
 func _scene(n: int, d: Dictionary) -> void:
 	super(n, d)
