@@ -5,16 +5,16 @@
 - 0. One-paragraph summary: lines 68-73
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1694-1705
 - 1. Where we are: lines 1706-1945
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1946-2550
-- 3. How the user works (important): lines 2551-2566
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2567-2591
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2592-2600
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2601-2606
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2607-2655
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2656-2665
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2666-2667
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2668-2670
-- NEXT STEPS, newest first: -565 1948, -563 1949, -562 1950, -561 1951, -560 1952, -559 1953, -558 1954, -557 1955, -556 1956, -555 1957
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1946-2551
+- 3. How the user works (important): lines 2552-2567
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2568-2592
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2593-2601
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2602-2607
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2608-2656
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2657-2666
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2667-2668
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2669-2671
+- NEXT STEPS, newest first: -566 1948, -565 1949, -563 1950, -562 1951, -561 1952, -560 1953, -559 1954, -558 1955, -557 1956, -556 1957
 - Newest entries:
   - 0a873 line 74: 2026-12-30 part 6 (Deck, lead beside other sessions, REMAKE, on dev): DROP SHADOW UNDER NIGEL as a jump aid...
   - 0a872 line 79: 2026-12-30 part 5 (Deck, lead + 3 Sonnet agents, REMAKE, on dev): DUNGEONS AND CAVES BUILT AS IN THE ORIGIN...
@@ -74,7 +74,7 @@ Done so far: timing model fixed (was ~40 frames ahead of the real core), ref-vs-
 ## 0a873. 2026-12-30 part 6 (Deck, lead beside other sessions, REMAKE, on dev): DROP SHADOW UNDER NIGEL as a jump aid (OPEN 2 of 0a872); pictures, NOT played
 - `remake/godot/shade.gd`: a round dark spot where he would land (`_ground_at`), faint while he stands (0.30), clear in the air (0.80), also on bushes, chests, lifts; past an edge only the rest of it lies on the ledge, the other part on the floor below. massan.gd `_place_hero` calls it; Options > Drop Shadow (On by default, `drop_shadow` in the menu settings, place.gd).
 - WHY IT WAS NOT SEEN BEFORE: very likely `top_level` under the world (scale 1 / 16): 16 times too large, so only a general darkening (inferred, the old code was gone). A Decal in the right size worked outdoors but was pale in the caves: `shine()` of cavern.gd is EMISSION, a Decal darkens only the colour. Now a box whose shader reads the depth picture and darkens whatever lies in it.
-- PICTURES `~/Project-Friday-Test/lktest/schatten30/bilder` (155 182 201 774 with the Decal, 182 774 592 + the menu with the final shader). His verdict is open: strength (STANDING, FLYING) and size (WIDE) are constants at the top. Frame rate not measured.
+- PICTURES `~/Project-Friday-Test/lktest/schatten30/bilder` (155 182 201 774 with the Decal, 182 774 592 + the menu with the final shader). HIS WORDS afterwards: 'Passt' (not said whether he had played it). Strength (STANDING, FLYING) and size (WIDE) are constants at the top. Frame rate not measured.
 
 ## 0a872. 2026-12-30 part 5 (Deck, lead + 3 Sonnet agents, REMAKE, on dev): DUNGEONS AND CAVES BUILT AS IN THE ORIGINAL; pictures, NOT played; agents' sweep stopped half way
 - HIS WORDS (in this order): stairs up end in the dome / in the vault of Mir's tower ('unschoen'); 'einfach keine Kuppel mehr bitte'; 'warum Fels ohne Kuppel, sollte doch nichts hoeher sein als die eigentlichen Waende'; 'wie im Original' (option 2); 'Lichtstrahlen weg, Umgebung auch weg, wie im Original aufgebaut einfach'; circled the rock beside the doors ('brauchst du nicht'); 'Dungeon- und Hoehlenaufbau wie im Original'; circled the free standing arches ('gibt es im Original nicht'); the one cell tongue of floor before a way out must stay (155 beside the classic picture).
@@ -1945,6 +1945,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
 - **Remake art (2026-12-20, dev 3a60c6db base, 0a750).** Review `~/.landstalker_remake/assets/massan_child/Gehen.gif` and `Groesse.png` with the user before starting another model. The two adult female colours are sufficient. Keep editor playtesting separate.
+-566. **NEXT remake (0a873, 0a872):** drop shadow is in; if he finds it too strong / weak / large, change the constants at the top of shade.gd. Then the picture review of the caves and dungeons (OPEN 1 of 0a872): take NEW pictures first, the doors were changed since (254074c7).
 -565. **NEXT remake, ways out of the caves (0a870): the user plays through some caves.** Small things left: the houses of Kazalt (737) have plain dark openings, drawn are grey stone doors with a ring; black corners with straight edges beside some holes in the back wall (252 > 250, 357 > 358, 178); then the built dungeons (swamp shrine, crypt, Mir's tower, palace): their gates stand free in the south and east, ask him (0a867).
 -563. **Remake combat (0a868).** Walk into a resting yellow orc in Direkt, then try stopping just short and cutting. Check the second cut on a fresh press and the short gap between orc attacks. Compare using L2 + R3. Compare the first charged cut and the next ordinary cut on bright ground.
 -562. **NEXT remake, ways out of the caves (0a867; the user wants the rest next time):** (1) look at the about 200 front ways not seen yet: list `ganz.txt` + `ganz.sh` in `~/Project-Friday-Test/lktest/uebergang` (243 ways, one picture each, run it in the background, sheet with PIL), against the ROM picture where something looks odd; (2) ask him whether the built dungeons (swamp shrine, crypt, Mir's tower, palace: `keep`) get walls behind their free standing gates in the south and east too, or none at all; (3) doors 201 > 202 and 339 > 340: the robot gets stuck (same before the change), play them by hand: is it the robot or the room; (4) the fall at the end of the brook in 167 .. 169 is mostly hidden by the rock. His verdict on domes, holes, arrows and firs by playing is still missing.
