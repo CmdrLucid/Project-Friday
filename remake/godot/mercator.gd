@@ -156,8 +156,15 @@ func _add_person(base: String, e: Dictionary) -> void:
 	super(base, e)
 
 var blown := 0
+var wind_gone := 0.0
 func _update_npcs() -> void:
 	super()
+	if is_instance_valid(wind) and _flag("22.4"):      # it dies down in 1.4 s once the armlet was held up (a tween did not run here: the wind stayed, user 2026-12-30)
+		wind_gone = minf(1.0, wind_gone + 1.0 / 84.0)
+		for n in wind.get_children(): n.material_override.set_shader_parameter("gone", wind_gone)
+		if wind_gone >= 1.0:
+			wind.queue_free()
+			wind = null
 	if blown > 0:                             # out of the wind, a few steps south
 		blown -= 1
 		var to := pos.y + 2.4
@@ -180,6 +187,20 @@ func _put_item(k: int, i: Array) -> void:      # they stand in the land like eve
 	if not scape.parts.has(k): return
 	if k == 638 and str(i[0]).contains("Door_Castle"): back_door = scape.parts[k].get_child(-1)
 	if k == 475 and str(i[0]).contains("Mir_Tower") and not _flag("22.4"): _whirl(scape.parts[k], scape.shift(k))
+	if k == 475 and str(i[0]).contains("Mir_Tower"): _dark_door(scape.parts[k], scape.shift(k))
+
+func _dark_door(part: Node3D, by: Vector3) -> void:      # the tower is hollow: through its door the meadow was seen inside (user 2026-12-30); dark as every way in (door of 751: x 145..177, y 196..224, floor 32)
+	var n := MeshInstance3D.new()
+	var b := BoxMesh.new()
+	b.size = Vector3(32, 72, 24)
+	n.mesh = b
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(0, 0, 0)
+	n.material_override = m
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	part.add_child(n)
+	n.position = _at(161 + by.x, 202 + by.y, 14 + 36 + by.z) - scape.root.position      # behind the face of the wall (y 214): only seen through the arch
 
 func _add_people(base: String) -> void:
 	super(base)
@@ -240,8 +261,6 @@ func _whirl(part: Node3D, by: Vector3) -> void:
 
 func _set_flag(k: String) -> void:
 	super(k)
-	if k == "22.4" and is_instance_valid(wind):          # it dies down
-		for n in wind.get_children(): create_tween().tween_property(n.material_override, "shader_parameter/gone", 1.0, 1.4)
 
 # ---- the lighthouse of Ryuma: no light while the Sun Stone is stolen -------------------------------------------------------------------------------------
 func _items_of(k: int) -> Array:
