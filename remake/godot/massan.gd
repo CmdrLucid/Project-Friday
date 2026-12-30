@@ -2028,33 +2028,7 @@ func _camera_of_old() -> void:
 	cam.size = OLD_HIGH * old_zoom
 	cam.transform = Transform3D(b, target + b * Vector3(0, -OLD_FEET * old_zoom, OLD_BACK + 8.6 * (old_zoom - 1.0)))      # back only as far as the lower edge needs it: the fog of the caves counts from the lens
 	if dof: dof.dof_blur_far_enabled = false      # everything is equally sharp, as drawn
-	_behind_things(true)
 	_update_detail()
-
-# Turned round, a hill or a block can stand before him and the lens must not give way: there he shines through as a shadow of himself
-const SHADE_OF_HIM := """
-shader_type spatial;
-render_mode unshaded, depth_test_disabled, shadows_disabled, fog_disabled;
-uniform sampler2D deep : hint_depth_texture, repeat_disable, filter_nearest;
-void fragment() {
-	vec4 v = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(deep, SCREEN_UV).r, 1.0);
-	if (v.z / v.w - VERTEX.z < 0.9) { discard; }
-	ALBEDO = mix(vec3(0.10, 0.16, 0.34), vec3(0.62, 0.78, 1.0), pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 1.6));
-	ALPHA = 0.62;
-}
-"""
-static var shade_of_him: ShaderMaterial
-var shade_on := false
-func _behind_things(on: bool) -> void:
-	if hero == null or (on == shade_on and Engine.get_process_frames() % 30 != 0): return      # again and again: he may have put on something else
-	shade_on = on
-	if shade_of_him == null:
-		shade_of_him = ShaderMaterial.new()
-		shade_of_him.shader = Shader.new()
-		shade_of_him.shader.code = SHADE_OF_HIM
-	for m: MeshInstance3D in hero.find_children("*", "MeshInstance3D", true, false):
-		if on and m.material_overlay == null: m.material_overlay = shade_of_him
-		elif not on and m.material_overlay == shade_of_him: m.material_overlay = null
 
 func _update_camera() -> void:
 	if not free_cam:
@@ -2065,7 +2039,6 @@ func _update_camera() -> void:
 	if cam.projection != Camera3D.PROJECTION_PERSPECTIVE:      # switched on in the menu
 		cam.projection = Camera3D.PROJECTION_PERSPECTIVE
 		if dof: dof.dof_blur_far_enabled = true
-	if shade_on: _behind_things(false)
 	pitch = clamp(pitch, -80.0, -8.0)
 	dist = clamp(dist, 3.0, 40.0)
 	# depth of field starts a little BEHIND Nigel at any zoom (user 2026-12-21: zoomed far out he sat in the blur;
