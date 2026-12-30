@@ -76,7 +76,7 @@ static func smooth(n: Node3D, room: int, part: String, exits: Array, cells: Arra
 static func _cut(mesh: Mesh, rel: Transform3D, doors: Array, north: bool, known := false) -> Mesh:      # known = d[7] says already on which side the wall ends
 	var box: AABB = rel * mesh.get_aabb()
 	var here := doors.filter(func(d): return (d[0] > box.position.x - 8.0 and d[0] < box.end.x + 8.0 and d[2] > box.position.z - 44.0 and d[2] < box.end.z + 44.0) if north else (d[0] > box.position.z - 8.0 and d[0] < box.end.z + 8.0 and d[2] > box.position.x - 44.0 and d[2] < box.end.x + 44.0))
-	here = here.filter(func(d): return d[1] > box.position.y - 24.0 and d[1] + 30.0 < box.end.y)
+	here = here.filter(func(d): return d[1] > box.position.y - 24.0 and d[1] + 30.0 < box.end.y and (box.position.z if north else box.position.x) < d[2] + 10.0)      # not a piece of wall that stands before it (287: a strip of its rim hung before the door)
 	if here.is_empty(): return mesh
 	for d in here:
 		if known:
@@ -85,7 +85,7 @@ static func _cut(mesh: Mesh, rel: Transform3D, doors: Array, north: bool, known 
 		d[7] = 0.0
 		for way in [1.0, -1.0]:
 			var end: float = ((box.end.x if north else box.end.z) - d[0]) if way > 0.0 else d[0] - (box.position.x if north else box.position.z)
-			if end < d[3] + SIDE - 5.0 and end > 6.0:      # 144 159 161: it stood out over the edge of the floor
+			if end < d[3] + SIDE - 1.0 and end > 6.0:      # 144 159 161: it stood out over the edge of the floor
 				d[7] = way
 				if d[3] < 18.0: d[0] += way * 3.0      # as drawn: the opening is as large as everywhere and the rock runs on beyond the edge of the floor (measured in the pictures of 144 and 161; user: 'dann passt in unserem Raum etwas nicht')
 				break
@@ -500,7 +500,7 @@ static func fill(cave, e: Dictionary, stuff: Material, shut := false) -> void:  
 		while a < last and minf(tall.call(way * a, -10.0), tall.call(way * a, -16.0)) < d[1] + 56.0: a += 2.0
 		if a >= last:                        # none: the drawn wall goes on beside the door (385), to the edge of the room at most
 			var rim: float = (float(g.box[2]) if north else float(g.box[3])) - d[0] if way > 0.0 else d[0] - (float(g.box[0]) if north else float(g.box[1]))
-			a = clampf(rim, d[10] + 8.0, d[10] + 48.0)
+			a = clampf(rim, d[10] + 26.0, d[10] + 48.0)      # at least so much that rock stands beside the rim (375 471)
 			alone = true
 		else:
 			top = maxf(top, tall.call(way * (a + 8.0), -14.0))
@@ -541,7 +541,7 @@ const NARROW := {251: [253], 264: [266], 737: [738, 749]}      # mines and Kazal
 static func square(area: String, room: int, to: int, block: bool) -> bool:
 	if area == "labyrinth": return true
 	if area in ["mine", "klein", "kazalt"]: return to in NARROW.get(room, [])
-	return block                           # doors in blocks of masonry
+	return block and room != 193           # doors in blocks of masonry; 193: rock
 
 static func painted(cave, e: Dictionary, line: float, slab := false) -> void:
 	var g = cave.g
