@@ -50,7 +50,7 @@ var puffs: Array = []
 func _init() -> void:
 	fighters.merge({6: "orc", 62: "slime", 41: "monsters/Skeleton_White.glb", 36: "monsters/Mummy_Green.glb", 29: "monsters/Knight_Teal.glb", 30: "monsters/Knight_White.glb"}, true)
 	fighters.merge({38: "monsters/Unicorn_Blue.glb", 139: "monsters/Golem_Green.glb"}, true)
-	forms.merge({135: "kerker_things/Fireball", 113: "shrine_movers/Platform_Wood", 17: "massan_household/Vase"}, true)
+	forms.merge({135: "kerker_things/Fireball", 113: "thieves_things/Platform_Plank", 17: "massan_household/Vase"}, true)      # one cell wide as drawn; Platform_Wood is two (81 82, user 2026-12-30)
 	key_door = "shrine_movers/Iron_Gate.glb"
 	PEOPLE[128] = ["game/near/castle_folk/Moralis.glb", 32]
 
@@ -75,7 +75,16 @@ func _run(d: Dictionary) -> void:          # a board that comes down waits above
 		return
 	super(d)
 
+var floor_board: Node3D
+func _board_waits() -> void:              # 82
+	if number != 82 or not is_instance_valid(floor_board) or not slot.has(0): return
+	var d: Dictionary = slot[0]
+	if not d.on:
+		d.pos.z = 0.0
+		d.prev = d.pos
+	floor_board.visible = d.show < 0.9
 func _update_lift() -> void:
+	_board_waits()
 	if not CLIMB.has(number) or leaving != "" or not grounded: return
 	var d := _lift_board()
 	if d.is_empty() or not d.on or not _rides(d) or pos.z < 78.0: return
@@ -132,6 +141,11 @@ func _build_training() -> Array:
 		for n in world.get_children(): if not n in there: n.position.y += float(data.lift)
 		for w in walls.values(): w.at.y += float(data.lift) / CELL
 	if UNDER.has(number): _floor_below(UNDER[number])
+	if number == 82:                      # the board lies in the floor before the riddle is solved, as drawn; it is the lift itself, which then rises from there (user 2026-12-30)
+		floor_board = _model(assets_base, {"file": "thieves_things/Platform_Plank.glb"})
+		if floor_board != null:
+			world.add_child(floor_board)
+			floor_board.position = _at(264.0, 248.0, 0.3)
 	if TOWER.has(number):                 # the court far below: room 32 as it is walked on, at the same place of the map
 		var d = JSON.parse_string(FileAccess.get_file_as_string(_out_path(32)))
 		if d is Dictionary:

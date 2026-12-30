@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1216
-  - 920 entries, newest at the END; the last 12: 1204 (2026-12-30, remake) After a rule for twelve do...; 1205 (2026-12-30, remake) Record the start and end o...; 1206 (2026-12-30, remake) The world node is scaled 1...; 1207 (2026-12-30, remake) A surface that is left out...; 1208 (2026-12-30, remake) If the opening of a door d...; 1209 (2026-12-30, remake) The form of a door is not...; 1210 (2026-12-30, remake) A picture run that 'hangs'...; 1211 (2026-12-30, remake) Two sessions built the dro...; 1212 (2026-12-30, remake) Absolute heights in a prog...; 1213 (2026-12-30, remake) A scene action missing in...; 1214 (2026-12-30, remake) Before modelling a piece o...; 1215 (2026-12-30, remake) The picture slot (slot.py)...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1217
+  - 921 entries, newest at the END; the last 12: 1205 (2026-12-30, remake) Record the start and end o...; 1206 (2026-12-30, remake) The world node is scaled 1...; 1207 (2026-12-30, remake) A surface that is left out...; 1208 (2026-12-30, remake) If the opening of a door d...; 1209 (2026-12-30, remake) The form of a door is not...; 1210 (2026-12-30, remake) A picture run that 'hangs'...; 1211 (2026-12-30, remake) Two sessions built the dro...; 1212 (2026-12-30, remake) Absolute heights in a prog...; 1213 (2026-12-30, remake) A scene action missing in...; 1214 (2026-12-30, remake) Before modelling a piece o...; 1215 (2026-12-30, remake) The picture slot (slot.py)...; 1216 (2026-12-30, remake) Before a cell of a room fi...
 
 <!-- /TOC -->
 
@@ -1213,3 +1213,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-30, remake) A scene action missing in tools/story_rooms.py ACTS is dropped silently: the text stays right, the flag it sets never comes (CSA_00EF: the guards said come in and stood there). When words and deeds disagree look for the action first.
 - (2026-12-30, remake) Before modelling a piece of a room ask which room of ours already has it (stairs of the castle tower = lighthouse of Ryuma).
 - (2026-12-30, remake) The picture slot (slot.py) is raced for: put a series of pictures into ONE script and take the slot once for all of it.
+- (2026-12-30, remake) Before a cell of a room file is changed look which things stand on it: the blocks in the corners of 82 carried four unseen switches (type 81), the riddle could not be solved any more. Play the riddle of the room after every change of its cells.

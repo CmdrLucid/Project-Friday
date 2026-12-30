@@ -16,19 +16,15 @@ def build(g):
     ROOM_ = g["ROOM"]
     D, ROOM, save, rects = g["D"], g["ROOM"], g["save"], g["rects"]; kit = D["kit"]; H = {(c[0], c[1]): c[2] for c in D["cells"]}; KIND = {(c[0], c[1]): c[5] for c in D["cells"]}; FT = {(c[0], c[1]): c[4] for c in D["cells"]}; REG = {tuple(c) for c in D["region"]}; rng = np.random.default_rng(ROOM)
     for x, y, h in D.get("lower", []): H[(x, y)] = h                       # cells under something that stands there
-    if ROOM in (82, 92):                                     # blocks in the four corners that the original only has in its map
-        for c in D["cells"]:
-            if c[2] == 1: H[(c[0], c[1])] = 0
-        for r in D["runs"]: r[5] = [0 if q == 16 else q for q in r[5]]
     X0, Y0, NX, NY, TOP = D["box"]; low = 16 * min([H[c] for c in REG] + ([0] if not REG else [])); pit = {c for c in REG if FT[c] == 7}; wet = {c for c in REG if KIND[c] == "b"}; solid = REG - pit - wet; hole_z = D.get("depth", DEEP); water = D.get("water", 14.0)
     st = kit if kit in K.BRICK else "crypt"
-    def openings(side, line, a, b):
+    def openings(side, line, a, b, terrace=False):
         """exits of this piece of wall: [(first, last unit along the map, height, exit)]"""
         o = []
         for e in D["exits"]:
             if e["side"] != side or e["stairs"] or e.get("open"): continue
             q = [c[0] if side in "NS" else c[1] for c in e["cells"]]; l = [c[1] if side in "NS" else c[0] for c in e["cells"]][0]
-            if (l == line or (side in "NW" and l == line + 1 and (e["cells"][0][0] - (side == "W"), e["cells"][0][1] - (side == "N")) in REG) if side in "NW" else line <= l <= line + 3) and a <= min(q) < b: o.append((16 * min(q), 16 * max(q) + 16, e["z"], e))
+            if (l == line or (side in "NW" and l == line + 1 and (e["cells"][0][0] - (side == "W"), e["cells"][0][1] - (side == "N")) in REG) if side in "NW" else line <= l <= line + (0 if terrace else 3)) and a <= min(q) < b: o.append((16 * min(q), 16 * max(q) + 16, e["z"], e))
         return o
     FACE = {}                                                # every cell wide piece of wall: (side, line, place) -> (foot, crest), outer walls and terraces; for the corners that stand out
     def corner(side, line, a, b):
@@ -40,7 +36,7 @@ def build(g):
         return o if side in "NE" else o[::-1]
     def inner(side, line, a, b):
         """how far a terrace runs on into the corners that turn inwards: into the wall it meets there, else a black slit stayed (the pit of 81)"""
-        t = line if side in "NW" else line - 1; k = {"N": "WE", "S": "WE", "W": "NS", "E": "NS"}[side]; o = [3.0 if (k[0], a, t) in FACE else 0.0, 3.0 if (k[1], b, t) in FACE else 0.0]
+        t = line if side in "NW" else line - 1; k = {"N": "WE", "S": "WE", "W": "NS", "E": "NS"}[side]; OUTER = {(r[0], r[1]) for r in D["runs"] if r[0] in "SE"}; o = [3.0 if (k[0], a, t) in FACE and (k[0], a) not in OUTER else 0.0, 3.0 if (k[1], b, t) in FACE and (k[1], b) not in OUTER else 0.0]      # not at the open front of the room
         return tuple(o if side in "NE" else o[::-1])
     def stones(P, side, line, a, b):
         """the corner stones at the ends of a run; only the walls N and S set them, the others make room"""
@@ -53,7 +49,7 @@ def build(g):
             K.quoins(P, st, X, -16.0 * line, sx, 1 if side == "N" else -1, 16.0 * (b - a), 16.0 * n, *z)
     def dress(P, side, line, a, b, foots, tops, idx, ends):
         M, T, L = place(side, line, a, b); at = lambda V, x: V[max(0, min(b - a - 1, int((x if side in "NE" else L - x) // 16)))]; foot, crest = (lambda x: at(foots, x)), (lambda x: at(tops, x)); holes = []; marks = []; late = []; typ = side if side in "NW" else None
-        for u, v, z, e in openings(side, line, a, b):
+        for u, v, z, e in openings(side, line, a, b, idx < 0):      # the edge of a pit close before a door is no wall of that door: a second frame stood there (80, 40; user 2026-12-30)
             x0, x1 = sorted((T(u), T(v))); wide = x1 - x0 > 20; h = 46.0 if wide else 40.0; x0, x1 = x0 + 1, x1 - 1; holes.append((x0 - 4.5, x1 + 4.5, z, z + h + 5))
             if side in "NW" and e["cells"][0][side == "N"] != line: continue      # the way begins one cell before this wall (649 -> 650): its doorway stands there, in the front of the terrace; here only the hole
             arch = D.get("arched") and wide and side in "NW" and not e.get("key"); late.append((lambda x0=x0, x1=x1, z=z: (K.portal(P, (x0 + x1) / 2, z, M), K.spandrels(P, st, (x0 + x1) / 2, z, x0 - 4.5, x1 + 4.5, 8.0 * math.ceil((z + 50.5) / 8), M))) if arch else lambda x0=x0, x1=x1, z=z, h=h, e=e: K.doorway(P, x0, x1, z, h, M, e.get("shut", False), 26.0, st))
