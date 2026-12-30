@@ -534,7 +534,7 @@ static func fill(cave, e: Dictionary, stuff: Material, shut := false) -> void:  
 	cave.root.add_child(m)
 	m.position = g._at(0, 0, 0)
 
-# a door in the side of a block in the middle of a room: a dark round opening on its face, softly lost in the stone; slab = the closed stone doors of the houses of Kazalt
+# a door in the side of a block in the middle of a room: a dark round opening on its face, softly lost in the stone; slab = the closed metal doors of the houses of Kazalt
 # the form of a door as drawn (every one looked at in the pictures of the original, 2026-12-30; user: 'hier sind alles eckige Tueren' = the labyrinth)
 const NARROW := {251: [253], 264: [266], 737: [738, 749]}      # mines and Kazalt: these are square, all others there round
 static func square(area: String, room: int, to: int, block: bool) -> bool:
@@ -547,7 +547,7 @@ static func painted(cave, e: Dictionary, line: float, slab := false) -> void:
 	var north: bool = str(e.side) == "N"
 	var mid: float = e.at[0 if north else 1]
 	var half := 8.0 if slab else 15.0 if (e.zone[2] if north else e.zone[3]) > 20.0 else 9.0
-	var top := 42.0
+	var top := 45.5 if slab else 42.0
 	var corner: float = 1000.0 if not slab and square(str(g.data.get("area", "")), int(g.number), int(e.to), true) else 0.0
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -565,49 +565,8 @@ static func painted(cave, e: Dictionary, line: float, slab := false) -> void:
 	cave.root.add_child(m)
 	m.position = g._at(0, 0, 0)
 	if not slab: return
-	var arch := outline(half - 1.0, top - 1.5)
-	for k in arch.size(): arch[k].y = maxf(arch[k].y, 0.0)
-	var leaf := SurfaceTool.new()
-	leaf.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for part in [[1.0, 1.6, 0.86, 2.8], [0.86, 2.8, 0.0, 2.8]]:      # a bevelled edge, then the flat leaf
-		for k in arch.size():
-			var c := Vector2(0, top * 0.45)
-			var k1 := (k + 1) % arch.size()
-			var l := [[arch[k], part[0], part[1]], [arch[k1], part[0], part[1]], [arch[k], part[2], part[3]], [arch[k1], part[2], part[3]]].map(func(q): return [c + (q[0] - c) * q[1], q[2]])
-			for o in ([0, 2, 1, 1, 2, 3] if north else [0, 1, 2, 1, 3, 2]):
-				var p: Vector2 = l[o][0]
-				leaf.set_smooth_group(-1)
-				leaf.add_vertex(Vector3(mid + p.x, float(e.z) + p.y, line + l[o][1]) if north else Vector3(line + l[o][1], float(e.z) + p.y, mid + p.x))
-	leaf.generate_normals()
-	var n := MeshInstance3D.new()
-	n.mesh = leaf.commit()
-	var grey := StandardMaterial3D.new()
-	grey.albedo_color = Color(0.56, 0.60, 0.56)
-	grey.roughness = 0.9
-	grey.cull_mode = BaseMaterial3D.CULL_DISABLED
-	n.material_override = grey
-	cave.root.add_child(n)
-	n.position = g._at(0, 0, 0)
-	var ring := MeshInstance3D.new()
-	var t := TorusMesh.new()
-	t.inner_radius = 1.7
-	t.outer_radius = 2.6
-	t.rings = 20
-	t.ring_segments = 8
-	ring.mesh = t
-	var iron := StandardMaterial3D.new()
-	iron.albedo_color = Color(0.10, 0.11, 0.12)
-	iron.metallic = 0.5
-	iron.roughness = 0.5
-	ring.material_override = iron
-	cave.root.add_child(ring)
-	ring.position = g._at(mid + half * 0.25, line + 3.6, float(e.z) + 20.0) if north else g._at(line + 3.6, mid + half * 0.25, float(e.z) + 20.0)
-	var eye := MeshInstance3D.new()          # the dark hole near its top
-	var hole := SphereMesh.new()
-	hole.radius = 1.9
-	hole.height = 5.2
-	eye.mesh = hole
-	eye.material_override = _jamb()
-	cave.root.add_child(eye)
-	eye.position = g._at(mid, line + 2.4, float(e.z) + 32.0) if north else g._at(line + 2.4, mid, float(e.z) + 32.0)
-	ring.rotation_degrees = Vector3(90, 0, 0) if north else Vector3(0, 0, 90)
+	var door: Node3D = g._model(g.assets_base, {"file": "kazalt_door/Door_Kazalt_%s.glb" % ("N" if north else "W")})      # recipes/kazalt_door.py
+	if door == null: return
+	cave.root.add_child(door)
+	door.position = g._at(mid, line + 1.0, float(e.z)) if north else g._at(line + 1.0, mid, float(e.z))
+	door.rotation_degrees.y = 0.0 if north else 90.0
