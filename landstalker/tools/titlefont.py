@@ -10,7 +10,7 @@ of lang/ko.json ('노르 왕의 보물', Noto Sans CJK KR Bold 17 px, KO17), ja 
 lines 113..132 from x 155) drawn with Noto Serif CJK JP Medium 21 px (SIL OFL), stored below as JA21."""
 import sys
 
-TEXT = {"de": "DIE SCHÄTZE VON KÖNIG NOLO", "fr": "LE TRÉSOR DU ROI NOLE", "es": "LOS TESOROS DEL REY NOLE", "it": "I TESORI DI RE NOLE",   # es / it: our own titles (LK_LGES v1)
+TEXT = {"de": "DIE SCHÄTZE VON KÖNIG NOLO", "fr": "LE TRÉSOR DU ROI NOLE", "es": "LOS TESOROS DEL REY NOLE", "it": "I TESORI DI RE NOLE", "pt": "OS TESOUROS DO REI NOLE",   # es / it / pt: our own titles (LK_LGES v1, LK_LGPT v1)
         "ru": "СОКРОВИЩА КОРОЛЯ НОУЛА", "uk": "СКАРБИ КОРОЛЯ НОУЛА",   # LK_TSCYR v1: King Nole = Ноул as in lang/ru.json / uk.json
         "ko": "노르 왕의 보물", "ja": "皇帝の財宝"}
 H, TOP = 20, 3   # map height, rows above the letter body (accents, umlaut dots)

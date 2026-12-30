@@ -153,7 +153,7 @@ static int lk_chr(char c) {   /* the game's CHR enum (US) */
     if (c == '%') return 0x4B;
     if (c == '(') return 0x4E;
     if (c == ')') return 0x4F;
-    { unsigned char u = (unsigned char)c; if (u >= 0x80 && u <= 0x86) return ((const int[]){ 0x6C, 0x6D, 0x6E, 0x71, 0x72, 0x73, 0x74 })[u - 0x80]; }   /* ä ö ü ß Ä Ö Ü: the extra glyph codes of the language file (tools/langbuild.py UI_BYTES) */
+    { unsigned char u = (unsigned char)c; if (u >= 0x80 && u <= 0x8B) return ((const int[]){ 0x6C, 0x6D, 0x6E, 0x71, 0x72, 0x73, 0x74, 0x75, 0x76, 0x56, 0x57, 0x58 })[u - 0x80]; }   /* ä ö ü ß Ä Ö Ü: the extra glyph codes of the language file (tools/langbuild.py UI_BYTES) */
     return 0;
 }
 static void lk_call(uint32_t a) { func_table_jsr(a, 0x0248B2u); }

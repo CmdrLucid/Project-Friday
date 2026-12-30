@@ -80,7 +80,7 @@ Non-commercial, open source, a hobby project. Not affiliated with Sega or Climax
 **Keybindings:** every action remappable (controller + keyboard, incl. directions); one row switches to W A S D.
 
 **Language / Region**
-- **Language** - English, **Deutsch** (original German names), **English (JP)** (Japanese-original tone), Francais, Español, Italiano, Russian, Ukrainian, Korean, **Japanese** (needs the Japanese ROM, see [Download and start](#download-and-start)); translations made with Claude, corrections welcome
+- **Language** - English, **Deutsch** (original German names), **English (JP)** (Japanese-original tone), Francais, Español, Italiano, Português (Brazilian), Russian, Ukrainian, Korean, **Japanese** (needs the Japanese ROM, see [Download and start](#download-and-start)); translations made with Claude, corrections welcome
 - **Mod Workshop** (Options > Mods) - own texts, names and music (`.ogg` / `.mp3`) in-game; [MOD_WORKSHOP.md](MOD_WORKSHOP.md)
 - **Names** - localized or Japanese originals (Ryle for Nigel, ...)
 - **Items** - the four items that differ in the Japanese original (needs the Japanese ROM)

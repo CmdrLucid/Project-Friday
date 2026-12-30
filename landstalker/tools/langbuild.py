@@ -110,7 +110,15 @@ IT_SET = {"à": ("a", "grave"), "è": ("e", "grave"), "é": ("e", "acute"), "ì"
 FR_MARK["tilde"] = [0x6800, 0xB000]; FR_MENU["tilde"] = [0x34, 0x58]
 FR_MARK_I.update({"acute": [0x2000, 0x4000], "grave": [0x8000, 0x4000]})
 FR_MARK_CAP["tilde"] = 0x7800
-ACCENTS = {"fr": (EXTRA_FR, UI_BYTES_FR, FR_SET), "es": (EXTRA_ES, UI_BYTES_ES, ES_SET), "it": (EXTRA_IT, UI_BYTES_IT, IT_SET)}
+# LK_LGPT v1 (Brazilian Portuguese): all twelve lower case accents in our own UI text too: bytes $87..$8B -> codes $75, $76, $56..$58 (patch_options.py lk_chr)
+EXTRA_PT = {"ã": 0x6C, "ç": 0x6D, "á": 0x6E, "é": 0x71, "í": 0x72, "ó": 0x73, "ê": 0x74, "õ": 0x75, "ú": 0x76, "â": 0x56, "ô": 0x57, "à": 0x58,
+            "É": 0x59, "Ã": 0x5A, "Ç": 0x5B, "Á": 0x5C, "Ó": 0x5D, "Ê": 0x5E, "Í": 0x5F}
+UI_BYTES_PT = {"ã": 0x80, "ç": 0x81, "á": 0x82, "é": 0x83, "í": 0x84, "ó": 0x85, "ê": 0x86, "õ": 0x87, "ú": 0x88, "â": 0x89, "ô": 0x8A, "à": 0x8B}
+PT_SET = {"ã": ("a", "tilde"), "ç": ("c", "ced"), "á": ("a", "acute"), "é": ("e", "acute"), "í": ("i", "acute"), "ó": ("o", "acute"), "ê": ("e", "circ"),
+          "õ": ("o", "tilde"), "ú": ("u", "acute"), "â": ("a", "circ"), "ô": ("o", "circ"), "à": ("a", "grave"), "É": ("E", "acute"), "Ã": ("A", "tilde"),
+          "Ç": ("C", "ced"), "Á": ("A", "acute"), "Ó": ("O", "acute"), "Ê": ("E", "circ"), "Í": ("I", "acute")}
+ACCENTS = {"fr": (EXTRA_FR, UI_BYTES_FR, FR_SET), "es": (EXTRA_ES, UI_BYTES_ES, ES_SET), "it": (EXTRA_IT, UI_BYTES_IT, IT_SET),
+           "pt": (EXTRA_PT, UI_BYTES_PT, PT_SET)}
 
 
 def make_glyphs_fr(rom, cset=None, extra=None):
@@ -260,7 +268,7 @@ def menu8(rom, ch):
 
 def ko_codes(lang, extra=()):
     import re
-    cyr = lang.get("meta", {}).get("code", "")[:2] in ("ru", "uk")   # LK_LGCYR v1: codes $80..$86 are our UI text's accent bytes (patch_options.py lk_chr): not for Cyrillic letters (gap in the help line)
+    cyr = lang.get("meta", {}).get("code", "")[:2] in ("ru", "uk")   # LK_LGCYR v1: codes $80..$8B are our UI text's accent bytes (patch_options.py lk_chr): not for Cyrillic letters (gap in the help line)
     hang = lambda t: [c for c in re.sub(r"\{[^}]*\}", "", t) if is_wide(c)]   # LK_LGCYR v1: Hangul or Cyrillic
     first, rest = [], []
     for blk in ("names", "item_dialog"):
@@ -276,7 +284,7 @@ def ko_codes(lang, extra=()):
     for t in extra:   # release 2.0: the Friday hints of this language (tools/fridaylang.py)
         for c in hang(t): freq[c] = freq.get(c, 0) + 1
     rest = sorted((c for c in freq if c not in first), key=lambda c: -freq[c])
-    lo, hi, code = [c for c in KO_LO if not (cyr and 0x80 <= c <= 0x86)], list(KO_HI), {}
+    lo, hi, code = [c for c in KO_LO if not (cyr and 0x80 <= c <= 0x8B)], list(KO_HI), {}
     for c in first + rest: code[c] = (lo or hi).pop(0)
     code[QUIET] = (lo or hi).pop(0)   # LK_LGQCOLON v1
     return code
@@ -369,7 +377,7 @@ def build_one(rom, en, lang_path, out_path, variant="local"):
         if "{=" in v: v = resolve(v, nm_tab, base, variant)
         try: vb = bytes(UI_BYTES.get(c) or ord(c) for c in v); kb = k.encode("ascii")
         except (ValueError, UnicodeEncodeError): dropped.append(("ui_text:" + k, "unsupported character")); continue
-        if any(c > 0x86 or (c > 0x7E and c < 0x80) for c in vb) or len(kb) > 255 or len(vb) > 255: dropped.append(("ui_text:" + k, "unsupported character")); continue
+        if any(c > 0x8B or (c > 0x7E and c < 0x80) for c in vb) or len(kb) > 255 or len(vb) > 255: dropped.append(("ui_text:" + k, "unsupported character")); continue
         texts.append(bytes([len(kb), len(vb)]) + kb + vb)
     glyphs = {} if ko else (make_glyphs_fr(rom, ACCENTS[base][2], ACCENTS[base][0]) if fr else make_glyphs(rom))
     ver = 2
