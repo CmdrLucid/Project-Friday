@@ -845,7 +845,7 @@ func build(owner_: Node) -> void:
 	if look.get("dry", 0) == 0: _mist()
 	else: _embers()
 	_roof()
-	if int(info.get("dome", 0)) == 1: _dome()
+	if int(info.get("dome", 0)) == 1 and DOME_ON: _dome()
 	_air()
 	_warm_light()
 	for p in info.posts:
@@ -1324,6 +1324,7 @@ void fragment() {
 	SPECULAR = 0.25;
 }
 """
+const DOME_ON := false                 # no dome over the caves any more (user 2026-12-30: 'einfach keine Kuppel mehr bitte'; the stairs up ran into its rock, the original shows black beyond the walls); the ways out (_ways_out) stay
 const DOME_BACK := 118.0               # so far behind the room (north, west) and before it (south, east) the rock of the dome stands
 const DOME_FRONT := 42.0             # near, so the way to the hole is as short as the tongue of floor in the drawing (user 2026-12-29: too long at 74)
 const DOME_EDGE := 10.0              # how square it is: at 4 its corners cut off those of a room
