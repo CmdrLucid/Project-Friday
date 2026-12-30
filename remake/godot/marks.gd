@@ -27,6 +27,7 @@ func start(owner_) -> void:
 				if m.has_meta("vault"): continue      # the beams of our own vault are no part of a gate
 				var f := _cut(m, doors, key[0])
 				if f: frames.append(f)
+		elif g.cave != null and int(g.cave.info.get("dark", 0)) == 1: pass      # as in the original: a dark opening in the wall, nowhere a built arch, not even round a grate (user 2026-12-30: 'Steinboegen sind eine alte Entscheidung, weg damit')
 		else:
 			for e in doors:
 				var n: Node3D = g._model(g.assets_base, {"file": "door_arches/%s.glb" % ARCHES.get(g.data.style, "Arch_Nole") if not g.data.get("area", "") in ["mine", "labyrinth", "palace", "kazalt", "finale"] else {"finale": "palace_things/Arch_Palace.glb", "kazalt": "labyrinth_things/Arch_Kazalt.glb", "palace": "palace_things/Arch_Palace.glb", "mine": "mine_things/Arch_Mine.glb", "labyrinth": "labyrinth_things/Arch_Labyrinth%s.glb" % ("_Hot" if int(g.data.get("hot", 0)) else "")}[g.data.area]})

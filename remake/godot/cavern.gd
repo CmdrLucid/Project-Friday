@@ -98,7 +98,7 @@ static func cut_floor(n: Node3D, room: int, assets: String, more: Array = []) ->
 					keep.append(ix[t])
 					keep.append(ix[t + 1])
 					keep.append(ix[t + 2])
-				if keep.is_empty(): continue
+				if keep.is_empty(): keep = PackedInt32Array([0, 0, 0])      # an empty piece keeps its place: else the stuffs behind it moved up by one (167: the water lay on the pale stones, the river was flat, 2026-12-30)
 				var back := rel.affine_inverse()
 				var own: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 				for j in v.size():               # stones that reach over the line end at it
@@ -150,7 +150,7 @@ func hang(n: Node3D) -> void:
 						if stone == null: stone = m.mesh.surface_get_material(i)
 						continue
 					keep.append_array([ix[t], ix[t + 1], ix[t + 2]])
-				if keep.is_empty(): continue
+				if keep.is_empty(): keep = PackedInt32Array([0, 0, 0])      # an empty piece keeps its place: else the stuffs behind it moved up by one (167: the water lay on the pale stones, the river was flat, 2026-12-30)
 				arr[Mesh.ARRAY_INDEX] = keep
 				out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 				out.surface_set_material(out.get_surface_count() - 1, m.mesh.surface_get_material(i))
@@ -839,7 +839,9 @@ func build(owner_: Node) -> void:
 	for q in info.get("next", []): _neighbour(q)
 	for q in info.get("mouths", []) if int(info.get("dark", 0)) == 0 else []: if _way_of(q) == null: _mouth(q)      # their dark openings belonged to the rock at the doors
 	for q in info.get("screens", []) if int(info.get("dark", 0)) == 0 else []: if not _instead(q): _screen(q)      # as in the original no rock before the ways out
-	if int(info.get("dark", 0)) == 1: _tongues()
+	if int(info.get("dark", 0)) == 1:
+		_tongues()
+		_close_sides()
 	if int(info.get("dome", 0)) == 1 and int(info.get("dark", 0)) == 0: _ways_out()      # as in the original no rock with a ragged hole at the doors (user 2026-12-30, circled at 382 / 737): the doors are the openings of the drawn walls
 	if info.get("slabs", []).any(func(q): return int(q[3]) == 0): _slabs()      # else they belong to the floor of a room (its cells in rooms/dun<N>.json): the same stones with their cut edges (user 2026-12-27)
 	_skirts()
@@ -1094,7 +1096,7 @@ func _fall(q: Dictionary) -> void:
 	n.position = g._at(q.x, q.y, info.lake)
 	n.rotation_degrees.y = q.yaw
 	n.scale = Vector3(q.size, (q.top - info.lake) / 338.0, q.size)
-	falls.append([n, Vector2(q.x, q.y)])
+	if not q.has("stays"): falls.append([n, Vector2(q.x, q.y)])
 	var l := OmniLight3D.new()         # its foot shines
 	l.light_color = Color(0.45, 0.90, 0.95)
 	l.light_energy = 1.3
@@ -1356,13 +1358,13 @@ func _instead(q: Dictionary) -> bool:   # a rock with a way through it that is n
 	if int(info.get("dome", 0)) != 1 or not q.has("lump"): return false
 	return q.holes.any(func(w): return _level_ways().any(func(e): return str(e.side) == str(q.side) and absf((e.at[0] if q.side in ["N", "S"] else e.at[1]) - w[0]) < 20.0 and absf(float(e.z) - float(w[2])) < 4.0))
 func arch_gone(e: Dictionary) -> bool: return no_arch.has("%s %s %s" % [e.side, e.at[0], e.at[1]])
-const BROOK_ENDS := {167: 0.0, 168: 16.0, 169: 0.0}      # the brook falls over the edge there, as drawn: no piece of floor; so far beside the middle of the door
-const OPEN_SIDES := {161: [[288.0, 176.0, 320.0, 176.0, 144.0]]}      # floor models without a side there (x, y to x, y, top; their wall was a piece the cave replaced): one saw under the floor
+const BROOK_ENDS := {167: [592.0, 152.0], 168: [784.0, 152.0], 169: [784.0, 152.0]}      # the brook falls over the edge there, as drawn: no piece of floor; the edge and the middle of the brook (three cells wide)
+const OPEN_SIDES := {161: [[319.0, 176.0, 319.0, 222.0, 144.0, 60.0]]}      # floor models without a side there (x, y to x, y, top; their wall was a piece the cave replaced): one saw under the floor
 func _close_sides() -> void:
 	for q in OPEN_SIDES.get(int(g.number), []):
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		_both_uv(st, [Vector3(q[0], q[1], q[4]), Vector3(q[2], q[3], q[4]), Vector3(q[2], q[3], q[4] - 230.0), Vector3(q[0], q[1], q[4] - 230.0)], Vector3.BACK if q[1] == q[3] else Vector3.RIGHT, true, [1.0, 1.0])
+		_both_uv(st, [Vector3(q[0], q[1], q[4]), Vector3(q[2], q[3], q[5]), Vector3(q[2], q[3], q[4] - 230.0), Vector3(q[0], q[1], q[4] - 230.0)], Vector3.BACK if q[1] == q[3] else Vector3.RIGHT, true, [1.0, 1.0])
 		st.generate_tangents()
 		var n := MeshInstance3D.new()
 		n.mesh = st.commit()
@@ -1402,7 +1404,8 @@ func _in_a_block(e: Dictionary) -> bool:
 func _house(e: Dictionary) -> bool: return int(g.number) == 737 and int(e.to) in range(740, 750)      # the doors of Kazalt keep their built arch
 func _far_in(e: Dictionary, at: Vector2) -> bool: return e.side in ["S", "E"] and (g.box[3] - at.y if e.side == "S" else g.box[2] - at.x) > FAR_IN
 const FAR_IN := 28.0                   # a door farther from the edge of the room than this lies in the middle of the room (238 up on the ledge): one cell of floor and no more, its long side hid the shaft below
-func _tongues() -> void:                 # as in the original: before every way out in the south and east a tongue of floor one cell long, as wide as the door (user 2026-12-30, 155 beside the classic picture)
+const TONGUE := 32.0                 # two cells: measured in the ROM picture of all 243 ways (lktest/kuppeltreppe/zungen/laenge.py, 2026-12-30; one cell was too short, user)
+func _tongues() -> void:                 # as in the original: before every way out in the south and east a tongue of floor two cells long, as wide as the door (user 2026-12-30, 155 beside the classic picture)
 	for e in _level_ways():
 		if not e.side in ["S", "E"]: continue
 		var ns: bool = e.side == "S"
@@ -1410,7 +1413,10 @@ func _tongues() -> void:                 # as in the original: before every way 
 		var u: float = e.at[0] if ns else e.at[1]
 		var edge: Vector2 = _edge(e)
 		var line: float = edge.y if ns else edge.x
-		_causeway(ns, line, line + 16.0, u, float(e.z), _strip_wide(e, wide))
+		if BROOK_ENDS.has(int(g.number)):      # 167 168 169: the water falls over the edge, as drawn
+			_fall({"x": BROOK_ENDS[int(g.number)][0] + 6.0, "y": BROOK_ENDS[int(g.number)][1], "yaw": 90, "top": float(e.z) + 1.0, "size": 1.5, "stays": true})
+			continue
+		_causeway(ns, line, line + TONGUE, u, float(e.z), _strip_wide(e, wide))
 
 func _ways_out() -> void:
 	_close_sides()
@@ -1436,7 +1442,7 @@ func _ways_out() -> void:
 				_causeway(ns, line, line + 16.0, u, float(e.z), _strip_wide(e, wide), 14.0)
 				continue
 			wall = maxf(wall - 14.0, line + 18.0)
-			if BROOK_ENDS.has(int(g.number)): _fall({"x": line + 2.0, "y": u + BROOK_ENDS[int(g.number)], "yaw": 90, "top": float(e.z) - 1.0, "size": 1.0})
+			if BROOK_ENDS.has(int(g.number)): _fall({"x": BROOK_ENDS[int(g.number)][0] + 6.0, "y": BROOK_ENDS[int(g.number)][1], "yaw": 90, "top": float(e.z) + 1.0, "size": 1.5})
 			else: _causeway(ns, line, wall + 16.0, u, float(e.z), _strip_wide(e, wide))
 			_hole(ns, wall, out, u, float(e.z), wide, false)
 
