@@ -410,7 +410,7 @@ static func _strip(arr: Array, v: PackedVector3Array, ix: PackedInt32Array, d: A
 		if c > 0: long += Vector2(line[c][0] - line[c - 1][0], line[c][1] - line[c - 1][1]).length()
 		line[c][3] = long
 	var ups := []
-	var y: float = d[1] - 200.0
+	var y: float = d[1] - (26.0 if d[6] == 281 else 200.0)      # 281: below the platform one walks
 	while y < top:
 		ups.append(y)
 		y += 4.0 if y > d[1] - 16.0 else 8.0
@@ -577,7 +577,11 @@ static func painted(cave, e: Dictionary, line: float, slab := false) -> void:
 const TOPS := {291: 113.0, 299: 113.0, 309: 113.0, 324: 113.0, 343: 113.0, 353: 113.0}
 # cave of Destel: walls between the floors stood before the way behind them (271: he was not to be seen at all).  In the view of the original a wall may reach just so high that every cell behind it is seen (lktest/kuppeltreppe/zungen/verdeckt2.py)
 const BEFORE := [271, 274, 287, 288, 289]      # not 276 281: their pieces hang between the floors as drawn
+const NEVER := {281: ["WallW2"], 288: ["WallN4"]}      # pieces that stood free in the room; the drawing has none there
 static func lower(n: Node3D, room: int, part: String, cells: Array) -> void:
+	if part in NEVER.get(room, []):
+		for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false): m.mesh = ArrayMesh.new()
+		return
 	if not TOPS.has(room) and not room in BEFORE: return
 	var north := part[4] == "N"
 	var tops := {}
@@ -597,7 +601,7 @@ static func lower(n: Node3D, room: int, part: String, cells: Array) -> void:
 				for q in range(1, 46):
 					var c := Vector2i(col - q, plane - q) if north else Vector2i(plane - q, col - q)
 					if tops.has(c) and tops[c] < 230.0: h = minf(h, tops[c] + 16.0 * q)
-		h = maxf(h, 100.0 if room == 288 else 0.0) + 2.0      # 288: the piece right of the door is drawn so high
+		h += 2.0
 		if h > box.end.y: continue
 		var out := ArrayMesh.new()
 		for i in m.mesh.get_surface_count():
