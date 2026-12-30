@@ -75,6 +75,8 @@ var cut := ""                         # sword clip in progress (CUTS), "" = swor
 var cut_f := 0.0                      # its pass
 var feel := {"hit": true, "early": true, "step": true, "dodge": true, "run": true, "narrow": true, "shake": true, "rumble": false}      # rumble = the pad shakes too, off by default (user 2026-12-22: not needed, optional)
 var vel := Vector2.ZERO               # units per pass on the map
+var recoil_left := 0                  # forced movement after an enemy hit (training.gd)
+var recoil_step := Vector2.ZERO
 var swing_tick := 0                        # 1..20 for a player stroke, 0 for other actions
 var draw_from := 0.0
 var slash_wish := 0                   # passes a press is still remembered
@@ -611,6 +613,16 @@ func _physics_process(_dt: float) -> void:
 		act = false
 	elif _ill("confused"): mv = -mv          # HandleDirectionalControl: every direction is the opposite one
 	if _ill("cursed"): slash = false         # ProcessActionButton: he cannot draw his sword
+	if recoil_left > 0:
+		if _led() or talk_mode != "":
+			recoil_left = 0
+		else:
+			mv = Vector2.ZERO
+			act = false
+			jump = false
+			slash = false
+			jump_wish = 0
+			slash_wish = 0
 	var call_her := fly_test if testing else (Input.is_key_pressed(KEY_R) or Pad.pressed(JOY_BUTTON_Y))
 	if call_her and not fly_held:
 		_friday_button()
@@ -668,6 +680,10 @@ func _physics_process(_dt: float) -> void:
 			pos.x += over.x
 			pos.y += over.y
 			vel = Vector2(vel.x, 0.0) if over.x == 0.0 else Vector2(0.0, vel.y)
+	if recoil_left > 0:
+		# The last step faces back towards the attacker. Use the same walls,
+		# ledges and occupants as walking, without acceleration or coasting.
+		vel = -recoil_step if recoil_left == 1 else recoil_step
 	if vel.length() > 0.001:
 		if _ground_at(pos.x + vel.x, pos.y, pos.z, airborne) != null and _npc_at(pos.x + vel.x, pos.y, pos.z, {}) == null:
 			pos.x += vel.x
@@ -679,6 +695,9 @@ func _physics_process(_dt: float) -> void:
 		else:
 			if absf(vel.y) > SPEED and _ground_at(pos.x, pos.y + vel.y * 0.4, pos.z, airborne) != null and _npc_at(pos.x, pos.y + vel.y * 0.4, pos.z, {}) == null: pos.y += vel.y * 0.4
 			vel.y = 0.0
+	if recoil_left > 0:
+		recoil_left -= 1
+		vel = Vector2.ZERO
 	if moving:
 		facing = atan2(d.x, d.y)
 	var g = _ground_at(pos.x, pos.y, pos.z, true)

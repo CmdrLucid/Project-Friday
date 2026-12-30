@@ -17,6 +17,10 @@ const DEFENCE := {   # of every enemy that can be hurt (EnemyStats $01B6F0, thir
 const PLACES := [[60, 10, 6], [60, 8, 12], [60, 15, 14], [61, 13, 9], [61, 18, 5], [62, 7, 9]]
 const HEARTS := 4
 const SAFE := 63
+# Ordinary nonlethal sword hits in the original (behaviours 10..13).
+# Nigel's damage playback adds one more step out and one back.
+const RECOIL_STEPS := 16
+const RECOIL_SPEED := 2.0
 const CAVE := Rect2(419, 138, 40, 44)
 const START := Vector2(431, 160)      # in the cave mouth
 const LENGTH := {"Stand": 96, "Walk": 44, "Wobble": 64, "Jump": 68, "Hit": 34, "Burst": 12}
@@ -30,7 +34,7 @@ var dice := RandomNumberGenerator.new()
 var health := HEARTS * 256
 var safe := 0
 var hurt_f := -1.0
-var hurt_push := Vector2.ZERO
+var hurt_push := Vector2.ZERO         # separate impulses from the floor and traps
 var hurt_tracks := []
 var stroke_id := 0
 var stroke_cut := ""
@@ -497,7 +501,14 @@ func _move_foes() -> void:
 		d.since += 1
 		d.tired -= 1
 		d.f += 1.0
-		if d.push.length() > 0.05:
+		# A thrown object or a scripted move can replace the sword impulse.
+		if d.get("recoil_left", 0) > 0 and not is_equal_approx(d.push.length(), RECOIL_SPEED):
+			d.recoil_left = 0
+		if d.get("recoil_left", 0) > 0:
+			_slide(d, d.push)
+			d.recoil_left -= 1
+			if d.recoil_left == 0: d.push = Vector2.ZERO
+		elif d.push.length() > 0.05:
 			_slide(d, d.push * 0.22)
 			d.push *= 0.78
 		var to := Vector2(pos.x - d.pos.x, pos.y - d.pos.y)
@@ -733,7 +744,11 @@ func _strike() -> void:
 		d.since = 0
 		var away := to.normalized() if to.length() > 1.0 else ahead
 		hits += 1
-		d.push = away * (16.0 if now == "Stab" else 7.0)
+		# Keep scripted boss reactions separate. A killing blow starts the
+		# death animation directly, without a second trip across the floor.
+		var regular: bool = d.get("boss", "") == "" and d.type not in [112, 167]  # Duke, Quake
+		d.recoil_left = 0
+		d.push = Vector2.ZERO if regular else away * (16.0 if now == "Stab" else 7.0)
 		d.face = atan2(-away.x, -away.y)      # the clips Hit and Burst take the blow from the front
 		_play("foe_hit")
 		if testing:
@@ -742,7 +757,11 @@ func _strike() -> void:
 			_fell(d)
 			fallen += 1
 		else:
+			if regular:
+				d.push = ahead * RECOIL_SPEED
+				d.recoil_left = RECOIL_STEPS
 			_act(d, "Hit")
+			if d.push == Vector2.ZERO or d.act != "Hit": d.recoil_left = 0
 		if feel.hit:                      # seen during the freeze: struck shape, flash, sparks
 			if now == "Stab":
 				d.stop = true
@@ -873,7 +892,20 @@ func _hurt(d: Dictionary) -> bool:
 		if dice.randi_range(0, 2 - k) == 0: journey.erase("paralysed")
 	safe = SAFE
 	hurt_f = 0.0
-	hurt_push = Vector2(pos.x - d.pos.x, pos.y - d.pos.y).normalized() * 16.0
+	var away := Vector2(pos.x - d.pos.x, pos.y - d.pos.y).normalized()
+	if d.get("kind", "") == "thing" or not rail.is_empty():
+		hurt_push = away * 16.0
+	elif health > 0:
+		if away == Vector2.ZERO: away = -Vector2(sin(facing), cos(facing))
+		recoil_step = away * RECOIL_SPEED
+		recoil_left = RECOIL_STEPS + 2
+		hurt_push = Vector2.ZERO
+		vel = Vector2.ZERO
+		step_len = 0.0
+		flip_f = -1.0
+		evade_f = -1.0
+		stab_f = -1.0
+		facing = atan2(-away.x, -away.y)
 	_play("hurt")
 	if feel.hit and d.has("since"):
 		d.stop = true
@@ -898,6 +930,7 @@ func _goes_down() -> void:
 	her_t0 = -1
 	hurt_f = -1.0
 	hurt_push = Vector2.ZERO
+	recoil_left = 0
 	vel = Vector2.ZERO
 	cut = ""
 	held = true

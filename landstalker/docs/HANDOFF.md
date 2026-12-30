@@ -73,7 +73,7 @@ Done so far: timing model fixed (was ~40 frames ahead of the real core), ref-vs-
 ## 0a868. 2026-12-30 (remake combat, dev 2497d4c4 base, scripted Deck tests and pictures)
 - User found attacks slow and wanted the original jump attack and strength, a sidestep and a better running jump. Replaced the three-hit chain and aerial dive with a repeatable full cut. Ground and air share a 20-pass clock. Jump and X work in either order or together. B sideways while locked now steps aside. Backflip and stab remain.
 - Reference processor and Classic measurements plus Godot tests in DEBUGGING under "Sword and jump timing". Both ground and air starts killed a white slime in two hits at four hearts. The user confirmed that the strikes now feel immediate.
-- Follow-up on 260ebf8d. After a slash or stab keep the sword out for two seconds. At the user’s request the sword arm now relaxes when unlocked. Reviewed three angles in Godot. Scripted checks passed for repeated cuts, running, jumping, timeout, interruption and lock release. The user has yet to judge the delay.
+- Follow-up on 260ebf8d. After a slash or stab keep the sword out for two seconds. At the user’s request the sword arm now relaxes when unlocked. Reviewed three angles in Godot. Scripted checks passed for repeated cuts, running, jumping, timeout, interruption and lock release. The user has yet to judge the delay. Follow-up on 38ebc9e4. Ordinary enemies and Nigel now recoil two cells on clear ground, checked on both training maps. Reach compared only, see DEBUGGING.
 
 ## 0a867. 2026-12-29 part 8 (Deck, REMAKE): WAYS OUT OF THE CAVES AS IN THE ORIGINAL; robot + pictures, NOT played
 - User: gates stood free without a wall behind; 'eher so wie die Raumuebergaenge im Original'. In the 272 domed caves a way out is now a ragged hole in the rock (`cavern.gd` `_ways_out`, `_hole`); arches stay only where a gate, key door, golem or block shuts the door (`_leaf`), with the wall right behind.
@@ -1661,7 +1661,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
-- **2026-12-30 (0a868, remake)** User confirmed the attack response. Lowered sword arm between unlocked attacks tested by script and in pictures.
+- **2026-12-30 (0a868, remake)** User confirmed the attack response. Lowered sword arm between unlocked attacks tested by script and in pictures. Two-cell recoil tested by script.
 - **2026-12-29 (0a859 .. 0a861, dev after 13c6b2e5, classic, room editor):** scenes: fade, sounds, skipping, jump, feelings, several walk at once, yes / no questions, start by switches; bug test of the whole scene part; the freeze between own rooms with different music (also in v2.3.0) mended. Scripted runs and pictures only, the user has NOT built or played a scene yet; sound, feel and Windows open.
 - **2026-12-28 (0a858, remake figures)** Pockets, the priest and the male dwarf are installed. Renders approved, imports checked headless, in-game appearance still to be confirmed.
 - **2026-12-28 (0a856, dev after 002a3c0d)** The user approved the new Lara and Nigel portraits. Installed and tested headless. No gameplay confirmation yet. Classic build unchanged.
@@ -1902,7 +1902,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
 - **Remake art (2026-12-20, dev 3a60c6db base, 0a750).** Review `~/.landstalker_remake/assets/massan_child/Gehen.gif` and `Groesse.png` with the user before starting another model. The two adult female colours are sufficient. Keep editor playtesting separate.
--563. **Remake combat (0a868).** Try X twice with a short gap while unlocked. Check the relaxed sword arm and the running landing.
+-563. **Remake combat (0a868).** Try X twice with a short gap while unlocked. Check the relaxed sword arm, running landing and recoil. Review orc reach before retuning it.
 -562. **NEXT remake, ways out of the caves (0a867; the user wants the rest next time):** (1) look at the about 200 front ways not seen yet: list `ganz.txt` + `ganz.sh` in `~/Project-Friday-Test/lktest/uebergang` (243 ways, one picture each, run it in the background, sheet with PIL), against the ROM picture where something looks odd; (2) ask him whether the built dungeons (swamp shrine, crypt, Mir's tower, palace: `keep`) get walls behind their free standing gates in the south and east too, or none at all; (3) doors 201 > 202 and 339 > 340: the robot gets stuck (same before the change), play them by hand: is it the robot or the room; (4) the fall at the end of the brook in 167 .. 169 is mostly hidden by the rock. His verdict on domes, holes, arrows and firs by playing is still missing.
 -561. **NEXT remake (0a866): the user plays with the camera of the original (Freecam off) and says whether angle, distance and zoom (L1 / R1, not tried on the real buttons yet) are right; look at the big bosses with it. Tools: `~/Project-Friday-Test/lktest/kamera` (bild.sh needs a copy of remake/ beside it, vergleich.py).**
 -560. **Room editor (0a865).** Try Rooms > Actions and resizing a house with the physical Deck controls. Check the visibility of the save icon on the small screen.

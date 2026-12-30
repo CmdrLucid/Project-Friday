@@ -212,6 +212,7 @@ Hold L2 to lock on. Friday hovers over the enemy. While locked, B with the stick
 
 ## Fight feel (2026-12-22, `feel` in `massan.gd`, user: 'feels much better')
 The following settings describe the 2026-12-30 revision.
+- On open ground a surviving ordinary enemy slides 16 steps of 2 units along the attack. This includes orcs and applies to cuts and stabs. Nigel takes 17 steps away from an enemy and one back toward it, with movement and new attacks suspended until the last step. Walls and other actors can shorten the trip. The hit pauses below are separate. Bosses, traps and ladder hits retain their individual reactions.
 - `hit` holds the target for two passes and keeps sparks, flash and camera feedback. The player keeps moving through a normal hit. Stab and incoming blows retain their pause.
 - `early` remembers a sword press for seven passes, a jump for eight and a dodge for twelve. Holding X does not auto-repeat.
 - `step` allows a ground stroke to close up to eight units towards the locked target.

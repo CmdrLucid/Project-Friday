@@ -572,6 +572,9 @@ func _update_dodge() -> void:
 	if held and not dodge_held:
 		flip_wish = 12 if feel.early else 9
 	dodge_held = held
+	if recoil_left > 0:
+		flip_wish = 0
+		return
 	flip_wish = maxi(0, flip_wish - 1)
 	flip_rest = maxi(0, flip_rest - 1)
 	if flip_f >= 0.0:

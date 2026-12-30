@@ -187,8 +187,6 @@ func _act(d: Dictionary, what: String) -> void:
 	d.f = 0.0
 	if what == "Stand":
 		d.wait = dice.randi_range(2, 8) if d.chase else dice.randi_range(60, 110)
-	if what in ["Hit", "Fall"]:
-		d.push *= 0.4                     # heavy: a blow moves him less than a slime
 
 func _fell(d: Dictionary) -> void:
 	if d.kind != "orc":
