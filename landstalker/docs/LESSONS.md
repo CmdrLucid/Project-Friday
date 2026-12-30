@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1221
-  - 925 entries, newest at the END; the last 12: 1209 (2026-12-30, remake) If the opening of a door d...; 1210 (2026-12-30, remake) The form of a door is not...; 1211 (2026-12-30, remake) A picture run that 'hangs'...; 1212 (2026-12-30, remake) Two sessions built the dro...; 1213 (2026-12-30, remake) Absolute heights in a prog...; 1214 (2026-12-30, remake) A scene action missing in...; 1215 (2026-12-30, remake) Before modelling a piece o...; 1216 (2026-12-30, remake) The picture slot (slot.py)...; 1217 (2026-12-30, remake) Before a cell of a room fi...; 1218 (2026-12-30, remake) Nigel's shoulder turns abo...; 1219 (2026-12-30, remake) A picture run that waits f...; 1220 (2026-12-30, remake) The robot's act calls _try...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1223
+  - 927 entries, newest at the END; the last 12: 1211 (2026-12-30, remake) A picture run that 'hangs'...; 1212 (2026-12-30, remake) Two sessions built the dro...; 1213 (2026-12-30, remake) Absolute heights in a prog...; 1214 (2026-12-30, remake) A scene action missing in...; 1215 (2026-12-30, remake) Before modelling a piece o...; 1216 (2026-12-30, remake) The picture slot (slot.py)...; 1217 (2026-12-30, remake) Before a cell of a room fi...; 1218 (2026-12-30, remake) Nigel's shoulder turns abo...; 1219 (2026-12-30, remake) A picture run that waits f...; 1220 (2026-12-30, remake) The robot's act calls _try...; 1221 (2026-12-30, remake) Enemies that share one sta...; 1222 (2026-12-30, remake) A surface name with 'dark'...
 
 <!-- /TOC -->
 
@@ -1218,3 +1218,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-30, remake) Nigel's shoulder turns about another point of the sleeve with the arm raised than with the arm down; whoever computes an arm uses arms.gd (`hold` / `solve`), never the origin of the bone or the place another clip left it at. And his skeleton is 0.93 wide in x (Proportions): calculate below that bone.
 - (2026-12-30, remake) A picture run that waits for the slot longer than its own timeout leaves the OLD picture: delete the target first, and an empty list of faults counts only if the run printed its frames.
 - (2026-12-30, remake) The robot's `act` calls _try_talk itself; the real button first asks _person_ahead whether X means talk or sword. A scene that starts from _try_talk alone works in every robot run and never for the player (84, 414). Whoever gets words only in _try_talk needs a _person_ahead too.
+- (2026-12-30, remake) Enemies that share one start place in the ROM (ghosts of a heap) come one after the other there, because a sprite only appears where nothing stands. Put into the room all at once they block each other for ever.
+- (2026-12-30, remake) A surface name with 'dark' may be a real wall in the shade (th_dark). Name the backgrounds one by one, never by a pattern, and look at every room style after such a filter.
