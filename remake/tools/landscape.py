@@ -514,7 +514,10 @@ def main(name, PART_=None):
             if not wall[c]:
                 if k == "shrub" and lawn(X, Y): single.add(q); taken.add(q); plants[k].append([round(X, 1), round(Y, 1), 0, round(i[4]), round(size, 2), 2])
                 continue
-            if k == "pine" and n in PLANTED and (int(i[1] // 16), int(i[2] // 16)) in C[n]: taken.add(q); plants[k].append([q[0] * 16 + 8, q[1] * 16 + 8, 0, rnd.randint(0, 359), 1.0, 2]); continue
+            if k == "pine" and n in PLANTED and (int(i[1] // 16), int(i[2] // 16)) in C[n]:
+                filler = not any(0 <= c[0] + a < H and 0 <= c[1] + b < W and known[c[0] + a, c[1] + b] and not wall[c[0] + a, c[1] + b] for a in range(-2, 3) for b in range(-2, 3))      # three cells or more from any way: only there to fill the wood; two of five go (user 2026-12-30: fillers may), for the frame rate with the camera far out; in knight's moves, as every other one left stripes that looked like lanes
+                if filler and (2 * q[0] + q[1]) % 5 in (0, 2) and not any(a <= i[1] // 16 <= e and b <= i[2] // 16 <= f for a, b, e, f in D[n].get("grove", [])): continue
+                taken.add(q); plants[k].append([q[0] * 16 + 8, q[1] * 16 + 8, 0, rnd.randint(0, 359), 1.0, 2]); continue
             if k == "pine" and (n in MAZE or n in DENSE and q not in bushes):
                 deep = not any(0 <= c[0] + a < H and 0 <= c[1] + b < W and known[c[0] + a, c[1] + b] and not wall[c[0] + a, c[1] + b] for a in range(-1, 2) for b in range(-1, 2))
                 if deep and not any(a <= i[1] // 16 <= e and b <= i[2] // 16 <= f for a, b, e, f in D[n].get("grove", [])) and rnd.random() < (.60 if (int(i[1] // 16), int(i[2] // 16)) in C[n] else .80): continue      # only the row beside a passage is close; behind it four of ten are enough, between two rooms every fifth (frame rate: 33 instead of 51 pictures with every other one); "grove" [x0, y0, x1, y1] of the room = every one stays (the steps of trees on the hill of 560, seen from all round)
