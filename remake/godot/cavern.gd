@@ -1453,7 +1453,8 @@ func _doors_behind() -> void:            # the doors in the north and west that 
 		if not bare and not int(e.to) in BLOCKS.get(int(g.number), []): continue      # a model of the wall has it
 		var line: float = _edge(e).y if e.side == "N" else _edge(e).x
 		if not bare:
-			Holes.painted(self, e, line)
+			if int(g.number) == 193: Holes.fill(self, e, g.walls["W"].parts[0].get_active_material(0))      # its wall has no model there
+			else: Holes.painted(self, e, line)
 			continue
 		if int(e.to) in UPWARDS.get(int(g.number), []): continue
 		if stuff == null: stuff = _paint(WALL_PIECE)
@@ -1465,7 +1466,7 @@ shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx, shadows_disabled;
 uniform vec3 origin;
 COMMON
-varying vec3 p;
+varying vec3 p ;      // (written so that _paint leaves out before_room: a drawn wall inside the room is never cut away, 252)
 varying vec3 nw;
 void vertex() {
 	lay = vec2(-9999.0);

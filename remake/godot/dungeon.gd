@@ -157,6 +157,7 @@ func _build_training() -> Array:
 		if part == "Floor":
 			if cave != null and not cave.keeps(number, assets_base):
 				Cavern.cut_floor(n, number, assets_base, cave.own_cuts(self))
+				if int(Cavern._book(Cavern.file_of(number, assets_base)).get("dark", 0)) == 1: preload("res://holes.gd").no_ring(n, number)
 				cave.hang(n)
 			if cave != null and cave.keeps(number, assets_base):
 				cave.prepare(self)
@@ -175,10 +176,11 @@ func _build_training() -> Array:
 				for i in m.mesh.get_surface_count():
 					if m.mesh.surface_get_material(i) != null and m.mesh.surface_get_material(i).resource_name == "mir_vault": m.set_surface_override_material(i, cave.plinth())
 		if cave != null and not cave.keeps(number, assets_base) and part[4] in ["N", "W"] and int(Cavern._book(Cavern.file_of(number, assets_base)).get("dark", 0)) == 1:
+			preload("res://holes.gd").lower(n, number, part, data.cells)
 			preload("res://holes.gd").smooth(n, number, part, data.exits, data.cells)      # round smooth openings as drawn
 			for m in _meshes(n):             # and nothing but black in them
 				for i in m.mesh.get_surface_count():
-					if m.mesh.surface_get_material(i) != null and m.mesh.surface_get_material(i).resource_name.ends_with("_dark"): m.set_surface_override_material(i, _nothing())
+					if m.mesh.surface_get_material(i) != null and m.mesh.surface_get_material(i).resource_name in ["nole_dark", "cave_void"]: m.set_surface_override_material(i, _nothing())
 		var s: String = part[4]
 		walls[part.substr(4)] = {"parts": [], "seen": 1.0, "to": {"N": Vector3(0, 0, 1), "S": Vector3(0, 0, -1), "W": Vector3(1, 0, 0), "E": Vector3(-1, 0, 0)}[s], "at": (_at(box[0], box[1], 0) if s in ["N", "W"] else _at(box[2], box[3], 0)) / CELL}
 		for m in _meshes(n):

@@ -56,6 +56,7 @@ static func smooth(n: Node3D, room: int, part: String, exits: Array, cells: Arra
 	var tops := {}
 	for c in cells: tops[Vector2i(int(c[0]), int(c[1]))] = float(c[2]) * 16.0
 	_clear_way(n, room, part, exits, tops)
+	if TOPS.has(room): exits = exits.filter(func(e): return float(e.z) < TOPS[room] - 4.0)      # the steps in the corner end at the top of the wall
 	var doors := doors_of(room, exits, side, part, tops)
 	if doors.is_empty(): return
 	var no := 0
@@ -240,7 +241,7 @@ static func _cut(mesh: Mesh, rel: Transform3D, doors: Array, north: bool, known 
 		for z in 6:
 			var turn := PI / 2.0 * z / 5.0
 			rings.append([1.0 - sin(turn), face - d[8] * (1.0 - cos(turn)), 0.12 + 0.20 * z / 5.0])
-		for z in range(1, 9): rings.append([0.0, front - DEEPER * z / 8.0, lerpf(0.32, 1.0, smoothstep(0.0, 0.62, z / 8.0))])
+		for z in range(1, 9): rings.append([0.0, front - DEEPER * z / 8.0, lerpf(0.32, 1.0, smoothstep(0.0, 0.62 if d[3] > 12.0 else 0.38, z / 8.0))])
 		var cols := []                     # round the outline: [inner, outer, length so far]
 		var long := 0.0
 		for s in arch.size() - 1:
@@ -325,7 +326,7 @@ static func _grow(arr: Array, v: PackedVector3Array, more: Array) -> PackedVecto
 	assert(v.size() == was + more.size())
 	return v
 
-static func _dark(m: Material) -> bool: return m != null and (m.resource_name.contains("dark") or m.resource_name.contains("void"))
+static func _dark(m: Material) -> bool: return m != null and (m.resource_name in ["nole_dark", "cave_dark", "mir_dark", "passage_dark"] or m.resource_name.contains("void"))      # th_dark is a wall
 static var jamb: StandardMaterial3D
 static func _jamb() -> Material:
 	if jamb == null:
@@ -570,3 +571,62 @@ static func painted(cave, e: Dictionary, line: float, slab := false) -> void:
 	cave.root.add_child(door)
 	door.position = g._at(mid, line + 1.0, float(e.z)) if north else g._at(line + 1.0, mid, float(e.z))
 	door.rotation_degrees.y = 0.0 if north else 90.0
+
+# ---- walls no higher than drawn ----------------------------------------------------------------------------------------------------------------------------------------------------------
+# rooms whose steps in the corner lead up over the wall (an arrow in the drawing): it ends at the top step, black above; our models went on 56 higher for an opening the original has not
+const TOPS := {291: 113.0, 299: 113.0, 309: 113.0, 324: 113.0, 343: 113.0, 353: 113.0}
+# cave of Destel: walls between the floors stood before the way behind them (271: he was not to be seen at all).  In the view of the original a wall may reach just so high that every cell behind it is seen (lktest/kuppeltreppe/zungen/verdeckt2.py)
+const BEFORE := [271, 274, 287, 288, 289]      # not 276 281: their pieces hang between the floors as drawn
+static func lower(n: Node3D, room: int, part: String, cells: Array) -> void:
+	if not TOPS.has(room) and not room in BEFORE: return
+	var north := part[4] == "N"
+	var tops := {}
+	for c in cells: tops[Vector2i(int(c[0]), int(c[1]))] = float(c[2]) * 16.0
+	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		var rel := Transform3D.IDENTITY
+		var k: Node = m
+		while k != n and k is Node3D:
+			rel = (k as Node3D).transform * rel
+			k = k.get_parent()
+		var back := rel.affine_inverse()
+		var box: AABB = rel * m.mesh.get_aabb()
+		var plane := int(round(((box.position.z + box.end.z) if north else (box.position.x + box.end.x)) / 32.0))
+		var h: float = TOPS.get(room, 9999.0)      # one height for the whole piece
+		if not TOPS.has(room):
+			for col in range(floori((box.position.x if north else box.position.z) / 16.0), floori((box.end.x if north else box.end.z) / 16.0) + 1):
+				for q in range(1, 46):
+					var c := Vector2i(col - q, plane - q) if north else Vector2i(plane - q, col - q)
+					if tops.has(c) and tops[c] < 230.0: h = minf(h, tops[c] + 16.0 * q)
+		h = maxf(h, 100.0 if room == 288 else 0.0) + 2.0      # 288: the piece right of the door is drawn so high
+		if h > box.end.y: continue
+		var out := ArrayMesh.new()
+		for i in m.mesh.get_surface_count():
+			var arr: Array = m.mesh.surface_get_arrays(i)
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			for j in v.size():
+				var p := rel * v[j]
+				if p.y > h: v[j] = back * Vector3(p.x, h + minf((p.y - h) * 0.03, 3.0), p.z)
+			arr[Mesh.ARRAY_VERTEX] = v
+			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+			out.surface_set_material(out.get_surface_count() - 1, m.mesh.surface_get_material(i))
+		m.mesh = out
+
+# the rings of stones round the two openings in blocks of masonry (180 283) that belonged to the floor model: built arches are gone everywhere
+const RINGS := {180: AABB(Vector3(413.5, 3.0, 261.0), Vector3(11.0, 48.0, 53.0)), 283: AABB(Vector3(254.0, 35.5, 208.0), Vector3(11.0, 48.0, 63.0))}
+static func no_ring(n: Node3D, room: int) -> void:
+	if not RINGS.has(room): return
+	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		var out := ArrayMesh.new()
+		for i in m.mesh.get_surface_count():
+			var arr: Array = m.mesh.surface_get_arrays(i)
+			var mat := m.mesh.surface_get_material(i)
+			if mat != null and mat.resource_name.begins_with("cave_bare"):
+				var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+				var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+				var keep := PackedInt32Array()
+				for t in range(0, ix.size(), 3):
+					if not RINGS[room].has_point((v[ix[t]] + v[ix[t + 1]] + v[ix[t + 2]]) / 3.0): keep.append_array([ix[t], ix[t + 1], ix[t + 2]])
+				arr[Mesh.ARRAY_INDEX] = keep if not keep.is_empty() else PackedInt32Array([0, 0, 0])
+			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+			out.surface_set_material(out.get_surface_count() - 1, mat)
+		m.mesh = out
