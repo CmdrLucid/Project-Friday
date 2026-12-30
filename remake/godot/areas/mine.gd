@@ -5,8 +5,8 @@ extends "res://areas/see.gd"
 const LAVA := 0x29
 const FOREMAN := 31
 const LOOK_MINE := {
-	26: {"pace": 0.75, "from": 30.0, "front": 40.0, "side": 16.0, "high": 32.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.65}, "strikes": [["Attack", 48.0, 80.0, 16.0, 0.012, "leap"], ["Attack", 48.0, 64.0, 16.0, 0.018, "step"], ["Attack", 0.0, 32.0, 14.0, 1.0, ""]]},
-	33: {"pace": 0.75, "from": 20.0, "front": 24.0, "side": 12.0, "high": 20.0, "notice": 170.0, "see": [160.0, 160.0, 160.0], "rate": {"Attack": 1.6}, "strikes": [["Attack", 0.0, 22.0, 11.0, 1.0, ""]]}}
+	26: {"pace": 0.75, "from": 30.0, "high": 32.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.65}, "strikes": [["Attack", 48.0, 80.0, 16.0, 0.012, "leap"], ["Attack", 48.0, 64.0, 16.0, 0.018, "step"], ["Attack", 0.0, 32.0, 16.0, 1.0, [["long", 0.6], ["", 1.0]]]]},
+	33: {"pace": 0.75, "from": 20.0, "high": 20.0, "notice": 170.0, "see": [160.0, 160.0, 160.0], "rate": {"Attack": 1.6}, "strikes": [["Attack", 0.0, 22.0, 11.0, 1.0, ""]]}}
 const SAYS := {216: ["0750", "0751", "0752", "0753"], 217: ["0754", "0755", "0756"], 318: ["0757"], 218: ["074F"], 219: ["0758", "0759", "075A", "075B"], 220: ["075C", "075D"]}      # numbers of the lines only: CSA_00D8 .. 00DC, 013E
 var safe_on := Vector3.INF             # the last firm ground beside the lava
 

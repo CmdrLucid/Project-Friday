@@ -3,35 +3,35 @@ extends "res://orcs.gd"
 # enemies with their values, exits, place on the world map) and recipes/outdoor_ground.py (outdoor_ground/Out<N>.glb); walked on the original height map (rooms/room<N>_cells.json) as Massan.
 # Change of room = the fade of place.gd.  Later without fade (user 2026-12-23: 'jetzt mit Blende, spaeter nahtlos'): data.world is the room's place in cells on one common map.
 # Fights: slimes and orcs of training.gd / orcs.gd; every other enemy (kind "foe") by _move_other below: walks up, winds up, strikes at the pass hit_at of its clip.  They keep to the height they stand on.
-const OTHER := {   # units per pass, distance he strikes from, reach ahead / to the sides, height, sees him from
+const OTHER := {   # units per pass, distance he strikes from, height, sees him from
 	# strikes = the moves of the original's EnemyAI (orcs.gd has what they share): [clip, from, to (units before him), beside, chance per pass there (1 = always), with "" | "step" | "hop"]; rate = how much faster a clip
 	# plays, so that the blow falls as many passes after its beginning as there (15 = 20 here); see = box in which it notices him: before, behind, beside
-	54: {"pace": 0.75, "from": 24.0, "front": 32.0, "side": 15.0, "high": 28.0, "notice": 130.0, "see": [80.0, 48.0, 48.0], "rate": {"Attack": 1.5}, "strikes": MUSHROOM},
-	55: {"pace": 0.75, "from": 24.0, "front": 32.0, "side": 15.0, "high": 28.0, "notice": 130.0, "see": [80.0, 48.0, 48.0], "rate": {"Attack": 1.5}, "strikes": MUSHROOM},      # red (458, 465); there its spores may poison: the remake has no poison yet
-	41: {"pace": 0.75, "from": 30.0, "front": 40.0, "side": 14.0, "high": 30.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.5}, "strikes": SKELETON},
-	8: {"pace": 0.75, "from": 24.0, "front": 34.0, "side": 13.0, "high": 26.0, "notice": 150.0, "see": [80.0, 40.0, 40.0], "rate": {"Attack": 1.5}, "worm": true, "strikes": [["Attack", 24.0, 40.0, 20.0, 0.012, ""], ["Attack", 0.0, 25.0, 13.0, 1.0, ""]]},      # red (463)
-	57: {"pace": 0.75, "from": 38.0, "front": 48.0, "side": 18.0, "high": 40.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.9}, "strikes": GIANT},
-	29: {"pace": 0.75, "from": 32.0, "front": 46.0, "side": 15.0, "high": 34.0, "notice": 220.0, "see": [96.0, 16.0, 48.0], "rate": {"Attack": 1.7}, "strikes": KNIGHT},
-	30: {"pace": 0.75, "from": 32.0, "front": 46.0, "side": 15.0, "high": 34.0, "notice": 220.0, "see": [96.0, 16.0, 48.0], "rate": {"Attack": 1.7}, "strikes": WHITE_KNIGHT},
-	31: {"pace": 0.75, "from": 32.0, "front": 46.0, "side": 15.0, "high": 34.0, "notice": 220.0, "see": [96.0, 16.0, 48.0], "rate": {"Attack": 1.7}, "strikes": WHITE_KNIGHT},      # golden (722)
-	35: {"pace": 0.75, "from": 25.0, "front": 38.0, "side": 17.0, "high": 32.0, "notice": 150.0, "see": [112.0, 48.0, 48.0], "rate": {"Attack": 1.85}, "strikes": MUMMY},
-	36: {"pace": 0.75, "from": 25.0, "front": 38.0, "side": 17.0, "high": 32.0, "notice": 260.0, "see": [112.0, 48.0, 48.0], "rate": {"Attack": 1.85}, "strikes": GREEN_MUMMY},
-	38: {"pace": 0.75, "from": 32.0, "front": 44.0, "side": 14.0, "high": 34.0, "notice": 190.0, "see": [96.0, 48.0, 64.0], "mind": "unicorn", "strikes": []},
-	44: {"pace": 0.75, "from": 32.0, "front": 30.0, "side": 14.0, "high": 28.0, "notice": 190.0, "see": [128.0, 128.0, 128.0], "strikes": MIMIC},
-	149: {"pace": 0.75, "from": 24.0, "front": 32.0, "side": 14.0, "high": 26.0, "notice": 230.0, "see": [96.0, 32.0, 48.0], "rate": {"Attack": 1.45}, "strikes": SPECTRE},
-	7: {"pace": 0.75, "from": 24.0, "front": 34.0, "side": 13.0, "high": 26.0, "notice": 150.0, "see": [80.0, 40.0, 40.0], "rate": {"Attack": 1.5}, "worm": true, "strikes": [["Attack", 24.0, 40.0, 20.0, 0.012, ""], ["Attack", 0.0, 25.0, 13.0, 1.0, ""]]},
+	54: {"pace": 0.75, "from": 24.0, "high": 28.0, "notice": 130.0, "see": [80.0, 48.0, 48.0], "rate": {"Attack": 1.5}, "strikes": MUSHROOM},
+	55: {"pace": 0.75, "from": 24.0, "high": 28.0, "notice": 130.0, "see": [80.0, 48.0, 48.0], "rate": {"Attack": 1.5}, "strikes": MUSHROOM},      # red (458, 465); there its spores may poison: the remake has no poison yet
+	41: {"pace": 0.75, "from": 30.0, "high": 30.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.5}, "strikes": SKELETON},
+	8: {"pace": 0.75, "from": 24.0, "high": 26.0, "notice": 150.0, "see": [80.0, 40.0, 40.0], "rate": {"Attack": 1.5}, "worm": true, "strikes": [["Attack", 24.0, 40.0, 20.0, 0.012, ""], ["Attack", 0.0, 25.0, 13.0, 1.0, ""]]},      # red (463)
+	57: {"pace": 0.75, "from": 38.0, "high": 40.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.9}, "strikes": GIANT},
+	29: {"pace": 0.75, "from": 32.0, "high": 34.0, "notice": 220.0, "see": [96.0, 16.0, 48.0], "rate": {"Attack": 1.7}, "strikes": KNIGHT},
+	30: {"pace": 0.75, "from": 32.0, "high": 34.0, "notice": 220.0, "see": [96.0, 16.0, 48.0], "rate": {"Attack": 1.7}, "strikes": WHITE_KNIGHT},
+	31: {"pace": 0.75, "from": 32.0, "high": 34.0, "notice": 220.0, "see": [96.0, 16.0, 48.0], "rate": {"Attack": 1.7}, "strikes": WHITE_KNIGHT},      # golden (722)
+	35: {"pace": 0.75, "from": 25.0, "high": 32.0, "notice": 150.0, "see": [112.0, 48.0, 48.0], "rate": {"Attack": 1.85}, "strikes": MUMMY},
+	36: {"pace": 0.75, "from": 25.0, "high": 32.0, "notice": 260.0, "see": [112.0, 48.0, 48.0], "rate": {"Attack": 1.85}, "strikes": GREEN_MUMMY},
+	38: {"pace": 0.75, "from": 32.0, "high": 34.0, "notice": 190.0, "see": [96.0, 48.0, 64.0], "mind": "unicorn", "strikes": []},
+	44: {"pace": 0.75, "from": 32.0, "high": 28.0, "notice": 190.0, "see": [128.0, 128.0, 128.0], "strikes": MIMIC},
+	149: {"pace": 0.75, "from": 24.0, "high": 26.0, "notice": 230.0, "see": [96.0, 32.0, 48.0], "rate": {"Attack": 1.45}, "strikes": SPECTRE},
+	7: {"pace": 0.75, "from": 24.0, "high": 26.0, "notice": 150.0, "see": [80.0, 40.0, 40.0], "rate": {"Attack": 1.5}, "worm": true, "strikes": [["Attack", 24.0, 40.0, 20.0, 0.012, ""], ["Attack", 0.0, 25.0, 13.0, 1.0, ""]]},
 	# the woods and the Greenmaze (area ost, 2026-12-26): second kinds of the same families (the AI differs in chances only), lizard, ninja, hooded mage and ghost after EnemyAI_Lizard2, _Ninja1, _Reaper1, _Ghost1
-	56: {"pace": 0.75, "from": 24.0, "front": 32.0, "side": 15.0, "high": 28.0, "notice": 130.0, "see": [80.0, 16.0, 32.0], "rate": {"Attack": 1.5}, "strikes": BLACK_MUSHROOM},
-	42: {"pace": 0.75, "from": 30.0, "front": 40.0, "side": 14.0, "high": 30.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.5}, "strikes": SKELETON},
-	58: {"pace": 0.75, "from": 38.0, "front": 48.0, "side": 18.0, "high": 40.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.9}, "strikes": GIANT},
-	39: {"pace": 0.75, "from": 32.0, "front": 44.0, "side": 14.0, "high": 34.0, "notice": 190.0, "see": [96.0, 48.0, 64.0], "mind": "unicorn", "strikes": []},
-	150: {"pace": 0.75, "from": 24.0, "front": 32.0, "side": 14.0, "high": 26.0, "notice": 230.0, "see": [96.0, 32.0, 48.0], "rate": {"Attack": 1.45}, "strikes": SPECTRE},
-	27: {"pace": 0.75, "from": 30.0, "front": 40.0, "side": 16.0, "high": 32.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.65}, "strikes": LIZARD},
-	23: {"pace": 0.75, "from": 26.0, "front": 34.0, "side": 15.0, "high": 30.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.6}, "strikes": NINJA},
-	136: {"pace": 0.75, "from": 26.0, "front": 32.0, "side": 14.0, "high": 32.0, "notice": 260.0, "see": [256.0, 256.0, 256.0], "rate": {"Attack": 1.5}, "strikes": MAGE},
-	137: {"pace": 0.75, "from": 26.0, "front": 32.0, "side": 14.0, "high": 32.0, "notice": 260.0, "see": [256.0, 256.0, 256.0], "rate": {"Attack": 1.5}, "strikes": MAGE},
-	32: {"pace": 0.75, "from": 20.0, "front": 24.0, "side": 12.0, "high": 20.0, "notice": 170.0, "see": [160.0, 160.0, 160.0], "rate": {"Attack": 1.6}, "strikes": GHOST},
-	143: {"pace": 0.0, "from": 0.0, "front": 0.0, "side": 0.0, "high": 12.0, "notice": 0.0, "see": [0.0, 0.0, 0.0], "strikes": []}}      # the heap of bones the ghosts come out of (areas/out_ost.gd)
+	56: {"pace": 0.75, "from": 24.0, "high": 28.0, "notice": 130.0, "see": [80.0, 16.0, 32.0], "rate": {"Attack": 1.5}, "strikes": BLACK_MUSHROOM},
+	42: {"pace": 0.75, "from": 30.0, "high": 30.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.5}, "strikes": SKELETON},
+	58: {"pace": 0.75, "from": 38.0, "high": 40.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.9}, "strikes": GIANT},
+	39: {"pace": 0.75, "from": 32.0, "high": 34.0, "notice": 190.0, "see": [96.0, 48.0, 64.0], "mind": "unicorn", "strikes": []},
+	150: {"pace": 0.75, "from": 24.0, "high": 26.0, "notice": 230.0, "see": [96.0, 32.0, 48.0], "rate": {"Attack": 1.45}, "strikes": SPECTRE},
+	27: {"pace": 0.75, "from": 30.0, "high": 32.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.65}, "strikes": LIZARD},
+	23: {"pace": 0.75, "from": 26.0, "high": 30.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.6}, "strikes": NINJA},
+	136: {"pace": 0.75, "from": 26.0, "high": 32.0, "notice": 260.0, "see": [256.0, 256.0, 256.0], "rate": {"Attack": 1.5}, "strikes": MAGE},
+	137: {"pace": 0.75, "from": 26.0, "high": 32.0, "notice": 260.0, "see": [256.0, 256.0, 256.0], "rate": {"Attack": 1.5}, "strikes": MAGE},
+	32: {"pace": 0.75, "from": 20.0, "high": 20.0, "notice": 170.0, "see": [160.0, 160.0, 160.0], "rate": {"Attack": 1.6}, "strikes": GHOST},
+	143: {"pace": 0.0, "from": 0.0, "high": 12.0, "notice": 0.0, "see": [0.0, 0.0, 0.0], "strikes": []}}      # the heap of bones the ghosts come out of (areas/out_ost.gd)
 const BLACK_MUSHROOM := [["Spore", 0.0, 32.0, 32.0, 0.037, ""], ["Attack", 48.0, 56.0, 16.0, 0.012, "leap"], ["Attack", 0.0, 25.0, 12.0, 1.0, ""]]
 const LIZARD := [["Attack", 48.0, 80.0, 16.0, 0.018, "leap"], ["Attack", 48.0, 64.0, 16.0, 0.025, "step"], ["Attack", 0.0, 32.0, 14.0, 1.0, [["", 0.5], ["hop", 1.0]]]]
 const NINJA := [["Attack", 56.0, 64.0, 32.0, 0.037, "leap"], ["Flee", 48.0, 56.0, 32.0, 0.012, ""], ["Attack", 0.0, 27.0, 14.0, 1.0, [["step", 0.4], ["", 1.0]]]]
@@ -1641,9 +1641,9 @@ func _slide(d: Dictionary, v: Vector2) -> bool:
 	var y: float = d.pos.y + v.y
 	var z: float = d.pos.z + d.rel
 	var strikes: bool = d.act == "Jump" and d.f > WINDUP
-	if strikes and absf(x - dodge_at.x) < 14.0 and absf(y - dodge_at.y) < 14.0 and z < dodge_at.z + 30.0:
+	if strikes and _slime_contact(x, y, dodge_at, true) and z < dodge_at.z + 30.0:
 		_narrow(d)
-	if absf(x - pos.x) < 14.0 and absf(y - pos.y) < 14.0 and pos.z < z + d.height and z < pos.z + 30.0:
+	if _slime_contact(x, y, pos, strikes) and pos.z < z + d.height and z < pos.z + 30.0:
 		if strikes and _untouchable():
 			_narrow(d)
 		if strikes and _hurt(d):
@@ -1824,12 +1824,11 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 			elif d.get("with", "") == "step" and d.f < at + 4.0: _slide(d, Vector2(sin(d.face), cos(d.face)) * d.look.pace)
 			if d.f == at:
 				if d.act == "Attack":
-					var box := {"back": 0.0, "front": d.look.front, "side": d.look.side}
 					if d.type == 57:
 						_blow(0, 0.035, 0.2, 0.4, 0.1)
-					if dodge_since <= NARROW and _reaches(d, dodge_at, box):
+					if dodge_since <= NARROW and _reaches(d, dodge_at):
 						_narrow(d)
-					if _reaches(d, pos, box):
+					if _reaches(d, pos):
 						if _untouchable():
 							_narrow(d)
 						elif _hurt(d):
@@ -1845,7 +1844,7 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 			if d.f < 6.0: d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.3)
 			if d.f == 7.0: _play("sword")
 			if d.f > 6.0 and d.f <= 26.0 and d.get("with", "") != "still": _slide(d, Vector2(sin(d.face), cos(d.face)) * LUNGE_PACE)
-			if d.f >= 10.0 and d.f <= 28.0: _strikes_him(d, {"back": 0.0, "front": 48.0, "side": 12.0})
+			if d.f >= 10.0 and d.f <= 28.0: _strikes_him(d)
 			if d.f >= d.long.Lunge:
 				_act(d, "Stand")
 				d.wait = dice.randi_range(34, 60) if d.look.get("mind", "") == "unicorn" else dice.randi_range(10, 26)      # the unicorn does it every time: own, a chance to answer
@@ -1954,12 +1953,12 @@ func _hide(d: Dictionary) -> void:           # the worm is under the ground
 const LUNGE_PACE := 1.25
 const SPORES_AT := 20.0
 const EARTH_FIRST := 14.0
-func _strikes_him(d: Dictionary, box: Dictionary) -> void:      # one harm for one move, also when it lasts
+func _strikes_him(d: Dictionary) -> void:      # one harm for one move, also when it lasts
 	if d.done: return
-	if dodge_since <= NARROW and _reaches(d, dodge_at, box):
+	if dodge_since <= NARROW and _reaches(d, dodge_at):
 		d.done = true
 		_narrow(d)
-	elif _reaches(d, pos, box):
+	elif _reaches(d, pos):
 		if _untouchable():
 			d.done = true
 			_narrow(d)
@@ -1971,6 +1970,7 @@ func _begin(d: Dictionary, to: Vector2) -> bool:      # one of its moves, if one
 	var a := _ahead(d, to)
 	for m in d.look.strikes:
 		if not d.long.has(m[0]) and not m[0] in Minds.OWN or _striking() >= AT_ONCE and not m[0] in Minds.FREE or a.x < m[1] or a.x > m[2] or a.y > m[3]: continue
+		if d.type == 133 and m[0] == "Attack" and m[1] == 0.0 and (a.x > 32.0 or a.y > 8.0): continue  # Zak shares giant moves but has a shorter sword
 		if m[4] < 1.0 and m[0] != only_move and dice.randf() >= m[4] * TIME: continue
 		if m[0] in Minds.OWN and not Minds.can(self, d, m[0]): continue
 		var what: String = m[0]
@@ -2048,10 +2048,8 @@ func _as_there(d: Dictionary, to: Vector2) -> bool:      # standing and walking 
 		d.wait = 3
 	return true
 
-func _reaches(d: Dictionary, at: Vector3, box: Dictionary) -> bool:
-	var ahead := Vector2(sin(d.face), cos(d.face))
-	var to := Vector2(at.x - d.pos.x, at.y - d.pos.y)
-	return to.dot(ahead) > box.back and to.dot(ahead) < box.front and absf(to.cross(ahead)) < box.side and at.z < d.floor + 24.0 and at.z > d.floor - 20.0
+func _reaches(d: Dictionary, at: Vector3) -> bool:
+	return at.z < d.floor + 24.0 and at.z > d.floor - 20.0 and _enemy_strike(d, at)
 
 func _show_foe(d: Dictionary, now: float) -> void:
 	if d.kind != "foe":

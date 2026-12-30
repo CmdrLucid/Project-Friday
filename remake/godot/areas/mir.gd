@@ -3,9 +3,9 @@ extends "res://dungeon.gd"
 # The programs of the original run in acts.gd; here is what only this tower has: warp plates, lifts between two rooms, ladders, Mir's voice at the signs and his false walls, the garlic, the chests that are
 # monsters, Miro who looks like Nigel, the priest's goods and the two fights at the top.
 
-var LOOK := {   # as OTHER in route.gd: units per pass, distance he strikes from, reach ahead / to the sides, height, sees him from
-	0: {"pace": 0.75, "from": 34.0, "front": 36.0, "side": 15.0, "high": 32.0, "notice": 999.0},       # Miro
-	124: {"pace": 1.1, "from": 0.0, "front": 0.0, "side": 0.0, "high": 40.0, "notice": 999.0}}         # Mir
+var LOOK := {   # as OTHER in route.gd: units per pass, distance he strikes from, height, sees him from
+	0: {"pace": 0.75, "from": 34.0, "high": 32.0, "notice": 999.0},       # Miro
+	124: {"pace": 1.1, "from": 0.0, "high": 40.0, "notice": 999.0}}         # Mir
 var BOSS := {0: "miro", 124: "mir"}      # type -> whose fight (labyrinth.gd has more)
 func _made(_l: Dictionary) -> Array: return [5.0, 2.0, 7.2, -1.0]      # lib/mirkit.py ladder
 const LIFT_UP := {755: [751, 178.0], 759: [764, 160.0]}      # RoomClimbDestination $00A35A: standing on the lift, higher than the walls (g_RoomMaxHeight): the room above
@@ -689,7 +689,7 @@ func _miro(d: Dictionary, to: Vector2) -> void:
 			d.round = int(d.get("round", 0)) + 1
 			d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.3 if d.f < 6.0 or d.f > 21.0 else 0.05)
 			if d.f == 3.0: _play("sword")
-			if d.f == 7.0: _hits(d, 36.0, 14.0)
+			if d.f == 7.0: _hits(d)
 			if d.round % 75 > 21 and d.f > 16.0 and far > 26.0: d.walking = _step_boss(d, to.normalized() * LOOK[0].pace)
 			if d.f >= 28.0 and safe == 0 and far < 40.0 and d.n > 0: d.f = 0.0
 			if d.f >= 30.0 and d.n <= 0 or d.round >= 225 or far > 90.0 and d.f > 30.0:
@@ -704,9 +704,8 @@ func _miro(d: Dictionary, to: Vector2) -> void:
 				d.back_n = maxi(0, int(d.get("back_n", 0)) - 1)
 	d.pos.z = d.floor
 
-func _hits(d: Dictionary, front: float, side: float) -> void:
-	var b := {"back": -4.0, "front": front, "side": side}
-	if _reaches(d, pos, b):
+func _hits(d: Dictionary) -> void:
+	if _reaches(d, pos):
 		if _untouchable(): _narrow(d)
 		elif _hurt(d): d.tired = 60
 

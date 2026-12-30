@@ -431,7 +431,7 @@ func _add_fighter(base: String, e: Dictionary) -> void:
 	if d.type == 139:                     # 49: one of the four golems of stone can be broken, that opens the gate
 		d.rooted = true
 		d.chase = false
-		d.look = {"pace": 0.0, "from": 0.0, "front": 0.0, "side": 0.0, "high": 0.0, "notice": 0.0}
+		d.look = {"pace": 0.0, "from": 0.0, "high": 0.0, "notice": 0.0}
 	if not e.foe and e.prog.any(func(c): return c[0] == "MakeHostile"):      # he waits for his scene, up under the ceiling or far away
 		d.script = e.prog.duplicate()
 		d.pc = 0

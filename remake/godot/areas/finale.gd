@@ -115,7 +115,7 @@ const END := ["086B", "086C", "086D", "086E", "086F", "0870", "0871", "0872", "0
 const OF_THEM := {"Nole": ["085F", "0860", "0861", "0862"], "Duke": ["0863", "0864", "0865", "0866", "0867", "0868", "0869", "086A"], "Nigel": ["0870", "0872", "0876", "0877", "0878", "087B"], "Friday": ["086B", "086C", "086D", "086E", "086F", "0871", "0873", "0874", "0875", "0879", "087A", "087C"]}
 func _init() -> void:
 	super()
-	LOOK.merge({165: {"pace": 0.75, "from": 0.0, "front": 42.0, "side": 17.0, "high": 49.0, "notice": 999.0}, 162: {"pace": 0.0, "from": 0.0, "front": 0.0, "side": 0.0, "high": 40.0, "notice": 999.0}}, true)
+	LOOK.merge({165: {"pace": 0.75, "from": 0.0, "high": 49.0, "notice": 999.0}, 162: {"pace": 0.0, "from": 0.0, "high": 40.0, "notice": 999.0}}, true)
 	BOSS.merge({165: "nole", 162: "gola"}, true)
 	PEOPLE.merge({165: ["game/near/nole/Nole.glb", 49], 162: ["game/near/monsters/Gola.glb", 40]}, true)
 
@@ -346,7 +346,7 @@ func _nole(d: Dictionary, to: Vector2) -> void:
 		"Lunge", "Blow":
 			if d.act == "Lunge" and d.f < 24.0: _step_boss(d, d.go * 1.6)
 			if d.f == 20.0: _play("sword")
-			if d.f >= 22.0 and d.f < 32.0 and not d.get("done", false) and safe == 0 and _reaches(d, pos, {"back": -6.0, "front": 42.0, "side": 18.0}):
+			if d.f >= 22.0 and d.f < 32.0 and not d.get("done", false) and safe == 0 and _reaches(d, pos):
 				d.done = true
 				if _untouchable(): _narrow(d)
 				else: _hurt(d)

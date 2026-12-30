@@ -12,7 +12,6 @@ const ORC_PLACES := [[4, 11, 6], [5, 17, 12], [6, 9, 13]]
 const ORC_LONG := {"Stand": 120.0, "Walk": 74.0, "Run": 40.0, "Attack": 96.0, "Hit": 36.0, "Fall": 150.0}
 const BLOW_AT := 47.0                 # attack_hit_frame of the GLB: the blade lands
 const TURN_UNTIL := 30.0              # he turns to Nigel during the wind-up until then, after that the blow is settled
-const BLOW_BOX := {"back": 4.0, "front": 44.0, "side": 18.0}
 const ORC_SPEED := 0.75               # units per pass, half of Nigel's as in the original (0.30 until 2026-12-26)
 const RUN_STRIDE := 2.0 * 4.8 / 0.49 / 40.0      # units per frame of the clip Run (orc_moves.py RUN_REACH, RUN_PLANT)
 const ORC_RATE := 1.8                 # the clip Attack plays so much faster
@@ -203,9 +202,33 @@ func _struck_look(d: Dictionary) -> void:
 	d.ap.seek(3.0 / 60.0, true)
 
 func _in_blow(d: Dictionary, at: Vector3) -> bool:
+	return at.z < d.pos.z + 24.0 and _enemy_strike(d, at)
+
+# EnemyAI_StrikeBoxTest. The common blow is 25 forward, 9 back and 9 either side,
+# plus Nigel's half width. Test the same area for damage and a narrow escape.
+static func _enemy_strike(d: Dictionary, at: Vector3) -> bool:
 	var ahead := Vector2(sin(d.face), cos(d.face))
 	var to := Vector2(at.x - d.pos.x, at.y - d.pos.y)
-	return to.dot(ahead) > BLOW_BOX.back and to.dot(ahead) < BLOW_BOX.front and absf(to.cross(ahead)) < BLOW_BOX.side and at.z < d.pos.z + 24.0
+	var front := 25.0
+	var side := 9.0
+	match int(d.type):
+		29, 30, 31, 112: front = 41.0  # knights and Duke
+		57, 58, 59, 165: front = 33.0  # giants and Nole
+		35, 36, 37:
+			front = 33.0
+			side = 17.0
+		0, 159:  # Miro
+			front = 33.0
+			side = 13.0
+		41, 42, 43:
+			if d.act == "Lunge": front = 41.0
+		26, 27, 28:
+			if d.get("with", "") in ["long", "step", "hop", "leap"]: front = 41.0
+		33, 34: return _inside_strike(to, ahead, -41.0, 41.0, 25.0, HALF)
+		32, 136, 137, 138:  # remake-only close attacks
+			var a := to.dot(ahead)
+			return a > 0.0 and a < (24.0 if d.type == 32 else 32.0) and absf(to.cross(ahead)) < (12.0 if d.type == 32 else 14.0)
+	return _inside_strike(to, ahead, -9.0, front, side, HALF)
 
 # ---- how the original's enemies think (EnemyAI_*, read and watched frame by frame in the running original 2026-12-26) -------------------------------------------------------------
 # All of them walk one unit per pass, half as fast as Nigel (2.0 there, 1.5 here: TIME); they notice him in a box before / behind / beside them, then follow him for good.  Every pass they roll the dice for a
@@ -235,7 +258,7 @@ func _orc_goes_at_him(d: Dictionary, to: Vector2) -> bool:      # EnemyAI_Orc1 /
 	var a := _ahead(d, to)
 	var far := to.length()
 	var luck := dice.randf()
-	if a.x > 0.0 and a.x < 34.0 and a.y < 13.0:
+	if a.x >= 0.0 and a.x <= 32.0 and a.y <= 8.0:
 		d["with"] = "" if luck < 0.5 else "hop" if d.type == 4 else "step"
 		_act(d, "Attack")
 		return true

@@ -212,6 +212,8 @@ Hold L2 to lock on. Friday hovers over the enemy. While locked, B with the stick
 
 ## Fight feel (2026-12-22, `feel` in `massan.gd`, user: 'feels much better')
 The following settings describe the 2026-12-30 revision.
+- Normal cuts cover 8 to 32 units ahead and 16 either side, plus the target's half width. Against an orc or slime that means 1 to 39 ahead and 23 either side. A knight or giant extends the limit to 41. The extra stab keeps its own range.
+- At impact, centre to centre on level ground, an orc or mushroom reaches 32, a giant or mummy 40, a knight 48. Each side reaches 16, or 24 for a mummy. The edge counts. The same test applies to narrow escapes. Movement during windup can bring a target into range.
 - On open ground a surviving ordinary enemy slides 16 steps of 2 units along the attack. This includes orcs and applies to cuts and stabs. Nigel takes 17 steps away from an enemy and one back toward it, with movement and new attacks suspended until the last step. Walls and other actors can shorten the trip. The hit pauses below are separate. Bosses, traps and ladder hits retain their individual reactions.
 - `hit` holds the target for two passes and keeps sparks, flash and camera feedback. The player keeps moving through a normal hit. Stab and incoming blows retain their pause.
 - `early` remembers a sword press for seven passes, a jump for eight and a dodge for twelve. Holding X does not auto-repeat.

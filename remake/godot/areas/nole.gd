@@ -3,7 +3,7 @@ extends "res://areas/klein.gd"
 # Floor and walls are those of the first rooms (areas.gd LATE).
 const HEAP_GREY := 144                 # a heap of bones as 143, the blue ghosts come out of it (158)
 const LOOK_NOLE := {
-	46: {"pace": 0.75, "from": 32.0, "front": 30.0, "side": 14.0, "high": 28.0, "notice": 190.0, "see": [128.0, 128.0, 128.0], "strikes": [["Pounce", -36.0, 36.0, 36.0, 0.4, ""]]}}      # as the brown one of the lake shrine (see.gd 45)
+	46: {"pace": 0.75, "from": 32.0, "high": 28.0, "notice": 190.0, "see": [128.0, 128.0, 128.0], "strikes": [["Pounce", -36.0, 36.0, 36.0, 0.4, ""]]}}      # as the brown one of the lake shrine (see.gd 45)
 
 func _init() -> void:
 	super()

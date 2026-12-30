@@ -15,7 +15,7 @@ func _init() -> void:
 		200: ["spike_boots", "labyrinth_items/Spike_Boots.glb", "Found the Spike Boots. Put on, they do not slip on ice.", 1.0], 204: ["hyper_breast", "nigel_armours/Hyper_Breast.glb", "Found the Hyper Breast.", 0.9],
 		208: ["venus_stone", "labyrinth_items/Venus_Stone.glb", "Found the Venus Stone.", 0.8], 239: ["logs", "labyrinth_items/Logs.glb", "Got logs.", 0.9]}, true)
 
-	LOOK.merge({159: LOOK[0], 157: {"pace": 0.75, "from": 34.0, "front": 32.0, "side": 16.0, "high": 34.0, "notice": 999.0}, 160: {"pace": 0.0, "from": 0.0, "front": 0.0, "side": 0.0, "high": 40.0, "notice": 999.0}}, true)
+	LOOK.merge({159: LOOK[0], 157: {"pace": 0.75, "from": 34.0, "high": 34.0, "notice": 999.0}, 160: {"pace": 0.0, "from": 0.0, "high": 40.0, "notice": 999.0}}, true)
 	BOSS.merge({159: "miro", 157: "spinner", 160: "ifrit"}, true)
 	PEOPLE.merge({159: PEOPLE[0], 157: ["game/near/monsters/Spinner_White.glb", 34], 160: ["labyrinth_things/Ifrit.glb", 40]}, true)
 
@@ -280,7 +280,7 @@ func _spinner(d: Dictionary, to: Vector2) -> void:
 					d.hop_t = 0.0
 					_play("jump")
 					return _goes(d, "Leap", way)
-				if side <= 16.0 and ahead <= 34.0: return _goes(d, "Strike", way)
+				if side <= 8.0 and ahead <= 32.0: return _goes(d, "Strike", way)
 				if cut != "" and cut_f < 4.0 and side <= 18.0 and ahead <= 64.0 and dice.randf() < 0.5:
 					d.hop_t = 0.0
 					_play("jump")
@@ -305,7 +305,7 @@ func _spinner(d: Dictionary, to: Vector2) -> void:
 			if d.act != "Strike" and d.f < 20.0: _step_boss(d, d.go * (1.5 if d.act == "Run" else 0.75))
 			if d.f == 7.0: _play("sword")
 			if d.f >= 13.0 and d.f < 19.0 and not d.get("done", false):
-				if safe == 0 and _reaches(d, pos, {"back": -6.0, "front": 33.0, "side": 16.0}):
+				if safe == 0 and _reaches(d, pos):
 					d.done = true
 					if _untouchable(): _narrow(d)
 					else: _hurt(d)

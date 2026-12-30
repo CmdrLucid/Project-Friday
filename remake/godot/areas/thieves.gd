@@ -3,7 +3,7 @@ extends "res://dungeon.gd"
 # ladders and a vine that lead into the next room, lifts, the raft, balls that follow him (FollowNoJump), the slab of the goddess (219: flag 0.3, the water is gone), the floor that breaks (203: 11.2), scenes.
 const KIN := {186: 185, 193: 192, 208: 207, 220: 219, 225: 224}      # versions of one room: a way that leads to one leads to the other
 const LOOKS := {   # as OTHER in route.gd
-	163: {"pace": 0.0, "from": -99.0, "front": 0.0, "side": 0.0, "high": 36.0, "notice": 0.0}}         # a statue that can be broken
+	163: {"pace": 0.0, "from": -99.0, "high": 36.0, "notice": 0.0}}         # a statue that can be broken
 const LINES := {      # scenes of the hideout: message numbers (lang/en_tone.json); CSA_0018 .. CSA_0078 in dialogueactions.asm
 	24: {"lines": ["0566"], "yes": ["0567"], "no": ["0568"]}, 31: {"lines": ["0569"]}, 32: {"lines": ["056A"]}, 103: {"lines": ["056B", "056C"]}, 104: {"lines": ["0579"]}, 1040: {"lines": ["057A", "057B", "057C", "057D", "057E", "057F", "0580", "0581", "0582", "0583"]},
 	114: {"lines": ["0584"]}, 115: {"lines": ["0585", "0586", "0587", "0588", "0589", "058A"]}, 116: {"lines": ["058B", "058C"]}, 117: {"lines": ["058D"]}, 118: {"lines": ["058E", "058F", "0590", "0591", "0592"]}}

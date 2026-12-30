@@ -11,12 +11,12 @@ const STILL := 128                      # vsyncs everything stands still while t
 const QUAKE_AIR := 32.0               # passes of his leap (24 there)
 const QUAKE_BACK := 32.0              # so far a stroke throws him back
 const LOOK_HERE := {
-	34: {"pace": 0.75, "from": 20.0, "front": 24.0, "side": 12.0, "high": 20.0, "notice": 300.0, "see": [300.0, 300.0, 300.0], "rate": {"Attack": 1.6}, "strikes": [["Attack", 0.0, 22.0, 11.0, 1.0, ""]]},
-	59: {"pace": 0.75, "from": 38.0, "front": 48.0, "side": 18.0, "high": 40.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.9}, "strikes": [["Leap", 64.0, 88.0, 32.0, 0.008, ""], ["Attack", 32.0, 56.0, 16.0, 0.004, "step"], ["Attack", 0.0, 40.0, 16.0, 1.0, [["", 0.7], ["slow", 1.0]]]]},
+	34: {"pace": 0.75, "from": 20.0, "high": 20.0, "notice": 300.0, "see": [300.0, 300.0, 300.0], "rate": {"Attack": 1.6}, "strikes": [["Attack", 0.0, 22.0, 11.0, 1.0, ""]]},
+	59: {"pace": 0.75, "from": 38.0, "high": 40.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.9}, "strikes": [["Leap", 64.0, 88.0, 32.0, 0.008, ""], ["Attack", 32.0, 56.0, 16.0, 0.004, "step"], ["Attack", 0.0, 40.0, 16.0, 1.0, [["", 0.7], ["slow", 1.0]]]]},
 	# EnemyAI_StoneWarrior (read and watched in the running original 2026-12-26): he stands until Nigel is 96 before, 32 behind or 48 beside him, then follows for good; 48 .. 128 away 7 of 1000 a blow on the ground,
 	# near and before him half leaps, half blows.  Struck while he walks he is thrown back 32 and leaps at Nigel at once; in the air nothing harms him, and who is under him is hurt.
-	167: {"pace": 0.75, "from": 40.0, "front": 48.0, "side": 18.0, "high": 46.0, "notice": 260.0, "see": [96.0, 32.0, 48.0], "rate": {"Attack": 1.0}, "leap": [QUAKE_AIR, 28.0, 28.0],
-		"strikes": [["Attack", 48.0, 128.0, 128.0, 0.007, ""], ["Leap", 0.0, 42.0, 18.0, 0.5, ""], ["Attack", 0.0, 42.0, 18.0, 1.0, ""]]}}
+	167: {"pace": 0.75, "from": 40.0, "high": 46.0, "notice": 260.0, "see": [96.0, 32.0, 48.0], "rate": {"Attack": 1.0}, "leap": [QUAKE_AIR, 28.0, 28.0],
+		"strikes": [["Attack", 48.0, 128.0, 128.0, 0.007, ""], ["Leap", 0.0, 32.0, 8.0, 0.5, ""], ["Attack", 0.0, 32.0, 8.0, 1.0, ""]]}}
 var stun := 0.0
 var tremor := 0
 var blessed := false

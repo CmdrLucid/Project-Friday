@@ -5,7 +5,7 @@ extends "res://climb.gd"
 # brown 6 x 256 (EnemyStats $01B6F0); a touch takes strength x 256 + 0..95 of 1024 (4 hearts), then 63 passes of protection.
 const Slime := preload("res://slime.gd")
 const STROKES := {
-	"Slash": {"at": HIT_FROM, "end": SWING, "back": -6.0, "front": 38.0, "side": 26.0},
+	"Slash": {"at": HIT_FROM, "end": SWING, "back": 8.0, "front": 32.0, "side": 16.0},
 	"Stab": {"at": 10, "end": 14, "back": 6.0, "front": 54.0, "side": 11.0}}
 const STATS := {60: {"health": 2, "power": 1, "gold": 1}, 61: {"health": 4, "power": 2, "gold": 2}, 62: {"health": 6, "power": 3, "gold": 3}, 129: {"health": 8, "power": 5, "gold": 4}, 130: {"health": 8, "power": 7, "gold": 5}, 131: {"health": 7, "power": 9, "gold": 6}}   # gold of EnemyStats: the money bag
 const DEFENCE := {   # of every enemy that can be hurt (EnemyStats $01B6F0, third byte), by type: half hearts taken off each stroke, see _stroke_power
@@ -399,14 +399,19 @@ func _act(d: Dictionary, what: String) -> void:
 		var near := Vector2(pos.x - d.pos.x, pos.y - d.pos.y).length() < NOTICE
 		d.wait = dice.randi_range(34, 100) if near else dice.randi_range(40, 130)
 
+# Jump contact includes both outer edges. Keep the existing walking clearance.
+static func _slime_contact(x: float, y: float, at: Vector3, strikes: bool) -> bool:
+	var gap := maxf(absf(x - at.x), absf(y - at.y))
+	return gap <= HALF * 2.0 if strikes else gap < HALF * 2.0
+
 func _slide(d: Dictionary, v: Vector2) -> bool:
 	# one step of a slime: walls and other slimes stop it; Nigel stops it and is hurt (EntityMoveStep_ContactDamage)
 	var x: float = d.pos.x + v.x
 	var y: float = d.pos.y + v.y
 	var strikes: bool = d.act == "Jump" and d.f > WINDUP
-	if strikes and absf(x - dodge_at.x) < 14.0 and absf(y - dodge_at.y) < 14.0 and d.pos.z < dodge_at.z + 30.0:
+	if strikes and _slime_contact(x, y, dodge_at, true) and d.pos.z < dodge_at.z + 30.0:
 		_narrow(d)
-	if absf(x - pos.x) < 14.0 and absf(y - pos.y) < 14.0 and pos.z < d.pos.z + d.height and d.pos.z < pos.z + 30.0:
+	if _slime_contact(x, y, pos, strikes) and pos.z < d.pos.z + d.height and d.pos.z < pos.z + 30.0:
 		# In the original every step hurts. Here only the jump does (user: too aggressive): it can be seen coming, a slime
 		# that sticks to him while crawling cannot be answered.
 		if strikes and _untouchable():
@@ -704,6 +709,21 @@ func _tint_arc(mi: MeshInstance3D) -> void:      # the trail of the blade is red
 	mi.material_override.set_shader_parameter("dense", 2.6 if on else 1.0)
 	mi.material_override.set_shader_parameter("opacity", minf(0.96, ARC_LOOK[j][2] * (1.3 if on else 1.0)))      # red is darker to the eye than the white of the first sword: denser (user 2026-12-26: 'etwas schlechter zu sehen')
 
+# Inclusive horizontal bounds in the attacker's frame. Allow for rounding when turning.
+static func _inside_strike(to: Vector2, ahead: Vector2, back: float, front: float, side: float, half_width: float) -> bool:
+	var along := to.dot(ahead)
+	var margin := half_width + 0.0001
+	return along >= back - margin and along <= front + margin and absf(to.cross(ahead)) <= side + margin
+
+# Distance from centre to last occupied unit, independent of the visible model.
+static func _target_half(kind: int) -> float:
+	match kind:
+		32, 33, 34: return 5.0
+		29, 30, 31, 57, 58, 59, 157, 170: return 9.0
+		143, 144, 145, 160, 165, 167, 171: return 11.0
+		162: return 15.0
+		_: return HALF
+
 func _strike() -> void:
 	var now := "Stab" if stab_f >= 0.0 else "Slash" if _swinging() else ""
 	var f := stab_f if now == "Stab" else float(swing_tick)
@@ -726,7 +746,8 @@ func _strike() -> void:
 		if _down(d) or d.struck == stroke_id:
 			continue
 		var to := Vector2(d.pos.x - pos.x, d.pos.y - pos.y)
-		if to.dot(ahead) < s.back or to.dot(ahead) > s.front or absf(to.cross(ahead)) > s.side:
+		var width := _target_half(d.type) if now == "Slash" else 0.0  # Stab already uses centre distances
+		if not _inside_strike(to, ahead, s.back, s.front, s.side, width):
 			continue
 		# HandleAttack checks vertical overlap. The sword can pass over a low foe.
 		if pos.z >= d.pos.z + d.get("height", 30.0) or pos.z + 31.0 < d.pos.z:
