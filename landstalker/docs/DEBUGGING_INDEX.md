@@ -388,3 +388,4 @@
 - L3008: 2026-12-28 Remake residents (dev 102c3a05 inputs) — Pockets, priest and male dwarf
 - L3014: 2026-12-29 Room editor audit (dev d057f992, fixed in LK_MODWS v42)
 - L3037: 2026-12-30 Sword and jump timing (remake, dev 2497d4c4 base)
+- L3050: 2026-12-30 Mir's tower and the ways out of the caves (remake, dev 2497d4c4 to 132a2c6a; robot, pictures and the original beside, NOT played)
