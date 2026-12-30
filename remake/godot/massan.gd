@@ -1431,6 +1431,7 @@ func _place_hero(dt: float = 1.0) -> void:
 		else:
 			hero.rotation.y = lerp_angle(hero.rotation.y, facing, clampf(dt * (45.0 if combat_motion else 18.0), 0.0, 1.0))
 		_place_flyer()
+		shade.step(self, p, dt)
 
 # Nigel runs 1.5 units per pass here and 2 in the original, but a jump lasts as long as there: every wide jump was a quarter shorter (user 2026-12-24: the chest across the gap in room 182 could not be reached).
 # So a jump that leads over a gap goes as fast as it must to reach the other side, at most as fast as in the original; all other jumps stay as they are.
@@ -2056,6 +2057,8 @@ func _setup_audio(base: String) -> void:
 			add_child(pl)
 			sfx[name] = pl
 
+static var drop_shadow := true           # menu, page Options, row Drop Shadow (place.gd, shade.gd)
+var shade = preload("res://shade.gd").new()
 static var jump_sound := true            # menu, page Options, row Jump Sound (place.gd): only his own, not that of others who leap
 # The height of the camera follows the floor he last stood on, also while he is in the air: up a flight of stairs in quick jumps he touches each step for one pass only, and it came after him much too late (user 2026-12-27).
 # A single jump still does not move it; the farther it is behind, the faster it goes; a deep fall takes it along.
