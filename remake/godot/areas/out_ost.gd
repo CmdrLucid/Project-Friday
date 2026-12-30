@@ -440,10 +440,21 @@ func _strike() -> void:                    # the stroke of the sword meets a sac
 # flag 14.1), the lady stands between the pillars, two steps lead down to the way into the tunnel (645).
 const DRY := [[12, 9, 2], [12, 10, 1], [12, 11, 0], [12, 12, 0], [12, 13, 0], [13, 9, 0], [13, 10, 0], [13, 11, 0], [13, 12, 0], [13, 13, 0], [14, 9, 0], [14, 10, 0], [14, 11, 0], [14, 12, 0], [14, 13, 0], [15, 9, 0], [15, 10, 0], [15, 11, 0], [15, 12, 0], [15, 13, 0], [16, 9, 0], [16, 10, 0], [16, 11, 0], [16, 12, 0], [16, 13, 0], [14, 8, 0]]
 var knocks := 0
+# The castle wall stood on open ground in two places (checked wall model by wall model against the walk maps, user 2026-12-30: 'Stellen, wo man von aussen noch reinglitschen kann'): the wall north of the way from the
+# castle gate to the market, and the west wall behind the castle.  [first, last cell x, first, last y] seen from 630; every room that knows these cells shuts them.
+const WALLS_SHUT := [[47, 63, 1, 1], [83, 83, -18, -12]]
+const WALL_ROOMS := [630, 633, 638, 454, 31]
+func _shut_walls(n: int, out: Dictionary) -> void:
+	if not n in WALL_ROOMS or scape == null or not scape.has(n) or not scape.has(630): return
+	var a: Array = scape.info.rooms["630"]
+	var b: Array = scape.info.rooms[str(n)]
+	var by := Vector2i(roundi((a[0] - b[0]) / 16.0), roundi((a[1] - b[1]) / 16.0))
+	for w in WALLS_SHUT: for x in range(w[0], w[1] + 1): for y in range(w[2], w[3] + 1): out[Vector2i(x, y) + by] = [208.0 + a[2] - b[2], true]
 func _state_of(n: int) -> bool: return _flag("14.1") if n == 638 else super(n)
 func _cells_of(n: int, d: Dictionary) -> Dictionary:
 	var out: Dictionary = super(n, d)
 	if n == 638 and _flag("14.1"): for c in DRY: out[Vector2i(c[0], c[1])] = [c[2] * 16.0, false]
+	_shut_walls(n, out)
 	return out
 
 func _items_of(k: int) -> Array:
@@ -477,6 +488,36 @@ func _put_item(k: int, i: Array) -> void:
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	scape.parts[k].get_child(-1).add_child(m)
 	m.position.y = 40.5
+	_way_into_hill(scape.parts[k].get_child(-1))
+
+# the way into the tunnel (645) at the back of the basin: the earth of the land filled the opening and stood before the foot of the wall, it looked like a wall of rock (user 2026-12-30)
+func _way_into_hill(basin: Node3D) -> void:
+	var stone: Material = null
+	for q: MeshInstance3D in basin.find_children("*", "MeshInstance3D", true, false):
+		if stone == null and q.mesh != null and q.mesh.get_surface_count() > 0 and str(q.name).begins_with("Fountain"): stone = q.mesh.surface_get_material(0)
+	var black := StandardMaterial3D.new()
+	black.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	black.albedo_color = Color(0.008, 0.008, 0.012)
+	var put := func(from: Vector3, to: Vector3, mat: Material) -> void:
+		var b := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = (to - from).abs()
+		b.mesh = box
+		b.material_override = mat
+		b.position = (from + to) / 2.0
+		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		basin.add_child(b)
+	put.call(Vector3(-8, 0, -42), Vector3(8, 35.5, -39.2), black)      # x, height, z of the basin; its back wall stands at z -40
+	if stone == null: return
+	var course: Material = stone.duplicate()
+	if course is StandardMaterial3D:
+		course.uv1_triplanar = true
+		course.uv1_scale = Vector3.ONE / 32.0
+	put.call(Vector3(-24, 0, -40), Vector3(-10.6, 13, -37.6), course)      # a course of stones along the foot, over the earth
+	put.call(Vector3(10.6, 0, -40), Vector3(40, 13, -37.6), course)
+	put.call(Vector3(-11.4, 0, -40), Vector3(-8, 38, -36.8), course)      # jambs and lintel: a way in, to be seen from afar
+	put.call(Vector3(8, 0, -40), Vector3(11.4, 38, -36.8), course)
+	put.call(Vector3(-12.4, 35.4, -40), Vector3(12.4, 41, -36.4), course)
 
 func _no_jet(lady: Node3D) -> void:       # no water runs any more: her jet (material flow_stream, flow.gd) and its rings go
 	for n in lady.find_children("*", "GeometryInstance3D", true, false): if not str(n.name).begins_with("Fountain"): n.visible = false

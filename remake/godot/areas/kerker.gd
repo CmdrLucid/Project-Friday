@@ -257,7 +257,7 @@ func _strike_armour() -> void:            # 93: 'slash the armour, again and aga
 	if number != 93 or stroke_cut == "" or not _flag("32.6") or _flag("40.2") or _flag("40.3") or stroke_f < 6.0: return
 	var to := Vector2(344 - pos.x, 296 - pos.y)
 	if to.length() > 40.0 or to.normalized().dot(Vector2(sin(facing), cos(facing))) < 0.5: return
-	_play("foe_hit")
+	_play("clang")                        # steel on steel, SND_SwordHit $52 as there (user 2026-12-30: the sound was that of a hit enemy)
 	_set_flag("40.3")
 
 func _arrive_here() -> void:
@@ -562,7 +562,8 @@ func _condition(n: int, d: Dictionary) -> bool:
 		30: if d.get("ghost", false): return not _on_ghost(d)
 		72: return way_on.is_empty() and walk_to == Vector2.INF and talk_mode == ""
 		73: return in_ and c.x == 19                                                          # 81: Kayla sees him
-		74, 79: return in_ and c.y == 5 and grounded                                          # 43, 44: in the middle of the cell
+		79: return in_ and c.y == 5 and grounded and _flag("19.2")      # 44: Moralis comes out of the wall only once he was freed in 42; the original does not ask, he greeted Nigel as an old friend and still sat in 42 (user 2026-12-30: yes)
+		74: return in_ and c.y == 5 and grounded                                          # 43, 44: in the middle of the cell
 		75: return c.x >= 16 and c.y <= 13 and pos.z > 90.0                                   # 90: on the gallery
 		95: return [0, 1, 2, 3].all(func(k): return temp.has("1.%d" % k))                      # 82: all four corners
 		2: return _alive() == 0 and not _pending()
