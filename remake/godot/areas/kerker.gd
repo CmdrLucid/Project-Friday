@@ -51,7 +51,7 @@ func _init() -> void:
 	fighters.merge({6: "orc", 62: "slime", 41: "monsters/Skeleton_White.glb", 36: "monsters/Mummy_Green.glb", 29: "monsters/Knight_Teal.glb", 30: "monsters/Knight_White.glb"}, true)
 	fighters.merge({38: "monsters/Unicorn_Blue.glb", 139: "monsters/Golem_Green.glb"}, true)
 	forms.merge({135: "kerker_things/Fireball", 113: "thieves_things/Platform_Plank", 17: "massan_household/Vase"}, true)      # one cell wide as drawn; Platform_Wood is two (81 82, user 2026-12-30)
-	key_door = "shrine_movers/Iron_Gate.glb"
+	key_door = "kerker_things/Gate_Locked.glb"      # only 38 > 37 has one
 	PEOPLE[128] = ["game/near/castle_folk/Moralis.glb", 32]
 
 const DUNGEON := [34, 35, 36, 37, 93, 104, 105, 106, 107, 108, 109, 110, 640, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656, 657, 658, 659]      # the rest of this area is the castle of Mercator: Friday shows no way there
@@ -642,14 +642,24 @@ func _sign_ahead() -> bool:
 	return sin(facing) < -0.6 if k > 0x14 else cos(facing) < -0.6
 
 func _person_ahead() -> bool:
-	return super() and not (number == 84 and _alive() > 0)      # Arthur has something to say when the knight is beaten
+	if number == 84 and not _flag("32.6"): return _sign_ahead() or _arthur_waits(34.0)      # he is in no list of speakers: X only drew the sword before him, the scene never came (user 2026-12-30)
+	return super()
+
+func _arthur_waits(near: float) -> bool:      # 84: the knight is beaten, Arthur has something to say
+	return number == 84 and not _flag("32.6") and _alive() == 0 and not _pending() and slot.has(0) and slot[0].pc >= 12 and Vector2(slot[0].pos.x - pos.x, slot[0].pos.y - pos.y).length() < near
+
+var arthur_n := 0
+func _arthur_speaks() -> void:            # and he begins by himself as soon as Nigel stands near him in peace
+	if number != 84: return
+	arthur_n = arthur_n + 1 if _arthur_waits(44.0) and grounded and talk_mode == "" and leaving == "" and walk_left == 0 and not held and not _swinging() else 0
+	if arthur_n == 30: _scene(181, slot[0])
 
 func _try_talk() -> void:
 	if number == 42 and slot.has(0) and not _flag("19.2") and _chest_ahead().is_empty() and Vector2(slot[0].pos.x - pos.x, slot[0].pos.y - pos.y).length() < 30.0:
 		_scene(165, slot[0])
 		return
 	if number == 84 and not _flag("32.6") and not _sign_ahead():
-		if _alive() == 0 and not _pending() and slot.has(0) and Vector2(slot[0].pos.x - pos.x, slot[0].pos.y - pos.y).length() < 34.0: _scene(181, slot[0])
+		if _arthur_waits(34.0): _scene(181, slot[0])
 		return
 	if _sign_ahead() and carry_act == "":
 		_say_lines([], {}, Callable(), talk_table[_sign_nr()])
@@ -889,6 +899,7 @@ func _update_npcs() -> void:
 	_lead()
 	super()
 	_zak_flies()
+	_arthur_speaks()
 	_shut_tower()
 	_strike_armour()
 	_swing_gates()

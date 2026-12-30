@@ -13,9 +13,9 @@
     ["town_furniture/Wardrobe.glb",224,112,16,0,1],
     ["town_furniture/Table_Small.glb",136,114,16,0,1],
     ["town_furniture/Drawers.glb",110,138,16,90,0.8],
-    ["small_things/Barrel.glb",166,106,16,0,1],
-    ["small_things/Barrel.glb",182,106,16,30,1],
-    ["small_things/Barrel.glb",198,106,16,70,1]
+    ["small_things/Barrel.glb",167,106,16,0,0.8],
+    ["small_things/Barrel.glb",184,106,16,30,0.8],
+    ["small_things/Barrel.glb",201,106,16,70,0.8]
   ],
   "room": 72,
   "style": "kerker",

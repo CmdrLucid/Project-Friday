@@ -1928,7 +1928,7 @@ func _try_talk() -> void:
 		if talk_table.has(d.talk) and absf(d.pos.x - front.x) < 14.0 and absf(d.pos.y - front.y) < 14.0 and absf(d.pos.z - pos.z) < 24.0:
 			talk_npc = d
 			d.talking = true
-			d.face = atan2(pos.x - d.pos.x, pos.y - d.pos.y)
+			if not d.get("lie", false): d.face = atan2(pos.x - d.pos.x, pos.y - d.pos.y)      # who lies in bed stays as he lies (user 2026-12-30: they turned to him, bed or not)
 			if d.mode == "roam":
 				d.direction = posmod(roundi(2.0 - d.face * 2.0 / PI), 4)
 			facing = atan2(d.pos.x - pos.x, d.pos.y - pos.y)

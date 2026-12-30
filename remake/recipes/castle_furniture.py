@@ -145,6 +145,12 @@ def night():
     for y in (-8.2, 6.4): P.board(-16.0, 16.0, y, y + 1.7, 15.2, 16.9, "orange", "x", 0.4)
     for x in (-16.0, 14.3): P.board(x, x + 1.7, -6.5, 6.4, 15.2, 16.88, "orange", "y", 0.4)
     P.box(-14.4, 14.4, -6.6, 6.5, 15.6, 16.3, 0.05, P.m("shade"), special={"+z": own(P, "green_felt", lambda: material("green_felt", HP.weave_paint(28, 13, (34, 104, 44), (24, 80, 34), (34, 104, 44), 10, 6, 1.0, 0.2, 0.0).c, 0.95))}); return P
+def night_small():
+    P = Piece("Nightstand_Small", 42); B = case(P, 16, 16, 16, foot=0); drawers_(P, B, 1, 2); 
+    for y in (-8.2, 6.4): P.board(-8.0, 8.0, y, y + 1.7, 15.2, 16.9, "orange", "x", 0.4)
+    for x in (-8.0, 6.3): P.board(x, x + 1.7, -6.5, 6.4, 15.2, 16.88, "orange", "y", 0.4)
+    P.box(-6.4, 6.4, -6.6, 6.5, 15.6, 16.3, 0.05, P.m("shade"), special={"+z": own(P, "green_felt", lambda: material("green_felt", HP.weave_paint(13, 13, (34, 104, 44), (24, 80, 34), (34, 104, 44), 10, 6, 1.0, 0.2, 0.0).c, 0.95))}); return P
+
 def drawers_(P, B, cols, rows):
     w = (B[1] - B[0]) / cols; h = (B[5] - 1.6) / rows
     for i in range(cols):
@@ -233,7 +239,7 @@ def grand_piano():
     return P
 def gold_table(name, W, D): P = Piece(name, 61); table_gold(P, W, D, 16, name + "_top"); return P
 L = {"Bookcase_Castle": bookcase, "Wardrobe_Castle": wardrobe, "Wardrobe_Grand": wardrobe_big, "Sideboard_Low": lambda: sideboard("Sideboard_Low", 16, 1, 9), "Sideboard": lambda: sideboard("Sideboard", 32, 2, 11), "Plate_Cupboard": plate_cupboard, "Dresser": dresser, "Library_Shelf": library, "Pool": pool, "Spear_Rack_Long": lambda: spear_rack("Spear_Rack_Long", 48, 6),
-     "Bed_Castle": lambda: castle_bed("Bed_Castle", 32, 48, False, 21), "Bed_Grand": lambda: castle_bed("Bed_Grand", 48, 64, True, 23), "Bed_Guard": bed_guard, "Armchair": lambda: seat("Armchair", 32, 29), "Sofa_Castle": lambda: seat("Sofa_Castle", 64, 31), "Sofa_Corner": sofa_corner, "Stool_Castle": stool, "Dressing_Table": vanity, "Fireplace_Clock": clock_fire, "Nightstand": night,
+     "Bed_Castle": lambda: castle_bed("Bed_Castle", 32, 48, False, 21), "Bed_Grand": lambda: castle_bed("Bed_Grand", 48, 64, True, 23), "Bed_Guard": bed_guard, "Armchair": lambda: seat("Armchair", 32, 29), "Sofa_Castle": lambda: seat("Sofa_Castle", 64, 31), "Sofa_Corner": sofa_corner, "Stool_Castle": stool, "Dressing_Table": vanity, "Fireplace_Clock": clock_fire, "Nightstand": night, "Nightstand_Small": night_small,
      "Hotplate": hotplate, "Kitchen_Counter": kitchen_counter, "Grill": grill, "Stove": stove, "Table_Gold": lambda: gold_table("Table_Gold", 48, 48), "Table_Gold_Side": lambda: gold_table("Table_Gold_Side", 48, 32), "Banquet": lambda: gold_table("Banquet", 128, 48), "Banquet_Laid": feast, "Plank_Crate": crate, "Railing": railing, "Grand_Piano": grand_piano}
 for n, f in L.items():
     if ONLY and n not in ONLY.split(","): continue

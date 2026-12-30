@@ -60,6 +60,7 @@ def drawers(P, x0, x1, H, cols, rows, y, z0=1.8):
     for i in range(cols):
         for j in range(rows): drawer(P, x0 + w * i + 0.3, x0 + w * (i + 1) - 0.3, z0 + h * j, z0 + h * (j + 1), y)
         if i: P.board(x0 + w * i - 0.45, x0 + w * i + 0.45, y - 0.42, y + 1.0, z0 - 0.2, H, "orange", "z", 0.2)
+def drawers_tall(): P = Piece("Drawers_Tall", 22); B = case(P, 16, 16, 36); drawers(P, B[0], B[1], B[5], 1, 5, B[2]); return P      # one cell wide, five drawers (90, 104)
 def chest_of_drawers(): P = Piece("Drawers", 21); B = case(P, 48, 16, 32); drawers(P, B[0], B[1], B[5], 3, 4, B[2]); return P
 def drawers_books():
     P = Piece("Drawers_Books", 23); B = case(P, 48, 16, 34, cx=-8); drawers(P, B[0], B[1], B[5], 3, 5, B[2]); HP.cloth_patch(P, own(P, "runner_48", lambda: runner_map("runner_48", 46, 13)), -31, 14.6, -7.0, 6.6, 34, 0.3, 0.05, 24, 8)
@@ -180,7 +181,7 @@ def tin():
     for x in (-4.0, 2.4): P.board(x, x + 1.6, -2.4, 2.4, 6.0, 7.18, "tan", "y", 0.25)
     P.box(-2.5, 2.5, -2.5, 2.5, 5.9, 6.4, 0.05, P.m("shade")); return P
 A = ("green", "white", "blue", "tan", "red"); L = {"Table": lambda: table("Table", 48, 32), "Table_Long": lambda: table("Table_Long", 64, 32), "Table_Small": lambda: table("Table_Small", 32, 32), "Table_Laid": laid, "Table_Ship": ship_table, "Table_Cloth": cloth_table, "Bed": bed, "Bunk": bunk,
-     "Wardrobe": wardrobe, "Bookcase": lambda: bookcase("Bookcase", 16, 48, 2, 1, A, 1), "Bookcase_Tall": lambda: bookcase("Bookcase_Tall", 32, 64, 3, 2, ("white", "green", "tan", "blue", "sky"), 2), "Bookcase_Long": lambda: bookcase("Bookcase_Long", 64, 48, 2, 4, A, 3, True), "Drawers": chest_of_drawers, "Drawers_Books": drawers_books, "Glass_Cabinet": glass,
+     "Wardrobe": wardrobe, "Bookcase": lambda: bookcase("Bookcase", 16, 48, 2, 1, A, 1), "Bookcase_Tall": lambda: bookcase("Bookcase_Tall", 32, 64, 3, 2, ("white", "green", "tan", "blue", "sky"), 2), "Bookcase_Long": lambda: bookcase("Bookcase_Long", 64, 48, 2, 4, A, 3, True), "Drawers": chest_of_drawers, "Drawers_Tall": drawers_tall, "Bookcase_Low": lambda: bookcase("Bookcase_Low", 32, 32, 2, 2, A, 4), "Drawers_Books": drawers_books, "Glass_Cabinet": glass,
      "Plate_Rack": plate_rack, "Spear_Rack": lambda: spear_rack("Spear_Rack", 32, 4), "Counter_High": lambda: tray_box("Counter_High", 64, 16, 32, 57), "Low_Box": lambda: tray_box("Low_Box", 32, 32, 16, 59), "Hearth": hearth, "Oven": oven, "Altar": altar, "Pew": pew, "Bed_Stone": bed_stone, "Bunk_Log": bunk_log, "Bench_Log": bench_log, "Shop_Counter": shop_counter, "Bench": bench,
      "Vase_Green": vase_green, "Pot_Big": pot_olive, "Jewel_Frame": jewel_frame, "Wood_Box": tin}
 for n, f in L.items():

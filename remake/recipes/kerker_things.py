@@ -70,3 +70,15 @@ if want("Throne_Pit"):     # 53: the floor before the throne has opened: a dark 
 
 if want("Gate_Crypt"):       # the gate of bars before every chamber of the crypt (647), as drawn there: shut; hinge at x 0, 14 wide, 39 high; godot/areas/kerker.gd swings it open before him (user 2026-12-27)
     P = Piece("Gate_Crypt", 8); K.bars(P, .3, 13.7, .6, 38.6, Matrix.Identity(4), 0, 4, 3); out(P)
+if want("Gate_Locked"):      # 38 > 37: the gate that takes a key, as drawn: bars over the whole opening of three cells, three cross bars, two iron lock plates with a keyhole side by side (user 2026-12-30: 'im Original sieht man da deutlich ein Schloss'); middle of its foot = 0
+    P = Piece("Gate_Locked", 8); I = Matrix.Identity(4); d = K.iron(P); K.bars(P, -23.2, 23.2, .4, 46.0, I, 0, 13, 0)
+    for z in (1.6, 15.0, 31.0, 44.6): P.box(-23.4, 23.4, -1.1, 1.1, z - 1.1, z + 1.1, .4, d, "x", 16)
+    s = plain(P, "lock_steel", (150, 156, 170), .38, .6, .10, 782, size=16); e = plain(P, "lock_edge", (74, 88, 122), .45, .6, .08, 783, size=16); k = plain(P, "lock_hole", (8, 8, 10), .95, 0, .04, 784)
+    for sd in (1, -1):      # to be seen from both rooms
+        for x in (-7.2, 7.2):
+            f = lambda a, b: tuple(sorted((-sd * a, -sd * b)))
+            P.box(x - 5.0, x + 5.0, *f(.6, 2.5), 17.6, 29.0, .8, e, "x", 16); P.box(x - 4.1, x + 4.1, *f(1.2, 3.1), 18.5, 28.1, .7, s, "x", 16)
+            P.blob((x, -sd * 3.15, 24.6), 1.5, k, (1, .28, 1), 12, 8); P.box(x - .65, x + .65, *f(2.6, 3.3), 20.2, 24.4, .1, k)
+            for a in (-3.1, 3.1):
+                for z in (19.6, 27.0): P.blob((x + a, -sd * 3.1, z), .5, e, (1, .5, 1), 8, 6)
+    out(P)

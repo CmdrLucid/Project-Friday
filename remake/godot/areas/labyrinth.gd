@@ -645,6 +645,9 @@ func _strike() -> void:
 		t.tween_property(n, "scale", Vector3.ONE * 0.02, 0.5)
 		t.tween_callback(func(): if is_instance_valid(n): n.visible = false)
 
+func _person_ahead() -> bool:             # his words are only put together when he is spoken to (_try_talk): X drew the sword before him (found with Arthur's fault in 84, user 2026-12-30)
+	if number == 414 and slot.has(0) and not talk_table.has(0): talk_table[0] = {"lines": ["0823", "0824"]}
+	return super()
 func _try_talk() -> void:
 	for k in ["0829", "082A"]: if texts.has(k): texts[k] = {"t": str(texts[k].get("t", "")).replace("{Item}", "Logs")}
 	if number == 406 and slot.has(1):         # CS_0142
