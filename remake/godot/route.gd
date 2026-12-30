@@ -161,7 +161,7 @@ const SILL := 3.0
 const BUSH_HIGH := 14.6
 const FIR_HIGH := 1000.0
 func _glides(ground: float) -> bool:       # down a bank he walks, he does not fall
-	if scape == null or not grounded or jump_i >= 0 or air_f >= 0.0 or pos.z - ground > 7.0 or not books.has(number): return false
+	if scape == null or not grounded or jump_i >= 0 or pos.z - ground > 7.0 or not books.has(number): return false
 	return books[number].get("soft", {}).has(Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0)))
 
 # ---- the landscape (2026-12-25, trial: 438 439 610 183): landscape.gd + tools/landscape.py; the neighbours are seen where they lie, the sea goes on to the horizon ----

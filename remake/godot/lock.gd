@@ -182,15 +182,15 @@ func _update_label() -> void:
 	if label != null and label.text != "":
 		label.text += _feel_line()
 
-# the step into strokes 1 and 2: the clip has both feet planted, so the front one is lifted along and the rear one stays behind, then follows
-const TRAIL := 5.0                    # units the rear foot can stay behind
+# A short step into range when locked. The rear foot follows the lead.
+const TRAIL := 5.0
 func _step_feet() -> void:
-	if cut not in ["Slash", "SlashBack"] or clip != cut or step_len < 1.5 or cut_f > step_span.y + 7.0:
+	if not _swinging() or clip != cut or step_len < 1.5 or swing_tick > HIT_FROM + 7:
 		return
-	var done := _step_done(cut_f)
-	var after := smoothstep(step_span.y, step_span.y + 6.0, cut_f)
+	var done := _step_done(swing_tick)
+	var after := smoothstep(HIT_FROM + 1.0, HIT_FROM + 7.0, swing_tick)
 	var size := minf(1.0, step_len / 8.0)
-	var part := clampf((cut_f - step_span.x) / (step_span.y - step_span.x), 0.0, 1.0)
+	var part := clampf((swing_tick - 1.0) / HIT_FROM, 0.0, 1.0)
 	for n in [[".L", 1.0], [".R", -1.0]]:
 		var g := skel.get_bone_global_pose(skel.find_bone("Boot" + n[0]))
 		var at := g.origin
@@ -228,6 +228,7 @@ func _screen_terms(w: Vector2) -> Vector2:
 	return Vector2(w.dot(Vector2(cos(a), -sin(a))), -w.dot(Vector2(-sin(a), -cos(a))))
 
 func _pose_hero() -> void:
+	if _swinging(): stab_f = -1.0   # a cut can interrupt the recovery of the stab
 	# He looks at the enemy. Sideways = real sidesteps (_sidestep, user 2026-12-22: not the running legs turned aside);
 	# otherwise his way goes into the running legs, more than 100 degrees off the stride runs backwards.
 	var want := 0.0
@@ -264,16 +265,15 @@ func _pose_hero() -> void:
 	_ready_sword()
 	_pose_stab()
 	_pose_flip()
-	_pose_roll()
+	_pose_evade()
 
 # ---- the sword stays out ------------------------------------------------------------------------------------------------------
 # User 2026-12-22: in a fight he does not put it away. On the way back into the scabbard the clip Slash passes a guard, the
 # point towards the enemy (pass READY): that is the pose he keeps. Drawing = the way there backwards, putting away = the
-# rest of the clip as before. The blade lies in the hand the same way in every pass of the three cuts (GRIP, measured).
+# rest of the clip as before. The blade lies in the hand the same way throughout the cut (GRIP, measured).
 const READY := 30.8
 const GRASP := 47.0                   # from here on the clip has the blade in the scabbard
 const AWAY_AFTER := 45                # passes without a lock before he puts it away
-const HOLD := {"Slash": 33.0, "SlashBack": 29.0, "SlashDown": 36.0}      # here a cut ends in the guard instead of sheathing
 const GRIP_AT := Vector3(1.05, 1.55, -0.30)
 const GRIP_TURN := Quaternion(0.157603, 0.776043, -0.609692, 0.034561)
 var sword := ""                       # "" in the scabbard, "draw", "ready"
@@ -282,10 +282,10 @@ var sword_w := 0.0
 var sword_away := false               # the cut in progress is only the putting away
 
 func _draw_from() -> float:
-	return 3.0 if sword == "ready" or (sword == "draw" and sword_f < 40.0) else 0.0
+	return 4.0 if sword == "ready" or (sword == "draw" and sword_f < 40.0) else 0.0
 
 func _update_sword() -> void:
-	if not hero_ap or not hero_ap.has_animation("SlashDown"):
+	if not hero_ap or not hero_ap.has_animation("Slash"):
 		return
 	var on := not lock.is_empty()
 	if sword_away and (cut != "Slash" or cut_f < READY - 1.0):
@@ -306,14 +306,13 @@ func _update_sword() -> void:
 		sword_f = maxf(READY, sword_f - 2.3)
 		if cut != "" or sword_f <= READY:
 			sword = "ready"
-	if sword == "ready" and cut != "" and not cut_queued and cut_f >= HOLD[cut]:
+	if sword == "ready" and cut != "" and cut_f >= READY:
 		cut = ""
 	if sword == "ready" and cut == "" and lock_since > AWAY_AFTER and grounded:
 		sword = ""
 		sword_away = true
 		cut = "Slash"                                   # the last part of the clip, no stroke and no sound
 		cut_f = READY
-		cut_queued = false
 		ease_n = 0
 
 func _ready_sword() -> void:
@@ -321,7 +320,7 @@ func _ready_sword() -> void:
 		sword_w = 0.0
 		return
 	var f := sword_f if sword == "draw" else READY
-	if cut != "" and cut_f < CUTS[cut]["lock"] + 1.0:
+	if _swinging() and swing_tick < SWING:
 		sword_w = 0.0                                   # the stroke has the arms
 		return
 	sword_w = move_toward(sword_w, 1.0, 0.25 if sword == "draw" else 0.12)
@@ -495,14 +494,14 @@ var flip_wish := 0                    # passes the button press is still remembe
 var dodge_held := false
 var flip_rest := 0
 
-func _dodged() -> void:               # training.gd: a roll or somersault begins here
+func _dodged() -> void:               # training.gd: a dodge begins here
 	pass
 
 func _untouchable() -> bool:
-	return (flip_f >= FLIP_SAFE.x and flip_f <= FLIP_SAFE.y) or (roll_f >= ROLL_SAFE.x and roll_f <= ROLL_SAFE.y)
+	return (flip_f >= FLIP_SAFE.x and flip_f <= FLIP_SAFE.y) or (evade_f >= SIDE_SAFE.x and evade_f <= SIDE_SAFE.y)
 
 func _flipping() -> bool:
-	return (stab_f >= 0.0 and stab_f < STAB_FREE) or (flip_f >= 0.0 and flip_f < FLIP_FREE) or (roll_f >= 0.0 and roll_f < ROLL_FREE)
+	return (stab_f >= 0.0 and stab_f < STAB_FREE) or (flip_f >= 0.0 and flip_f < FLIP_FREE) or (evade_f >= 0.0 and evade_f < SIDE_FREE)
 
 func _curve(name: String, t: float, keys := FLIP_KEYS) -> float:
 	# smooth through the keys, flat where they turn round
@@ -522,8 +521,6 @@ func _curve(name: String, t: float, keys := FLIP_KEYS) -> float:
 func hermite(a: float, ma: float, b: float, mb: float, x: float) -> float:
 	return a * (1.0 + 2.0 * x) * (1.0 - x) * (1.0 - x) + ma * x * (1.0 - x) * (1.0 - x) + b * x * x * (3.0 - 2.0 * x) + mb * x * x * (x - 1.0)
 
-const FREE_AFTER := {"Slash": 12.0, "SlashBack": 10.0, "SlashDown": 20.0}      # the stroke has hit (STROKES in training.gd: `at` + 4)
-
 func _update_dodge() -> void:
 	var held := Input.is_key_pressed(KEY_C) or Pad.pressed(JOY_BUTTON_B)
 	if testing:
@@ -542,9 +539,11 @@ func _update_dodge() -> void:
 		elif flip_f == FLIP_DOWN:
 			_play("land")
 			flip_rest = 10
-	if flip_wish > 0 and flip_f < 0.0 and roll_f < 0.0 and air_f < 0.0 and (stab_f < 0.0 or stab_f >= STAB_DODGE) and flip_rest == 0 and not lock.is_empty() and grounded and leaving == "" and walk_left == 0 and (cut == "" or cut_f >= (FREE_AFTER[cut] if feel.dodge else CUTS[cut]["lock"])):
-		var mv: Vector2 = super._stick() if not testing else Vector2(script_steps[0][1], script_steps[0][2])
-		if mv.y > 0.4 and mv.y >= absf(mv.x):            # only with the stick back (user); to the sides the roll will come here
+	if flip_wish > 0 and flip_f < 0.0 and evade_f < 0.0 and (stab_f < 0.0 or stab_f >= STAB_DODGE) and flip_rest == 0 and not lock.is_empty() and grounded and leaving == "" and walk_left == 0 and (not _swinging() or (feel.dodge and swing_tick >= HIT_FROM + 3)):
+		var mv := super._stick()
+		if testing:
+			mv = Vector2.ZERO if script_steps.is_empty() else Vector2(script_steps[0][1], script_steps[0][2])
+		if mv.y > 0.4 and mv.y >= absf(mv.x):
 			flip_wish = 0
 			flip_f = 0.0
 			_dodged()
@@ -552,29 +551,26 @@ func _update_dodge() -> void:
 			flip_dir = -_flat(lock).normalized()
 			vel = Vector2.ZERO
 			cut = ""
-			cut_queued = false
 		elif absf(mv.x) > 0.4 and absf(mv.x) > absf(mv.y):
 			flip_wish = 0
-			roll_f = 0.0
+			evade_f = 0.0
 			_dodged()
 			stab_f = -1.0
 			var ahead := _flat(lock).normalized()
-			roll_dir = Vector2(-ahead.y, ahead.x) * signf(mv.x)
+			evade_dir = Vector2(-ahead.y, ahead.x) * signf(mv.x)
 			vel = Vector2.ZERO
-			roll_side = -signf(mv.x)                     # +1 = to his left (+x of the skeleton)
+			evade_side = -signf(mv.x)                     # +1 = to his left (+x of the skeleton)
 			cut = ""
-			cut_queued = false
-	if roll_f >= 0.0:
-		roll_f += 1.0
-		if roll_f > ROLL_END:
-			roll_f = -1.0
-		elif roll_f == 24.0:
-			_play("land")
-			flip_rest = 14
-	if roll_f > 0.0:
-		var v := roll_dir * (_curve("way", roll_f, ROLL_KEYS) - _curve("way", roll_f - 1.0, ROLL_KEYS))
-		if _ground_at(pos.x + v.x, pos.y, pos.z, true) != null and _npc_at(pos.x + v.x, pos.y, pos.z, {}) == null: pos.x += v.x
-		if _ground_at(pos.x, pos.y + v.y, pos.z, true) != null and _npc_at(pos.x, pos.y + v.y, pos.z, {}) == null: pos.y += v.y
+	if evade_f >= 0.0:
+		evade_f += 1.0
+		if evade_f > SIDE_END:
+			evade_f = -1.0
+		elif evade_f == SIDE_FREE:
+			flip_rest = 8
+	if evade_f > 0.0 and evade_f <= SIDE_FREE:
+		var v := evade_dir * (_side_way(evade_f) - _side_way(evade_f - 1.0))
+		if _ground_at(pos.x + v.x, pos.y, pos.z, false) != null and _npc_at(pos.x + v.x, pos.y, pos.z, {}) == null: pos.x += v.x
+		if _ground_at(pos.x, pos.y + v.y, pos.z, false) != null and _npc_at(pos.x, pos.y + v.y, pos.z, {}) == null: pos.y += v.y
 	if flip_f > FLIP_UP - 1.0 and flip_f <= FLIP_DOWN:
 		var v := flip_dir * FLIP_WAY / (FLIP_DOWN - FLIP_UP + 1.0)
 		if _ground_at(pos.x + v.x, pos.y, pos.z, true) != null and _npc_at(pos.x + v.x, pos.y, pos.z, {}) == null: pos.x += v.x
@@ -633,101 +629,52 @@ func _pose_flip() -> void:
 	if sword != "":
 		_hold_blade(1.0)
 
-# ---- roll to the side -----------------------------------------------------------------------------------------------------------
-# B with the stick aside, only while locked (user 2026-12-22): he turns into the way, dives over the shoulder on that side, rolls
-# as a ball and comes up looking at the enemy. Left and right are mirrored. ROLL_LIFT = height of the hips in every pass so that
-# the lowest point of the real mesh lies on the ground (measured by baking it, without sword and scabbard).
-const ROLL_END := 42.0
-const ROLL_FREE := 31.0
-const ROLL_SAFE := Vector2(2.0, 24.0)
-const ROLL_KEYS := {
-	"way": [[0, 0], [3, 1.5], [7, 11], [24, 47], [29, 51], [42, 51]],
-	"yaw": [[0, 0], [4, 0.62], [8, 1], [22, 1], [31, 0.25], [37, 0], [42, 0]],                               # part of the way's direction
-	"turn": [[0, 0], [4, 14], [7, 52], [11, 118], [16, 208], [21, 296], [25, 344], [28, 360], [42, 360]],
-	"tilt": [[0, 0], [4, 8], [8, 40], [11, 56], [15, 48], [21, 16], [26, 0], [42, 0]],                                 # onto the shoulder
-	"lean": [[0, 6], [4, 34], [8, 54], [12, 56], [19, 50], [24, 36], [30, 18], [42, 6]],
-	"head": [[0, 0], [4, 8], [8, 40], [12, 50], [17, 46], [22, 14], [27, -10], [42, 0]],
-	"tuck": [[0, 0], [5, 6], [9, 26], [15, 24], [22, 0], [42, 0]],                                          # head away from that shoulder
-	"leg": [[0, 1], [5, 1.0], [8, 0.84], [11, 0.52], [13, 0.42], [19, 0.42], [23, 0.62], [42, 0.9]],
-	"swing": [[0, 0], [5, -18], [8, -14], [12, 30], [15, 46], [19, 58], [24, 62], [30, 20], [42, 0]],
-	"arm": [[0, -18], [4, -48], [8, -112], [12, -78], [20, -62], [26, -46], [42, -18]],
-	"elbow": [[0, -50], [4, -34], [8, -30], [12, -84], [20, -90], [27, -60], [42, -50]],
-	"spread": [[0, 14], [5, 12], [12, 18], [22, 22], [28, 26], [42, 14]]}
-const ROLL_LIFT := [12.95, 12.6, 11.8, 10.8, 10.0, 9.9, 10.4, 11.2, 12.1, 12.6, 12.7, 12.5, 12.0, 11.1, 9.7, 8.3, 7.4, 6.3, 5.5, 4.6, 3.7,
-	3.5, 3.6, 4.2, 5.3, 6.7, 8.1, 9.3, 10.2, 10.9, 11.4, 11.8, 12.1, 12.35, 12.55, 12.7, 12.8, 12.9, 12.95]
-var roll_f := -1.0
-var roll_dir := Vector2.ZERO
-var roll_side := 1.0
+# ---- quick sidestep ---------------------------------------------------------------------------------------------------
+# Locked B + left/right. The trailing leg pushes off and the leading boot
+# plants first. Feet travel relative to the moving hips, without a body turn.
+const SIDE_FREE := 14.0
+const SIDE_END := 18.0
+const SIDE_SAFE := Vector2(2.0, 10.0)
+var evade_f := -1.0
+var evade_dir := Vector2.ZERO
+var evade_side := 1.0
 
-func _pose_roll() -> void:
-	if roll_f < 0.0:
+func _side_way(t: float) -> float:
+	return 24.0 * smoothstep(0.0, SIDE_FREE, t)
+
+func _pose_evade() -> void:
+	if evade_f < 0.0 or not grounded or _swinging() or stab_f >= 0.0:
 		return
-	var t := roll_f
-	var k := ROLL_KEYS
-	var w := smoothstep(0.0, 3.0, t) * (1.0 - smoothstep(ROLL_FREE, ROLL_END, t))
+	var t := evade_f
+	var w := smoothstep(0.0, 3.0, t) * (1.0 - smoothstep(SIDE_FREE, SIDE_END, t))
 	var hips := skel.find_bone("Hips")
-	var body := skel.find_bone("Body")
-	var head := skel.find_bone("Head")
-	var yaw_now := angle_difference(facing, atan2(roll_dir.x, roll_dir.y)) * _curve("yaw", t, k)
-	var ball := smoothstep(5.0, 9.0, t) * (1.0 - smoothstep(20.0, 24.0, t))      # 0 standing .. 1 rolled up
-	var turn := Quaternion(Vector3.UP, yaw_now) * Quaternion(Vector3.BACK, -roll_side * deg_to_rad(_curve("tilt", t, k))) * Quaternion(Vector3.RIGHT, deg_to_rad(_curve("turn", t, k)))
-	turn = turn.normalized()
-	var hip_rest := skel.get_bone_global_rest(hips)
-	var table: Array = ROLL_LIFT
-	var high := hip_rest.origin.y
-	if not table.is_empty():
-		var i := clampi(floori(t), 0, table.size() - 1)
-		high = lerpf(table[i], table[mini(i + 1, table.size() - 1)], t - floorf(t))
-	high -= (0.5 if roll_side > 0.0 else 0.1) * smoothstep(11.0, 14.0, t) * (1.0 - smoothstep(16.0, 19.0, t))      # the two sides differ a little (measured)
-	var hip_at := Vector3(hip_rest.origin.x, high, hip_rest.origin.z)
-	skel.set_bone_pose_position(hips, skel.get_bone_pose_position(hips).lerp(hip_at, w))
-	skel.set_bone_pose_rotation(hips, _long_way(skel.get_bone_pose_rotation(hips), (turn * hip_rest.basis.get_rotation_quaternion()).normalized(), w))
-	var hq := skel.get_bone_global_pose(hips).basis.get_rotation_quaternion()
-	var lean := (turn * Quaternion(Vector3.RIGHT, deg_to_rad(_curve("lean", t, k)))).normalized()
-	_turn_to(body, (lean * skel.get_bone_global_rest(body).basis.get_rotation_quaternion()).normalized(), hq, w)
-	var bq := skel.get_bone_global_pose(body).basis.get_rotation_quaternion()
-	_turn_to(head, (lean * Quaternion(Vector3.BACK, roll_side * deg_to_rad(_curve("tuck", t, k))) * Quaternion(Vector3.RIGHT, deg_to_rad(_curve("head", t, k))) * skel.get_bone_global_rest(head).basis.get_rotation_quaternion()).normalized(), bq, w)
-	for n in [[".L", 1.0], [".R", -1.0]]:
-		var side: float = n[1]
-		var up := skel.find_bone("Upper arm" + n[0])
-		var fore := skel.find_bone("Forearm" + n[0])
-		var spread := deg_to_rad(_curve("spread", t, k))
-		var raise := deg_to_rad(_curve("arm", t, k))
-		_turn_to(up, (lean * Quaternion(Vector3.BACK, side * spread) * Quaternion(Vector3.RIGHT, raise) * skel.get_bone_global_rest(up).basis.get_rotation_quaternion()).normalized(), bq, w)
-		var uq := skel.get_bone_global_pose(up).basis.get_rotation_quaternion()
-		_turn_to(fore, (lean * Quaternion(Vector3.BACK, side * spread) * Quaternion(Vector3.RIGHT, raise + deg_to_rad(_curve("elbow", t, k))) * skel.get_bone_global_rest(fore).basis.get_rotation_quaternion()).normalized(), uq, w)
-		_seat_elbow(n[0])
-		var rest := skel.get_bone_global_rest(skel.find_bone("Boot" + n[0]))
-		var top := skel.get_bone_global_pose(hips) * skel.get_bone_pose_position(skel.find_bone("Thigh" + n[0]))
-		var length := skel.get_bone_pose_position(skel.find_bone("Shin" + n[0])).length() + skel.get_bone_pose_position(skel.find_bone("Boot" + n[0])).length()
-		var swing := deg_to_rad(_curve("swing", t, k) + side * roll_side * 9.0 * ball)
-		var free := top + turn * (Vector3(side * 0.10, -cos(swing), sin(swing)).normalized() * length * _curve("leg", t, k))
-		var look := Quaternion(Vector3.UP, yaw_now)
-		var ground := look * Vector3(side * 3.2, rest.origin.y, rest.origin.z + side * roll_side * 2.2 * (1.0 - smoothstep(30.0, 38.0, t)) + 7.5 * smoothstep(12.0, 18.0, t) * (1.0 - smoothstep(22.0, 30.0, t)))
-		var planted := look * Quaternion(Vector3.UP, side * 0.16) * rest.basis.get_rotation_quaternion()
-		var hanging := Quaternion(Vector3.RIGHT, 0.45) * rest.basis.get_rotation_quaternion()
-		_leg(n[0], ground.lerp(free, ball), turn * Vector3(side * 0.25, 0.15, 1.0) if ball > 0.5 else look * Vector3(side * 0.25, 0.0, 1.0), planted.normalized().slerp(hanging, ball), ball, w)
-	# scabbard level behind him, blade level out to his right along the axis of the roll: neither meets the ground
-	var case := skel.find_bone("Sword")
-	var case_rest := skel.get_bone_global_rest(case).basis.get_rotation_quaternion()
-	var stiff := smoothstep(2.0, 7.0, t) * (1.0 - smoothstep(26.0, 34.0, t))
-	var level := (Quaternion(Vector3.UP, yaw_now) * Vector3(0.55, 0.12, -0.83)).normalized()
-	_turn_to(case, (Quaternion(Vector3(-0.01, -0.326, -0.945).normalized(), level) * case_rest).normalized(), hq, w * stiff)
-	if sword != "":
-		var hand := skel.find_bone("Hand.R")
-		var want := Quaternion(Vector3.UP, yaw_now) * Vector3(-1.0, 0.16, 0.0).normalized()      # level, out to his right
-		var hand_q := skel.get_bone_global_pose(hand).basis.get_rotation_quaternion()
-		var blade := (hand_q * GRIP_TURN) * Vector3.UP
-		var fq := skel.get_bone_global_pose(skel.get_bone_parent(hand)).basis.get_rotation_quaternion()
-		_turn_to(hand, (Quaternion(blade.normalized(), want) * hand_q).normalized(), fq, w * stiff)
-		_hold_blade(1.0)
+	var rest := skel.get_bone_rest(hips)
+	var drive := sin(PI * clampf(t / SIDE_FREE, 0.0, 1.0))
+	var dip := 1.6 + 1.5 * pow(cos(PI * (t - 2.0) / 10.0), 2)
+	var at := rest.origin + Vector3(0, -dip, 0.45)
+	skel.set_bone_pose_position(hips, skel.get_bone_pose_position(hips).lerp(at, w))
+	var lean := Quaternion(Vector3.BACK, -evade_side * 0.16 * drive)
+	var rot := lean * rest.basis.get_rotation_quaternion()
+	skel.set_bone_pose_rotation(hips, skel.get_bone_pose_rotation(hips).slerp(rot, w))
+	_pitch_limb(skel.find_bone("Body"), 0.15 * w)
+	_pitch_limb(skel.find_bone("Head"), -0.13 * w)
+	if sword == "ready": _hold_blade(1.0)
+	for side in [1.0, -1.0]:
+		var suffix := ".L" if side > 0 else ".R"
+		var foot := skel.get_bone_global_rest(skel.find_bone("Boot" + suffix))
+		var leads: bool = side == evade_side
+		var u := clampf((t - (0.0 if leads else 3.0)) / 11.0, 0.0, 1.0)
+		var shift := _side_way(SIDE_FREE) * smoothstep(0.0, 1.0, u) - _side_way(t)
+		var lift := sin(PI * u)
+		var ankle := Vector3(side * 3.0 + evade_side * shift, foot.origin.y + 2.4 * lift, foot.origin.z + side * 0.65)
+		var boot := Quaternion(Vector3.RIGHT, 0.24 * lift) * foot.basis.get_rotation_quaternion()
+		_leg(suffix, ankle, Vector3(side * 0.25, 0, 1), boot, 0.0, w)
 
 func _long_way(from: Quaternion, to: Quaternion, w: float) -> Quaternion:
 	return to if w >= 1.0 else from.slerp(to, w).normalized()
 
 # ---- stab --------------------------------------------------------------------------------------------------------------------
-# Locked, stick towards the enemy + X (user 2026-12-22): as the first stroke, or out of the combo after stroke 1 or 2 (in the rhythm of the next
-# cut), never straight after the chop: there the press is stroke 1 of a new combo (STAB_REST). Computed like
+# Locked, stick towards the enemy + X. Computed like
 # the dodges, out of the guard: draws back, then the whole body goes behind the point, right foot in front. The blade's direction is given,
 # the wrist follows on the shortest way; in the approved cuts it bends up to 45 degrees, here it stays about there too (measured).
 const STAB_END := 32.0
@@ -735,7 +682,6 @@ const STAB_FREE := 25.0
 const STAB_DODGE := 15.0              # it has hit
 const STAB_OUT := Vector2(5.0, 10.0)  # passes of the step
 const STAB_WAY := 30.0
-const STAB_REST := 24                 # passes without a stab once the chop has ended (at 36: again one second after it began)
 const STAB_GAP := 29.0                # longer reach than the cuts
 const STAB_KEYS := {
 	"dip": [[0, -0.6], [5, -2.4], [10, -4.0], [16, -3.8], [32, -0.4]],
@@ -752,19 +698,17 @@ const STAB_BLADE := [[0, Vector3(0.0, 0.30, 0.95)], [5, Vector3(0.02, 0.18, 1.0)
 var raw_stick := Vector2.ZERO
 var stab_f := -1.0
 var stab_len := 0.0
-var stab_rest := 0
 var stab_in := 3.0                    # passes until the pose is his own: more out of a stroke, there the way is longer (the hit stays at 10)
 var stab_roll := 0.0                  # turn of the forearm
 var stab_dir := Vector2.ZERO
 var stab_light: Array[MeshInstance3D] = []
 
 func _wants_special() -> bool:
-	return not (lock.is_empty() or stab_rest > 0 or raw_stick.y > -0.5 or absf(raw_stick.x) > absf(raw_stick.y) or flip_f >= 0.0 or roll_f >= 0.0 or walk_left > 0)
+	return not (lock.is_empty() or raw_stick.y > -0.5 or absf(raw_stick.x) > absf(raw_stick.y) or flip_f >= 0.0 or (evade_f >= 0.0 and evade_f < SIDE_FREE) or walk_left > 0)
 
 func _special() -> void:
 	stab_in = 3.0 if cut == "" else 6.0
 	cut = ""
-	cut_queued = false
 	stab_f = 0.0
 	stab_dir = _flat(lock).normalized()
 	stab_len = clampf(_flat(lock).length() - STAB_GAP, 0.0, STAB_WAY)
@@ -773,10 +717,6 @@ func _special() -> void:
 	_snap(int(stab_in))
 
 func _update_stab() -> void:
-	if cut == "SlashDown" and not air_stroke:
-		stab_rest = STAB_REST
-	else:
-		stab_rest = 0 if cut != "" else maxi(0, stab_rest - 1)
 	if stab_f < 0.0:
 		return
 	stab_f += 1.0

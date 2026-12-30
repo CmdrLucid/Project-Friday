@@ -924,8 +924,8 @@ func _sword_glows() -> void:
 		if on: blaze.be(kinds[mine][0])
 		blaze.dress(hero, on)
 	var full := 12800
-	var cutting := cut != "" or stab_f >= 0.0
-	if on and cutting and not was_cut:
+	var cutting := _swinging() or stab_f >= 0.0
+	if on and cutting and (not was_cut or swing_tick == 1 or stab_f == 0.0):
 		great_cut = int(journey.get("charge", 0)) >= full
 		if int(journey.get("golden", 0)) <= 0: journey.charge = 0
 	was_cut = cutting

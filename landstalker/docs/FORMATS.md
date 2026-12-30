@@ -10,6 +10,7 @@ Names marked (lordmir) come from the public `lordmir/landstalker_disasm` labels 
 | `$FF0F8E` | g_Controller | controller state | V |
 | `$FF1124` / `$FF1125` | g_CameraBlockX/Y | camera in map blocks (byte each); strip loaders reach +-11 blocks | V |
 | `$FF1128` | g_VdpQueueCount | number of queued VDP writes (strip loaders add 12) | V |
+| `$FF113F` | g_SwordChargeCounter | Swing timer (historical name), 1 on press and cleared at 20. Player_ActionHigh phases change at 5, 10 and 15, also in the air (2026-12-30) | V |
 | `$FF1204` | g_RmNum1 | current room number | I |
 | `$FF12DE` | g_PlaybackLock | `$00FE` = input locked (replay/cutscene); `$ddFE` (2026-12-28, LK_OWNSCENE): ProcessControlScript `$001788` plays direction `dd` every pass until the word is changed; other low byte = passes left of an InputPlayback pair | V |
 | `$FF1840` | g_VdpQueueWritePtr | long, write pointer into the queue | V |

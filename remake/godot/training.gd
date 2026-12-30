@@ -1,17 +1,12 @@
 extends "res://climb.gd"
-# Training ground behind Massan's cave (2026-12-22, own design, not a room of the original): Nigel's combo against slimes.
+# Training ground behind Massan's cave (2026-12-22, own design, not a room of the original): sword practice against slimes.
 # Numbers of the original (read from the ROM / disassembly): hits needed = health / damage (_stroke_power: grows with his hearts); at 4 hearts one stroke does
 # 256 + 0..95 (CalculatePlayerDamageOutput, defence of the slimes is eaten by the minimum), white slime 2 x 256, blue 4 x 256,
 # brown 6 x 256 (EnemyStats $01B6F0); a touch takes strength x 256 + 0..95 of 1024 (4 hearts), then 63 passes of protection.
-# Combo (user 2026-12-22: adapt because of the three strokes): the first two strokes count half, the chop full. One whole
-# combo = two strokes of the original, so every enemy keeps its health and the white slime falls with the third stroke.
 const Slime := preload("res://slime.gd")
-const STROKES := {   # pass of the cut that hits, reach behind / ahead of Nigel, to the sides, share of an original stroke
-	"Slash": {"at": 8.0, "back": -6.0, "front": 38.0, "side": 26.0, "share": 0.5},
-	"SlashBack": {"at": 6.0, "back": -6.0, "front": 38.0, "side": 26.0, "share": 0.5},
-	"SlashDown": {"at": 16.0, "back": 0.0, "front": 44.0, "side": 18.0, "share": 1.0},
-	"Air": {"at": 17.0, "back": -4.0, "front": 46.0, "side": 24.0, "share": 1.5},       # jump attack
-	"Stab": {"at": 10.0, "back": 6.0, "front": 54.0, "side": 11.0, "share": 1.0}}        # long and narrow
+const STROKES := {
+	"Slash": {"at": HIT_FROM, "end": SWING, "back": -6.0, "front": 38.0, "side": 26.0},
+	"Stab": {"at": 10, "end": 14, "back": 6.0, "front": 54.0, "side": 11.0}}
 const STATS := {60: {"health": 2, "power": 1, "gold": 1}, 61: {"health": 4, "power": 2, "gold": 2}, 62: {"health": 6, "power": 3, "gold": 3}, 129: {"health": 8, "power": 5, "gold": 4}, 130: {"health": 8, "power": 7, "gold": 5}, 131: {"health": 7, "power": 9, "gold": 6}}   # gold of EnemyStats: the money bag
 const DEFENCE := {   # of every enemy that can be hurt (EnemyStats $01B6F0, third byte), by type: half hearts taken off each stroke, see _stroke_power
 	0: 6, 4: 5, 5: 14, 6: 19, 7: 9, 8: 22, 9: 25, 23: 18, 24: 20, 25: 23, 26: 17, 27: 29, 28: 33, 29: 16, 30: 17, 31: 26,
@@ -49,7 +44,7 @@ var shake := 0.0                      # metres, dies away
 var shake_t := 0.0
 var impact: Impact
 const Impact := preload("res://impact.gd")
-# Narrow escape (user 2026-12-22, own idea): he rolls or jumps back and the attack goes through the place he just left (or through him while nothing
+# Narrow escape (user 2026-12-22, own idea): he sidesteps or jumps back and the attack goes through the place he just left (or through him while nothing
 # can hurt him), at most NARROW passes after the dodge began. Then his next stroke that hits counts double (first sword) or the blade takes half of its charge (Magic Sword).
 # The slow time of the enemies that belonged to it is off (user 2026-12-26); SLOW_LONG = 72 passes brings it back.
 const NARROW := 18
@@ -325,7 +320,7 @@ func _show_hearts() -> void:
 func _update_label() -> void:
 	if label == null:
 		return
-	label.text = "" if shot.size() > 0 else "Training ground  %d fps\nLeft stick / WASD: walk   A / Space: jump   X / F: sword, three times in rhythm = combo   jump, then sword: jump attack\nlocked: stick forward + sword: stab   B / C + stick back: somersault, aside: roll\nhold L2 / Shift: lock on (right stick / Tab: next one)\nL1 R1 / wheel: zoom   Y / R: Friday\nThrough the cave: back to Massan   Select / H: hide this   Start / Esc: quit" % Engine.get_frames_per_second()
+	label.text = "" if shot.size() > 0 else "Training ground  %d fps\nLeft stick / WASD: walk   A / Space: jump   X / F: sword on the ground or in the air\nlocked: stick forward + sword: stab   B / C + stick back: somersault, aside: sidestep\nhold L2 / Shift: lock on (right stick / Tab: next one)\nL1 R1 / wheel: zoom   Y / R: Friday\nThrough the cave: back to Massan   Select / H: hide this   Start / Esc: quit" % Engine.get_frames_per_second()
 	if label.text != "":
 		label.text += _feel_line()
 
@@ -496,6 +491,9 @@ func _move_foes() -> void:
 	for d in foes:
 		d.prev = d.pos
 		if d.get("stop", false): continue
+		if d.get("recoil_hold", 0) > 0:
+			d.recoil_hold -= 1
+			continue
 		d.since += 1
 		d.tired -= 1
 		d.f += 1.0
@@ -641,7 +639,6 @@ func _boots_heal() -> void:
 # ---- the Magic Sword (gift of Kado, room 477; user 2026-12-26) -----------------------------------------------------------------
 # As the original: the charge grows by $20 in every pass up to $3200 (IncrementSwordCharge $017858: 400 passes), every stroke takes all of it; a stroke with the full charge does x $1C0 / $100 of
 # the damage (MagicSwordBoost $0165C8) and the enemy burns.  While the Golden Statue works (600 passes, ItemUseGoldenStatue) nothing is taken.
-# Our own: with the combo a charged stroke always counts as a whole one of the original, also the first two that else count half.
 const Fire := preload("res://fire.gd")
 const CHARGED := 12800
 const KINDS_OF_SWORD := {"magic_sword": ["fire", 1.75], "thunder_sword": ["bolt", 2.0], "ice_sword": ["ice", 1.5], "gaia_sword": ["ice", 1.25]}      # MagicSwordBoost $0165C8 by the number of the sword: $1C0 $180 $200 $140
@@ -669,7 +666,7 @@ func _fire_works() -> void:
 		fire_dress = journey.get("sword", "") + worn
 		if on: blaze.be(KINDS_OF_SWORD[journey.sword][0])
 		blaze.dress(hero, on)
-	var cutting := cut != "" or stab_f >= 0.0
+	var cutting := _swinging() or stab_f >= 0.0
 	var swings: bool = stab_f >= 6.0 and stab_f < 18.0 or cut != "" and stab_f < 0.0 and cut_f > CUTS[cut]["arc"].x - 1.0 and cut_f < CUTS[cut]["arc"].y      # the blade is on its way, not on the way out of the scabbard
 	if on and talk_mode == "" and not cutting:
 		if int(journey.get("golden", 0)) > 0:
@@ -697,19 +694,18 @@ func _tint_arc(mi: MeshInstance3D) -> void:      # the trail of the blade is red
 	mi.material_override.set_shader_parameter("opacity", minf(0.96, ARC_LOOK[j][2] * (1.3 if on else 1.0)))      # red is darker to the eye than the white of the first sword: denser (user 2026-12-26: 'etwas schlechter zu sehen')
 
 func _strike() -> void:
-	var now := "Stab" if stab_f >= 0.0 else "Air" if cut != "" and air_stroke else cut
-	var f := stab_f if stab_f >= 0.0 else cut_f
+	var now := "Stab" if stab_f >= 0.0 else "Slash" if _swinging() else ""
+	var f := stab_f if now == "Stab" else float(swing_tick)
 	if now != stroke_cut or f < stroke_f:
 		stroke_id += 1
 		if now != "": _swing_begins()
-		if cut != "" and now != "Air":
-			_aim()
+		if now == "Slash" and grounded: _aim()
 	stroke_cut = now
 	stroke_f = f
-	if now == "" or air_f >= 0.0:
+	if now == "":
 		return
 	var s: Dictionary = STROKES[now]
-	if f < s.at or f >= s.at + 4.0:
+	if f < s.at or f >= s.end:
 		return
 	var ahead := Vector2(sin(facing), cos(facing))
 	var hits := 0
@@ -719,7 +715,10 @@ func _strike() -> void:
 		if _down(d) or d.struck == stroke_id:
 			continue
 		var to := Vector2(d.pos.x - pos.x, d.pos.y - pos.y)
-		if to.dot(ahead) < s.back or to.dot(ahead) > s.front or absf(to.cross(ahead)) > s.side or absf(d.pos.z - pos.z) > 30.0:
+		if to.dot(ahead) < s.back or to.dot(ahead) > s.front or absf(to.cross(ahead)) > s.side:
+			continue
+		# HandleAttack checks vertical overlap. The sword can pass over a low foe.
+		if pos.z >= d.pos.z + d.get("height", 30.0) or pos.z + 31.0 < d.pos.z:
 			continue
 		d.struck = stroke_id
 		if _parried(d):
@@ -730,14 +729,11 @@ func _strike() -> void:
 			if testing: print("training: pass %d %s parried by type %d" % [pass_no, now, d.type])
 			continue
 		var burning := fire_id == stroke_id and _magic_sword()
-		d.health -= roundi(_stroke_power(d) * (maxf(1.0, s.share) * KINDS_OF_SWORD[journey.sword][1] if burning else s.share) * (2.0 if twice else 1.0))
+		d.health -= roundi(_stroke_power(d) * (KINDS_OF_SWORD[journey.sword][1] if burning else 1.0) * (2.0 if twice else 1.0))
 		d.since = 0
 		var away := to.normalized() if to.length() > 1.0 else ahead
 		hits += 1
-		if feel.step:
-			d.push = away * (6.0 if s.share < 1.0 else 18.0)      # Nigel follows it now
-		else:
-			d.push = away * (3.0 if s.share < 1.0 else 14.0)      # the first two strokes keep it within reach of the chop
+		d.push = away * (16.0 if now == "Stab" else 7.0)
 		d.face = atan2(-away.x, -away.y)      # the clips Hit and Burst take the blow from the front
 		_play("foe_hit")
 		if testing:
@@ -748,20 +744,22 @@ func _strike() -> void:
 		else:
 			_act(d, "Hit")
 		if feel.hit:                      # seen during the freeze: struck shape, flash, sparks
-			d.stop = true
-			only_two = true
+			if now == "Stab":
+				d.stop = true
+				only_two = true
+			else:
+				d.recoil_hold = 2      # the victim pauses, the sword and jump clocks keep running
 			_struck_look(d)
 			_turn_white(d)
 			if burning:
 				d.burn = BURNS
 				d.fire_at = world.to_global(Vector3(d.pos.x - ORIGIN.x, FLOOR + d.pos.z, d.pos.y - ORIGIN.y))
 				blaze.strike(d, d.get("node"), d.fire_at, Vector3(away.x, 0, away.y), 11.0 * world.global_basis.get_scale().y, clampf(float(d.get("height", 30.0)), 26.0, 60.0) * world.global_basis.get_scale().y, BURNS)
-			impact.burst(Vector3(d.pos.x - away.x * 7.0 - ORIGIN.x, FLOOR + d.pos.z + 8.0, d.pos.y - away.y * 7.0 - ORIGIN.y), Vector3(away.x, 0, away.y), (1.0 if s.share < 1.0 else 1.5) * (1.35 if twice else 1.0))
+			impact.burst(Vector3(d.pos.x - away.x * 7.0 - ORIGIN.x, FLOOR + d.pos.z + 8.0, d.pos.y - away.y * 7.0 - ORIGIN.y), Vector3(away.x, 0, away.y), 1.2 * (1.35 if twice else 1.0))
 	if hits > 0:
 		if twice:
 			ready_id = stroke_id
-		var full: bool = s.share >= 1.0 or twice
-		_blow(7 if fallen > 0 else 6 if full else 4, 0.075 if fallen > 0 else 0.06 if full else 0.025, 0.5 if full else 0.35, 0.7 if full or fallen > 0 else 0.15, 0.16 if full else 0.08)
+		_blow(6 if now == "Stab" else 0, 0.065 if fallen > 0 else 0.035, 0.4, 0.55, 0.10)
 
 func _physics_process(dt: float) -> void:
 	impact.tick()
@@ -844,22 +842,6 @@ func _update_camera() -> void:
 	var k := shake * exp(-shake_t * 11.0)
 	cam.h_offset = k * sin(shake_t * 61.0 + 0.9) if k > 0.001 else 0.0
 	cam.v_offset = k * 0.8 * sin(shake_t * 47.0 + 1.6) if k > 0.001 else 0.0
-
-func _air_goal() -> Vector2:
-	if not lock.is_empty():
-		return _flat(lock) if _flat(lock).length() < 110.0 else Vector2.ZERO
-	var d := _aimed(80.0)
-	return Vector2.ZERO if d.is_empty() else _flat(d)
-
-func _slam() -> void:
-	impact.dust(Vector3(pos.x + sin(facing) * 14.0 - ORIGIN.x, FLOOR + pos.z, pos.y + cos(facing) * 14.0 - ORIGIN.y))
-	_blow(0, 0.04, 0.3, 0.5, 0.12)
-
-func _cut_goal() -> Vector2:
-	if not lock.is_empty():
-		return super()
-	var d := _aimed()
-	return Vector2.ZERO if d.is_empty() else _flat(d)
 
 func _aim() -> void:
 	# a stroke turns Nigel towards the nearest slime roughly ahead of him (up to 50 degrees)
