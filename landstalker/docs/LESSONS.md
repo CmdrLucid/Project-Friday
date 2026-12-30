@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1212
-  - 916 entries, newest at the END; the last 12: 1200 (2026-12-30, remake) A door of the original wor...; 1201 (2026-12-30, remake) A numbers trace of a scene...; 1202 (2026-12-30, remake) Never tell him a thing is...; 1203 (2026-12-30, remake) A sheet original | remake...; 1204 (2026-12-30, remake) After a rule for twelve do...; 1205 (2026-12-30, remake) Record the start and end o...; 1206 (2026-12-30, remake) The world node is scaled 1...; 1207 (2026-12-30, remake) A surface that is left out...; 1208 (2026-12-30, remake) If the opening of a door d...; 1209 (2026-12-30, remake) The form of a door is not...; 1210 (2026-12-30, remake) A picture run that 'hangs'...; 1211 (2026-12-30, remake) Two sessions built the dro...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1216
+  - 920 entries, newest at the END; the last 12: 1204 (2026-12-30, remake) After a rule for twelve do...; 1205 (2026-12-30, remake) Record the start and end o...; 1206 (2026-12-30, remake) The world node is scaled 1...; 1207 (2026-12-30, remake) A surface that is left out...; 1208 (2026-12-30, remake) If the opening of a door d...; 1209 (2026-12-30, remake) The form of a door is not...; 1210 (2026-12-30, remake) A picture run that 'hangs'...; 1211 (2026-12-30, remake) Two sessions built the dro...; 1212 (2026-12-30, remake) Absolute heights in a prog...; 1213 (2026-12-30, remake) A scene action missing in...; 1214 (2026-12-30, remake) Before modelling a piece o...; 1215 (2026-12-30, remake) The picture slot (slot.py)...
 
 <!-- /TOC -->
 
@@ -1209,3 +1209,7 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-30, remake) The form of a door is not the same everywhere (round in rock, square in the labyrinth and in masonry): make an enlarged, brightened sheet of ALL doors of an area from the ROM pictures first (formen.py), dark palettes hide it.
 - (2026-12-30, remake) A picture run that 'hangs' may be Game Over: the start place lies on an enemy and `god` comes too late. Read the log for 'game over', give every picture 60 s, not 240.
 - (2026-12-30, remake) Two sessions built the drop shadow at the same time and one overwrote the file of the other. Before each new topic: git log, git status, ListAgents; never write a file without looking whether it exists.
+- (2026-12-30, remake) Absolute heights in a program (MoveToZ) count from the floor of the original; our houses begin at 0. Run the scene in the original (tools/scene_orig.py, LANDSTALKER_SNDTRACE for its sounds) and lay the heights beside ours before looking for a cause.
+- (2026-12-30, remake) A scene action missing in tools/story_rooms.py ACTS is dropped silently: the text stays right, the flag it sets never comes (CSA_00EF: the guards said come in and stood there). When words and deeds disagree look for the action first.
+- (2026-12-30, remake) Before modelling a piece of a room ask which room of ours already has it (stairs of the castle tower = lighthouse of Ryuma).
+- (2026-12-30, remake) The picture slot (slot.py) is raced for: put a series of pictures into ONE script and take the slot once for all of it.

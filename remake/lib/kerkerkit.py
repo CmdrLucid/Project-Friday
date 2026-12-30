@@ -50,11 +50,24 @@ def cut(a, b, gaps):
     for p, q in gaps: out = [n for u, v in out for n in (((u, min(v, p)), (max(u, q), v)) if p < v and q > u else ((u, v),)) if n[1] - n[0] > .5]
     return out
 
-def courses(P, st, L, foot, crest, M, holes=(), ends=(4.0, 4.0), worn=True, back=True, broken=.05):
-    """bricks from x 0 to L; foot(x), crest(x) = heights of the wall there; holes = [(x0, x1, z0, z1)]"""
+def quoin_wide(row, L, first):
+    """how far the corner stone of this course reaches along a wall of the length L; first = the wall (N, S) whose stone is long in the even courses"""
+    return min(13.0 if (row % 2 == 0) == first else 7.0, L / 2 - .2)
+def quoins(P, st, X, Y, sx, sy, lx, ly, z0, z1):
+    """the corner of a wall that stands out into the room (user 2026-12-30: 'vertikale Ecken .. sind so auch nicht im Original'; both walls ran past the corner and left dark slits): one stone a course goes round it,
+    in turn long on the one and on the other side.  (X, Y) = the corner, sx, sy = where the stone lies seen from there, lx, ly = lengths of the two walls"""
+    g = P.rng; T = tones(P, st)
+    for row in range(int(math.floor(z0 / 8)), int(math.ceil(z1 / 8))):
+        a, b = max(8.0 * row, z0), min(8.0 * row + 8, z1)
+        if b - a < 1.5: continue
+        u, v = quoin_wide(row, lx, True), quoin_wide(row, ly, False); o = g.uniform(.0, .35); x = sorted((X - sx * o, X + sx * (u - .15))); y = sorted((Y - sy * o, Y + sy * (v - .15)))
+        P.box(x[0], x[1], y[0], y[1], a + g.uniform(.15, .3), b - g.uniform(.1, .3), .7, T[int(g.choice(6, p=(.07, .16, .27, .27, .15, .08)))], "x", 16, off=(g.random(), g.random()))
+def courses(P, st, L, foot, crest, M, holes=(), ends=(4.0, 4.0), worn=True, back=True, broken=.05, corner=(None, None), first=True):
+    """bricks from x 0 to L; foot(x), crest(x) = heights of the wall there; holes = [(x0, x1, z0, z1)]; corner = (z0, z1) at an end where corner stones (quoins) take the place of the bricks"""
     g = P.rng; T = tones(P, st); W = (.07, .16, .27, .27, .15, .08); lo = min(foot(x) for x in np.linspace(.5, L - .5, 24)); hi = max(crest(x) for x in np.linspace(.5, L - .5, 24)); bh, bw = 8.0, 16.0; e0, e1 = ends; j = joint(P, st)
     for row in range(int(math.floor(lo / 8)), int(math.ceil(hi / 8))):
-        z = 8.0 * row; sh = bw / 2 if row % 2 else 0; xs = [-e0] + [x for x in np.arange(sh - bw, L + bw, bw) if -e0 + 2 < x < L + e1 - 2] + [L + e1]
+        z = 8.0 * row; sh = bw / 2 if row % 2 else 0; q0, q1 = [quoin_wide(row, L, first) if c and c[0] - 1 < z + 4 < c[1] + 1 else 0.0 for c in corner]; b0, b1 = (q0 if q0 else -e0), (L - q1 if q1 else L + e1); xs = [b0] + [x for x in np.arange(sh - bw, L + bw, bw) if b0 + 2 < x < b1 - 2] + [b1]
+        if b1 - b0 < 1.4: continue
         for a, b in zip(xs, xs[1:]):
             m = min(max((a + b) / 2, .5), L - .5)
             if z + 4 > crest(m) or z + 6 < foot(m): continue
@@ -68,7 +81,7 @@ def courses(P, st, L, foot, crest, M, holes=(), ends=(4.0, 4.0), worn=True, back
     if back:                                                                       # mortar behind it, in columns of a cell
         n = max(1, round(L / 16))
         for i in range(n):
-            a, b = L * i / n - (e0 if i == 0 else 0), L * (i + 1) / n + (e1 if i == n - 1 else 0); m = min(max((a + b) / 2, .5), L - .5); hs = [h for h in holes if h[0] < b - .5 and h[1] > a + .5]
+            a, b = L * i / n - ((e0 if not corner[0] else -1.2) if i == 0 else 0), L * (i + 1) / n + ((e1 if not corner[1] else -1.2) if i == n - 1 else 0); m = min(max((a + b) / 2, .5), L - .5); hs = [h for h in holes if h[0] < b - .5 and h[1] > a + .5]
             for p, q in cut(a, b, [h[:2] for h in hs]): P.box(p, q, 1.5, 5.0, foot(m) - 6, crest(m) - 1.5, .1, j, "z", 32, M=M)
             for h in hs: p, q = max(a, h[0]), min(b, h[1]); h[3] < crest(m) - 2 and P.box(p, q, 1.5, 5.0, h[3], crest(m) - 1.5, .1, j, "z", 32, M=M); h[2] > foot(m) + 1 and P.box(p, q, 1.5, 5.0, foot(m) - 6, h[2], .1, j, "z", 32, M=M)
 
@@ -144,6 +157,15 @@ def portal(P, x, z, M, w=15.0, h=44.0, depth=26.0):
     for (a, b), (c, d) in zip(A, A[1:]):
         for y0, y1, m in ((4, 13, T[1]), (13, depth, v)): P.face([M @ V3((a, y0, b)), M @ V3((c, y0, d)), M @ V3((c, y1, d)), M @ V3((a, y1, b))], [(y0 / 16, b / 16), (y0 / 16, d / 16 + .3), (y1 / 16, d / 16 + .3), (y1 / 16, b / 16)], m)
     P.face([M @ V3((a, depth, b)) for a, b in A], [(0, 0)] * len(A), v)
+def spandrels(P, st, x, z, a, b, top, M, w=15.0, h=44.0):
+    """bricks between a round arch and the square gap it stands in: there it was black (user 2026-12-30)"""
+    g = P.rng; T = tones(P, st); r = w + 4.2; zs = z + h - w; u = 8.0 * math.floor(zs / 8)
+    while u < top - .5:
+        p, q = max(u, zs - 8), min(u + 8, top); u += 8
+        if q - p < 1: continue
+        f = lambda v: math.sqrt(max(0.0, r * r - max(0.0, v - zs) ** 2)); e = f(q)      # the arch as wide as at the top of the course: the brick runs in behind it
+        for lo, hi in (((a, x - e),) + ((x + e, b),) if e > 1.5 else ((a, x), (x, b))):
+            if hi - lo > .8: P.box(lo, hi, g.uniform(-.3, .3), 3.4, p + .2, q - .2, .6, T[int(g.choice(6, p=(.07, .16, .27, .27, .15, .08)))], "x", 16, off=(g.random(), g.random()), M=M)
 def doorway(P, x0, x1, z, h, M, shut=False, depth=26.0, st="crypt"):
     """square way through the wall between jambs of dressed stone, the passage goes dark; an open door of bars leans back into it"""
     s = dressed(P); v = void(P); T = tones(P, st); d = iron(P)

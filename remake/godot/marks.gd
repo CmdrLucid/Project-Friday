@@ -10,13 +10,14 @@ const INTO := 11.0                        # and so far before it
 var g                                     # dungeon.gd
 var dressed := false
 
+func _as_drawn() -> bool: return g.cave != null and int(g.cave.info.get("dark", 0)) == 1 or str(g.data.get("area", "")) == "kerker" and int(g.number) < 646      # the dungeon under the castle and its tower (user 2026-12-30: no arches the original does not have)
 func start(owner_) -> void:
 	g = owner_
 	for key in g.walls:
 		var w: Dictionary = g.walls[key]
 		var doors := []
 		for e in g.data.exits:
-			if e.side == key[0] and int(e.stairs) == 0 and not g.arch_stands(e) and not (key[0] in ["S", "E"] and g.cave != null and int(g.cave.info.get("dark", 0)) == 1): doors.append(e)      # as in the original no free standing arch at the open front of a room (user 2026-12-30)
+			if e.side == key[0] and int(e.stairs) == 0 and not g.arch_stands(e) and not (key[0] in ["S", "E"] and _as_drawn()): doors.append(e)      # as in the original no free standing arch at the open front of a room (user 2026-12-30)
 		if doors.is_empty(): continue
 		var frames := []
 		dressed = w.parts.any(func(m): return range(m.mesh.get_surface_count()).any(func(q): return _stuff(m, q).begins_with("th_edge")))
@@ -27,7 +28,7 @@ func start(owner_) -> void:
 				if m.has_meta("vault"): continue      # the beams of our own vault are no part of a gate
 				var f := _cut(m, doors, key[0])
 				if f: frames.append(f)
-		elif g.cave != null and int(g.cave.info.get("dark", 0)) == 1: pass      # as in the original: a dark opening in the wall, nowhere a built arch, not even round a grate (user 2026-12-30: 'Steinboegen sind eine alte Entscheidung, weg damit')
+		elif _as_drawn(): pass      # as in the original: a dark opening in the wall, nowhere a built arch, not even round a grate (user 2026-12-30: 'Steinboegen sind eine alte Entscheidung, weg damit')
 		else:
 			for e in doors:
 				var n: Node3D = g._model(g.assets_base, {"file": "door_arches/%s.glb" % ARCHES.get(g.data.style, "Arch_Nole") if not g.data.get("area", "") in ["mine", "labyrinth", "palace", "kazalt", "finale"] else {"finale": "palace_things/Arch_Palace.glb", "kazalt": "labyrinth_things/Arch_Kazalt.glb", "palace": "palace_things/Arch_Palace.glb", "mine": "mine_things/Arch_Mine.glb", "labyrinth": "labyrinth_things/Arch_Labyrinth%s.glb" % ("_Hot" if int(g.data.get("hot", 0)) else "")}[g.data.area]})

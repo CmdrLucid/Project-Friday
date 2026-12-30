@@ -387,9 +387,6 @@ func _friday_button() -> void:
 	if she_stays: hover_at = Vector3.INF
 	super()
 
-func _ways_out() -> Array:
-	return data.get("exits", []).filter(func(e): return e.has("at") and e.has("dir") and absf(e.at[0]) < 9000.0 and not e.has("sill")).map(func(e): return [Vector2(e.at[0], e.at[1]), Vector2(e.dir[0], e.dir[1])])
-
 func _doors_here() -> int:                  # doors of this room (one per way out, stairs and pits not counted twice)
 	var seen := {}
 	for e in data.exits: seen[[int(e.to), str(e.get("side", ""))]] = true
@@ -763,7 +760,7 @@ func _add_thing(base: String, e: Dictionary) -> void:
 	d.node = holder
 	if t in [19, 20, 74]:                   # rolls and turns about its middle
 		n.position.y = -BALL_R.get(t, d.tall / 2.0)
-	if t in [21, 76, 89, 90, 93]:           # the zero of these models is where he stands
+	if t in [21, 76, 89, 90, 93, 113, 114]:           # the zero of these models is where he stands
 		n.position.y = d.tall
 	if t in [84, 85]:
 		var on := _model(base, {"file": forms[t] + "_On.glb"})

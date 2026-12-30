@@ -2048,7 +2048,7 @@ func _setup_audio(base: String) -> void:
 			music.volume_db = song[1]
 			add_child(music)
 			music.play()
-	for name in ["sword", "land", "talk", "talk_dog", "talk_hen", "jump", "heal", "magic"]:
+	for name in ["sword", "land", "talk", "talk_dog", "talk_hen", "jump", "heal", "magic", "die"]:
 		var w := base.path_join("sounds/%s.wav" % name)
 		if FileAccess.file_exists(w):
 			var pl := AudioStreamPlayer.new()

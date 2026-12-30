@@ -388,14 +388,14 @@ func _tile_swap(n: int, d: Dictionary) -> void:
 		super(n, d)
 		return
 	for x in range(16, 20): for y in range(14, 18): cells[Vector2i(x, y)] = [-90.0, false]
-	var m := _model(_assets(), {"file": "kerker_things/Throne_Pit.glb"})
-	if m:
-		world.add_child(m)
-		m.position = _at(PIT.get_center().x, PIT.get_center().y, 18.0)
+	trap = preload("res://trapdoor.gd").open(world, PIT, 16.0, ORIGIN, FLOOR)      # the carpet itself splits and hangs down into a real shaft (before: a plate with a frame of stone, wider than the carpet, user 2026-12-30)
 	_play("gate")
 	for i in [8, 9, 10]:                  # Kayla, Wally and Ink hang in the air for a moment, then they are gone
 		if slot.has(i): for c in slot[i].prog: if c[0] == "MoveNoClip" and int(c[1]) == 30: c[0] = "Pause"
 
+var trap = null
+func _bottomless(d: Dictionary) -> bool: return trap != null and PIT.grow(-2.0).has_point(Vector2(d.pos.x, d.pos.y))
+func _floor_of_old() -> float: return 96.0 if version == 53 else 0.0
 var dropped := -1
 func _drop() -> void:                     # over the edge and down
 	if dropped < 0 or leaving != "": return
@@ -426,6 +426,7 @@ func _scene(n: int, d: Dictionary) -> void:
 			_playback(35 if pos.x < 288.0 else 36)
 		else:
 			if n == 163:                  # CSA_00A3: both jewels are taken from him
+				_play("die")              # his cry, $65 as in the running original (user 2026-12-30: it was missing)
 				var bag: Dictionary = journey.get("bag", {})
 				for j in ["red_jewel", "purple_jewel"]: bag.erase(j)
 				journey.bag = bag
@@ -457,14 +458,14 @@ func _scene(n: int, d: Dictionary) -> void:
 		79:                                   # the duke has gone: the same room a little later
 			_set_flag("18.1")
 			var stay: Array = spec.get("later", []).filter(func(l): return l.flag == "18.1").map(func(l): return l.people)
-			var late := 60
+			var late := 0
 			for o in npcs.duplicate():        # and his guard behind him: who is not there any more in the room of afterwards
 				if stay.is_empty() or is_same(o, d) or o.has("prog") or stay[0].any(func(q): return absf(q.x - o.home.x) < 20.0 and absf(q.y - o.home.y) < 20.0): continue
 				o.half = 8.0
-				if _walks_off(o, Callable(), late):
+				if _fades(o, Callable(), late):
 					npcs.erase(o)
-					late += 14
-			if not _walks_off(d, func():      # he goes out by the door before the room is set up anew (user 2026-12-27)
+					late += 6
+			if not _fades(d, func():
 					held = false
 					_stay_here()):
 				held = false

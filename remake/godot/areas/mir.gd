@@ -361,18 +361,13 @@ func _vanish(d: Dictionary, at_once := false) -> void:
 		d.script = []
 		npcs.erase(d)
 		return
-	if d.type == 0 and not at_once and not d.get("gone", false):      # Miro runs on the way he was going and is gone; to the nearest door (acts.gd) he turned round and came back to Nigel (758, user 2026-12-30)
+	if d.type == 0 and not at_once and not d.get("gone", false):      # Miro runs on the way he was going and is gone; never back to Nigel (758, user 2026-12-30)
 		var way: Vector2 = DIRS[int(d.dir)]
-		var on := Vector2(d.pos.x, d.pos.y)
-		for k in 12:
-			var g = _cell_top(on.x + way.x * 8.0, on.y + way.y * 8.0)
-			if g == null or absf(g - d.pos.z) > 24.0: break
-			on += way * 8.0
 		d.on = false
 		d.gone = true
 		npcs.erase(d)
 		people.erase(d)
-		walkers.append([d, [on], 0, 0.0, Callable(), maxf(GOES, d.speed)])
+		_fades(d, Callable(), 0, way * maxf(1.15, d.speed))
 		return
 	if d.type == 134 and not at_once: _play("mir_warp")      # the false wall melts away
 	super(d, at_once)

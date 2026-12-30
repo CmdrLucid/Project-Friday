@@ -84,6 +84,37 @@ func _update_lift() -> void:
 	_leave(Areas.scene(to_dun), Vector2.ZERO)
 	walk_left = 0
 
+# room -> [the room below, how much lower its zero lies, the hole (x0, y0, x1, y1), height of the floor it is cut in]
+const UNDER := {104: [90, -80.0, [192, 224, 320, 304], 16.0], 105: [104, -144.0, [240, 224, 320, 288], 32.0]}
+func _floor_below(u: Array) -> void:      # as room.gd _build_below: drawn only where the eye reaches it through the hole
+	var sh := Shader.new()
+	sh.code = load("res://room.gd").get_script_constant_map().BELOW
+	var files := []
+	for k in ["Floor", "WallN", "WallW"]: files.append(["dungeon_rooms/Dun%d_%s.glb" % [u[0], k], 0.0, 0.0, 0.0, 0.0, 1.0])
+	var d = JSON.parse_string(FileAccess.get_file_as_string(assets_base.path_join("rooms/dun%d.json" % u[0])))
+	if d is Dictionary: files.append_array(d.get("props", []))
+	var a := _at(u[2][0], u[2][1], u[3]) / CELL
+	var b := _at(u[2][2], u[2][3], u[3]) / CELL
+	for q in files:
+		var m := _model(assets_base, {"file": q[0]})
+		if m == null: continue
+		world.add_child(m)
+		m.position = _at(q[1], q[2], q[3] + u[1])
+		m.rotation_degrees.y = q[4]
+		m.scale = Vector3.ONE * (q[5] if q.size() > 5 else 1.0)
+		for g in _meshes(m):
+			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			for i in g.mesh.get_surface_count():
+				var old: Material = g.get_active_material(i)
+				var sm := ShaderMaterial.new()
+				sm.shader = sh
+				sm.set_shader_parameter("hole", Vector4(a.x, a.z, b.x, b.z))
+				sm.set_shader_parameter("top", a.y)
+				if old is BaseMaterial3D:
+					sm.set_shader_parameter("tint", old.albedo_color)
+					if old.albedo_texture: sm.set_shader_parameter("pic", old.albedo_texture)
+				g.set_surface_override_material(i, sm)
+
 func _build_training() -> Array:
 	for b in data.get("bowls", []):       # they go out when the riddle of the chamber is solved (CSA_007B)
 		var pair := []
@@ -100,6 +131,7 @@ func _build_training() -> Array:
 	if data.has("lift"):                  # 64 79 84: walls and floor of a castle room begin at its main floor
 		for n in world.get_children(): if not n in there: n.position.y += float(data.lift)
 		for w in walls.values(): w.at.y += float(data.lift) / CELL
+	if UNDER.has(number): _floor_below(UNDER[number])
 	if TOWER.has(number):                 # the court far below: room 32 as it is walked on, at the same place of the map
 		var d = JSON.parse_string(FileAccess.get_file_as_string(_out_path(32)))
 		if d is Dictionary:
@@ -448,6 +480,12 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 		return
 	d.prev = d.pos
 	_run(d)
+	var went := Vector2(d.pos.x - d.prev.x, d.pos.y - d.prev.y).length()      # he walks while his program moves him, he glided (90 104 105, user 2026-12-30); a leap to the place he comes from is no step
+	if d.has("script") and not (d.act == "Attack" and d.f < d.long.get("Attack", 0.0)):
+		if went > 0.05 and went < 12.0:
+			d.act = "Walk"
+			d.walk_f += went / 0.42
+		elif d.act in ["Walk", "Attack"]: d.act = "Stand"
 	if d.has("script") and d.pc < d.script.size() and d.script[d.pc][0] == "MoveTimed" and d.pos == d.prev and d.left > 0.0:      # against a wall the clock runs on (EB_MoveTimed)
 		d.left -= TEMPO
 		if d.left <= 0.0:
@@ -715,9 +753,25 @@ func _burn(d: Dictionary) -> void:         # Dexter in flames
 
 # passes, then per pass of the original: up, east, south for Zak | for Lara (ZakLaraCutsceneFlyCmds)
 const ZAK_WAY := [[32, Vector3(0, 0, 1), Vector3.ZERO], [16, Vector3(-1, 0, 0), Vector3.ZERO], [8, Vector3(0, 0, 1), Vector3(0, 0, 1)], [48, Vector3(0, 1, 0), Vector3(0, 1, 0)], [48, Vector3(1, 1, 0), Vector3(1, 1, 0)], [24, Vector3(3, 0, 2), Vector3(3, 0, 2)], [10, Vector3(5, 0, 3), Vector3(5, 0, 3)], [60, Vector3(7, 0, 4), Vector3(7, 0, 4)]]
+const CarryOff := preload("res://areas/carry_off.gd")
 var zak_step := -1
 var zak_n := 0.0
+var claws: Array = []                 # carry_off.gd on Zak and on Lara
+const GRIP := 54.0                    # passes he takes to come down on her and close his claws
+var grip := 0.0
+var zoom_was := 0.0
+func _wide_view() -> void:                # the camera of the original stays where it is, but the two hang at the very edge of its picture: while the scene lasts it shows half as much again
+	if number == 35 and held:
+		if zoom_was == 0.0: zoom_was = old_zoom
+		old_zoom = move_toward(old_zoom, maxf(zoom_was, 1.55), 0.012)
+	elif zoom_was > 0.0:
+		old_zoom = move_toward(old_zoom, zoom_was, 0.012)
+		if old_zoom == zoom_was: zoom_was = 0.0
+func _exit_tree() -> void:
+	if zoom_was > 0.0: old_zoom = zoom_was
+	super()
 func _zak_flies() -> void:
+	_wide_view()
 	if zak_step < 0 or talk_mode != "" or not slot.has(0) or not slot.has(1): return
 	var zak: Dictionary = slot[0]
 	var lara: Dictionary = slot[1]
@@ -727,6 +781,17 @@ func _zak_flies() -> void:
 	if zak_step == 6 and zak_n == 0.0 and not temp.has("1.7"):
 		temp["1.7"] = true
 		_say_lines(["06D6", "06D7"], lara)
+	if zak_step == 2 and grip < 1.0:      # he hangs over her: down on her, the claws round her arms, and only then up and away with her
+		if claws.is_empty():
+			claws = [CarryOff.on(zak, "zak"), CarryOff.on(lara, "lara")]
+			zak.from = zak.pos
+		grip = minf(1.0, grip + 1.0 / GRIP)
+		var to: Vector3 = lara.pos + Vector3(sin(lara.face) * CarryOff.APART.z, cos(lara.face) * CarryOff.APART.z, CarryOff.APART.y)
+		zak.pos = zak.from.lerp(to, smoothstep(0.0, 1.0, minf(1.0, grip * 1.15)))
+		zak.face = lerp_angle(zak.face, lara.face, 0.12)
+		for c in claws: c.grip = grip
+		if grip == 1.0: _play("lift")
+		return
 	var f: Array = ZAK_WAY[zak_step]
 	var part := minf(TEMPO, f[0] - zak_n)
 	zak.pos += f[1] * part
@@ -734,7 +799,12 @@ func _zak_flies() -> void:
 	zak_n += part
 	var way: Vector2 = Vector2(f[1].x, f[1].y)
 	if way.length() > 0.5 and zak_step > 1:
-		for d in [zak, lara]: d.face = lerp_angle(d.face, atan2(way.x, way.y), 0.08)
+		lara.face = lerp_angle(lara.face, atan2(way.x, way.y), 0.05)
+	if not claws.is_empty():               # they turn about her arms
+		zak.face = lara.face
+		zak.pos = lara.pos + Vector3(sin(lara.face) * CarryOff.APART.z, cos(lara.face) * CarryOff.APART.z, CarryOff.APART.y)
+		var v: Vector3 = f[2] * TEMPO
+		for c in claws: c.way = Vector3(Vector2(v.x, v.y).dot(Vector2(cos(lara.face), -sin(lara.face))), v.z, Vector2(v.x, v.y).dot(Vector2(sin(lara.face), cos(lara.face))))
 	if zak.ap and zak.ap.has_animation("Fly") and zak.clip != "Fly":
 		zak.clip = "Fly"
 		zak.ap.play("Fly", 0.2)
@@ -771,14 +841,16 @@ func _playback(n: int) -> void:
 	for s in PLAY.get(n, []):
 		if s[0] is String: way_on.append(null)
 		else:
-			if number == 35: at = Vector2(408, 312)      # where the original sets him down before the door
+			if number == 35:                 # where the original sets him down before the door; he stood in the dark of the doorway all the scene long (user 2026-12-30)
+				at = Vector2(408, 316)
+				way_on = [at]
 			at += DIRS[s[0]] * 2.0 * float(s[1])
 			way_on.append(at)
 	if n == 40: held = true
 	print("kerker: way %d" % n)
 
 func _lead() -> void:
-	if held and not way_on.is_empty() and not shut_35 and walk_to == Vector2.INF and talk_mode == "" and walk_left == 0:
+	if held and not way_on.is_empty() and (not shut_35 or way_on.size() > 1) and walk_to == Vector2.INF and talk_mode == "" and walk_left == 0:
 		var q = way_on.pop_front()
 		if q == null:
 			play_jump = true

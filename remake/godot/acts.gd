@@ -110,6 +110,9 @@ func _under(d: Dictionary, p: Vector3) -> float:           # what it would fall 
 	for o in things:
 		if o != d and o.on and o.act == "" and absf(p.x - o.pos.x) < o.half + d.half - 1.0 and absf(p.y - o.pos.y) < o.half + d.half - 1.0 and o.pos.z + o.tall <= p.z + 0.05:
 			g = maxf(g, o.pos.z + o.tall)
+	if int(d.get("type", 0)) in BALLS and d.kind == "thing":      # it falls on heads, not into them (81: Kayla, Ink and Wally; in the original it turns back 40 above their floor, user 2026-12-30)
+		for o in people:
+			if o.on and not o.get("ghost", false) and absf(p.x - o.pos.x) < o.half + d.half - 1.0 and absf(p.y - o.pos.y) < o.half + d.half - 1.0 and o.pos.z + o.height <= p.z + 0.05: g = maxf(g, o.pos.z + o.height)
 	return g
 
 func _shift(d: Dictionary, v: Vector3) -> bool:            # one step of a thing; whoever stands on it goes along
@@ -147,6 +150,8 @@ func _put_flag(b: int, bit: int, set: bool) -> void:
 		_set_flag(k)
 	elif journey.has("flags"):
 		journey.flags.erase(k)
+
+func _floor_of_old() -> float: return 0.0      # castle.gd: so much higher the floor lies in the original
 
 func _alive() -> int:
 	return _fighters().filter(func(f): return not f.get("calm", false) and not _out(f)).size()
@@ -305,7 +310,7 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 				d.pos = Vector3((n - 12.0) * 16.0 + 8.0, (c[2] - 12.0) * 16.0 + 8.0, d.pos.z)
 				d.prev = d.pos
 			"MoveToZ":
-				d.pos.z = n
+				d.pos.z = n - _floor_of_old()
 				d.prev = d.pos
 			"DisableRotation": d.stiff = true
 			"EnableRotation":
@@ -402,6 +407,7 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 		d.pc += 1
 		d.left = -1.0
 
+func _bottomless(_d: Dictionary) -> bool: return false      # castle.gd: he hangs over the open trap door
 func _piece_over() -> bool: return false      # castle.gd: the music of the scene has come to its end
 func _command(_c: Array, _d: Dictionary) -> bool:      # true = not finished in this pass
 	return false
@@ -486,90 +492,34 @@ func _vanish(d: Dictionary, at_once := false) -> void:
 	if d.kind == "person":
 		npcs.erase(d)
 		people.erase(d)
-		if at_once or d.get("dissolves", false) or not _walks_off(d): d.node.queue_free()      # who dissolves in a cloud (Dexter, the mummies of the crypt) does not walk away
+		if at_once or d.get("dissolves", false) or not _fades(d): d.node.queue_free()      # who dissolves in a cloud (Dexter, the mummies of the crypt) is gone with it
 	elif d.door and not at_once and d.lock == "":
 		_play("gate")
 
-# ---- nobody vanishes on the spot (user 2026-12-27: 'figuren sollten im Remake nicht einfach verschwinden'): the original takes a figure away in the middle of the room when its part is over (HideSprite); here it is
-# gone for the story at the same moment, but its picture walks on to the nearest door and out; where no door can be reached it takes some steps and fades -----------------------------------------------------------
-const GOES := 1.15                       # units per pass
-const FADES := 22.0                      # passes
-const GOES_FAR := 45                     # so many cells it walks at most
-var walkers: Array = []                  # [figure, corners, passes, passes of fading, what comes then]
-func _ways_out() -> Array: return []     # room.gd, dungeon.gd: [place before the door, way out]
+# ---- the original takes a figure away on the spot when its part is over (HideSprite): it fades there in a moment.  From 2026-12-27 to 30 its picture walked on to the nearest door instead; that led people through
+# scenes, back to Nigel and into walls, taken out again (user 2026-12-30: 'fuehrt zu mehr Problemen als Loesungen').  Nobody is led anywhere the original does not lead him --------------------------------------
+const FADES := 14.0                      # passes
+var walkers: Array = []                  # who fades just now: [figure, passes (below 0: he waits), what comes then, way per pass]
 
-func _walks_off(d: Dictionary, then := Callable(), late := 0) -> bool:      # late = passes he waits before he goes
-	if walkers.any(func(w): return is_same(w[0], d)): return true      # he is on his way already
-	if d.get("ap") == null or not d.has("node") or not is_instance_valid(d.node) or not d.node.visible or d.get("half", 0.0) <= 0.0 or not (d.ap as AnimationPlayer).has_animation("Walk"): return false
-	var road := _way_out_of(d)
-	if road.is_empty():
-		var on := Vector2(d.pos.x, d.pos.y) + Vector2(sin(d.face), cos(d.face)) * 24.0
-		var g = _cell_top(on.x, on.y)
-		road = [on if g != null and absf(g - d.pos.z) < 17.0 else Vector2(d.pos.x, d.pos.y)]
-	walkers.append([d, road, -late, 0.0, then])
+func _fades(d: Dictionary, then := Callable(), late := 0, way := Vector2.ZERO) -> bool:      # late = passes before it begins; false = there is nothing to be seen of him
+	if walkers.any(func(w): return is_same(w[0], d)): return true
+	if not d.has("node") or not is_instance_valid(d.node) or not d.node.visible: return false
+	walkers.append([d, -late, then, way])
 	return true
 
-func _way_out_of(d: Dictionary) -> Array:
-	var here := Vector2i(floori(d.pos.x / 16.0), floori(d.pos.y / 16.0))
-	var doors_ := {}
-	for w in _ways_out(): doors_[Vector2i(floori(w[0].x / 16.0), floori(w[0].y / 16.0))] = w
-	var from := {here: here}
-	var line := [[here, 0]]
-	var hit = null
-	while not line.is_empty() and hit == null:
-		var q: Array = line.pop_front()
-		if doors_.has(q[0]): hit = q[0]
-		elif q[1] < GOES_FAR:
-			for v in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				var c: Vector2i = q[0] + v
-				if from.has(c): continue
-				var a = cells.get(q[0])
-				var b = cells.get(c)
-				if b == null or b[1] and not doors_.has(c) or a != null and absf(b[0] - a[0]) > 17.0: continue
-				from[c] = q[0]
-				line.append([c, q[1] + 1])
-	if hit == null: return []
-	var road := [Vector2(doors_[hit][0]) + Vector2(doors_[hit][1]) * 22.0, Vector2(doors_[hit][0])]
-	var k: Vector2i = hit
-	while k != here:
-		k = from[k]
-		if k != here: road.append((Vector2(k) + Vector2(0.5, 0.5)) * 16.0)
-	road.reverse()
-	for i in range(road.size() - 2, 0, -1):      # only the corners
-		if (road[i] - road[i - 1]).normalized().dot((road[i + 1] - road[i]).normalized()) > 0.999: road.remove_at(i)
-	return road
-
-func _walk_off() -> void:                # one pass
+func _fade_out() -> void:                # one pass
 	for w in walkers.duplicate():
 		var d: Dictionary = w[0]
-		if not is_instance_valid(d.node):
-			walkers.erase(w)
-			if w[4].is_valid(): w[4].call()
-			continue
-		w[2] += 1
-		d.prev = d.pos
-		if w[2] < 0: continue
-		var road: Array = w[1]
-		var to: Vector2 = road[0] - Vector2(d.pos.x, d.pos.y)
-		if to.length() > 0.01:
-			var fast: float = w[5] if w.size() > 5 else GOES
-			var go := to.limit_length(fast)
-			d.pos += Vector3(go.x, go.y, 0)
-			d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.25)
-			var g = _cell_top(d.pos.x, d.pos.y)
-			if g != null and g > -60.0: d.pos.z = move_toward(d.pos.z, g, 2.0)
-		if to.length() <= GOES and road.size() > 1: road.pop_front()
-		var ap: AnimationPlayer = d.ap
-		if ap.current_animation != "Walk": ap.play("Walk", 0.15)
-		ap.speed_scale = 1.0
-		var last: bool = road.size() == 1 and to.length() < (w[5] if w.size() > 5 else GOES) * FADES
-		if last or w[2] > 900:
-			w[3] += 1.0
-			for m in d.node.find_children("*", "GeometryInstance3D", true, false): m.transparency = clampf(w[3] / FADES, 0.0, 1.0)
-		if w[3] >= FADES:
+		if is_instance_valid(d.node):
+			d.prev = d.pos
+			w[1] += 1
+			if w[1] < 0: continue
+			d.pos += Vector3(w[3].x, w[3].y, 0)
+			for m in d.node.find_children("*", "GeometryInstance3D", true, false): m.transparency = clampf(w[1] / FADES, 0.0, 1.0)
+			if w[1] < FADES: continue
 			d.node.queue_free()
-			walkers.erase(w)
-			if w[4].is_valid(): w[4].call()
+		walkers.erase(w)
+		if w[2].is_valid(): w[2].call()
 
 func _gravity(d: Dictionary) -> void:
 	var g := _under(d, d.pos)
@@ -630,7 +580,7 @@ func _update_things() -> void:
 	for d in people.duplicate():
 		if d.has("prog"):
 			if d.get("hop", -1) >= 0:             # a hop of the dance
-				d.hop += 1
+				d.hop += TEMPO if d.grav else 1.0      # as long as his way under it: the duke came down before the step and walked into it (53, user 2026-12-30)
 				var arc := sin(PI * minf(d.hop / 26.0, 1.0))
 				if d.grav:                        # onto a rock
 					var g := _under(d, d.pos)
@@ -641,7 +591,7 @@ func _update_things() -> void:
 				if d.hop >= 26: d.hop = -1
 			elif d.grav:
 				var g := _under(d, d.pos)
-				if g <= -80.0: g = d.pos.z        # waiting outside the room (98: the two behind the door)
+				if g <= -80.0: g = -900.0 if _bottomless(d) else d.pos.z        # waiting outside the room (98: the two behind the door)
 				d.fall = d.fall + 1 if d.pos.z > g + 0.01 else 0
 				d.pos.z = maxf(g, d.pos.z - FALL_DOWN[mini(d.fall, FALL_DOWN.size() - 1)])
 				var up = _cell_top(d.pos.x, d.pos.y) if d.get("foot", false) else null      # he goes on over a step without a hop: up with him, not through it
@@ -787,6 +737,8 @@ func _quest_talk(room: int, now: Dictionary) -> void:
 	if room == 592 and not _flag("24.0") and _stage() < 2: now[0] = {"lines": [], "act": [16]}      # Massan: he asks for the little missy, Friday hears it (CS_0082, user 2026-12-27)
 	if room == 633 and not _flag("5.2") and _stage() in range(9, 12): now[8] = {"lines": [], "act": [47]}      # Purin in the street, until she is at home in 680 (5.5): CS_001D
 	if room == 631: now[15] = {"lines": ["03E5" if _flag("26.2") else "03E4"]} if _flag("20.4") else {"lines": [], "act": [106]}      # who borrows 100 golds and brings back twice as many (CS_00F4)
+	if room == 631 and _stage() == 23 and not _flag("42.1"):      # back from Mir's tower: the first word to one of the two guards of the castle and they step aside (CS_00E5_2, CS_00E6_2)
+		for k in [8, 9]: now[k] = {"lines": [], "act": [239], "set": ["27.4"]}
 	if room != 480: return
 	if _flag("36.4"): now[1] = {"lines": ["04C5" if _flag("39.7") else "04C4" if _flag("39.4") else "04C6"]}
 	if _flag("39.7"): now[2] = {"lines": ["01B5", "01B6", "01B7"]} if _flag("28.2") else {"lines": ["01B4"], "set": ["28.2"]}
@@ -850,7 +802,8 @@ func _setup_story(base: String, room: int) -> void:      # after the room has it
 			if not gone.has(int(t.i)): _story_thing(base, t)
 		elif not gone.has(int(t.i)):
 			# everybody in a scene stands on the ground, as in the original: the duke left over the stairs in the air (user 2026-12-25).  Not those a program lifts itself (Fara at the stake)
-			t.grav = not t.prog.any(func(c): return c[0] in ["MoveUpRelative", "MoveDownRelative", "MoveUpAbs", "MoveDownAbs", "MoveToZ"]) and not int(t.type) in [53, 66, 111]
+			# who has his weight switched off and on by the program has it until then (53: Kayla, Ink and Wally came in high in the air, user 2026-12-30)
+			t.grav = (t.prog.any(func(c): return c[0] == "DisableGravity") or not t.prog.any(func(c): return c[0] in ["MoveUpRelative", "MoveDownRelative", "MoveUpAbs", "MoveDownAbs", "MoveToZ"])) and not int(t.type) in [53, 66, 111]
 			_add_person(base, t)
 			if slot.has(int(t.i)): slot[int(t.i)].foot = t.grav
 			var g = _cell_top(t.x, t.y)
@@ -908,7 +861,7 @@ func _physics_process(dt: float) -> void:
 	_lead_on()
 	_scene_song_watch()
 	super(dt)
-	_walk_off()
+	_fade_out()
 	if friday_out and talk_mode == "":
 		if fly_mode == "hover":
 			_call_friday()                     # home into the pack
@@ -1190,7 +1143,7 @@ func _lead_on() -> void:                   # one pass, before he moves
 	way_dir = to.normalized() * _led_pace()
 
 func _scene_clock() -> Array:              # what a scene counts by itself while nobody moves
-	return ["show_t", "to_warp", "splash_t", "bird_t", "wake_t", "zak_step", "zak_n", "way_all"].map(func(k): return get(k)) + walkers.map(func(w): return w[2])
+	return ["show_t", "to_warp", "splash_t", "bird_t", "wake_t", "zak_step", "zak_n", "way_all"].map(func(k): return get(k)) + walkers.map(func(w): return w[1])
 
 func _watch_scene() -> void:
 	if not held or leaving != "" or talk_mode != "" or walk_left > 0:

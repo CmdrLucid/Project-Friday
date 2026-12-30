@@ -41,7 +41,7 @@ func _next_message() -> void:
 		f.call()
 		return
 	for a in said.get("act", []):              # a talk that starts a scene (the girl at the fountain and Julie have no line of their own, only that)
-		if int(a) in [16, 41, 47, 57, 106, 109, 250]: _scene(int(a), who)
+		if int(a) in [16, 41, 47, 57, 106, 109, 239, 250]: _scene(int(a), who)
 
 func _number(line: String, n: int) -> void:
 	texts[line] = {"t": str(texts.get(line, {}).get("t", "")).replace("{Number}", str(n))}
@@ -136,6 +136,9 @@ func _scene(n: int, d: Dictionary) -> void:
 		110:                                  # CSA_006E: aside, not where Nigel stands
 			d.dir = posmod(roundi((PI - facing) / (PI / 2.0)), 4) ^ 1
 			_play("throw")
+		239:                                  # CSA_00EF: 'Company, salute!', then their programs of 631 go on: they make room
+			held = true
+			_lines(["03B8"], d, func(): _set_flag("42.1"))
 		134:                                  # it throws him back
 			_play("throw")
 			_lines(["067F"], {}, func():

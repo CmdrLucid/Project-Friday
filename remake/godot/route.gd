@@ -1165,10 +1165,12 @@ func _exits() -> void:
 			_leave("res://village.tscn", out)
 		elif to == 31 and _gate_shut():       # he got past them somehow
 			pos.y += 6.0
-			if not told:
+			if _barred() and _stage() == 23:
+				if talk_mode == "" and slot.has(2): _scene(239, slot[2])      # they salute him, as if he had spoken to them
+			elif not told:
 				told = true
 				talk_npc = {}
-				talk_entry = {"lines": ["03BB", "03BC"]}
+				talk_entry = {"lines": ["03B7"] if _barred() else ["03BB", "03BC"]}
 				talk_queue = talk_entry.lines.duplicate()
 				talk_asked = false
 				_next_message()
@@ -1438,7 +1440,7 @@ func _add_people(base: String) -> void:
 		var p := Vector3(e[1], e[2], e[3])
 		var d := {"node": n, "ap": ap, "pos": p, "prev": p, "home": p, "face": float(e[4]), "mode": e[5], "clip": "Stand", "talk": int(e[9]) if e.size() > 9 else -1, "talking": false, "speed": float(e[7]) * (0.75 if e[5] == "roam" else 1.0),
 			"target": p, "wait": dice.randi_range(30, 180), "rng": dice, "height": float(e[6]), "kind": "person", "stride": 12.8 if float(e[6]) > 14.0 else 9.6, "direction": int(e[8])}
-		if _gate_shut() and d.talk in [8, 9]:      # no invitation yet: the two guards stand in the way, side by side
+		if _gate_shut() and not _barred() and d.talk in [8, 9]:      # no invitation yet: the two guards stand in the way, side by side
 			d.pos.x = 445.0 if d.talk == 8 else 419.0
 			d.prev = d.pos
 			d.home = d.pos
@@ -1458,7 +1460,9 @@ func _chapter(n: int) -> int:             # which version of the room the story 
 func _all_played(_n: int) -> bool: return false      # mercator.gd
 
 func _gate_shut() -> bool:                 # the town gate of the castle opens with Arthur's word (flag 3.5; words of the original 03B5 / 03B6, 03BB / 03BD)
-	return number == 630 and not _flag("3.5")
+	return number == 630 and (not _flag("3.5") or _barred())
+func _barred() -> bool:                    # from the night in the castle until they salute him the guards stand in the gate (their programs in 631); beside the right one he slipped into the garden, whose border lies on that spot (user 2026-12-30)
+	return _flag("20.0") and not _flag("32.5") and not _flag("42.1")
 
 func _place_npc(d: Dictionary, dt: float) -> void:
 	if d.kind == "person":

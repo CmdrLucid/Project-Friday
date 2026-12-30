@@ -1028,7 +1028,7 @@ User: 'Du muesstest dich ja schon ziemlich genau ans Original halten'. All nine 
 
 ## Things of the four areas of 2026-12-24 (user OK 2026-12-24: 'Neue Modelle freigegeben', in git)
 - `recipes/thieves_things.py` (rooms 183 to 226): Lithograph, Body, Platform_Plank, Wall_Candle, Raft_Dock, Dark_Mouth, Treasure_Gate + _Slab.
-- `recipes/kerker_things.py` (crypt 646 to 659, dungeon, tower 35): Bowl_Fire / _Cold, Armlet, Fireball, Hatch_Shut / _Open (trap door of 667), Far_Pine, Ladder_Tower, Shackles, Throne_Pit.
+- `recipes/kerker_things.py` (crypt 646 to 659, dungeon, tower 35): Bowl_Fire / _Cold, Armlet, Fireball, Hatch_Shut / _Open (trap door of 667), Far_Pine, Ladder_Tower, Shackles, Throne_Pit (not used since 2026-12-30: godot/trapdoor.gd cuts the floor of 53 itself).
 - `recipes/mir_things.py` (750 to 784): Torch, Key_Door, Barrier, Garlic, Purple_Jewel, Holy_Sign, Curtain, Rug, Shelf_32 / _48 / _80; `recipes/mir_tower.py`: Mir_Tower from outside (475; the crown of merlons is ours, the drawing ends below it).
 - References per room: `lib/areas/thieves.md`, `kerker.md`, `mir.md`; contact sheets original | remake `lktest/raeume_agenten/*/AKTUELL_*.png` (local).
 
