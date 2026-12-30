@@ -1035,9 +1035,9 @@ func _change(q: Dictionary, file: String, type := 49) -> void:
 # All of them are set up when he comes in; each has its own set of the values that belong to a room, crossing the border only changes which set is alive.  Who stands in the other room waits there as he left him.
 const OF_A_DUNGEON := ["number", "data", "cells", "floor_kind", "box", "passage", "things", "foes", "people", "npcs", "talk_table", "walls", "marks", "came_by", "she_stays", "calm_n", "waits_at", "push_n", "to_fall", "into_pit", "hint_no_key", "heaps", "cave"]
 # He has just come in and turns round at once, still on the threshold (ledges one cell deep: 135, 138, 200, 205, 376): the door counts again as soon as he walks outwards over its middle, else he went through it into nothing (2026-12-29)
-func _turns_back(e: Dictionary, at: Vector2) -> bool:
+func _turns_back(e: Dictionary, at: Vector2) -> bool:      # only a walk back on the floor: a jump out of a stair he came up by is no way back (775 from 773, 755: jumped to the upper right and was in the room below again, user 2026-12-30)
 	var dir := Vector2(e.dir[0], e.dir[1])
-	return (at - Vector2(e.at[0], e.at[1])).dot(dir) < -2.0 and Vector2(pos.x - prev_pos.x, pos.y - prev_pos.y).dot(dir) < -0.01 and absf(pos.z - float(e.z)) < 24.0
+	return grounded and (at - Vector2(e.at[0], e.at[1])).dot(dir) < -2.0 and Vector2(pos.x - prev_pos.x, pos.y - prev_pos.y).dot(dir) < -0.01 and absf(pos.z - float(e.z)) < 24.0
 # No corner of him may stay where the room has no cell at all: the walk takes that for a floor at any height, and he jumped himself up into the sky (401, 400, 402: he slid down a step and stood a hair over the edge, 2026-12-29).
 # He is set back by the few units that are missing (outdoors: route.gd _never_in_the_air).
 var void_n := 0
