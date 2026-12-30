@@ -281,6 +281,7 @@ var sword := ""                       # "" in the scabbard, "draw", "ready"
 var sword_wait := 0
 var sword_f := 0.0
 var sword_w := 0.0
+var arm_low := 0.0                   # guard when locked, relaxed at his side between free strikes
 var sword_away := false               # the cut in progress is only the putting away
 
 func _draw_from() -> float:
@@ -333,15 +334,25 @@ func _update_sword() -> void:
 		ease_n = 0
 
 func _ready_sword() -> void:
-	if sword == "":
-		sword_w = 0.0
-		return
-	var f := sword_f if sword == "draw" else READY
 	if _swinging():
+		# Interpolating the blade separately lets it slip out of a lowered hand.
+		if draw_from > 0.0 and ease_i < ease_n: _hold_blade(1.0)
+		arm_low = 0.0
 		# The final sample already is the guard. Keep that grip through the
 		# transition to running or jumping instead of fading in from rest.
 		sword_w = 1.0 if swing_tick == SWING else 0.0
 		return
+	if sword_away and arm_low > 0.0:
+		# Meet the sheathing motion directly, without lifting back to guard first.
+		arm_low = move_toward(arm_low, 0.0, 1.0 / 6.0)
+		_lower_sword()
+		_hold_blade(1.0)
+		return
+	if sword == "":
+		arm_low = 0.0
+		sword_w = 0.0
+		return
+	var f := sword_f if sword == "draw" else READY
 	sword_w = move_toward(sword_w, 1.0, 0.25 if sword == "draw" else 0.12)
 	var w := smoothstep(0.0, 1.0, sword_w)
 	var a := hero_ap.get_animation("Slash")
@@ -360,7 +371,21 @@ func _ready_sword() -> void:
 		else:
 			e[2].set_blend_shape_value(e[3], lerpf(e[2].get_blend_shape_value(e[3]), a.blend_shape_track_interpolate(e[0], time), k))
 	if f < GRASP:
+		var relax := sword == "ready" and lock.is_empty() and stab_f < 0.0
+		arm_low = move_toward(arm_low, 1.0 if relax else 0.0, 1.0 / 14.0 if relax else 1.0 / 7.0)
+		if arm_low > 0.0: _lower_sword()
 		_hold_blade(1.0 if sword == "draw" or cut == "" else w)
+
+func _lower_sword() -> void:
+	# Keep a soft elbow and carry the point outside the stride, clear of the ground.
+	var w := smoothstep(0.0, 1.0, arm_low)
+	_arm(".R", Vector3(-2.8, -7.0, 2.2), Vector3(-0.4, -0.2, -1.0), w)
+	var hand := skel.find_bone("Hand.R")
+	var wrist := skel.get_bone_global_pose(hand).basis.get_rotation_quaternion()
+	var edge := (wrist * GRIP_TURN * Vector3.UP).normalized()
+	var turn := Quaternion(edge, Vector3(-0.28, -0.34, 0.90).normalized())
+	var fore := skel.get_bone_global_pose(skel.get_bone_parent(hand)).basis.get_rotation_quaternion()
+	_turn_to(hand, turn * wrist, fore, w)
 
 func _hold_blade(w: float) -> void:
 	var blade := skel.find_bone("Blade")

@@ -24,7 +24,7 @@ Details/evidence for every item below: [DEBUGGING.md](DEBUGGING.md) (chronologic
 
 ## 1. Status (update this block every session)
 - **2026-12-30 (0a866, remake camera).** Removed the silhouette behind obstacles at the user’s request. Camera movement and cave cutaways are unchanged.
-- **2026-12-30 (0a868, remake combat).** Single full strokes on the ground and in flight, sidestep while locked and running leap adjustments. User confirmed attack response. Two-second guard between attacks verified by script.
+- **2026-12-30 (0a868, remake combat).** Single full strokes on the ground and in flight, sidestep while locked and running leap adjustments. User confirmed attack response. Sword stays out for two seconds. Lowered arm when unlocked checked in Godot pictures and by script.
 - **2026-12-29 part 8 (0a867, remake; robot + pictures, NOT played): ways out of the 272 caves as in the original: hole in the rock, sharp rectangle of floor in front, arches only with a gate or key door.**
 - **2026-12-29 part 7 (0a866, remake; robot + pictures, NOT played): camera of the original (30 degrees, 224 lines, no vanishing point, to be turned and zoomed out, never nearer) is the standard; Options > Freecam brings back the free one.**
 - **2026-12-29 (0a865, classic room editor v42).** Autosave retry, preserved start and undo history, safe copies, mapped help, room actions, house sidebar and room/scene link checks. Automated editor and game tests on Deck. See DEBUGGING "Room editor audit".
