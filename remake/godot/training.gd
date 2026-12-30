@@ -734,16 +734,8 @@ func _fire_works() -> void:
 		if d.act in ["Fall", "Burst"] and int(d.burn) > 30: d.f = minf(d.f, 1.0)      # he burns first, then nothing is left of him but the cloud
 	blaze.step()
 
-func _tint_arc(mi: MeshInstance3D) -> void:      # the trail of the blade is red with it, a blaze with the full charge
-	var j := int(mi.name.right(1))
-	var own: Color = ARC_LOOK[j][0]
-	var on := _magic_sword()
-	var hue: Array = {"thunder_sword": [Color(0.42, 0.40, 1.0), Color(0.30, 0.26, 1.0), Color(0.62, 0.62, 1.0)], "ice_sword": [Color(0.40, 0.80, 1.0), Color(0.26, 0.68, 0.95), Color(0.62, 0.92, 1.0)], "gaia_sword": [Color(0.42, 0.90, 0.34), Color(0.22, 0.66, 0.20), Color(0.74, 1.0, 0.56)]}.get(journey.get("sword", ""), [Color(1.0, 0.05, 0.01), Color(1.0, 0.10, 0.015), Color(1.0, 0.26, 0.04)])
-	var c := own.lerp(hue[0] if j == 4 else hue[1] if j % 2 == 0 else hue[2], 1.0 if on else 0.0)
-	mi.material_override.set_shader_parameter("col", Vector3(c.r, c.g, c.b))
-	mi.material_override.set_shader_parameter("strength", 1.25 if on and j == 4 else 1.7 if on else ARC_LOOK[j][1])
-	mi.material_override.set_shader_parameter("dense", 2.6 if on else 1.0)
-	mi.material_override.set_shader_parameter("opacity", minf(0.96, ARC_LOOK[j][2] * (1.3 if on else 1.0)))      # red is darker to the eye than the white of the first sword: denser (user 2026-12-26: 'etwas schlechter zu sehen')
+func _tint_arc(mi: MeshInstance3D) -> void:
+	preload("res://wardrobe.gd").tint_stroke(mi, journey.get("sword", ""), ARC_LOOK, fire_id == stroke_id)
 
 # Inclusive horizontal bounds in the attacker's frame. Allow for rounding when turning.
 static func _inside_strike(to: Vector2, ahead: Vector2, back: float, front: float, side: float, half_width: float) -> bool:

@@ -57,7 +57,7 @@ static func _blade(n: Node3D, sword: String) -> void:
 			p.emission_energy_multiplier = 0.25
 			m.set_surface_override_material(i, p)
 
-# ---- the white trail of his stroke (massan.gd _setup_arc / _update_arc, colours training.gd _tint_arc) ----
+# ---- Sword trails for play and file selection ----
 static func arcs(n: Node3D) -> Array:
 	var look: Dictionary = load("res://massan.gd").get_script_constant_map()
 	var a := _glb("nigel_study/charm01/SlashArc.glb")
@@ -77,19 +77,47 @@ static func arcs(n: Node3D) -> Array:
 
 static func tint(all: Array, sword: String) -> void:
 	var look: Array = load("res://massan.gd").get_script_constant_map().ARC_LOOK
-	var k := kind(sword)
-	var hue: Array = {"magic_sword": [Color(1.0, 0.05, 0.01), Color(1.0, 0.10, 0.015), Color(1.0, 0.26, 0.04)], "thunder_sword": [Color(0.42, 0.40, 1.0), Color(0.30, 0.26, 1.0), Color(0.62, 0.62, 1.0)],
-		"ice_sword": [Color(0.40, 0.80, 1.0), Color(0.26, 0.68, 0.95), Color(0.62, 0.92, 1.0)], "gaia_sword": [Color(0.42, 0.90, 0.34), Color(0.22, 0.66, 0.20), Color(0.74, 1.0, 0.56)]}.get(sword, [])
-	for mi in all:
-		var j := int(mi.name.right(1))
-		var c: Color = look[j][0] if k == "" else hue[0] if j == 4 else hue[1] if j % 2 == 0 else hue[2]
-		mi.material_override.set_shader_parameter("col", Vector3(c.r, c.g, c.b))
-		mi.material_override.set_shader_parameter("strength", look[j][1] if k == "" else 1.25 if j == 4 else 1.7)
-		mi.material_override.set_shader_parameter("dense", 1.0 if k == "" else 2.6)
-		mi.material_override.set_shader_parameter("opacity", look[j][2] if k == "" else minf(0.96, look[j][2] * 1.3))
+	for mi in all: tint_stroke(mi, sword, look, false)
+
+const ARC_HUES := {
+	"magic_sword": [Color(1.0, 0.05, 0.01), Color(1.0, 0.10, 0.015), Color(1.0, 0.26, 0.04)],
+	"thunder_sword": [Color(0.42, 0.40, 1.0), Color(0.30, 0.26, 1.0), Color(0.62, 0.62, 1.0)],
+	"ice_sword": [Color(0.40, 0.80, 1.0), Color(0.26, 0.68, 0.95), Color(0.62, 0.92, 1.0)],
+	"gaia_sword": [Color(0.42, 0.90, 0.34), Color(0.22, 0.66, 0.20), Color(0.74, 1.0, 0.56)]
+}
+const EMBER_OPACITY := [1.0, 0.36, 0.14, 0.08]
+
+# Combat, interiors and the slot preview share the same five meshes. The charged
+# stroke keeps the original red underlayer beneath its separate flame sheet.
+static func tint_stroke(mi: MeshInstance3D, sword: String, look: Array, charged: bool) -> void:
+	var j := int(mi.name.right(1))
+	var hue: Array = ARC_HUES.get(sword, [])
+	var plain := hue.is_empty()
+	var ember := sword == "magic_sword" and not charged
+	var c: Color = look[j][0] if plain else hue[0] if j == 4 else hue[1] if j % 2 == 0 else hue[2]
+	var strength: float = look[j][1] if plain else 1.25 if j == 4 else 1.7
+	var opacity: float = look[j][2] if plain else minf(0.96, look[j][2] * 1.3)
+	if ember and j < 4:
+		c = Color(1.0, 0.86, 0.45) if j == 0 else Color(1.0, 0.48, 0.09)
+		strength = 3.2 if j == 0 else 2.0
+		opacity = EMBER_OPACITY[j]
+	var m := mi.material_override as ShaderMaterial
+	m.set_shader_parameter("ember", ember and j == 4)
+	m.set_shader_parameter("col", Vector3(c.r, c.g, c.b))
+	m.set_shader_parameter("strength", strength)
+	m.set_shader_parameter("dense", 1.0 if plain else 2.6)
+	m.set_shader_parameter("opacity", opacity)
+
+static func pose_stroke(mi: MeshInstance3D, f: float) -> void:
+	# Follow the baked fan as it opens and closes. Avoid stretching the folded mesh at either end.
+	if mi.name.ends_with("4"):
+		var spread := smoothstep(5.0, 8.0, f) * (1.0 - smoothstep(15.0, 19.0, f))
+		mi.material_override.set_shader_parameter("spread", spread)
+	for i in mi.get_blend_shape_count():
+		var t := int(mi.mesh.get_blend_shape_name(i))
+		mi.set_blend_shape_value(i, maxf(0.0, 1.0 - absf(f - t)))
 
 static func sweep(all: Array, f: float) -> void:      # f = pass of the clip Slash (60 a second), -1 = none
 	for mi in all:
 		mi.visible = f > 4.5 and f < 19.6
-		if mi.visible:
-			for i in mi.get_blend_shape_count(): mi.set_blend_shape_value(i, maxf(0.0, 1.0 - absf(f - int(mi.mesh.get_blend_shape_name(i)))))
+		if mi.visible: pose_stroke(mi, f)

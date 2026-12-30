@@ -938,7 +938,8 @@ func _sword_glows() -> void:
 	blaze.tick(skel, on and hero.visible, on and int(journey.get("charge", 0)) >= full, swings or sword != "" and not cutting, swings and not sword_away, on and cutting and great_cut)
 	blaze.step()
 
-func _tint_arc(mi: MeshInstance3D) -> void: preload("res://wardrobe.gd").tint([mi], str(journey.get("sword", "")))
+func _tint_arc(mi: MeshInstance3D) -> void:
+	preload("res://wardrobe.gd").tint_stroke(mi, journey.get("sword", ""), ARC_LOOK, great_cut)
 
 # who waits for his part of a scene outside the walls (Ludwig in 85, Ink and Wally in 98) is not seen there, only once he comes in
 func _waits_outside() -> void:

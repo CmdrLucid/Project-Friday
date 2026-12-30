@@ -1484,17 +1484,48 @@ uniform vec3 col;
 uniform float strength;
 uniform float opacity;
 uniform bool wash;
+uniform bool ember = false;
+uniform float spread = 0.0;
 uniform float dense = 1.0;            // the red trail of the Magic Sword: the band is denser
 float ease_ramp(float a, float b, float t) { return mix(a, b, t * t * (3.0 - 2.0 * t)); }
-void fragment() {
-	float o = opacity;
-	if (wash) {   // Blender colour ramp (EASE) across the band: 0 -> 0, 0.42 -> 0.054, 0.8 -> 0.151, 1 -> 0.265
-		float y = 1.0 - UV.y;
-		o = y < 0.42 ? ease_ramp(0.0, 0.054, y / 0.42) : y < 0.8 ? ease_ramp(0.054, 0.151, (y - 0.42) / 0.38) : ease_ramp(0.151, 0.265, (y - 0.8) / 0.2);
-		o *= dense;
+void vertex() {
+	// Only the inner part of the fan reaches towards the body. Keep the tip on the blade path.
+	if (ember) {
+		float inner = smoothstep(0.28, 1.0, UV.y) * smoothstep(0.0, 0.45, UV.x);
+		VERTEX.xz *= 1.0 - 0.44 * spread * inner * (1.0 - smoothstep(0.86, 1.0, UV.x));
 	}
+}
+float slash_echo(float x, float y, float at, float width) {
+	float t = clamp((y - 0.04) / 0.72, 0.0, 1.0);
+	float arc = at - 0.08 * t + 0.013 * sin(t * 3.14159);
+	float d = abs(x - arc);
+	float aa = max(fwidth(d), 0.0001);
+	float taper = 4.0 * t * (1.0 - t);
+	return (1.0 - smoothstep(0.0, width * taper + aa, d)) * smoothstep(0.0, 0.32, taper);
+}
+void fragment() {
 	ALBEDO = col * strength;
-	ALPHA = o;
+	ALPHA = opacity;
+	float y = 1.0 - UV.y;
+	if (ember) {
+		// Grow the bright part inward from the tip. Both ends taper along the baked sweep.
+		float x = UV.x;
+		float taper = smoothstep(0.0, 0.30, x) * (1.0 - smoothstep(0.82, 1.0, x));
+		float rim = smoothstep(0.97 - 0.47 * taper, 1.0 - 0.24 * taper, y);
+		float light = smoothstep(0.99 - 0.23 * taper, 1.0 - 0.09 * taper, y);
+		ALBEDO = mix(vec3(0.90, 0.012, 0.002), vec3(1.75, 0.125, 0.006), rim);
+		ALBEDO = mix(ALBEDO, vec3(3.2, 1.36, 0.30), light);
+		ALPHA = (0.64 * smoothstep(0.24, 0.82, y) + 0.35 * rim) * smoothstep(0.0, 0.16, x);
+		// Brief blade impressions inside the arc, from the heel towards the rim.
+		float echo = max(slash_echo(x, y, 0.43, 0.019), slash_echo(x, y, 0.62, 0.021));
+		echo = max(echo, slash_echo(x, y, 0.81, 0.023));
+		ALBEDO = mix(ALBEDO, vec3(2.6, 1.36, 0.36), spread * echo);
+		ALPHA = max(ALPHA, spread * (0.25 * taper * smoothstep(0.0, 0.22, y) + 0.75 * echo));
+	} else if (wash) {
+		// Blender colour ramp across the band, also used beneath the charged flames.
+		float o = y < 0.42 ? ease_ramp(0.0, 0.054, y / 0.42) : y < 0.8 ? ease_ramp(0.054, 0.151, (y - 0.42) / 0.38) : ease_ramp(0.151, 0.265, (y - 0.8) / 0.2);
+		ALPHA = o * dense;
+	}
 }
 """
 
@@ -1555,9 +1586,7 @@ func _update_arc() -> void:
 		if not on:
 			continue
 		_tint_arc(mi)
-		for i in mi.get_blend_shape_count():
-			var t := int(mi.mesh.get_blend_shape_name(i))
-			mi.set_blend_shape_value(i, maxf(0.0, 1.0 - absf(cut_f - t)))
+		preload("res://wardrobe.gd").pose_stroke(mi, cut_f)
 
 # ---- Massan's people: original places and directions (RoomSpriteData $01B932), simple stand-in walking -------------
 # behaviour 0 = stands, 1 / 121 = strolls near its place, 46 = the spear guard walking up and down before the south exit.
