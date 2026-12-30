@@ -441,6 +441,7 @@ def main(n):
         h = np.where(Kn, h, np.where(inbox_, np.minimum(h, cap_), np.where(band_, cap_, LAKE - 400.0)))      # else the drawn walls of the room stand (dungeon.gd keeps them), beyond and before is black
         for w in (ways if bare_ else []):                   # a door in the wall behind: the wall stays open there, a short tongue of floor at the height of the door leads into the black (382 737: he came in inside the rock)
             if w["side"] not in "NW" or w["out"]: continue
+            if (w["y"] - w["box"][1] * 16 if w["side"] == "N" else w["x"] - w["box"][0] * 16) > 40: continue      # a door farther inside the room: it cut a slit into the wall at its edge (Kazalt 737 behind the door to 747, 2026-12-30)
             al, de = (X - w["x"], w["box"][1] * 16 - Y) if w["side"] == "N" else (Y - w["y"], w["box"][0] * 16 - X)
             h = np.where(~Kn & ~inbox_ & (np.abs(al) < w["wide"] / 2 + 3) & (de > -8) & (de < 40), float(w["z"]) - 1.0, np.where(~Kn & ~inbox_ & (np.abs(al) < w["wide"] / 2 + 3) & (de >= 40), LAKE - 400.0, h))
     for x_0, x_1, y_0, y_1, top_, sharp in UPRIGHT.get(n, []):

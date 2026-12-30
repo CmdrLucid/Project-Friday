@@ -72,12 +72,15 @@ static func smooth(n: Node3D, room: int, part: String, exits: Array, cells: Arra
 			done[key] = _cut(m.mesh, rel, doors, side == "N")
 		m.mesh = done[key]
 
-static func _cut(mesh: Mesh, rel: Transform3D, doors: Array, north: bool) -> Mesh:
+static func _cut(mesh: Mesh, rel: Transform3D, doors: Array, north: bool, known := false) -> Mesh:      # known = d[7] says already on which side the wall ends
 	var box: AABB = rel * mesh.get_aabb()
 	var here := doors.filter(func(d): return (d[0] > box.position.x - 8.0 and d[0] < box.end.x + 8.0 and d[2] > box.position.z - 44.0 and d[2] < box.end.z + 44.0) if north else (d[0] > box.position.z - 8.0 and d[0] < box.end.z + 8.0 and d[2] > box.position.x - 44.0 and d[2] < box.end.x + 44.0))
 	here = here.filter(func(d): return d[1] > box.position.y - 24.0 and d[1] + 30.0 < box.end.y)
 	if here.is_empty(): return mesh
 	for d in here:
+		if known:
+			if d[7] != 0.0 and d[3] < 18.0: d[0] += d[7] * 3.0
+			continue
 		d[7] = 0.0
 		for way in [1.0, -1.0]:
 			var end: float = ((box.end.x if north else box.end.z) - d[0]) if way > 0.0 else d[0] - (box.position.x if north else box.position.z)
@@ -473,3 +476,138 @@ static func _clear_way(n: Node3D, room: int, part: String, exits: Array, tops: D
 			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 			out.surface_set_material(out.get_surface_count() - 1, m.mesh.surface_get_material(i))
 		if moved: m.mesh = out
+
+# ---- rooms without models of their walls (mines, labyrinth, Kazalt, cave of Gumi): the rock of cavern.gd was slit open over each door up to its top; as drawn the wall goes on over a round opening (user 2026-12-30) ----
+static func fill(cave, e: Dictionary, stuff: Material, shut := false) -> void:      # shut = no opening at all: behind the doors of the houses
+	var g = cave.g
+	var north: bool = str(e.side) == "N"
+	var tops := {}
+	for c in g.data.cells: tops[Vector2i(int(c[0]), int(c[1]))] = float(c[2]) * 16.0
+	var raw: Array = g.data.exits.filter(func(q): return str(q.side) == str(e.side) and int(q.to) == int(e.to) and int(q.stairs) == 0 and absf(float(q.z) - float(e.z)) < 1.0 and q.has("cells") and not q.cells.is_empty())
+	raw = doors_of(-1, raw, str(e.side), "", tops).filter(func(d): return absf(d[0] - e.at[0 if north else 1]) < 12.0)
+	if raw.is_empty(): return
+	var d: Array = raw[0]
+	d[5] = square(str(g.data.get("area", "")), int(g.number), int(e.to), false)
+	var tall := func(a: float, t: float) -> float: return cave.rock_height(d[0] + a, d[2] + t) if north else cave.rock_height(d[2] + t, d[0] + a)
+	var top := -1e9
+	var alone := false
+	var from: float = -d[10] - 7.0
+	var to: float = d[10] + 7.0
+	for way in [-1.0, 1.0]:                # as far as the slit is open: up to the first solid rock beside it (it is often wider than the door)
+		var a: float = d[10] + 1.0
+		var last: float = d[10] + 90.0
+		while a < last and minf(tall.call(way * a, -10.0), tall.call(way * a, -16.0)) < d[1] + 56.0: a += 2.0
+		if a >= last:                        # none: the drawn wall goes on beside the door (385), to the edge of the room at most
+			var rim: float = (float(g.box[2]) if north else float(g.box[3])) - d[0] if way > 0.0 else d[0] - (float(g.box[0]) if north else float(g.box[1]))
+			a = clampf(rim, d[10] + 8.0, d[10] + 48.0)
+			alone = true
+		else:
+			top = maxf(top, tall.call(way * (a + 8.0), -14.0))
+			a += 18.0
+		if way < 0.0: from = -a
+		else: to = a
+	top = maxf(top, d[1] + 84.0)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cols := int(ceil((to - from) / 3.0))
+	var low: float = d[1] - (170.0 if alone else 14.0)
+	var rows := int(ceil((top + 0.5 - low) / 4.0))
+	for r in rows + 1:
+		for c in cols + 1:
+			var a: float = d[0] + lerpf(from, to, float(c) / cols)
+			var y: float = lerpf(low, top + 0.5, float(r) / rows)
+			var t: float = d[2] - 0.6 - 9.0 * smoothstep(maxf(d[10] + 6.0, (to if a > d[0] else -from) - 12.0), to if a > d[0] else -from, absf(a - d[0]))      # its edges run back into the rock beside it
+			st.set_uv(Vector2(a, -y) / 64.0)
+			st.set_normal(Vector3.BACK if north else Vector3.RIGHT)
+			st.add_vertex(Vector3(a, y, t) if north else Vector3(t, y, a))
+	for r in rows:
+		for c in cols:
+			var q := r * (cols + 1) + c
+			var l := [q, q + cols + 1, q + cols + 2, q, q + cols + 2, q + 1]
+			if not north: l.reverse()
+			for o in l: st.add_index(o)
+	st.set_material(stuff)
+	st.generate_tangents()
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit() if shut else _cut(st.commit(), Transform3D.IDENTITY, [d], north, true)
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cave.root.add_child(m)
+	m.position = g._at(0, 0, 0)
+
+# a door in the side of a block in the middle of a room: a dark round opening on its face, softly lost in the stone; slab = the closed stone doors of the houses of Kazalt
+# the form of a door as drawn (every one looked at in the pictures of the original, 2026-12-30; user: 'hier sind alles eckige Tueren' = the labyrinth)
+const NARROW := {251: [253], 264: [266], 737: [738, 749]}      # mines and Kazalt: these are square, all others there round
+static func square(area: String, room: int, to: int, block: bool) -> bool:
+	if area == "labyrinth": return true
+	if area in ["mine", "klein", "kazalt"]: return to in NARROW.get(room, [])
+	return block                           # doors in blocks of masonry
+
+static func painted(cave, e: Dictionary, line: float, slab := false) -> void:
+	var g = cave.g
+	var north: bool = str(e.side) == "N"
+	var mid: float = e.at[0 if north else 1]
+	var half := 8.0 if slab else 15.0 if (e.zone[2] if north else e.zone[3]) > 20.0 else 9.0
+	var top := 42.0
+	var corner: float = 1000.0 if not slab and square(str(g.data.get("area", "")), int(g.number), int(e.to), true) else 0.0
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var w := half + (3.0 if slab else SOFT)
+	var h := top + (3.0 if slab else SOFT)
+	for q in [Vector2(-w, 0), Vector2(w, 0), Vector2(w, h), Vector2(-w, 0), Vector2(w, h), Vector2(-w, h)]:
+		st.set_uv(q)
+		st.set_uv2(Vector2(half, top + corner))
+		st.set_color(Color(0, 0, 0))
+		st.add_vertex(Vector3(mid + q.x, float(e.z) + q.y, line + 0.9) if north else Vector3(line + 0.9, float(e.z) + q.y, mid + q.x))
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit()
+	m.material_override = _dusk()
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cave.root.add_child(m)
+	m.position = g._at(0, 0, 0)
+	if not slab: return
+	var arch := outline(half - 1.0, top - 1.5)
+	for k in arch.size(): arch[k].y = maxf(arch[k].y, 0.0)
+	var leaf := SurfaceTool.new()
+	leaf.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for part in [[1.0, 1.6, 0.86, 2.8], [0.86, 2.8, 0.0, 2.8]]:      # a bevelled edge, then the flat leaf
+		for k in arch.size():
+			var c := Vector2(0, top * 0.45)
+			var k1 := (k + 1) % arch.size()
+			var l := [[arch[k], part[0], part[1]], [arch[k1], part[0], part[1]], [arch[k], part[2], part[3]], [arch[k1], part[2], part[3]]].map(func(q): return [c + (q[0] - c) * q[1], q[2]])
+			for o in ([0, 2, 1, 1, 2, 3] if north else [0, 1, 2, 1, 3, 2]):
+				var p: Vector2 = l[o][0]
+				leaf.set_smooth_group(-1)
+				leaf.add_vertex(Vector3(mid + p.x, float(e.z) + p.y, line + l[o][1]) if north else Vector3(line + l[o][1], float(e.z) + p.y, mid + p.x))
+	leaf.generate_normals()
+	var n := MeshInstance3D.new()
+	n.mesh = leaf.commit()
+	var grey := StandardMaterial3D.new()
+	grey.albedo_color = Color(0.56, 0.60, 0.56)
+	grey.roughness = 0.9
+	grey.cull_mode = BaseMaterial3D.CULL_DISABLED
+	n.material_override = grey
+	cave.root.add_child(n)
+	n.position = g._at(0, 0, 0)
+	var ring := MeshInstance3D.new()
+	var t := TorusMesh.new()
+	t.inner_radius = 1.7
+	t.outer_radius = 2.6
+	t.rings = 20
+	t.ring_segments = 8
+	ring.mesh = t
+	var iron := StandardMaterial3D.new()
+	iron.albedo_color = Color(0.10, 0.11, 0.12)
+	iron.metallic = 0.5
+	iron.roughness = 0.5
+	ring.material_override = iron
+	cave.root.add_child(ring)
+	ring.position = g._at(mid + half * 0.25, line + 3.6, float(e.z) + 20.0) if north else g._at(line + 3.6, mid + half * 0.25, float(e.z) + 20.0)
+	var eye := MeshInstance3D.new()          # the dark hole near its top
+	var hole := SphereMesh.new()
+	hole.radius = 1.9
+	hole.height = 5.2
+	eye.mesh = hole
+	eye.material_override = _jamb()
+	cave.root.add_child(eye)
+	eye.position = g._at(mid, line + 2.4, float(e.z) + 32.0) if north else g._at(line + 2.4, mid, float(e.z) + 32.0)
+	ring.rotation_degrees = Vector3(90, 0, 0) if north else Vector3(0, 0, 90)

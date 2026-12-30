@@ -842,6 +842,7 @@ func build(owner_: Node) -> void:
 	if int(info.get("dark", 0)) == 1:
 		_tongues()
 		_close_sides()
+		_doors_behind()
 	if int(info.get("dome", 0)) == 1 and int(info.get("dark", 0)) == 0: _ways_out()      # as in the original no rock with a ragged hole at the doors (user 2026-12-30, circled at 382 / 737): the doors are the openings of the drawn walls
 	if info.get("slabs", []).any(func(q): return int(q[3]) == 0): _slabs()      # else they belong to the floor of a room (its cells in rooms/dun<N>.json): the same stones with their cut edges (user 2026-12-27)
 	_skirts()
@@ -1360,7 +1361,26 @@ func _instead(q: Dictionary) -> bool:   # a rock with a way through it that is n
 func arch_gone(e: Dictionary) -> bool: return no_arch.has("%s %s %s" % [e.side, e.at[0], e.at[1]])
 const BROOK_ENDS := {167: [592.0, 152.0], 168: [784.0, 152.0], 169: [784.0, 152.0]}      # the brook falls over the edge there, as drawn: no piece of floor; the edge and the middle of the brook (three cells wide)
 const OPEN_SIDES := {}      # floor models without a side there (x, y to x, y, top; their wall was a piece the cave replaced): one saw under the floor
+const BANKS := {165: [240.0, 80.0, 252.0, 352.0, 6.0]}      # the stone edge on the open side of the brook, as drawn (no cells there: nobody walks on it)
+func _bank(q: Array) -> void:
+	var stone := _stone_of_floor()
+	for part in [0, 1]:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		if part == 0:
+			_both_uv(st, [Vector3(q[0], q[1], q[4]), Vector3(q[2] - 1.5, q[1], q[4]), Vector3(q[2] - 1.5, q[3], q[4]), Vector3(q[0], q[3], q[4])], Vector3.UP, false, [1.0, 1.0])
+			_both_uv(st, [Vector3(q[2] - 1.5, q[1], q[4]), Vector3(q[2], q[1], q[4] - 1.5), Vector3(q[2], q[3], q[4] - 1.5), Vector3(q[2] - 1.5, q[3], q[4])], Vector3(0.7, 0.7, 0.0), false, [1.0, 1.0])
+		else:
+			_both_uv(st, [Vector3(q[2], q[1], q[4] - 1.5), Vector3(q[2], q[3], q[4] - 1.5), Vector3(q[2], q[3], q[4] - 230.0), Vector3(q[2], q[1], q[4] - 230.0)], Vector3.RIGHT, true, [1.0, 1.0])
+			_both_uv(st, [Vector3(q[0], q[1], q[4]), Vector3(q[0], q[3], q[4]), Vector3(q[0], q[3], -4.0), Vector3(q[0], q[1], -4.0)], Vector3.LEFT, true, [1.0, 1.0])
+			_both_uv(st, [Vector3(q[0], q[3], q[4]), Vector3(q[2], q[3], q[4]), Vector3(q[2], q[3], q[4] - 230.0), Vector3(q[0], q[3], q[4] - 230.0)], Vector3.BACK, true, [1.0, 1.0])
+		st.generate_tangents()
+		var n := MeshInstance3D.new()
+		n.mesh = st.commit()
+		n.mesh.surface_set_material(0, stone[part])
+		root.add_child(n)
 func _close_sides() -> void:
+	if BANKS.has(int(g.number)): _bank(BANKS[int(g.number)])
 	for q in OPEN_SIDES.get(int(g.number), []):
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -1417,6 +1437,58 @@ func _tongues() -> void:                 # as in the original: before every way 
 			_fall({"x": BROOK_ENDS[int(g.number)][0] + 6.0, "y": BROOK_ENDS[int(g.number)][1], "yaw": 90, "top": float(e.z) + 1.0, "size": 1.5, "stays": true})
 			continue
 		_causeway(ns, line, line + TONGUE, u, float(e.z), _strip_wide(e, wide))
+
+const Holes := preload("res://holes.gd")
+func rock_height(x: float, y: float) -> float:      # of the rock of the cave itself
+	var i := int((x - float(info.x)) / float(info.res))
+	var j := int((y - float(info.y)) / float(info.res))
+	return -9999.0 if i < 0 or j < 0 or i >= int(info.w) or j >= int(info.h) else heights.get_pixel(i, j).r
+const BLOCKS := {180: [181], 193: [196], 283: [285], 315: [314], 350: [349]}
+const UPWARDS := {359: [356, 357], 360: [357, 358], 367: [366, 379], 369: [367], 370: [381], 374: [373], 383: [365], 393: [394], 395: [386], 397: [391], 398: [391], 401: [400], 402: [401], 403: [402], 405: [376], 412: [398], 416: [393], 422: [122, 417], 423: [413], 231: [239], 257: [232]}      # steps that end at the top of the wall (an arrow in the drawing): black beyond, no wall over them
+func _doors_behind() -> void:            # the doors in the north and west that no model of a wall has: round openings (holes.gd)
+	var bare: bool = str(g.data.get("area", "")) in ["mine", "klein", "labyrinth", "kazalt"]
+	var stuff: Material = null
+	for e in _level_ways():
+		if not e.side in ["N", "W"]: continue
+		if not bare and not int(e.to) in BLOCKS.get(int(g.number), []): continue      # a model of the wall has it
+		var line: float = _edge(e).y if e.side == "N" else _edge(e).x
+		if not bare:
+			Holes.painted(self, e, line)
+			continue
+		if int(e.to) in UPWARDS.get(int(g.number), []): continue
+		if stuff == null: stuff = _paint(WALL_PIECE)
+		Holes.fill(self, e, stuff, _house(e) and int(e.to) != 749)
+		if _house(e) and int(e.to) != 749: Holes.painted(self, e, e.cells.map(func(q): return q[1 if e.side == "N" else 0] * 16.0).min() - 0.6, true)
+
+const WALL_PIECE := """
+shader_type spatial;
+render_mode cull_back, diffuse_burley, specular_schlick_ggx, shadows_disabled;
+uniform vec3 origin;
+COMMON
+varying vec3 p;
+varying vec3 nw;
+void vertex() {
+	lay = vec2(-9999.0);
+	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz * 16.0;
+	p = vec3(w.x + origin.x, w.y - origin.y, w.z + origin.z);
+	nw = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+void fragment() {      // as ROCK, but on a mesh of its own: runs on from the rock beside it without a seam
+	vec3 n = normalize(nw);
+	vec3 bump;
+	float wet;
+	vec3 c = rock_at(p, n, bump, wet);
+	bump = bump * 2.0 - 1.0;
+	vec3 t = normalize(cross(vec3(0.0, 0.0, 1.0), n) + vec3(0.0001));
+	vec3 m = normalize(n + (t * bump.x + cross(n, t) * bump.y) * 0.9);
+	NORMAL = normalize((VIEW_MATRIX * vec4(m, 0.0)).xyz);
+	float dark = hush(p.y) * smoothstep(lake - 118.0, lake - 33.0, p.y) * lit;
+	ALBEDO = c * dark;
+	EMISSION = shine(p, m, c) * dark;
+	ROUGHNESS = mix(0.86, 0.34, wet);
+	SPECULAR = mix(0.25, 0.6, wet);
+}
+"""
 
 func _ways_out() -> void:
 	_close_sides()
