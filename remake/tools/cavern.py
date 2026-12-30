@@ -426,6 +426,23 @@ def main(n):
     # Between two points of this map the ground is a slope: on the edge of a floor it leaned out of the lower half of the wall below and hid it (user 2026-12-26: 'der Uebergang in der Textur ist komisch').  So under a floor it lies as low as the lowest
     # ground beside it: the slope is inside the built block, the wall is seen whole.
     if not keep: h = np.where(Kn, np.minimum(h, ND.minimum_filter(h, size=3)), h)
+    DARK = os.environ.get("CAVE_DARK", "1") != "0"      # AS IN THE ORIGINAL (user 2026-12-30: 'wie im Original aufgebaut einfach', 'Lichtstrahlen weg, Umgebung auch weg'): behind the room a wall of rock as high as its drawn walls, beyond and before it black; no lake, falls, dripstones, vines, mushrooms, shafts, wisps.  CAVE_DARK=0 = the great cave of 2026-12-25
+    if DARK:
+        back_ = ((iy > yy) | (ix > xx)) & ~((iy < yy) & (ix <= xx)) & ~((ix < xx) & (iy <= yy))      # only north or west of the nearest cell of the room: where the original draws its walls (long narrow rooms 144 270: no rock beside them before the lens)
+        cap_ = max([16.0 * c[2] for c in C.values()] + [float(D["box"][4])])
+        inbox_ = np.zeros(S, bool)      # inside the box of a room all stays as it was (gaps between its floors: 382 got a wall of rock as high as the room there, before the lens; the paving of Kazalt 737)
+        for q in BOX.values(): inbox_ |= (X > q[0] * 16 - 6) & (X < (q[0] + q[2]) * 16 + 6) & (Y > q[1] * 16 - 6) & (Y < (q[1] + q[3]) * 16 + 6)
+        bare_ = D.get("area", "") in ("mine", "klein", "labyrinth", "kazalt")      # built without walls of their own (dungeon.gd): a straight flat wall on the edge of the box, as the original draws it (user 2026-12-30: no rock beside the doors)
+        band_ = np.zeros(S, bool)
+        if bare_:
+            for q in BOX.values():
+                x0_, y0_, x1_, y1_ = q[0] * 16, q[1] * 16, (q[0] + q[2]) * 16, (q[1] + q[3]) * 16
+                band_ |= (X > x0_ - 24) & (X < x0_) & (Y > y0_ - 24) & (Y < y1_) | (Y > y0_ - 24) & (Y < y0_) & (X > x0_ - 24) & (X < x1_)      # 24 thick: thinner the net of heights draws spikes
+        h = np.where(Kn, h, np.where(inbox_, np.minimum(h, cap_), np.where(band_, cap_, LAKE - 400.0)))      # else the drawn walls of the room stand (dungeon.gd keeps them), beyond and before is black
+        for w in (ways if bare_ else []):                   # a door in the wall behind: the wall stays open there, a short tongue of floor at the height of the door leads into the black (382 737: he came in inside the rock)
+            if w["side"] not in "NW" or w["out"]: continue
+            al, de = (X - w["x"], w["box"][1] * 16 - Y) if w["side"] == "N" else (Y - w["y"], w["box"][0] * 16 - X)
+            h = np.where(~Kn & ~inbox_ & (np.abs(al) < w["wide"] / 2 + 3) & (de > -8) & (de < 40), float(w["z"]) - 1.0, np.where(~Kn & ~inbox_ & (np.abs(al) < w["wide"] / 2 + 3) & (de >= 40), LAKE - 400.0, h))
     for x_0, x_1, y_0, y_1, top_, sharp in UPRIGHT.get(n, []):
         m = smooth(x_0 - 24, x_0 + 12, X) * ((X < x_1) if sharp == "x" else smooth(x_1 + 24, x_1 - 12, X)) * smooth(y_0 - 24, y_0 + 12, Y) * ((Y < y_1) if sharp == "y" else smooth(y_1 + 24, y_1 - 12, Y))
         h = h * (1 - m) + np.maximum(h, top_ + 14 * small + 16 * hill - 9.0 * smooth(16, 0, (x_1 - X) if sharp == "x" else (y_1 - Y))) * m
@@ -578,6 +595,10 @@ def main(n):
                 o = (q[0] + i, q[1] + k); zo = way_.get(o, have.get(o)); deep.append(round(z_ - zo if zo is not None and zo > z_ - 64 else 64) if zo is None or zo < z_ else 0)
             if any(deep): skirts.append([q[0], q[1], z_] + deep)
     lake = ["".join("." if abyss or hole[y, x] or ND_near(hole, y, x) else "~" for x in range(W)) for y in range(H)]
+    if DARK:
+        lake = ["".join(ch if bx <= x0 + x < bx + bw and by <= y0 + y < by + bh else "." for x, ch in enumerate(row)) for y, row in enumerate(lake)]
+        falls, glow, up, down, vines, shaft = [], [], [], [], [], []
+        if more: more["wisps"] = []
     if keep:
         more["halls"] = _halls(n); vines = [v for v in vines if v[2] > D["box"][4] + 40] if hewn else vines; top_ = max([t for q in more["halls"] for t in q["tops"]], default=0)
         for q in more["halls"]:          # growth that hangs over the cornice, where the drawn wall is as high as that
@@ -618,7 +639,7 @@ def main(n):
         if keep and beside(n): J.update(next=beside(n), apart=1, veil=veil(n), veils=int(any(veil(q) for q in [n] + [b[0] for b in beside(n)])), near=[[b[0] * 16 + q[1], b[1] * 16 + q[2], (b[0] + b[2]) * 16 + q[1], (b[1] + b[3]) * 16 + q[2]] for q in beside(n) for b in [json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % q[0])))["box"]]])
         if not keep: J["dome"] = int(not JOIN or not G or len(G) == 1)
         if not keep: J["walk"] = list(_drawn(m_, json.load(open(os.path.join(ASSETS, "rooms", "dun%d.json" % m_))))) + [[x - ox, y - oy, round((z - oz) / 16)] for (x, y), z in fill.items()] + ends[m_]
-        (h - oz).astype("<f2").tofile(os.path.join(o, "dun%d.bin" % m_)); json.dump(J, open(os.path.join(o, "dun%d.json" % m_), "w"))
+        J["dark"] = int(DARK); (h - oz).astype("<f2").tofile(os.path.join(o, "dun%d.bin" % m_)); json.dump(J, open(os.path.join(o, "dun%d.json" % m_), "w"))
     print("  opened %d drawn cells" % len(more.get("walk", []))) if more.get("walk") else None
     print("cavern %d: %d x %d texels, heights %.0f .. %.0f, falls %d, mushrooms %d, dripstones %d + %d, vines %d, ways %d, fires %d" % (n, S[1], S[0], h.min(), h.max(), len(falls), len(glow), len(up), len(down), len(vines), len(ways), len(posts)))
     if os.environ.get("SHOW"):

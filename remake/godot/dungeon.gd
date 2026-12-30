@@ -185,7 +185,10 @@ func _build_training() -> Array:
 	if cave != null and data.get("area", "") in ["mine", "klein", "labyrinth", "kazalt"]:      # built without walls: only their sides, for the gates (marks.gd)
 		for s in _door_sides(): walls[s] = {"parts": [], "seen": 1.0, "to": Vector3.ZERO, "at": Vector3.ZERO}
 	if cave != null:
-		for w in walls.values() if not cave.keeps(number, assets_base) else []:      # the cave takes their place, their doors stay (marks.gd)
+		var dark_: bool = int(Cavern._book(Cavern.file_of(number, assets_base)).get("dark", 0)) == 1
+		for k in walls.keys() if dark_ or not cave.keeps(number, assets_base) else []:      # the cave takes their place, their doors stay (marks.gd); as in the original (cavern "dark", user 2026-12-30: 'Dungeon- und Hoehlenaufbau wie im Original') the drawn walls in the north and west stay, none in the south and east (their dark doorways stood free, 155), built rooms too
+			var w: Dictionary = walls[k]
+			if dark_ and str(k)[0] in ["N", "W"]: continue
 			for m in w.parts: m.queue_free()
 			w.parts = []
 		cave.build(self)

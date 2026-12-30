@@ -755,6 +755,7 @@ const BEFORE_ROOM := """
 uniform vec3 old_way = vec3(0.0);      // the way it looks, 0 = the free camera
 uniform vec4 old_room = vec4(0.0);     // west, north, east, south
 uniform vec2 old_tall = vec2(0.0);     // lowest and highest floor
+uniform float void_below = -99999.0;   // as in the original (info "dark"): the rock that fell away behind the room is not drawn, there is black
 bool before_room(vec3 at) {
 	if (old_way.y == 0.0) { return false; }
 	vec3 a = (vec3(old_room.x, old_tall.x, old_room.y) - at) / old_way;
@@ -784,7 +785,7 @@ func _paint(code: String) -> ShaderMaterial:
 	if not programs.has(code):
 		programs[code] = Shader.new()
 		var whole := code.replace("COMMON", COMMON)
-		if code.contains("COMMON") and whole.contains("varying vec3 p;"): whole = whole.replace("varying vec3 p;", BEFORE_ROOM + "varying vec3 p;").replace("void fragment() {", "void fragment() {\n	if (!IN_SHADOW_PASS && before_room(p)) { discard; }")
+		if code.contains("COMMON") and whole.contains("varying vec3 p;"): whole = whole.replace("varying vec3 p;", BEFORE_ROOM + "varying vec3 p;").replace("void fragment() {", "void fragment() {\n	if (p.y < void_below || !IN_SHADOW_PASS && before_room(p)) { discard; }")
 		programs[code].code = whole
 	var m := ShaderMaterial.new()
 	m.shader = programs[code]
@@ -822,6 +823,9 @@ func build(owner_: Node) -> void:
 	g.world.add_child(root)
 	its_walls = g.walls
 	if look.get("inside", 0) != 0:      # a built room is a closed room (user 2026-12-25: a cave or a second wall round it looked pasted): its own walls go on and close above it
+		if int(info.get("dark", 0)) == 1:      # as in the original (user 2026-12-30): no vault over it, the walls end at their drawn height, black above (the stairs of Mir's tower ran into the vault)
+			_warm_light()
+			return
 		_vaults()
 		for q in info.shafts: _shaft(q)
 		_air()
@@ -833,20 +837,22 @@ func build(owner_: Node) -> void:
 	_halls()
 	for q in info.falls: _fall(q)
 	for q in info.get("next", []): _neighbour(q)
-	for q in info.get("mouths", []): if _way_of(q) == null: _mouth(q)
-	for q in info.get("screens", []): if not _instead(q): _screen(q)
-	if int(info.get("dome", 0)) == 1: _ways_out()
+	for q in info.get("mouths", []) if int(info.get("dark", 0)) == 0 else []: if _way_of(q) == null: _mouth(q)      # their dark openings belonged to the rock at the doors
+	for q in info.get("screens", []) if int(info.get("dark", 0)) == 0 else []: if not _instead(q): _screen(q)      # as in the original no rock before the ways out
+	if int(info.get("dark", 0)) == 1: _tongues()
+	if int(info.get("dome", 0)) == 1 and int(info.get("dark", 0)) == 0: _ways_out()      # as in the original no rock with a ragged hole at the doors (user 2026-12-30, circled at 382 / 737): the doors are the openings of the drawn walls
 	if info.get("slabs", []).any(func(q): return int(q[3]) == 0): _slabs()      # else they belong to the floor of a room (its cells in rooms/dun<N>.json): the same stones with their cut edges (user 2026-12-27)
 	_skirts()
 	_stones()
 	_mushrooms()
 	_vines()
 	for q in info.shafts: _shaft(q)
-	if look.get("dry", 0) == 0: _mist()
+	if int(info.get("dark", 0)) == 1: pass      # as in the original (user 2026-12-30): the room in the black, no mist, embers, drifting lights or drops
+	elif look.get("dry", 0) == 0: _mist()
 	else: _embers()
-	_roof()
+	if int(info.get("dark", 0)) == 0: _roof()      # the far cloudy roof round the whole cave; as in the original none (black)
 	if int(info.get("dome", 0)) == 1 and DOME_ON: _dome()
-	_air()
+	if int(info.get("dark", 0)) == 0: _air()
 	_warm_light()
 	for p in info.posts:
 		if p.size() <= 3: continue        # beside the doors: nothing burns there any more (user 2026-12-27: no lanterns on stalagmites, later: no torches on the arches either)
@@ -921,6 +927,7 @@ func _grid(n: int, wide: float) -> ArrayMesh:
 func _rock() -> void:
 	var mat := _paint(ROCK)
 	if look.get("cloud", 0) != 0: _masonry(mat)
+	if int(info.get("dark", 0)) == 1: mat.set_shader_parameter("void_below", float(info.lake) - 200.0)
 	var fine := _grid(64, 256.0)
 	var rough := _grid(32, 256.0)
 	var mid := Rect2(info.box[0], info.box[1], info.box[2] - info.box[0], info.box[3] - info.box[1]).grow(170.0)
@@ -933,6 +940,7 @@ func _rock() -> void:
 					var h := heights.get_pixel(mini(x + i, int(info.w) - 1), mini(y + j, int(info.h) - 1)).r
 					low = minf(low, h)
 					top = maxf(top, h)
+			if int(info.get("dark", 0)) == 1 and top < float(info.lake) - 200.0: continue      # nothing but the fallen away rock
 			var at := Vector2(info.x + x * info.res, info.y + y * info.res)
 			var m := MeshInstance3D.new()
 			m.mesh = fine if mid.intersects(Rect2(at, Vector2(256, 256))) else rough
@@ -1394,6 +1402,16 @@ func _in_a_block(e: Dictionary) -> bool:
 func _house(e: Dictionary) -> bool: return int(g.number) == 737 and int(e.to) in range(740, 750)      # the doors of Kazalt keep their built arch
 func _far_in(e: Dictionary, at: Vector2) -> bool: return e.side in ["S", "E"] and (g.box[3] - at.y if e.side == "S" else g.box[2] - at.x) > FAR_IN
 const FAR_IN := 28.0                   # a door farther from the edge of the room than this lies in the middle of the room (238 up on the ledge): one cell of floor and no more, its long side hid the shaft below
+func _tongues() -> void:                 # as in the original: before every way out in the south and east a tongue of floor one cell long, as wide as the door (user 2026-12-30, 155 beside the classic picture)
+	for e in _level_ways():
+		if not e.side in ["S", "E"]: continue
+		var ns: bool = e.side == "S"
+		var wide: float = float(e.zone[2]) if ns else float(e.zone[3])
+		var u: float = e.at[0] if ns else e.at[1]
+		var edge: Vector2 = _edge(e)
+		var line: float = edge.y if ns else edge.x
+		_causeway(ns, line, line + 16.0, u, float(e.z), _strip_wide(e, wide))
+
 func _ways_out() -> void:
 	_close_sides()
 	for e in _level_ways():
@@ -2062,3 +2080,6 @@ static func light(env: Environment, sun: DirectionalLight3D, file: String) -> vo
 		env.fog_density = 0.004
 		env.fog_light_color = _c(its.fog) * 0.35
 		env.ambient_light_energy = 0.36
+	if int(_book(file).get("dark", 0)) == 1:      # as in the original: around the room it is black
+		env.background_color = Color(0.004, 0.004, 0.005)
+		env.fog_light_color = Color(0, 0, 0)

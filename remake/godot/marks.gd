@@ -16,7 +16,7 @@ func start(owner_) -> void:
 		var w: Dictionary = g.walls[key]
 		var doors := []
 		for e in g.data.exits:
-			if e.side == key[0] and int(e.stairs) == 0 and not g.arch_stands(e): doors.append(e)
+			if e.side == key[0] and int(e.stairs) == 0 and not g.arch_stands(e) and not (key[0] in ["S", "E"] and g.cave != null and int(g.cave.info.get("dark", 0)) == 1): doors.append(e)      # as in the original no free standing arch at the open front of a room (user 2026-12-30)
 		if doors.is_empty(): continue
 		var frames := []
 		dressed = w.parts.any(func(m): return range(m.mesh.get_surface_count()).any(func(q): return _stuff(m, q).begins_with("th_edge")))
