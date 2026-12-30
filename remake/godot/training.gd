@@ -693,7 +693,7 @@ func _boots_heal() -> void:
 # the damage (MagicSwordBoost $0165C8) and the enemy burns.  While the Golden Statue works (600 passes, ItemUseGoldenStatue) nothing is taken.
 const Fire := preload("res://fire.gd")
 const CHARGED := 12800
-const KINDS_OF_SWORD := {"magic_sword": ["fire", 1.75], "thunder_sword": ["bolt", 2.0], "ice_sword": ["ice", 1.5], "gaia_sword": ["ice", 1.25]}      # MagicSwordBoost $0165C8 by the number of the sword: $1C0 $180 $200 $140
+const KINDS_OF_SWORD := {"magic_sword": ["fire", 1.75], "thunder_sword": ["bolt", 2.0], "ice_sword": ["ice", 1.5], "gaia_sword": ["gaia", 1.25]}      # MagicSwordBoost $0165C8 by the number of the sword: $1C0 $180 $200 $140
 const ESCAPE_FILLS := 6400            # a narrow escape: half of the charge = 200 passes of waiting
 const BURNS := 52
 var blaze: Node3D

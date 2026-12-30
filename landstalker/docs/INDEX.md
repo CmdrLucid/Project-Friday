@@ -5,13 +5,13 @@
 - 1. Status (update this block every session): lines 25-957
   - newest status entries: 26 2026-12-30 part 8 (0a875, remake; robot + pictures + orig...; 27 2026-12-30 part 7 (0a874, remake; pictures, NOT played):...; 28 2026-12-30 part 6 (0a873, remake; pictures, NOT played):...; 29 2026-12-30 part 3 (0a870, remake; robot + pictures, NOT p...; 30 2026-12-30 part 2 (0a869, remake; robot + pictures + orig...; 31 2026-12-30 (0a866, remake camera). Removed the silhouette...; 32 2026-12-30 (0a868, remake combat). Single full strokes on...; 33 2026-12-29 part 8 (0a867, remake; robot + pictures, NOT p...
 - 2. Environment and working rules (do not ask the user again): lines 958-977
-- 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 978-1295
-- 4. Tool cheat sheet (all local, none contain ROM data): lines 1296-1400
-- 5. Debug playbook (what worked): lines 1401-1418
-  - Interpreter fallback policy (decided with the user: NOT a permanent crutch): line 1412
-- 6. Landstalker facts used so far: lines 1419-1427
-- Symbol rule (keep the code human readable; needed for modding): lines 1428-1444
-  - Names for all functions (disassembly <-> ROM address), no assembler needed: line 1438
+- 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 978-1296
+- 4. Tool cheat sheet (all local, none contain ROM data): lines 1297-1401
+- 5. Debug playbook (what worked): lines 1402-1419
+  - Interpreter fallback policy (decided with the user: NOT a permanent crutch): line 1413
+- 6. Landstalker facts used so far: lines 1420-1428
+- Symbol rule (keep the code human readable; needed for modding): lines 1429-1445
+  - Names for all functions (disassembly <-> ROM address), no assembler needed: line 1439
 
 <!-- /TOC -->
 
@@ -29,7 +29,7 @@ Details/evidence for every item below: [DEBUGGING.md](DEBUGGING.md) (chronologic
 - **2026-12-30 part 3 (0a870, remake; robot + pictures, NOT played): all 243 front ways out of the caves compared with the ROM pictures: right stone and width of the strips, twelve walled up doors open, 281 hangs, 238 free.**
 - **2026-12-30 part 2 (0a869, remake; robot + pictures + original beside, NOT played): Mir's tower after his notes: arriving under a hanging ball, door high in the wall (775), Miro's way off, balls hurt from above, warp plates, priest; chests right.**
 - **2026-12-30 (0a866, remake camera).** Removed the silhouette behind obstacles at the user’s request. Camera movement and cave cutaways are unchanged.
-- **2026-12-30 (0a868, remake combat).** Single full strokes on the ground and in flight, sidestep while locked and running leap adjustments. User confirmed attack response. Sword stays out for two seconds. Lowered arm when unlocked checked in Godot pictures and by script. Two-cell recoil checked for Nigel, orcs and slimes on both training maps. Horizontal melee reach adjusted and checked by script. Against an orc the cut reaches 39 and the axe 32. Direkt is now the default, with manual aiming, immediate ground response in combat and longer enemy hit windows. L2 + R3 or 7 switches modes. Scripted checks passed. In Direkt both sides can now cause contact damage by walking into each other. Landing on a hostile also hurts. Checked headless. Uncharged Magic Sword sweep brightened and extended inward. Checked in Godot pictures. All five ordinary swings now use this shape in their own colours. Verified against charged swings in Godot.
+- **2026-12-30 (0a868, remake combat).** Single full strokes on the ground and in flight, sidestep while locked and running leap adjustments. User confirmed attack response. Sword stays out for two seconds. Lowered arm when unlocked checked in Godot pictures and by script. Two-cell recoil checked for Nigel, orcs and slimes on both training maps. Horizontal melee reach adjusted and checked by script. Against an orc the cut reaches 39 and the axe 32. Direkt is now the default, with manual aiming, immediate ground response in combat and longer enemy hit windows. L2 + R3 or 7 switches modes. Scripted checks passed. In Direkt both sides can now cause contact damage by walking into each other. Landing on a hostile also hurts. Checked headless. Uncharged Magic Sword sweep brightened and extended inward. Checked in Godot pictures. All five ordinary swings now use this shape in their own colours. Verified against charged swings in Godot. The wider arc now reaches behind the player. Fire, frost, lightning and Gaia have distinct swings and impacts. Checked on the orc field.
 - **2026-12-29 part 8 (0a867, remake; robot + pictures, NOT played): ways out of the 272 caves as in the original: hole in the rock, sharp rectangle of floor in front, arches only with a gate or key door.**
 - **2026-12-29 part 7 (0a866, remake; robot + pictures, NOT played): camera of the original (30 degrees, 224 lines, no vanishing point, to be turned and zoomed out, never nearer) is the standard; Options > Freecam brings back the free one.**
 - **2026-12-29 (0a865, classic room editor v42).** Autosave retry, preserved start and undo history, safe copies, mapped help, room actions, house sidebar and room/scene link checks. Automated editor and game tests on Deck. See DEBUGGING "Room editor audit".
@@ -978,6 +978,7 @@ _Last update (2026-10-10, evening): dev merged into main (code_ranges, seeds for
 ## 3. Bug catalog (symptom -> root cause -> fix). All fixes are applied by `build.sh`.
 
 | Symptom | Root cause | Fix | DBG § |
+| Charged fire drew a second narrow arc and Gaia froze targets | Separate ribbon with recoloured flames and an ice assignment for Gaia | Draw all elements on the same sweep and give Gaia its own particles | Direct combat comparison |
 | Remake walking into a hostile was harmless | Walking only blocked movement and enemy steps hurt only during a jump | In Direkt use the normal damage path on a blocked step or when standing on a hostile | Direct combat comparison |
 | Remake sword feels late, jumping strike changes the flight | Combo waits and a separate dive tied attacks to clip samples | Use one 20-pass clock and overlay the slash on the jump | Sword and jump timing |
 | editor edits lost on switching rooms | re_snap and re_undo_go ignore the write result | Keep unsaved edits and offer retry before switching | Room editor audit |

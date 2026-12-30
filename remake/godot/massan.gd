@@ -1482,15 +1482,31 @@ uniform vec3 col;
 uniform float strength;
 uniform float opacity;
 uniform bool wash;
-uniform bool wide_sweep = false;
 uniform vec3 rim_color;
 uniform vec3 edge_color;
 uniform vec3 echo_color;
 uniform float spread = 0.0;
-float ease_ramp(float a, float b, float t) { return mix(a, b, t * t * (3.0 - 2.0 * t)); }
+uniform float sweep_frame = 0.0;
+uniform int element = 0; // 0 steel, 1 fire, 2 ice, 3 thunder, 4 Gaia
+uniform bool charged = false;
+""" + preload("res://fire.gd").NOISE + preload("res://fire.gd").FIRE_COLOR + """
 void vertex() {
-	// Only the inner part of the fan reaches towards the body. Keep the tip on the blade path.
-	if (wide_sweep) {
+	// In the local Slash pose the tip swings from +70 to -142 degrees.
+	// Open up the part already swept, keeping the live blade and hilt in place.
+	if (sweep_frame > 4.5) {
+		vec2 p = VERTEX.xz;
+		float r = max(length(p), 0.001);
+		float angle = atan(p.x, p.y);
+		float front = clamp((7.0 - sweep_frame) * 0.52, -2.35, 1.24);
+		float past = smoothstep(0.0, 1.25, angle - front);
+		float tail = smoothstep(0.0, 1.22, angle);
+		float open = past * smoothstep(5.0, 13.0, r);
+		angle += 0.54 * tail * open;
+		r += open * (4.8 + 1.8 * tail);
+		VERTEX.xz = vec2(sin(angle), cos(angle)) * r;
+		VERTEX.y -= 3.05 * open;
+	}
+	if (wash) {
 		float inner = smoothstep(0.28, 1.0, UV.y) * smoothstep(0.0, 0.45, UV.x);
 		VERTEX.xz *= 1.0 - 0.44 * spread * inner * (1.0 - smoothstep(0.86, 1.0, UV.x));
 	}
@@ -1503,11 +1519,43 @@ float slash_echo(float x, float y, float at, float width) {
 	float taper = 4.0 * t * (1.0 - t);
 	return (1.0 - smoothstep(0.0, width * taper + aa, d)) * smoothstep(0.0, 0.32, taper);
 }
+// Lightning is tied to the pose clock, so a paused swing holds its pattern.
+float hash1(float n) { return fract(sin(n * 71.53 + 3.64) * 1743.25); }
+float bolt(float x, float y, float seed, float height, float amp) {
+	float k = floor(x);
+	float h = mix(hash1(k + seed), hash1(k + 1.0 + seed), fract(x));
+	float d = abs(y - height - amp * (h - 0.5));
+	return 1.0 - smoothstep(0.009, 0.024 + 0.6 * fwidth(d), d);
+}
+// Two nearest crystal centres give the facets and a thin crack at their boundary.
+vec2 frost(vec2 p) {
+	p.x += p.y * 0.39;
+	vec2 cell = floor(p);
+	vec2 uv = fract(p);
+	float first = 8.0, second = 8.0, shine = 0.0;
+	for (int i = -1; i <= 1; i++) {
+		for (int j = -1; j <= 1; j++) {
+			vec2 off = vec2(float(i), float(j));
+			float seed = dot(cell + off, vec2(1.0, 37.0));
+			vec2 d = off + 0.12 + 0.76 * vec2(hash1(seed), hash1(seed + 83.0)) - uv;
+			float l = dot(d, d);
+			if (l < first) {
+				second = first;
+				first = l;
+				shine = clamp(hash1(seed + 147.0) + d.y * 0.46, 0.0, 1.0);
+			} else {
+				second = min(second, l);
+			}
+		}
+	}
+	float crack = second - first;
+	return vec2(shine, 1.0 - smoothstep(0.0, 0.05 + 0.75 * fwidth(crack), crack));
+}
 void fragment() {
 	ALBEDO = col * strength;
 	ALPHA = opacity;
 	float y = 1.0 - UV.y;
-	if (wide_sweep) {
+	if (wash) {
 		// Grow the bright part inward from the tip. Both ends taper along the baked sweep.
 		float x = UV.x;
 		float taper = smoothstep(0.0, 0.30, x) * (1.0 - smoothstep(0.82, 1.0, x));
@@ -1521,10 +1569,38 @@ void fragment() {
 		echo = max(echo, slash_echo(x, y, 0.81, 0.023));
 		ALBEDO = mix(ALBEDO, echo_color, spread * echo);
 		ALPHA = max(ALPHA, spread * (0.25 * taper * smoothstep(0.0, 0.22, y) + 0.75 * echo));
-	} else if (wash) {
-		// Keep the denser Blender ramp under charged effects.
-		float o = y < 0.42 ? ease_ramp(0.0, 0.054, y / 0.42) : y < 0.8 ? ease_ramp(0.054, 0.151, (y - 0.42) / 0.38) : ease_ramp(0.151, 0.265, (y - 0.8) / 0.2);
-		ALPHA = o * 2.6;
+		float power = charged ? 1.0 : 0.0;
+		float band = taper * spread * smoothstep(0.02, 0.27, y);
+		if (element == 2) {
+			vec2 ice = frost(vec2(x * 22.0, y * 2.6));
+			float ice_weight = band * (0.44 + 0.54 * power);
+			vec3 tint = mix(vec3(0.025, 0.28, 0.77), vec3(0.84, 1.86, 2.35), ice.x);
+			ALBEDO = mix(ALBEDO, tint + vec3(1.0, 1.45, 1.6) * ice.y, ice_weight * (1.0 - light) * (1.0 - 0.75 * echo));
+			ALPHA = max(ALPHA, ice_weight * (0.52 + 0.38 * ice.x + 0.18 * ice.y));
+		} else if (element == 3) {
+			float seed = floor(sweep_frame * 0.5);
+			float spark = bolt(x * 41.0, y, seed, 0.71, 0.39);
+			spark = max(spark, bolt(x * 32.0, y, seed + 19.0, 0.45, 0.62) * (0.33 + 0.67 * power));
+			if (charged) {
+				float fork = bolt(x * 58.0, y, seed + 75.0, 0.57, 0.75);
+				spark = max(spark, 0.80 * fork);
+			}
+			spark *= band;
+			ALBEDO += vec3(2.4, 2.55, 3.4) * spark;
+			ALPHA = max(ALPHA * (0.86 + 0.14 * power), spark);
+		} else if (element == 4) {
+			ALPHA *= 0.78 + 0.22 * power;
+			ALBEDO += vec3(0.15, 0.77, 0.27) * power * band;
+		} else if (element == 1 && charged) {
+			// Flame tongues curl in from the rim on the same surface as the blade impressions.
+			vec2 uv = vec2(22.0 * x + 2.8 * y - 0.21 * sweep_frame, 3.2 * y + 0.18 * sweep_frame);
+			float curl = noise(uv * 0.63);
+			float heat = fbm(uv + vec2(1.7 * curl, -curl)) + 0.24 * (curl - 0.5);
+			float h = 0.87 * y + 1.65 * (heat - 0.42);
+			float flame = band * smoothstep(0.08, 0.44, h);
+			ALBEDO = mix(ALBEDO, fire(h) * 1.38, flame * (1.0 - light) * (1.0 - 0.83 * echo));
+			ALPHA = max(ALPHA, 0.91 * flame);
+		}
 	}
 }
 """
