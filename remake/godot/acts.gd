@@ -33,6 +33,7 @@ func _act(_d: Dictionary, _what: String) -> void:      # training.gd
 func _quake() -> void:                     # dungeon.gd: the ground rumbles
 	pass
 
+const BALLS := [19, 20, 73, 74]          # they hurt him from above too: nobody stands on them (the original takes a heart and throws him off; user 2026-12-30)
 func _fighters() -> Array:                 # training.gd: its foes
 	return []
 
@@ -551,7 +552,8 @@ func _walk_off() -> void:                # one pass
 		var road: Array = w[1]
 		var to: Vector2 = road[0] - Vector2(d.pos.x, d.pos.y)
 		if to.length() > 0.01:
-			var go := to.limit_length(GOES)
+			var fast: float = w[5] if w.size() > 5 else GOES
+			var go := to.limit_length(fast)
 			d.pos += Vector3(go.x, go.y, 0)
 			d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.25)
 			var g = _cell_top(d.pos.x, d.pos.y)
@@ -560,7 +562,7 @@ func _walk_off() -> void:                # one pass
 		var ap: AnimationPlayer = d.ap
 		if ap.current_animation != "Walk": ap.play("Walk", 0.15)
 		ap.speed_scale = 1.0
-		var last := road.size() == 1 and to.length() < GOES * FADES
+		var last: bool = road.size() == 1 and to.length() < (w[5] if w.size() > 5 else GOES) * FADES
 		if last or w[2] > 900:
 			w[3] += 1.0
 			for m in d.node.find_children("*", "GeometryInstance3D", true, false): m.transparency = clampf(w[3] / FADES, 0.0, 1.0)
@@ -623,7 +625,7 @@ func _update_things() -> void:
 		_run(d)
 		d.show = move_toward(d.show, 1.0 if d.on else 0.0, 0.07)
 		d.flash = maxi(0, d.flash - 1)
-		if d.foe and d.on and absf(pos.x - d.pos.x) < d.half + HALF + 1.6 and absf(pos.y - d.pos.y) < d.half + HALF + 1.6 and pos.z < d.pos.z + d.tall - 3.0 and pos.z + 30.0 > d.pos.z:
+		if d.foe and d.on and absf(pos.x - d.pos.x) < d.half + HALF + 1.6 and absf(pos.y - d.pos.y) < d.half + HALF + 1.6 and pos.z < d.pos.z + d.tall + (1.2 if int(d.type) in BALLS else -3.0) and pos.z + 30.0 > d.pos.z:
 			_hurt(d)
 	for d in people.duplicate():
 		if d.has("prog"):

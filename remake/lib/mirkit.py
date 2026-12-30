@@ -50,6 +50,7 @@ def ring_mat(P): return plain(P, "mir_ring", (72, 128, 196), .5, 0, .10, 717, si
 def vault(P): return plain(P, "mir_vault", (17, 32, 60), .9, 0, .16, 718, size=16)
 def framestone(P): return plain(P, "mir_frame", (70, 118, 178), .62, 0, .18, 719, size=16)
 def dark(P): return plain(P, "mir_dark", (4, 6, 11), 1.0, 0, .05, 720)
+def night(P): return plain(P, "mir_night", (4, 6, 11), 1.0, 0, .05, 720)      # behind a door: dungeon.gd turns mir_dark of a floor piece into masonry, its doors looked bricked up (user 2026-12-30)
 def lattice(P): return own(P, "mir_lattice", lambda: G.wood("mir_lattice", (84, 74, 70), 4, 721, 256, .85, .8))
 def board(P): return own(P, "mir_board", lambda: G.wood("mir_board", (150, 62, 24), 4, 722, 512, .66, 1.1))
 def board_dark(P): return own(P, "mir_board_dark", lambda: G.wood("mir_board_dark", (92, 36, 16), 4, 723, 256, .8, .9))
@@ -179,12 +180,17 @@ def emblem(P, x, z, M=I):
     def make(): t = p.noise(2.0) * .5 + p.noise(.7) * .4; k = np.clip(H / 1.6, 0, 1)[..., None]; c = np.array((22, 44, 104.)) * (1 - k) + np.array((74, 136, 224.)) * k; return material("mir_dragon", c * (1 + .14 * t)[..., None], .6, normal=H * 8 + t * .4)
     s = own(P, "mir_dragon", make); n = 40; N = H.shape[0]; at = lambda u: min(N - 1, int(u / 32 * N)); P.box(x - 16.4, x + 16.4, -.9, 2, z - 16.4, z + 16.4, .5, framestone(P), "x", 16, M=M)
     rows = [[M @ V3((x - 16 + 32 * i / n, -1.0 - 1.5 * float(H[at(32 * j / n)][at(32 * i / n)]), z - 16 + 32 * j / n)) for i in range(n + 1)] for j in range(n + 1)]; P.grid(rows, [[(i / n, j / n) for i in range(n + 1)] for j in range(n + 1)], s)
-def doorway(P, x, z, M=I, seed=1, depth=30.0, back=True):
-    """round arched way 32 wide, 46 high in the middle, frame of stones; hole: door_hole"""
-    f, d = framestone(P), dark(P); w = 18.0; zs = 27.0; arc = [(x - w * math.cos(a), z + zs + (w + 1.5) * math.sin(a)) for a in np.linspace(0, math.pi, 9)]; stones(P, [(x - w, z + zs * i / 4) for i in range(5)], f, M, 5, -2.0, 3, seed=seed); stones(P, [(x + w, z + zs * (4 - i) / 4) for i in range(5)], f, M, 5, -2.0, 3, seed=seed + 3); stones(P, arc, f, M, 5, -2.0, 3, seed=seed + 5)
+def doorway(P, x, z, M=I, seed=1, depth=30.0, back=True, posts=0.0):
+    """round arched way 32 wide, 46 high in the middle, frame of stones; hole: door_hole; posts: so far its posts run on below the threshold"""
+    if posts > 0:
+        for k, t in enumerate((x - 18.0, x + 18.0)): stones(P, [(t, z - posts + posts * i / 6) for i in range(7)][:: 1 - 2 * k], framestone(P), M, 5, -2.0, 3, seed=seed + 7 + k)
+    f, d = framestone(P), night(P); w = 18.0; zs = 27.0; arc = [(x - w * math.cos(a), z + zs + (w + 1.5) * math.sin(a)) for a in np.linspace(0, math.pi, 9)]; stones(P, [(x - w, z + zs * i / 4) for i in range(5)], f, M, 5, -2.0, 3, seed=seed); stones(P, [(x + w, z + zs * (4 - i) / 4) for i in range(5)], f, M, 5, -2.0, 3, seed=seed + 3); stones(P, arc, f, M, 5, -2.0, 3, seed=seed + 5)
+    if posts > 0: depth = 22.0           # one cell of floor, then the dark, as drawn; deeper the stones of the wall behind it stood in the way
     q = 15.8; O = [(x - q, z)] + [(x - q * math.cos(a), z + zs + (q + .8) * math.sin(a)) for a in np.linspace(0, math.pi, 11)] + [(x + q, z)]; s = small_mat(P, 1); rows = [[M @ V3((a, y, b)) for a, b in O] for y in (0, depth)]; L = [0.0]
     for a, b in zip(O, O[1:]): L.append(L[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
     P.grid(rows, [[(y / 32, l / 32) for l in L] for y in (0, depth)], s)
+    if posts > 0: P.face([M @ V3(v) for v in ((x - q, 0, z), (x + q, 0, z), (x + q, depth, z), (x - q, depth, z))], [(0, 0), (.5, 0), (.5, .4), (0, .4)], kerbstone(P))      # its floor, seen from below the threshold on
+    if posts > 0: P.face([M @ V3((a, depth - .1, b)) for a, b in O], [(a / 32, b / 32) for a, b in O], d)
     if back: P.face([M @ V3((a, depth, b)) for a, b in O[::-1]], [(a / 32, b / 32) for a, b in O[::-1]], d)
     T = [(x - 20, z + zs), (x - 20, z + 50), (x + 20, z + 50), (x + 20, z + zs)]        # bricks between the arch and the straight edge of the hole
     top = [(a, b) for a, b in O[1:-1]]; g = brick_mat(P)
@@ -246,8 +252,8 @@ def pebbles(P, x, y, z, seed):
     g = np.random.default_rng(seed); s, t = framestone(P), kerbstone(P)
     for i in range(int(g.integers(5, 8))): r = g.uniform(.6, 2.2) if i else 2.4; P.blob((x + g.uniform(-6, 6), y + g.uniform(-6, 6), z + r * .3), r, s if g.random() < .75 else t, (1, g.uniform(.6, .95), .55), 7, 4, .10, True)
 def pad(P, x, y, z):
-    """warp plate: a square slab 30 wide with a stud at every corner and a dim ring of light"""
-    s = kerbstone(P); P.box(x - 14.5, x + 14.5, y - 14.5, y + 14.5, z - 1.5, z + 1.0, .7, s, "x", 32); P.box(x - 12, x + 12, y - 12, y + 12, z - 1, z + 1.5, .5, s, "y", 32, off=(.4, .2)); w = plain(P, "mir_warp", (120, 190, 255), .4, 0, .04, 741, ((90, 170, 255), 1.6))
+    """warp plate: a square slab as wide as one cell, as drawn (it was two and stood over the edges, user 2026-12-30), with a stud at every corner and a dim ring of light"""
+    s = kerbstone(P); P.box(x - 7.8, x + 7.8, y - 7.8, y + 7.8, z - 1.5, z + 1.0, .7, s, "x", 32); P.box(x - 6.5, x + 6.5, y - 6.5, y + 6.5, z - 1, z + 1.5, .5, s, "y", 32, off=(.4, .2)); w = plain(P, "mir_warp", (120, 190, 255), .4, 0, .04, 741, ((90, 170, 255), 1.6))
     for a in (-1, 1):
-        for b in (-1, 1): P.blob((x + a * 12.8, y + b * 12.8, z + 1.0), 1.2, steel(P), (1, 1, .7), 8, 4)
-    n = 40; R = [[V3((x + r * math.cos(tau * i / n), y + r * math.sin(tau * i / n), z + 1.58)) for i in range(n + 1)] for r in (8.8, 7.6)]; P.grid(R, [[(i / n, k) for i in range(n + 1)] for k in range(2)], w); R = [[V3((x + r * math.cos(tau * i / 24), y + r * math.sin(tau * i / 24), z + 1.58)) for i in range(25)] for r in (3.4, 2.6)]; P.grid(R, [[(i / 24, k) for i in range(25)] for k in range(2)], w)
+        for b in (-1, 1): P.blob((x + a * 6.9, y + b * 6.9, z + 1.0), .7, steel(P), (1, 1, .7), 8, 4)
+    n = 40; R = [[V3((x + r * math.cos(tau * i / n), y + r * math.sin(tau * i / n), z + 1.58)) for i in range(n + 1)] for r in (5.0, 4.3)]; P.grid(R, [[(i / n, k) for i in range(n + 1)] for k in range(2)], w); R = [[V3((x + r * math.cos(tau * i / 24), y + r * math.sin(tau * i / 24), z + 1.58)) for i in range(25)] for r in (1.9, 1.4)]; P.grid(R, [[(i / 24, k) for i in range(25)] for k in range(2)], w)

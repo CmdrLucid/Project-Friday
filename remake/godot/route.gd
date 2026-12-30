@@ -98,6 +98,7 @@ func _read_room() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string(_path(number)))
 
 func _room_vars() -> Array: return OF_A_ROOM      # dungeon.gd: more
+func _look_from() -> float: return 999.0      # from how high the ground under him is sought when he comes in; below -9000 = he stays where he is and drops
 func _ready() -> void:
 	for v in _room_vars():
 		var w = get(v)
@@ -109,7 +110,7 @@ func _ready() -> void:
 	_setup_gate()
 	if shot.is_empty():
 		yaw = 45.0
-	var g = _ground_at(pos.x, pos.y, 999.0, true)
+	var g = _ground_at(pos.x, pos.y, _look_from(), true) if _look_from() > -9000.0 else null
 	if g != null:
 		pos.z = g
 	prev_pos = pos

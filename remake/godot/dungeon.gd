@@ -378,7 +378,7 @@ func _friday_button() -> void:
 	super()
 
 func _ways_out() -> Array:
-	return data.get("exits", []).filter(func(e): return e.has("at") and e.has("dir") and absf(e.at[0]) < 9000.0).map(func(e): return [Vector2(e.at[0], e.at[1]), Vector2(e.dir[0], e.dir[1])])
+	return data.get("exits", []).filter(func(e): return e.has("at") and e.has("dir") and absf(e.at[0]) < 9000.0 and not e.has("sill")).map(func(e): return [Vector2(e.at[0], e.at[1]), Vector2(e.dir[0], e.dir[1])])
 
 func _doors_here() -> int:                  # doors of this room (one per way out, stairs and pits not counted twice)
 	var seen := {}
@@ -471,6 +471,13 @@ func _arrive_here() -> void:
 			return
 	_arrive(Vector2(found.at[0], found.at[1]), Vector2(found.dir[0], found.dir[1]), found.passes)
 	pos.z = found.z
+	if found.has("sill"):                 # out of a door high in the wall: he drops to the floor
+		var c0: Array = found.cells[0]
+		var c1: Array = found.cells[-1]
+		pos = Vector3((c0[0] + c1[0]) * 8.0 + 8.0, (c0[1] + c1[1]) * 8.0 + 8.0, found.sill)
+		prev_pos = pos
+		walk_left = 0
+		grounded = false
 	came_by = found if journey.has("from") else null
 	for d in things:                        # through a key door from behind: it is open from now on
 		if journey.has("from") and d.get("lock", "") != "" and absf(d.pos.x - pos.x) < 30.0 and absf(d.pos.y - pos.y) < 30.0 and not d.gone:
@@ -582,6 +589,8 @@ func _ground_at(x: float, y: float, z: float, _airborne: bool):
 	if g == null and super(pos.x, pos.y, pos.z, false) == null:      # he is on such a cell already (never by walking): out of it as before, else he would hang in the air
 		return super(x, y, z, true)
 	return g
+
+func _look_from() -> float: return -9999.0 if came_by != null and came_by.has("sill") else pos.z + 24.0 if came_by != null else super()      # through a door: the ground of the door, not the block that hangs over it (763 > 761: he stood on it and fell, user 2026-12-30)
 
 func _free_place(p: Vector2) -> Vector2:
 	var best := Vector2((box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0)

@@ -97,7 +97,7 @@
   ],
   "exits": [
     {"to":773,"side":"N","cells":[[11,15],[12,15]],"z":0,"stairs":-1,"key":false,"start":0,"pad":false,"there":[7,7]},
-    {"to":772,"side":"N","cells":[[11,10],[12,10]],"z":16,"stairs":0,"key":false,"start":2,"pad":false,"there":[11,19]}
+    {"to":772,"side":"N","cells":[[11,10],[12,10]],"z":16,"stairs":0,"key":false,"start":2,"pad":false,"oneway":true,"sill":64,"there":[11,19]}
   ],
   "things": [
     {"i":0,"type":123,"x":328,"y":136,"z":16,"dir":2,"speed":0,"half":8,"tall":32,"foe":false,"lift":false,"talk":0,"fly":true,"hidden":false},

@@ -62,7 +62,7 @@ def build(g):
             a, b = 16 * L[i], 16 * L[j] + 16; k = 16 * ln; n = b - a; o, an, ph = {"S": ((a, -k), 0, a), "E": ((k, -b), math.pi / 2, -b), "N": ((b, -k), math.pi, -b), "W": ((k, -a), -math.pi / 2, a)}[side]; M = T_((o[0], o[1], 0)) @ Rz(an); dense = z - zb < 17 or kd == "b" and z - zb < 49 and ROOM != 783
             hole = side in ("N", "W") and any((c, ln - 1) in ways if side == "N" else (ln - 1, c) in ways for c in L[i:j + 1])
             gates = [(8 * (min(q) + max(q)) + 8, e) for e in D["exits"] if not e["stairs"] and e["side"] == {"S": "N", "E": "W"}.get(side) for q in [[c[0] if side == "S" else c[1] for c in e["cells"]]] if e["cells"][0][1 if side == "S" else 0] == ln and a <= 8 * (min(q) + max(q)) + 8 <= b and z > e["z"] + 40]; gates = [(t - a if side == "S" else b - t, e) for t, e in gates]
-            K.drop(F, n, zb, z, M, ROOM, dense, ph, not (dense and kd == "s"), [K.door_hole(t, e["z"]) for t, e in gates] + [f(t, h) for f, t, h in inner({"S": "N", "E": "W"}.get(side), ln, a, b)]); [K.doorway(F, t, float(e["z"]), M, e["to"]) for t, e in gates]
+            K.drop(F, n, zb, z, M, ROOM, dense, ph, not (dense and kd == "s"), [K.door_hole(t, e.get("sill", e["z"])) for t, e in gates] + [f(t, h) for f, t, h in inner({"S": "N", "E": "W"}.get(side), ln, a, b)]); [K.doorway(F, t, float(e.get("sill", e["z"])), M, e["to"], posts=float(e.get("sill", e["z"]) - e["z"])) for t, e in gates]
             if not ins: K.quad(F, 0, n, DEEP, zb, .2, K.dark(F), M)      # nobody looks in under the floor
             if kd == "s" and ins and (z - zb > 24 or {"S": (L[i], ln), "E": (ln, L[i]), "N": (L[i], ln - 1), "W": (ln - 1, L[i])}[side] in BAS): K.kerb(F, n, z, M, L[i], 0 if side in "SN" else 0, 0)
             i = j + 1
@@ -116,7 +116,7 @@ def build(g):
             elif d[0] == "niche": holes.append(K.niche_hole(x, z))
             elif d[0] == "vent": holes.append(K.vent_hole(x, z - 7))
         D_ = doors(side, line, a, b)
-        for e, q in D_: x = X(8 * (min(q) + max(q)) + 8); holes.append(K.door_hole(x, e["z"])); K.doorway(P, x, float(e["z"]), M, e["to"])
+        for e, q in D_: x = X(8 * (min(q) + max(q)) + 8); z = e.get("sill", e["z"]); holes.append(K.door_hole(x, z)); K.doorway(P, x, float(z), M, e["to"], posts=float(z - e["z"]))      # sill: a door high in the wall one only drops in from (775)
         c = 0
         while c < b - a:
             d = c

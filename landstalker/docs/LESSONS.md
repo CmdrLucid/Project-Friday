@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1199
-  - 903 entries, newest at the END; the last 12: 1187 (2026-12-29, remake) A shell round a room (dome...; 1188 (2026-12-29, remake) A robot that says 'nein' a...; 1189 (2026-12-29, remake) One broken way reported =...; 1190 (2026-12-29, remake) Test a riddle also UNSOLVE...; 1191 (2026-12-29, remake) LANDSTALKER_GODOT_START ou...; 1192 (2026-12-29, remake) _show_marks of dungeon.gd...; 1193 (2026-12-29, classic editor) To check autosave...; 1194 (2026-12-29, remake) 'The angle of the original...; 1195 (2026-12-29, remake) Before shaping a thing of...; 1196 (2026-12-29, remake) Another session tests in t...; 1197 (2026-12-30, remake) Compare attack clocks from...; 1198 (2026-12-30, remake) Measure melee reach at imp...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1202
+  - 906 entries, newest at the END; the last 12: 1190 (2026-12-29, remake) Test a riddle also UNSOLVE...; 1191 (2026-12-29, remake) LANDSTALKER_GODOT_START ou...; 1192 (2026-12-29, remake) _show_marks of dungeon.gd...; 1193 (2026-12-29, classic editor) To check autosave...; 1194 (2026-12-29, remake) 'The angle of the original...; 1195 (2026-12-29, remake) Before shaping a thing of...; 1196 (2026-12-29, remake) Another session tests in t...; 1197 (2026-12-30, remake) Compare attack clocks from...; 1198 (2026-12-30, remake) Measure melee reach at imp...; 1199 (2026-12-30, remake) A door of the original wor...; 1200 (2026-12-30, remake) A numbers trace of a scene...; 1201 (2026-12-30, remake) Never tell him a thing is...
 
 <!-- /TOC -->
 
@@ -1196,3 +1196,6 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-29, remake) Another session tests in the same folder: work in a copy of remake/godot, keep the change as a script of replacements, apply it to the live files at the end and commit HEAD + that script only.
 - (2026-12-30, remake) Compare attack clocks from button down, both with and without contact. Gameplay passes and animation samples differ. Test simultaneous jump and sword, both orders, short and tall targets, both lead legs and the sword trail against the moving hips.
 - (2026-12-30, remake) Measure melee reach at impact, separating the distance that triggers the windup from the attack box and target width. For lateral cut tests keep the facing fixed, since ground aim turns toward the target. For a narrow escape check ready_left or sword charge. Slow time is disabled.
+- (2026-12-30, remake) A door of the original works only when he gets past the middle of its cell: a solid cell behind it means it is a way IN only. Look at the drawing and walk Nigel against it in the original (warp + LANDSTALKER_GOTO) before building an arch.
+- (2026-12-30, remake) A numbers trace of a scene can be right and the picture still wrong: Miro's program ended correctly, our own 'nobody vanishes' rule walked him back afterwards. Film to a few seconds PAST the end of a scene (--write-movie).
+- (2026-12-30, remake) Never tell him a thing is 'just outside the picture': the opening he marked was really bricked up (a material replaced at run time). Look from the front first.

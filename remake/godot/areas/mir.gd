@@ -48,8 +48,11 @@ func _read_room() -> void:
 			e.at = [c.x * 16.0 + 8.0, c.y * 16.0 + 8.0]      # on the plate itself, not where a door in the wall behind it would be (170 -> 173)
 		if o.get("oneway", false):         # shut from this side: he only comes in here (754 from 751)
 			e.zone = [-9999.0, -9999.0, 1.0, 1.0]
-			for c in o.cells:
-				for i in range(1, 4): cells.erase(Vector2i(int(c[0]) + i, int(c[1])))
+			e.oneway = true
+			if o.has("sill"): e.sill = float(o.sill)      # so high in the wall lies its threshold: he drops in (775)
+			if o.side == "E":
+				for c in o.cells:
+					for i in range(1, 4): cells.erase(Vector2i(int(c[0]) + i, int(c[1])))
 		elif int(o.stairs) == 0:           # 763: the door opens on to a ledge one cell deep, he must not walk over its edge as he comes in
 			var into := Vector2i(e.dir[0], e.dir[1])
 			for c in o.cells:
@@ -357,6 +360,19 @@ func _vanish(d: Dictionary, at_once := false) -> void:
 		d.act = "Gone"
 		d.script = []
 		npcs.erase(d)
+		return
+	if d.type == 0 and not at_once and not d.get("gone", false):      # Miro runs on the way he was going and is gone; to the nearest door (acts.gd) he turned round and came back to Nigel (758, user 2026-12-30)
+		var way: Vector2 = DIRS[int(d.dir)]
+		var on := Vector2(d.pos.x, d.pos.y)
+		for k in 12:
+			var g = _cell_top(on.x + way.x * 8.0, on.y + way.y * 8.0)
+			if g == null or absf(g - d.pos.z) > 24.0: break
+			on += way * 8.0
+		d.on = false
+		d.gone = true
+		npcs.erase(d)
+		people.erase(d)
+		walkers.append([d, [on], 0, 0.0, Callable(), maxf(GOES, d.speed)])
 		return
 	if d.type == 134 and not at_once: _play("mir_warp")      # the false wall melts away
 	super(d, at_once)
@@ -952,7 +968,7 @@ func _take(c: Dictionary) -> void:
 	_next_message()
 
 # ---- 775: the dead priest, his goods and the Record Book (shop table $0307: modifier $10 = the prices of the item table $029304: 15 and 20) ---------------------------------------------------------------------------------------
-const GOODS := {0: ["ekeeke", "massan_items/EkeEke.glb", "EkeEke", 15, 0.62], 18: ["detox_grass", "room_things/Detox_Grass.glb", "Detox Grass", 20, 0.9], 35: ["record", "massan_items/Book_Record.glb", "Record Book", 0, 0.9]}
+const GOODS := {0: ["ekeeke", "massan_items/EkeEke.glb", "EkeEke", 15, 0.85], 18: ["detox_grass", "room_things/Detox_Grass.glb", "Detox Grass", 20, 0.9], 35: ["record", "massan_items/Book_Record.glb", "Record Book", 0, 0.9]}
 const TABLES := {775: Vector2(20 * 16.0 + 8.0, 9 * 16.0 + 8.0), 392: Vector2(51 * 16.0 + 8.0, 31 * 16.0 + 8.0)}      # the priest's table (392: King Nole's labyrinth, only the Record Book, it falls down there with its platform)
 var goods: Array = []
 func _setup_goods(base: String) -> void:
@@ -988,18 +1004,70 @@ func _update_goods() -> void:                    # a thing set down before the p
 		var g: Array = d.good
 		if there and g[0] == "record":
 			_ask_words("Record your journey in the book?", func(yes: bool):
-				if yes: _record())
+				if yes:
+					_record()
+					_sold(d))
 		elif there:
 			_ask_words("%s... %d golds.........\nBuy it?" % [g[2], g[3]], func(yes: bool):
-				if yes and gold >= g[3] and _bag(g[0]) < 9:
-					gold -= g[3]
-					_bag(g[0], 1)
-					_play("gold")
-					print("mir: bought %s for %d, bag %s, gold %d" % [g[0], g[3], journey.get("bag", {}), gold])
-				elif yes: _say("Dafuer reicht es nicht."))
+				if not yes: return
+				count_max = mini(9 - _bag(g[0]), gold / int(g[3]))
+				if count_max < 1: _say("Dafuer reicht es nicht." if gold < g[3] else "Davon passt nichts mehr in die Tasche.")
+				elif count_max == 1: _buy(d, 1)
+				else: _how_many(d))
 		d.pos = d.start
 		d.prev = d.start
 		d.fall = 0
+
+func _buy(d: Dictionary, n: int) -> void:
+	var g: Array = d.good
+	gold -= int(g[3]) * n
+	_bag(g[0], n)
+	_play("gold")
+	_sold(d)
+	print("mir: bought %d %s for %d, bag %s, gold %d" % [n, g[0], int(g[3]) * n, journey.get("bag", {}), gold])
+
+func _sold(d: Dictionary) -> void:            # it is gone from the table until he comes in again (user 2026-12-30)
+	d.on = false
+	d.gone = true
+	d.node.visible = false
+	goods.erase(d)
+
+# how many, as in the shops (shop.gd "count")
+var count := 1
+var count_max := 1
+var count_stick := 0
+var count_of := {}
+func _how_many(d: Dictionary) -> void:
+	count_of = d
+	count = 1
+	count_stick = 1
+	talk_mode = "count"
+	talk_box.visible = true
+	_draw_talk()
+
+func _update_talk(press: bool, mv: Vector2) -> void:
+	if talk_mode != "count":
+		super(press, mv)
+		return
+	var step := 0
+	if Input.is_action_just_pressed("ui_up") or Input.is_action_just_pressed("ui_right"): step = 1
+	elif Input.is_action_just_pressed("ui_down") or Input.is_action_just_pressed("ui_left"): step = -1
+	var stick := 1 if (mv.y < -0.5 or mv.x > 0.5) else -1 if (mv.y > 0.5 or mv.x < -0.5) else 0
+	if stick != 0 and stick != count_stick: step = stick
+	count_stick = stick
+	count = clampi(count + step, 1, count_max)
+	if press:
+		var d := count_of
+		count_of = {}
+		talk_mode = ""
+		talk_box.visible = false
+		_buy(d, count)
+		return
+	_draw_talk()
+
+func _draw_talk() -> void:
+	super()
+	if talk_mode == "count": talk_label.text = "How many?\n\n          \u25c0   %d   \u25b6          %d golds" % [count, count * int(count_of.good[3])]
 
 func _ask_words(t: String, f: Callable) -> void:
 	texts["#mir"] = {"t": t}
