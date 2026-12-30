@@ -273,10 +273,12 @@ func _pose_hero() -> void:
 # rest of the clip as before. The blade lies in the hand the same way throughout the cut (GRIP, measured).
 const READY := 30.8
 const GRASP := 47.0                   # from here on the clip has the blade in the scabbard
+const SWORD_WAIT := 120               # two seconds from the end of the last attack
 const AWAY_AFTER := 45                # passes without a lock before he puts it away
 const GRIP_AT := Vector3(1.05, 1.55, -0.30)
 const GRIP_TURN := Quaternion(0.157603, 0.776043, -0.609692, 0.034561)
 var sword := ""                       # "" in the scabbard, "draw", "ready"
+var sword_wait := 0
 var sword_f := 0.0
 var sword_w := 0.0
 var sword_away := false               # the cut in progress is only the putting away
@@ -287,6 +289,21 @@ func _draw_from() -> float:
 func _update_sword() -> void:
 	if not hero_ap or not hero_ap.has_animation("Slash"):
 		return
+	# Keep the guard independent of lock-on and of the 20-pass attack clock.
+	# Nothing is queued while waiting. X can cut straight from the hand.
+	if _hands_full() or clip in ["ClimbUp", "ClimbDown", "VineUp", "Sleep", "Death"]:
+		sword_wait = 0
+		sword = ""
+		if sword_away:
+			sword_away = false
+			cut = ""
+		return
+	if _swinging() or stab_f >= 0.0:
+		sword_wait = SWORD_WAIT
+		sword = "ready"
+		sword_away = false
+	elif sword_wait > 0:
+		sword_wait -= 1
 	var on := not lock.is_empty()
 	if sword_away and (cut != "Slash" or cut_f < READY - 1.0):
 		sword_away = false                              # finished, or he strikes again
@@ -308,7 +325,7 @@ func _update_sword() -> void:
 			sword = "ready"
 	if sword == "ready" and cut != "" and cut_f >= READY:
 		cut = ""
-	if sword == "ready" and cut == "" and lock_since > AWAY_AFTER and grounded:
+	if sword == "ready" and cut == "" and sword_wait == 0 and lock_since > AWAY_AFTER and grounded:
 		sword = ""
 		sword_away = true
 		cut = "Slash"                                   # the last part of the clip, no stroke and no sound
@@ -320,8 +337,10 @@ func _ready_sword() -> void:
 		sword_w = 0.0
 		return
 	var f := sword_f if sword == "draw" else READY
-	if _swinging() and swing_tick < SWING:
-		sword_w = 0.0                                   # the stroke has the arms
+	if _swinging():
+		# The final sample already is the guard. Keep that grip through the
+		# transition to running or jumping instead of fading in from rest.
+		sword_w = 1.0 if swing_tick == SWING else 0.0
 		return
 	sword_w = move_toward(sword_w, 1.0, 0.25 if sword == "draw" else 0.12)
 	var w := smoothstep(0.0, 1.0, sword_w)
