@@ -31,6 +31,7 @@ SIDES = {438: "WEN", 439: "WN", 427: "W", 434: "W", 435: "W", 428: "W", 437: "W"
 # areas built by helpers (remake/AREAS.md 'Outdoor areas 2'): remake/rooms/land_<area>.json = {"rooms": [..], "sea": {"-114.0": [rooms]}, "coast": [], "town": [], "garden": [], "moat": [], "swamp": [], "gated": [], "piers": [], "stairs": [], "maze": [], "exact": [], "narrow": [rooms whose ways under a cliff are no ramps], "steps": [rooms made of terraces: no ramps on their own map at all], "sides": {"room": "WEN"}, "same": {"484": 1}}
 STAIRS = set()                    # stairs cut into a cliff ("stairs" of land_<area>.json): the ramp over their steps is made from the heights of the way alone, else the rock on one side and the drop on the other tilt it (468, 2026-12-26)
 MAZE = set()                     # "maze": the Greenmaze: every pine of the room stays on its cell, close together (they ARE the walls); the game opens a window through them round the line of sight (landscape.gd TREE)
+PLANTED = set()                  # "planted" (Greenmaze, user 2026-12-30: 'an die Bepflanzung wirklich genau wie beim Original'): every plant of the room file stands exactly on its cell, all alike and in rows, none left out, none of ours added; a gap in the trees is always a way
 DENSE = set()                    # "dense": the woods of the room as thick as drawn (every fir stays, as in a "maze"), but its ways keep their ramps and the ground its waves (425 458, user 2026-12-27)
 CLEAR = set()                    # "clear": steps, terraces and pillars of rock keep the edges of their cells, tops flat and painted as drawn; before, every corner was softened and stairs of single cells became cones (563 571 514, user 2026-12-27: 'visuelle Klarheit').  Tops as in the original: tools/drawn_tops.py
 DAM = set()                      # "dam": raised ways of earth between firs (461): flat, earth up to a clear edge, a little wider than where he walks, no green hem (user 2026-12-27: 'duerfen gern blockiger sein, wenn sie dafuer klarer aussehen')
@@ -39,7 +40,7 @@ import glob as _glob
 for _f in sorted(_glob.glob(os.path.join(HERE, "..", "rooms", "land_*.json"))):
     _j = json.load(open(_f))
     for _v, _r in _j.get("sea", {}).items(): LANDS["insel"]["sea"].update({int(n): float(_v) for n in _r if os.path.exists(os.path.join(HERE, "..", "rooms", "out%d.json" % int(n)))})
-    for _k, _s in (("coast", COAST), ("town", TOWN), ("garden", GARDEN), ("moat", MOAT), ("swamp", SWAMP), ("gated", GATED), ("piers", PIERS), ("maze", MAZE), ("dam", DAM), ("dense", DENSE), ("clear", CLEAR), ("exact", EXACT), ("narrow", NARROW), ("steps", STEPS)): _s.update(int(n) for n in _j.get(_k, []))
+    for _k, _s in (("coast", COAST), ("town", TOWN), ("garden", GARDEN), ("moat", MOAT), ("swamp", SWAMP), ("gated", GATED), ("piers", PIERS), ("maze", MAZE), ("dam", DAM), ("dense", DENSE), ("planted", PLANTED), ("clear", CLEAR), ("exact", EXACT), ("narrow", NARROW), ("steps", STEPS)): _s.update(int(n) for n in _j.get(_k, []))
     SIDES.update({int(k): v for k, v in _j.get("sides", {}).items()})
     STAIRS.update(int(n) for n in _j.get("stairs", []))
 HARD = (TOWN - {454}) | GARDEN | {493}
@@ -513,6 +514,7 @@ def main(name, PART_=None):
             if not wall[c]:
                 if k == "shrub" and lawn(X, Y): single.add(q); taken.add(q); plants[k].append([round(X, 1), round(Y, 1), 0, round(i[4]), round(size, 2), 2])
                 continue
+            if k == "pine" and n in PLANTED and (int(i[1] // 16), int(i[2] // 16)) in C[n]: taken.add(q); plants[k].append([q[0] * 16 + 8, q[1] * 16 + 8, 0, rnd.randint(0, 359), 1.0, 2]); continue
             if k == "pine" and (n in MAZE or n in DENSE and q not in bushes):
                 deep = not any(0 <= c[0] + a < H and 0 <= c[1] + b < W and known[c[0] + a, c[1] + b] and not wall[c[0] + a, c[1] + b] for a in range(-1, 2) for b in range(-1, 2))
                 if deep and not any(a <= i[1] // 16 <= e and b <= i[2] // 16 <= f for a, b, e, f in D[n].get("grove", [])) and rnd.random() < (.60 if (int(i[1] // 16), int(i[2] // 16)) in C[n] else .80): continue      # only the row beside a passage is close; behind it four of ten are enough, between two rooms every fifth (frame rate: 33 instead of 51 pictures with every other one); "grove" [x0, y0, x1, y1] of the room = every one stays (the steps of trees on the hill of 560, seen from all round)
@@ -536,7 +538,7 @@ def main(name, PART_=None):
     for y, x in np.argwhere(park & (cells_off < 1.6)):      # a row of little firs closes the park (one sees that it goes no further there: on hedges he can jump), hedges only where firs would hide him
         if any(y + b < known.shape[0] and x + a < known.shape[1] and known[y + b, x + a] and kind[y + b, x + a] != "w" for a, b in near8): low_ = hides((y, x)); plants["shrub" if low_ else "pine"].append([(x + x0) * 16 + 8, (y + y0) * 16 + 8, 0, 0, 1.0 if low_ else .74]); busy[y, x] = True
     for n in R:                      # two or three more of ours in each room, far from each other
-        if n in GARDEN: continue
+        if n in GARDEN or n in PLANTED: continue
         spots = [q for q, v in core.items() if v[3] == n and v[1] == "g" and not v[2] and q not in taken]; rnd.shuffle(spots); mine = [q for q in single if core[q][3] == n]
         for q in spots:
             if len(mine) >= 3: break

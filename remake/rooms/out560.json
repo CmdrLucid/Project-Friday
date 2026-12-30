@@ -1661,7 +1661,7 @@
     [21,38,"d",8],
     [21,39,"g",8],
     [21,40,"g",8],
-    [21,41,"g",4],
+    [21,41,"g",6],
     [21,42,"g",0],
     [21,43,"g",0],
     [21,44,"g",0],
@@ -3837,7 +3837,6 @@
     ["massan_square/Pine.glb",344,312,176,76,1],
     ["massan_square/Pine.glb",344,440,32,132,1],
     ["massan_square/Pine.glb",344,568,128,188,1],
-    ["massan_square/Pine.glb",344,664,96,50,1],
     ["massan_square/Pine.glb",344,680,0,147,1],
     ["massan_square/Pine.glb",360,120,0,45,1],
     ["massan_square/Pine.glb",360,136,0,142,1],
@@ -5712,7 +5711,9 @@
     ["massan_square/Pine.glb",392,424,32,314,1],
     ["greenmaze_things/Maze_Cave.glb",688,589,0,0,1],
     ["greenmaze_things/Maze_Mouth.glb",322,392,62,90,1.45],
-    ["greenmaze_things/Maze_Mouth.glb",360,354,62,0,1.45]
+    ["greenmaze_things/Maze_Mouth.glb",360,354,62,0,1.45],
+    ["massan_square/Pine.glb",344,664,96,40,1],
+    ["massan_square/Pine.glb",360,664,96,200,1]
   ],
   "exits": [
     {"to":565,"at":[328.0,-110],"dir":[0,1],"zone":[316.0,-162,24,60],"z":0},
