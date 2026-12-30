@@ -5,12 +5,48 @@ Old files -> lktest/sicherung/codex_2026-12-26 (once).  The light version (fewer
 import copy, os, shutil, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from face_shapes import Glb, N
+from face_shapes import Face, Glb, N
 A = os.path.join(os.path.expanduser(os.environ.get("LANDSTALKER_REMAKE_ASSETS", "~/.landstalker_remake/assets")), ""); KEEP = os.path.expanduser("~/Project-Friday-Test/lktest/sicherung/codex_2026-12-26")
 T = "townsfolk/%s/Leicht/%s.glb"
 F = {"townsfolk/" + n: T % ("portraits01", n) for n in ("Man_Red", "Man_Blue", "Man_Brown", "Cook", "Woman_Red", "Woman_Blond", "Woman_Brown")}
 F.update({"townsfolk/Sailor": T % ("portraits03", "Sailor"), "townsfolk/Old_Man_Yellow": T % ("portraits03", "Old_Man_Yellow"), "old_man/OldMan": T % ("portraits03", "OldMan"), "castle_folk/Lara": T % ("portraits03", "Lara"), "castle_folk/Dwarf": T % ("portraits05", "Dwarf"),
           "nigel_study/charm01/Nigel": "townsfolk/portraits01/Modelle/Nigel.glb", "townsfolk/Old_Woman": "townsfolk/review02/Old_Woman.glb", "monsters/Spinner_Red": "monsters/spinner01/Spinner_Red.glb", "monsters/Spinner_White": "monsters/spinner01/Spinner_White.glb"})
+
+def seat_mouth(g, lift):
+    """Keep the top edge of the old man's mouth under his moustache as he speaks."""
+    mesh = next(m for m in g.j["meshes"] if m["name"] == "Face")
+    p = mesh["primitives"][0]
+    pos = p["attributes"]["POSITION"]
+    talk = p["targets"][mesh["extras"]["targetNames"].index("Talk")]["POSITION"]
+    xyz, delta = g.get(pos), g.get(talk)
+    face = Face(xyz, g.get(p["indices"]))
+    face.part("mouth", -1.6, 1.65, 21.05, 21.75, 7.1, 7.9, n=1)
+    face.part("lip", -1.0, 1.1, 20.60, 21.11, 7.2, 7.65, n=1)
+    mouth, lip = face.take["mouth"], face.take["lip"]
+    xyz[mouth, 1] += lift
+    xyz[lip, 1] += lift + 0.13
+    xyz[lip, 2] += 0.38 * lift
+    # The upper and lower edges curve up at both corners. Measure the
+    # opening across each section of the mouth instead of using world height.
+    x, y = xyz[mouth, :2].T
+    section = abs(x[:, None] - x) < 0.12
+    top = np.where(section, y, -np.inf).max(axis=1)
+    bottom = np.where(section, y, np.inf).min(axis=1)
+    low = (top - y) / np.maximum(top - bottom, 0.01)
+    fall = lambda u: 0.56 * np.maximum(0, 1 - (u / 1.26)**2)
+    delta[mouth, 1] = -low * fall(x)
+    delta[mouth, 2] = 0.12 * delta[mouth, 1]
+    delta[lip, 1] = -fall(xyz[lip, 0])
+    delta[lip, 2] = 0.22 * delta[lip, 1]
+    for i, data in ((pos, xyz), (talk, delta)):
+        acc = g.j["accessors"][i]
+        view = acc["bufferView"]
+        if len(g.views[view]) != data.nbytes:
+            raise ValueError("Expected a packed old man face")
+        g.views[view] = data.tobytes()
+        acc["min"], acc["max"] = data.min(0).tolist(), data.max(0).tolist()
+
+
 def rest(g):
     I = {}
     for i, n in enumerate(g.j["nodes"]): I[n["name"]] = (i, n)
@@ -34,6 +70,7 @@ def take(k):
         c["channels"] = keep
         for q in c["samplers"]: q["input"], q["output"] = bring(q["input"]), bring(q["output"])
         out.append(c)
+    if k == "old_man/OldMan": seat_mouth(b, 0.24)
     b.j["animations"] = out; b.save(dst + ".neu"); os.replace(dst + ".neu", dst)
     n = Glb(dst); tri = lambda g: sum(g.j["accessors"][p["indices"]]["count"] // 3 for m in g.j["meshes"] for p in m["primitives"])
     print("%-28s %6d -> %6d triangles, %4d -> %4d KB, %d clips, rest pose off by %.4f" % (k, tri(a), tri(n), os.path.getsize(old) // 1024, os.path.getsize(dst) // 1024, len(out), d)); return True

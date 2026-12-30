@@ -1042,6 +1042,7 @@ User: 'Du muesstest dich ja schon ziemlich genau ans Original halten'. All nine 
 
 ## Codex's figures of 2026-12-26 (`remake/tools/codex_faces.py`, `gola_moves.py`; user: 'soweit uebernehmen ausser Kayla und den Herzog')
 - Faces worked over, bones / rest pose / face shapes unchanged, so our clips went in as they are: Man_Red Man_Blue Man_Brown Cook Sailor Woman_Red Woman_Blond Woman_Brown Old_Man_Yellow OldMan Lara Dwarf Nigel; new bodies on the old bones: Old_Woman, Spinner_Red / _White. Light versions (about 18000 instead of 30000 triangles), Nigel with all of his. Old files: `lktest/sicherung/codex_2026-12-26`. NOT taken: Kayla, Duke.
+- OldMan in green (2026-12-30). The user chose the middle preview in Mockups/Alter-Mann-Mund-30.png. Rebuild with `tools/codex_faces.py OldMan`. The mouth sits 0.24 units higher, with its upper edge held under the moustache as the lower lip moves. Stand, Walk and the yellow variant are unchanged.
 - Gola = a whole dragon now (44 bones; before a neck with a head): Stand, Attack, Breath, Hit made new in `gola_moves.py` without Blender; stands in no room of the remake yet. All 16 looked at side by side, standing and walking (LANDSTALKER_GODOT_SHOW), 2026-12-26.
 
 ## Nigel's Northwind Bird transformation (version 03, approved 2026-12-26)
