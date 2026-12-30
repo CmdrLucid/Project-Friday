@@ -1475,9 +1475,6 @@ func _hero_point() -> Vector3:
 	return Vector3(p.x - ORIGIN.x, FLOOR + 20.0 + cam_z, p.y - ORIGIN.y) / CELL
 
 # ---- sword arc: the approved 'Wide arc' of the Blender study (slash05, user 2026-12-17), exported with its shape keys -----
-const ARC_LOOK := [   # per stroke: colour, emission strength, opacity (streak() in recipes/nigel/slash05.py); 4 = the wash with its fade ramp
-	[Color(0.82, 0.93, 1.0), 2.85, 0.89], [Color(0.94, 0.98, 1.0), 2.28, 0.71], [Color(0.88, 0.96, 1.0), 2.06, 0.62],
-	[Color(0.93, 0.975, 1.0), 1.98, 0.49], [Color(0.75, 0.875, 1.0), 2.02, 0.16]]
 const ARC_SHADER := """
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_mix, depth_draw_never, shadows_disabled;
@@ -1485,13 +1482,15 @@ uniform vec3 col;
 uniform float strength;
 uniform float opacity;
 uniform bool wash;
-uniform bool ember = false;
+uniform bool wide_sweep = false;
+uniform vec3 rim_color;
+uniform vec3 edge_color;
+uniform vec3 echo_color;
 uniform float spread = 0.0;
-uniform float dense = 1.0;            // the red trail of the Magic Sword: the band is denser
 float ease_ramp(float a, float b, float t) { return mix(a, b, t * t * (3.0 - 2.0 * t)); }
 void vertex() {
 	// Only the inner part of the fan reaches towards the body. Keep the tip on the blade path.
-	if (ember) {
+	if (wide_sweep) {
 		float inner = smoothstep(0.28, 1.0, UV.y) * smoothstep(0.0, 0.45, UV.x);
 		VERTEX.xz *= 1.0 - 0.44 * spread * inner * (1.0 - smoothstep(0.86, 1.0, UV.x));
 	}
@@ -1508,24 +1507,24 @@ void fragment() {
 	ALBEDO = col * strength;
 	ALPHA = opacity;
 	float y = 1.0 - UV.y;
-	if (ember) {
+	if (wide_sweep) {
 		// Grow the bright part inward from the tip. Both ends taper along the baked sweep.
 		float x = UV.x;
 		float taper = smoothstep(0.0, 0.30, x) * (1.0 - smoothstep(0.82, 1.0, x));
 		float rim = smoothstep(0.97 - 0.47 * taper, 1.0 - 0.24 * taper, y);
 		float light = smoothstep(0.99 - 0.23 * taper, 1.0 - 0.09 * taper, y);
-		ALBEDO = mix(vec3(0.90, 0.012, 0.002), vec3(1.75, 0.125, 0.006), rim);
-		ALBEDO = mix(ALBEDO, vec3(3.2, 1.36, 0.30), light);
+		ALBEDO = mix(col, rim_color, rim);
+		ALBEDO = mix(ALBEDO, edge_color, light);
 		ALPHA = (0.64 * smoothstep(0.24, 0.82, y) + 0.35 * rim) * smoothstep(0.0, 0.16, x);
 		// Brief blade impressions inside the arc, from the heel towards the rim.
 		float echo = max(slash_echo(x, y, 0.43, 0.019), slash_echo(x, y, 0.62, 0.021));
 		echo = max(echo, slash_echo(x, y, 0.81, 0.023));
-		ALBEDO = mix(ALBEDO, vec3(2.6, 1.36, 0.36), spread * echo);
+		ALBEDO = mix(ALBEDO, echo_color, spread * echo);
 		ALPHA = max(ALPHA, spread * (0.25 * taper * smoothstep(0.0, 0.22, y) + 0.75 * echo));
 	} else if (wash) {
-		// Blender colour ramp across the band, also used beneath the charged flames.
+		// Keep the denser Blender ramp under charged effects.
 		float o = y < 0.42 ? ease_ramp(0.0, 0.054, y / 0.42) : y < 0.8 ? ease_ramp(0.054, 0.151, (y - 0.42) / 0.38) : ease_ramp(0.151, 0.265, (y - 0.8) / 0.2);
-		ALPHA = o * dense;
+		ALPHA = o * 2.6;
 	}
 }
 """
@@ -1550,16 +1549,14 @@ func _setup_arc(base: String) -> void:
 		var j := int(mi.name.right(1))
 		var m := ShaderMaterial.new()
 		m.shader = sh
-		m.set_shader_parameter("col", Vector3(ARC_LOOK[j][0].r, ARC_LOOK[j][0].g, ARC_LOOK[j][0].b))
-		m.set_shader_parameter("strength", ARC_LOOK[j][1])
-		m.set_shader_parameter("opacity", ARC_LOOK[j][2])
 		m.set_shader_parameter("wash", j == 4)
 		mi.material_override = m
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.visible = false
 		arc.append(mi)
 
-func _tint_arc(_mi: MeshInstance3D) -> void: pass      # training.gd: the Magic Sword
+func _tint_arc(mi: MeshInstance3D) -> void:
+	preload("res://wardrobe.gd").tint_stroke(mi, "", false)
 
 func _align_arc() -> void:
 	# The trail mesh was baked in the standing cut. The airborne upper

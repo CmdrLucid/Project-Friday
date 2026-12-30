@@ -22,6 +22,10 @@ const Menu := preload("res://menu.gd")
 var SAVE_FILE: String:                # the slot that is played (saves.gd), written by the Record Book in the church (shop.gd _save_game)
 	get: return Saves.path(Saves.current(get_tree()))
 
+# Places without a charge mechanic still show the equipped sword's normal sweep.
+func _tint_arc(mi: MeshInstance3D) -> void:
+	preload("res://wardrobe.gd").tint_stroke(mi, journey.get("sword", ""), false)
+
 func _test_run() -> bool:
 	for k in ["SHOT", "INPUT", "START", "ROOM", "OUT", "DUN", "ROBOT"]:
 		if OS.get_environment("LANDSTALKER_GODOT_" + k) != "":

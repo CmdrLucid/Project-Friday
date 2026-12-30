@@ -932,7 +932,7 @@ func _sword_glows() -> void:
 	blaze.step()
 
 func _tint_arc(mi: MeshInstance3D) -> void:
-	preload("res://wardrobe.gd").tint_stroke(mi, journey.get("sword", ""), ARC_LOOK, great_cut)
+	preload("res://wardrobe.gd").tint_stroke(mi, journey.get("sword", ""), great_cut)
 
 # who waits for his part of a scene outside the walls (Ludwig in 85, Ink and Wally in 98) is not seen there, only once he comes in
 func _waits_outside() -> void:

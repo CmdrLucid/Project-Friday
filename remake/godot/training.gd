@@ -735,7 +735,7 @@ func _fire_works() -> void:
 	blaze.step()
 
 func _tint_arc(mi: MeshInstance3D) -> void:
-	preload("res://wardrobe.gd").tint_stroke(mi, journey.get("sword", ""), ARC_LOOK, fire_id == stroke_id)
+	preload("res://wardrobe.gd").tint_stroke(mi, journey.get("sword", ""), fire_id == stroke_id)
 
 # Inclusive horizontal bounds in the attacker's frame. Allow for rounding when turning.
 static func _inside_strike(to: Vector2, ahead: Vector2, back: float, front: float, side: float, half_width: float) -> bool:

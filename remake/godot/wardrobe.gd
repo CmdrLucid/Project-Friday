@@ -76,37 +76,54 @@ static func arcs(n: Node3D) -> Array:
 	return all
 
 static func tint(all: Array, sword: String) -> void:
-	var look: Array = load("res://massan.gd").get_script_constant_map().ARC_LOOK
-	for mi in all: tint_stroke(mi, sword, look, false)
+	for mi in all: tint_stroke(mi, sword, false)
 
-const ARC_HUES := {
+# Linear colours from the inside out. The bright edge and the three short
+# impressions stay distinct even where the thinner strokes cross pale ground.
+# Each row holds the wash, rim, edge, echoes, tip and fine lines.
+const SWEEP := {
+	"": [Vector3(0.24, 0.34, 0.48), Vector3(0.82, 1.16, 1.52), Vector3(2.6, 2.95, 3.2),
+		Vector3(1.9, 2.3, 2.65), Vector3(2.34, 2.65, 2.85), Vector3(1.88, 1.96, 2.0)],
+	"magic_sword": [Vector3(0.90, 0.012, 0.002), Vector3(1.75, 0.125, 0.006), Vector3(3.2, 1.36, 0.30),
+		Vector3(2.6, 1.36, 0.36), Vector3(3.2, 2.752, 1.44), Vector3(2.0, 0.96, 0.18)],
+	"ice_sword": [Vector3(0.014, 0.29, 0.88), Vector3(0.065, 1.03, 1.88), Vector3(0.67, 2.45, 3.3),
+		Vector3(0.54, 2.12, 2.9), Vector3(1.92, 3.0, 3.2), Vector3(0.38, 1.47, 2.0)],
+	"thunder_sword": [Vector3(0.15, 0.035, 0.88), Vector3(0.49, 0.245, 1.95), Vector3(1.74, 1.28, 3.4),
+		Vector3(1.42, 1.14, 3.25), Vector3(2.68, 2.5, 3.2), Vector3(0.85, 0.68, 2.0)],
+	"gaia_sword": [Vector3(0.028, 0.47, 0.042), Vector3(0.23, 1.29, 0.074), Vector3(1.53, 3.0, 0.55),
+		Vector3(1.14, 2.55, 0.47), Vector3(2.4, 3.2, 1.68), Vector3(0.83, 1.88, 0.36)]
+}
+const SWEEP_OPACITY := [1.0, 0.36, 0.14, 0.08]
+const CHARGED_OPACITY := [0.89, 0.71, 0.62, 0.49, 0.16]
+const CHARGED_HUES := {
 	"magic_sword": [Color(1.0, 0.05, 0.01), Color(1.0, 0.10, 0.015), Color(1.0, 0.26, 0.04)],
 	"thunder_sword": [Color(0.42, 0.40, 1.0), Color(0.30, 0.26, 1.0), Color(0.62, 0.62, 1.0)],
 	"ice_sword": [Color(0.40, 0.80, 1.0), Color(0.26, 0.68, 0.95), Color(0.62, 0.92, 1.0)],
 	"gaia_sword": [Color(0.42, 0.90, 0.34), Color(0.22, 0.66, 0.20), Color(0.74, 1.0, 0.56)]
 }
-const EMBER_OPACITY := [1.0, 0.36, 0.14, 0.08]
 
-# Combat, interiors and the slot preview share the same five meshes. The charged
-# stroke keeps the original red underlayer beneath its separate flame sheet.
-static func tint_stroke(mi: MeshInstance3D, sword: String, look: Array, charged: bool) -> void:
+static func tint_stroke(mi: MeshInstance3D, sword: String, charged: bool) -> void:
 	var j := int(mi.name.right(1))
-	var hue: Array = ARC_HUES.get(sword, [])
-	var plain := hue.is_empty()
-	var ember := sword == "magic_sword" and not charged
-	var c: Color = look[j][0] if plain else hue[0] if j == 4 else hue[1] if j % 2 == 0 else hue[2]
-	var strength: float = look[j][1] if plain else 1.25 if j == 4 else 1.7
-	var opacity: float = look[j][2] if plain else minf(0.96, look[j][2] * 1.3)
-	if ember and j < 4:
-		c = Color(1.0, 0.86, 0.45) if j == 0 else Color(1.0, 0.48, 0.09)
-		strength = 3.2 if j == 0 else 2.0
-		opacity = EMBER_OPACITY[j]
 	var m := mi.material_override as ShaderMaterial
-	m.set_shader_parameter("ember", ember and j == 4)
-	m.set_shader_parameter("col", Vector3(c.r, c.g, c.b))
-	m.set_shader_parameter("strength", strength)
-	m.set_shader_parameter("dense", 1.0 if plain else 2.6)
-	m.set_shader_parameter("opacity", opacity)
+	if charged and CHARGED_HUES.has(sword):
+		var hue: Array = CHARGED_HUES[sword]
+		var c: Color = hue[0] if j == 4 else hue[1] if j % 2 == 0 else hue[2]
+		m.set_shader_parameter("wide_sweep", false)
+		m.set_shader_parameter("col", Vector3(c.r, c.g, c.b))
+		m.set_shader_parameter("strength", 1.25 if j == 4 else 1.7)
+		m.set_shader_parameter("opacity", minf(0.96, CHARGED_OPACITY[j] * 1.3))
+		return
+	var colors: Array = SWEEP.get(sword, SWEEP[""])
+	m.set_shader_parameter("wide_sweep", j == 4)
+	m.set_shader_parameter("strength", 1.0)
+	if j == 4:
+		m.set_shader_parameter("col", colors[0])
+		m.set_shader_parameter("rim_color", colors[1])
+		m.set_shader_parameter("edge_color", colors[2])
+		m.set_shader_parameter("echo_color", colors[3])
+	else:
+		m.set_shader_parameter("col", colors[4] if j == 0 else colors[5])
+		m.set_shader_parameter("opacity", SWEEP_OPACITY[j])
 
 static func pose_stroke(mi: MeshInstance3D, f: float) -> void:
 	# Follow the baked fan as it opens and closes. Avoid stretching the folded mesh at either end.
