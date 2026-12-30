@@ -137,37 +137,7 @@ func _update_npcs() -> void:
 func _power(d: Dictionary) -> int:         # balls of spikes, the swamp: strength of the ROM's table, one = one heart (as in dungeon.gd)
 	return int(d.stats[1]) * 256 if d.kind == "thing" else super(d)
 
-# ---- the heap of bones in the swamp (443, type 143): ghosts come out of it as long as it lies there (CheckRespawnGhost, ghostgen.asm); it does nothing itself -------------------------------
-const HEAP := 143
-const GHOST_TYPES := [32, 33, 34]
-const GHOST_AGAIN := 70.0                  # passes until the next one comes out
-func _foe_model(path: String) -> Node3D:
-	var n: Node3D = super(path)
-	if n != null and _find_player(n) == null:      # a thing without clips: it only stands
-		var ap := AnimationPlayer.new()
-		var lib := AnimationLibrary.new()
-		for c in ["Stand", "Hit"]:
-			var a := Animation.new()
-			a.length = 1.0 if c == "Stand" else 0.3
-			lib.add_animation(c, a)
-		ap.add_animation_library("", lib)
-		n.add_child(ap)
-	elif n != null and not _find_player(n).has_animation("Hit"):      # the ghosts go up in their own mist
-		var ap := _find_player(n)
-		ap.get_animation_library("").add_animation("Hit", ap.get_animation("Vanish" if ap.has_animation("Vanish") else "Stand").duplicate())
-	return n
-
-func _move_other(d: Dictionary, to: Vector2) -> void:
-	if d.type == HEAP:
-		if d.act in ["Stand", "Walk", "Born"] or d.act == "Gone":
-			if d.act != "Gone": d.act = "Stand"
-			return
-	elif d.type in GHOST_TYPES and d.act == "Gone":
-		var heaps_: Array = foes.filter(func(o): return o.type == HEAP)
-		if heaps_.any(func(o): return not _out(o)):
-			if d.f >= GHOST_AGAIN and d.f < ORC_AGAIN: d.f = ORC_AGAIN
-		elif not heaps_.is_empty(): return
-	super(d, to)
+# the heap of bones in the swamp (443) and its ghosts: route.gd (_fill_nests)
 
 # ---- the Greenmaze ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 # Flags of the original (g_AdditionalFlags): 34.0 the dance of the gnomes (563), 34.1 34.2 the one that jumps out (560, 562), 34.4 34.5 the two on the ledge (567: he pushes him off, then the hint), 34.6 hint (567),

@@ -141,6 +141,9 @@ func _meshes(n: Node) -> Array:
 	if n is MeshInstance3D: l.append(n)
 	return l
 
+func _as_drawn() -> bool:                 # caves and dungeons built as in the original (2026-12-30): also Tibor and the tunnels of Helga, which have no cave round them
+	if data.get("area", "") == "tibor": return not data.has("tree")
+	return cave != null and not cave.keeps(number, assets_base) and int(Cavern._book(Cavern.file_of(number, assets_base)).get("dark", 0)) == 1
 func _build_training() -> Array:
 	if Cavern.covers(number, assets_base): cave = Cavern.new()
 	var own := ["Floor", "WallN", "WallW", "WallS", "WallE"]
@@ -154,6 +157,7 @@ func _build_training() -> Array:
 			continue
 		n.position = _at(0, 0, 0)
 		world.add_child(n)
+		if part == "Floor" and data.get("area", "") == "tibor" and data.style == "cave": preload("res://holes.gd").tongues(self, n)
 		if part == "Floor":
 			if cave != null and not cave.keeps(number, assets_base):
 				Cavern.cut_floor(n, number, assets_base, cave.own_cuts(self))
@@ -175,8 +179,8 @@ func _build_training() -> Array:
 			for m in _meshes(n):
 				for i in m.mesh.get_surface_count():
 					if m.mesh.surface_get_material(i) != null and m.mesh.surface_get_material(i).resource_name == "mir_vault": m.set_surface_override_material(i, cave.plinth())
-		if cave != null and not cave.keeps(number, assets_base) and part[4] in ["N", "W"] and int(Cavern._book(Cavern.file_of(number, assets_base)).get("dark", 0)) == 1:
-			preload("res://holes.gd").lower(n, number, part, data.cells)
+		if part[4] in ["N", "W"] and _as_drawn():
+			preload("res://holes.gd").lower(n, number, part, data.cells, data.exits)
 			preload("res://holes.gd").smooth(n, number, part, data.exits, data.cells)      # round smooth openings as drawn
 			for m in _meshes(n):             # and nothing but black in them
 				for i in m.mesh.get_surface_count():
@@ -354,6 +358,7 @@ var arrows: Array = []                 # [node, exit, place of the stair]
 var arrow_n := 0
 func _stair_arrows() -> void:
 	arrows.clear()
+	if data.has("tree"): return            # the warp trees and the way into Tibor: one walks into the trunk (user 2026-12-30)
 	for e in data.exits:
 		if int(e.stairs) == 0 or e.get("pad", false): continue
 		var c: Array = e.cells

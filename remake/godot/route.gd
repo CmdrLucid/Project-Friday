@@ -31,7 +31,9 @@ const OTHER := {   # units per pass, distance he strikes from, height, sees him 
 	136: {"pace": 0.75, "from": 26.0, "high": 32.0, "notice": 260.0, "see": [256.0, 256.0, 256.0], "rate": {"Attack": 1.5}, "strikes": MAGE},
 	137: {"pace": 0.75, "from": 26.0, "high": 32.0, "notice": 260.0, "see": [256.0, 256.0, 256.0], "rate": {"Attack": 1.5}, "strikes": MAGE},
 	32: {"pace": 0.75, "from": 20.0, "high": 20.0, "notice": 170.0, "see": [160.0, 160.0, 160.0], "rate": {"Attack": 1.6}, "strikes": GHOST},
-	143: {"pace": 0.0, "from": 0.0, "high": 12.0, "notice": 0.0, "see": [0.0, 0.0, 0.0], "strikes": []}}      # the heap of bones the ghosts come out of (areas/out_ost.gd)
+	143: {"pace": 0.0, "from": 0.0, "high": 12.0, "notice": 0.0, "see": [0.0, 0.0, 0.0], "strikes": []},
+	144: {"pace": 0.0, "from": 0.0, "high": 12.0, "notice": 0.0, "see": [0.0, 0.0, 0.0], "strikes": []},
+	145: {"pace": 0.0, "from": 0.0, "high": 12.0, "notice": 0.0, "see": [0.0, 0.0, 0.0], "strikes": []}}      # the heaps of bones the ghosts come out of (_fill_nests)
 const BLACK_MUSHROOM := [["Spore", 0.0, 32.0, 32.0, 0.037, ""], ["Attack", 48.0, 56.0, 16.0, 0.012, "leap"], ["Attack", 0.0, 25.0, 12.0, 1.0, ""]]
 const LIZARD := [["Attack", 48.0, 80.0, 16.0, 0.018, "leap"], ["Attack", 48.0, 64.0, 16.0, 0.025, "step"], ["Attack", 0.0, 32.0, 14.0, 1.0, [["", 0.5], ["hop", 1.0]]]]
 const NINJA := [["Attack", 56.0, 64.0, 32.0, 0.037, "leap"], ["Flee", 48.0, 56.0, 32.0, 0.012, ""], ["Attack", 0.0, 27.0, 14.0, 1.0, [["step", 0.4], ["", 1.0]]]]
@@ -1757,7 +1759,76 @@ func _drop_bag(at: Vector3, worth: int, turn: float) -> void:
 	var g = _cell_top(at.x, at.y)
 	super(Vector3(at.x, at.y, g if g != null else pos.z), worth, turn)
 
+# ---- heaps of bones and their ghosts (types 143 144 145 and 32 33 34; CheckRespawnGhost, ghostgen.asm) ----
+# In the original all ghosts of a heap start on one and the same place, but a sprite comes only where nothing stands: so they rise out of it one after the other, float to him, and as long as the heap lies there the beaten ones come
+# again.  Here they all stood in the heap and in each other and none could move (user 2026-12-30).
+const NESTS := [143, 144, 145]
+const NEST_GHOSTS := [32, 33, 34]
+const GHOST_SIZE := 0.58                 # about half as high as Nigel (user 2026-12-30)
+const NEXT_GHOST := 55                    # passes between two of them
+func _foe_model(path: String) -> Node3D:
+	var n: Node3D = super(path)
+	if n != null and _find_player(n) == null:      # a thing without clips: it only stands
+		var ap := AnimationPlayer.new()
+		var lib := AnimationLibrary.new()
+		for c in ["Stand", "Hit"]:
+			var a := Animation.new()
+			a.length = 1.0 if c == "Stand" else 0.3
+			lib.add_animation(c, a)
+		ap.add_animation_library("", lib)
+		n.add_child(ap)
+	elif n != null and not _find_player(n).has_animation("Hit"):      # the ghosts go up in their own mist
+		var ap := _find_player(n)
+		ap.get_animation_library("").add_animation("Hit", ap.get_animation("Vanish" if ap.has_animation("Vanish") else "Stand").duplicate())
+	return n
+func _fill_nests() -> void:
+	var nests: Array = foes.filter(func(o): return o.type in NESTS)
+	for d in foes:
+		if not d.type in NEST_GHOSTS: continue
+		if not d.has("small"):
+			d.small = true
+			d.node.scale *= GHOST_SIZE
+			d.height *= GHOST_SIZE
+		for h in nests:
+			if d.has("nest") or Vector2(d.home.x - h.pos.x, d.home.y - h.pos.y).length() > 30.0: continue
+			d.nest = h
+			d.home = Vector3(h.pos.x, h.pos.y, d.home.z)
+			d.node.visible = false
+			npcs.erase(d)
+			d.act = "Gone"
+			d.f = 999.0
+func _in_nest(d: Dictionary) -> bool:      # true = it waits in its heap
+	if not d.has("nest") or d.act != "Gone": return false
+	d.cloud.tick()
+	if _out(d.nest) or leaving != "" or d.f < 70.0: return true
+	if not d.nest.has("rose"): d.nest.rose = pass_no - NEXT_GHOST + 25      # the first one soon after he came in
+	if pass_no - int(d.nest.rose) < NEXT_GHOST: return true
+	if absf(pos.x - d.home.x) < 15.0 and absf(pos.y - d.home.y) < 15.0: return true
+	if foes.any(func(o): return o != d and o.type in NEST_GHOSTS and not _out(o) and absf(o.pos.x - d.home.x) < 16.0 and absf(o.pos.y - d.home.y) < 16.0): return true
+	d.nest.rose = pass_no
+	d.pos = d.home
+	d.prev = d.home + Vector3(0, 0, d.floor)
+	_wake(d)
+	d.face = atan2(pos.x - d.pos.x, pos.y - d.pos.y)
+	if d.long.has("Appear"): _act(d, "Appear")
+	return true
+
+func _npc_at(x: float, y: float, z: float, me: Dictionary):      # a ghost floats out of its heap: that is not in its way
+	var who = super(x, y, z, me)
+	if who != null and me.get("type", 0) in NEST_GHOSTS and who.get("type", 0) in NESTS:
+		for d in npcs:
+			if d != me and not d.get("type", 0) in NESTS and absf(x - d.pos.x) < 15.0 and absf(y - d.pos.y) < 15.0 and z < d.pos.z + d.height and z + me.get("height", 32.0) > d.pos.z: return d
+		return null
+	return who
+
 func _move_other(d: Dictionary, to: Vector2) -> void:
+	if d.type in NESTS:                       # it only lies there, and burns up when it is struck
+		if d.act in ["Stand", "Walk", "Born", "Gone"]:
+			if d.act != "Gone": d.act = "Stand"
+			d.cloud.tick()
+			return
+	if d.type in NEST_GHOSTS and not d.has("small"): _fill_nests()
+	if _in_nest(d): return
 	if _doze(d, to):
 		d.cloud.tick()
 		return

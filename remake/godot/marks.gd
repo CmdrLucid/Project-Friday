@@ -10,7 +10,7 @@ const INTO := 11.0                        # and so far before it
 var g                                     # dungeon.gd
 var dressed := false
 
-func _as_drawn() -> bool: return g.cave != null and int(g.cave.info.get("dark", 0)) == 1 or str(g.data.get("area", "")) == "kerker" and int(g.number) < 646      # the dungeon under the castle and its tower (user 2026-12-30: no arches the original does not have)
+func _as_drawn() -> bool: return g._as_drawn() or g.cave != null and int(g.cave.info.get("dark", 0)) == 1 or str(g.data.get("area", "")) == "kerker" and int(g.number) < 646      # the dungeon under the castle and its tower (user 2026-12-30: no arches the original does not have)
 func start(owner_) -> void:
 	g = owner_
 	for key in g.walls:

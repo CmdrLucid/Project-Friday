@@ -9,7 +9,7 @@ var lamp_was: Array = []
 
 func _init() -> void:
 	super()
-	fighters.merge({6: "orc", 25: "monsters/Ninja_Violet.glb", 37: "monsters/Mummy_Red.glb", 43: "monsters/Skeleton_Green.glb", 130: "slime", 131: "slime", 151: "monsters/Spectre_Purple.glb"}, true)
+	fighters.merge({144: "monsters/Bone_Heap.glb", 145: "monsters/Bone_Heap.glb", 6: "orc", 25: "monsters/Ninja_Violet.glb", 37: "monsters/Mummy_Red.glb", 43: "monsters/Skeleton_Green.glb", 130: "slime", 131: "slime", 151: "monsters/Spectre_Purple.glb"}, true)
 	forms.merge({113: "thieves_things/Platform_Plank", 114: "shrine_movers/Platform_Earth", 17: "massan_furniture/Jar", 75: "massan_square/Sacred_Tree"}, true)
 	LIES_MORE.merge({196: ["gaia_sword", "labyrinth_items/Gaia_Sword.glb", "Found the Gaia Sword.", 1.0], 198: ["iron_boots", "labyrinth_items/Iron_Boots.glb", "Found the Iron Boots. Put on, they carry Nigel over spikes unharmed.", 1.0],
 		200: ["spike_boots", "labyrinth_items/Spike_Boots.glb", "Found the Spike Boots. Put on, they do not slip on ice.", 1.0], 204: ["hyper_breast", "nigel_armours/Hyper_Breast.glb", "Found the Hyper Breast.", 0.9],

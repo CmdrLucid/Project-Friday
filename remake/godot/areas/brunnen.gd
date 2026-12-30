@@ -26,7 +26,7 @@ func _init() -> void:
 	key_door = "shrine_movers/Door_Shrine.glb"
 	PEOPLE.erase(81)                        # here plates one stands on (274, 284, 286), not somebody unseen who runs a scene
 	forms.merge({113: "thieves_things/Platform_Plank", 17: "massan_household/Vase"}, true)
-	fighters.merge({129: "slime", 34: "monsters/Ghost_Blue.glb", 27: "monsters/Lizard_Red.glb", 39: "monsters/Unicorn_Red.glb", 23: "monsters/Ninja_Black.glb", 55: "monsters/Mushroom_Red.glb", 59: "monsters/Giant_Black.glb",
+	fighters.merge({144: "monsters/Bone_Heap.glb", 145: "monsters/Bone_Heap.glb", 129: "slime", 34: "monsters/Ghost_Blue.glb", 27: "monsters/Lizard_Red.glb", 39: "monsters/Unicorn_Red.glb", 23: "monsters/Ninja_Black.glb", 55: "monsters/Mushroom_Red.glb", 59: "monsters/Giant_Black.glb",
 		42: "monsters/Skeleton_Violet.glb", 31: "monsters/Knight_Gold.glb", 150: "monsters/Spectre_Orange.glb", 167: "monsters/Quake_Grey.glb"}, true)
 
 func _room_vars() -> Array: return super() + ["boots", "blessed"]

@@ -2,7 +2,7 @@ extends RefCounted
 # The doors in the drawn north and west walls of the caves: a smooth round opening, as the original draws it (user 2026-12-30: 'im Original sind die nicht zackig').
 # The rock models have a ragged one (half as wide as 9 .. 14, about 41 high for a door of two cells; measured in all of them, lktest/kuppeltreppe/zungen/loch.py).  When a wall is loaded the rock round each door is laid flat and
 # everything inside the outline of the arch is cut away exactly along it; a short dark jamb leads into the black.  dungeon.gd _build_training calls smooth() for every such wall.
-const STRAIGHT := [44, 91, 110, 115, 118, 119, 120, 121, 188, 190, 197, 202, 204]      # drawn with a square opening, built so already
+const STRAIGHT := [44, 91, 110, 115, 118, 119, 120, 121, 188, 190, 197, 202, 204, 479]      # drawn with a square opening, built so already
 const RIVER := {163: 20.0, 165: 20.0, 168: 20.0, 169: 20.0}      # half as wide, the brook of the first cave runs through (its bank stands beside it)
 const SQUARE := {163: [165], 165: [170, 171]}      # drawn with a straight lintel, in the rock (163 above the brook)
 const SIDE := 17.0                       # at the end of a wall at least so much rock stands beside the opening
@@ -578,11 +578,17 @@ const TOPS := {291: 113.0, 299: 113.0, 309: 113.0, 324: 113.0, 343: 113.0, 353: 
 # cave of Destel: walls between the floors stood before the way behind them (271: he was not to be seen at all).  In the view of the original a wall may reach just so high that every cell behind it is seen (lktest/kuppeltreppe/zungen/verdeckt2.py)
 const BEFORE := [271, 274, 287, 288, 289]      # not 276 281: their pieces hang between the floors as drawn
 const NEVER := {281: ["WallW2"], 288: ["WallN4"]}      # pieces that stood free in the room; the drawing has none there
-static func lower(n: Node3D, room: int, part: String, cells: Array) -> void:
+# a stair up at the back walls: the wall ends at its top step, no door up there, black above (every picture of the original; user 2026-12-30: 'man geht ja die Treppe hoch')
+static func top_of(room: int, exits: Array) -> float:
+	var h: float = TOPS.get(room, 0.0)
+	for e in exits: if int(e.stairs) > 0 and str(e.side) in ["N", "W"] and not e.get("pad", false): h = maxf(h, float(e.z) + 1.0)
+	return h
+static func lower(n: Node3D, room: int, part: String, cells: Array, exits: Array) -> void:
+	var most := top_of(room, exits)
 	if part in NEVER.get(room, []):
 		for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false): m.mesh = ArrayMesh.new()
 		return
-	if not TOPS.has(room) and not room in BEFORE: return
+	if most == 0.0 and not room in BEFORE: return
 	var north := part[4] == "N"
 	var tops := {}
 	for c in cells: tops[Vector2i(int(c[0]), int(c[1]))] = float(c[2]) * 16.0
@@ -595,8 +601,8 @@ static func lower(n: Node3D, room: int, part: String, cells: Array) -> void:
 		var back := rel.affine_inverse()
 		var box: AABB = rel * m.mesh.get_aabb()
 		var plane := int(round(((box.position.z + box.end.z) if north else (box.position.x + box.end.x)) / 32.0))
-		var h: float = TOPS.get(room, 9999.0)      # one height for the whole piece
-		if not TOPS.has(room):
+		var h: float = most if most > 0.0 else 9999.0      # one height for the whole piece
+		if room in BEFORE:
 			for col in range(floori((box.position.x if north else box.position.z) / 16.0), floori((box.end.x if north else box.end.z) / 16.0) + 1):
 				for q in range(1, 46):
 					var c := Vector2i(col - q, plane - q) if north else Vector2i(plane - q, col - q)
@@ -634,3 +640,52 @@ static func no_ring(n: Node3D, room: int) -> void:
 			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 			out.surface_set_material(out.get_surface_count() - 1, mat)
 		m.mesh = out
+
+# ---- the tunnels of Helga (786 .. 802) have no cavern.gd: their tongues of floor before the ways in the south and east, two cells long as everywhere ----
+static func tongues(g, floor_: Node3D) -> void:
+	var top: Material = null
+	var side: Material = null
+	for m: MeshInstance3D in floor_.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			var mat := m.get_active_material(i)
+			if mat == null: continue
+			var name_: String = m.mesh.surface_get_material(i).resource_name if m.mesh.surface_get_material(i) != null else ""
+			if name_ == "cave_plates": top = mat
+			if name_ == "cave_crag": side = mat
+	if top == null: return
+	if side == null: side = top
+	for e in g.data.exits:
+		if int(e.stairs) != 0 or not str(e.side) in ["S", "E"] or e.get("pad", false) or not e.has("cells") or e.cells.is_empty(): continue
+		var south: bool = str(e.side) == "S"
+		var line: float = g.box[3] if south else g.box[2]
+		var a0 := 1e9
+		var a1 := -1e9
+		for c in e.cells:
+			a0 = minf(a0, float(c[0 if south else 1]) * 16.0)
+			a1 = maxf(a1, float(c[0 if south else 1]) * 16.0 + 16.0)
+		var z: float = float(e.z)
+		var at := func(a: float, t: float, y: float) -> Vector3: return Vector3(a, y, line + t) if south else Vector3(line + t, y, a)
+		var up := SurfaceTool.new()
+		var down := SurfaceTool.new()
+		for st in [up, down]: st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var faces := [[up, [at.call(a0, -1.0, z + 0.3), at.call(a1, -1.0, z + 0.3), at.call(a1, 32.0, z + 0.3), at.call(a0, 32.0, z + 0.3)], Vector3.UP],
+			[down, [at.call(a0, 32.0, z + 0.3), at.call(a1, 32.0, z + 0.3), at.call(a1, 32.0, z - 210.0), at.call(a0, 32.0, z - 210.0)], Vector3.BACK if south else Vector3.RIGHT],
+			[down, [at.call(a0, -1.0, z + 0.3), at.call(a0, 32.0, z + 0.3), at.call(a0, 32.0, z - 210.0), at.call(a0, -1.0, z - 210.0)], Vector3.LEFT if south else Vector3.FORWARD],
+			[down, [at.call(a1, -1.0, z + 0.3), at.call(a1, 32.0, z + 0.3), at.call(a1, 32.0, z - 210.0), at.call(a1, -1.0, z - 210.0)], Vector3.RIGHT if south else Vector3.BACK]]
+		for f in faces:
+			var q: Array = f[1]
+			var turned: bool = (q[2] - q[0]).cross(q[1] - q[0]).dot(f[2]) < 0.0
+			for o in ([0, 2, 1, 0, 3, 2] if turned else [0, 1, 2, 0, 2, 3]):
+				var p: Vector3 = q[o]
+				f[0].set_normal(f[2])
+				f[0].set_uv((Vector2(p.x, p.z) if f[2] == Vector3.UP else Vector2(p.x + p.z, -p.y)) / 96.0)
+				f[0].add_vertex(p)
+		for k in 2:
+			var st: SurfaceTool = [up, down][k]
+			st.generate_tangents()
+			var n := MeshInstance3D.new()
+			n.mesh = st.commit()
+			n.mesh.surface_set_material(0, [top, side][k])
+			n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			g.world.add_child(n)
+			n.position = g._at(0, 0, 0)
