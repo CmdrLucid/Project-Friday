@@ -730,12 +730,12 @@ func _spawn_foes(base: String) -> void:
 			_add_fighter(base, e)
 		elif PEOPLE.has(int(e.type)) and int(e.type) != 53:      # 53 = the raft: outdoors one of the people of the duke (488 525), here a thing one stands on (647: he sank through it, user 2026-12-27)
 			_add_person(base, e)
-			if slot.has(i): _parked(slot[i])
 		else:
 			_add_thing(base, e)
 			if int(e.type) == 108 and locks.has(i): slot[i].lock = locks[i]
 			if int(e.type) == 18 and (gone.has(i) or number == 28 and _flag("2.5")):      # its enemies fell long ago: it stands on the floor
 				_settle(slot[i])
+	for d in people: _parked(d)              # also who came in by the list of the fighters (the duke of 111)
 	for k in data.exits.size():             # key doors in the drawn walls (floor type $1A, flags of the table $50B8)
 		var e: Dictionary = data.exits[k]
 		if e.key and number == 159:      # the door to the lizards' caves: shut until much later in the game

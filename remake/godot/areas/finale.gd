@@ -668,7 +668,7 @@ func _the_end() -> void:
 	held = true
 	print("finale: the gold rains")
 
-func _scene_clock() -> Array: return super() + [ending, over]      # the credits count by themselves: he was given back his controls under them every five seconds (2026-12-31)
+func _scene_clock() -> Array: return super() + [ending, over, burnt, rain]      # the credits count by themselves: he was given back his controls under them every five seconds (2026-12-31)
 
 func _update_end() -> void:
 	var shots := OS.get_environment("LANDSTALKER_GODOT_RIDESHOT")      # test aid: a picture every so many passes while a scene of the finale holds him

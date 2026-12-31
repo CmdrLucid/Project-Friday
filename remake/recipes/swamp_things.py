@@ -160,6 +160,29 @@ def cave_arch(name="Cave_Arch", cols=((62, 118, 126), (46, 96, 84), (78, 138, 15
     for n, (x_, z_, r) in enumerate(ring): P.blob((x_, -4.2, z_), r, m(n % 3), (1.04, .95, 1.0), 14, 10, .09)
     for x_, y_, r in ((29, -10, 3.4), (-26, -9, 2.8), (33, -6, 2.4)): P.blob((x_, y_, r * .5), r, m(1), (1.1, 1, .8), 11, 7, .12)
     return P
+FLIP, VV = 1, lambda v: v      # row 0 of a picture = v 0
+def cliff_way(name="Cliff_Way", W=56.0, H=142.0, R=17.5, T=47.0):
+    """148 (2026-12-31, user: no built arches): the same piece of cliff as Cave_Arch, 100 wide, 66 high, with nothing but a smooth hole in it, 35 wide and 47 high as drawn; the way behind it is the same rock and runs into the dark.  Origin = middle of the threshold, looks to -y"""
+    def soil(): p = Paint(64, 64, (170, 118, 58), 8, .0, 561); t = tilenoise(p.x, p.y, 64); p.c *= (1 + .10 * t(9, 1) + .09 * t(3, 2) + .10 * t(.9, 3))[..., None]; return material("way_soil", np.clip(p.c * (np.clip(1.25 - np.arange(p.c.shape[0])[:, None, None] / p.c.shape[0] / .55, 0, 1) ** 1.4)[::FLIP], 0, 255), .97, normal=t(2, 4) * .5)
+    P = Piece(name, 64); s, v = crags.rock_mat(P), C.void(P); fade = lambda n, long: (np.clip(1 - np.arange(n)[:, None, None] / (n * long), 0, 1) ** 1.6) [::FLIP]; sh = crags.rock_mat(P, "route_rock_into_dark", fade(1024, 36 / 128)); so = own(P, "way_soil", lambda: soil()); zc = T - R
+    O = [(-R, zc * i / 9) for i in range(9)] + [(-R * math.cos(a), zc + R * math.sin(a)) for a in np.linspace(0, math.pi, 25)] + [(R, zc * i / 9) for i in range(8, -1, -1)]; E = []
+    for x, z in O:      # straight out to the edge of the piece
+        dx, dz = x, max(z - 14.0, 0.0) if abs(x) < R - .01 or z > zc - 1 else 0.0; k = min(W / abs(dx) if abs(dx) > 1e-6 else 1e9, (H - z) / dz + 1 if dz > 1e-6 else 1e9); e = (x + dx * (k - 1), z + dz * (k - 1)); E.append((max(-W, min(W, e[0])), min(H, e[1])))
+    for c in ((-W, H), (W, H)): i = min(range(len(E)), key=lambda q: math.hypot(E[q][0] - c[0], E[q][1] - c[1])); E[i] = c      # its two corners
+    U = [0, .012, .03, .06, .10, .15, .20, .26, .32, .38, .44, .50, .56, .62, .68, .74, .80, .86, .93, 1]; Q = [[(o[0] + (e[0] - o[0]) * u, o[1] + (e[1] - o[1]) * u) for o, e in zip(O, E)] for u in U]; N3 = np.array([(x + 40, 0, z) for r in Q for x, z in r]); a, _ = crags.stones(N3, (9, 9, 7)); b, _ = crags.stones(N3, (4.6, 4.6, 3.8), 7.0); c, w = crags.stones(N3, (24, 30, 26), 3.0, .16, .30)
+    y = (3.0 + 2.0 * a + .6 * b + 5.0 * c * w).reshape(len(U), len(O)); zz = np.array([[z for x, z in r] for r in Q]); xx = np.array([[abs(x) for x, z in r] for r in Q]); far = np.array([[math.hypot(q[0] - o[0], q[1] - o[1]) for q, o in zip(r, O)] for r in Q])
+    lip = np.clip(far / 9, 0, 1); y = (y + 4.5 * np.exp(-((zz - 62) / 17) ** 2)) * lip + 1.5 * (1 - lip)      # ONE surface from the threshold to the top: it swells a little before the edge of the old shelf (62 .. 66) and leans back above it, no seam
+    y = y - 44 * np.clip((zz - 72) / 70, 0, 1) ** 1.2 - 5 * np.clip((xx - 49) / 7, 0, 1)
+    front = [[V3((x, -y[i, j] if U[i] else -1.0, z)) for j, (x, z) in enumerate(r)] for i, r in enumerate(Q)]; P.grid(front, [[(p.x / 128, p.z / 128) for p in r] for r in front], s)
+    back = [front[-1], [V3((p.x * 1.04, p.y + 7, p.z)) for p in front[-1]], [V3((p.x * 1.08, p.y + 30, p.z)) for p in front[-1]]]; P.grid(back, [[((p.x + p.y) / 128, p.z / 128) for p in r] for r in back], s)      # its sides run back into the rock beside it, no slit
+    D = [(0.0, -1.0), (.8, 1.6), (1.2, 6.0), (1.4, 12.0), (1.6, 19.0), (1.8, 27.0), (2.0, 34.0)]; ring = lambda g, d: [V3((x * (R - g) / R, d, z if z < zc else zc + (z - zc) * (R - g) / R)) for x, z in O]; G_ = [ring(*q) for q in D]
+    al = [0.0]
+    for q, w in zip(O, O[1:]): al.append(al[-1] + math.hypot(w[0] - q[0], w[1] - q[1]))
+    P.grid(G_, [[(al[n] / 128, VV((D[i][1] + 1.0) / 128)) for n in range(len(O))] for i in range(len(D))], sh, True)
+    P.face(G_[-1][::-1], [(.5, .5)] * len(O), v)
+    ys = [-9, 0, 9, 18, 26, 35]; P.grid([[V3((x, y, .4)) for x in (-R - 1, 0, R + 1)] for y in ys], [[(x / 64, VV((y + 9) / 64)) for x in (-R - 1, 0, R + 1)] for y in ys], so)
+    # above the hole the cliff simply goes on, no shelf with grass (user 2026-12-31: 'hier gibt es keine Bodenflaeche im Original')
+    return P
 def paving():
     P = Piece("Paving", 61); g = P.rng; s = plain(P, "paving_stone", (164, 164, 160), .9, 0, .16, 545, size=16); P.box(-16, 16, -24, 24, -3, .1, .4, plain(P, "paving_ground", (62, 78, 44), .98, 0, .15, 546))
     for j in range(8):
@@ -179,7 +202,7 @@ def shelf():
         t = j / m; k = (t ** .55) * (1 - .10 * max(0, t - .8) * 5) if t else 0; rows.append([V3(((19 + 1.6 * math.sin(2.7 * a + 5 * t) + 1.2 * math.sin(5 * a)) * k * -math.cos(a), 1.5 - (17 + 1.6 * math.sin(3.1 * a + 4 * t)) * k * math.sin(a), -46 * (1 - t) - .2)) for a in np.linspace(0, math.pi, n + 1)])
     P.grid(rows, [[((p.x + p.y) / 128, p.z / 128) for p in r] for r in rows], s); top = [p + V3((0, 0, .8)) for p in rows[-1]]; P.grid([rows[-1], [V3((p.x * .96, (p.y - 1.5) * .95 + 1.5, .9)) for p in top], [V3((p.x * .5, (p.y - 1.5) * .5 + 1.5, 1.5)) for p in top], [V3((p.x * .02, 1.5, 1.7)) for p in top]], [[(p.x * k / 128, p.y * k / 128) for p in rows[-1]] for k in (1, .96, .5, .02)], grass(P)); return P
 L = {"Boardwalk_96": boardwalk, "Boardwalk_Broken": broken, "Boardwalk_48": lambda: short(48, 2), "Boardwalk_32": lambda: short(32, 3), "Boardwalk_16": lambda: short(16, 4), "Boardwalk_Hole_96": hole, "Swamp_Reeds_16": lambda: reeds("Swamp_Reeds_16", 17, 17, .42, 15.0), "Gate_Recess": recess, "Dead_Tree_1": lambda: tree(1), "Dead_Tree_2": lambda: tree(2), "Dead_Tree_3": lambda: tree(3), "Dead_Stumps": stumps, "Swamp_Reeds_32": lambda: reeds("Swamp_Reeds_32", 32, 32), "Swamp_Reeds_64": lambda: reeds("Swamp_Reeds_64", 64, 32),
-     "Stone_Gate": gate_frame, "Stone_Gate_Slab": gate_slab, "Rock_Face": rockface, "Cave_Arch_Ochre": lambda: cave_arch("Cave_Arch_Ochre", ((190, 146, 82), (152, 110, 58), (210, 172, 108)), "arch_ochre"), "Cave_Arch": cave_arch, "Paving": paving, "Fence_Rustic": fence, "Rock_Shelf": shelf}
+     "Stone_Gate": gate_frame, "Stone_Gate_Slab": gate_slab, "Rock_Face": rockface, "Cave_Arch_Ochre": lambda: cave_arch("Cave_Arch_Ochre", ((190, 146, 82), (152, 110, 58), (210, 172, 108)), "arch_ochre"), "Cave_Arch": cave_arch, "Cliff_Way": cliff_way, "Paving": paving, "Fence_Rustic": fence, "Rock_Shelf": shelf}
 objs = {}
 for n, f in L.items():
     if ONLY and n not in ONLY: continue

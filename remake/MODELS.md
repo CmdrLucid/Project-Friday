@@ -1139,8 +1139,9 @@ The adult studies measure 32 units in the standing pose. The two residents use t
 - **Door_Kazalt_N / Door_Kazalt_W** (2026-12-30, `recipes/kazalt_door.py`): door of the houses of Kazalt, reference = room 737 (13 x 45): battered grey green metal, bright worn outer edge, oval spy hole with lip, seam, small ring, scratched kick plate; N handle right, W handle left.
 - **Column_Kazalt / Ring_Kazalt** (2026-12-31, `recipes/kazalt_gate.py`): gate of the grove before Kazalt, reference = room 739 > 173: weathered white column 52 high with square sunken capital and rough foot; eleven lumps of blue rock round the opening, heavy ones on the left.
 
-## Hurt dog, ways in, court of 486 (2026-12-31, wait for the user's OK)
+## Hurt dog, ways in, court of 486 (2026-12-31, OK by the user the same day)
 - `massan_animals/Dog_Hurt` (type 77, room 560): the dog of Massan lying on his chest after graphic 78 (two frames), eyes shut, one hind leg stretched, dusty coat; 8,484 triangles, clip Stand = breathing.
 - `greenmaze_things/Maze_Hollow`: Maze_Mouth with a back of shaded rock, for holes that lead nowhere (560). `Maze_Tunnel` without black boards.
 - `destel_things/Nole_Arcade` right side out, earth on top; `Nole_Wall`: 7 rows of niches one cell wide (4 / 2 by turns, rows 16 apart from z 24), courses 4 high; `Nole_Stage` in the same stone.
 - Ways into the rock outdoors are no models any more: `godot/openings.gd`, sizes in `godot/rooms/openings.json`.
+- `swamp_things/Cliff_Way` (148): 112 wide, 142 high, hole 35 x 47, leans back above 72 into the cliff behind the old shelf.

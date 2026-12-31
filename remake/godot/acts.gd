@@ -418,7 +418,7 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 func _parked(d: Dictionary) -> void:
 	if d.get("node") == null or not d.node.visible or _cell_top(d.pos.x, d.pos.y) != null: return
 	var first := ""
-	for c in d.prog: if first == "" and str(c[0]).begins_with("Move"): first = c[0]
+	for c in d.get("prog", []): if first == "" and str(c[0]).begins_with("Move"): first = c[0]
 	if first != "MoveToXY" and d.pos.x >= 0.0 and d.pos.y >= 0.0: return
 	d.node.visible = false
 	d.unseen = true

@@ -13,7 +13,7 @@ N = 'game/near/'
 FILES = [N + 'nigel_study/charm01/Nigel.glb', N + 'nigel_study/charm01/SlashArc.glb', 'friday/anim02/Friday.glb', 'friday/anim02/flap.json', N + 'slime/Slime.glb', N + 'old_man/OldMan.glb']
 FILES += [N + 'massan_contrast/' + f for f in ('massan_bear01/Massan.glb', 'massan_villager/Massan.glb', 'massan_villager/ochre/Massan_Ocker.glb', 'massan_villager/gumi/Gumi.glb',
                                                'massan_woman/Gumi.glb', 'massan_woman/ochre/Massan.glb', 'massan_child/Massan_Kind.glb', 'massan_child/gumi/Gumi_Kind.glb')]
-FILES += [N + 'massan_animals/%s.glb' % f for f in ('Dog', 'Chicken')] + [N + 'massan_homes/Massan_%s.glb' % c for c in 'ABCDEFG']
+FILES += [N + 'massan_animals/%s.glb' % f for f in ('Dog', 'Dog_Hurt', 'Chicken')] + [N + 'massan_homes/Massan_%s.glb' % c for c in 'ABCDEFG']
 FILES += [N + 'massan_square/%s.glb' % f for f in ('Bear', 'Pine', 'Shrub', 'Fence', 'FenceB', 'FenceCorner', 'FenceEndL', 'FenceEndR')]
 FILES += ['money_bag/MoneyBag.glb']
 # room 593, the first furnished interior (user 2026-12-22: 'sieht sehr, sehr gut aus'); the shell is built from measured numbers in the recipe, not from the ROM
@@ -155,7 +155,8 @@ FILES += ['labyrinth_things/lab_rock%s%s.png' % (k, n) for k in ('', '_hot', '_k
 FILES += ['plants_land/%s_Shade.glb' % k for k in ('Pine', 'Shrub')] + [N + 'massan_square/Steps.glb']
 FILES += ['labyrinth_things/Pad_%s.glb' % f for f in ('Palace', 'Hall', 'Nole')]      # warp plates after their drawings, with the new Pad_Labyrinth (2026-12-27)
 FILES += ['kazalt_door/Door_Kazalt_%s.glb' % f for f in 'NW']      # battered metal doors of the houses of Kazalt (user 2026-12-30: 'ja die passt so')
-FILES += ['greenmaze_things/Maze_%s.glb' % f for f in ('Cave', 'Fall', 'Mouth', 'Plaza', 'Shaft', 'Slabs', 'Stack', 'Stool', 'Swamp', 'Tunnel', 'Well')]      # Greenmaze as drawn (user 2026-12-27: 'modelle passen'; Stack, Stool of 560 and Well of 567: OK 2026-12-31)
+FILES += ['greenmaze_things/Maze_%s.glb' % f for f in ('Cave', 'Fall', 'Hollow', 'Mouth', 'Plaza', 'Shaft', 'Slabs', 'Stack', 'Stool', 'Swamp', 'Tunnel', 'Well')]      # Greenmaze as drawn (user 2026-12-27: 'modelle passen'; Stack, Stool of 560 and Well of 567: OK 2026-12-31; Hollow, Dog_Hurt, bridge and wall of 486: 'ja passt so' the same day)
+FILES += ['swamp_things/Cliff_Way.glb']      # 148: the way into the cave without a built arch, seen by the user while it was built (2026-12-31)
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'MassanTerrain')
 
 # the outdoor areas of 2026-12-26: woods and Greenmaze, Verla, Destel (user the same day: 'neue Einzelmodelle schonmal hoch'; NOT looked at by him yet, what he does not like is changed later)

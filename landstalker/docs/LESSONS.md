@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1253
-  - 949 entries, newest at the END; the last 12: 1238 (2026-12-31, remake, user picture) A sharp step...; 1240 (2026-12-31, remake) In 571 a figure can block...; 1241 (2026-12-31, remake) A rule for "all caves" rea...; 1242 (2026-12-31, remake) The room pictures made fro...; 1243 (2026-12-31, remake) Rock for the diorama: roun...; 1245 (2026-12-31, remake) Sample trunk height after...; 1247 (2026-12-31, remake) The UV offsets of nolekit....; 1248 (2026-12-31, remake) "The scene ran to the end"...; 1249 (2026-12-31, remake) The height of a fir in the...; 1250 (2026-12-31, remake) A shape taken over from th...; 1251 (2026-12-31, remake) The land takes a model for...; 1252 (2026-12-31, remake) A rule for "all caves" was...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1255
+  - 951 entries, newest at the END; the last 12: 1241 (2026-12-31, remake) A rule for "all caves" rea...; 1242 (2026-12-31, remake) The room pictures made fro...; 1243 (2026-12-31, remake) Rock for the diorama: roun...; 1245 (2026-12-31, remake) Sample trunk height after...; 1247 (2026-12-31, remake) The UV offsets of nolekit....; 1248 (2026-12-31, remake) "The scene ran to the end"...; 1249 (2026-12-31, remake) The height of a fir in the...; 1250 (2026-12-31, remake) A shape taken over from th...; 1251 (2026-12-31, remake) The land takes a model for...; 1252 (2026-12-31, remake) A rule for "all caves" was...; 1253 (2026-12-31, remake) A scene written by hand ("...; 1254 (2026-12-31, remake) A hole that gets dark in t...
 
 <!-- /TOC -->
 
@@ -1250,3 +1250,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-31, remake) A shape taken over from the map (y to the south) into Blender (y to the north) is mirrored: turn the faces round, else it is inside out and looks right only from some sides. Look at every such model from above.
 - (2026-12-31, remake) The land takes a model for solid only if it has a bottom: a wall without a foot let the rock rise through it.
 - (2026-12-31, remake) A rule for "all caves" was again only for the inside: count the places a rule names (grep the model through ALL room files) before calling it done.
+- (2026-12-31, remake) A scene written by hand ("he jumps down and is gone") instead of the program of the original is wrong until it is laid beside it: 281 told another story. Prefer the program and replace only single commands.
+- (2026-12-31, remake) A hole that gets dark in three materials shows three steps: one picture with the fade in it, or vertex colours. Two pieces of rock that only overlap show their seam: make one surface.

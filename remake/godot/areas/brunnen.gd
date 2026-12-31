@@ -195,38 +195,33 @@ func _run(d: Dictionary) -> void:
 		return
 	super(d)
 
-var fled := -1.0
-func _pockets(d: Dictionary) -> void:      # CSA_012A: he sees Nigel come in, two lines, then he jumps down from the ledge and runs for it
-	if fled < 0.0:
-		if not _condition(115, d): return
-		fled = 0.0
-		held = true
-		walk_to = Vector2.INF
-		d.face = atan2(pos.x - d.pos.x, pos.y - d.pos.y)
-		facing = atan2(d.pos.x - pos.x, d.pos.y - pos.y)
-		_says(["07DD", "07DE"], "")
+# CSA_012A as there (laid beside the running original 2026-12-31; before, he jumped into the depth in the north): he runs along the ledge, Nigel makes room and drops to its lower part, Pockets hops up the steps and out by the upper
+# door; two seconds later he comes out of the lower one far below and runs through the passage to the east
+var spoke_281 := false
+func _pockets(d: Dictionary) -> void:
+	if d.get("gone", false) or int(d.pc) >= d.prog.size():
+		super._run(d)
 		return
-	if talk_mode != "": return
-	fled += 1.0
-	var down := clampf((fled - 22.0) / 34.0, 0.0, 1.0)
-	_walks(d, true)
-	if fled < 22.0:
-		d.pos.y -= 1.0 if d.pos.y > 330.0 else 0.0
-		d.pos.x -= 1.4
-		d.face = -PI / 2
-	else:                                     # over the edge in the north, down into the passage below (192 deep), out by its door in the west
-		if fled == 22.0: _play("jump")
-		d.face = PI
-		d.pos.y = lerpf(d.pos.y, 262.0, 0.09)
-		d.pos.z = 192.0 * (1.0 - down * down) + 20.0 * 4.0 * down * (1.0 - down)
-		if down >= 1.0:
-			d.pos.z = 0.0
-			d.face = -PI / 2
-			d.pos.x -= 1.8
-	if fled == 60.0:
-		held = false
-		_set_flag("41.1")
-	if fled > 170.0: _vanish(d, true)
+	match d.prog[d.pc][0]:
+		"HiCutscene":
+			if not spoke_281:
+				spoke_281 = true
+				d.face = atan2(pos.x - d.pos.x, pos.y - d.pos.y)
+				_says(["07DD", "07DE"], "")
+				return
+			if talk_mode != "": return
+			d.pc += 1
+			d.left = -1.0
+		"PlaybackInput":
+			walk_to = Vector2(488, 328)
+			walk_face = PI / 2
+			d.pc += 1
+			d.left = -1.0
+		"SetFlag":
+			super._run(d)
+			held = false
+			walk_to = Vector2.INF
+		_: super._run(d)
 
 # ---- Quake's treasure: it comes down on its plate once he is beaten (52.3) --------------------------------------------------------------------------
 var boots := {}
