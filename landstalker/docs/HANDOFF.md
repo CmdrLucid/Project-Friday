@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 68-73
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1792-1803
-- 1. Where we are: lines 1804-2051
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 2052-2671
-- 3. How the user works (important): lines 2672-2687
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2688-2712
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2713-2721
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2722-2727
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2728-2776
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2777-2786
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2787-2788
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2789-2791
-- NEXT STEPS, newest first: -571 2061, -573 2063, -572 2064, -569 2065, -568 2066, -567 2067, -566 2068, -565 2069, -563 2070, -562 2071
+- 1. Where we are: lines 1804-2052
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 2053-2672
+- 3. How the user works (important): lines 2673-2688
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2689-2713
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2714-2722
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2723-2728
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2729-2777
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2778-2787
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2788-2789
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2790-2792
+- NEXT STEPS, newest first: -571 2062, -573 2064, -572 2065, -569 2066, -568 2067, -567 2068, -566 2069, -565 2070, -563 2071, -562 2072
 - Newest entries:
   - 0a882 line 74: 2026-12-31 part 5 (Deck, lead, REMAKE, on dev): ALL BOSSES LAID BESIDE THE ORIGINAL; robot + pictures, NOT...
   - 0a881 line 84: 2026-12-31 part 4 (Deck, lead beside other sessions, REMAKE, on dev): ALL SCENES AFTER ZAK'S FLIGHT LAID BE...
@@ -1802,7 +1802,8 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
-- **2026-12-31 (remake, dev 763421bd base)** Greenmaze cave rock and floor revised after the user found the last wall unconvincing. See DEBUGGING and remake/MODELS.md. Local game models, visual judgement open. Refresh the packaged ost_rooms for the next release.
+- **2026-12-31 (remake, after fbdb8354)** Shared terrain paint installed locally and in game_models. Compared 15 pairs, ran six short robot tests and checked the 370 to 377 round trip with graphics. User review of the extension is open.
+- **2026-12-31 (remake, dev 763421bd base)** Greenmaze cave rock and floor revised. The user said "viel besser". Refresh the packaged ost_rooms for the next release.
 - **2026-12-31 (remake, dev 522b7a7e base)** Greenmaze firs centred on final heights. Closed 103 passable trunks. All 7,739 fir checks and 1,659 step checks passed. Robot passed lanes in 560 and 567. Caves and their approaches excluded.
 - **2026-12-31 (remake, dev aa62e3f9 base)** Greenmaze now included in the terrace and jump lists. Separate maze path paint. Openings protected. See LAND.md. Robot jumped the steps in 560, 563 and 571, user review pending.
 - **2026-12-31 (remake, dev 3063bebe base)** User picture of the rise in Ryuma. Levelled the visible approach across the width of the path. Same camera checked, no change to walking. See LAND.md and check_steps.gd.
@@ -2060,7 +2061,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 - **Outdoor paths (2026-12-31)** Leave the corners as they are for the user to see. No change to terrain heights or movement.
 -571. **Remake combat (0a878)** Play against the red mummies in 387 and the mimics in 329 and 383. Check breaking holds with a sidestep and the pressure of groups.
 - **Remake art (2026-12-20, dev 3a60c6db base, 0a750).** Review `~/.landstalker_remake/assets/massan_child/Gehen.gif` and `Groesse.png` with the user before starting another model. The two adult female colours are sufficient. Keep editor playtesting separate.
--573. **Greenmaze rock (2026-12-31, after 0a880)** Compare stairs, waterfall and ladder in `~/Project-Friday-Test/lktest/fels31/vergleich.html` before carrying the style to other areas.
+-573. **Cave and outdoor paint (2026-12-31, after fbdb8354)** Review the other areas in `~/Project-Friday-Test/lktest/stein31/vergleich.html`. Keep the Greenmaze caves as reference.
 -572. **NEXT remake (0a879): his walk through the Greenmaze** (560 and 567 above all: how the narrow ways feel).
 -569. **NEXT remake (0a876): the user looks at ladders and vines in motion** (any ladder up and down, vine e.g. room 576).
 -568. **NEXT remake (0a875): the user plays from Mir's tower back to the castle, through the dungeon and up the tower.** To look at: guards, trap door, ball over the three, knights, hole of the tower, Zak and Lara. Then: Miro's way off in 758.

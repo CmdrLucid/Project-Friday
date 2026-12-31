@@ -147,7 +147,7 @@ func hang(n: Node3D) -> void:
 						low = minf(low, p.y)
 						if p.x < q[0] - 4.0 or p.x > q[2] + 4.0 or p.z < q[5] - 4.0 or p.z > q[3] + 4.0: in_ = false
 					if in_ and low < q[4] - 12.0:
-						if stone == null: stone = m.mesh.surface_get_material(i)
+						if stone == null: stone = m.get_active_material(i)
 						continue
 					keep.append_array([ix[t], ix[t + 1], ix[t + 2]])
 				if keep.is_empty(): keep = PackedInt32Array([0, 0, 0])      # an empty piece keeps its place: else the stuffs behind it moved up by one (167: the water lay on the pale stones, the river was flat, 2026-12-30)
@@ -246,7 +246,7 @@ vec3 rock_at(vec3 p, vec3 n, out vec3 bump, out float wet) {
 	vec3 c = texture(crag, p.zy * f / s).rgb * k.x + texture(crag, p.xy * f / s).rgb * k.z + texture(crag, p.xz / s).rgb * k.y;
 	bump = texture(crag_n, p.zy * f / s).xyz * k.x + texture(crag_n, p.xy * f / s).xyz * k.z + texture(crag_n, p.xz / s).xyz * k.y;
 	vec3 wide = texture(crag, p.zy * f / 370.0 + 0.31).rgb * k.x + texture(crag, p.xy * f / 370.0 + 0.17).rgb * k.z + c * k.y;      // no pattern of equal stones on the great walls
-	c = mix(c, wide, 0.55 * (1.0 - 0.45 * vivid));
+	c = mix(c, wide, 0.18 * (1.0 - 0.45 * vivid));
 	bump = mix(bump, vec3(0.5, 0.5, 1.0), 0.25);
 	float grey = dot(c, vec3(0.33, 0.45, 0.22));
 	float side = p.x + p.z;
@@ -486,11 +486,10 @@ func _screen(q: Dictionary) -> void:     # a wall of rough rock: side of the roo
 		b.add_child(face)
 
 func _stone_of_floor() -> Array:         # [top, side] of the floor of this room
-	var floor_: Node3D = g._model(g.assets_base, {"file": "%s/Dun%d_Floor.glb" % [preload("res://areas.gd").folder(int(g.number)), preload("res://areas.gd").form(int(g.number))]})
+	var floor_: Node3D = g._room_part(g.number, "Floor")
 	var top: Material = null
 	var side: Material = null
 	var spare: Material = null
-	if floor_ != null and g.data.get("area", "") == "mine": g._green_blocks(floor_)
 	if floor_ != null:
 		for m: MeshInstance3D in floor_.find_children("*", "MeshInstance3D", true, false):
 			for i in m.mesh.get_surface_count():
@@ -508,9 +507,8 @@ func _stone_beside(ns: bool, u: float, line: float, z: float) -> Array:      # [
 	var much := [{}, {}]                  # stone -> how much of it stands near (area, less with the distance)
 	var found := [null, null]
 	var block: Material = null
-	var floor_: Node3D = g._model(g.assets_base, {"file": "%s/Dun%d_Floor.glb" % [preload("res://areas.gd").folder(int(g.number)), preload("res://areas.gd").form(int(g.number))]})
+	var floor_: Node3D = g._room_part(g.number, "Floor")
 	if floor_ == null: return found
-	if g.data.get("area", "") == "mine": g._green_blocks(floor_)
 	for m: MeshInstance3D in floor_.find_children("*", "MeshInstance3D", true, false):
 		var rel := Transform3D.IDENTITY
 		var k: Node = m
@@ -737,6 +735,13 @@ static func _noise() -> ImageTexture:
 		soft = ImageTexture.create_from_image(i)
 	return soft
 static var pictures := {}
+const TerrainPaint := preload("res://terrain_paint.gd")
+func _crag(file: String, normal: bool) -> Texture2D:
+	if TerrainPaint.WALLS.has(file):
+		var painted := TerrainPaint.picture(g.assets_base, "cliff_n" if normal else TerrainPaint.WALLS[file])
+		if painted != null: return painted
+	return _tex(file + ("_n.png" if normal else ".png"), normal)
+
 func _tex(file: String, linear := false) -> Texture2D:
 	if not pictures.has(file):
 		var img := Image.load_from_file(g.assets_base.path_join(file))
@@ -791,15 +796,14 @@ func _paint(code: String) -> ShaderMaterial:
 		programs[code].code = whole
 	var m := ShaderMaterial.new()
 	m.shader = programs[code]
-	for q in [["crag", _tex("cave_kit/cave_crag.png")], ["crag_n", _tex("cave_kit/cave_crag_n.png", true)], ["soft_noise", _noise()], ["lake", info.lake], ["origin", Vector3(g.ORIGIN.x, g.FLOOR, g.ORIGIN.y)]]: m.set_shader_parameter(q[0], q[1])
+	var stone: String = look.get("crag", "cave_kit/cave_crag")
+	for q in [["crag", _crag(stone, false)], ["crag_n", _crag(stone, true)], ["soft_noise", _noise()], ["lake", info.lake], ["origin", Vector3(g.ORIGIN.x, g.FLOOR, g.ORIGIN.y)]]: m.set_shader_parameter(q[0], q[1])
 	for q in ["up_c", "tint"]:
 		if look.has(q): m.set_shader_parameter(q, _v(look[q]))
 	if look.get("dry", 0) != 0: m.set_shader_parameter("arid", 1.0)
 	if look.has("moss"): m.set_shader_parameter("mossy", float(look.moss))
 	if look.has("crag"):
 		m.set_shader_parameter("vivid", 1.0)
-		m.set_shader_parameter("crag", _tex(look.crag + ".png"))
-		m.set_shader_parameter("crag_n", _tex(look.crag + "_n.png", true))
 	if look.has("moss_c"): m.set_shader_parameter("moss_c", _v(look.moss_c))
 	if code.contains("COMMON"):
 		for q in [["high", _high()], ["zero", Vector2(info.x, info.y)], ["span", Vector2(info.w, info.h) * info.res], ["box", Vector4(info.box[0], info.box[1], info.box[2], info.box[3])]]: m.set_shader_parameter(q[0], q[1])
@@ -997,7 +1001,7 @@ func _mouth(q: Array) -> void:
 	root.add_child(l)
 
 func _neighbour(q: Array) -> void:       # the room beside this one, where it lies: its floor (people and things come when he is there)
-	var n: Node3D = g._model(g.assets_base, {"file": "%s/Dun%d_Floor.glb" % [preload("res://areas.gd").folder(int(q[0])), int(q[0])]})
+	var n: Node3D = g._room_part(int(q[0]), "Floor")
 	if n == null: return
 	cut_floor(n, int(q[0]), g.assets_base)
 	root.add_child(n)

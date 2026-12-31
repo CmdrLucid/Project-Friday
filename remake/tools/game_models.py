@@ -157,6 +157,11 @@ FILES += ['labyrinth_things/Pad_%s.glb' % f for f in ('Palace', 'Hall', 'Nole')]
 FILES += ['kazalt_door/Door_Kazalt_%s.glb' % f for f in 'NW']      # battered metal doors of the houses of Kazalt (user 2026-12-30: 'ja die passt so')
 FILES += ['greenmaze_things/Maze_%s.glb' % f for f in ('Cave', 'Fall', 'Hollow', 'Mouth', 'Plaza', 'Shaft', 'Slabs', 'Stack', 'Stool', 'Swamp', 'Tunnel', 'Well')]      # Greenmaze as drawn (user 2026-12-27: 'modelle passen'; Stack, Stool of 560 and Well of 567: OK 2026-12-31; Hollow, Dog_Hurt, bridge and wall of 486: 'ja passt so' the same day)
 FILES += ['swamp_things/Cliff_Way.glb']      # 148: the way into the cave without a built arch, seen by the user while it was built (2026-12-31)
+# Shared terrain paint is separate from cached room geometry (recipes/terrain_paint.py).
+FILES += ['terrain_paint/%s.png' % name for name in (
+    'cliff', 'cliff_n', 'trail', 'mine', 'lava', 'rust', 'cave', 'lab', 'ember', 'kaz',
+    'ledge', 'ledge_n', 'blue', 'ochre', 'brick_red', 'pale', 'earth', 'earth_n', 'rose',
+    'clay', 'marl', 'well', 'flags', 'flags_n')]
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'MassanTerrain')
 
 # the outdoor areas of 2026-12-26: woods and Greenmaze, Verla, Destel (user the same day: 'neue Einzelmodelle schonmal hoch'; NOT looked at by him yet, what he does not like is changed later)

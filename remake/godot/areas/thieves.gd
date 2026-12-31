@@ -446,11 +446,11 @@ func _tints() -> void:
 				o.set_shader_parameter("deep_c", Color(0.010, 0.190, 0.225))
 				o.set_shader_parameter("mid_c", Color(0.020, 0.330, 0.375))
 				o.set_shader_parameter("swell_c", Color(0.050, 0.430, 0.480))
-			if TINT.has(room) and o == null:
-				var a = m.mesh.surface_get_material(i)
+			if TINT.has(room):
+				var a = m.get_active_material(i)
 				if a is BaseMaterial3D and a.resource_name in ["th_floor", "th_block"]:
 					a = a.duplicate()
-					a.albedo_color = TINT[room][0 if a.resource_name == "th_floor" else 1]
+					a.albedo_color *= TINT[room][0 if a.resource_name == "th_floor" else 1]
 					m.set_surface_override_material(i, a)
 
 func _statue(n: Node3D) -> void:             # the golems stand here as dark glossy stone: deep green, blue black in the shade, hard white lights

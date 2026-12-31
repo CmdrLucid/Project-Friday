@@ -142,6 +142,8 @@ General project lessons stay in `landstalker/docs/LESSONS.md`.
 
 - (2026-12-31) Cave walls in 583. Matching the average colour left a leaf pattern when yellow covered whole separate facets. Tie moss to the upward slopes of larger rock planes. Compare both wall directions from the play camera. Carry the floor UVs onto the rounded lip before unwrapping down the side.
 
+- (2026-12-31) Inspect the whole way out of a cave. The floor is loaded again for the short extension beyond the door and for nearby rock. Apply the same paint on each load and read the active material. Paint the inner faces of arches after cutting the opening.
+
 ## 4. Light side effects (every model is also a light shape)
 - A shape under or next to a FLAME moves the flame light (its position comes from the view ray of the flame's picture centre): check the light list
   (LANDSTALKER_LIGHTING_DBG=1) before / after. Stands carry their flame (`carrier` data: light on the axis above the bowl, no self shadow).

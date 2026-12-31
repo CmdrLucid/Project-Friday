@@ -888,6 +888,12 @@ User: 'Du muesstest dich ja schon ziemlich genau ans Original halten'. All nine 
 - 574 .. 591 and 645, all from the key `drawn` of the room files (walls measured in the ROM picture). Kinds: M back wall green with yellow moss, F faces to the south brown, D faces to the east dark; 645 = the other palette (grey floor, dark red rock). Local models in `ost_rooms`. The user found the rounded patches too unlike rock.
 - 2026-12-31 second pass. Broad sloping shelves with smaller fractures and rounded bevels. Same relief for paint and geometry. Olive stone carries yellow moss on upper faces. Worn ochre floor with scattered chips, short cracks and continuous paint across step edges. Review in 583 at the upper stairs and 576 by the ladder. Colour variant 645 retains red stone and grey floor. No changes to room layouts.
 
+- The user called this pass "viel besser". Moving its paint functions to `lib/painted_stone.py` left all six rebuilt files for 583 byte-identical.
+
+## Shared cave and outdoor textures (2026-12-31, `remake/recipes/terrain_paint.py`)
+- The Greenmaze shelves and worn ground are the reference. Outdoor cliffs and paths (503, 468, 515), mine (231), thieves (190), well (281), labyrinth (370), Nole (149) and other caves use local palettes. Use `tools/build_asset.py terrain_paint` from remake to make 24 colour and normal images. The game loads them from `terrain_paint/` on top of existing room models. See `godot/terrain_paint.gd` for the names and variants.
+- Compare the 15 pairs in `~/Project-Friday-Test/lktest/stein31/vergleich.html`. The user has yet to judge this wider set.
+
 ## Passages of the Greenmaze (2026-12-23)
 - MEASURED on the height map + data/plants.json: rooms 560..571 have many passages exactly ONE cell wide between two trees (gap counts 1 cell 167, 2 cells 71). Trees block their CELL only, the model's size does not matter.
 - The user keeps the normal Pine there although branches touch Nigel ('Ich finde das hier schon okay'); a slim variant was built, shown and thrown away.

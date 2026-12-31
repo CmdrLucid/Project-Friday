@@ -153,6 +153,15 @@ func _green_blocks(n: Node3D) -> void:
 			var own: BaseMaterial3D = now.duplicate()
 			own.albedo_color = now.albedo_color * (BLOCK_GREEN if was.resource_name == "cave_crag_dry" else BLOCK_GREEN.lerp(Color(1.0, 1.0, 0.85), 0.55))
 			m.set_surface_override_material(i, own)
+# Rooms, neighbouring floors and the short ways out must sample the same materials.
+func _room_part(room: int, part: String) -> Node3D:
+	var n := _model(assets_base, {"file": "%s/Dun%d_%s.glb" % [Areas.folder(room), Areas.form(room), part]})
+	if n != null and part == "Floor":
+		var area := Areas.area(room)
+		preload("res://terrain_paint.gd").dress(_meshes(n), assets_base, area)
+		if area == "mine": _green_blocks(n)
+	return n
+
 func _as_drawn() -> bool:                 # caves and dungeons built as in the original (2026-12-30): also Tibor and the tunnels of Helga, which have no cave round them
 	if data.get("area", "") == "tibor": return not data.has("tree")
 	if data.get("area", "") == "ost": return data.has("drawn")      # the tunnels under the Greenmaze and 645: built after the drawing (recipes/areas/ost.py, 2026-12-31)
@@ -165,12 +174,11 @@ func _build_training() -> Array:
 	for part in own:
 		if (part.length() > 5 or part != "Floor" and (cave != null or data.has("drawn"))) and not FileAccess.file_exists(assets_base.path_join("%s/Dun%d_%s.glb" % [Areas.folder(number), Areas.form(number), part])):
 			continue
-		var n := _model(assets_base, {"file": "%s/Dun%d_%s.glb" % [Areas.folder(number), Areas.form(number), part]})
+		var n := _room_part(number, part)
 		if n == null:
 			continue
 		n.position = _at(0, 0, 0)
 		world.add_child(n)
-		if part == "Floor" and data.get("area", "") == "mine": _green_blocks(n)
 		if part == "Floor" and data.get("area", "") == "tibor" and data.style == "cave": preload("res://holes.gd").tongues(self, n)
 		if part == "Floor":
 			if cave != null and not cave.keeps(number, assets_base):
@@ -199,6 +207,8 @@ func _build_training() -> Array:
 			for m in _meshes(n):             # and nothing but black in them
 				for i in m.mesh.get_surface_count():
 					if m.mesh.surface_get_material(i) != null and m.mesh.surface_get_material(i).resource_name in ["nole_dark", "cave_void"]: m.set_surface_override_material(i, _nothing())
+		# Cutting a door adds a surface for the inner edge. Paint it with the wall.
+		preload("res://terrain_paint.gd").dress(_meshes(n), assets_base, Areas.area(number))
 		var s: String = part[4]
 		walls[part.substr(4)] = {"parts": [], "seen": 1.0, "to": {"N": Vector3(0, 0, 1), "S": Vector3(0, 0, -1), "W": Vector3(1, 0, 0), "E": Vector3(-1, 0, 0)}[s], "at": (_at(box[0], box[1], 0) if s in ["N", "W"] else _at(box[2], box[3], 0)) / CELL}
 		for m in _meshes(n):
