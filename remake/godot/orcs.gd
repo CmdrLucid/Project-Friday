@@ -439,7 +439,7 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 			if d.f >= CLOUD_AT + BAG_AT:
 				d.act = "Gone"
 		"Gone":
-			if d.f >= ORC_AGAIN and Vector2(d.home.x - pos.x, d.home.y - pos.y).length() > 80.0 and _npc_at(d.home.x, d.home.y, 0.0, d) == null:
+			if d.f >= ORC_AGAIN and _back_by_time(d) and Vector2(d.home.x - pos.x, d.home.y - pos.y).length() > 80.0 and _npc_at(d.home.x, d.home.y, 0.0, d) == null:
 				d.pos = d.home
 				d.prev = d.home
 				d.cloud.start(Vector3(d.pos.x - ORIGIN.x, FLOOR, d.pos.y - ORIGIN.y), dice)

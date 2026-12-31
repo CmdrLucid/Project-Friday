@@ -788,6 +788,9 @@ func _move_on(to: int) -> void:
 	_shape_here()
 	print("route: on into %d at (%.0f, %.0f), %.1f ms (behind %.1f, new %.1f, book %.1f, people %.1f)" % [number, pos.x, pos.y, (Time.get_ticks_usec() - t) / 1000.0, (t0 - t) / 1000.0, (t2 - t0) / 1000.0, (t1 - t2) / 1000.0, (Time.get_ticks_usec() - t1) / 1000.0])
 
+# Beaten enemies stay down while he is in the room; they stand again once he has left it and is no longer next door (left_alive above).  Only the ghosts of a heap of bones come back by themselves, as in the original (CheckRespawnGhost).
+func _back_by_time(d: Dictionary) -> bool: return int(d.get("type", -1)) in NEST_GHOSTS
+
 func _beside(n: int) -> bool: return n == number or data.exits.any(func(e): return int(e.to) == n)
 
 func _let_go(f: Dictionary) -> void:
@@ -2088,7 +2091,7 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 			if d.f >= 60.0:
 				d.act = "Gone"
 		"Gone":
-			if d.f >= ORC_AGAIN and Vector2(d.home.x - pos.x, d.home.y - pos.y).length() > 120.0 and _npc_at(d.home.x, d.home.y, d.floor, d) == null:
+			if d.f >= ORC_AGAIN and _back_by_time(d) and Vector2(d.home.x - pos.x, d.home.y - pos.y).length() > 120.0 and _npc_at(d.home.x, d.home.y, d.floor, d) == null:
 				d.pos = d.home
 				d.prev = d.home + Vector3(0, 0, d.floor)
 				_wake(d)

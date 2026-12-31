@@ -611,13 +611,16 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 					d.node.visible = false
 				d.pop.position = Vector3(d.pos.x - ORIGIN.x, FLOOR + d.pos.z, d.pos.y - ORIGIN.y)
 				d.pop.show_at(d.f - 9.0)
-				if d.f >= AGAIN and Vector2(d.home.x - pos.x, d.home.y - pos.y).length() > 40.0 and _npc_at(d.home.x, d.home.y, 0.0, d) == null:
+				if d.f >= AGAIN and _back_by_time(d) and Vector2(d.home.x - pos.x, d.home.y - pos.y).length() > 40.0 and _npc_at(d.home.x, d.home.y, 0.0, d) == null:
 					d.pos = d.home
 					d.prev = d.home
 					_wake(d)
 					d.act = "Born"
 			"Born":
 				if d.f >= 30: _act(d, "Stand")
+
+# a beaten enemy comes back after a while on his own: on the training ground yes; route.gd (all rooms of the game) no, there only when Nigel has left the room (user 2026-12-31)
+func _back_by_time(_d: Dictionary) -> bool: return true
 
 func _show_foe(d: Dictionary, now: float) -> void:
 	var show: String = "Stand" if d.act == "Born" else d.act
