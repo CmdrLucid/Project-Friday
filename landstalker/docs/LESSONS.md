@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1235
-  - 936 entries, newest at the END; the last 12: 1220 (2026-12-30, remake) The robot's act calls _try...; 1221 (2026-12-30, remake) Enemies that share one sta...; 1222 (2026-12-30, remake) A surface name with 'dark'...; 1223 (2026-12-31, remake) A wood that is thinned by...; 1224 (2026-12-31, remake) data/plants.json knows onl...; 1226 (2026-12-31, remake) Compare the decision area,...; 1228 (2026-12-31, remake) Outdoor path paint also gu...; 1230 (2026-12-31, remake) landscape.gd uses the heig...; 1231 (2026-12-31, remake) A plant of ours that nobod...; 1232 (2026-12-31, remake) Fir or bush: measure the l...; 1233 (2026-12-31, remake) A rule that spreads a kind...; 1234 (2026-12-31, remake) The walk map of a room can...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1237
+  - 937 entries, newest at the END; the last 12: 1221 (2026-12-30, remake) Enemies that share one sta...; 1222 (2026-12-30, remake) A surface name with 'dark'...; 1223 (2026-12-31, remake) A wood that is thinned by...; 1224 (2026-12-31, remake) data/plants.json knows onl...; 1226 (2026-12-31, remake) Compare the decision area,...; 1228 (2026-12-31, remake) Outdoor path paint also gu...; 1230 (2026-12-31, remake) landscape.gd uses the heig...; 1231 (2026-12-31, remake) A plant of ours that nobod...; 1232 (2026-12-31, remake) Fir or bush: measure the l...; 1233 (2026-12-31, remake) A rule that spreads a kind...; 1234 (2026-12-31, remake) The walk map of a room can...; 1236 (2026-12-31, remake) Outdoor jump steps need bo...
 
 <!-- /TOC -->
 
@@ -1232,3 +1232,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-31, remake) Fir or bush: measure the light green on top of the cell in the ROM picture (fir .22 to .26, bush .09), never trust a kind in a list ('small' were firs). A fir's foot is two steps under the height of its cell.
 - (2026-12-31, remake) A rule that spreads a kind of ground to neighbours turned 200 cells of meadow into earth: print the counts per room before writing and limit it to narrow ways / small tops.
 - (2026-12-31, remake) The walk map of a room can have holes (567 571): code that walks over its cells never sees what stands there.
+
+- (2026-12-31, remake) Outdoor jump steps need both the original height and hard collision. Even an already square grass stair is walkable with BANK and soft cells. The adjacent row of a dirt ramp can be lower than its own floor in the walk overrides. Restore it too.

@@ -63,4 +63,10 @@ python3 -B remake/tools/slot.py land "$HOME/Project-Friday-Test/hdvenv/bin/pytho
 
 ## Visible terrace edges (2026-12-31)
 
-After changing outdoor ground, run `~/Project-Friday-Test/hdvenv/bin/python3 -B remake/tools/terraces.py` from the repository root and check the diff of `remake/godot/rooms/terraces.json`. This small list records room cells beside a change in elevation and the intended top in room units. It leaves out Greenmaze, existing clear terraces, dams, dirt ramps, water margins and the distant terrain. At load time Godot checks the actual centre height and plant positions. Only the image uploaded for drawing the terrain and grass gets the flatter tops. Keep the CPU height image used by movement unchanged.
+After changing outdoor ground, run `~/Project-Friday-Test/hdvenv/bin/python3 -B remake/tools/terraces.py` from the repository root and check the diff of `remake/godot/rooms/terraces.json`. This small list records room cells beside a change in elevation and the intended top in room units. It leaves out Greenmaze, existing clear terraces, dams, dirt ramps, water margins and the distant terrain. At load time Godot checks the actual centre height and plant positions. Only the image uploaded for drawing the terrain and grass gets the flatter tops. These visual terraces leave movement unchanged.
+
+## Jump steps (2026-12-31)
+
+The same command regenerates `godot/rooms/jump_steps.json`. These are actual one-level steps between open ground cells, including grass stairs in Ryuma. Greenmaze is excluded. Rows with a fourth value mark surrounding cells to restore only where a generated ramp extended into them. On loading insel, landscape.gd restores soft treads and route.gd removes their soft walking rule in world coordinates. Already blocked cells stay blocked. The near mesh narrows the bevel on both kinds of edge. No island rebuild needed for these lists.
+
+Run `python3 -B remake/tools/slot.py headless timeout 30 "$HOME/.local/bin/godot" --headless --path remake/godot --script ../tools/check_steps.gd` with installed assets. Test the four steps at 610 (19,14) north and the rise at (21,40) west. Pure walking stops below, jumps reach the top.

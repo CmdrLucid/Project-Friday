@@ -393,3 +393,4 @@
 - L3074: 2026-12-31 remake — Enemy choices by colour
 - L3082: 2026-12-31 Outdoor path corners (remake, dev f8734e4a base)
 - L3086: 2026-12-31 Outdoor terrace edges (remake, dev bee5a520 base)
+- L3090: 2026-12-31 Outdoor jump steps (remake, dev 825977e4 base)

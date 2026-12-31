@@ -273,6 +273,8 @@ uniform vec3 origin;     // units of the world's zero in the room (ORIGIN.x, FLO
 AIRMEADOW
 //TILTH_IN
 uniform vec3 hero;       // his place on the map: the pieces of ground are chosen by the distance from him (_choose)
+uniform sampler2D steps : filter_nearest, repeat_disable;
+varying float tread;
 varying vec3 p;          // place in units, x east, y up (world height), z south
 float height(vec2 q) { return textureLod(high, (q - zero) / span, 0.0).r; }
 void vertex() {
@@ -288,6 +290,16 @@ void vertex() {
 			h = mix(h, 0.5 * (height(q + o) + height(q - o)), m);
 		}
 	}
+	// Keep the samples of the flat top, but move the inner rows closer to
+	// the riser. Grid lines on cell boundaries stay in place. Fade with LOD.
+	tread = 0.0;
+	if (UV.x < 5.0 && m < 1.0) {
+		tread = textureLod(steps, (q - zero) / span, 0.0).r * (1.0 - m);
+		vec2 local = mod(round(q / 4.0), 4.0);
+		vec2 shift = (local - 2.0) * mod(local, 2.0) * 2.5 * tread;
+		q += shift;
+		VERTEX.xz += shift;
+	}
 	h -= VERTEX.y;                       // VERTEX.y = the skirt under the edge, closes the seams between coarse and fine
 	p = vec3(q.x, h, q.y);
 	VERTEX.y = h - lift + origin.y - MODEL_MATRIX[3].y * 16.0;
@@ -301,6 +313,13 @@ void fragment() {
 	float gx = height(q + vec2(e, 0.0)) - height(q - vec2(e, 0.0));
 	float gz = height(q + vec2(0.0, e)) - height(q - vec2(0.0, e));
 	vec3 n = normalize(vec3(-gx, 2.0 * e, -gz));
+	vec3 dx = dFdx(p);
+	vec3 dy = dFdy(p);
+	vec3 face = cross(dx, dy);
+	if (tread > 0.0 && abs(face.y) > 0.000001) {
+		face = normalize(face * sign(face.y));
+		n = normalize(mix(n, face, 0.86 * tread));
+	}
 	vec4 c = texture(paint, (q - zero) / span);
 	float big = soft(q / 900.0) * 0.6 + soft(q.yx / 370.0) * 0.4;      // slow change of colour, so nothing looks tiled
 	float steep = 1.0 - n.y;
@@ -308,8 +327,6 @@ void fragment() {
 	bare *= 1.0 - smoothstep(0.55, 0.95, c.r) * (1.0 - smoothstep(0.28, 0.42, steep)) * step(c.b, 0.5);      // a way that climbs stays a way, no bare rock across it (stairs of 468, 2026-12-26)
 	float side = p.x + p.z;
 	// every kind of ground is reckoned only where it shows (measured 2026-12-25: the ground was the dearest part of the picture); the gradients are taken outside of the branches
-	vec3 dx = dFdx(p);
-	vec3 dy = dFdy(p);
 	vec3 col = vec3(0.0);
 	vec3 meadow = vec3(0.16, 0.36, 0.08);
 	if (bare < 0.99) {
@@ -423,9 +440,36 @@ static func of(room: int, assets: String):
 			l.off = Vector3(d.rooms[str(room)][0], d.rooms[str(room)][1], d.rooms[str(room)][2])
 			if FileAccess.file_exists(dir.path_join(f.replace(".json", ".walk"))): l.walk = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join(f.replace(".json", ".walk"))))
 			l.info.paint = Image.load_from_file(dir.path_join(f.replace(".json", ".png")))
+			if f == "insel.json": l._restore_steps()
 			l._bushes_on_their_cells()
 			return l
 	return null
+
+# World cell -> top, shared by both sides of a room join. The old island can
+# have a ramp in both its height image and its walk overrides. Restore both.
+var jump_steps := {}
+func _restore_steps() -> void:
+	if walk.is_empty() or int(info.res) != 4: return
+	var steps: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/jump_steps.json"))
+	for key in steps:
+		if not walk.has(key) or not info.rooms.has(key): continue
+		var r: Array = info.rooms[key]
+		var w: Dictionary = walk[key]
+		var ramps := {}
+		for c in w.set:
+			if int(c[3]) == 0 and int(c[4]) == int(key): ramps[Vector2i(c[0], c[1])] = true
+		for row in steps[key]:
+			var cell := Vector2i(row[0], row[1])
+			# The surrounding ring belongs here only where the ramp spread into it.
+			if row.size() > 3 and not ramps.has(cell): continue
+			var i := cell.x - int(w.x)
+			var j := cell.y - int(w.y)
+			if j < 0 or j >= w.soft.size() or i < 0 or i >= w.soft[j].length() or w.soft[j][i] != "1": continue
+			var origin := Vector2i(r[0], r[1]) + cell * 16
+			var at := (origin - Vector2i(info.x, info.y)) / 4
+			var top := float(r[2]) + float(row[2])
+			jump_steps[origin / 16] = top
+			heights.fill_rect(Rect2i(at, Vector2i(4, 4)), Color(top, 0, 0))
 
 # A bush shuts the whole cell it stands on, but it was planted up to half a cell beside the middle: at its empty side he hung on nothing, and jumped upon it he stood in the air (630 at 45, 30; every third bush of the
 # island, user 2026-12-27).  So it stands within two units of the middle of its cell.  Done when the land is read: the island need not be built anew.
@@ -610,8 +654,11 @@ static func _noise() -> ImageTexture:
 
 # The playable terrain keeps its sampled heights. Give only the drawing a flat
 # tread right up to a step. Linear sampling leaves a small bevel between cells.
-func _terrace_surface() -> Image:
+func _terrace_surface(mask: Image) -> Image:
 	if walk.is_empty() or int(info.res) != 4: return heights
+	for cell in jump_steps:
+		var pixel: Vector2i = cell - Vector2i(info.x, info.y) / 16
+		mask.set_pixelv(pixel, Color.WHITE)
 	var edges: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/terraces.json"))
 	var occupied := {}
 	for group in info.plants.values():
@@ -635,6 +682,7 @@ func _terrace_surface() -> Image:
 			middle += heights.get_pixelv(at + Vector2i(1, 2)).r + heights.get_pixelv(at + Vector2i(2, 2)).r
 			if absf(middle * 0.25 - top) > 3.0: continue
 			surface.fill_rect(Rect2i(at, Vector2i(4, 4)), Color(top, 0, 0))
+			mask.set_pixelv(at / 4, Color.WHITE)
 			count += 1
 	print("landscape: %d terrace cells" % count)
 	return surface
@@ -657,7 +705,10 @@ func build(place: Node) -> void:
 	mat.shader = Shader.new()
 	mat.shader.code = _tilled(SHADER.replace("AIRMEADOW", AIR))
 	var zero := Vector2(info.x, info.y)      # of the common map
-	for q in [["high", ImageTexture.create_from_image(_terrace_surface())], ["paint", ImageTexture.create_from_image(info.paint)], ["grass", _tex("town_grass.png")], ["dirt", _tex("town_dirt.png")], ["pave", _tex("court_pave.png")], ["sand", _tex("beach_sand.png")], ["rock", _tex("route_rock.png")],
+	var mask := Image.create_empty(ceili(info.w / 4.0), ceili(info.h / 4.0), false, Image.FORMAT_R8)
+	var surface := _terrace_surface(mask)
+	mat.set_shader_parameter("steps", ImageTexture.create_from_image(mask))
+	for q in [["high", ImageTexture.create_from_image(surface)], ["paint", ImageTexture.create_from_image(info.paint)], ["grass", _tex("town_grass.png")], ["dirt", _tex("town_dirt.png")], ["pave", _tex("court_pave.png")], ["sand", _tex("beach_sand.png")], ["rock", _tex("route_rock.png")],
 			["rock_n", _tex("route_rock_n.png", true)], ["zero", zero], ["span", Vector2(info.w, info.h) * info.res], ["lift", off.z], ["level", _level()], ["level_box", level_box], ["origin", Vector3(g.ORIGIN.x + off.x, g.FLOOR, g.ORIGIN.y + off.y)], ["soft_noise", _noise()]]:
 		mat.set_shader_parameter(q[0], q[1])
 		common[q[0]] = q[1]

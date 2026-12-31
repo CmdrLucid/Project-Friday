@@ -43,16 +43,41 @@ def terraces(n):
             if abs(h - solid[q]) < 1:
                 continue
             if ground[p][0] == ground[q][0] == "d" and abs(h - solid[q]) == 1:
-                # A continuous ramp along a dirt path must keep its incline.
+                # The jump pass owns both the height and the visible tread here.
                 keep.update((x+i, y+j) for i in (-1, 0, 1) for j in (-1, 0, 1))
             else:
                 edges.update((p, q))
     return [[x, y, solid[x, y]*16] for x, y in sorted(edges - keep)]
 
 
+def jump_steps(n):
+    """One full rise between two open cells of actual ground, including grass
+    stairs. The island builder also smooths one cell beyond each dirt ramp."""
+    room = world.load(n)
+    cells = world.cells(n)
+    floor = {(x, y): h for x, y, kind, h in room["ground"]
+             if kind in ("d", "g", "r") and cells.get((x, y)) == (h, 0)}
+    steps = set()
+    for (x, y), h in floor.items():
+        for dx, dy in SIDES:
+            q = x + dx, y + dy
+            if floor.get(q) == h + 1:
+                steps.update(((x, y), q))
+    rim = {(x+i, y+j) for x, y in steps for i in (-1, 0, 1) for j in (-1, 0, 1)}
+    return [[x, y, floor[x, y]*16] for x, y in sorted(steps)] + [
+        [x, y, floor[x, y]*16, 1] for x, y in sorted((rim & floor.keys()) - steps)]
+
+
+def write(path, rooms):
+    path.write_text("{\n" + ",\n".join(f'"{n}":' + json.dumps(rows, separators=(",", ":"))
+                                         for n, rows in rooms.items()) + "\n}\n")
+    print(path.name, len(rooms), "rooms,", sum(map(len, rooms.values())), "cells")
+
+
 if __name__ == "__main__":
     skip = land.PLANTED | land.CLEAR | land.DAM | land.TOWN | land.GARDEN | land.PIERS | land.SWAMP
     rooms = {n: rows for n in sorted(set(land.LANDS["insel"]["sea"]) - skip) if (rows := terraces(n))}
-    OUT.write_text("{\n" + ",\n".join(f'"{n}":' + json.dumps(rows, separators=(",", ":"))
-                                       for n, rows in rooms.items()) + "\n}\n")
-    print(len(rooms), "rooms,", sum(map(len, rooms.values())), "edge cells")
+    write(OUT, rooms)
+    jumps = {n: rows for n in sorted(set(land.LANDS["insel"]["sea"]) - land.PLANTED - land.GARDEN)
+             if (rows := jump_steps(n))}
+    write(OUT.with_name("jump_steps.json"), jumps)

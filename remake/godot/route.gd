@@ -569,6 +569,12 @@ func _cells_of(n: int, d: Dictionary) -> Dictionary:
 		for y in walk.get("soft", []).size():
 			var row: String = walk.soft[y]
 			for x in row.length(): if row[x] == "1": soft[Vector2i(int(walk.x) + x, int(walk.y) + y)] = true
+		# Use the ordinary box collision on actual steps, also when the same
+		# ground is loaded through a neighbouring room. Never open a blocked cell.
+		for k in out:
+			if not out[k][1] and scape.jump_steps.has(k + from):
+				out[k] = [scape.jump_steps[k + from] - own[2], false]
+				soft.erase(k)
 		books[n].soft = soft
 	return out
 

@@ -3086,3 +3086,9 @@ The island used sideways displacement and blur wider than half a cell on open pa
 ## 2026-12-31 Outdoor terrace edges (remake, dev bee5a520 base)
 
 tools/terraces.py finds authored height steps touching a walkable cell. 1984 candidates in 57 rooms. No duplicate world cells or overlap with the 18 Greenmaze boxes. Checked local sample heights against the water level grid. Godot applied 1881 cells in each of three picture runs. Compared 515 (12,11) chest platform, 429 (12,19) small landing and 492 (46,21) inside corner. The last camera was close against the rock in both views. The GPU gets the new surface once at build time. Heights for walking, room data and island files unchanged. Visual comparisons only, user play check open.
+
+## 2026-12-31 Outdoor jump steps (remake, dev 825977e4 base)
+
+Ryuma grass stairs (19,13 to 19,9) had the correct centre heights but allowed walking. The rise at (20,40 to 19,40) was also smoothed in the island. From authored one-level steps restore 2154 soft cells including the edges of ramps in 67 rooms on the local island. Checked no overlap with the 18 Greenmaze boxes on local and packaged islands. At close range the render grid moves the inner row from four units off the edge to 1.5, fading with distance.
+
+check_steps.gd checked 1272 directed rises with real floor queries, a simulated jump and no NPCs. Zero failures or flat warnings. Separate Godot robot pushes for 55 passes followed by go with automatic jumps. Ryuma north from (19,14) stayed at 48 then reached 112, west from (21,40) stayed at 16 then reached 31 beyond the top. Massan north from (16,18) stayed at 0 then reached 32. Pictures at all three and 515. No human play test.
