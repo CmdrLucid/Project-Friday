@@ -398,3 +398,4 @@
 - L3100: 2026-12-31 Greenmaze outdoor steps (remake, dev aa62e3f9 base)
 - L3104: 2026-12-31 Greenmaze firs (remake, dev 522b7a7e base)
 - L3108: 2026-12-31 Greenmaze cave rock and floor (remake, dev 763421bd base)
+- L3116: 2026-12-31 Scenes laid beside the original, ways in, end of the game (remake, dev 522b7a7e to c3c17d6b)

@@ -3,7 +3,7 @@
 **Contents of INDEX.md** (line numbers; read a part with `sed -n 'A,Bp' docs/INDEX.md | cut -c1-800`)
 
 - 1. Status (update this block every session): lines 25-970
-  - newest status entries: 26 2026-12-31 (0a881, remake; pictures + robot, NOT played):...; 27 2026-12-31 (remake, 763421bd base) New layered rock and w...; 28 2026-12-31 (remake, dev 522b7a7e base) Greenmaze outdoor...; 29 2026-12-31 (0a880, remake; pictures + robot, NOT played):...; 30 2026-12-31 (remake, dev aa62e3f9 base) Greenmaze outdoor...; 31 2026-12-31 (remake, dev 3063bebe base) Level approaches t...; 32 2026-12-31 (remake, dev 825977e4 base) Outdoor one-level...; 33 2026-12-31 (0a879, remake; pictures + way_check + robot,...
+  - newest status entries: 26 2026-12-31 (0a881, remake; pictures + robot, NOT played;...; 27 2026-12-31 (remake, 763421bd base) New layered rock and w...; 28 2026-12-31 (remake, dev 522b7a7e base) Greenmaze outdoor...; 29 2026-12-31 (0a880, remake; pictures + robot, NOT played):...; 30 2026-12-31 (remake, dev aa62e3f9 base) Greenmaze outdoor...; 31 2026-12-31 (remake, dev 3063bebe base) Level approaches t...; 32 2026-12-31 (remake, dev 825977e4 base) Outdoor one-level...; 33 2026-12-31 (0a879, remake; pictures + way_check + robot,...
 - 2. Environment and working rules (do not ask the user again): lines 971-990
 - 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 991-1317
 - 4. Tool cheat sheet (all local, none contain ROM data): lines 1318-1422
@@ -23,7 +23,7 @@ runtime). `lordmir/landstalker_disasm` = documentation only (labels), `lordmir/l
 Details/evidence for every item below: [DEBUGGING.md](DEBUGGING.md) (chronological log, sections referenced as "DBG §").
 
 ## 1. Status (update this block every session)
-- **2026-12-31 (0a881, remake; pictures + robot, NOT played): all scenes after Zak's flight laid beside the original (weight of people, led walks, knights of 711 back, Zak, duke), hurt dog, bridge and niche wall of 486, ways in cut out of the land instead of arches (27).**
+- **2026-12-31 (0a881, remake; pictures + robot, NOT played; models OK by the user): all scenes from the lighthouse to the credits laid beside the original (weight of people, led walks, knights of 711 back, Zak, duke, Pockets 281, end 111 to 113), hurt dog, bridge and niche wall of 486, ways in cut out of the rock instead of arches (27 + 148).**
 - **2026-12-31 (remake, 763421bd base)** New layered rock and worn ground in 574 to 591 and 645. Local models. User review open.
 - **2026-12-31 (remake, dev 522b7a7e base)** Greenmaze outdoor firs seated and blocked. All 7,739 checked, cave approaches excluded.
 - **2026-12-31 (0a880, remake; pictures + robot, NOT played): tunnels under the Greenmaze (574 .. 591) and 645 built anew as drawn: no arches, walls only where the original has them, waterfall and water of 583, own painted rock (his verdict open).**
