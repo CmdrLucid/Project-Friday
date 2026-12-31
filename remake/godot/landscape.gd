@@ -358,11 +358,11 @@ void fragment() {
 		vec3 stone = vec3(0.0);
 		vec3 rn = vec3(0.0);
 		if (k.x > 0.0) {
-			stone += k.x * mix(textureGrad(rock, p.zy * f / s, dx.zy * f / s, dy.zy * f / s).rgb, textureGrad(rock, p.zy * f / 610.0, dx.zy * f / 610.0, dy.zy * f / 610.0).rgb, 0.15);
+			stone += k.x * mix(textureGrad(rock, p.zy * f / s, dx.zy * f / s, dy.zy * f / s).rgb, textureGrad(rock, p.zy * f / 610.0, dx.zy * f / 610.0, dy.zy * f / 610.0).rgb, 0.45);
 			rn += k.x * textureGrad(rock_n, p.zy * f / s, dx.zy * f / s, dy.zy * f / s).xyz;
 		}
 		if (k.z > 0.0) {
-			stone += k.z * mix(textureGrad(rock, p.xy * f / s, dx.xy * f / s, dy.xy * f / s).rgb, textureGrad(rock, p.xy * f / 610.0, dx.xy * f / 610.0, dy.xy * f / 610.0).rgb, 0.15);
+			stone += k.z * mix(textureGrad(rock, p.xy * f / s, dx.xy * f / s, dy.xy * f / s).rgb, textureGrad(rock, p.xy * f / 610.0, dx.xy * f / 610.0, dy.xy * f / 610.0).rgb, 0.45);
 			rn += k.z * textureGrad(rock_n, p.xy * f / s, dx.xy * f / s, dy.xy * f / s).xyz;
 		}
 		if (k.y > 0.0) {
@@ -596,11 +596,7 @@ func shift(room: int) -> Vector3:      # where another room lies, seen from this
 	var r: Array = info.rooms[str(room)]
 	return Vector3(r[0], r[1], r[2]) - off
 
-const TerrainPaint := preload("res://terrain_paint.gd")
 func _tex(file: String, linear := false) -> Texture2D:
-	if TerrainPaint.OUTSIDE.has(file):
-		var painted := TerrainPaint.picture(g.assets_base, TerrainPaint.OUTSIDE[file])
-		if painted != null: return painted
 	if not textures.has(file):
 		var img := Image.load_from_file(g.assets_base.path_join("outdoor_ground/" + file))
 		if img == null: return null

@@ -206,6 +206,7 @@ float web(vec2 q) {      // the net of light the water throws on the rock
 }
 uniform float plain = 0.0;       // plaster and timber: one colour with stains
 uniform float lit = 1.0;         // a dark room before the Lantern (areas/labyrinth.gd)
+uniform float wide_mix = 0.55;
 uniform float vivid = 0.0;       // the rock keeps the colours of its picture (labyrinth)
 uniform vec3 moss_c = vec3(0.085, 0.165, 0.050);
 vec3 rock_at(vec3 p, vec3 n, out vec3 bump, out float wet) {
@@ -246,7 +247,7 @@ vec3 rock_at(vec3 p, vec3 n, out vec3 bump, out float wet) {
 	vec3 c = texture(crag, p.zy * f / s).rgb * k.x + texture(crag, p.xy * f / s).rgb * k.z + texture(crag, p.xz / s).rgb * k.y;
 	bump = texture(crag_n, p.zy * f / s).xyz * k.x + texture(crag_n, p.xy * f / s).xyz * k.z + texture(crag_n, p.xz / s).xyz * k.y;
 	vec3 wide = texture(crag, p.zy * f / 370.0 + 0.31).rgb * k.x + texture(crag, p.xy * f / 370.0 + 0.17).rgb * k.z + c * k.y;      // no pattern of equal stones on the great walls
-	c = mix(c, wide, 0.18 * (1.0 - 0.45 * vivid));
+	c = mix(c, wide, wide_mix * (1.0 - 0.45 * vivid));
 	bump = mix(bump, vec3(0.5, 0.5, 1.0), 0.25);
 	float grey = dot(c, vec3(0.33, 0.45, 0.22));
 	float side = p.x + p.z;
@@ -736,12 +737,6 @@ static func _noise() -> ImageTexture:
 	return soft
 static var pictures := {}
 const TerrainPaint := preload("res://terrain_paint.gd")
-func _crag(file: String, normal: bool) -> Texture2D:
-	if TerrainPaint.WALLS.has(file):
-		var painted := TerrainPaint.picture(g.assets_base, "cliff_n" if normal else TerrainPaint.WALLS[file])
-		if painted != null: return painted
-	return _tex(file + ("_n.png" if normal else ".png"), normal)
-
 func _tex(file: String, linear := false) -> Texture2D:
 	if not pictures.has(file):
 		var img := Image.load_from_file(g.assets_base.path_join(file))
@@ -797,7 +792,17 @@ func _paint(code: String) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = programs[code]
 	var stone: String = look.get("crag", "cave_kit/cave_crag")
-	for q in [["crag", _crag(stone, false)], ["crag_n", _crag(stone, true)], ["soft_noise", _noise()], ["lake", info.lake], ["origin", Vector3(g.ORIGIN.x, g.FLOOR, g.ORIGIN.y)]]: m.set_shader_parameter(q[0], q[1])
+	var colour: Texture2D
+	var relief: Texture2D
+	if g.data.get("area", "") != "labyrinth" and TerrainPaint.WALLS.has(stone):
+		colour = TerrainPaint.picture(g.assets_base, TerrainPaint.WALLS[stone])
+		relief = TerrainPaint.picture(g.assets_base, "cave_n")
+	if colour == null or relief == null:
+		colour = _tex(stone + ".png")
+		relief = _tex(stone + "_n.png", true)
+	else:
+		m.set_shader_parameter("wide_mix", 0.18)
+	for q in [["crag", colour], ["crag_n", relief], ["soft_noise", _noise()], ["lake", info.lake], ["origin", Vector3(g.ORIGIN.x, g.FLOOR, g.ORIGIN.y)]]: m.set_shader_parameter(q[0], q[1])
 	for q in ["up_c", "tint"]:
 		if look.has(q): m.set_shader_parameter(q, _v(look[q]))
 	if look.get("dry", 0) != 0: m.set_shader_parameter("arid", 1.0)

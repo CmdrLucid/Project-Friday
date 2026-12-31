@@ -3,7 +3,7 @@
 **Contents of INDEX.md** (line numbers; read a part with `sed -n 'A,Bp' docs/INDEX.md | cut -c1-800`)
 
 - 1. Status (update this block every session): lines 25-972
-  - newest status entries: 26 2026-12-31 (remake) Layered rock and worn paths extended...; 27 2026-12-31 (0a882, remake; robot + pictures, NOT played):...; 28 2026-12-31 (0a881, remake; pictures + robot, NOT played;...; 29 2026-12-31 (remake, 763421bd base) New layered rock and w...; 30 2026-12-31 (remake, dev 522b7a7e base) Greenmaze outdoor...; 31 2026-12-31 (0a880, remake; pictures + robot, NOT played):...; 32 2026-12-31 (remake, dev aa62e3f9 base) Greenmaze outdoor...; 33 2026-12-31 (remake, dev 3063bebe base) Level approaches t...
+  - newest status entries: 26 2026-12-31 (remake) User reviewed the 15 views. Original...; 27 2026-12-31 (0a882, remake; robot + pictures, NOT played):...; 28 2026-12-31 (0a881, remake; pictures + robot, NOT played;...; 29 2026-12-31 (remake, 763421bd base) New layered rock and w...; 30 2026-12-31 (remake, dev 522b7a7e base) Greenmaze outdoor...; 31 2026-12-31 (0a880, remake; pictures + robot, NOT played):...; 32 2026-12-31 (remake, dev aa62e3f9 base) Greenmaze outdoor...; 33 2026-12-31 (remake, dev 3063bebe base) Level approaches t...
 - 2. Environment and working rules (do not ask the user again): lines 973-992
 - 3. Bug catalog (symptom -> root cause -> fix). All fixes are applie...: lines 993-1320
 - 4. Tool cheat sheet (all local, none contain ROM data): lines 1321-1425
@@ -23,7 +23,7 @@ runtime). `lordmir/landstalker_disasm` = documentation only (labels), `lordmir/l
 Details/evidence for every item below: [DEBUGGING.md](DEBUGGING.md) (chronological log, sections referenced as "DBG §").
 
 ## 1. Status (update this block every session)
-- **2026-12-31 (remake)** Layered rock and worn paths extended to other caves and outdoor areas. Compared 15 views and ran six short robot tests. User judgement pending on this set.
+- **2026-12-31 (remake)** User reviewed the 15 views. Original outdoor ground, cliffs and King Nole’s labyrinth restored. Other interiors retain the painted surfaces. See DEBUGGING for comparisons.
 - **2026-12-31 (0a882, remake; robot + pictures, NOT played):** all bosses laid beside the original and corrected: Zak throws his axe and dives, the duke guards and charges, Ifrit / Nole / Gola answer every blow, Spinner unhurt while he strikes, Miro waits and whirls; robot job `tough`.
 - **2026-12-31 (0a881, remake; pictures + robot, NOT played; models OK by the user): all scenes from the lighthouse to the credits laid beside the original (weight of people, led walks, knights of 711 back, Zak, duke, Pockets 281, end 111 to 113), hurt dog, bridge and niche wall of 486, ways in cut out of the rock instead of arches (27 + 148).**
 - **2026-12-31 (remake, 763421bd base)** New layered rock and worn ground in 574 to 591 and 645. Local models. User feedback was "viel besser".

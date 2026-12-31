@@ -159,7 +159,7 @@ FILES += ['greenmaze_things/Maze_%s.glb' % f for f in ('Cave', 'Fall', 'Hollow',
 FILES += ['swamp_things/Cliff_Way.glb']      # 148: the way into the cave without a built arch, seen by the user while it was built (2026-12-31)
 # Shared terrain paint is separate from cached room geometry (recipes/terrain_paint.py).
 FILES += ['terrain_paint/%s.png' % name for name in (
-    'cliff', 'cliff_n', 'trail', 'mine', 'lava', 'rust', 'cave', 'lab', 'ember', 'kaz',
+    'cave_n', 'mine', 'lava', 'rust', 'cave', 'kaz',
     'ledge', 'ledge_n', 'blue', 'ochre', 'brick_red', 'pale', 'earth', 'earth_n', 'rose',
     'clay', 'marl', 'well', 'flags', 'flags_n')]
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'MassanTerrain')

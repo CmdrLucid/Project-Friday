@@ -1802,7 +1802,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
-- **2026-12-31 (remake, after fbdb8354)** Shared terrain paint installed locally and in game_models. Compared 15 pairs, ran six short robot tests and checked the 370 to 377 round trip with graphics. User review of the extension is open.
+- **2026-12-31 (remake, after d7377408)** User liked the cave interiors and asked for the previous outdoors and King Nole’s labyrinth. Restored both locally. Verified in Godot at the forest sign, labyrinth entrance, blue and hot rooms and Kazalt. User reviewed pictures, no play report.
 - **2026-12-31 (remake, dev 763421bd base)** Greenmaze cave rock and floor revised. The user said "viel besser". Refresh the packaged ost_rooms for the next release.
 - **2026-12-31 (remake, dev 522b7a7e base)** Greenmaze firs centred on final heights. Closed 103 passable trunks. All 7,739 fir checks and 1,659 step checks passed. Robot passed lanes in 560 and 567. Caves and their approaches excluded.
 - **2026-12-31 (remake, dev aa62e3f9 base)** Greenmaze now included in the terrace and jump lists. Separate maze path paint. Openings protected. See LAND.md. Robot jumped the steps in 560, 563 and 571, user review pending.
@@ -2061,7 +2061,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 - **Outdoor paths (2026-12-31)** Leave the corners as they are for the user to see. No change to terrain heights or movement.
 -571. **Remake combat (0a878)** Play against the red mummies in 387 and the mimics in 329 and 383. Check breaking holds with a sidestep and the pressure of groups.
 - **Remake art (2026-12-20, dev 3a60c6db base, 0a750).** Review `~/.landstalker_remake/assets/massan_child/Gehen.gif` and `Groesse.png` with the user before starting another model. The two adult female colours are sufficient. Keep editor playtesting separate.
--573. **Cave and outdoor paint (2026-12-31, after fbdb8354)** Review the other areas in `~/Project-Friday-Test/lktest/stein31/vergleich.html`. Keep the Greenmaze caves as reference.
+-573. **Terrain decision (2026-12-31, after d7377408)** Keep the original island terrain and labyrinth on future builds. The 15 pairs in `~/Project-Friday-Test/lktest/stein31/vergleich.html` show the retained versions under Jetzt.
 -572. **NEXT remake (0a879): his walk through the Greenmaze** (560 and 567 above all: how the narrow ways feel).
 -569. **NEXT remake (0a876): the user looks at ladders and vines in motion** (any ladder up and down, vine e.g. room 576).
 -568. **NEXT remake (0a875): the user plays from Mir's tower back to the castle, through the dungeon and up the tower.** To look at: guards, trap door, ball over the three, knights, hole of the tower, Zak and Lara. Then: Miro's way off in 758.

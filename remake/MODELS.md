@@ -890,9 +890,9 @@ User: 'Du muesstest dich ja schon ziemlich genau ans Original halten'. All nine 
 
 - The user called this pass "viel besser". Moving its paint functions to `lib/painted_stone.py` left all six rebuilt files for 583 byte-identical.
 
-## Shared cave and outdoor textures (2026-12-31, `remake/recipes/terrain_paint.py`)
-- The Greenmaze shelves and worn ground are the reference. Outdoor cliffs and paths (503, 468, 515), mine (231), thieves (190), well (281), labyrinth (370), Nole (149) and other caves use local palettes. Use `tools/build_asset.py terrain_paint` from remake to make 24 colour and normal images. The game loads them from `terrain_paint/` on top of existing room models. See `godot/terrain_paint.gd` for the names and variants.
-- Compare the 15 pairs in `~/Project-Friday-Test/lktest/stein31/vergleich.html`. The user has yet to judge this wider set.
+## Shared cave textures (2026-12-31, `remake/recipes/terrain_paint.py`)
+- The Greenmaze shelves and worn ground are the reference. The mine (231), thieves (190), well (281), King Nole’s cave (149), Kazalt (737) and other caves keep local palettes. Use `tools/build_asset.py terrain_paint` from remake to make 20 colour and normal images. See `godot/terrain_paint.gd` for the names and variants.
+- User decision after reviewing the comparison on 2026-12-31. Keep the original outdoor paths and cliffs (especially forest 515) and King Nole’s labyrinth, including the entrance in 362 and the hot rooms. The labyrinth entrance shares the Kazalt palette. Keep Kazalt itself painted. See `~/Project-Friday-Test/lktest/stein31/vergleich.html`.
 
 ## Passages of the Greenmaze (2026-12-23)
 - MEASURED on the height map + data/plants.json: rooms 560..571 have many passages exactly ONE cell wide between two trees (gap counts 1 cell 167, 2 cells 71). Trees block their CELL only, the model's size does not matter.

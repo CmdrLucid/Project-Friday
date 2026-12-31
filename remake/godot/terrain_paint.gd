@@ -1,26 +1,25 @@
 extends RefCounted
-# Shared painted terrain for rooms with embedded materials and for landscape shaders.
+# Indoor terrain for embedded materials and the cave shaders.
 # The scene cache, including older rooms, keeps the original meshes and material names.
 const WALLS := {
 	"cave_kit/cave_crag": "cave", "cave_kit/cave_crag_mine": "mine", "cave_kit/cave_crag_lava": "lava",
-	"labyrinth_things/lab_rock": "lab", "labyrinth_things/lab_rock_hot": "ember", "labyrinth_things/lab_rock_kaz": "kaz",
+	"labyrinth_things/lab_rock_kaz": "kaz",
 }
-const OUTSIDE := {"route_rock.png": "cliff", "route_rock_n.png": "cliff_n", "town_dirt.png": "trail"}
 
 # Colour, relief, optional tint for a local palette. The mine also applies its own green in dungeon.gd.
 const SURFACES := {
-	"cave_bare_0": ["cave", "cliff_n"], "cave_bare_1": ["cave", "cliff_n", Color(.94, .94, .92)],
-	"cave_bare_2": ["cave", "cliff_n", Color(1.05, 1.08, 1.04)], "cave_bare_3": ["cave", "cliff_n", Color(.91, 1.04, .91)],
+	"cave_bare_0": ["cave", "cave_n"], "cave_bare_1": ["cave", "cave_n", Color(.94, .94, .92)],
+	"cave_bare_2": ["cave", "cave_n", Color(1.05, 1.08, 1.04)], "cave_bare_3": ["cave", "cave_n", Color(.91, 1.04, .91)],
 	"cave_crag": ["ledge", "ledge_n"], "cave_plates": ["flags", "flags_n"],
 	"cave_crag_dry": ["ochre", "ledge_n"], "cave_crag_hot": ["brick_red", "ledge_n"],
 	"mine_earth": ["earth", "earth_n"], "mine_earth_hot": ["rose", "earth_n"],
-	"lab_rock": ["lab", "cliff_n"], "lab_rock_hot": ["ember", "cliff_n"], "lab_rock_kaz": ["kaz", "cliff_n"],
+	"lab_rock_kaz": ["kaz", "cave_n"],
 	"kaz_earth": ["earth", "earth_n", Color(.90, .98, .81)],
 	"nole_floor": ["marl", "earth_n"], "nole_block": ["pale", "ledge_n"],
-	"nole_wall": ["rust", "cliff_n"], "nole_earth": ["clay", "earth_n"],
-	"th_wall": ["rust", "cliff_n"], "th_floor": ["marl", "earth_n", Color(.68, .71, .99)],
+	"nole_wall": ["rust", "cave_n"], "nole_earth": ["clay", "earth_n"],
+	"th_wall": ["rust", "cave_n"], "th_floor": ["marl", "earth_n", Color(.68, .71, .99)],
 	"th_block": ["pale", "ledge_n", Color(.76, .76, 1.18)], "th_earth": ["clay", "earth_n", Color(.5, 1.12, .74)],
-	"cave_moss": ["rust", "cliff_n", Color(.75, .88, .85)], "cave_red": ["lava", "cliff_n", Color(1.18, 1.25, 1.5)],
+	"cave_moss": ["rust", "cave_n", Color(.75, .88, .85)], "cave_red": ["lava", "cave_n", Color(1.18, 1.25, 1.5)],
 	"ground_grey": ["marl", "earth_n"], "bank_grey": ["ochre", "ledge_n"],
 	"ground_red": ["rose", "earth_n", Color(1.09, 1, .8)], "bank_red": ["brick_red", "ledge_n"],
 }
@@ -41,6 +40,8 @@ static func picture(base: String, key: String) -> Texture2D:
 	return textures[path]
 
 static func dress(meshes: Array, base: String, area: String) -> void:
+	# Even the entrance in 362 keeps its original rock and earth. It shares names with Kazalt.
+	if area == "labyrinth": return
 	for m: MeshInstance3D in meshes:
 		if m.mesh == null: continue
 		for i in m.mesh.get_surface_count():

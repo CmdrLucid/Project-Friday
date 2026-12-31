@@ -29,21 +29,18 @@ def rock(name, kind, base, shade, edge, vein=None, normal=False):
     r = crag(kind)
     c = lay(np.array(base), 1 - K.smooth(r["h"], .2, 3.45), shade)
     if vein:
-        # Keep the coloured veins in Nole's labyrinth, with quieter transitions.
+        # Keep the green veins of Kazalt.
         colour = K.smooth(noise(21, 82) + .4 * noise(6, 83), -.3, .72)
         c = lay(c, .72 * colour, vein)
     c = lay(c, r["moss"], edge)
     paint(name, c * r["light"][..., None], r["h"] * .62 if normal else None)
 
 
-# Wide strata in natural cliffs and back walls. Smaller breaks at the sides of paths.
-rock("cliff", "M", (188, 143, 85), (110, 75, 43), (215, 173, 105), normal=True)
-rock("cave", "M", (68, 91, 83), (34, 49, 48), (93, 123, 75))
+# Wide strata in cave walls. Smaller breaks at the sides of paths.
+rock("cave", "M", (68, 91, 83), (34, 49, 48), (93, 123, 75), normal=True)
 rock("mine", "M", (32, 75, 55), (10, 39, 38), (103, 114, 55))
 rock("lava", "M", (111, 40, 26), (60, 16, 20), (168, 89, 46))
 rock("rust", "M", (101, 73, 54), (54, 35, 29), (110, 123, 55))
-rock("lab", "M", (25, 82, 154), (11, 33, 86), (71, 139, 214), (89, 44, 177))
-rock("ember", "M", (156, 56, 32), (78, 28, 27), (235, 137, 65), (164, 71, 33))
 rock("kaz", "M", (107, 108, 57), (49, 68, 40), (157, 167, 95), (80, 105, 61))
 rock("ledge", "F", (75, 97, 88), (36, 58, 59), (80, 119, 68), normal=True)
 rock("blue", "F", (47, 66, 87), (27, 38, 58), (61, 93, 94))
@@ -62,13 +59,6 @@ for name, base, fleck in [
     c = lay(c, .5 * crack, np.array(base) * .5)
     c = lay(c, .56 * chip, fleck)
     paint(name, c, .19 * chip - .14 * crack + .1 * fine if name == "earth" else None)
-
-# The outdoor paths are softer, swept earth. Leave the cliff edge and path width to landscape.gd.
-sweep = K.smooth(noise(11, 214) + .3 * noise(4, 215), .15, .95)
-c = (1 + .68 * (dust - 1) + .035 * sweep)[..., None] * (187, 126, 67)
-c = lay(c, .46 * chip, (233, 182, 111))
-c = lay(c, .42 * chip * (noise(13, 216) < -.15), (114, 70, 38))
-paint("trail", c)
 
 # The shrines retain their separate flags and mossy seams. Let some joints wear away.
 d, tone = cells2((x + 2.1 * noise(13, 91)) % K.S, (y + 1.8 * noise(9, 92)) % K.S, K.S, 23, 93)

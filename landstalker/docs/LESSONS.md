@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1258
-  - 954 entries, newest at the END; the last 12: 1245 (2026-12-31, remake) Sample trunk height after...; 1247 (2026-12-31, remake) The UV offsets of nolekit....; 1248 (2026-12-31, remake) "The scene ran to the end"...; 1249 (2026-12-31, remake) The height of a fir in the...; 1250 (2026-12-31, remake) A shape taken over from th...; 1251 (2026-12-31, remake) The land takes a model for...; 1252 (2026-12-31, remake) A rule for "all caves" was...; 1253 (2026-12-31, remake) A scene written by hand ("...; 1254 (2026-12-31, remake) A hole that gets dark in t...; 1255 (2026-12-31) LANDSTALKER_POKE only ADDS bits un...; 1256 2026-12-31 (bosses): the _B entry of an EnemyAI...; 1257 (2026-12-31, remake) A still of room 370 missed...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1259
+  - 955 entries, newest at the END; the last 12: 1247 (2026-12-31, remake) The UV offsets of nolekit....; 1248 (2026-12-31, remake) "The scene ran to the end"...; 1249 (2026-12-31, remake) The height of a fir in the...; 1250 (2026-12-31, remake) A shape taken over from th...; 1251 (2026-12-31, remake) The land takes a model for...; 1252 (2026-12-31, remake) A rule for "all caves" was...; 1253 (2026-12-31, remake) A scene written by hand ("...; 1254 (2026-12-31, remake) A hole that gets dark in t...; 1255 (2026-12-31) LANDSTALKER_POKE only ADDS bits un...; 1256 2026-12-31 (bosses): the _B entry of an EnemyAI...; 1257 (2026-12-31, remake) A still of room 370 missed...; 1258 (2026-12-31) Labyrinth room 362 and Kazalt use...
 
 <!-- /TOC -->
 
@@ -1255,3 +1255,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-31) LANDSTALKER_POKE only ADDS bits unless the and mask follows (`frame:addr:bits:0`): a boss could not be weakened. An input script must be in order of time. A boss scene in the original: scene_orig.py STRONG=1 and RAW with his health.
 - **2026-12-31 (bosses):** the `_B` entry of an EnemyAI runs after every blow the enemy TOOK: with bosses it is their answer (Zak dives, Ifrit melts, Nole becomes light, Gola goes up) and was missing everywhere.  The number in BehaviourLUTIndex is half of a move ($1A = a run twice as fast, no leap; $07 = stands 60 passes): decode it with `dungeon_room.program(n)` before naming the move.  Robot tests with `god` never show an attack (enemies do not strike a protected Nigel): use `tough`.  LANDSTALKER_POKE is cut at 255 letters, without a word.
 - (2026-12-31, remake) A still of room 370 missed a material freed during the switch to 377. Reuse matching room materials across loads. Walk both ways with graphics and check the log for a null material as well as script errors.
+- (2026-12-31) Labyrinth room 362 and Kazalt use the same material names. Check the room area when painting both embedded surfaces and the surrounding cavern. Preserve the old large-scale mix for original rock.
