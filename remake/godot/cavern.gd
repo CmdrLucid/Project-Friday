@@ -490,6 +490,7 @@ func _stone_of_floor() -> Array:         # [top, side] of the floor of this room
 	var top: Material = null
 	var side: Material = null
 	var spare: Material = null
+	if floor_ != null and g.data.get("area", "") == "mine": g._green_blocks(floor_)
 	if floor_ != null:
 		for m: MeshInstance3D in floor_.find_children("*", "MeshInstance3D", true, false):
 			for i in m.mesh.get_surface_count():
@@ -509,6 +510,7 @@ func _stone_beside(ns: bool, u: float, line: float, z: float) -> Array:      # [
 	var block: Material = null
 	var floor_: Node3D = g._model(g.assets_base, {"file": "%s/Dun%d_Floor.glb" % [preload("res://areas.gd").folder(int(g.number)), preload("res://areas.gd").form(int(g.number))]})
 	if floor_ == null: return found
+	if g.data.get("area", "") == "mine": g._green_blocks(floor_)
 	for m: MeshInstance3D in floor_.find_children("*", "MeshInstance3D", true, false):
 		var rel := Transform3D.IDENTITY
 		var k: Node = m

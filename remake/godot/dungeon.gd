@@ -141,6 +141,18 @@ func _meshes(n: Node) -> Array:
 	if n is MeshInstance3D: l.append(n)
 	return l
 
+# the sides of the blocks of the mines: olive and dark green as drawn (72,72,36 / 0,72,36 / 0,36,36), they were brown grey (2026-12-31); the hot rooms have their own red
+const BLOCK_GREEN := Color(0.62, 0.74, 0.46)
+func _green_blocks(n: Node3D) -> void:
+	for m in _meshes(n):
+		for i in m.mesh.get_surface_count():
+			var was: Material = m.mesh.surface_get_material(i)
+			if was == null or not was.resource_name in ["cave_crag_dry", "cave_bare_4_dry", "cave_bare_5_dry"]: continue
+			var now: Material = m.get_active_material(i)
+			if not now is BaseMaterial3D: continue
+			var own: BaseMaterial3D = now.duplicate()
+			own.albedo_color = now.albedo_color * (BLOCK_GREEN if was.resource_name == "cave_crag_dry" else BLOCK_GREEN.lerp(Color(1.0, 1.0, 0.85), 0.55))
+			m.set_surface_override_material(i, own)
 func _as_drawn() -> bool:                 # caves and dungeons built as in the original (2026-12-30): also Tibor and the tunnels of Helga, which have no cave round them
 	if data.get("area", "") == "tibor": return not data.has("tree")
 	return cave != null and not cave.keeps(number, assets_base) and int(Cavern._book(Cavern.file_of(number, assets_base)).get("dark", 0)) == 1
@@ -157,6 +169,7 @@ func _build_training() -> Array:
 			continue
 		n.position = _at(0, 0, 0)
 		world.add_child(n)
+		if part == "Floor" and data.get("area", "") == "mine": _green_blocks(n)
 		if part == "Floor" and data.get("area", "") == "tibor" and data.style == "cave": preload("res://holes.gd").tongues(self, n)
 		if part == "Floor":
 			if cave != null and not cave.keeps(number, assets_base):
