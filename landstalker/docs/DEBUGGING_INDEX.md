@@ -397,3 +397,4 @@
 - L3096: 2026-12-31 Ryuma path approach (remake, dev 3063bebe base)
 - L3100: 2026-12-31 Greenmaze outdoor steps (remake, dev aa62e3f9 base)
 - L3104: 2026-12-31 Greenmaze firs (remake, dev 522b7a7e base)
+- L3108: 2026-12-31 Greenmaze cave rock and floor (remake, dev 763421bd base)

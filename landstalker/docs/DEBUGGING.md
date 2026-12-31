@@ -3104,3 +3104,11 @@ check_steps.gd tested 1659 rises including 387 Greenmaze rises, no failures or f
 ## 2026-12-31 Greenmaze firs (remake, dev 522b7a7e base)
 
 Some firs sank into banks shaped after planting. Soft overrides opened 103 occupied cells. The island loader now centres existing trees in protected forest rows outside the cave buffer and adjusts their heights. Route closes these cells before bush checks. check_firs.gd verified 7,739 positions and collisions. Robot reached (6.5,15.5) from (6.5,17.5) in 560 and (14.5,12.5) from (11.5,12.5) in 567.
+
+## 2026-12-31 Greenmaze cave rock and floor (remake, dev 763421bd base)
+
+The user found the rounded pattern in 0a880 unconvincing as rock and the previous fine chips too realistic. In remake/recipes/areas/ost.py the new relief combines overlapping tilted planes with smaller fractures. Upper slopes carry patches of moss. The tread has intermittent cracks and scattered chips. Its coordinates continue over the rounded lip to remove the stripe at the edge. Side faces meet along a vertical corner. The room data and movement code did not change.
+
+Local Blender builds of 574 through 591 and 645. All 91 GLBs matched the previous filenames, material names and triangle counts. Embedded image differences were limited to wall, face, side and floor colour and normals. Copied the verified models to the local ost_rooms, with backups in ~/Project-Friday-Test/lktest/fels31/vorher. The distributable room pack awaits the next refresh. Five before/after pairs at 1280 x 800 in fels31/vergleich.html (576, 583, 645). The left wall sample in 583 at the upper stairs changed from 60/78/23 to 55/67/32. The olive is slightly darker and less saturated. A few dark marks remain at the tips of the rounded lips.
+
+A short Godot robot run (roam 180, seed 7) starting in each of the 19 rooms exited normally, no script errors or missing models. Same NO GROUND after 590 outside in 562 at (25.0, 14.6, 45) as in tunnel31/bilder/lauf_590.log. Pre-existing tangent errors when loading the hero and resource warnings at shutdown. No user playtest of this pass yet.

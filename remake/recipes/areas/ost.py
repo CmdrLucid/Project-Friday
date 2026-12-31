@@ -9,11 +9,10 @@ from mathutils import Matrix, Vector as V3
 import cavekit as C, nolekit as K, thieveskit as TK, gameprop as G
 from homeprops import Piece
 from joinery import own, plain
-from groundkit import tilenoise
 from crags import cells2
 Rz = lambda a: Matrix.Rotation(a, 4, "Z"); RIM = 11.0; TONGUE = 32.0; S = K.S
 # measured in the pictures of the original (583): back wall 36,72,36 44 %, 36,36,0 27 %, 144,144,0 22 %, a few light grains; a little lighter here because the light of the game takes some away
-GREEN = dict(wall=(66, 90, 48), deep=(50, 62, 34), tuft=(122, 126, 50), spark=(170, 168, 96), floor=(92, 69, 18), grain=(130, 122, 30), pit=(58, 46, 10), face=(116, 82, 24), streak=(134, 104, 42), gap=(82, 64, 28), side=(44, 62, 32), side2=(70, 58, 20))
+GREEN = dict(wall=(77, 88, 69), deep=(43, 51, 35), tuft=(130, 141, 54), spark=(170, 168, 96), floor=(103, 78, 38), grain=(151, 123, 69), pit=(58, 46, 10), face=(115, 82, 41), streak=(142, 113, 62), gap=(82, 64, 28), side=(44, 62, 32), side2=(70, 58, 20))
 RED = dict(wall=(66, 40, 40), deep=(38, 24, 24), tuft=(96, 122, 84), spark=(190, 204, 180), floor=(100, 100, 100), grain=(134, 134, 132), pit=(72, 72, 72), face=(90, 62, 58), streak=(128, 110, 102), gap=(38, 30, 30), side=(56, 40, 40), side2=(78, 54, 50))
 def build(g):
     global ROOM, D, H, SAVE, EDGES, RECTS, COL, TAG, BARE, POOL, TOP
@@ -23,43 +22,100 @@ def build(g):
     floor(); seen = {}
     for r in D["drawn"]: seen[r[0]] = seen.get(r[0], 0) + 1; wall(r, r[0] + (str(seen[r[0]]) if seen[r[0]] > 1 else ""))
 
-# ---- stuffs
+# ---- painted stone
+def lay(c, m, col):
+    return c + (np.array(col) - c) * np.clip(m, 0, 1)[..., None]
+
+
 def floor_mat(P):
     def make():
-        X, Y, t = K.grid(); c = np.array(COL["floor"], float) * (1 + .10 * t(22, 201) + .08 * t(6, 202) + .06 * t(1.4, 203))[..., None]; a, w = cells2(X % S, Y % S, S, 1.7, 204); m = np.clip(a / .5, 0, 1);
-        m = K.blur(m * 1.0, .16); c = lay(c, .42 * m * (w > .86), COL["grain"]); c = lay(c, .40 * m * (w < .12), COL["pit"]); return G.material(TAG + "floor", c, .95, normal=1.1 * t(7, 202) + .22 * t(2, 203))
+        x, y, t = K.grid()
+        # Worn planes. Only short fragments of the seams survive under the dust.
+        d, w = cells2((x + 1.4 * t(9, 201)) % S, (y + 1.4 * t(10, 202)) % S, S, 21, 203)
+        crack = (1 - K.smooth(d, .015, .09)) * K.smooth(t(14, 204), .08, .68)
+        dust = 1 + .13 * t(24, 205) + .08 * t(7, 206) + .035 * t(2, 211) + .12 * (K.blur(w, .45) - .5)
+        c = lay(dust[..., None] * COL["floor"], .65 * crack, COL["pit"])
+        # Small groups of flat embedded chips leave the rest of the path clear.
+        a, b = cells2(x, y, S, 2.8, 207)
+        chip = K.blur(K.smooth(a, .12, .42) * (b > .73), .16) * K.smooth(t(11, 208), -.32, .55)
+        c = lay(c, chip * .58, COL["grain"])
+        return G.material(TAG + "floor", c, .95, normal=K.PX * (.22 * chip - .16 * crack + .11 * t(4, 209)))
     return own(P, TAG + "floor", make)
-lay = lambda c, m, col: c * (1 - np.clip(m, 0, 1)[..., None]) + np.array(col, float) * np.clip(m, 0, 1)[..., None]
+
+
+def outcrops(kind):
+    """Overlapping shelves of rock. Each has a tilted face, broken corners and a bevel.
+    Work in local windows with wrapped indices so the field repeats at the texture boundary."""
+    wall = kind == "M"
+    rng = np.random.default_rng(411 if wall else 451)
+    x, _, t = K.grid()
+    bend = 3.6 * t(31, 412) + .55 * t(9, 413)
+    shear = 2.4 * t(26, 414) + .46 * t(8, 415)
+    h = np.zeros_like(x)
+    tone = np.zeros_like(x)
+    nx, ny = (5, 7) if wall else (6, 10)
+    for j in range(ny):
+        for i in range(nx):
+            cx, cy = (np.array([i, j]) + rng.uniform(.10, .90, 2)) * S / (nx, ny)
+            rx, ry = rng.uniform(.56, 1.04, 2) * S / (nx, ny)
+            r = int((max(rx, ry) * 1.45 + 6) * K.PX)
+            ix = np.arange(-r, r) + round(cx * K.PX)
+            iy = np.arange(-r, r) + round(cy * K.PX)
+            box = np.ix_(iy % K.N, ix % K.N)
+            dx = (ix[None, :] + .5) / K.PX - cx + shear[box]
+            dy = (iy[:, None] + .5) / K.PX - cy + bend[box]
+            u = (dx + rng.uniform(-.45, .45) * dy) / rx
+            v = (dy - rng.uniform(-.16, .32) * dx) / ry
+            a, b = np.abs(u), np.abs(v)
+            cut = rng.uniform(1.13, 1.66) - a - b
+            rim = np.minimum(np.minimum(1 - a, 1 - b), cut)
+            plane = rng.uniform(2.9, 5.2) + rng.uniform(-1.3, 1.3) * u - rng.uniform(-.6, 1.4) * v
+            relief = np.minimum(plane, np.minimum(rim * 12, 1.55 + rim * 5.8))
+            tone[box] = np.where(relief > h[box], rng.uniform(-1, 1), tone[box])
+            h[box] = np.maximum(h[box], relief)
+    return K.blur(h, .35 if wall else .29), K.blur(tone, .35)
+
+
 _R = {}
-def facets(seed, size, long, tilt):
-    """broken rock: every place belongs to the nearest of many points and lies on a tilted plane of its own; the pieces are `long` times longer than wide and slant up to the right as drawn.  -> height in units (joins on all sides), number of the piece"""
-    r_ = np.random.default_rng(seed); N, PX = K.N, K.PX; X, Y, t = K.grid(); wx, wy = size * .30 * t(size * .9, seed) + size * .10 * t(size * .3, seed + 1), size * .30 * t(size * .9, seed + 2) + size * .10 * t(size * .3, seed + 3)
-    near = np.full((N, N), 1e9); H = np.zeros((N, N)); W = np.zeros((N, N)); n = round((S / size) ** 2 / long * 1.25); m = max(1, round(math.sqrt(n))); R = min(N // 2 - 1, int(size * long * 2.0 * PX))
-    for j in range(m):
-        for i in range(m):
-            x, y = (i + r_.uniform(.05, .95)) * N / m, (j + r_.uniform(.05, .95)) * N / m; an = math.pi / 4 + r_.normal(0, .25); gx, gy = r_.normal(0, tilt, 2); gy -= tilt * .35; q = r_.random(); ix, iy = np.arange(int(x) - R, int(x) + R), np.arange(int(y) - R, int(y) + R); I = np.ix_(iy % N, ix % N)
-            dx, dy = np.meshgrid((ix - x) / PX, (iy - y) / PX); dx, dy = dx + wx[I], dy + wy[I]; u, v = (dx * math.cos(an) + dy * math.sin(an)) / long, -dx * math.sin(an) + dy * math.cos(an); d = np.hypot(u, v); w = d < near[I]
-            for A, B in ((near, d), (H, (q - .5) * size * .22 + gx * dx + gy * dy), (W, np.full(d.shape, q))): o = A[I]; o[w] = B[w]; A[I] = o
-    return H, W
-def rank(v): o = np.empty(v.size); o[np.argsort(v, axis=None)] = np.linspace(0, 1, v.size); return o.reshape(v.shape)
-def crag(kind):      # "M" back wall: great lumps with hollows; "F" faces: smaller pieces, more slanting.  All of it ROUND and calm (user 2026-12-31 about a version with sharp chips and grains: 'fast zu realistisch fuer den Dioramastil')
+def crag(kind):
     if kind not in _R:
-        X, Y, t = K.grid(); k = kind == "F"; a, wa = facets(401 + 50 * k, 12.0 if k else 18.0, 1.8 if k else 1.4, .16); b, wb = facets(411 + 50 * k, 6.0 if k else 8.5, 1.8 if k else 1.4, .17)
-        big = K.blur(a, .75) + (.4 if k else .9) * t(24, 431); mid = K.blur(b, .42); H = big + .95 * mid + .12 * t(3, 432); _R[kind] = dict(H=H, big=big, mid=mid, wa=wa, wb=K.blur(wb, .30), wa_=K.blur(wa, .45), edge=np.clip(K.blur(np.abs(wb - K.blur(wb, .5)), .35) * 3.0, 0, 1), low=K.blur(H, 3.4) - H)
-        m = K.blur(big + .8 * mid, .9); _R[kind]["mesh"] = np.clip((m - np.percentile(m, 2)) / (np.percentile(m, 98) - np.percentile(m, 2)), 0, 1)
+        h, tone = outcrops(kind)
+        _, _, t = K.grid()
+        # A second, smaller set of breaks interrupts long smooth slopes.
+        fine = np.tile(np.roll(h[::2, ::2], (37, 173), axis=(0, 1)), (2, 2))
+        h = .83 * h + .24 * fine
+        up = (np.roll(h, 1, axis=0) - np.roll(h, -1, axis=0)) * (.5 * K.PX)
+        hollow = np.clip(K.blur(h, 3.8) - h, 0, 2.5)
+        # A soft painted edge on upward planes. Moss collects on shelves, away from deep cuts.
+        light = 1 + .135 * tone + .07 * t(18, 431) + .035 * t(4, 434) + .16 * np.clip(up, -.9, 1) - .16 * hollow
+        moss = K.smooth(1.05 * up + .67 * t(18, 432) + .35 * t(4, 433), .45, .90) * K.smooth(h, 1, 2.8)
+        _R[kind] = dict(mesh=np.clip(h / 5.7, 0, 1), h=h, light=light, moss=moss)
     return _R[kind]
-def dressed(name, kind, cols, shares):      # the colours of the drawing in the shares measured there, laid on as with a soft brush: dark in the hollows, light on what stands out
-    R = crag(kind); X, Y, t = K.grid(); k = kind == "F"; z = lambda v: (v - v.mean()) / v.std(); f = rank((.15 if k else .85) * t(19, 441) * 2 + .80 * z(R["wb"]) + .45 * z(R["wa_"]) + .30 * z(R["mid"]) + .22 * t(5, 442)); e = .20 if k else .15
-    xs = [0, shares[0] - e, shares[0] + e, shares[1] - e, shares[1] + e, 1]; C_ = [cols[0], cols[0], cols[1], cols[1], cols[2], cols[2]]; c = np.dstack([np.interp(f, xs, [q[i] for q in C_]) for i in range(3)])
-    c = 1.13 * c * (1.0 - .15 * np.clip(R["low"], -1.0, 2.0) - .30 * R["edge"] + .06 * t(9, 444) + .03 * t(1.6, 445))[..., None]; return G.material(name, np.clip(c, 0, 255), .95, normal=R["H"] * K.PX * .70)
-def wall_mat(P): return own(P, TAG + "wall", lambda: dressed(TAG + "wall", "M", (COL["deep"], COL["wall"], COL["tuft"]), (.26, .75)))
+
+
+def dressed(name, kind, base, shade, edge):
+    rock = crag(kind)
+    h = rock["h"]
+    c = lay(np.asarray(base, float), 1 - K.smooth(h, .15, 3.4), shade)
+    c = lay(c, rock["moss"], edge)
+    return G.material(name, c * rock["light"][..., None], .95, normal=h * K.PX * .60)
+
+
+def wall_mat(P):
+    return own(P, TAG + "wall", lambda: dressed(TAG + "wall", "M", COL["wall"], COL["deep"], COL["tuft"]))
+
+
 def face_mat(P, dark=False):
-    n = TAG + ("side" if dark else "face"); return own(P, n, lambda: dressed(n, "F", (COL["gap"], COL["side"], COL["side2"]) if dark else (COL["gap"], COL["face"], COL["streak"]), (.22, .84) if dark else (.26, .84)))
+    name = TAG + ("side" if dark else "face")
+    base, edge = ("side", "side2") if dark else ("face", "streak")
+    return own(P, name, lambda: dressed(name, "F", COL[base], COL["gap"], COL[edge]))
+
+
 def bulge(u, z, kind="M"): return float(crag(kind)["mesh"][int(z % S * K.PX) % K.N, int(u % S * K.PX) % K.N])      # how far the rock stands out there, 0 .. 1
 
 # ---- walls
 def wall(r, name):
-    side, line, a, b, tops, foots, kd = r; P = Piece("Dun%d_Wall%s" % (ROOM, name), ROOM + ord(side)); n = b - a; F = K.field()["mesh"]; slot = wall_mat(P) if kd == "M" else face_mat(P, kd == "D"); amp = 1.0; step = 1.6
+    side, line, a, b, tops, foots, kd = r; P = Piece("Dun%d_Wall%s" % (ROOM, name), ROOM + ord(side)); n = b - a; slot = wall_mat(P) if kd == "M" else face_mat(P, kd == "D"); amp = 1.0; step = 1.6
     M = Matrix.Translation((16 * a, -16 * line, 0)) if side == "N" else Matrix.Translation((16 * line, -16 * b, 0)) @ Rz(math.pi / 2)
     if side == "W": tops, foots = tops[::-1], foots[::-1]
     base = 16 * a + (7 if side == "N" else 61) + 5 * line; at = lambda u, z: 4.6 * bulge(u, z) if kd == "M" else 2.4 * bulge(u, z, "F"); mid = [8 + 16 * i for i in range(n)]
@@ -81,11 +137,19 @@ def wall(r, name):
 # ---- floor
 def upright(P, M, n, z0, z1, slot, u0, hang):
     """a face from z1 down to z0; hang = nothing below it: its lower edge is broken rock"""
-    F = K.field()["mesh"]; m = max(2, round(n / 2.0)); k = max(2, round((z1 - z0) / 2.0)); rows = []; uv = []
+    m = max(2, round(n / 2.0)); k = max(2, round((z1 - z0) / 2.0)); rows = []; uv = []
     for j in range(k + 1):
         row = []; q = []
         for i in range(m + 1):
-            x = n * i / m; z = z0 + (z1 - z0) * j / k; low = (.7 * math.sin((u0 + x) * .21) + .5 * math.sin((u0 + x) * .57 + 1)) * (1 - j / k) if hang else 0; e = min(1.0, .2 + x / 4, .2 + (n - x) / 4, (z1 - z) / 4); y = -2.6 * bulge(u0 + x, z, "F") * e + (2.5 * (1 - j / k) ** 2 if hang else 0); row.append(M @ V3((x, y, z + low))); q.append(((u0 + x) / S, z / S))
+            x = n * i / m
+            z = z0 + (z1 - z0) * j / k
+            # Adjacent faces share a vertical corner, even at the undercut of a hanging slab.
+            edge = min(1.0, x / 4, (n - x) / 4)
+            depth = (1 - j / k) if hang else 0
+            low = (.7 * math.sin((u0 + x) * .21) + .5 * math.sin((u0 + x) * .57 + 1)) * depth
+            y = -2.6 * bulge(u0 + x, z, "F") * min(1, (z1 - z) / 4) + 2.5 * depth ** 2
+            row.append(M @ V3((x, y * edge, z + low * edge)))
+            q.append(((u0 + x) / S, z / S))
         rows.append(row); uv.append(q)
     P.grid(rows, uv, slot)
 def floor():
@@ -106,7 +170,15 @@ def floor():
             return z - max(RIM, deep[c] + (3.0 if deep[c] else 0))
         for o, a, n, zb in EDGES(L, f):
             s = {0: "S", 90: "E", 180: "N", 270: "W"}[round(math.degrees(a)) % 360]; M = Matrix.Translation((o[0], o[1], 0)) @ Rz(a); mid = M @ V3((n / 2, -8, 0)); q = (math.floor(mid.x / 16), math.floor(-mid.y / 16)); hang = q not in T and not (q in POOL and z - POOL[q] < 80)
-            upright(P, M, n, zb, z - .2, face_mat(P, s in "EN"), (o[0] - o[1]) % 997, hang); K.lip(P, M @ V3((0, 0, 0)), M @ V3((n, 0, 0)), z, rng, floor_mat(P))
+            upright(P, M, n, zb, z - .2, face_mat(P, s in "EN"), (o[0] - o[1]) % 997, hang)
+            # Carry the floor coordinates over the rounded lip, then unwrap down the side.
+            start = len(P.v)
+            K.lip(P, M @ V3((0, 0, 0)), M @ V3((n, 0, 0)), z, rng, floor_mat(P))
+            dx, dy = math.sin(a), -math.cos(a)
+            for i in range(start, len(P.v)):
+                x, y, height = P.v[i]
+                drop = max(0, z - height)
+                P.uv[i] = ((x + dx * drop) / S, (y + dy * drop) / S)
     extras(P, rng); SAVE(P)
 def star(P, x, y, z):      # the warp plate as drawn: a dark square frame, in it a shining star
     d = plain(P, TAG + "plate", (22, 34, 12), .6, 0, .10, 221); l = plain(P, TAG + "glow", (226, 255, 90), .4, 0, .03, 222, ((200, 255, 70), 1.7)); w = plain(P, TAG + "glow2", (120, 200, 40), .5, 0, .05, 223, ((90, 170, 20), .6))

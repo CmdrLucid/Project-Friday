@@ -885,7 +885,8 @@ User: 'Du muesstest dich ja schon ziemlich genau ans Original halten'. All nine 
 - All connections of the ROM (56 and 4 pits) and all 18 tunnels below are there.
 
 ## The tunnels under the Greenmaze (2026-12-31, `remake/recipes/areas/ost.py`)
-- 574 .. 591 and 645, all from the key `drawn` of the room files (walls measured in the ROM picture). Kinds: M back wall green with yellow moss, F faces to the south brown, D faces to the east dark; 645 = the other palette (grey floor, dark red rock). LOCAL models in `ost_rooms`; rock waits for his verdict.
+- 574 .. 591 and 645, all from the key `drawn` of the room files (walls measured in the ROM picture). Kinds: M back wall green with yellow moss, F faces to the south brown, D faces to the east dark; 645 = the other palette (grey floor, dark red rock). Local models in `ost_rooms`. The user found the rounded patches too unlike rock.
+- 2026-12-31 second pass. Broad sloping shelves with smaller fractures and rounded bevels. Same relief for paint and geometry. Olive stone carries yellow moss on upper faces. Worn ochre floor with scattered chips, short cracks and continuous paint across step edges. Review in 583 at the upper stairs and 576 by the ladder. Colour variant 645 retains red stone and grey floor. No changes to room layouts.
 
 ## Passages of the Greenmaze (2026-12-23)
 - MEASURED on the height map + data/plants.json: rooms 560..571 have many passages exactly ONE cell wide between two trees (gap counts 1 cell 167, 2 cells 71). Trees block their CELL only, the model's size does not matter.

@@ -140,6 +140,8 @@ General project lessons stay in `landstalker/docs/LESSONS.md`.
 
 - Animated clothing (2026-12-20, Massan and Gumi). Separate decorative rings cut through the skirt when the knees lifted. Assign the border colours to consecutive rows of the same mesh so the cloth and trim share weights. Give the belt its own material to keep recolouring it from changing the freckles and paw pads.
 
+- (2026-12-31) Cave walls in 583. Matching the average colour left a leaf pattern when yellow covered whole separate facets. Tie moss to the upward slopes of larger rock planes. Compare both wall directions from the play camera. Carry the floor UVs onto the rounded lip before unwrapping down the side.
+
 ## 4. Light side effects (every model is also a light shape)
 - A shape under or next to a FLAME moves the flame light (its position comes from the view ray of the flame's picture centre): check the light list
   (LANDSTALKER_LIGHTING_DBG=1) before / after. Stands carry their flame (`carrier` data: light on the axis above the bowl, no self shadow).

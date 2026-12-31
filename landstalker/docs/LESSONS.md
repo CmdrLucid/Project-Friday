@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1246
-  - 943 entries, newest at the END; the last 12: 1230 (2026-12-31, remake) landscape.gd uses the heig...; 1231 (2026-12-31, remake) A plant of ours that nobod...; 1232 (2026-12-31, remake) Fir or bush: measure the l...; 1233 (2026-12-31, remake) A rule that spreads a kind...; 1234 (2026-12-31, remake) The walk map of a room can...; 1236 (2026-12-31, remake) Outdoor jump steps need bo...; 1238 (2026-12-31, remake, user picture) A sharp step...; 1240 (2026-12-31, remake) In 571 a figure can block...; 1241 (2026-12-31, remake) A rule for "all caves" rea...; 1242 (2026-12-31, remake) The room pictures made fro...; 1243 (2026-12-31, remake) Rock for the diorama: roun...; 1245 (2026-12-31, remake) Sample trunk height after...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1248
+  - 944 entries, newest at the END; the last 12: 1231 (2026-12-31, remake) A plant of ours that nobod...; 1232 (2026-12-31, remake) Fir or bush: measure the l...; 1233 (2026-12-31, remake) A rule that spreads a kind...; 1234 (2026-12-31, remake) The walk map of a room can...; 1236 (2026-12-31, remake) Outdoor jump steps need bo...; 1238 (2026-12-31, remake, user picture) A sharp step...; 1240 (2026-12-31, remake) In 571 a figure can block...; 1241 (2026-12-31, remake) A rule for "all caves" rea...; 1242 (2026-12-31, remake) The room pictures made fro...; 1243 (2026-12-31, remake) Rock for the diorama: roun...; 1245 (2026-12-31, remake) Sample trunk height after...; 1247 (2026-12-31, remake) The UV offsets of nolekit....
 
 <!-- /TOC -->
 
@@ -1243,3 +1243,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-31, remake) Rock for the diorama: round pieces, ONE soft tone a piece, no grains, no black joints; colours in the shares measured in the drawing. Moss pads read as leaves, cells side by side as lizard skin, sharp chips as a photo.
 
 - (2026-12-31, remake) Sample trunk height after terrain shaping at a mesh vertex. Match actual trees to blocked planting cells before restoring collision so thinned forest stays open where trees were omitted.
+
+- (2026-12-31, remake) The UV offsets of nolekit.lip become visible stripes on floors with cracks. For the Greenmaze tunnels, project the tread in floor coordinates and unwrap the drop in the outward direction. Keep adjoining vertical faces on a common corner.

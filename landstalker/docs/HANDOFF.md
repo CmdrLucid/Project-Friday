@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 68-73
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1769-1780
-- 1. Where we are: lines 1781-2027
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 2028-2645
-- 3. How the user works (important): lines 2646-2661
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2662-2686
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2687-2695
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2696-2701
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2702-2750
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2751-2760
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2761-2762
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2763-2765
-- NEXT STEPS, newest first: -571 2035, -573 2037, -572 2038, -569 2039, -568 2040, -567 2041, -566 2042, -565 2043, -563 2044, -562 2045
+- 1. Where we are: lines 1781-2028
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 2029-2646
+- 3. How the user works (important): lines 2647-2662
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2663-2687
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2688-2696
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2697-2702
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2703-2751
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2752-2761
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2762-2763
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2764-2766
+- NEXT STEPS, newest first: -571 2036, -573 2038, -572 2039, -569 2040, -568 2041, -567 2042, -566 2043, -565 2044, -563 2045, -562 2046
 - Newest entries:
   - 0a880 line 74: 2026-12-31 part 3 (Deck, lead, REMAKE, on dev): THE TUNNELS UNDER THE GREENMAZE (574 .. 591) AND 645 BUILT...
   - 0a879 line 84: 2026-12-31 part 2 (Deck, lead, REMAKE, on dev): GREENMAZE: WAYS AS NARROW AS DRAWN, BUSHES THAT WERE FIRS,...
@@ -1779,6 +1779,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-31 (remake, dev 763421bd base)** Greenmaze cave rock and floor revised after the user found the last wall unconvincing. See DEBUGGING and remake/MODELS.md. Local game models, visual judgement open. Refresh the packaged ost_rooms for the next release.
 - **2026-12-31 (remake, dev 522b7a7e base)** Greenmaze firs centred on final heights. Closed 103 passable trunks. All 7,739 fir checks and 1,659 step checks passed. Robot passed lanes in 560 and 567. Caves and their approaches excluded.
 - **2026-12-31 (remake, dev aa62e3f9 base)** Greenmaze now included in the terrace and jump lists. Separate maze path paint. Openings protected. See LAND.md. Robot jumped the steps in 560, 563 and 571, user review pending.
 - **2026-12-31 (remake, dev 3063bebe base)** User picture of the rise in Ryuma. Levelled the visible approach across the width of the path. Same camera checked, no change to walking. See LAND.md and check_steps.gd.
@@ -2034,7 +2035,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 - **Outdoor paths (2026-12-31)** Leave the corners as they are for the user to see. No change to terrain heights or movement.
 -571. **Remake combat (0a878)** Play against the red mummies in 387 and the mimics in 329 and 383. Check breaking holds with a sidestep and the pressure of groups.
 - **Remake art (2026-12-20, dev 3a60c6db base, 0a750).** Review `~/.landstalker_remake/assets/massan_child/Gehen.gif` and `Groesse.png` with the user before starting another model. The two adult female colours are sufficient. Keep editor playtesting separate.
--573. **NEXT remake (0a880): his verdict on the rock of the tunnels under the Greenmaze**, then he walks through them.
+-573. **Greenmaze rock (2026-12-31, after 0a880)** Compare stairs, waterfall and ladder in `~/Project-Friday-Test/lktest/fels31/vergleich.html` before carrying the style to other areas.
 -572. **NEXT remake (0a879): his walk through the Greenmaze** (560 and 567 above all: how the narrow ways feel).
 -569. **NEXT remake (0a876): the user looks at ladders and vines in motion** (any ladder up and down, vine e.g. room 576).
 -568. **NEXT remake (0a875): the user plays from Mir's tower back to the castle, through the dungeon and up the tower.** To look at: guards, trap door, ball over the three, knights, hole of the tower, Zak and Lara. Then: Miro's way off in 758.
