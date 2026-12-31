@@ -396,3 +396,4 @@
 - L3090: 2026-12-31 Outdoor jump steps (remake, dev 825977e4 base)
 - L3096: 2026-12-31 Ryuma path approach (remake, dev 3063bebe base)
 - L3100: 2026-12-31 Greenmaze outdoor steps (remake, dev aa62e3f9 base)
+- L3104: 2026-12-31 Greenmaze firs (remake, dev 522b7a7e base)

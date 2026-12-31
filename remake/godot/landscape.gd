@@ -443,9 +443,36 @@ static func of(room: int, assets: String):
 			if f == "insel.json":
 				l._restore_steps()
 				l._maze_paths()
+				l._seat_maze_firs()
 			l._bushes_on_their_cells()
 			return l
 	return null
+
+# Only trunks actually present on authored, closed cells. The same world
+# coordinates are used for collision on either side of a room boundary.
+var maze_firs := {}
+func _seat_maze_firs() -> void:
+	if int(info.res) != 4: return
+	var rows: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/maze_firs.json"))
+	for tree in info.plants.get("pine", []):
+		firs_[Vector2i(floori(tree[0] / 16.0), floori(tree[1] / 16.0))] = tree
+	for key in rows:
+		if not info.rooms.has(key): continue
+		var r: Array = info.rooms[key]
+		var base := Vector2i(r[0], r[1]) / 16
+		for run in rows[key]:
+			for x in range(int(run[1]), int(run[2]) + 1):
+				var cell := base + Vector2i(x, run[0])
+				if not firs_.has(cell): continue
+				maze_firs[cell] = true
+				var tree: Array = firs_[cell]
+				# At the centre the fine mesh has a vertex sampling the four
+				# inner heights. The old planting pass preceded the final banks.
+				var centre := cell * 16 + Vector2i(8, 8)
+				var z := lies(centre.x - off.x, centre.y - off.y) + off.z
+				tree[0] = centre.x
+				tree[1] = centre.y
+				tree[2] = z - 1.5
 
 # Greenmaze keeps its own planting and raised banks. Fill the missing dirt
 # on open path cells after loading the island, leaving sand and paving alone.

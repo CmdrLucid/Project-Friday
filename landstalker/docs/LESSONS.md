@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1244
-  - 942 entries, newest at the END; the last 12: 1228 (2026-12-31, remake) Outdoor path paint also gu...; 1230 (2026-12-31, remake) landscape.gd uses the heig...; 1231 (2026-12-31, remake) A plant of ours that nobod...; 1232 (2026-12-31, remake) Fir or bush: measure the l...; 1233 (2026-12-31, remake) A rule that spreads a kind...; 1234 (2026-12-31, remake) The walk map of a room can...; 1236 (2026-12-31, remake) Outdoor jump steps need bo...; 1238 (2026-12-31, remake, user picture) A sharp step...; 1240 (2026-12-31, remake) In 571 a figure can block...; 1241 (2026-12-31, remake) A rule for "all caves" rea...; 1242 (2026-12-31, remake) The room pictures made fro...; 1243 (2026-12-31, remake) Rock for the diorama: roun...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1246
+  - 943 entries, newest at the END; the last 12: 1230 (2026-12-31, remake) landscape.gd uses the heig...; 1231 (2026-12-31, remake) A plant of ours that nobod...; 1232 (2026-12-31, remake) Fir or bush: measure the l...; 1233 (2026-12-31, remake) A rule that spreads a kind...; 1234 (2026-12-31, remake) The walk map of a room can...; 1236 (2026-12-31, remake) Outdoor jump steps need bo...; 1238 (2026-12-31, remake, user picture) A sharp step...; 1240 (2026-12-31, remake) In 571 a figure can block...; 1241 (2026-12-31, remake) A rule for "all caves" rea...; 1242 (2026-12-31, remake) The room pictures made fro...; 1243 (2026-12-31, remake) Rock for the diorama: roun...; 1245 (2026-12-31, remake) Sample trunk height after...
 
 <!-- /TOC -->
 
@@ -1241,3 +1241,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-31, remake) A rule for "all caves" reaches only the rooms that have the file it looks at: after such a change count the rooms it did NOT touch (area `ost` had no cavern file and kept its arches for a day).
 - (2026-12-31, remake) The room pictures made from the ROM show no figures. Before somebody calls a figure wrong or right, picture the running classic game (LANDSTALKER_WARP).
 - (2026-12-31, remake) Rock for the diorama: round pieces, ONE soft tone a piece, no grains, no black joints; colours in the shares measured in the drawing. Moss pads read as leaves, cells side by side as lizard skin, sharp chips as a photo.
+
+- (2026-12-31, remake) Sample trunk height after terrain shaping at a mesh vertex. Match actual trees to blocked planting cells before restoring collision so thinned forest stays open where trees were omitted.

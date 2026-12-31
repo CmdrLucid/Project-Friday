@@ -105,6 +105,22 @@ def maze_paths(n):
                                               for i, j in SIDES))]
 
 
+def maze_firs(n):
+    """Runs of authored, blocked pine cells. Never fill gaps from this list."""
+    room = world.load(n)
+    cells = world.cells(n)
+    keep = maze_reserve(n, room)
+    trees = {(int(x//16), int(y//16)) for name, x, y, *_ in room["items"]
+             if name.endswith("/Pine.glb")}
+    runs = []
+    for y, x in sorted((y, x) for x, y in trees - keep if cells.get((x, y), (0, 0))[1]):
+        if runs and runs[-1][0] == y and runs[-1][2] == x - 1:
+            runs[-1][2] = x
+        else:
+            runs.append([y, x, x])
+    return runs
+
+
 def write(path, rooms):
     path.write_text("{\n" + ",\n".join(f'"{n}":' + json.dumps(rows, separators=(",", ":"))
                                          for n, rows in rooms.items()) + "\n}\n")
@@ -125,3 +141,4 @@ if __name__ == "__main__":
     write(OUT, dict(sorted(rooms.items())))
     write(OUT.with_name("jump_steps.json"), jumps)
     write(OUT.with_name("maze_paths.json"), {n: rows for n in sorted(land.PLANTED) if (rows := maze_paths(n))})
+    write(OUT.with_name("maze_firs.json"), {n: maze_firs(n) for n in sorted(land.PLANTED)})

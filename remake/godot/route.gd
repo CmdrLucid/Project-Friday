@@ -551,7 +551,14 @@ func _cells_of(n: int, d: Dictionary) -> Dictionary:
 		var thick := {}
 		if scape.info.get("maze", []).any(func(v): return int(v) == n): for i in d.items: if str(i[0]).ends_with("/Pine.glb"): thick[Vector2i(floori(i[1] / 16.0), floori(i[2] / 16.0))] = true
 		var from := Vector2i(roundi(own[0] / 16.0), roundi(own[1] / 16.0))
-		for k in out: if out[k][1] and (thick.has(k) or scape.fir_at(k + from)): firs[k] = true
+		# Old flower-bed overrides can reopen a planted cell. Close it before
+		# neighbouring bushes are checked for a walkable ledge.
+		for k in out:
+			if scape.maze_firs.has(k + from):
+				out[k][1] = true
+				firs[k] = true
+			elif out[k][1] and (thick.has(k) or scape.fir_at(k + from)):
+				firs[k] = true
 		# a bush or stone one step below a ledge, its top as high as the ledge: he walks on over it.  It was shut, he hung at the edge of a meadow and saw nothing there (user 2026-12-27; 680 places, tools/find_unseen.py)
 		for again in 3:                       # rows of them, one after the other
 			for c in walk.get("set", []):
