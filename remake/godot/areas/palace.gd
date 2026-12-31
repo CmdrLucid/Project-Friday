@@ -25,13 +25,25 @@ func _scene(n: int, d: Dictionary) -> void:
 	_say_then(["07A3", "07A4"], d)
 
 func _playback(n: int) -> void:
-	if n == 46 and number == 170: walk_to = Vector2(214.0, 232.0)
+	if n == 46 and number == 170:             # he runs after the duke round the corner, as recorded there (measured 2026-12-31); straight across the hall he walked over the bosses
+		behind = [Vector2(232, 328), Vector2(232, 244), Vector2(214, 232)]
+		walk_to = Vector2(368, 328)
 	else: super(n)
+
+var behind: Array = []
+func _led_there() -> void:
+	if number == 170 and not behind.is_empty():
+		walk_to = behind.pop_front()
+		if behind.is_empty(): walk_face = PI / 2
+		return
+	super()
 
 func _free_for(d: Dictionary, p: Vector3) -> String:      # nobody walks over the red bosses: there they turn, as in the original
 	if number == 170 and d.kind == "person" and p.x < 440.0:
-		var c = cells.get(Vector2i(floori(p.x / 16.0), floori(p.y / 16.0)))
-		if c != null and c[1]: return "wall"
+		if p.y < 184.0: return "wall"           # the way of the door behind the hall is no floor for them: the duke stood four cells deep in it (measured beside the original 2026-12-31)
+		for o in [Vector2(-7.9, -7.9), Vector2(7.9, -7.9), Vector2(-7.9, 7.9), Vector2(7.9, 7.9)]:
+			var c = cells.get(Vector2i(floori((p.x + o.x) / 16.0), floori((p.y + o.y) / 16.0)))
+			if c != null and c[1]: return "wall"
 	return super(d, p)
 
 var told_n := -1                       # the scene that is being told: its program waits until the last word

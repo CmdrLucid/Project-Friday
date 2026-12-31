@@ -61,6 +61,10 @@ func _add_person(base: String, e: Dictionary) -> void:
 		for c in e.prog: if c[0] == "MoveRelative": c[1] = 8
 	super(base, e)
 
+func _story_thing(base: String, t: Dictionary) -> void:      # the knights are no "people": since the things of the land have programs too (out_ost.gd) they were passed over, nobody attacked and 38.3 was never set (2026-12-31)
+	if number == 711 and int(t.type) == WHITE_KNIGHT_: _add_knight(base, t)
+	else: super(base, t)
+
 func _add_knight(base: String, e: Dictionary) -> void:      # a fighter with a program of his own until it makes him hostile; till then he waits deep below, his program puts him where he comes from
 	var before := foes.size()
 	_new_other(base, ["monsters/Knight_White.glb", WHITE_KNIGHT_, e.x, e.y, 0.0, 0.0, e.stats[0], e.stats[1], e.stats[2]], Vector3(e.x, e.y, -600.0))

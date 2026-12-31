@@ -696,7 +696,6 @@ func _exits() -> void:
 		_hurt({"pos": pos + Vector3(sin(facing), cos(facing), 0) * 4.0, "type": -16, "kind": "thing", "stats": [0, 1, 0]})
 
 # ---- what the ROM puts into the room ----------------------------------------------------------------------------------
-const DOWN_STEPS := [135, 269, 293]      # their people leave a step or a ledge on their way: they come down to the floor as in the original (found by reckoning every way through; the crypt does it for all, areas/kerker.gd)
 func _spawn_foes(base: String) -> void:
 	talk_table = {}
 	for k in data.get("talk", {}):
@@ -731,7 +730,7 @@ func _spawn_foes(base: String) -> void:
 			_add_fighter(base, e)
 		elif PEOPLE.has(int(e.type)) and int(e.type) != 53:      # 53 = the raft: outdoors one of the people of the duke (488 525), here a thing one stands on (647: he sank through it, user 2026-12-27)
 			_add_person(base, e)
-			if number in DOWN_STEPS and not e.fly and slot.has(i): slot[i].merge({"grav": true, "foot": true}, true)
+			if slot.has(i): _parked(slot[i])
 		else:
 			_add_thing(base, e)
 			if int(e.type) == 108 and locks.has(i): slot[i].lock = locks[i]
@@ -930,6 +929,13 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 		return
 	if d.has("script") and not d.script.is_empty():
 		_run(d)
+		if d.get("hop", -1) >= 0:             # "Jump" of a fighter who still plays his scene: the golden knight comes down the hall of 242 in three leaps; he slid (2026-12-31)
+			d.hop += TEMPO
+			var on = _cell_top(d.pos.x, d.pos.y)
+			d.pos.z = maxf(float(on) if on != null else -900.0, d.home.z + 24.0 * sin(PI * minf(d.hop / 26.0, 1.0)))
+			if d.hop >= 26.0:
+				d.hop = -1
+				if on != null: d.pos.z = float(on)
 		if not d.has("script"): d.script = []
 		return
 	if d.calm:

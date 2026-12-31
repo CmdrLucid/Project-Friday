@@ -55,12 +55,7 @@
     [10,46,1]
   ],
   "swamp": false,
-  "skip": [
-    [15,14,15,15],
-    [12,14,12,15],
-    [13,14,13,15],
-    [14,14,14,15]
-  ],
+  "skip": [],
   "talk": {},
   "houses": [],
   "room": 470,
@@ -1431,9 +1426,7 @@
     ["massan_square/Shrub.glb",344,408,80,270,1],
     ["massan_square/Shrub.glb",360,408,80,0,1],
     ["massan_square/Pine.glb",200,248,176,40,0.9],
-    ["massan_square/Pine.glb",200,264,176,200,0.9],
-    ["verla_things/Cave_Arch_High.glb",230,243,176,0,1.1],
-    ["thieves_things/Dark_Mouth.glb",230,226,176,180,1.1]
+    ["massan_square/Pine.glb",200,264,176,200,0.9]
   ],
   "exits": [
     {"to":469,"at":[160,654],"dir":[0,-1],"zone":[140,646,40,60],"z":16},

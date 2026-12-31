@@ -151,7 +151,7 @@ var falls_to := -1
 var spins := {}                             # gnome -> passes of its turn: they come and go spinning
 
 func _ready() -> void:
-	PEOPLE.merge({132: ["game/near/castle_folk/Gnome.glb", 22], 77: ["massan_animals/Dog.glb", 10], 146: ["", 16]}, true)
+	PEOPLE.merge({132: ["game/near/castle_folk/Gnome.glb", 22], 77: ["massan_animals/Dog_Hurt.glb", 10], 146: ["", 16]}, true)
 	super()
 
 func _cell() -> Vector2i: return Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
@@ -175,6 +175,32 @@ func _condition(n: int, d: Dictionary) -> bool:
 		96: return int(journey.get("bag", {}).get("sun_stone", 0)) > 0
 		100: return in_ and c.x == 21 and c.y in [47, 48]
 	return super(n, d)
+
+func _any_way(d: Dictionary) -> int:         # 563: the gnomes hop away where there is meadow, not into the rock; here it is chance in the original too
+	if number != 563: return super(d)
+	var best := -1
+	var to := 0
+	for k in range(chance.randi_range(0, 3), 7):
+		var free := 0
+		for q in range(1, 10):
+			var c = cells.get(Vector2i(floori(d.pos.x / 16.0 + DIRS[k % 4].x * q), floori(d.pos.y / 16.0 + DIRS[k % 4].y * q)))
+			if c == null or c[1]: break
+			free = q
+		if free > best:
+			best = free
+			to = k % 4
+	return to - int(d.dir)
+
+func _add_person(base: String, e: Dictionary) -> void:
+	if number == 563:                         # two hops, then they fade: the third led through the trees and the rock beside the meadow
+		e = e.duplicate(true)
+		var hops := false
+		for c in e.get("prog", []):
+			if c[0] == "RepeatBegin" and int(c[1]) == 3:
+				c[1] = 2
+				hops = true
+			elif hops and c[0] == "MoveNoClip": c[1] = 18
+	super(base, e)
 
 func _command(c: Array, d: Dictionary) -> bool:
 	match c[0]:
@@ -206,6 +232,9 @@ func _playback(n: int) -> void:              # ways of Nigel's that the original
 		pushed = 26
 		return
 	walk_to = Vector2(pos.x, pos.y) + to
+	if n == 41:                               # the very place of the original, right before the firs, looking at the dance (measured 2026-12-31)
+		walk_to = Vector2(458, 566)
+		walk_face = PI / 2
 	if n == 44:
 		walk_to = Vector2(minf(walk_to.x, 38.5 * 16.0), clampf(walk_to.y, 20.0 * 16.0, 21.5 * 16.0))
 		walk_face = PI
@@ -227,7 +256,9 @@ func _chain(parts: Array, end := Callable()) -> void:      # what several say on
 func _scene(n: int, d: Dictionary) -> void:
 	var me := int(d.get("i", -1))
 	match n:
-		184: _says_on(["06ED", "06EE"], d)
+		184:                                  # the lens looks over his shoulder at the dance; from its usual place the gnomes were out of the picture (2026-12-31)
+			cam_scene = Vector2(-100, -34)
+			_says_on(["06ED", "06EE"], d)
 		185: _says_on(["06EF", "06F0", "06F1"], d)
 		186: _says_on([RANDOM_1[chance.randi_range(0, 3)]], d)
 		187: _says_on([RANDOM_2[chance.randi_range(0, 3)]], d)
@@ -341,11 +372,7 @@ func _quick(item: String) -> void:
 	held = true
 	_play("whistle" if sfx.has("whistle") else "secret")      # there the picture changes to Cutter's place (560) while they speak; here they are only heard, in the distance
 	get_tree().create_timer(1.6).timeout.connect(func(): _says_on(["0727", "0728", "0729", "072A", "072B", "072C"], {}, func():
-		_set_flag("38.0")
-		_come_running()))
-
-func _come_running() -> void:                 # Cutter and Einstein were hidden until now: their programs wait for the flag
-	for i in [7, 8]: if slot.has(i) and slot[i].has("node"): slot[i].node.visible = true
+		_set_flag("38.0")))
 
 func _update_maze() -> void:
 	_back_door()

@@ -77,7 +77,26 @@ func _trace(g, every: int) -> void:      # LANDSTALKER_GODOT_SCENETRACE=n: every
 		var on = g._cell_top(d.pos.x, d.pos.y)
 		if on == null: print("OUTSIDE %d person %d type %d pc %d at (%.0f, %.0f, %.0f)" % [int(g.number), int(d.i), int(d.type), int(d.pc), d.pos.x, d.pos.y, d.pos.z])
 		elif d.pos.z > on + 60.0: print("HIGH %d person %d type %d pc %d %.0f over %.0f" % [int(g.number), int(d.i), int(d.type), int(d.pc), d.pos.z, on])
+	_seats(g)
 	print("TRACE " + JSON.stringify([trace_n, int(g.number), [snappedf(g.pos.x, 0.1), snappedf(g.pos.y, 0.1), snappedf(g.pos.z, 0.1), snappedf(rad_to_deg(g.facing), 1.0)], bool(g.held), g.talk_mode, who]))
+var seats := {}                         # who -> [reason, since when]: only what lasts is told
+func _seats(g) -> void:                 # a figure to be seen that hangs in the air, sinks into the floor or stands in a wall (user 2026-12-31: something of that kind in every scene)
+	var all: Array = g.people.filter(func(d): return not d.get("ghost", false) and d.has("node") and is_instance_valid(d.node) and d.node.is_visible_in_tree())
+	for d in all + [{"i": -1, "type": 0, "pos": g.pos, "half": 8.0, "pc": 0}]:
+		var c = g.cells.get(Vector2i(floori(d.pos.x / 16.0), floori(d.pos.y / 16.0)))
+		var g_: float = g._under(d.merged({"kind": "person"}), d.pos + Vector3(0, 0, 4.0)) if g.has_method("_under") else -80.0
+		var why := ""
+		if d.pos.x < 0.0 or d.pos.y < 0.0: pass
+		elif c != null and float(c[0]) > d.pos.z + 6.0: why = "IN THE GROUND %.0f under" % (float(c[0]) - d.pos.z)
+		elif c == null and g_ <= -80.0: why = "OFF THE MAP"
+		elif d.pos.z > g_ + 5.0: why = "IN THE AIR %.0f over" % (d.pos.z - g_)
+		elif c != null and c[1] and d.pos.z < float(c[0]) + 1.0 and int(d.i) >= 0: why = "ON A SHUT CELL"
+		var k := "%d.%d" % [int(g.number), int(d.i)]
+		var short := why.get_slice(" ", 0) + why.get_slice(" ", 1) + why.get_slice(" ", 2)
+		if why == "" or not seats.has(k) or seats[k][0] != short:
+			seats[k] = [short, trace_n]
+			continue
+		if trace_n - seats[k][1] in range(24, 24 + int(OS.get_environment("LANDSTALKER_GODOT_SCENETRACE"))): print("SEAT %d who %s type %d pc %d pass %d at (%.0f, %.0f, %.0f) %s" % [int(g.number), "Nigel" if int(d.i) < 0 else str(d.i), int(d.type), int(d.get("pc", -1)), trace_n, d.pos.x, d.pos.y, d.pos.z, why])
 func tick(g) -> void:
 	g.testing = true
 	if OS.get_environment("LANDSTALKER_GODOT_SCENETRACE") != "": _trace(g, int(OS.get_environment("LANDSTALKER_GODOT_SCENETRACE")))

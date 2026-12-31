@@ -462,8 +462,9 @@ func _ready_zak() -> void:                # his programs wait until he has flown
 			if c[0] == "MakeHostile":
 				prog.append(["Fight"])
 				continue
+			if number == 492 and c[0] == "MoveNoClip": continue
 			prog.append(c)
-			if c[0] == "TriggerCutscene" and int(c[1]) in [248, 249, 254]: prog.append(["Glide"])
+			if c[0] == "TriggerCutscene" and int(c[1]) in [248, 249, 253, 254]: prog.append(["Glide"])
 		if number == 486: prog = prog.filter(func(c): return not (c[0] == "MoveRelative" and int(c[1]) == 12) and not (c[0] == "Pause" and int(c[1]) == 30))
 		slot[i].prog = prog
 
@@ -513,7 +514,8 @@ func _scene(n: int, d: Dictionary) -> void:
 			d.prev = d.pos
 			_wings(d)
 		248: _duke_says(["078A", "078B", "078C", "078D", "078E"], d, func(): _glide_to(d, d.pos + Vector3(0, 47, -47), 47))
-		249: _glide_to(d, d.pos + Vector3(0, 48, -6), 6, func(): _duke_says(["078F", "0790", "0791", "0792", "0793"], d, func(): _glide_to(d, d.pos + Vector3(0, -40, 128), 64)))
+		249:                                      # he shoots at him, stops 40 before him, and flies off when all is said (measured beside the original 2026-12-31; he glided away from him, to the south)
+			_glide_to(d, Vector3(504, 576, 241), 20, func(): _duke_says(["078F", "0790", "0791", "0792", "0793"], d, func(): _glide_to(d, d.pos + Vector3(0, 40, 128), 64)))
 		250:                                      # 492: he is spoken to
 			_duke_says(["0794", "0795"], d, func(): temp["1.0"] = true)
 		251: pass
@@ -526,7 +528,14 @@ func _scene(n: int, d: Dictionary) -> void:
 				_bag("gola_eye", 1)
 				_play("found")
 				_duke_says(["GOLA"], {}, func(): _duke_says(["0798", "0799"], z)))
-		253: d.face = atan2(pos.x - d.pos.x, pos.y - d.pos.y)
+		253:                                      # he takes his place 80 units before him; in the original he walks right through Nigel, here he flies over him (2026-12-31)
+			d.face = atan2(pos.x - d.pos.x, pos.y - d.pos.y)
+			var to := Vector3(d.pos.x, d.pos.y + 80.0, 144.0)
+			_wings(d)
+			_glide_to(d, d.pos.lerp(to, 0.5) + Vector3(0, 0, 58), 34, func(): _glide_to(d, to, 34, func():
+				d.soar = false
+				d.clip = ""
+				_walks(d, false)))
 		254:
 			var z: Dictionary = slot[3]
 			_wings(z)

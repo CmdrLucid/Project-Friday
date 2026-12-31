@@ -168,12 +168,7 @@
     [23,59,0.0]
   ],
   "swamp": false,
-  "skip": [
-    [9,11,9,12],
-    [10,11,10,12],
-    [24,13,25,13],
-    [24,14,25,14]
-  ],
+  "skip": [],
   "talk": {},
   "houses": [],
   "room": 561,
@@ -5773,10 +5768,6 @@
     ["massan_square/Pine.glb",824.915684998102,760.3497717880274,0,257,0.97],
     ["massan_square/Pine.glb",822.700144719161,793.3024016265493,0,124,1.06],
     ["massan_square/Pine.glb",824.3139285790955,825.6568424387262,0,109,0.94],
-    ["swamp_things/Cave_Arch_Ochre.glb",160,189,0,0,1],
-    ["thieves_things/Dark_Mouth.glb",160,173,0,180,1.2],
-    ["swamp_things/Cave_Arch_Ochre.glb",397,224,0,90,1],
-    ["thieves_things/Dark_Mouth.glb",381,224,0,270,1.2],
     ["massan_square/Pine.glb",88,136,0,193,1],
     ["massan_square/Pine.glb",88,152,0,284,1],
     ["massan_square/Pine.glb",88,168,0,15,1],
@@ -5815,5 +5806,11 @@
   "world": [906,284],
   "music": 2,
   "bridge": [],
-  "extra_cells": []
+  "extra_cells": [],
+  "roof": [
+    [9,11,8,11],
+    [10,11,11,11],
+    [24,13,23,13],
+    [24,14,23,14]
+  ]
 }

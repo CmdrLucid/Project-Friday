@@ -41,14 +41,7 @@
     [22,53,0.0]
   ],
   "swamp": false,
-  "skip": [
-    [3,19,4,19],
-    [3,20,4,20],
-    [3,21,4,21],
-    [3,22,4,22],
-    [3,23,4,23],
-    [3,24,4,24]
-  ],
+  "skip": [],
   "talk": {"0":{"lines":["019A"]},"1":{"lines":["019E","019F","01A0"]},"2":{"lines":["01A2"]},"3":{"lines":["01A5","01A6"],"yes":["01A7"],"no":["01A8","01A9"]},"4":{"lines":["01AD"]},"5":{"lines":["01B8"]},"6":{"lines":["01B9"]},"7":{"lines":["01C1"]},"8":{"lines":["0148"]}},
   "houses": [
     {"room":593,"cell":[11,17],"dir":[1,0],"z":0},
@@ -2678,9 +2671,7 @@
     ["massan_square/FenceB.glb",280,40,32,180,1.0],
     ["massan_square/Fence.glb",296,40,32,180,1.0],
     ["massan_square/FenceB.glb",312,40,32,180,1.0],
-    ["massan_square/Steps.glb",256,304,-64,0,1.0],
-    ["swamp_things/Cave_Arch_Ochre.glb",61,352,0,90,1.0],
-    ["thieves_things/Dark_Mouth.glb",44,352,0,270,1.2]
+    ["massan_square/Steps.glb",256,304,-64,0,1.0]
   ],
   "trees": [
     {"i":0,"at":[72,360,0],"flag":"47.7"},

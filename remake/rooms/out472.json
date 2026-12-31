@@ -41,14 +41,7 @@
     [-13,10,1.0]
   ],
   "swamp": false,
-  "skip": [
-    [41,7,42,7],
-    [41,8,42,8],
-    [41,9,42,9],
-    [41,10,42,10],
-    [41,11,42,11],
-    [41,12,42,12]
-  ],
+  "skip": [],
   "talk": {},
   "houses": [],
   "room": 472,
@@ -2290,9 +2283,7 @@
     ["massan_square/Pine.glb",616,88,16,339,0.95],
     ["massan_square/Pine.glb",600,216,16,342,0.95],
     ["massan_square/Pine.glb",632,232,16,185,0.95],
-    ["massan_square/Pine.glb",648,72,16,348,0.95],
-    ["swamp_things/Cave_Arch_Ochre.glb",672,160,16,270,1],
-    ["thieves_things/Dark_Mouth.glb",689,160,16,90,1.1]
+    ["massan_square/Pine.glb",648,72,16,348,0.95]
   ],
   "exits": [
     {"to":476,"at":[-94,160.0],"dir":[1,0],"zone":[-146,140.0,60,40],"z":16},

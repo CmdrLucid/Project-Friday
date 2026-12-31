@@ -1,6 +1,7 @@
 """PIECES OF THE GREENMAZE after the drawing of room 567 (user 2026-12-27: 'wo ist der Durchgang, die zwei Durchgaenge links? .. gepflasterter Platz').   python3 remake/tools/build_asset.py greenmaze_things
 Maze_Tunnel    rock with grass on it over the way of cells 18 .. 20 x 42 43 (drawn 96 high): 48 long (x), the passage 32 wide; origin = middle of the passage on the ground, it runs east west.
 Maze_Mouth     a small dark hole in the cliff, one cell wide, a soft lip of the same rock round it: origin = middle of its threshold in the face of the rock, looks to -y (yaw 0 = south in the room, as Cave_Arch).
+Maze_Hollow    the same as Maze_Mouth, but it leads nowhere (the two in the pit of room 560): its back is rock in the shade.
 Maze_Plaza     9 x 9 cells (36 .. 44 x 35 .. 43): dark cobbles, a row of light carved slabs along the north and the west, four of them in the middle; origin = its north west corner.
 Maze_Cave      the same two cells wide, 50 high (front of room 560, under its flat rock).
 Maze_Fall      the great waterfall of room 568, 126 wide, 200 high: origin = middle of its foot on the water of the shaft, falls down the cliff behind it (y = 0), looks to -y; the pond it comes from lies behind its edge.
@@ -37,20 +38,23 @@ def lump(p, k=1.0): return k * sum(a * math.sin(p.x * q[0] + p.y * q[1] + p.z * 
 def arch(w, h, n, foot=-1.0):      # outline of a hole: up on the left, over, down on the right
     s = h - w / 2; A = [(-w / 2, foot + (s - foot) * i / 6) for i in range(6)] + [(-w / 2 * math.cos(a), s + w / 2 * math.sin(a)) for a in np.linspace(0, math.pi, n)] + [(w / 2, s - (s - foot) * i / 6) for i in range(1, 7)]
     return [(x + .8 * math.sin(3.1 * i), z + .7 * math.sin(2.3 * i + 1)) for i, (x, z) in enumerate(A)]
-def mouth(name="Maze_Mouth", w=19, h=39):
+def mouth(name="Maze_Mouth", w=19, h=39, blind=False):
     P = Piece(name, 811); O = arch(w, h, 13); m = len(O); mid = h - w / 2 - 13.5; rows = []
     for d, out in ((9.0, -.4), (2.0, -.2), (-3.2, .6), (-4.6, 2.4), (-3.6, 5.6), (.5, 9.5), (7.0, 13.0), (14.0, 15.0)):      # from inside the hole over the lip back into the cliff
         r = []
         for x, z in O:
             n = V3((x, 0, max(0, z - mid) if z > 2 else 0)); n = n.normalized() if n.length > .1 else V3((0, 0, 1)); p = V3((x, d, z)) + n * out * (1 + .22 * math.sin(.9 * x + .7 * z)); r.append(p + V3((0, lump(p, 1.3) if out > 0 else 0, 0)))
         rows.append(r)
-    sh = plain(P, 'maze_deep', (44, 33, 22), .95, 0, .08, 803); skin(P, rows[:3], sh, True); skin(P, rows[:3], sh); skin(P, rows[2:], rock(P), True); skin(P, [[p + V3((0, .05, 0)) for p in r] for r in rows[2:]], rock(P)); a = rows[0]; a = [V3((p.x * .97, -3.4, p.z)) for p in rows[2]]; P.face(a[::-1], [(.5, .5)] * m, dark(P))      # the dark hangs right behind the lip: the slope of the cliff comes out nearly as far
+    sh = plain(P, 'maze_deep', (44, 33, 22), .95, 0, .08, 803); skin(P, rows[:3], sh, True); skin(P, rows[:3], sh); skin(P, rows[2:], rock(P), True); skin(P, [[p + V3((0, .05, 0)) for p in r] for r in rows[2:]], rock(P)); a = rows[0]; a = [V3((p.x * .97, -3.4, p.z)) for p in rows[2]]
+    if blind:      # leads nowhere: a hollow of the same rock in the shade, no black board (user 2026-12-31: 'schwarze Flaechen in Torboegen, die da nicht sein sollten')
+        c = V3((0, 0, h * .46)); skin(P, [[c + (p - c) * k + V3((0, 4.6 * (1 - k * k) + (0 if k == 1 else lump(p * (.3 + k), .9)), 0)) for p in a] for k in (1, .82, .6, .36, .14, .01)], rock_mat(P, "maze_shade_rock", .60), True); return P
+    P.face(a[::-1], [(.5, .5)] * m, dark(P))      # the dark hangs right behind the lip: the slope of the cliff comes out nearly as far
     return P
 def tunnel():
-    P = Piece("Maze_Tunnel", 812); s, dk = rock(P), plain(P, "maze_vault", (26, 20, 14), .95, 0, .08, 802); L, H, N, S = 25.0, 96.0, -44.0, 23.0      # y of the drawing grows to the south: here south = -y
+    P = Piece("Maze_Tunnel", 812); s, dk = rock(P), rock_mat(P, "maze_shade_rock", .60); L, H, N, S = 25.0, 96.0, -44.0, 23.0      # y of the drawing grows to the south: here south = -y
     O = [(q[0], q[1]) for q in arch(33, 50, 17)]; m = len(O); XS = np.linspace(-L, L, 9)
     skin(P, [[V3((x, a, z)) + V3((0, 0, lump(V3((x, a, z)), .5) if z > 4 else 0)) for a, z in O] for x in XS], dk, True)      # the vault
-    pn = [(15.0, z) for z in np.linspace(-1, 49, 6)]; skin(P, [[V3((x, a - 2.5 * (z > 40), z)) for a, z in pn] for x in np.linspace(-L + 3, L - 3, 5)], plain(P, 'maze_black', (17, 13, 10), 1, 0, .05, 804)); skin(P, [[V3((x, a - 2.5 * (z > 40), z)) for a, z in pn] for x in np.linspace(-L + 3, L - 3, 5)], plain(P, 'maze_black', (17, 13, 10), 1, 0, .05, 804), True)      # before the foot of the cliff, which comes into the passage
+    pn = [(15.0, z) for z in np.linspace(-1, 49, 6)]; skin(P, [[V3((x, a - 2.5 * (z > 40), z)) for a, z in pn] for x in np.linspace(-L + 3, L - 3, 5)], dk); skin(P, [[V3((x, a - 2.5 * (z > 40), z)) for a, z in pn] for x in np.linspace(-L + 3, L - 3, 5)], dk, True)      # before the foot of the cliff, which comes into the passage
     C = {}      # the four samples nearest to the corners go exactly into them, else the block has slits
     def edge(a, z):      # the way from the hole straight out to the outline of the block
         dx, dz = a, z - 20.0; k = min((S / -dx if dx < 0 else N / -dx if dx > 0 else 1e9) if abs(dx) > 1e-6 else 1e9, ((H - 20) / dz if dz > 0 else 20.0 / -dz if dz < 0 else 1e9) if abs(dz) > 1e-6 else 1e9); return C.get((a, z), (dx * k, 20.0 + dz * k))
@@ -163,7 +167,7 @@ def well():
     for i in range(4):      # claws along the axes of the room, as drawn two of them look to the lens: from under the ring in to the foot
         a = tau * i / 4; P.tube([at(q, a, z) for q, z in ((9.8, 10.2), (10.0, 8.4), (9.0, 5.4), (7.6, 2.8), (7.6, 1.2), (8.8, .2))], [1.2, 1.9, 2.0, 1.9, 1.8, .7], grey(P, 2), 10, vlen=16)
     return P
-ONLY = [n for n in os.environ.get("ONLY", "").split(",") if n]; ALL = dict(Maze_Mouth=mouth, Maze_Cave=lambda: mouth("Maze_Cave", 31, 50), Maze_Tunnel=tunnel, Maze_Plaza=plaza, Maze_Slabs=slabs, Maze_Fall=fall, Maze_Shaft=shaft, Maze_Swamp=swamp, Maze_Stack=stack, Maze_Stool=stool, Maze_Well=well)
+ONLY = [n for n in os.environ.get("ONLY", "").split(",") if n]; ALL = dict(Maze_Mouth=mouth, Maze_Hollow=lambda: mouth("Maze_Hollow", blind=True), Maze_Cave=lambda: mouth("Maze_Cave", 31, 50), Maze_Tunnel=tunnel, Maze_Plaza=plaza, Maze_Slabs=slabs, Maze_Fall=fall, Maze_Shaft=shaft, Maze_Swamp=swamp, Maze_Stack=stack, Maze_Stool=stool, Maze_Well=well)
 for n_, f in ALL.items():
     if ONLY and n_ not in ONLY: continue
     P = f(); o = P.build(50); G.export(o, P.name); objs.append(o)

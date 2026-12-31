@@ -306,9 +306,14 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 				if d.get("hop", -1) < 0:
 					d.hop = 0
 					d.home.z = d.pos.z
+				elif d.hop >= 16 and (d.get("kind", "") == "foe" or d.get("grav", false)):      # one hop after the other: the next begins on the ground under him (563: every second hop of the gnomes was lost, they slid along instead; the original bounces)
+					var on = _cell_top(d.pos.x, d.pos.y)
+					d.hop = 0
+					if on != null and absf(float(on) - d.home.z) < 20.0: d.home.z = float(on)
 			"MoveToXY":                         # game cells; the map begins at 12
 				d.pos = Vector3((n - 12.0) * 16.0 + 8.0, (c[2] - 12.0) * 16.0 + 8.0, d.pos.z)
 				d.prev = d.pos
+				if d.kind == "person" and not d.has("unseen"): _parked(d)      # sent away again (the dwarf of 415)
 			"MoveToZ":
 				d.pos.z = n - _floor_of_old()
 				d.prev = d.pos
@@ -326,8 +331,9 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 				_faced_by(facing)
 			"DisableWalkBack": d.stiff = true
 			"EnableWalkBack": d.stiff = false
-			"TurnRandomImm": _turn(d, chance.randi_range(0, 3))
+			"TurnRandomImm": _turn(d, _any_way(d))
 			"MakeInvisible":
+				d.erase("unseen")
 				if d.has("node"): d.node.visible = false
 			"PrintText": _caption(int(n) * 256 + int(c[2]))
 			"RepeatBegin": d.rounds = int(n) - 4 if number == 85 else int(n)      # Ludwig at the piano: 18 rounds there; a round takes a third longer here, 14 are as long as his piece (83 s)
@@ -407,6 +413,17 @@ func _run(d: Dictionary) -> void:          # one pass of its program
 		d.pc += 1
 		d.left = -1.0
 
+# Who waits beside the map for his part (his first move is MoveToXY, or he stands at a place below zero) is not seen there from the land or the cave around, only once he is in the room: the four dogs of 560 stood
+# on the meadow behind the maze (user 2026-12-31).  Who only stands off the walk map (the duke on his raft, 488) stays to be seen.
+func _parked(d: Dictionary) -> void:
+	if d.get("node") == null or not d.node.visible or _cell_top(d.pos.x, d.pos.y) != null: return
+	var first := ""
+	for c in d.prog: if first == "" and str(c[0]).begins_with("Move"): first = c[0]
+	if first != "MoveToXY" and d.pos.x >= 0.0 and d.pos.y >= 0.0: return
+	d.node.visible = false
+	d.unseen = true
+
+func _any_way(_d: Dictionary) -> int: return chance.randi_range(0, 3)
 func _bottomless(_d: Dictionary) -> bool: return false      # castle.gd: he hangs over the open trap door
 func _piece_over() -> bool: return false      # castle.gd: the music of the scene has come to its end
 func _command(_c: Array, _d: Dictionary) -> bool:      # true = not finished in this pass
@@ -501,9 +518,18 @@ func _vanish(d: Dictionary, at_once := false) -> void:
 const FADES := 14.0                      # passes
 var walkers: Array = []                  # who fades just now: [figure, passes (below 0: he waits), what comes then, way per pass]
 
+# who leaves a scene through the trees (Kayla, Ink and Wally in 567, the gnomes of 563) walked on through the trunks to be seen: he fades where the wood begins and is there again when he comes out of it (2026-12-31)
+func _in_the_wood(d: Dictionary) -> void:
+	var c = cells.get(Vector2i(floori(d.pos.x / 16.0), floori(d.pos.y / 16.0)))
+	var was: float = d.get("wood", 0.0)
+	var now := move_toward(was, 1.0 if c != null and c[1] and c[0] > d.pos.z + 500.0 else 0.0, 1.0 / FADES)
+	if now == was: return
+	d.wood = now
+	if d.has("node") and is_instance_valid(d.node): for m in d.node.find_children("*", "GeometryInstance3D", true, false): m.transparency = now
+
 func _fades(d: Dictionary, then := Callable(), late := 0, way := Vector2.ZERO) -> bool:      # late = passes before it begins; false = there is nothing to be seen of him
 	if walkers.any(func(w): return is_same(w[0], d)): return true
-	if not d.has("node") or not is_instance_valid(d.node) or not d.node.visible: return false
+	if not d.has("node") or not is_instance_valid(d.node) or not d.node.visible or d.get("wood", 0.0) > 0.9: return false
 	walkers.append([d, -late, then, way])
 	return true
 
@@ -587,7 +613,7 @@ func _update_things() -> void:
 					d.pos.z = maxf(g, d.home.z + 24.0 * arc)
 					if d.hop > 13 and d.pos.z <= g + 0.01: d.hop = -1
 				else:
-					d.pos.z = d.home.z + 10.0 * arc
+					d.pos.z = d.home.z + (10.0 if number == 601 else 24.0) * arc      # 24 as in the original (170: Lara stamps her foot); the ritual of Gumi stays as it was approved
 				if d.hop >= 26: d.hop = -1
 			elif d.grav:
 				var g := _under(d, d.pos)
@@ -597,6 +623,10 @@ func _update_things() -> void:
 				var up = _cell_top(d.pos.x, d.pos.y) if d.get("foot", false) else null      # he goes on over a step without a hop: up with him, not through it
 				if up != null and up > d.pos.z and up <= d.pos.z + 20.0: d.pos.z = minf(up, d.pos.z + 2.0)
 			_run(d)
+			if not d.has("unseen"): _in_the_wood(d)
+			if d.has("unseen") and _cell_top(d.pos.x, d.pos.y) != null:
+				d.erase("unseen")
+				if is_instance_valid(d.node): d.node.visible = true
 
 func _update_person(d: Dictionary) -> void:
 	if not d.has("prog"):
@@ -629,9 +659,11 @@ func _add_person(base: String, e: Dictionary) -> void:
 			if t in [119, 147]:               # statues
 				ap.seek(0.0, true)
 				ap.pause()
+	# weight as in the original: everybody but who carries its mark "flies" (dungeon records have it; the ghosts of 293 walked on over the step through the air, the hops of 802 were a third as high, 2026-12-31); not Fara at the stake (66), Kayla in her bath (111)
+	var heavy: bool = bool(e.get("grav", not e.get("fly", true) and not t in [66, 111, 119, 147]))
 	var p := Vector3(e.x, e.y, e.z)
 	var d := {"kind": "person", "i": int(e.i), "type": t, "node": n, "ap": ap, "clip": "Stand", "pos": p, "prev": p, "home": p, "half": float(e.half), "tall": float(PEOPLE[t][1]), "height": float(PEOPLE[t][1]), "dir": int(e.dir), "speed": float(e.speed), "prog": e.prog,
-		"pc": 0, "left": -1.0, "on": true, "show": 1.0, "gone": false, "foe": false, "grav": bool(e.get("grav", false)), "fall": 0, "act": "", "lift": false, "door": false, "lock": "", "talk": int(e.talk) if e.get("talk") != null else -1, "talking": false, "mode": "stand", "wait": 0, "rng": chance,
+		"pc": 0, "left": -1.0, "on": true, "show": 1.0, "gone": false, "foe": false, "grav": heavy, "foot": heavy, "fall": 0, "act": "", "lift": false, "door": false, "lock": "", "talk": int(e.talk) if e.get("talk") != null else -1, "talking": false, "mode": "stand", "wait": 0, "rng": chance,
 		"stride": 12.8, "face": 0.0, "direction": int(e.dir), "flash": 0}
 	d.face = atan2(DIRS[d.dir].x, DIRS[d.dir].y)
 	n.rotation.y = d.face
@@ -803,13 +835,15 @@ func _setup_story(base: String, room: int) -> void:      # after the room has it
 		elif not gone.has(int(t.i)):
 			# everybody in a scene stands on the ground, as in the original: the duke left over the stairs in the air (user 2026-12-25).  Not those a program lifts itself (Fara at the stake)
 			# who has his weight switched off and on by the program has it until then (53: Kayla, Ink and Wally came in high in the air, user 2026-12-30)
-			t.grav = (t.prog.any(func(c): return c[0] == "DisableGravity") or not t.prog.any(func(c): return c[0] in ["MoveUpRelative", "MoveDownRelative", "MoveUpAbs", "MoveDownAbs", "MoveToZ"])) and not int(t.type) in [53, 66, 111]
+			# and everybody the original itself lets stand on the ground (no flag "flies"): MoveToZ only says how high he appears; the dog of 560 ran on at 48 over the steps down to the wood (user 2026-12-31)
+			t.grav = (not t.get("fly", false) or t.prog.any(func(c): return c[0] == "DisableGravity") or not t.prog.any(func(c): return c[0] in ["MoveUpRelative", "MoveDownRelative", "MoveUpAbs", "MoveDownAbs", "MoveToZ"])) and not int(t.type) in [53, 66, 111]
 			_add_person(base, t)
 			if slot.has(int(t.i)): slot[int(t.i)].foot = t.grav
 			var g = _cell_top(t.x, t.y)
 			if slot.has(int(t.i)) and g != null:
 				slot[int(t.i)].pos.z = g
 				slot[int(t.i)].home.z = g
+			if slot.has(int(t.i)): _parked(slot[int(t.i)])
 	if room == 449 and not _flag("2.6") and _flag("24.3"):      # left before the rocks were moved: it begins again
 		journey.flags.erase("24.3")
 	_story_talk(room)
@@ -1085,6 +1119,15 @@ func _road_to(goal: Vector2) -> Array:     # over the cells, then with the corne
 	return road
 
 func _put_there(goal: Vector2) -> void:
+	if _box_top(goal) == null or _box_top(goal) > pos.z + 64.0:      # nobody can stand there (a fir, a rock): he stays at the nearest place he can reach.  563: into a fir, whose cell is a thousand high, up into the sky (user 2026-12-31: 'Figuren, die durch die Gegend schweben')
+		var road := _road_to(goal)
+		var near: Vector2 = road[road.size() - 2] if road.size() > 1 else Vector2(pos.x, pos.y)
+		print("led: nobody can stand at (%.0f, %.0f) in %d, he goes to (%.0f, %.0f)" % [goal.x, goal.y, number, near.x, near.y])
+		if near.distance_to(goal) >= Vector2(pos.x, pos.y).distance_to(goal) - 1.0 or _box_top(near) == null:      # he is as near as one can be
+			vel = Vector2.ZERO
+			_led_there()
+			return
+		goal = near
 	print("led: no way from (%.0f, %.0f) to (%.0f, %.0f) in %d, he is put there" % [pos.x, pos.y, goal.x, goal.y, number])
 	var t := -1e9
 	for o in [Vector2(-HALF, -HALF), Vector2(HALF, -HALF), Vector2(-HALF, HALF), Vector2(HALF, HALF)]:

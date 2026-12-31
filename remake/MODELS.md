@@ -1138,3 +1138,9 @@ The adult studies measure 32 units in the standing pose. The two residents use t
 - Compare `dorf_mix04/Dorf.png` and `Spielwinkel.png` with Nigel. In `Vergleich.png` each pair shows the third study on the left and fourth on the right. Check `Hals.png` and `Profil.png` for the neckline. The local construction script is `dorf_mix04/art.py`. Its mesh indices belong to these two source GLBs. Identify the corresponding parts again when adapting a different resident.
 - **Door_Kazalt_N / Door_Kazalt_W** (2026-12-30, `recipes/kazalt_door.py`): door of the houses of Kazalt, reference = room 737 (13 x 45): battered grey green metal, bright worn outer edge, oval spy hole with lip, seam, small ring, scratched kick plate; N handle right, W handle left.
 - **Column_Kazalt / Ring_Kazalt** (2026-12-31, `recipes/kazalt_gate.py`): gate of the grove before Kazalt, reference = room 739 > 173: weathered white column 52 high with square sunken capital and rough foot; eleven lumps of blue rock round the opening, heavy ones on the left.
+
+## Hurt dog, ways in, court of 486 (2026-12-31, wait for the user's OK)
+- `massan_animals/Dog_Hurt` (type 77, room 560): the dog of Massan lying on his chest after graphic 78 (two frames), eyes shut, one hind leg stretched, dusty coat; 8,484 triangles, clip Stand = breathing.
+- `greenmaze_things/Maze_Hollow`: Maze_Mouth with a back of shaded rock, for holes that lead nowhere (560). `Maze_Tunnel` without black boards.
+- `destel_things/Nole_Arcade` right side out, earth on top; `Nole_Wall`: 7 rows of niches one cell wide (4 / 2 by turns, rows 16 apart from z 24), courses 4 high; `Nole_Stage` in the same stone.
+- Ways into the rock outdoors are no models any more: `godot/openings.gd`, sizes in `godot/rooms/openings.json`.

@@ -569,6 +569,22 @@ func _cells_of(n: int, d: Dictionary) -> Dictionary:
 					if q != null and not q[1] and absf(q[0] - float(c[2])) < 3.0:
 						out[k] = [float(c[2]), false]
 						break
+		# the Greenmaze: a drawn bush that is a STEP of a way (one step higher ground on one side, one step lower on the other) is walked over as in the original; it was shut, he hung at the end of the lane of 563 and no scene could lead him out (2026-12-31)
+		if not thick.is_empty():
+			var steps := []
+			for c in walk.get("set", []):
+				var k := Vector2i(int(c[0]), int(c[1]))
+				if int(c[3]) == 0 or not out[k][1] or firs.has(k): continue
+				var up := false
+				var down := false
+				for w in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var q = out.get(k + w)
+					if q == null or q[1]: continue
+					up = up or absf(q[0] - float(c[2]) - 16.0) < 3.0
+					down = down or absf(float(c[2]) - 16.0 - q[0]) < 3.0
+				if up and down: steps.append(k)
+			for k in steps: out[k] = [roundf(out[k][0] / 16.0) * 16.0, false]
+			if not steps.is_empty(): print("route: %d bushes on the ways of %d are steps %s" % [steps.size(), n, steps.slice(0, 12)])
 		for c in Landscape.more_bushes().get(str(n), []): out[Vector2i(int(c[0]), int(c[1]))] = [float(c[2]) + BUSH_HIGH, true]      # shut in the map of the original, nothing was drawn there: a bush now
 		for k in firs: out[k] = [out[k][0] + FIR_HIGH, true]
 		books[n].beyond = beyond_
@@ -1135,7 +1151,15 @@ func _arrive_here() -> void:
 			return
 		dark = 1.0
 		return
-	_arrive(Vector2(found.at[0], found.at[1]), Vector2(found.dir[0], found.dir[1]), 34)
+	var out_at := Vector2(found.at[0], found.at[1])
+	var out_dir := Vector2(found.dir[0], found.dir[1])
+	var on = _cell_top(out_at.x, out_at.y)
+	var ledge: bool = on != null and float(on) < float(found.get("z", 0)) - 8.0 and _cell_top(out_at.x - out_dir.x * 14.0, out_at.y - out_dir.y * 14.0) != null      # a ledge one cell wide before the hole (486): he stays on it
+	_arrive(out_at - out_dir * 14.0 if ledge else out_at, out_dir, 0 if ledge else 34)
+	if float(found.get("z", 0)) > pos.z:      # on the threshold itself: out of 590 he stood 16 deep in the ground of 562, a fir stops him there after a few steps (2026-12-31)
+		pos.z = float(found.z)
+		prev_pos = pos
+		cam_z = pos.z
 
 func _pack() -> Dictionary:
 	var j := super()

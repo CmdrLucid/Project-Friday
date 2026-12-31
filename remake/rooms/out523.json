@@ -2,14 +2,7 @@
   "soft": [],
   "way": [],
   "swamp": false,
-  "skip": [
-    [27,7,27,8],
-    [28,7,28,8],
-    [29,7,29,8],
-    [30,7,30,8],
-    [31,7,31,8],
-    [32,7,32,8]
-  ],
+  "skip": [],
   "talk": {},
   "houses": [],
   "room": 523,
@@ -1128,8 +1121,6 @@
     ["massan_square/Pine.glb",456,152,96,197,0.85],
     ["massan_square/Pine.glb",456,168,96,294,0.85],
     ["massan_square/Shrub.glb",456,184,96,180,1],
-    ["swamp_things/Cave_Arch_Ochre.glb",488,128,96,0,0.8],
-    ["thieves_things/Dark_Mouth.glb",488,111,96,180,0.8800000000000001],
     ["destel_things/Lake_Shrine.glb",352,552,0,0,1]
   ],
   "exits": [

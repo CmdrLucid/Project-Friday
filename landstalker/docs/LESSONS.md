@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1248
-  - 944 entries, newest at the END; the last 12: 1231 (2026-12-31, remake) A plant of ours that nobod...; 1232 (2026-12-31, remake) Fir or bush: measure the l...; 1233 (2026-12-31, remake) A rule that spreads a kind...; 1234 (2026-12-31, remake) The walk map of a room can...; 1236 (2026-12-31, remake) Outdoor jump steps need bo...; 1238 (2026-12-31, remake, user picture) A sharp step...; 1240 (2026-12-31, remake) In 571 a figure can block...; 1241 (2026-12-31, remake) A rule for "all caves" rea...; 1242 (2026-12-31, remake) The room pictures made fro...; 1243 (2026-12-31, remake) Rock for the diorama: roun...; 1245 (2026-12-31, remake) Sample trunk height after...; 1247 (2026-12-31, remake) The UV offsets of nolekit....
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1253
+  - 949 entries, newest at the END; the last 12: 1238 (2026-12-31, remake, user picture) A sharp step...; 1240 (2026-12-31, remake) In 571 a figure can block...; 1241 (2026-12-31, remake) A rule for "all caves" rea...; 1242 (2026-12-31, remake) The room pictures made fro...; 1243 (2026-12-31, remake) Rock for the diorama: roun...; 1245 (2026-12-31, remake) Sample trunk height after...; 1247 (2026-12-31, remake) The UV offsets of nolekit....; 1248 (2026-12-31, remake) "The scene ran to the end"...; 1249 (2026-12-31, remake) The height of a fir in the...; 1250 (2026-12-31, remake) A shape taken over from th...; 1251 (2026-12-31, remake) The land takes a model for...; 1252 (2026-12-31, remake) A rule for "all caves" was...
 
 <!-- /TOC -->
 
@@ -1245,3 +1245,8 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-31, remake) Sample trunk height after terrain shaping at a mesh vertex. Match actual trees to blocked planting cells before restoring collision so thinned forest stays open where trees were omitted.
 
 - (2026-12-31, remake) The UV offsets of nolekit.lip become visible stripes on floors with cracks. For the Greenmaze tunnels, project the tread in floor coordinates and unwrap the drop in the outward direction. Keep adjoining vertical faces on a common corner.
+- (2026-12-31, remake) "The scene ran to the end" hides a scene that never began: 711 lost its knights when things outdoors got programs (a type that is neither person nor known form is passed over in silence). After such a change count per room how many of its things really stand there.
+- (2026-12-31, remake) The height of a fir in the walk map is +1000: whatever puts somebody ON a cell without asking whether it is shut shoots him into the sky.
+- (2026-12-31, remake) A shape taken over from the map (y to the south) into Blender (y to the north) is mirrored: turn the faces round, else it is inside out and looks right only from some sides. Look at every such model from above.
+- (2026-12-31, remake) The land takes a model for solid only if it has a bottom: a wall without a foot let the rock rise through it.
+- (2026-12-31, remake) A rule for "all caves" was again only for the inside: count the places a rule names (grep the model through ALL room files) before calling it done.

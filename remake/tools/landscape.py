@@ -235,6 +235,8 @@ def main(name, PART_=None, repaint=None):
             if ha == hb: continue
             up, low, d = (a, min(ha, hb), (a[0] - b[0], a[1] - b[1])) if ha > hb else (b, min(ha, hb), (b[0] - a[0], b[1] - a[1]))
             for i in (0, 1): core[(up[0] + d[0] * i + T[n][0], up[1] + d[1] * i + T[n][1])] = (low, "o", True, n)      # o = opening: nothing grows there
+        for x, y, a, b in D[n].get("roof", []):      # the rock goes on over a way in (Greenmaze: he walks under it): as high as its neighbour cell a, b; the opening itself is cut by godot/openings.gd (2026-12-31)
+            v = core.get((a + T[n][0], b + T[n][1])); v and core.__setitem__((x + T[n][0], y + T[n][1]), (v[0], v[1], True, n))
         for (x, y), v in C[n].items():      # piers over open water (493): nothing of ours comes near
             q = (x + T[n][0], y + T[n][1])
             if (x, y) not in g and n in (493, 543): core.setdefault(q, (SEA - 26, "w", True, n))

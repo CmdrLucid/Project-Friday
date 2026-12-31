@@ -775,6 +775,7 @@ func build(place: Node) -> void:
 	mats.append(mat)
 	ground = mat
 	air.append(mat)
+	openings = preload("res://openings.gd").new(self)      # ways into the rock: cut out of the ground, no arch before it
 	for f in FINE: grids.append(_grid(f[0], TILE * f[1], f[3]))
 	# lowest and highest place of every tile, so that what lies behind the lens is not drawn
 	var wide := int(TILE / info.res)
@@ -808,6 +809,7 @@ func build(place: Node) -> void:
 	_flyers()
 
 var ground: ShaderMaterial
+var openings = null
 var grids: Array = []
 var tiles: Vector2i
 var lows := PackedFloat32Array()
@@ -831,6 +833,7 @@ func _lay(k: int, at: Vector2i) -> MeshInstance3D:      # a piece of ground of f
 		m.material_override = ground
 		if k > 2 or info.get("flat", false): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(m)
+	m.material_override = openings.of(Vector2(info.x, info.y) + Vector2(at) * TILE, TILE * n)
 	m.visible = true
 	m.position = Vector3(info.x + at.x * TILE - built.x, 0, info.y + at.y * TILE - built.z)
 	m.custom_aabb = AABB(Vector3(0, a - built.y, 0), Vector3(TILE * n, b - a, TILE * n))
@@ -886,7 +889,7 @@ var fresh_: Array = []
 func _plants() -> void:
 	for k in FORMS:
 		if info.plants.get(k, []).is_empty(): continue
-		many(k, info.plants[k].map(func(i): return Transform3D(Basis(Vector3.UP, deg_to_rad(float(i[3]))).scaled(Vector3.ONE * float(i[4])), g._at(i[0] - off.x, i[1] - off.y, i[2] - off.z))))
+		many(k, info.plants[k].filter(func(i): return openings.holes.is_empty() or not openings.in_the_way(i[0], i[1], i[2])).map(func(i): return Transform3D(Basis(Vector3.UP, deg_to_rad(float(i[3]))).scaled(Vector3.ONE * float(i[4])), g._at(i[0] - off.x, i[1] - off.y, i[2] - off.z))))
 
 # The same thing many times: groups that stand still, all from the start.  `until` = metres where it has shrunk to nothing (0 = seen to the end of the world)
 const WIDE := 448.0

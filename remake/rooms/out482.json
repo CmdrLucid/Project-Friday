@@ -79,16 +79,7 @@
     [11,-7,7.0]
   ],
   "swamp": false,
-  "skip": [
-    [11,13,12,13],
-    [11,14,12,14],
-    [11,15,12,15],
-    [11,26,12,26],
-    [11,27,12,27],
-    [7,32,7,33],
-    [8,32,8,33],
-    [9,32,9,33]
-  ],
+  "skip": [],
   "talk": {},
   "houses": [],
   "room": 482,
@@ -2061,13 +2052,7 @@
     ["massan_square/Pine.glb",200,360,25.6,250,0.8],
     ["massan_square/Pine.glb",200,376,25.6,347,0.8],
     ["massan_square/Shrub.glb",200,472,16,180,1],
-    ["massan_square/Shrub.glb",200,488,16,0,1],
-    ["swamp_things/Cave_Arch_Ochre.glb",192,238,-6,90,0.62],
-    ["thieves_things/Dark_Mouth.glb",182,238,-6,270,0.72],
-    ["swamp_things/Cave_Arch_Ochre.glb",192,428,-6,90,0.62],
-    ["thieves_things/Dark_Mouth.glb",182,428,-6,270,0.72],
-    ["swamp_things/Cave_Arch_Ochre.glb",136,528,-6,0,0.62],
-    ["thieves_things/Dark_Mouth.glb",136,518,-6,180,0.72]
+    ["massan_square/Shrub.glb",200,488,16,0,1]
   ],
   "exits": [
     {"to":478,"at":[176.0,782],"dir":[0,-1],"zone":[156.0,774,40,60],"z":16},

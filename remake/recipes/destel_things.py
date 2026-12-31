@@ -8,6 +8,7 @@ import gameprop as G
 from gameprop import Paint, material
 from homeprops import Piece, tau
 from joinery import plain, own
+from groundkit import tilenoise
 from mathutils import Vector, Matrix
 G.start(); G.SMALL = True; objs = []; V3 = Vector; ONLY = os.environ.get("ONLY", "")
 def logs(P): return own(P, "destel_log", lambda: G.wood("destel_log", (112, 130, 62), 4, 71, 512, 0.85, 1.5))
@@ -333,28 +334,43 @@ def vine_shaft():
     return P
 # ---- the court before King Nole's cave (486): the old bridge of three piers, the wall with the pattern, the stage with the sign ------------------------------------------------------------
 def old(P): return own(P, "nole_brick", lambda: brickwork("nole_brick", (150, 130, 78), (66, 58, 34), 16.0, 8.0, 181, moss=(112, 124, 52)))
-def grey(P): return own(P, "nole_grey", lambda: brickwork("nole_grey", (112, 126, 122), (50, 62, 60), 16.0, 8.0, 182, moss=(92, 122, 70)))
+def grey(P): return own(P, "nole_course", lambda: brickwork("nole_course", (116, 142, 142), (52, 58, 58), 16 / 3, 2.0, 182, moss=(92, 132, 44)))      # thin courses as drawn, the same on the wall, the stage and the four stones
 def arcade():
-    """the measured light shape landstalker/data/proxies/arcade_486.obj (12 cells further north west in the numbers of the map) as a wall one can walk under and over; a course of slabs on top"""
+    """the measured light shape landstalker/data/proxies/arcade_486.obj (12 cells further north west in the numbers of the map) as a wall one can walk under and over; earth on top between two rows of pale stones, as drawn.
+    The map counts y to the south, the model to the north: the faces are turned round with it (until 2026-12-31 they were not, the whole bridge was inside out and had no top; user: 'fehlt der bruecke der boden?')"""
     P = Piece("Nole_Arcade", 55); m, t = old(P), own(P, "nole_slab", lambda: field_stones("nole_slab", (172, 152, 96), (92, 80, 46), 8.0, 183, spread=.14, flat=.95)); V = []; R = []
+    def soil(): p = Paint(64, 64, (170, 122, 62), 8, .0, 188); t = tilenoise(p.x, p.y, 64); p.c *= (1 + .10 * t(9, 1) + .09 * t(3, 2) + .10 * t(.9, 3))[..., None]; return material("nole_earth", np.clip(p.c, 0, 255), .97, normal=t(2, 4) * .5)
+    e_ = own(P, "nole_earth", soil)
     for l in open(os.path.join(HERE, "..", "..", "landstalker", "data", "proxies", "arcade_486.obj")):
         q = l.split()
         if q[:1] == ["v"]: V.append((float(q[1]) - 192, -(float(q[2]) - 192), float(q[3])))
         elif q[:1] == ["f"]:
-            k = [V[int(a.split("/")[0]) - 1] for a in q[1:]]; n = (V3(k[1]) - V3(k[0])).cross(V3(k[2]) - V3(k[1]))
+            k = [V[int(a.split("/")[0]) - 1] for a in q[1:]][::-1]; n = (V3(k[1]) - V3(k[0])).cross(V3(k[2]) - V3(k[1]))
             if n.length < 1e-6: continue
-            ax = max(range(3), key=lambda i: abs(n[i])); uv = [((p[1] / 32, p[2] / 32) if ax == 0 else (p[0] / 32, p[2] / 32) if ax == 1 else (p[0] / 32, p[1] / 32)) for p in k]; P.face([V3(p) for p in k], uv, t if ax == 2 and n.z > 0 else m)
+            ax = max(range(3), key=lambda i: abs(n[i])); uv = [((p[1] / 32, p[2] / 32) if ax == 0 else (p[0] / 32, p[2] / 32) if ax == 1 else (p[0] / 32, p[1] / 32)) for p in k]; P.face([V3(p) for p in k], uv, e_ if ax == 2 and n.z > 0 else m)
     for a, b in ((288, 400), (448, 640), (688, 800)):
         for x in (496.2, 527.8): P.box(x - 1.6, x + 1.6, -b, -a, 232, 239.4, .5, t, "y", 32)
     P.box(496, 528, -304, -286, 0, 240, .4, m, "z", 32)
     return P
 def wall_486():
     """the high wall with the cut pattern (cells 36 .. 45, 18 19; 160 high) under the two caves"""
-    P = Piece("Nole_Wall", 56); m = grey(P); d = plain(P, "nole_cut", (48, 58, 58), .95, 0, .15, 184); r = np.random.default_rng(56); P.box(575, 737, -321, -286, -8, 160, .8, m, "z", 32); P.box(573.5, 738.5, -322.5, -286, 153, 160.3, .9, m, "x", 32); P.box(573.5, 738.5, -323, -318, -8, 6, .8, m, "x", 32)
-    for k in range(9):                                       # crosses and bars cut into it, as drawn
-        for j in range(4):
-            x = 592 + 16 * k + (8 if j % 2 else 0); z = 30 + 30 * j; h = [(9, 2.2), (2.2, 9), (6.5, 6.5)][int(r.integers(0, 3))]
-            if r.random() < .8: P.box(x - h[0], x + h[0], -321.35, -320.6, z - h[1], z + h[1], .1, d)
+    P = Piece("Nole_Wall", 56); m = grey(P); dk = own(P, "nole_niche", lambda: brickwork("nole_niche", (50, 56, 52), (22, 26, 24), 16 / 3, 2.0, 184, moss=(38, 54, 26)))
+    # niches one cell wide in the south face, measured on the drawing (2026-12-31; before: bars and crosses by chance, user: 'das sieht auch noch nicht richtig aus'): row from the top -> columns of ten
+    X0, Y0, YB, H, D = 576.0, -320.0, -288.0, 160.0, 6.0; N = {120: (2, 4, 6, 8), 104: (5, 9), 88: (2, 4, 6, 8), 72: (3, 7), 56: (2, 4, 6, 8), 40: (5, 9), 24: (2, 4, 6, 8)}; A = 1.0
+    q = lambda pts, uv, s: P.face([V3(p) for p in pts], uv, s); F = lambda x0, x1, z0, z1, y=Y0, s=None: q([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], [(x0 / 32, z0 / 32), (x1 / 32, z0 / 32), (x1 / 32, z1 / 32), (x0 / 32, z1 / 32)], s or m)
+    zs = [-8.0] + sorted(z for r in N for z in (r, r + 16)); zs = sorted(set(zs)) + [H]
+    for z0, z1 in zip(zs, zs[1:]):
+        cut = N.get(int(z0), ())
+        for c in range(10):
+            x0, x1 = X0 + 16 * c, X0 + 16 * c + 16
+            if c not in cut: F(x0, x1, z0, z1); continue
+            a, b, u, v = x0 + A, x1 - A, z0 + A, z1 - A; F(x0, a, z0, z1); F(b, x1, z0, z1); F(a, b, z0, u); F(a, b, v, z1); e = Y0 + D; F(a, b, u, v, e, dk); U = D / 32
+            q([(a, Y0, u), (a, e, u), (a, e, v), (a, Y0, v)], [(0, u / 32), (U, u / 32), (U, v / 32), (0, v / 32)], dk); q([(b, e, u), (b, Y0, u), (b, Y0, v), (b, e, v)], [(0, u / 32), (U, u / 32), (U, v / 32), (0, v / 32)], m)
+            q([(a, Y0, u), (b, Y0, u), (b, e, u), (a, e, u)], [(a / 32, 0), (b / 32, 0), (b / 32, U), (a / 32, U)], m); q([(a, e, v), (b, e, v), (b, Y0, v), (a, Y0, v)], [(a / 32, 0), (b / 32, 0), (b / 32, U), (a / 32, U)], dk)
+    X1 = X0 + 160; W_ = (YB - Y0) / 32
+    q([(X1, Y0, -8), (X1, YB, -8), (X1, YB, H), (X1, Y0, H)], [(0, -.25), (W_, -.25), (W_, 5), (0, 5)], m); q([(X0, YB, -8), (X0, Y0, -8), (X0, Y0, H), (X0, YB, H)], [(0, -.25), (W_, -.25), (W_, 5), (0, 5)], m)
+    q([(X1, YB, -8), (X0, YB, -8), (X0, YB, H), (X1, YB, H)], [(0, 0), (5, 0), (5, 5), (0, 5)], m); q([(X0, YB, -8), (X1, YB, -8), (X1, Y0, -8), (X0, Y0, -8)], [(0, 0), (5, 0), (5, 1), (0, 1)], m)      # back and foot: the land takes it for a solid thing and stays flat under it
+    q([(X0, Y0, H), (X1, Y0, H), (X1, YB, H), (X0, YB, H)], [(X0 / 32, 0), (X1 / 32, 0), (X1 / 32, W_), (X0 / 32, W_)], m)
     return P
 def stage():
     """cells 39 .. 45, 31 .. 35: the block with the sign of King Nole, the steps before it, the round slab (his cave lies below, room 148), and the four stones round the lawn"""
