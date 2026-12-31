@@ -440,10 +440,31 @@ static func of(room: int, assets: String):
 			l.off = Vector3(d.rooms[str(room)][0], d.rooms[str(room)][1], d.rooms[str(room)][2])
 			if FileAccess.file_exists(dir.path_join(f.replace(".json", ".walk"))): l.walk = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join(f.replace(".json", ".walk"))))
 			l.info.paint = Image.load_from_file(dir.path_join(f.replace(".json", ".png")))
-			if f == "insel.json": l._restore_steps()
+			if f == "insel.json":
+				l._restore_steps()
+				l._maze_paths()
 			l._bushes_on_their_cells()
 			return l
 	return null
+
+# Greenmaze keeps its own planting and raised banks. Fill the missing dirt
+# on open path cells after loading the island, leaving sand and paving alone.
+func _maze_paths() -> void:
+	if int(info.res) != 4: return
+	var paths: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/maze_paths.json"))
+	var paint: Image = info.paint
+	for key in paths:
+		if not info.rooms.has(key): continue
+		var r: Array = info.rooms[key]
+		var base := (Vector2i(r[0], r[1]) - Vector2i(info.x, info.y)) / 4
+		for row in paths[key]:
+			var at := base + Vector2i(row[0], row[1]) * 4
+			for y in 4:
+				for x in 4:
+					var c := paint.get_pixel(at.x + x, at.y + y)
+					if c.b >= 0.49 or c.g >= 0.5: continue
+					c.r = float(row[2])
+					paint.set_pixel(at.x + x, at.y + y, c)
 
 # World cell -> top, shared by both sides of a room join. The old island can
 # have a ramp in both its height image and its walk overrides. Restore both.

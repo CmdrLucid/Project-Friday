@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 68-73
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1759-1770
-- 1. Where we are: lines 1771-2015
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 2016-2630
-- 3. How the user works (important): lines 2631-2646
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2647-2671
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2672-2680
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2681-2686
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2687-2735
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2736-2745
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2746-2747
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2748-2750
-- NEXT STEPS, newest first: -571 2021, -572 2023, -569 2024, -568 2025, -567 2026, -566 2027, -565 2028, -563 2029, -562 2030, -561 2031
+- 1. Where we are: lines 1771-2016
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 2017-2632
+- 3. How the user works (important): lines 2633-2648
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2649-2673
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2674-2682
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2683-2688
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2689-2737
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2738-2747
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2748-2749
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2750-2752
+- NEXT STEPS, newest first: -571 2023, -572 2025, -569 2026, -568 2027, -567 2028, -566 2029, -565 2030, -563 2031, -562 2032, -561 2033
 - Newest entries:
   - 0a879 line 74: 2026-12-31 part 2 (Deck, lead, REMAKE, on dev): GREENMAZE: WAYS AS NARROW AS DRAWN, BUSHES THAT WERE FIRS,...
   - 0a878 line 88: 2026-12-31 (Deck, remake, dev based on dbabfbc2) Enemy choices by colour, tested headless
@@ -1769,6 +1769,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-31 (remake, dev aa62e3f9 base)** Greenmaze now included in the terrace and jump lists. Separate maze path paint. Openings protected. See LAND.md. Robot jumped the steps in 560, 563 and 571, user review pending.
 - **2026-12-31 (remake, dev 3063bebe base)** User picture of the rise in Ryuma. Levelled the visible approach across the width of the path. Same camera checked, no change to walking. See LAND.md and check_steps.gd.
 - **2026-12-31 (remake, dev 825977e4 base)** User wants more angular outdoor terrain and real jumps. 67 rooms with jump steps. Godot floor tests and robot checks in Ryuma and Massan, pictures including 515. Excludes Greenmaze. LAND.md has the generation and test commands.
 - **2026-12-31 (remake, dev bee5a520 base)** More angular ledges and steps beside playable outdoor paths. Godot comparisons at 515, 429 and 492. Greenmaze excluded. See LAND.md for refreshing the terrace list.
@@ -2014,6 +2015,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 - **2026-11-06 later (Opus 5.5, `dev` pushed, `main` = v1.8.0):** GPU step 2 measured and dropped (clouds 0.07 ms, water 0.2, haze ~1 of ~10 ms per frame); GPU LIGHTING GL1..GL4 built (`tools/patch_gpulight.py`, `LK_GPULT v4`): the GPU lights the game when GPU Filters are On (`LANDSTALKER_GPULT=0` = CPU, `=2` = compare harness). Verified HEADLESS / windowed-hidden: compare harness 0 worse pixels over ~2 G pixels (rooms 177, 610, 171, 403, 425, 630 incl. time-lapse), presented pictures GPU vs CPU near identical, Ryuma -21 % user CPU cycles, headless + GPU Filters Off identical to before, Windows compiles (not run). USER CONFIRMED by playing: GL4 'sieht gut aus und ist flüssiger'; earlier the same day fade at room changes, no stutter, fireflies, GPU filter look. NOT tested: Windows GPU path, a release. NEXT: GL5 in a new session (RENDERER_IDEAS 'GL5').
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
+- **Greenmaze outdoors (2026-12-31)** User to look at the fork and stone steps in 563. Cave work remains separate.
 - **Outdoor paths (2026-12-31)** Check the full width on both sides of any newly straightened rise. The rounded ground must not cut into the path.
 - **Outdoor jumps (2026-12-31)** User to play the grass stairs in Ryuma and judge the sharper corners and jumps.
 - **Outdoor terrain (2026-12-31)** User to judge the angular tops, e.g. the platform by the chests in 515.

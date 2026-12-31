@@ -9,6 +9,17 @@ OUT = Path(__file__).resolve().parents[1] / "godot/rooms/terraces.json"
 SIDES = ((1, 0), (0, 1), (-1, 0), (0, -1))
 
 
+def maze_reserve(n, room):
+    """Leave openings, their approaches and special models on the existing ground."""
+    if n not in land.PLANTED:
+        return set()
+    centres = [(x, y) for name, x, y, *_ in room["items"]
+               if any(k in name for k in ("Cave", "Mouth", "Tunnel", "Shaft", "Well"))]
+    centres += [e["at"][:2] for e in room["exits"] if e["to"] not in land.LANDS["insel"]["sea"]]
+    return {(int(x//16)+i, int(y//16)+j) for x, y in centres
+            for i in range(-3, 4) for j in range(-3, 4)}
+
+
 def terraces(n):
     room = world.load(n)
     if room.get("paved"):
@@ -19,7 +30,7 @@ def terraces(n):
     # belt, room connectors, water, sand, crossings and floors carried by props.
     solid = {p: h for p, (k, h) in ground.items()
              if p in cells and k in ("g", "d", "r") and (cells[p][1] or cells[p][0] == h)}
-    keep = set()
+    keep = maze_reserve(n, room)
     for file, x, y, *_ in room["items"]:
         if file.endswith(("Pine.glb", "Shrub.glb")):
             keep.add((int(x//16), int(y//16)))
@@ -57,6 +68,8 @@ def jump_steps(n):
     cells = world.cells(n)
     floor = {(x, y): h for x, y, kind, h in room["ground"]
              if kind in ("d", "g", "r") and cells.get((x, y)) == (h, 0)}
+    for cell in maze_reserve(n, room):
+        floor.pop(cell, None)
     steps = set()
     for (x, y), h in floor.items():
         for dx, dy in SIDES:
@@ -79,6 +92,19 @@ def jump_steps(n):
     return jumps, [[x, y, floor[x, y]*16, 1] for x, y in sorted(approach - steps - props)]
 
 
+def maze_paths(n):
+    """Match dirt and the adjoining strip of grass on the same level."""
+    room = world.load(n)
+    cells = world.cells(n)
+    keep = maze_reserve(n, room)
+    keep.update((int(x//16), int(y//16)) for _, x, y, *_ in room["items"])
+    ground = {(x, y): (k, h) for x, y, k, h in room["ground"]
+              if (x, y) not in keep and cells.get((x, y)) == (h, 0)}
+    return [[x, y, int(k == "d")] for (x, y), (k, h) in sorted(ground.items())
+            if k == "d" or (k == "g" and any(ground.get((x+i, y+j)) == ("d", h)
+                                              for i, j in SIDES))]
+
+
 def write(path, rooms):
     path.write_text("{\n" + ",\n".join(f'"{n}":' + json.dumps(rows, separators=(",", ":"))
                                          for n, rows in rooms.items()) + "\n}\n")
@@ -86,10 +112,10 @@ def write(path, rooms):
 
 
 if __name__ == "__main__":
-    skip = land.PLANTED | land.CLEAR | land.DAM | land.TOWN | land.GARDEN | land.PIERS | land.SWAMP
+    skip = (land.CLEAR | land.DAM | land.TOWN | land.GARDEN | land.PIERS | land.SWAMP) - land.PLANTED
     rooms = {n: rows for n in sorted(set(land.LANDS["insel"]["sea"]) - skip) if (rows := terraces(n))}
     jumps = {}
-    for n in sorted(set(land.LANDS["insel"]["sea"]) - land.PLANTED - land.GARDEN):
+    for n in sorted(set(land.LANDS["insel"]["sea"]) - land.GARDEN):
         rows, approach = jump_steps(n)
         if rows:
             jumps[n] = rows
@@ -98,3 +124,4 @@ if __name__ == "__main__":
             rooms.setdefault(n, []).extend(row for row in approach if tuple(row[:2]) not in existing)
     write(OUT, dict(sorted(rooms.items())))
     write(OUT.with_name("jump_steps.json"), jumps)
+    write(OUT.with_name("maze_paths.json"), {n: rows for n in sorted(land.PLANTED) if (rows := maze_paths(n))})

@@ -3096,3 +3096,7 @@ check_steps.gd checked 1272 directed rises with real floor queries, a simulated 
 ## 2026-12-31 Ryuma path approach (remake, dev 3063bebe base)
 
 At 610 (22,41) the visible surface dipped about ten units below the walking height of 16. The restored ramp ended one cell earlier and left a rectangular projection. Extend the visible top on connected dirt at matching heights. The same view west from (21,40) now shows one step. check_steps.gd verifies all 192 height samples across rows 40 and 41, columns 18 to 23, plus the 1272 rises. No change to jump_steps.json. No overlap of the terrace list with Greenmaze boxes on either island.
+
+## 2026-12-31 Greenmaze outdoor steps (remake, dev aa62e3f9 base)
+
+check_steps.gd tested 1659 rises including 387 Greenmaze rises, no failures or flat warnings. Isolated robot runs with the other session's cave changes excluded. A 55-pass push stayed below each staircase. Jumps reached 32 from 0 in 560, 144 from 112 in 563, and 96 from 64 in 571 on column 18. Column 17 stopped at 80 and the NPC collision probe confirmed contact on the second jump. Initial isolated runs lacked language files. Retested 571 with the language path set. Images of 563 show the fork and the ledges. Of marked dirt centres on the local island, 207 below half path paint before, zero after applying the colour rule. No overlaps with the 948 reserved cells on either island. No manual play check.

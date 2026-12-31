@@ -6,6 +6,7 @@ var game
 var failed := 0
 var tested := 0
 var flat := 0
+var maze := 0
 
 func check_step(a: Vector2i, b: Vector2i, z: float) -> void:
 	var start := Vector2(a) * 16.0 + Vector2(8, 8)
@@ -57,7 +58,6 @@ func _initialize() -> void:
 	var steps = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/jump_steps.json"))
 	for key in steps:
 		var n := int(key)
-		if n >= 556 and n <= 573: failed += 1
 		game.number = n
 		game.scape.off = game.scape.shift(n) + game.scape.off
 		game.cells = game._book(n).cells
@@ -86,9 +86,11 @@ func _initialize() -> void:
 				if floor.get(b) != floor[a] + 16.0: continue
 				if game.cells[a][1] or game.cells[b][1]: continue
 				check_step(a, b, floor[a])
+		if n >= 556 and n <= 573: maze += tested - before
 		if n in [610, 592, 183]: print(n, " tested ", tested-before)
+	print("Greenmaze steps ", maze)
 	print("Steps ", tested, " failures ", failed)
 	print("Flat warnings ", flat)
 	game.focus.free()
 	game.free()
-	quit(1 if failed or flat or not tested else 0)
+	quit(1 if failed or flat or not maze else 0)

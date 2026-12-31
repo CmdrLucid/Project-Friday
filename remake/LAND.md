@@ -63,11 +63,11 @@ python3 -B remake/tools/slot.py land "$HOME/Project-Friday-Test/hdvenv/bin/pytho
 
 ## Visible terrace edges (2026-12-31)
 
-After changing outdoor ground, run `~/Project-Friday-Test/hdvenv/bin/python3 -B remake/tools/terraces.py` from the repository root and check the diff of `remake/godot/rooms/terraces.json`. This small list records room cells beside a change in elevation and the intended top in room units. It leaves out Greenmaze, existing clear terraces, dams, dirt ramps, water margins and the distant terrain. At load time Godot checks the actual centre height and plant positions. Only the image uploaded for drawing the terrain and grass gets the flatter tops. These visual terraces leave movement unchanged.
+After changing outdoor ground, run `~/Project-Friday-Test/hdvenv/bin/python3 -B remake/tools/terraces.py` from the repository root and check the diff of `remake/godot/rooms/terraces.json`. This small list records room cells beside a change in elevation and the intended top in room units. Greenmaze uses the same visible edge pass with protected openings. Other areas retain the separate treatment of clear terraces and dams. At load time Godot checks the actual centre height and plant positions. Only the image uploaded for drawing the terrain and grass gets the flatter tops. These visual terraces leave movement unchanged.
 
 ## Jump steps (2026-12-31)
 
-The same command regenerates `godot/rooms/jump_steps.json`. These are actual one-level steps between open ground cells, including grass stairs in Ryuma. Greenmaze is excluded. Rows with a fourth value mark surrounding cells to restore only where a generated ramp extended into them. On loading insel, landscape.gd restores soft treads and route.gd removes their soft walking rule in world coordinates. Already blocked cells stay blocked. The near mesh narrows the bevel on both kinds of edge. No island rebuild needed for these lists.
+The same command regenerates `godot/rooms/jump_steps.json`. These are actual one-level steps between open ground cells, including grass stairs in Ryuma. Greenmaze outdoor steps are included outside the protected approaches. Rows with a fourth value mark surrounding cells to restore only where a generated ramp extended into them. On loading insel, landscape.gd restores soft treads and route.gd removes their soft walking rule in world coordinates. Already blocked cells stay blocked. The near mesh narrows the bevel on both kinds of edge. No island rebuild needed for these lists.
 
 Run `python3 -B remake/tools/slot.py headless timeout 30 "$HOME/.local/bin/godot" --headless --path remake/godot --script ../tools/check_steps.gd` with installed assets. Test the four steps at 610 (19,14) north and the rise at (21,40) west. Pure walking stops below, jumps reach the top.
 
@@ -76,3 +76,7 @@ Run `python3 -B remake/tools/slot.py headless timeout 30 "$HOME/.local/bin/godot
 Look at both ends of a straightened step from the normal camera. A rounded bank must never cut into a flat path or leave an extra square ledge where the two meet. Check the full path width and continue the flat top to the next level stretch. In Ryuma (610, looking west from 21,40) the second row of the lower path used to dip at 22,41, although the player stood at the same height throughout.
 
 In `terraces.json` a fourth value marks the approach on connected dirt at the same height, up to three cells from the step. Only the display changes there. Keep deeper holes, higher walls and plants. The check in `check_steps.gd` covers both rows from column 18 through 23 and requires exactly one step.
+
+## Greenmaze outdoor paths (2026-12-31)
+
+The island builder leaves the maze paint to the load pass. Regenerate all three lists with terraces.py. maze_paths.json marks open dirt and adjoining grass at the same level. The loader updates only the path colour channel and preserves paving and sand. maze_reserve excludes three cells around cave and tunnel openings, shafts, wells and exits leading off the island from all three lists. Keep forest placement and underground rooms independent. Test the steps in 563 from (21,32) north and 571 from (18,5) south. The lane at (17,5) can be occupied.
