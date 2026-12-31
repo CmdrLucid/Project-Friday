@@ -205,12 +205,14 @@ func _down(d: Dictionary) -> bool:
 	if d.get("boss", "") == "ifrit": return d.act in ["Sink", "Dash", "Beaten", "Gone"]
 	return super(d)
 
-func _parried(d: Dictionary) -> bool: return d.get("boss", "") == "spinner" and d.act in ["Curl", "Roll"] or super(d)
+func _parried(d: Dictionary) -> bool: return d.get("boss", "") == "spinner" and d.act in ["Curl", "Roll", "Run", "Leap", "Strike"] or super(d)      # Flags4 bit 0: he can be struck while he walks and when he has run into the wall
 
 func _act(d: Dictionary, what: String) -> void:
 	if d.get("boss", "") in ["ifrit", "spinner"]:
 		if d.act in ["Beaten", "Gone"]: return
-		if what == "Hit": d.hit_f = 0.0       # a blow does not stop them
+		if what == "Hit":                     # a blow does not stop them; Ifrit melts away after each (EnemyAI_Ifrit_B)
+			d.hit_f = 0.0
+			d.hurt_ = true
 		elif what == "Stand":                 # MakeHostile: the words are said
 			d.act = "Walk"
 			d.f = 0.0
@@ -270,7 +272,7 @@ func _spinner(d: Dictionary, to: Vector2) -> void:
 					_play("jump")
 					return _goes(d, "Leap", way)
 				if side <= 8.0 and ahead <= 32.0: return _goes(d, "Strike", way)
-				if cut != "" and cut_f < 4.0 and side <= 18.0 and ahead <= 64.0 and dice.randf() < 0.5:
+				if cut != "" and cut_f < 4.0 and side <= 18.0 and ahead <= 64.0:
 					d.hop_t = 0.0
 					_play("jump")
 					return _goes(d, "Back", -way)
@@ -303,6 +305,7 @@ func _spinner(d: Dictionary, to: Vector2) -> void:
 				d.wait = 6
 
 func _goes(d: Dictionary, what: String, way: Vector2) -> void:
+	if testing: print("BOSS %d %s, health %d" % [pass_no, what, int(d.health) / 256])
 	d.act = what
 	d.f = 0.0
 	d.go = way
@@ -313,6 +316,9 @@ func _goes(d: Dictionary, what: String, way: Vector2) -> void:
 # fire along one of the four directions, the rest three balls that fan out (B65, B66: aslant).  Unhurt while he flies or melts.
 func _ifrit(d: Dictionary, to: Vector2) -> void:
 	var way := _straight(to)
+	if d.get("hurt_", false) and d.hit_f >= 14.0 and d.act in ["Walk", "Stand", "Hit", "Shot", "Three"]:
+		d.hurt_ = false
+		return _goes(d, "Sink", way)
 	match d.act:
 		"Walk", "Stand", "Hit":
 			var k := dice.randi_range(0, 99)

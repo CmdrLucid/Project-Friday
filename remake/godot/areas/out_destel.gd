@@ -382,6 +382,7 @@ func _update_npcs() -> void:
 	_step_goddess()
 	super()
 	_fly_zak()
+	_step_axe()
 	for i in riders.keys():
 		if not slot.has(i) or not slot.has(riders[i]) or slot[i].get("gone", false):
 			riders.erase(i)
@@ -454,6 +455,7 @@ func _fly_zak() -> void:
 func _ready_zak() -> void:                # his programs wait until he has flown where the scene sends him; in 492 the fight begins where he is made hostile
 	flight = {}
 	rival = {}
+	axe = {}
 	for i in [1, 2, 3]:
 		if not slot.has(i) or slot[i].get("kind", "") != "person": continue
 		var prog := []
@@ -477,11 +479,142 @@ func _zak_fights(d: Dictionary) -> void:
 	d.node.visible = false
 	d.on = false
 	print("destel: Zak fights, health ", rival.health)
+	rival.chase = true
+	_act(rival, "Soar")                       # his special program there ($20): he begins with it
+
+# How he fights (EnemyAI_Zak_A $1ACD02, watched state by state in the running original 2026-12-31).  Besides his strokes (route.gd ZAK_MOVES):
+#   Throw          64 .. 128 before him, 17 of 1000: he stands, throws the moon axe at pass 15 (harm 20, straight on, 4 units a pass there), has it again and is ready at pass 60
+#   Soar, Dive     48 .. 112 away on any side, 17 of 1000, at the beginning and after EVERY blow he took: up 124 units, over Nigel, and down on him.  He keeps over him until 64 or 88 above his head, from there he falls straight:
+#                  whoever steps aside then is not hit.  Its times are a third longer here, as Nigel is slower (TEMPO)
+const ZAK := 133
+const SOARS := 41.0                       # 31 passes there
+const SOAR_HIGH := 124.0
+const FALLS := 0.30                       # units per pass and pass
+const STAGGERS := 20.0
+const AXE_FLIES := 3.0
+var axe := {}                             # the thrown one: n = node, at, way, f
+
+func _begin(d: Dictionary, to: Vector2) -> bool:
+	if d.type != ZAK: return super(d, to)
+	if safe > 0 or absf(pos.z - d.floor) > 34.0: return false
+	var a := _ahead(d, to)
+	var span := maxf(absf(to.x), absf(to.y))
+	if a.x >= 64.0 and a.x <= 128.0 and a.y <= 16.0 and axe.is_empty() and (only_move == "Throw" or dice.randf() < 0.017):
+		_commit_face(d)
+		_act(d, "Throw")
+		return true
+	if span > 48.0 and span <= 112.0 and (only_move == "Soar" or dice.randf() < 0.017):
+		_act(d, "Soar")
+		return true
+	return super(d, to)
+
+func _act(d: Dictionary, what: String) -> void:
+	super(d, what)
+	if d.get("type", 0) != ZAK: return
+	if what == "Hit": d.air = d.pos.z > d.floor      # struck on his way up: he sinks while he staggers
+	if testing and what in ["Throw", "Soar", "Dive"]: print("zak: pass %d %s, health %d" % [pass_no, what, int(d.health) / 256])
+	if what == "Soar":
+		d.up = maxf(0.0, d.pos.z - d.floor)
+		d.from_up = d.up
+		d.sinks = 0.0
+	elif what == "Dive":
+		d.lets_go = 64.0 if dice.randf() < 0.5 else 88.0
+		_play("fall")
+
+func _down(d: Dictionary) -> bool: return d.get("type", 0) == ZAK and d.act in ["Soar", "Dive"] and d.get("up", 0.0) > 34.0 or super(d)      # out of reach
+
+func _move_foe(d: Dictionary, to: Vector2) -> void:
+	if d.get("type", 0) != ZAK or not d.act in ["Throw", "Soar", "Dive"]:
+		super(d, to)
+		if d.get("type", 0) == ZAK and d.act == "Hit" and d.f >= STAGGERS and rival == d: _act(d, "Soar")
+		return
+	match d.act:
+		"Throw":
+			d.pos.z = d.floor
+			if d.f == 15.0: _throws_axe(d)
+			if d.f >= 60.0:
+				_act(d, "Stand")
+				d.wait = 0
+		"Soar":
+			d.up = lerpf(d.from_up, SOAR_HIGH, d.f / SOARS)
+			d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.14)
+			if int(d.f) % 14 == 7: _play("sword")
+			if d.f >= SOARS: _act(d, "Dive")
+			d.pos.z = d.floor + d.up
+		"Dive":
+			d.sinks += FALLS
+			var over: bool = d.up > pos.z - d.floor + d.lets_go
+			if over and leaving == "":
+				var at := Vector2(d.pos.x, d.pos.y).move_toward(Vector2(pos.x, pos.y), 9.0)
+				d.pos.x = at.x
+				d.pos.y = at.y
+				var g = _foe_top(at.x, at.y)
+				if g != null and absf(float(g) - d.floor) > 0.01:
+					d.up += d.floor - float(g)
+					d.floor = float(g)
+			d.up = maxf(0.0, d.up - d.sinks)
+			d.pos.z = d.floor + d.up
+			if not d.done and absf(d.pos.x - pos.x) < 16.0 and absf(d.pos.y - pos.y) < 16.0 and d.pos.z < pos.z + 31.0 and pos.z < d.pos.z + d.height:
+				if _untouchable():
+					d.done = true
+					_narrow(d)
+				elif _hurt(d): d.done = true
+			if d.up > 0.0: return
+			_play("land")
+			impact.dust(_at(d.pos.x, d.pos.y, d.floor))
+			_blow(0, 0.05, 0.3, 0.5, 0.12)
+			var away := Vector2(d.pos.x - pos.x, d.pos.y - pos.y)
+			var under := absf(away.x) < 17.0 and absf(away.y) < 17.0
+			_act(d, "Stand")
+			d.wait = 0
+			if under: d.push = (away.normalized() if away.length() > 1.0 else -Vector2(sin(d.face), cos(d.face))) * 7.0      # beside him, not in him
+
+func _throws_axe(d: Dictionary) -> void:
+	var n := _model(assets_base, {"file": "game/near/castle_folk/Zak_Axe.glb"})
+	if n == null: return
+	world.add_child(n)
+	var way := Vector2(sin(d.face), cos(d.face))
+	axe = {"n": n, "way": way, "at": Vector3(d.pos.x + way.x * 24.0, d.pos.y + way.y * 24.0, d.floor + 17.0), "f": 0, "of": d.duplicate()}
+	axe.of.stats = [d.stats[0], 20, 0]        # AttackStrength $1400
+	n.position = _at(axe.at.x, axe.at.y, axe.at.z)
+	_play("throw")
+
+func _step_axe() -> void:
+	if axe.is_empty(): return
+	axe.f += 1
+	axe.at += Vector3(axe.way.x, axe.way.y, 0.0) * AXE_FLIES
+	var p: Vector3 = axe.at
+	axe.of.pos = Vector3(p.x - axe.way.x * 8.0, p.y - axe.way.y * 8.0, p.z)      # he is thrown back from the axe
+	axe.n.position = _at(p.x, p.y, p.z)
+	axe.n.rotation.y -= 0.42
+	var ground = _cell_top(p.x, p.y)
+	var hit: bool = absf(p.x - pos.x) < 16.0 and absf(p.y - pos.y) < 16.0 and p.z > pos.z - 4.0 and p.z < pos.z + 34.0
+	if hit and _untouchable():
+		if not axe.has("missed"): _narrow(axe.of)
+		axe.missed = true
+		hit = false
+	elif hit: _hurt(axe.of)
+	if not hit and axe.f < 110 and ground != null and ground < p.z and leaving == "" and not rival.is_empty(): return
+	if ground != null and not hit: _play("clang")
+	impact.dust(_at(p.x, p.y, p.z))
+	axe.n.queue_free()
+	axe = {}
+
+func _show_foe(d: Dictionary, now: float) -> void:
+	if d.get("type", 0) != ZAK or not d.act in ["Throw", "Soar", "Dive", "Attack"]: return super(d, now)
+	var clip := "Attack" if d.act in ["Throw", "Attack"] else "Fly"
+	var f := 0.0
+	match d.act:
+		"Throw": f = remap(now, 0.0, 15.0, 4.0, 35.0) if now < 15.0 else remap(now, 15.0, 60.0, 35.0, d.long.Attack - 1.0)      # the axe leaves the hand of the clip at 35, is there again at 87
+		"Attack": f = remap(now, 0.0, 15.0, 5.0, 30.0) if now < 15.0 else minf(34.5, remap(now, 15.0, 19.0, 30.0, 34.5)) if now < 23.0 else remap(now, 23.0, 30.0, 34.5, 22.0)      # a stroke: he keeps the axe in his hand
+		_: f = fposmod(now * (1.5 if d.act == "Soar" else 0.6), d.long.Fly)
+	d.ap.play(clip)
+	d.ap.seek(clampf(f, 0.0, d.long[clip] - 0.5) / 60.0, true)
 
 func _zak_down() -> void:
 	if rival.is_empty(): return
 	var z: Dictionary = slot[3]
-	z.pos = Vector3(rival.pos.x, rival.pos.y, rival.pos.z)
+	z.pos = Vector3(rival.pos.x, rival.pos.y, rival.floor)
 	z.prev = z.pos
 	z.face = atan2(pos.x - z.pos.x, pos.y - z.pos.y)
 	z.on = true

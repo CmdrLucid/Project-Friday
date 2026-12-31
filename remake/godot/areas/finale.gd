@@ -272,7 +272,9 @@ func _down(d: Dictionary) -> bool:
 func _act(d: Dictionary, what: String) -> void:
 	if d.get("boss", "") in ["nole", "gola"]:
 		if d.act in ["Beaten", "Gone"]: return
-		if what == "Hit": d.hit_f = 0.0
+		if what == "Hit":                     # the answer to every blow ($B entries): Nole turns into light, Gola goes up
+			d.hit_f = 0.0
+			d.hurt_ = true
 		elif what == "Stand":
 			d.act = "Walk" if d.boss == "nole" else "Lurk"
 			d.f = 0.0
@@ -309,23 +311,27 @@ func _nole(d: Dictionary, to: Vector2) -> void:
 	var ahead := to.dot(way)
 	var side := absf(to.cross(way))
 	d.floor = 64.0
+	if d.get("hurt_", false) and d.hit_f >= 16.0 and d.act in ["Walk", "Stand", "Hit", "Blade", "Lunge", "Blow"]:
+		d.hurt_ = false
+		_play("mir_warp")
+		return _goes(d, "Rise", way)
 	match d.act:
 		"Walk", "Stand", "Hit":
 			d.face = lerp_angle(d.face, atan2(way.x, way.y), 0.2)
 			d.wait = maxi(0, d.wait - 1)
 			if d.wait == 0:
-				if dice.randf() < 0.012:
+				if dice.randf() < 0.015:
 					_play("mir_warp")
 					return _goes(d, "Rise", way)
-				if side <= 16.0 and ahead >= 40.0 and ahead <= 160.0 and dice.randf() < 0.05: return _lines_up(d, "Blade", way)
-				if side <= 16.0 and ahead >= 34.0 and ahead <= 72.0 and dice.randf() < 0.03: return _lines_up(d, "Lunge", way)
+				if side <= 16.0 and ahead >= 40.0 and ahead <= 160.0 and dice.randf() < 0.23: return _lines_up(d, "Blade", way)
+				if side <= 16.0 and ahead >= 34.0 and ahead <= 72.0 and dice.randf() < 0.02: return _lines_up(d, "Lunge", way)
 				if side <= 14.0 and ahead <= 40.0: return _lines_up(d, "Blow", way)
 			if to.length() > 26.0: d.walking = _step_boss(d, way * 0.75)
 			if d.walking: d.walk_f += 1.0
 		"Rise":
 			if d.f >= 26.0: _goes(d, "Above", way)
 		"Above":
-			if d.f >= 34.0 and dice.randf() < 0.23:
+			if d.f >= 40.0 and dice.randf() < 0.23:
 				var far := float(dice.randi_range(3, 9)) * 16.0 * (1.0 if dice.randf() < 0.5 else -1.0)
 				var p := Vector2(pos.x, pos.y) + (Vector2(far, 0) if dice.randf() < 0.5 else Vector2(0, far))
 				if FIELD.has_point(p):
@@ -337,12 +343,12 @@ func _nole(d: Dictionary, to: Vector2) -> void:
 		"Land":
 			if d.f >= 26.0:
 				_goes(d, "Walk", way)
-				d.wait = 10
+				d.wait = 4
 		"Blade":
 			if d.f == 26.0: _blade(d, d.go)
 			if d.f >= 46.0:
 				_goes(d, "Walk", way)
-				d.wait = 14
+				d.wait = 4
 		"Lunge", "Blow":
 			if d.act == "Lunge" and d.f < 24.0: _step_boss(d, d.go * 1.6)
 			if d.f == 20.0: _play("sword")
@@ -352,7 +358,7 @@ func _nole(d: Dictionary, to: Vector2) -> void:
 				else: _hurt(d)
 			if d.f >= 46.0:
 				_goes(d, "Walk", way)
-				d.wait = 10
+				d.wait = 4
 
 func _lines_up(d: Dictionary, what: String, way: Vector2) -> void:
 	_goes(d, what, way)
@@ -403,17 +409,21 @@ var view_back := 1.0
 var over := false
 func _gola(d: Dictionary, to: Vector2) -> void:
 	var into := Vector2(0, 1) if d.rim == "N" else Vector2(1, 0)      # from the edge on to the platform
+	if d.get("hurt_", false) and d.hit_f >= 20.0 and d.act in ["Lurk", "Walk", "Stand", "Hit", "Fan", "Ball", "Stream"]:
+		d.hurt_ = false
+		_play("mir_warp")
+		return _goes(d, "Up", into)
 	match d.act:
 		"Lurk", "Walk", "Stand", "Hit":       # low: what now?
 			d.wait = maxi(0, d.wait - 1)
 			if d.wait > 0: return
 			var k := dice.randf()
-			if d.get("spat", 0) >= 5 or k > 0.90:
+			if d.get("spat", 0) >= 8 or k > 0.97:      # eight: ours, he may not hang there for ever
 				d.spat = 0
 				_play("mir_warp")
 				return _goes(d, "Up", into)
 			d.spat = int(d.get("spat", 0)) + 1
-			_goes(d, "Fan" if k < 0.45 else "Ball" if k < 0.80 else "Stream", into)
+			_goes(d, "Fan" if k < 0.52 else "Ball" if k < 0.91 else "Stream", into)
 		"Fan":
 			if d.f == 26.0: for a in [0.0, 0.75, -0.75]: _spit(d, into, a)
 			if d.f >= 52.0: _rests(d, into)
@@ -427,7 +437,7 @@ func _gola(d: Dictionary, to: Vector2) -> void:
 			if d.f >= 88.0: _rests(d, into)
 		"Up":
 			d.up = smoothstep(0.0, 90.0, d.f)
-			if d.f >= 96.0: _goes(d, "Stomp" if dice.randf() < 0.45 else "Dive", into)
+			if d.f >= 96.0: _goes(d, "Stomp" if dice.randf() < 0.31 else "Dive", into)
 		"Stomp":                                   # he shakes the platform: whoever stands on it is thrown up
 			if d.f == 20.0:
 				_play("rumble" if sfx.has("rumble") else "land")
@@ -435,6 +445,7 @@ func _gola(d: Dictionary, to: Vector2) -> void:
 				_blow(4, 0.30, 0.7, 1.0, 0.4)
 				if grounded and safe == 0:
 					hurt_push = Vector2(dice.randf_range(-1, 1), dice.randf_range(-1, 1)).normalized() * 12.0
+					d.streams = true          # whoever was thrown has him before his nose at once ($1AF0D8: 56 beside him, a stream of fire; here over the edge in line with him)
 			if d.f >= 60.0: _goes(d, "Dive", into)
 		"Dive":
 			if d.f == 1.0:
@@ -449,11 +460,15 @@ func _gola(d: Dictionary, to: Vector2) -> void:
 			if d.f == 92.0:
 				_quake()
 				_play("land")
-			if d.f >= 98.0: _rests(d, into)
+			if d.f >= 98.0:
+				if d.get("streams", false):
+					d.streams = false
+					_goes(d, "Stream", into)
+				else: _rests(d, into)
 
 func _rests(d: Dictionary, into: Vector2) -> void:
 	_goes(d, "Lurk", into)
-	d.wait = 22                               # there he goes on at once: nobody would get a stroke in (ours)
+	d.wait = 6                                # there he goes on at once; after a stroke he goes up
 
 func _to_edge(d: Dictionary) -> void:
 	if d.rim == "N": d.pos = Vector3(clampf(pos.x, 290.0, 376.0), 160.0, 74.0)

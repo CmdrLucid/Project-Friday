@@ -215,6 +215,7 @@ func _prepare_blow(d: Dictionary) -> void:
 			d.window = Vector2i(30, 45) if d.get("with", "") == "slow" else Vector2i(15, 30)
 		54, 55, 56: d.window = Vector2i(1, 32)
 		33, 34: d.window = Vector2i(1, 15)
+		112: d.window = Vector2i(5, 24)      # the duke: from the first pass there; the blade is seen coming here
 
 # Map the weapon contact pose onto the first active pass. The rest of the
 # animation plays out over the remaining passes, including when the blow misses.

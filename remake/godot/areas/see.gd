@@ -9,8 +9,9 @@ const LIES := {192: ["ekeeke", "massan_items/EkeEke.glb", "Found EkeEke.", 0.62]
 var LIES_MORE := {}                     # an area that builds on this one: more of them (mine.gd)
 const LOOK_SEE := {
 	147: {"pace": 0.6, "from": 32.0, "high": 36.0, "notice": 220.0, "see": [160.0, 96.0, 96.0], "rate": {"Attack": 1.3}, "strikes": [["Attack", 0.0, 32.0, 16.0, 1.0, ""]]},
-	# EnemyAI_Duke: from 80 .. 112 away a leap with the sword (86 of 1000), nearer he guards (125 of 1000: nothing harms him), at 40 he strikes, half of the time out of a hop
-	112: {"pace": 0.9, "from": 34.0, "high": 34.0, "notice": 400.0, "see": [400.0, 400.0, 400.0], "rate": {"Attack": 1.6}, "strikes": [["Attack", 72.0, 112.0, 16.0, 0.086, "leap"], ["Block", 0.0, 80.0, 16.0, 0.03, ""], ["Attack", 0.0, 40.0, 14.0, 1.0, [["hop", 0.5], ["", 1.0]]]]}}
+	# EnemyAI_Duke $1ACAB4 (watched state by state 2026-12-31): he guards half of the time (126 of 1000 in every pass within 80, 40 passes long, nothing harms him then), runs at him with the sword from 80 .. 112 (40 passes twice as fast), steps in with a stroke from
+	# 32 .. 48, near he always strikes, half of the time out of a hop; his sword harms almost at once (no windup) and for 24 passes, reach 41
+	112: {"pace": 0.75, "from": 34.0, "high": 34.0, "notice": 400.0, "see": [400.0, 400.0, 400.0], "lasts": 32.0, "strikes": [["Rush", 80.0, 112.0, 16.0, 0.087, "long"], ["Block", 0.0, 80.0, 16.0, 0.126, ""], ["Attack", 32.0, 48.0, 8.0, 0.044, "step"], ["Attack", 0.0, 40.0, 8.0, 1.0, [["hop", 0.5], ["step", 1.0]]]]}}
 const DUKE := 112
 var finds: Array = []
 var priest_said := false
@@ -251,13 +252,19 @@ func _act(d: Dictionary, what: String) -> void:
 		d.flinched = pass_no
 	super(d, what)
 
+func _show_foe(d: Dictionary, now: float) -> void:      # his sword comes down while he runs
+	super(d, now)
+	if d.get("type", 0) != DUKE or d.act != "Rush" or now < 10.0 or not d.has("ap"): return
+	d.ap.play("Attack")
+	d.ap.seek(clampf(remap(now, 10.0, 17.0, 2.0, d.hit_at) if now < 17.0 else d.hit_at + (now - 17.0) * 0.25, 0.0, d.long.Attack - 0.5) / 60.0, true)
+
 func _reach_up() -> float: return 40.0       # 323 330: he sets the balls and the crate on the heads of the golems (36 high), there the load leaves his hands above his own head
 
 # 331: four plates in pits, three worms and he himself.  There they wander till they fall into one, and none jumps out again; here they come after him under the ground, so he leads them over the pits:
 # one falls into each and stays on its plate.
 const PIT := 20.0
 func _climbs(d: Dictionary) -> bool: return super(d) if number != 331 else d.floor > PIT and d.push.length() < 0.6
-func _door_room() -> float: return 34.0 if number != 331 else 6.0      # else the four passages shut the ways to the pits
+func _door_room() -> float: return 34.0 if not number in [331, 348] else 6.0      # else the four passages shut the ways to the pits, and the duke never reaches a Nigel who stands at the door (348)
 func _pit_plate(x: float, y: float) -> Dictionary:
 	for t in things: if t.type == 81 and absf(t.pos.x - x) < 24.0 and absf(t.pos.y - y) < 24.0: return t
 	return {}

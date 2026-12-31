@@ -68,7 +68,7 @@ const LAST_SKELETON := [["Rush",80,112,16,0.087,"long"], ["Block",0,80,16,0.126,
 const GIANT := [["Pause",72,80,32,0.026,""], ["Leap",64,88,32,0.009,""], ["Attack",32,56,16,0.005,"step"], ["Attack",0,40,16,1,[["",0.7],["slow",1]]]]
 const SECOND_GIANT := [["Rush",72,96,32,0.009,""], ["Leap",64,88,32,0.013,""], ["Attack",0,56,16,0.004,"step"], ["Attack",0,40,16,1,[["",0.4],["slow",1]]]]
 const BLACK_GIANT := [["Rush",64,88,16,0.009,"long"], ["Leap",56,72,16,0.019,""], ["Attack",0,56,16,0.006,"step"], ["Attack",0,40,16,1,[["",0.5],["slow",1]]]]
-const ZAK_MOVES := [["Leap",64,88,32,0.008,""], ["Attack",32,56,16,0.004,"step"], ["Attack",0,32,8,1,[["",0.7],["slow",1]]]]
+const ZAK_MOVES := [["Attack",48,96,16,0.013,"leap"], ["Attack",-32,64,16,0.013,"step"], ["Attack",0,32,8,1,[["",0.5],["hop",1]]]]      # EnemyAI_Zak states $21 .. $24; he also throws his axe and dives: areas/out_destel.gd
 const LIZARD := [["Pause",64,72,16,0.013,""], ["Leap",56,80,16,0.026,""], ["Attack",48,64,16,0.019,"step"], ["Attack",0,32,16,1,[["",0.6],["long",1]]]]
 const LIZARD_SECOND := [["Pause",64,72,16,0.007,""], ["Rush",48,80,16,0.019,""], ["Attack",48,64,16,0.026,"leap"], ["Attack",0,32,16,1,[["",0.5],["step",1]]]]
 const LIZARD_BLUE := [["Rush",48,80,40,0.051,"fast"], ["Attack",48,64,40,0.032,"leap"], ["Attack",48,64,16,0.032,"step"], ["Attack",0,32,16,1,[["",0.4],["step",1]]]]
@@ -1968,7 +1968,7 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 			var rate := _rate(d, "Attack")
 			var window: Vector2i = d.window
 			var at := float(window.x) if window.y > 0 else ceilf(d.hit_at / rate)
-			var finish := float(window.y) if window.y > 0 else float(d.long.Attack) / rate
+			var finish := float(d.look.get("lasts", window.y)) if window.y > 0 else float(d.long.Attack) / rate
 			var air_time := minf(LEAP_LONG, finish) if window.y > 0 else LEAP_LONG
 			if d.f == maxf(1.0, at - 7.0) and not d.get("with", "") in ["hop", "leap"]: _play("sword")      # the swing of the weapon; not Nigel's sound of landing (user 2026-12-26: cyclops with their clubs)
 			if not _direct() and d.f < at * 0.65:
@@ -2019,7 +2019,7 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 				d.pos.z = LEAP_HIGH * 4.0 * u * (1.0 - u)
 			var free := _slide(d, d.dir * speed)
 			d.walk_f += speed / float(d.get("stride", 0.42))
-			if (d.type == 42 and d.f > 28) or (d.type == 43 and d.f > 16) or (d.type == 28 and d.f > 20):
+			if (d.type == 42 and d.f > 28) or (d.type in [43, 112] and d.f > 16) or (d.type == 28 and d.f > 20):
 				_strikes_him(d)
 			if d.f >= duration or (not free and not d.get("air", false)):
 				_act(d, "Stand")

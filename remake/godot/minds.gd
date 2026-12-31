@@ -1,6 +1,6 @@
 extends RefCounted
 # What the enemies of the original can do beside walking and striking (EnemyAI_* read and watched frame by frame in the running original, 2026-12-26; user: 'mach die offenen Punkte').  g = the place (route.gd), d = the enemy.
-#   Block          knights: only while Nigel strikes, the blade across, nothing hurts them (EnemyAI_Knight1 $1A6EE4 state $22)
+#   Block          the duke: again and again for 40 passes; knights: only while Nigel strikes, the blade across, nothing hurts them (EnemyAI_Knight1 $1A6EE4 state $22)
 #   Unwind Heap Rise   mummies fall into a heap of bandages, lie in wait and wind themselves up again when he is within 48 (EnemyAI_Mummy1 $1A7B08 state $22)
 #   Grab           mummies: a quarter of a heart every 41 passes as long as he stays before them (state $24, no pose of its own); the arms round him are OURS (user 2026-12-26: 'lass mal, find ich ggf. gut')
 #   Guard Dodge    unicorns: sway three or four cells away while he looks at them; jump back from his stroke (EnemyAI_Unicorn1 $1A8B40 states $20 $22)
@@ -85,7 +85,7 @@ static func _turn(d: Dictionary, to: Vector2, k := 0.14) -> void: d.face = lerp_
 
 static func can(g, d: Dictionary, what: String) -> bool:      # besides distance and dice
 	if what == "Block":
-		if d.type in [31, 43]: return true
+		if d.type in [31, 43, 112]: return true
 		if d.type == 42: return _opposed(g, d)
 		if d.type in [29, 30]: return striking(g)
 		return striking(g) and looks_at(g, Vector2(g.pos.x - d.pos.x, g.pos.y - d.pos.y))
@@ -112,7 +112,7 @@ static func move(g, d: Dictionary, to: Vector2) -> bool:
 				d.pos.z = g.LEAP_HIGH * 4.0 * u * (1.0 - u)
 				d.air = u < 1
 				g._slide(d, d.dir * TIME)
-			if d.f >= (40 if d.type in [42, 43] else 23):
+			if d.f >= (40 if d.type in [42, 43, 112] else 23):
 				g._act(d, "Stand")
 				d.wait = 0
 		"Unwind":

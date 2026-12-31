@@ -10,7 +10,7 @@ extends RefCounted
 #   kill         every fighter falls                       give:item,n      puts things into the bag                  say   prints where he is, bag, flags, things that are not as at the start
 #   kill:n       only number n of the room               slash   one stroke of the sword      throw   jumps and throws what he carries
 #   strict       from now on the first FAIL closes the game
-#   god          nothing hurts him any more, also in the next rooms      mortal       takes it back
+#   god          nothing hurts him any more, also in the next rooms      mortal       takes it back      tough = blows reach him (enemies need that to strike at all: with god they never do), but his hearts are full again at once
 #   fight:n      goes to the nearest enemy and strikes, with the real buttons, until all are down (at most n passes, 3000)      life:n   so many hearts more than the four of the start      use:n   the quick button n (place.gd QUICK)      quick:item   uses this thing
 #   poison       he is poisoned from now on      dies   his last heart is gone      land:x,y,r   prints the walk map and the drawn land round a cell
 #   film:name,n,k   k pictures, one every n passes, also in the middle of scenes
@@ -32,6 +32,7 @@ var roam_way := Vector2.ZERO
 var roam_low := 0
 var hasty := OS.get_environment("LANDSTALKER_GODOT_HASTY") != ""      # go / way jump at once when he hangs before a step (the runs of Mir Tower), else after a moment (all others)
 var god := false
+var tough := false
 var hunt: Array = []
 var cam_from := []
 var gone := 0                          # the scene he is leaving
@@ -101,6 +102,7 @@ func tick(g) -> void:
 	g.testing = true
 	if OS.get_environment("LANDSTALKER_GODOT_SCENETRACE") != "": _trace(g, int(OS.get_environment("LANDSTALKER_GODOT_SCENETRACE")))
 	if god and "safe" in g and g.safe < 1000: g.safe = 1 << 30
+	if tough: g.health = g._max_hearts() * 256
 	if not jobs.is_empty() and jobs[0].begins_with("film:"):
 		var a: String = jobs[0].get_slice(":", 1)
 		film = [a.get_slice(",", 0), int(a.get_slice(",", 1)), int(a.get_slice(",", 2)), 0]
@@ -330,8 +332,13 @@ func tick(g) -> void:
 		"god":                            # nothing hurts him from now on
 			god = true
 			_done(g, "")
+		"tough":
+			tough = true
+			g.journey.life = 60
+			_done(g, "")
 		"mortal":
 			god = false
+			tough = false
 			if "safe" in g: g.safe = 0
 			_done(g, "")
 		"ill":                            # ill:confused / cursed / paralysed / poison: strikes him with it (place.gd ILL)

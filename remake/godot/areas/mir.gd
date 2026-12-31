@@ -648,7 +648,8 @@ func _run_boss(d: Dictionary) -> void:        # acts.gd reads d.dir as a number 
 		d.hop_t = 0.0
 		_play("jump")
 
-# Miro (EnemyAI_Miro_A $1ABC16): walks after Nigel; 80 .. 112 away he now and then rushes and leaps at him with a stroke, 40 .. 64 away he leaps, near he strikes three times; when Nigel swings his sword he
+# Miro (EnemyAI_Miro_A $1ABC16): walks after Nigel; 80 .. 112 away he now and then rushes and leaps at him with a stroke, 40 .. 64 away he leaps, 64 .. 80 away he may stand still and wait for him (60 passes there), nearer than 56
+# he may stand and lash out again and again (60 passes, a stroke in 16); near he strikes three times.  Chances: 10, 26, 13, 8 of 1000 a pass there, times 3 / 4 here.  When Nigel swings his sword he
 # hops back out of its reach (90 of 100).  Beaten when 25 of his 125 are gone (condition 67).
 func _miro(d: Dictionary, to: Vector2) -> void:
 	var far := to.length()
@@ -665,13 +666,19 @@ func _miro(d: Dictionary, to: Vector2) -> void:
 				d.back_n = 2                      # not for ever: he would never be hit
 				_play("jump")
 				return
+			var ahead := to.dot(_straight(to))
+			var side := absf(to.cross(_straight(to)))
+			if d.wait == 0 and (ahead >= 64.0 and ahead <= 80.0 and side <= 32.0 and dice.randf() < 0.0098 or ahead <= 56.0 and side <= 24.0 and dice.randf() < 0.006):
+				d.act = "Lurk" if ahead > 60.0 else "Whirl"
+				d.f = 0.0
+				return
 			if far < 38.0 and d.wait == 0:
 				d.act = "Strike"
 				d.f = 0.0
 				d.n = 3
 				d.round = 0
 				return
-			if d.wait == 0 and (far > 72.0 and far < 116.0 and dice.randf() < 0.014 or far > 40.0 and far < 66.0 and dice.randf() < 0.026):
+			if d.wait == 0 and side <= 24.0 and (ahead >= 80.0 and ahead <= 112.0 and dice.randf() < 0.0075 or ahead >= 40.0 and ahead <= 64.0 and dice.randf() < 0.0195):
 				d.act = "Leap"
 				d.f = 0.0
 				d.hop_way = to.normalized()
@@ -698,6 +705,17 @@ func _miro(d: Dictionary, to: Vector2) -> void:
 				d.n = 0                           # one stroke out of the leap
 				d.round = 0
 			d.face = lerp_angle(d.face, atan2(d.hop_way.x, d.hop_way.y), 0.3)
+		"Lurk", "Whirl":                           # he stands; in a whirl one stroke every 21 passes
+			var beat := fposmod(d.f, 21.0)
+			if d.act == "Lurk" or beat < 5.0 or beat > 16.0: d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.3)
+			if d.act == "Whirl":
+				d.n = 3 - int(d.f / 21.0) % 3
+				if beat == 2.0: _play("sword")
+				if beat == 7.0: _hits(d)
+			if d.f >= 80.0:
+				d.act = "Walk"
+				d.f = 2.0
+				d.wait = 0
 		"Strike":                                  # three rounds of 56 passes there (behaviour $181: stand 16, go after him 40): he stays at Nigel's heels, strikes as soon as a blow can harm, again and again
 			d.round = int(d.get("round", 0)) + 1
 			d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.3 if d.f < 6.0 or d.f > 21.0 else 0.05)
@@ -882,6 +900,7 @@ func _show_boss(d: Dictionary) -> void:
 	if d.boss == "miro":
 		match d.act:
 			"Strike": clip = ["SlashDown", "SlashBack", "Slash"][clampi(int(d.get("n", 1)) - 1, 0, 2)]; f = minf(d.f + 1.0, 40.0) + (6.0 if clip == "SlashDown" else 0.0)
+			"Whirl": clip = ["SlashDown", "SlashBack", "Slash"][clampi(int(d.get("n", 1)) - 1, 0, 2)]; f = fposmod(d.f, 21.0) + 1.0 + (6.0 if clip == "SlashDown" else 0.0)
 			"Hit": clip = "Hit"; f = minf(d.f, d.long.Hit - 1.0)
 			_:
 				if d.hop_t >= 0.0: clip = "Jump"; f = 8.0 + d.hop_t * 1.1
