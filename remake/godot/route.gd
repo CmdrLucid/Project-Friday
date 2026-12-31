@@ -784,6 +784,10 @@ func _move_on(to: int) -> void:
 		if not _beside(n): left_alive.erase(n)
 	beyond.clear()
 	beyond_wait = 20
+	var k_ := 0                           # who was beaten in the room he left stands there again at his place right away, so nobody appears when he comes back (user 2026-12-31)
+	for e in _book(from).data.get("foes", []) if OS.get_environment("LANDSTALKER_GODOT_EMPTY") == "" and from != to and _beside(from) else []:
+		if not k_ in alive: beyond.append([from, e, "foe", k_])
+		k_ += 1
 	if _music_piece() != before: _change_song(before)
 	_shape_here()
 	print("route: on into %d at (%.0f, %.0f), %.1f ms (behind %.1f, new %.1f, book %.1f, people %.1f)" % [number, pos.x, pos.y, (Time.get_ticks_usec() - t) / 1000.0, (t0 - t) / 1000.0, (t2 - t0) / 1000.0, (t1 - t2) / 1000.0, (Time.get_ticks_usec() - t1) / 1000.0])
