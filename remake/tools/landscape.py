@@ -609,6 +609,7 @@ def main(name, PART_=None, repaint=None):
         elif sandy: k = "rock" if u < .05 else None
         elif lens_all[y, x]: k = "shrub" if u < (.42 if d < 3 else .20) + .3 * g else "rock" if u > .98 else None
         else: k = "pine" if u < (.10 if d < 3 else .17) - .25 * g else "shrub" if u < .46 + .3 * g else "rock" if u > .98 else None
+        if k == "shrub" and nearest[y, x] in PLANTED and not (edge and d < 1.6): k = None      # round the maze only one row of bushes as its border (user 2026-12-31: bushes the original does not have)
         if k is None: continue
         o = 1.5 if region[y, x] or edge else 3; busy[y, x] = True
         plants[k].append([round((x + x0) * 16 + 8 + rt.uniform(-o, o), 1), round((y + y0) * 16 + 8 + rt.uniform(-o, o), 1), 0, rt.randint(0, 359), round(rt.uniform(.6, 1.3) if k == "rock" else rt.uniform(.85, 1.2) if k == "shrub" else rt.uniform(.9, 1.5), 2)] + [3] * bool(region[y, x] or edge))
@@ -642,6 +643,15 @@ def main(name, PART_=None, repaint=None):
     over = lambda k, q: (lambda a, b, c: float(h[a - c:a + c + 1, b - c:b + c + 1].max() - h[a - 1:a + 2, b - 1:b + 2].min()) - 1 - FORM[k][2] * q[4] * 1.5)(*at(q[0], q[1]), max(1, round(FORM[k][1] * q[4] / RES)))      # rock in its leaves
     def carried(q):                  # does a thing carry him on this cell (bollard, crate), so that no bush is needed?  A rock face or a cave arch that only reaches into the cell does not (433 463: the bush was gone, he stood on air)
         n = core[q][3]; a, b = (q[1] - y0) * K + 1, (q[0] - x0) * K + 1; v = C[n].get((q[0] - T[n][0], q[1] - T[n][1])); return v is not None and abs(float(L_.hi[a:a + 2, b:b + 2].max()) - 16.0 * v[0] - T[n][2]) < 7
+    # a fir of the maze right at the edge of a rock hung on its slope with nothing under the trunk (user 2026-12-31: 'die Tanne schwebt'): inside its cell it moves to where the land is level and as high as the room file says
+    own_ = {(q[0] + T[n][0], q[1] + T[n][1]): q[3] * 16.0 + T[n][2] for n in R if n in PLANTED for q in D[n]["ground"]}; shifted = 0
+    for q in plants["pine"]:
+        c = (int(q[0] // 16), int(q[1] // 16))
+        if len(q) < 6 or q[5] != 2 or c not in own_ or core.get(c, (0, 0, 0, 0))[3] not in PLANTED: continue
+        def bad_(d):
+            a, b = at(q[0] + d[0], q[1] + d[1]); w = h[a - 2:a + 3, b - 2:b + 3]; return float(w.max() - w.min()) + abs(float(h[a, b]) - own_[c]) + .15 * math.hypot(*d)
+        if bad_((0, 0)) > 8: d = min(((x, y) for x in (0, -1.5, 1.5, -3, 3) for y in (0, -1.5, 1.5, -3, 3)), key=bad_); shifted += d != (0, 0); q[0] += d[0]; q[1] += d[1]
+    print("landscape: firs of the maze moved off the edge of a rock: %d" % shifted)
     tight = []; moved = gone = 0; STEP = [(0, 0)] + [(d, a) for d in (4, 8, 12, 16, 20) for a in range(8)]
     for k in plants:
         keep = []
@@ -679,6 +689,7 @@ def main(name, PART_=None, repaint=None):
         for q in now: opened.add(q); wall[q] = False; hc[q] = float(mid[q]); first.append(q)
     shutup = list(bare())
     for y, x in shutup:
+        if nearest[y, x] in PLANTED: continue      # only what is drawn stands there; a missing fir belongs into the room file (user 2026-12-31: a bush of ours hung on the edge of a way of 567)
         neat = nearest[y, x] in GARDEN; size = 1.0 if neat else rnd.uniform(.85, 1.15); q = [(x + x0) * 16 + 8, (y + y0) * 16 + 8]
         for d, a in STEP[:17]:
             X, Y = round(q[0] + d * math.cos(a * math.pi / 4), 1), round(q[1] + d * math.sin(a * math.pi / 4), 1); z = sits("shrub", X, Y, size, True, 1.5)
@@ -690,7 +701,7 @@ def main(name, PART_=None, repaint=None):
         near_ = [p for p in keep if abs(p[0] - q[0]) < 90 and abs(p[1] - q[1]) < 90 and math.hypot(p[0] - q[0], p[1] - q[1]) < 90]
         if len(near_) < 2 and paint[at(q[0], q[1])][0] < .35: keep.append(q); continue
         c = (int(q[1] // 16 - y0), int(q[0] // 16 - x0))
-        if known[c] and wall[c] and paint[at(q[0], q[1])][1] < .4: plants["shrub"].append(q[:2] + [round(q[2] + 2.4, 1), q[3], round(min(1.15, max(.85, q[4])), 2)] + q[5:])
+        if known[c] and wall[c] and nearest[c] not in PLANTED and paint[at(q[0], q[1])][1] < .4: plants["shrub"].append(q[:2] + [round(q[2] + 2.4, 1), q[3], round(min(1.15, max(.85, q[4])), 2)] + q[5:])
     print("landscape: stones %d -> %d" % (len(plants["rock"]), len(keep))); plants["rock"] = keep
     # every level place he sees must be reached on foot, never only by a jump over bushes (user 2026-12-26): where a row of bushes shuts a meadow in, two of them go
     cell_ = lambda q: (int(q[1] // 16 - y0), int(q[0] // 16 - x0)); gaps = []; far_ = []

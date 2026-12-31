@@ -878,6 +878,7 @@ User: 'Du muesstest dich ja schon ziemlich genau ans Original halten'. All nine 
 - 566: `Maze_Swamp`: the platforms hang over a SWAMP (it harmed already, `mud`, but was drawn as lawn). Water 8 above the bed; its own dark green bottom lies 7.3 below the surface: nearer and the water shader takes everything for a shore and foams all over.
 - 568: `Maze_Fall` (cavekit waterfall 126 x 200 with the pond it comes from) falls into a SHAFT six cells deep (cells 11 .. 13 x 10 .. 18, height 1 in the ROM; seeded as pines), `Maze_Shaft` = its water; cave to 583 = `Maze_Mouth` (the old arch stuck in the rock). The blue green guard stands before it until the orcs are beaten.
 - 560: the rim of the cliff (19 .. 23 x 21 .. 26 = height 10, was sunk to 2), the wooded hill in three steps before it, two dark hollows half behind its trees (nothing leads in, blocked in the ROM too), `Maze_Cave` in front (to 591).
+- 560, beside Cutter (2026-12-31, waits for his OK): `Maze_Stack` = the stone shaft (shaft 16 x 16 to 54, cap of twelve yellow blocks 32 x 32 to 62 with an open hole and rungs, four twisted vines as posts), measured in `proxy_chimney_560.py`, middle at 126, 670 of the room; `Maze_Stool` = the low table of four such blocks on cell 9 35, top 16.
 - `Pine_Shade` / `Shrub_Shade`: light forms that only throw the shadow (70 and 49 triangles).
 - The land thins the pines inside a wood; `"grove": [[x0, y0, x1, y1]]` in a room file keeps every one of them there (hill of 560).
 - All connections of the ROM (56 and 4 pits) and all 18 tunnels below are there.

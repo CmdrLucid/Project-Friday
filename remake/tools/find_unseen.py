@@ -85,7 +85,9 @@ def main():
             if best and best[1] < .4: out.append([int(n), x, y, c[0], round(best[0], 1), round(best[1], 2)])
     if "--bushes" in sys.argv:      # writes godot/rooms/bushes.json: the places on grass get a bush (landscape.gd more_bushes)
         B = {}
+        planted = {int(v) for f in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "rooms", "land_*.json")) for v in json.load(open(f)).get("planted", [])}
         for n, x, y, top, h, s in out:
+            if int(n) in planted: continue      # the Greenmaze: a missing fir goes into the room file, never a bush of ours
             d = json.load(open(A + "/rooms/out%d.json" % n)); kind = {(c[0], c[1]): c[2] for c in d["ground"]}; r = R[str(n)]; l = float(lies(np.array([x * 16 + 8. + r[0]]), np.array([y * 16 + 8. + r[1]]))[0] - r[2])
             if (x, y) in {(c[0], c[1]) for c in W.get(str(n), {}).get("set", [])} or kind.get((x, y), "g") != "g" or d.get("paved") or abs(l - h) > 7: continue
             B.setdefault(str(n), []).append([x, y, round(l, 1)])

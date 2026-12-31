@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1231
-  - 932 entries, newest at the END; the last 12: 1216 (2026-12-30, remake) The picture slot (slot.py)...; 1217 (2026-12-30, remake) Before a cell of a room fi...; 1218 (2026-12-30, remake) Nigel's shoulder turns abo...; 1219 (2026-12-30, remake) A picture run that waits f...; 1220 (2026-12-30, remake) The robot's act calls _try...; 1221 (2026-12-30, remake) Enemies that share one sta...; 1222 (2026-12-30, remake) A surface name with 'dark'...; 1223 (2026-12-31, remake) A wood that is thinned by...; 1224 (2026-12-31, remake) data/plants.json knows onl...; 1226 (2026-12-31, remake) Compare the decision area,...; 1228 (2026-12-31, remake) Outdoor path paint also gu...; 1230 (2026-12-31, remake) landscape.gd uses the heig...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1235
+  - 936 entries, newest at the END; the last 12: 1220 (2026-12-30, remake) The robot's act calls _try...; 1221 (2026-12-30, remake) Enemies that share one sta...; 1222 (2026-12-30, remake) A surface name with 'dark'...; 1223 (2026-12-31, remake) A wood that is thinned by...; 1224 (2026-12-31, remake) data/plants.json knows onl...; 1226 (2026-12-31, remake) Compare the decision area,...; 1228 (2026-12-31, remake) Outdoor path paint also gu...; 1230 (2026-12-31, remake) landscape.gd uses the heig...; 1231 (2026-12-31, remake) A plant of ours that nobod...; 1232 (2026-12-31, remake) Fir or bush: measure the l...; 1233 (2026-12-31, remake) A rule that spreads a kind...; 1234 (2026-12-31, remake) The walk map of a room can...
 
 <!-- /TOC -->
 
@@ -1228,3 +1228,7 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-31, remake) Outdoor path paint also guides plant placement. Restore the angular outlines after planting and walk decisions, or a colour edit can move bushes. Keep Greenmaze on its own rules.
 
 - (2026-12-31, remake) landscape.gd uses the height image in lies() for walking. For purely visual terrace edits upload a separate image to the shared ground and grass material. A changed floor or a plant on the cell can invalidate a proposed top.
+- (2026-12-31, remake) A plant of ours that nobody placed can come from THREE places: the room file, landscape.py, and godot/rooms/bushes.json at load time. Count the island file against the picture of the game before looking for the cause in one of them.
+- (2026-12-31, remake) Fir or bush: measure the light green on top of the cell in the ROM picture (fir .22 to .26, bush .09), never trust a kind in a list ('small' were firs). A fir's foot is two steps under the height of its cell.
+- (2026-12-31, remake) A rule that spreads a kind of ground to neighbours turned 200 cells of meadow into earth: print the counts per room before writing and limit it to narrow ways / small tops.
+- (2026-12-31, remake) The walk map of a room can have holes (567 571): code that walks over its cells never sees what stands there.

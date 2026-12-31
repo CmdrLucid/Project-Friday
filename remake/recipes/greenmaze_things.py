@@ -6,6 +6,8 @@ Maze_Cave      the same two cells wide, 50 high (front of room 560, under its fl
 Maze_Fall      the great waterfall of room 568, 126 wide, 200 high: origin = middle of its foot on the water of the shaft, falls down the cliff behind it (y = 0), looks to -y; the pond it comes from lies behind its edge.
 Maze_Shaft     the water at the bottom of the shaft before it (cells 11 .. 13 x 10 .. 18); origin = its north west corner on the water.
 Maze_Swamp     the swamp under the platforms of room 566 (cells 22 .. 34 x 27 .. 39); origin = its north west corner on the water.
+Maze_Stack     the stone shaft of room 560 beside Cutter (2026-12-31; measured for the light in proxy_chimney_560.py): shaft of grey bricks 16 x 16, cap of twelve yellow blocks 32 x 32 at 54 .. 62 with an open hole, rungs in it, four twisted vines as posts; origin = its middle on the ground.
+Maze_Stool     the low table beside it (cell 9 35): four of the same blocks 16 x 16, top 16, on legs of vine; origin = middle on the ground.   ONLY=Maze_Stack,Maze_Stool builds these alone.
 Maze_Slabs     3 x 3 light slabs (25 .. 27 x 15 .. 17), a low step all round; origin = its north west corner."""
 import math, os, sys
 import numpy as np
@@ -103,4 +105,46 @@ def shaft():
     P = Piece("Maze_Shaft", 816); sheet(P, -8, 56, -8, 152, water(P, "flow_moat", (30, 80, 150))); return P
 def swamp():
     P = Piece("Maze_Swamp", 817); sheet(P, -8, 216, -8, 216, water(P, "flow_swamp", (24, 58, 46))); sheet(P, -8, 216, -8, 216, plain(P, "maze_mire", (24, 62, 40), .95, 0, .12, 805), -7.3, q=32.0); return P      # a dark green bottom, else the brown earth shines through
-for f in (mouth, lambda: mouth("Maze_Cave", 31, 50), tunnel, plaza, slabs, fall, shaft, swamp): P = f(); o = P.build(50); G.export(o, P.name); objs.append(o)
+def block_mat(P):      # yellow stone with moss in it
+    def make():
+        S = 32; p = Paint(S, S, (206, 164, 48), 12, .0, 851); t = tilenoise(p.x, p.y, S); p.c *= (1 + .10 * t(6, 1) + .09 * t(1.4, 2))[..., None]; m = np.clip(t(5, 5) * 1.5 + .15, 0, 1)[..., None] * .7; p.c = p.c * (1 - m) + np.array([122., 136., 38.]) * m; return G.material("maze_block", np.clip(p.c, 0, 255), .88, normal=.5 * t(1.4, 2) + .5 * t(4, 6))
+    return own(P, "maze_block", make)
+def grey(P, i): return own(P, "maze_brick_%d" % i, lambda: (lambda p, t: G.material("maze_brick_%d" % i, np.clip(p.c * (1 + .10 * t(4, 1) + .08 * t(1, 2))[..., None], 0, 255), .9, normal=.5 * t(1.2, 2)))(*(lambda p: (p, tilenoise(p.x, p.y, 16)))(Paint(16, 16, ((150, 150, 150), (128, 128, 130), (172, 172, 170))[i], 10, .0, 860 + i))))
+def blocks(P, n, z0, z1, hole, r):
+    s = block_mat(P)
+    for i in range(n):
+        for j in range(n):
+            if hole and 0 < i < n - 1 and 0 < j < n - 1: continue
+            x, y = (i - n / 2) * 8, (j - n / 2) * 8; q = r.uniform(-.25, .25, 3); P.box(x + .12, x + 7.88, y + .12, y + 7.88, z0 + q[0], z1 + q[1], .95, s, "xyz"[int(r.integers(2))], 32.0, off=(r.uniform(0, 1), r.uniform(0, 1)))
+def twist(P, at, r, thick=1.25, turn=.16, leaves=True):      # two stems wound round each other along at(u), u 0 .. 1, their ends curl at the foot
+    s = [plain(P, "maze_vine_%d" % i, c, .7, 0, .16, 870 + i, size=16) for i, c in enumerate(((52, 158, 54), (34, 118, 44)))]; lf = plain(P, "maze_leaf", (78, 178, 62), .8, 0, .16, 873, size=16)
+    U = np.linspace(0, 1, 17); L = sum((at(b) - at(a)).length for a, b in zip(U, U[1:])); f = r.uniform(0, tau)
+    for e in (0, 1): P.tube([at(u) + V3((math.cos(L * turn * u + f + e * math.pi), math.sin(L * turn * u + f + e * math.pi), 0)) * 1.15 * (1 - .3 * u) for u in U], [thick * (.92 if e else 1.1) * (1 + .12 * math.sin(9 * u + e)) for u in U], s[e], 8, vlen=16)
+    for i in range(int(L / 9) if leaves else 0):
+        c = at(r.uniform(.05, .9)); a = r.uniform(0, tau); d = V3((math.cos(a), math.sin(a), r.uniform(-.5, .3))); w = V3((-d.y, d.x, .4)) * 1.1; p = [c + d * 1.2, c + d * 2.3 - w * .8, c + d * 3.7 + V3((0, 0, -.8)), c + d * 2.3 + w * .8]; uv_ = [(0, .5), (.5, 0), (1, .5), (.5, 1)]; P.face(p, uv_, lf); P.face(p[::-1], uv_[::-1], lf)
+def curl(P, c, a, r):      # the end of a stem rolled up on the ground
+    s = plain(P, "maze_vine_0", (52, 158, 54), .7, 0, .16, 870, size=16); d, n = V3((math.cos(a), math.sin(a), 0)), V3((-math.sin(a), math.cos(a), 0)); P.tube([c + d * (1 + 3.6 * math.sin(t)) + n * (2.6 * (1 - math.cos(t)) - .6) + V3((0, 0, 1.0 + .35 * t)) for t in np.linspace(0, 4.2, 10)], [1.2 - .07 * i for i in range(10)], s, 8, vlen=16)
+def stack():
+    P = Piece("Maze_Stack", 818); r = np.random.default_rng(560); H, n = 54.0, 12; h = H / n; dk = plain(P, "maze_dark", (9, 8, 8), 1, 0, .04, 801)
+    for k in range(n):      # running bond: every side starts with a header in every other row
+        z0, z1 = k * h + .1, (k + 1) * h - .1
+        for t in range(4):
+            c, s = (1, 0, -1, 0)[t], (0, 1, 0, -1)[t]; cuts = (-8, -2.2, 5.0) if (k + t) % 2 else (-8, 1.2, 5.0)      # the last three units belong to the next side
+            for a, b in zip(cuts, cuts[1:]):
+                q = r.uniform(-.22, .22); A, B = (a + .1, -8 + q), (b - .1, -5 + q); X = sorted((A[0] * c - A[1] * s, B[0] * c - B[1] * s)); Y = sorted((A[0] * s + A[1] * c, B[0] * s + B[1] * c)); P.box(X[0], X[1], Y[0], Y[1], z0 - .1 * (k == 0), z1, .42, grey(P, int(r.choice(3, p=(.5, .3, .2)))), "x" if t % 2 == 0 else "y", 16.0, off=(r.uniform(0, 1), r.uniform(0, 1)))
+    w = 5.4      # inside: black to the bottom
+    for t in range(4): c, s = (1, 0, -1, 0)[t], (0, 1, 0, -1)[t]; g_ = lambda a, z: V3((a * c + w * s, a * s - w * c, z)); v = [g_(-w, 6), g_(w, 6), g_(w, H - .3), g_(-w, H - .3)]; P.face(v[::-1], [(0, 0)] * 4, dk); P.face([p * 1.0 for p in v], [(0, 0)] * 4, dk)
+    P.face([V3((-w, -w, 14)), V3((w, -w, 14)), V3((w, w, 14)), V3((-w, w, 14))], [(0, 0)] * 4, dk)
+    for t in range(4): c, s = (1, 0, -1, 0)[t], (0, 1, 0, -1)[t]; f_ = lambda a, b: V3((a * c - b * s, a * s + b * c, H + .5)); P.face([f_(-8, -8), f_(8, -8), f_(w, -w), f_(-w, -w)], [(0, 0)] * 4, dk)      # the rim of the bricks inside the cap lies in the dark
+    for z in (30, 36, 42, 48, 54): P.tube([V3((-4.6, 4.4, z)), V3((-4.6, 2.6, z)), V3((4.6, 2.6, z)), V3((4.6, 4.4, z))], .55, grey(P, 1), 6)
+    blocks(P, 4, H, 62.0, True, r)
+    for i, (a, b) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))): f = r.uniform(0, 6); twist(P, lambda u: V3((a * 13.2 + .9 * math.sin(5 * u + f), b * 13.2 + .9 * math.cos(4 * u + f), H + 1.2 - (H + .4) * u)), r); curl(P, V3((a * 13.2, b * 13.2, 0)), math.atan2(b, a) + .5, r)
+    return P
+def stool():
+    P = Piece("Maze_Stool", 819); r = np.random.default_rng(561); blocks(P, 2, 9.6, 16.0, False, r); s = grey(P, 1); P.box(-3.2, 3.2, -3.2, 3.2, -.5, 9.8, .8, s, "x", 16.0)
+    for a, b in ((-1, -1), (1, -1), (-1, 1), (1, 1)): twist(P, lambda u: V3((a * (6.6 - 2.6 * math.sin(math.pi * u * .5) + 2.4 * u * u), b * (6.6 - 2.6 * math.sin(math.pi * u * .5) + 2.4 * u * u), 10.4 - 9.8 * u)), r, .95, .3, False)
+    return P
+ONLY = [n for n in os.environ.get("ONLY", "").split(",") if n]; ALL = dict(Maze_Mouth=mouth, Maze_Cave=lambda: mouth("Maze_Cave", 31, 50), Maze_Tunnel=tunnel, Maze_Plaza=plaza, Maze_Slabs=slabs, Maze_Fall=fall, Maze_Shaft=shaft, Maze_Swamp=swamp, Maze_Stack=stack, Maze_Stool=stool)
+for n_, f in ALL.items():
+    if ONLY and n_ not in ONLY: continue
+    P = f(); o = P.build(50); G.export(o, P.name); objs.append(o)
