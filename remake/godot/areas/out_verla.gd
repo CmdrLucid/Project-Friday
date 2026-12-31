@@ -65,7 +65,37 @@ func _story_thing(base: String, t: Dictionary) -> void:      # the knights are n
 	if number == 711 and int(t.type) == WHITE_KNIGHT_: _add_knight(base, t)
 	else: super(base, t)
 
+# They come out of the houses only once (user 2026-12-31: 'im Original tun sie das nur einmal', here they came again after every house he went into):
+# once they are out they stand outside at the end of their walk, ready to fight, every time he comes back, until all three are beaten (38.3).  Kept while the game runs.
+static var knights_out := false
+func _walked_out(e: Dictionary) -> Array:      # where his program leaves him: [place, way]
+	var p := Vector3(float(e.x), float(e.y), float(e.get("z", 0.0)))
+	var way := int(e.dir)
+	for c in e.prog:
+		match c[0]:
+			"MoveToXY": p = Vector3((float(c[1]) - 12.0) * 16.0 + 8.0, (float(c[2]) - 12.0) * 16.0 + 8.0, p.z)
+			"MoveToZ": p.z = float(c[1])
+			"MoveNoClip", "MoveRelative": p += Vector3(DIRS[way].x, DIRS[way].y, 0.0) * float(c[1])
+			"TurnNEImm", "TurnNE": way = 0
+			"TurnSEImm", "TurnSE": way = 1
+			"TurnSWImm", "TurnSW": way = 2
+			"TurnNWImm", "TurnNW": way = 3
+			"MakeHostile": break
+	return [p, way]
+
 func _add_knight(base: String, e: Dictionary) -> void:      # a fighter with a program of his own until it makes him hostile; till then he waits deep below, his program puts him where he comes from
+	if knights_out:
+		var end := _walked_out(e)
+		var at: Vector3 = end[0]
+		var was := foes.size()
+		_new_other(base, ["monsters/Knight_White.glb", WHITE_KNIGHT_, at.x, at.y, at.z, 0.0, e.stats[0], e.stats[1], e.stats[2]], at)
+		if foes.size() == was: return
+		var k: Dictionary = foes[-1]
+		k.merge({"i": int(e.i), "k": 500 + int(e.i), "dir_nr": int(end[1]), "speed": float(e.speed), "half": 8.0, "tall": 34.0, "floor": at.z, "calm": false, "script": [], "pc": 0, "left": -1.0}, true)
+		k.face = atan2(DIRS[k.dir_nr].x, DIRS[k.dir_nr].y)
+		if k.has("cloud"): k.cloud.t = 999.0
+		slot[k.i] = k
+		return
 	var before := foes.size()
 	_new_other(base, ["monsters/Knight_White.glb", WHITE_KNIGHT_, e.x, e.y, 0.0, 0.0, e.stats[0], e.stats[1], e.stats[2]], Vector3(e.x, e.y, -600.0))
 	if foes.size() == before: return
@@ -89,6 +119,7 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 		d.script = []
 		d.calm = false
 		d.k = 500 + int(d.i)
+		if number == 711: knights_out = true
 	elif Vector2(d.pos.x - was.x, d.pos.y - was.y).length() > 0.05:
 		d.act = "Walk"
 		d.walk_f += 1.0
