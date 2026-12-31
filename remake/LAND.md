@@ -60,3 +60,7 @@ To update just the colour map without rebuilding the terrain, run from the proje
 ```bash
 python3 -B remake/tools/slot.py land "$HOME/Project-Friday-Test/hdvenv/bin/python3" -B remake/tools/landscape.py paths "$HOME/.landstalker_remake/assets/landscape"
 ```
+
+## Visible terrace edges (2026-12-31)
+
+After changing outdoor ground, run `~/Project-Friday-Test/hdvenv/bin/python3 -B remake/tools/terraces.py` from the repository root and check the diff of `remake/godot/rooms/terraces.json`. This small list records room cells beside a change in elevation and the intended top in room units. It leaves out Greenmaze, existing clear terraces, dams, dirt ramps, water margins and the distant terrain. At load time Godot checks the actual centre height and plant positions. Only the image uploaded for drawing the terrain and grass gets the flatter tops. Keep the CPU height image used by movement unchanged.

@@ -608,6 +608,37 @@ static func _noise() -> ImageTexture:
 		soft = ImageTexture.create_from_image(i)
 	return soft
 
+# The playable terrain keeps its sampled heights. Give only the drawing a flat
+# tread right up to a step. Linear sampling leaves a small bevel between cells.
+func _terrace_surface() -> Image:
+	if walk.is_empty() or int(info.res) != 4: return heights
+	var edges: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/terraces.json"))
+	var occupied := {}
+	for group in info.plants.values():
+		for plant in group:
+			occupied[Vector2i(floori(plant[0] / 16.0), floori(plant[1] / 16.0))] = true
+	var surface := Image.new()
+	surface.copy_from(heights)
+	var count := 0
+	for key in edges:
+		if not info.rooms.has(key): continue
+		var r: Array = info.rooms[key]
+		for edge in edges[key]:
+			var x := int(r[0]) + int(edge[0]) * 16
+			var y := int(r[1]) + int(edge[1]) * 16
+			if occupied.has(Vector2i(x >> 4, y >> 4)): continue
+			var at := Vector2i((x - int(info.x)) >> 2, (y - int(info.y)) >> 2)
+			if at.x < 0 or at.y < 0 or at.x + 4 > heights.get_width() or at.y + 4 > heights.get_height(): continue
+			var top := float(r[2]) + float(edge[2])
+			# Skip a changed floor, a slope or a recess in the loaded island.
+			var middle := heights.get_pixelv(at + Vector2i(1, 1)).r + heights.get_pixelv(at + Vector2i(2, 1)).r
+			middle += heights.get_pixelv(at + Vector2i(1, 2)).r + heights.get_pixelv(at + Vector2i(2, 2)).r
+			if absf(middle * 0.25 - top) > 3.0: continue
+			surface.fill_rect(Rect2i(at, Vector2i(4, 4)), Color(top, 0, 0))
+			count += 1
+	print("landscape: %d terrace cells" % count)
+	return surface
+
 func build(place: Node) -> void:
 	g = place
 	built = _zero()
@@ -626,7 +657,7 @@ func build(place: Node) -> void:
 	mat.shader = Shader.new()
 	mat.shader.code = _tilled(SHADER.replace("AIRMEADOW", AIR))
 	var zero := Vector2(info.x, info.y)      # of the common map
-	for q in [["high", ImageTexture.create_from_image(heights)], ["paint", ImageTexture.create_from_image(info.paint)], ["grass", _tex("town_grass.png")], ["dirt", _tex("town_dirt.png")], ["pave", _tex("court_pave.png")], ["sand", _tex("beach_sand.png")], ["rock", _tex("route_rock.png")],
+	for q in [["high", ImageTexture.create_from_image(_terrace_surface())], ["paint", ImageTexture.create_from_image(info.paint)], ["grass", _tex("town_grass.png")], ["dirt", _tex("town_dirt.png")], ["pave", _tex("court_pave.png")], ["sand", _tex("beach_sand.png")], ["rock", _tex("route_rock.png")],
 			["rock_n", _tex("route_rock_n.png", true)], ["zero", zero], ["span", Vector2(info.w, info.h) * info.res], ["lift", off.z], ["level", _level()], ["level_box", level_box], ["origin", Vector3(g.ORIGIN.x + off.x, g.FLOOR, g.ORIGIN.y + off.y)], ["soft_noise", _noise()]]:
 		mat.set_shader_parameter(q[0], q[1])
 		common[q[0]] = q[1]

@@ -3082,3 +3082,7 @@ In an isolated copy ran 550 enemy updates and 200 close-range updates in each of
 ## 2026-12-31 Outdoor path corners (remake, dev f8734e4a base)
 
 The island used sideways displacement and blur wider than half a cell on open paths. In the test copy 87323 texels changed in the red channel, touching 82 room boxes. Among 6407 dirt entries with changed paint in their cell, 1267 had a mean below 128 in the centre four texels before and 15 after. This counts room ground entries, including overlaps. Other channels and all 18 Greenmaze boxes identical. Godot pictures at 438 (10,9) and 446 (17,9) show the bends and restored width. No human play test. The paths command only updates the local paint file. The packaged island follows the normal refresh cycle.
+
+## 2026-12-31 Outdoor terrace edges (remake, dev bee5a520 base)
+
+tools/terraces.py finds authored height steps touching a walkable cell. 1984 candidates in 57 rooms. No duplicate world cells or overlap with the 18 Greenmaze boxes. Checked local sample heights against the water level grid. Godot applied 1881 cells in each of three picture runs. Compared 515 (12,11) chest platform, 429 (12,19) small landing and 492 (46,21) inside corner. The last camera was close against the rock in both views. The GPU gets the new surface once at build time. Heights for walking, room data and island files unchanged. Visual comparisons only, user play check open.

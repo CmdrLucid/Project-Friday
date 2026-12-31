@@ -392,3 +392,4 @@
 - L3058: 2026-12-30 Direct combat comparison (remake, dev 86d9641a base)
 - L3074: 2026-12-31 remake — Enemy choices by colour
 - L3082: 2026-12-31 Outdoor path corners (remake, dev f8734e4a base)
+- L3086: 2026-12-31 Outdoor terrace edges (remake, dev bee5a520 base)
