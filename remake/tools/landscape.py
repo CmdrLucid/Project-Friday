@@ -174,7 +174,26 @@ def set_in(o, name, old, inner, whole, frame, h, paint, plants, level, walk, roo
     for e in (".bin", ".png", ".walk", ".json"): os.replace(file(e) + ".neu", file(e))
     print("landscape: %d x %d cells set into the land" % (d - c, b - a), {k: len(v) for k, v in old["plants"].items()})
 GROW, RIM, SEAM, AROUND = 40, 14, 16, 60      # cells, a part of the land: how far round the changed rooms it is made new; the rim of the window without rooms; how wide old and new run into each other; what is reckoned besides, only to know what lies near
-def main(name, PART_=None):
+def path_edges(paint, kind, nearest, skip, boxes, x0, y0):
+    """Round the corners of the joined dirt paths without moving their centre lines.
+    Paint last, so placement of plants and the walk map stay independent of this pass."""
+    dirt = kind == "d"
+    if not dirt.any(): return
+    area = ND.maximum_filter(dirt, 5) & ~np.isin(nearest, list(skip))
+    # Also protect the gaps between cells inside the Greenmaze rooms.
+    for n in PLANTED:
+        if str(n) in boxes:
+            a, b, c, d = boxes[str(n)]
+            area[max(0, c-y0):max(0, d-y0+1), max(0, a-x0):max(0, b-x0+1)] = False
+    # Keep paving and quays, including their soft borders.
+    area &= ~ND.maximum_filter(kind == "k", 3)
+    expand = lambda a: a.repeat(K, axis=0).repeat(K, axis=1)
+    scale = 255 if paint.dtype == np.uint8 else 1
+    use = expand(area) & (paint[..., 2] < .49 * scale)
+    field = ND.gaussian_filter(expand(dirt).astype(np.float32), K * .27)
+    paint[..., 0][use] = scale * smooth(.32, .64, field[use])
+
+def main(name, PART_=None, repaint=None):
     """PART_ = rooms that changed ("auto" = those whose file is not the one the land was made from): only the land round them is made new and set into the finished land (user 2026-12-26: 'nicht vor jedem Test eine halbe Stunde').  Returns how many changed rooms are left for another round"""
     WET, seed = LANDS[name]["sea"], LANDS[name]["seed"]; R, SEA = list(WET), 0.0; frame = {}; fbm = lambda shape, size, k, *a, **q: globals()["fbm"](frame.get(tuple(shape), shape), size, k + seed, *a, part=frame.get(("part",) + tuple(shape)), **q)
     MAP = {int(k): v for k, v in json.load(open(WO.FILE)).items()}; P = {n: [MAP[n][0], MAP[n][1], MAP[n][2] - WET[n]] for n in R}; D = {n: WO.load(n) for n in R}; C = {n: cells_of(n, D[n]) for n in R}; T = {n: (P[n][0] // 16, P[n][1] // 16, P[n][2]) for n in R}; core = {}; BOX = {n: (min(x for x, _ in C[n]), max(x for x, _ in C[n]), min(y for _, y in C[n]), max(y for _, y in C[n])) for n in R}; ringw = {}; ringl = {}; RH = {n: {(x, y): h for x, y, _, h in D[n]['ground']} for n in R}
@@ -324,6 +343,22 @@ def main(name, PART_=None):
     fill = ND.distance_transform_edt(~known, return_distances=False, return_indices=True); hn = hc[tuple(fill)]; levels = sorted(set(np.round(hc[known], 1)))
     # ---- up to here everything is reckoned in cells and for the whole map (cheap); from here on in texels, for a PART_ only in a window round it
     whole = (y0, x0, H, W); boxes = {str(n): [BOX[n][0] + T[n][0], BOX[n][1] + T[n][0], BOX[n][2] + T[n][1], BOX[n][3] + T[n][1]] for n in R}; Rall = R
+    skip_paths = PLANTED | DAM | CLEAR | {n for n in R if D[n].get("paved")}
+    if repaint:
+        for folder in repaint:
+            base = os.path.join(folder, name)
+            info = json.load(open(base + ".json"))
+            if [info[k] for k in ("x", "y", "w", "h", "res")] != [x0*16, y0*16, S[1], S[0], RES]:
+                raise ValueError("island grid differs")
+            changed = {int(n) for n in made if made[n] != info["made"].get(n)}
+            print("Keeping rooms with different data:", sorted(changed))
+            pic = np.array(Image.open(base + ".png"))
+            red = pic[..., 0].copy()
+            path_edges(pic, kind, nearest, skip_paths | changed, boxes, x0, y0)
+            print(folder, "changed path texels:", np.count_nonzero(red != pic[..., 0]))
+            Image.fromarray(pic).save(base + ".png.new", "PNG")
+            os.replace(base + ".png.new", base + ".png")
+        return
     if PART_:
         if [old["x"], old["y"], old["w"], old["h"]] != [x0 * 16, y0 * 16, S[1], S[0]]: raise SystemExit("landscape: the map has another size now (a room at its edge): build it whole once")
         a, b, c, d = inner; inner = (max(a, y0), min(b, y0 + H), max(c, x0), min(d, x0 + W)); wy0, wx0 = max(0, (inner[0] - y0 - AROUND - RIM) // 16 * 16), max(0, (inner[2] - x0 - AROUND - RIM) // 16 * 16); wy1, wx1 = min(H, -(-(inner[1] - y0 + AROUND + RIM) // 16) * 16), min(W, -(-(inner[3] - x0 + AROUND + RIM) // 16) * 16); win = (slice(wy0, wy1), slice(wx0, wx1))
@@ -783,6 +818,7 @@ def main(name, PART_=None):
         walk[str(n)] = dict(x=xa + x0 - T[n][0], y=ya + y0 - T[n][1], soft=["".join("1" if v else "0" for v in row) for row in softy[ya:yb, xa:xb]], set=own_)
     print("landscape: walk map: %d cells of our own, %d where the land carries him" % (len(Z), softy.sum()))
     o = os.path.join(ASSETS, "landscape"); os.makedirs(o, exist_ok=True)
+    if name == "insel": path_edges(paint, kind, nearest, skip_paths, boxes, x0, y0)
     if PART_: set_in(o, name, old, inner, whole, (y0, x0, H, W), h, paint, plants, level, walk, {str(n): MAP[n] for n in Rall}, {str(n): made[str(n)] for n in PART_ if str(n) in made}, {**old["made"]}, boxes, T, BOX, PART_, field, [n for n in Rall if n in MAZE | DENSE], known); return LEFT_
     json.dump(walk, open(os.path.join(o, name + ".walk"), "w"), separators=(",", ":")); h.astype("<f2").tofile(os.path.join(o, name + ".bin")); h, top_ = exact, h; Image.fromarray((np.clip(paint, 0, 1) * 255).astype(np.uint8), "RGBA").save(os.path.join(o, name + ".png"))
     json.dump(dict(res=RES, x=x0 * 16, y=y0 * 16, w=S[1], h=S[0], sea=min(WET.values()), level=level, rooms={str(n): MAP[n] for n in R}, plants=plants, lows=lows, highs=highs, maze=[n for n in R if n in MAZE | DENSE], made=made, boxes=boxes, needles=needles), open(os.path.join(o, name + ".json"), "w")); print("landscape: heights %.0f .. %.0f, %s, %.1f MB" % (h.min(), h.max(), {k: len(v) for k, v in plants.items()}, sum(os.path.getsize(os.path.join(o, name + e)) for e in (".bin", ".png", ".json")) / 1e6))
@@ -800,6 +836,8 @@ def main(name, PART_=None):
 if os.environ.get("LAND_TRIAL"):      # test aid: LAND_TRIAL=633,630 builds only these rooms (NAME = trial), a minute instead of ten; into a folder of its own, the game takes the first land that has the room
     q = [int(n) for n in os.environ["LAND_TRIAL"].split(",")]; LANDS["trial"] = dict(LANDS["insel"], sea={n: v for n, v in LANDS["insel"]["sea"].items() if n in q})
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["paths"] and len(sys.argv) > 2:
+        sys.exit(main("insel", repaint=sys.argv[2:]))
     part = os.environ.get("LAND_PART")      # LAND_PART=auto: only the land round the rooms whose files changed since the land was made (a minute or two); LAND_PART=445,458: round these rooms; empty = the whole land
     for n in (LANDS if sys.argv[1:] == ["all"] else sys.argv[1:]):
         print("== " + n, flush=True)

@@ -391,3 +391,4 @@
 - L3050: 2026-12-30 Mir's tower and the ways out of the caves (remake, dev 2497d4c4 to 132a2c6a; robot, pictures and the original beside, NOT played)
 - L3058: 2026-12-30 Direct combat comparison (remake, dev 86d9641a base)
 - L3074: 2026-12-31 remake — Enemy choices by colour
+- L3082: 2026-12-31 Outdoor path corners (remake, dev f8734e4a base)

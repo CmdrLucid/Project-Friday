@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1227
-  - 930 entries, newest at the END; the last 12: 1214 (2026-12-30, remake) A scene action missing in...; 1215 (2026-12-30, remake) Before modelling a piece o...; 1216 (2026-12-30, remake) The picture slot (slot.py)...; 1217 (2026-12-30, remake) Before a cell of a room fi...; 1218 (2026-12-30, remake) Nigel's shoulder turns abo...; 1219 (2026-12-30, remake) A picture run that waits f...; 1220 (2026-12-30, remake) The robot's act calls _try...; 1221 (2026-12-30, remake) Enemies that share one sta...; 1222 (2026-12-30, remake) A surface name with 'dark'...; 1223 (2026-12-31, remake) A wood that is thinned by...; 1224 (2026-12-31, remake) data/plants.json knows onl...; 1226 (2026-12-31, remake) Compare the decision area,...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1229
+  - 931 entries, newest at the END; the last 12: 1215 (2026-12-30, remake) Before modelling a piece o...; 1216 (2026-12-30, remake) The picture slot (slot.py)...; 1217 (2026-12-30, remake) Before a cell of a room fi...; 1218 (2026-12-30, remake) Nigel's shoulder turns abo...; 1219 (2026-12-30, remake) A picture run that waits f...; 1220 (2026-12-30, remake) The robot's act calls _try...; 1221 (2026-12-30, remake) Enemies that share one sta...; 1222 (2026-12-30, remake) A surface name with 'dark'...; 1223 (2026-12-31, remake) A wood that is thinned by...; 1224 (2026-12-31, remake) data/plants.json knows onl...; 1226 (2026-12-31, remake) Compare the decision area,...; 1228 (2026-12-31, remake) Outdoor path paint also gu...
 
 <!-- /TOC -->
 
@@ -1224,3 +1224,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-31, remake) data/plants.json knows only the front edge of a field of bushes; the rest became a bare block of lawn. A raised block of grass with bushes on two sides = look at the ROM picture.
 
 - (2026-12-31, remake) Compare the decision area, the later hit area and the held area separately. The first held damage is on pass 1 and the counter resets one pass after its last value. Roll for the rare mimic bite once at head height. Repeating the roll each tick makes it much too common. Test diagonal approach when narrowing a lane.
+
+- (2026-12-31, remake) Outdoor path paint also guides plant placement. Restore the angular outlines after planting and walk decisions, or a colour edit can move bushes. Keep Greenmaze on its own rules.

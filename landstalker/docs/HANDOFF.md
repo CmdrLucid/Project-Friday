@@ -4,17 +4,17 @@
 
 - 0. One-paragraph summary: lines 68-73
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1745-1756
-- 1. Where we are: lines 1757-1997
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1998-2608
-- 3. How the user works (important): lines 2609-2624
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2625-2649
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2650-2658
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2659-2664
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2665-2713
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2714-2723
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2724-2725
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2726-2728
-- NEXT STEPS, newest first: -571 1999, -570 2001, -569 2002, -568 2003, -567 2004, -566 2005, -565 2006, -563 2007, -562 2008, -561 2009
+- 1. Where we are: lines 1757-1998
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 1999-2610
+- 3. How the user works (important): lines 2611-2626
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2627-2651
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2652-2660
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2661-2666
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2667-2715
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2716-2725
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2726-2727
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2728-2730
+- NEXT STEPS, newest first: -571 2001, -570 2003, -569 2004, -568 2005, -567 2006, -566 2007, -565 2008, -563 2009, -562 2010, -561 2011
 - Newest entries:
   - 0a878 line 74: 2026-12-31 (Deck, remake, dev based on dbabfbc2) Enemy choices by colour, tested headless
   - 0a877 line 79: 2026-12-31 (Deck, lead, REMAKE, on dev): THE GREENMAZE (556 .. 573) PLANTED EXACTLY AS DRAWN; pictures besi...
@@ -1755,6 +1755,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 ## 1. Where we are
+- **2026-12-31 (remake, dev f8734e4a base)** Outdoor path corners restored in the final paint pass (LAND.md). Greenmaze excluded. The angular look belongs to Landstalker for the user. Pictures compared in 438 and 446, user will look before further changes.
 - **2026-12-31 (0a878, remake)** Enemy decisions, grips, bites, attack lanes and group attacks checked by script. How fighting them feels on the controller is open.
 - **2026-12-30 (0a868, remake)** User confirmed the attack response. Lowered sword arm between unlocked attacks tested by script and in pictures. Two-cell recoil, horizontal melee limits and the new Direkt combat mode tested by script. Contact damage passed 46 scripted checks. Feel still needs play feedback. Uncharged Magic Sword checked on the ground, from behind and in a jump. See Mockups/Zauberschwert-Vergleich-30.png on the Deck. All five swords checked in 23 Godot captures. See Mockups/Schwertboegen-30.png and Schwertboegen-Ladung-30.png on the Deck. See Schwertbogen-Form-30.png, Feuerbogen-30.png and Schwerttreffer-30.png for the shape and element comparisons. Awaiting play feedback.
 - **2026-12-29 (0a859 .. 0a861, dev after 13c6b2e5, classic, room editor):** scenes: fade, sounds, skipping, jump, feelings, several walk at once, yes / no questions, start by switches; bug test of the whole scene part; the freeze between own rooms with different music (also in v2.3.0) mended. Scripted runs and pictures only, the user has NOT built or played a scene yet; sound, feel and Windows open.
@@ -1996,6 +1997,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 - **2026-11-06 later (Opus 5.5, `dev` pushed, `main` = v1.8.0):** GPU step 2 measured and dropped (clouds 0.07 ms, water 0.2, haze ~1 of ~10 ms per frame); GPU LIGHTING GL1..GL4 built (`tools/patch_gpulight.py`, `LK_GPULT v4`): the GPU lights the game when GPU Filters are On (`LANDSTALKER_GPULT=0` = CPU, `=2` = compare harness). Verified HEADLESS / windowed-hidden: compare harness 0 worse pixels over ~2 G pixels (rooms 177, 610, 171, 403, 425, 630 incl. time-lapse), presented pictures GPU vs CPU near identical, Ryuma -21 % user CPU cycles, headless + GPU Filters Off identical to before, Windows compiles (not run). USER CONFIRMED by playing: GL4 'sieht gut aus und ist flüssiger'; earlier the same day fade at room changes, no stutter, fireflies, GPU filter look. NOT tested: Windows GPU path, a release. NEXT: GL5 in a new session (RENDERER_IDEAS 'GL5').
 
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
+- **Outdoor paths (2026-12-31)** Leave the corners as they are for the user to see. No change to terrain heights or movement.
 -571. **Remake combat (0a878)** Play against the red mummies in 387 and the mimics in 329 and 383. Check breaking holds with a sidestep and the pressure of groups.
 - **Remake art (2026-12-20, dev 3a60c6db base, 0a750).** Review `~/.landstalker_remake/assets/massan_child/Gehen.gif` and `Groesse.png` with the user before starting another model. The two adult female colours are sufficient. Keep editor playtesting separate.
 -570. **NEXT remake (0a877): the user walks through the Greenmaze**; his answer on the width of the ways in 560 567 and the chimney of 560.

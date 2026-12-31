@@ -50,3 +50,13 @@ The land before is kept in `~/.landstalker_remake/land_before` (own folder: `<AS
 
 ## What was proven (2026-12-26)
 Whole build before and after the speed-up: byte for byte the same. Part build without a change (468, 630, 726, 529): heights equal to 0.5 units (one cell = 16). 468 with its rocks 48 units higher: identical to the whole build of the same state in the room and 24 cells round it; further out the far hills keep their old height, the whole build lifts them too. Robot walks on the part-built island: no hole, no script error. NOT measured: times and frame rate on a quiet machine.
+
+## Dirt paths on an existing island (2026-12-31)
+
+After the cells of the rooms and their links have been joined, `path_edges` paints dirt from that continuous shape. Only corners and the very edge soften. This runs after planting and walking decisions. Greenmaze, raised dams, rooms with explicit terrace edges, paved rooms and quays keep their own treatment.
+
+To update just the colour map without rebuilding the terrain, run from the project root. The folder must contain the matching insel.json and insel.png. Rooms with a different build stamp are skipped. The command replaces only insel.png.
+
+```bash
+python3 -B remake/tools/slot.py land "$HOME/Project-Friday-Test/hdvenv/bin/python3" -B remake/tools/landscape.py paths "$HOME/.landstalker_remake/assets/landscape"
+```
