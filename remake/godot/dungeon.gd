@@ -155,6 +155,7 @@ func _green_blocks(n: Node3D) -> void:
 			m.set_surface_override_material(i, own)
 func _as_drawn() -> bool:                 # caves and dungeons built as in the original (2026-12-30): also Tibor and the tunnels of Helga, which have no cave round them
 	if data.get("area", "") == "tibor": return not data.has("tree")
+	if data.get("area", "") == "ost": return data.has("drawn")      # the tunnels under the Greenmaze and 645: built after the drawing (recipes/areas/ost.py, 2026-12-31)
 	return cave != null and not cave.keeps(number, assets_base) and int(Cavern._book(Cavern.file_of(number, assets_base)).get("dark", 0)) == 1
 func _build_training() -> Array:
 	if Cavern.covers(number, assets_base): cave = Cavern.new()
@@ -162,7 +163,7 @@ func _build_training() -> Array:
 	for k in range(2, 9):                 # rooms with corners have several walls to a side
 		for side in "NWSE": own.append("Wall%s%d" % [side, k])
 	for part in own:
-		if (part.length() > 5 or part != "Floor" and cave != null) and not FileAccess.file_exists(assets_base.path_join("%s/Dun%d_%s.glb" % [Areas.folder(number), Areas.form(number), part])):
+		if (part.length() > 5 or part != "Floor" and (cave != null or data.has("drawn"))) and not FileAccess.file_exists(assets_base.path_join("%s/Dun%d_%s.glb" % [Areas.folder(number), Areas.form(number), part])):
 			continue
 		var n := _model(assets_base, {"file": "%s/Dun%d_%s.glb" % [Areas.folder(number), Areas.form(number), part]})
 		if n == null:

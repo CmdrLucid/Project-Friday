@@ -48,7 +48,7 @@ static func doors_of(room: int, exits: Array, side: String, part_ := "", tops :=
 			if river: by = floori((d[0] + way * 32.0) / 16.0)
 			var row: int = e.cells.map(func(c): return int(c[1 if n else 0])).max()
 			var top = tops.get(Vector2i(by, row) if n else Vector2i(row, by))
-			if top == null: d[9].append(float(way))
+			if top == null and (room < 574 or room > 591): d[9].append(float(way))      # under the Greenmaze the walls are built to the end already (576)
 	return out
 
 static func smooth(n: Node3D, room: int, part: String, exits: Array, cells: Array) -> void:
