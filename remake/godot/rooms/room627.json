@@ -114,7 +114,8 @@
    216
   ],
   "trunk": "big_things/Lighthouse_Trunk.glb",
-  "instead": "Lighthouse"
+  "instead": "Lighthouse",
+  "lift": 360
  },
  "still": 0.35,
  "open": true,

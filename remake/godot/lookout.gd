@@ -125,9 +125,13 @@ func _things() -> void:
 		for i in list:
 			var file: String = i[0]
 			if skip.any(func(e): return file.ends_with(e)): continue
-			if int(k_) == int(view.out) and file.get_file().begins_with(view.instead): file = view.trunk
+			var tall := 1.0
+			if int(k_) == int(view.out) and file.get_file().begins_with(view.instead):
+				file = view.trunk
+				var foot: float = i[3] + to.z      # the trunk grows by `lift`, its top stays under the lantern floor
+				tall = (float(view.at[2]) + lift() - foot) / (float(view.at[2]) - foot)
 			if not same.has(file): same[file] = []
-			same[file].append(Transform3D(Basis(Vector3.UP, deg_to_rad(float(i[4]))).scaled(Vector3.ONE * float(i[5])), _at(i[1] + to.x, i[2] + to.y, i[3] + to.z)))
+			same[file].append(Transform3D(Basis(Vector3.UP, deg_to_rad(float(i[4]))).scaled(Vector3(1.0, tall, 1.0) * float(i[5])), _at(i[1] + to.x, i[2] + to.y, i[3] + to.z)))
 	var n := 0
 	for file in same:
 		var one := _model(assets_base, {"file": file})
@@ -147,10 +151,14 @@ func _things() -> void:
 		one.queue_free()
 	print("lookout: the island round room %d, %d things of %d kinds" % [int(view.out), n, same.size()])
 
+# user 2026-12-31: from the top of Ryuma's lighthouse he saw huge houses beside him instead of the town below: in the land the tower is
+# hardly higher than the houses (foot 32, lantern 151, the house on the hill stands at 112); "lift" in the room's view raises the eye that much
+func lift() -> float: return float(view.get("lift", 0.0))
+
 func follow(from: Camera3D) -> void:     # every picture
 	var c: Vector3 = host.world.to_local(from.global_position)      # units of the room
 	var mid: Vector3 = host._at(view.middle[0], view.middle[1], 0.0)
-	var p: Vector3 = Vector3(view.at[0], view.at[2], view.at[1]) + (c - mid) / float(view.size)
+	var p: Vector3 = Vector3(view.at[0], view.at[2] + lift(), view.at[1]) + (c - mid) / float(view.size)
 	cam.global_transform = Transform3D(from.global_transform.basis, p / CELL)
 	cam.fov = from.fov
 	cam.projection = from.projection

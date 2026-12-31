@@ -148,6 +148,8 @@ func _build_training() -> Array:
 		if p.has("wall"): on_walls.append([n, p.wall])
 	return items
 
+func no_arches() -> bool: return number == 722      # marks.gd: inside a house no stone arch at the door (user 2026-12-31: 'Steinbogen am Ausgang, obwohl ich im Inneren eines Hauses bin')
+
 func _doors() -> void:
 	for h in HOUSES:
 		var n := _model(assets_base, {"file": "twinkle_things/Fairy_House_%s.glb" % h[0]})
