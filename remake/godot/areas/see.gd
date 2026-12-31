@@ -264,7 +264,7 @@ func _reach_up() -> float: return 40.0       # 323 330: he sets the balls and th
 # one falls into each and stays on its plate.
 const PIT := 20.0
 func _climbs(d: Dictionary) -> bool: return super(d) if number != 331 else d.floor > PIT and d.push.length() < 0.6
-func _door_room() -> float: return 34.0 if not number in [331, 348] else 6.0      # else the four passages shut the ways to the pits, and the duke never reaches a Nigel who stands at the door (348)
+func _door_room() -> float: return 6.0 if number == 331 else -1000.0 if number == 348 else 34.0      # 331: else the four passages shut the ways to the pits; 348: the duke may step into the doorway, else he stood wedged at its corner and only guarded while Nigel stood beside it
 func _pit_plate(x: float, y: float) -> Dictionary:
 	for t in things: if t.type == 81 and absf(t.pos.x - x) < 24.0 and absf(t.pos.y - y) < 24.0: return t
 	return {}
