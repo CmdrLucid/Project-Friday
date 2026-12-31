@@ -3135,3 +3135,9 @@ A short Godot robot run (roam 180, seed 7) starting in each of the 19 rooms exit
 
 At (36,10) in 564 with the whistle heard, Cutter and Einstein started again and held input. The visit now skips the waiting programs. The hands code moves the stone on the crate load bone. A headless run used the whistle, felled all four trees, took one stone, switched to 562 and back, and checked that removing the stone from the bag could not respawn it.
 Compared 556 through 573 to the local drawings. Restored required firs, including three landable trunks north of the well, and corrected the path paint in 563, 564, 567 and 570. The generic walking report counts jumpable hedges as closed. Direct Godot landing tests checked 767 shrub cells including the signpost cell. Local island 7887 row firs plus 171 others, packaged island 5575 plus 105. Both passed. check_steps tested 1670 rises including 398 in Greenmaze with no failures or flat warnings. Inventory screenshots checked for both items. game_models check found zero problems in 782 files.
+
+## 2026-12-31 Blue Ribbon and Gola relics
+
+The five inventory pictures were inspected locally with item_picture.py. The eye had an empty model path. The earlier ribbon had open edges. Built solid cloth strips with a lining and shaped the gold pendants separately. Checked all five icons and enlarged views in the Godot inventory using an isolated asset folder. The same three pendant paths serve the finale.
+
+In court 32 the old landing point at x=312 was inside the wall. The player stopped at about x=342. A Godot screenshot confirms that the new bow is visible on the ledge. Three automated runs from (23,21) to (21.4,22.5) confirmed one bow after the fall, one on returning after the fall with only 22.0 set, and no new bow if 22.1 is already set.

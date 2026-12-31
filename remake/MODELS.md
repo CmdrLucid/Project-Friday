@@ -1156,3 +1156,9 @@ The adult studies measure 32 units in the standing pose. The two residents use t
 
 - Menu item $20, Einstein Whistle. ost_things/Whistle.glb has an open rolled bell, mouthpiece, collars and a hanging loop.
 - Menu item $33, Safety Pass. safety_pass/Safety_Pass.glb has a clipped gilt frame and blue jewel. Both were compared with the local inventory pictures and shown in the menu.
+
+## 2026-12-31 Blue Ribbon and Gola relics
+
+- Inventory $18, blue_ribbon/Blue_Ribbon.glb. Gathered blue-violet bow with two loops, a wrapped centre and uneven ends. Also used in Mercator court 32.
+- Inventory $2B, labyrinth_items/Gola_Eye.glb. Amber eye with vertical pupil in a rounded diamond setting.
+- Inventory $37, $38 and $39, labyrinth_items/Gola_Nail.glb, Gola_Horn.glb and Gola_Fang.glb. A hooked talon, a slim horn and paired teeth on silver and violet mounts with gold cords. Also used in room 421.

@@ -1,5 +1,5 @@
 """KING NOLE'S LABYRINTH, the things one finds there (2026-12-27), folder labyrinth_items/.   python3 remake/tools/build_asset.py labyrinth_items [ONLY=Lantern WIDE=40]
-Gaia_Sword (item 4, floor of 363), Iron_Boots (6, 374), Spike_Boots (8, 418), Lantern (26, 387), Logs (47, 415), Venus_Stone (16, 399), Gola_Nail / Gola_Horn / Gola_Fang (55 56 57: the chests of Ifrit, Miro, Spinner).
+Gaia_Sword (item 4, floor of 363), Iron_Boots (6, 374), Spike_Boots (8, 418), Lantern (26, 387), Logs (47, 415), Venus_Stone (16, 399), Gola_Eye (43, from Zak), Gola_Nail / Gola_Horn / Gola_Fang (55 56 57: the chests of Ifrit, Miro, Spinner).
 Boots = the cut of the Healing Boots (brunnen_things.py boot()), ring = the Mars Stone (destel_things.py).  Origin = middle of the foot on the ground, swords stand on their point."""
 import math, os, re, sys
 import numpy as np
@@ -76,23 +76,123 @@ def logs():      # after the item picture (second form, user 2026-12-27: the fir
     a, b = M @ V3((4.0, -1.4, 11.5)), M @ V3((10.6, -2.4, 15.6)); P.tube([a, a.lerp(b, .5) + V3((0, 0, -.4)), b], [2.5, 1.9, 1.75], ba, 16); d = (b - a).normalized(); e = d.orthogonal().normalized(); f = d.cross(e)
     for q, r in enumerate((1.78, 1.25, .7)): P.face([b + d * (.05 + .04 * q) + (e * math.cos(x) + f * math.sin(x)) * r for x in np.linspace(0, tau, 17)[:-1]], [(.5, .5)] * 16, en[(q + 1) % 2])
     return P
-def stuff(P): return plain(P, "gola_bone", (204, 134, 14), .28, .25, .03, 440), plain(P, "gola_steel", (92, 130, 132), .3, .55, 0, 441), plain(P, "gola_violet", (48, 18, 96), .35, 0, 0, 442), plain(P, "gola_cord", (150, 96, 16), .8, 0, 0, 443)
-def cord(P, a, b, out, s): a, b = V3(a), V3(b); P.tube([a.lerp(b, u) + V3(out) * math.sin(math.pi * u) for u in np.linspace(0, 1, 19)], .34, s, 8)
-def cap(P, z, r, st, vi): P.rings([((0, 0, a), b, None) for b, a in ((.05, z), (r, z), (r + .55, z + .6), (r + .5, z + 1.6), (r - .1, z + 2.1))], st, 24); P.rings([((0, 0, a), b, None) for b, a in ((r - .1, z + 2.0), (r + .2, z + 2.6), (r - .4, z + 4.2), (.05, z + 4.9))], vi, 24); P.tube([V3((0, 1.0 * math.cos(q), z + 5.6 + 1.0 * math.sin(q))) for q in np.linspace(0, tau, 17)[:-1]], .34, st, 8, closed=True)
-def nail():      # a stout talon, bent, on a cord
-    P = Piece("Gola_Nail", 55); bo, st, vi, co = stuff(P); U = np.linspace(0, 1, 16); P.tube([V3((-4.4 * u ** 2.2, 0, 15.5 - 14.9 * u)) for u in U], [3.9 * (1 - u ** 1.5) ** .75 + .08 for u in U], bo, 20); cap(P, 15.0, 3.2, st, vi); cord(P, (0, 0, 21.4), (2.6, 0, 14.0), (7.5, 0, -3), co); return P
-def horn():      # slender and nearly straight
-    P = Piece("Gola_Horn", 56); bo, st, vi, co = stuff(P); U = np.linspace(0, 1, 16); P.tube([V3((-1.8 * u * u, 0, 17.0 - 16.5 * u)) for u in U], [2.6 * (1 - u) ** .62 + .08 for u in U], bo, 20); cap(P, 16.4, 2.2, st, vi); cord(P, (0, 0, 22.6), (-2.0, 0, 13.6), (-7.5, 0, -1), co); cord(P, (1.9, 0, 15.0), (.6, 0, 6.0), (5.0, 0, -2), co); return P
-def fang():      # a tooth with two points
-    P = Piece("Gola_Fang", 57); bo, st, vi, co = stuff(P); U = np.linspace(0, 1, 14)
-    P.blob((0, 0, 11.4), 1.0, bo, (4.6, 3.3, 3.4), 24, 14); [P.tube([V3((s * (2.3 + 1.5 * math.sin(u * 2.2)), 0, 11.6 - (11.2 if s > 0 else 9.0) * u)) for u in U], [2.4 * (1 - u ** 1.6) ** .8 + .06 for u in U], bo, 18) for s in (-1, 1)]
-    P.rings([((0, 0, z), r, None) for r, z in ((3.7, 13.0), (4.9, 13.2), (5.0, 14.2), (4.5, 15.0))], vi, 26); P.rings([((0, 0, z), r, None) for r, z in ((4.6, 14.9), (4.2, 15.8), (2.6, 17.0), (.05, 17.3))], st, 26); cord(P, (-1.5, 0, 16.6), (4.4, 0, 14.4), (4.6, 0, 7.5), co); return P
+# The relics share a violet enamel mount and a thin metallic cord. The
+# profiles and angles below follow the four inventory views ($2B, $37..39).
+def relic_materials(P):
+    return (plain(P, "relic_gold", (234, 151, 22), .29, .42, .025, 440),
+            plain(P, "relic_silver", (165, 201, 205), .26, .53, .02, 441),
+            plain(P, "relic_enamel", (46, 22, 89), .24, .12, .02, 442),
+            plain(P, "relic_chain", (204, 139, 34), .38, .44, .03, 443))
+
+
+def stand(P, angle=0):
+    turn = Matrix.Rotation(math.radians(angle), 3, "Y")
+    points = [turn @ V3(v) for v in P.v]
+    mid = (max(v.x for v in points) + min(v.x for v in points)) / 2
+    low = min(v.z for v in points)
+    P.v = [(v.x-mid, v.y, v.z-low) for v in points]
+    return P
+
+
+def eye():
+    P = Piece("Gola_Eye", 43)
+    _, silver, dark, _ = relic_materials(P)
+    pupil = plain(P, "relic_pupil", (36, 15, 5), .21, .08, .01, 445)
+    amber = plain(P, "relic_amber", (255, 180, 15), .22, .21, .02, 446)
+    white = plain(P, "relic_glint", (255, 250, 198), .17, 0, .01, 447)
+    # A softly squared silver setting around a protruding amber lens.
+    front = Matrix.Rotation(math.pi/2, 3, "X")
+    def rim(r, amount):
+        return lambda a: r * (1 + amount*math.cos(4*a))
+    profile = [(-1.65, .04, 0), (-1.6, 5.2, .02), (-1.15, 6.7, .07),
+               (-.3, 7.1, .085), (.6, 7.0, .08), (1.22, 6.55, .055),
+               (1.35, 6.02, .014), (.88, 5.68, 0)]
+    P.rings([((0, -z, 0), rim(r, f), front) for z, r, f in profile], silver, 48)
+    P.tube([(5.77*math.cos(a), -1.14, 5.77*math.sin(a))
+            for a in np.linspace(0, tau, 40, endpoint=False)], .25, dark, 10, closed=True)
+    P.blob((0, -.62, 0), 1, amber, (5.78, 3.14, 5.78), 40, 22)
+    # The slit tapers to points and follows the curvature of the lens.
+    P.rings([((0, -3.72 + .055*z*z, z), r, None) for z, r in
+             ((-4.3, .04), (-3.4, .39), (-1.8, .76), (-.5, .82),
+              (.8, .69), (2.1, .4), (3.4, .035))], pupil, 16)
+    P.blob((2.61, -3.02, 2.63), 1, white, (.83, .31, .89), 16, 10)
+    P.blob((1.45, -3.14, 3.23), .32, white, (1, .66, 1), 12, 8)
+    return stand(P)
+
+
+def cord(P, points, metal):
+    # Interpolate through the hanging cord's anchors with a smooth tangent.
+    path = []
+    v = [V3(p) for p in points]
+    for a, b, c, d in zip([v[0]]+v, v, v[1:], v[2:]+[v[-1]]):
+        for step in range(5):
+            t = step / 5
+            path.append(b.lerp(c, t*t*(3-2*t)) + .5*t*(1-t)*((c-a)*(1-t) - (d-b)*t))
+    P.tube(path + v[-1:], .235, metal, 8)
+
+
+def mount(P, r, silver, violet, depth=1):
+    """Rounded silver lips, inset enamel and a bail for the cord."""
+    scale = Matrix.Diagonal(V3((1, depth, 1)))
+    def profile(rows, mat):
+        P.rings([((0, 0, z), radius*r, scale) for z, radius in rows], mat, 28)
+    profile([(-.4,.02), (-.4,1), (-.1,1.08), (.34,1.08), (.52,1)], silver)
+    profile([(.42,1), (.58,1.035), (1.54,1.015), (1.83,.93), (2,.04)], violet)
+    profile([(1.52,1), (1.72,1.035), (2.12,.99), (2.43,.79), (2.55,.03)], silver)
+    P.tube([(1.04*math.cos(a), 0, 2.81+math.sin(a))
+            for a in np.linspace(0, tau, 20, endpoint=False)], .32, violet, 9, closed=True)
+
+
+def nail():
+    P = Piece("Gola_Nail", 55)
+    gold, silver, violet, metal = relic_materials(P)
+    # Broad shoulder and a hooked point.
+    P.rings([((x, 0, z), r, Matrix.Diagonal(V3((1, .78, 1)))) for x, z, r in
+             ((2.5,-13,.06), (1.84,-12.1,.68), (.9,-10.4,1.43), (.14,-8,2.1),
+              (-.27,-5.7,2.86), (-.28,-3.3,3.54), (0,-1.34,3.85), (0,.05,3.64))], gold, 28)
+    mount(P, 3.81, silver, violet)
+    cord(P, [(0,0,3.3), (3.7,.3,3.7), (6.2,.72,1.67), (6.54,1,-2.9),
+             (5.32,1,-6.85), (3.35,.8,-9.41), (.6,.2,-10.5)], metal)
+    return stand(P, 48)
+
+
+def horn():
+    P = Piece("Gola_Horn", 56)
+    gold, silver, violet, metal = relic_materials(P)
+    P.rings([((x, 0, z), r, None) for x, z, r in
+             ((2.1,-15,.055), (1.42,-13.6,.47), (.62,-11.2,.94),
+              (0,-7.2,1.45), (-.31,-4.8,1.81), (-.23,-2.25,2.45), (0,.12,2.7))], gold, 26)
+    mount(P, 2.77, silver, violet)
+    cord(P, [(0,.3,3.15), (-4,.45,.6), (-7.35,.63,-2.6), (-7.5,.9,-5.6),
+             (-5.06,1.3,-8.7), (-.1,1,-10.64), (4.01,1,-10.05),
+             (6.03,.82,-7.19), (5,.5,-2.6), (0,-.17,3.2)], metal)
+    return stand(P, 43)
+
+
+def fang():
+    P = Piece("Gola_Fang", 57)
+    gold, silver, violet, metal = relic_materials(P)
+    P.blob((0, 0, -.85), 1, gold, (5.45, 2.4, 2.39), 28, 16)
+    # Two distinct curved teeth below one broad fitting.
+    for sign, length in ((-1, 7.6), (1, 9.2)):
+        rows = []
+        for t in np.linspace(0, 1, 18):
+            r = .055 + 2.08*(1-t**1.65)**.73
+            x = sign*(3.28 + 1.12*math.sin(t*math.pi) - 1.05*t*t)
+            rows.append(((x, .21 - .72*t*t, -1.17-length*t), r, None))
+        P.rings(rows[::-1], gold, 22)
+    mount(P, 5.36, silver, violet, .48)
+    cord(P, [(0,0,3.2), (4,.5,4.32), (7.72,.88,4.21), (9.63,1.2,1.7),
+             (9.25,1.1,-1.48), (7.48,.5,-2.03), (4.37,.18,.63)], metal)
+    return stand(P, 23)
+
+
 def venus():     # a heavy ring of steel, a great ball of amber sunk into it
     P = Piece("Venus_Stone", 16); st = plain(P, "venus_steel", (126, 156, 160), .25, .7, .05, 451); dk = plain(P, "venus_dark", (44, 62, 66), .4, .5, 0, 452); am = plain(P, "venus_amber", (196, 104, 8), .08, 0, 0, 453)
     P.tube([V3((5.2 * math.cos(a), 0, 5.9 + 5.2 * math.sin(a))) for a in np.linspace(0, tau, 41)[:-1]], 1.35, st, 14, closed=True); P.lathe((0, 0, 10.0), [(.02, 0), (3.0, .1), (3.9, 1.0), (3.9, 1.9), (3.3, 2.2), (.02, 2.2)], dk, 26); P.blob((0, 0, 13.0), 3.7, am, (1, 1, .86), 26, 16)
     for q in (-1, 1): P.blob((q * 4.3, 0, 10.0), 1.15, st, n=14, m=9)
     return P
-L = dict(Gaia_Sword=gaia, Lantern=lantern, Logs=logs, Gola_Nail=nail, Gola_Horn=horn, Gola_Fang=fang, Venus_Stone=venus)
+L = dict(Gaia_Sword=gaia, Lantern=lantern, Logs=logs, Gola_Eye=eye, Gola_Nail=nail, Gola_Horn=horn, Gola_Fang=fang, Venus_Stone=venus)
 # the boots: worn_boots.py since 2026-12-27 (iron(), snow() = the first form)
 for n, f in L.items():
     if ONLY and n not in ONLY.split(","): continue

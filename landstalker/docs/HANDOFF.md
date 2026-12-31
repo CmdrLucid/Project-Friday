@@ -3,18 +3,18 @@
 **Contents of HANDOFF.md** (line numbers; read a part with `sed -n 'A,Bp' docs/HANDOFF.md | cut -c1-800`; the 0a entries are NOT in number order in the file)
 
 - 0. One-paragraph summary: lines 68-73
-- 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1798-1810
-- 1. Where we are: lines 1811-2060
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 2061-2680
-- 3. How the user works (important): lines 2681-2696
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2697-2721
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2722-2730
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2731-2736
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2737-2785
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2786-2795
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2796-2797
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2798-2800
-- NEXT STEPS, newest first: -571 2070, -573 2072, -572 2073, -569 2074, -568 2075, -567 2076, -566 2077, -565 2078, -563 2079, -562 2080
+- 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1798-1811
+- 1. Where we are: lines 1812-2062
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 2063-2682
+- 3. How the user works (important): lines 2683-2698
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2699-2723
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2724-2732
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2733-2738
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2739-2787
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2788-2797
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2798-2799
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2800-2802
+- NEXT STEPS, newest first: -571 2072, -573 2074, -572 2075, -569 2076, -568 2077, -567 2078, -566 2079, -565 2080, -563 2081, -562 2082
 - Newest entries:
   - 0a883 line 74: 2026-12-31 part 6 (Deck, lead, REMAKE, on dev): VIEW FROM RYUMA'S LIGHTHOUSE + STONE ARCH IN HOUSE 722; pic...
   - 0a882 line 80: 2026-12-31 part 5 (Deck, lead, REMAKE, on dev): ALL BOSSES LAID BESIDE THE ORIGINAL; robot + pictures, NOT...
@@ -1808,6 +1808,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
 - 2026-12-31 Greenmaze on dev. Robot verified whistle, four falling trees, stone lift, return and simulated delivery. All 18 outdoor rooms compared visually. Both island versions passed check_firs.gd. User play confirmation pending.
+- 2026-12-31 Blue Ribbon and four Gola relics built, installed and checked in Godot against the inventory pictures. User review pending.
 ## 1. Where we are
 - **2026-12-31 (remake, after d7377408)** User liked the cave interiors and asked for the previous outdoors and King Nole’s labyrinth. Restored both locally. Verified in Godot at the forest sign, labyrinth entrance, blue and hot rooms and Kazalt. User reviewed pictures, no play report.
 - **2026-12-31 (remake, dev 763421bd base)** Greenmaze cave rock and floor revised. The user said "viel besser". Refresh the packaged ost_rooms for the next release.
@@ -2058,6 +2059,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 - **2026-11-06 later (Opus 5.5, `dev` pushed, `main` = v1.8.0):** GPU step 2 measured and dropped (clouds 0.07 ms, water 0.2, haze ~1 of ~10 ms per frame); GPU LIGHTING GL1..GL4 built (`tools/patch_gpulight.py`, `LK_GPULT v4`): the GPU lights the game when GPU Filters are On (`LANDSTALKER_GPULT=0` = CPU, `=2` = compare harness). Verified HEADLESS / windowed-hidden: compare harness 0 worse pixels over ~2 G pixels (rooms 177, 610, 171, 403, 425, 630 incl. time-lapse), presented pictures GPU vs CPU near identical, Ryuma -21 % user CPU cycles, headless + GPU Filters Off identical to before, Windows compiles (not run). USER CONFIRMED by playing: GL4 'sieht gut aus und ist flüssiger'; earlier the same day fade at room changes, no stutter, fireflies, GPU filter look. NOT tested: Windows GPU path, a release. NEXT: GL5 in a new session (RENDERER_IDEAS 'GL5').
 
 - 2026-12-31 Greenmaze, base 4e6e5371. Next play check is the lift between the pillars in 564. Walk close or press the action button from the adjacent tile.
+- 2026-12-31 Inventory, base b290c7e3. Check the Blue Ribbon in the castle court and the Gola relics at normal play size on the next playthrough.
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
 - **NEXT remake (0a882): he plays the bosses, verdict on the difficulty (Zak, duke, Spinner, Nole, Gola).**
 - **NEXT remake (0a881): he plays the scenes from the lighthouse on (Verla attack 711 first, then the dog 560, gnomes 563, Zak 486 492, Pockets 281, hall 170).**

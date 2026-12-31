@@ -402,3 +402,4 @@
 - L3123: 2026-12-31 Shared paint for caves and outdoor paths (remake, dev after fbdb8354)
 - L3129: 2026-12-31 Restore outdoor terrain and King Nole’s labyrinth (remake, after d7377408)
 - L3134: 2026-12-31 Greenmaze return, Sun Stone and forest edges
+- L3139: 2026-12-31 Blue Ribbon and Gola relics

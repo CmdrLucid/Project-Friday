@@ -17,7 +17,7 @@ const THINGS := {
 	"idol_stone": ["Idol Stone", "gumi_things/Idol_Stone.glb", "Opens the Swamp Shrine door"], "garlic": ["Garlic", "mir_things/Garlic.glb", "Makes Miro run from Nigel"],
 	"armlet": ["Armlet", "kerker_things/Armlet.glb", "Breaks the Mir Tower barrier"], "red_jewel": ["Red Jewel", "mir_things/Purple_Jewel.glb", "Jewel for the Gola Eye"],
 	"purple_jewel": ["Purple Jewel", "mir_things/Purple_Jewel.glb", "Jewel for the Gola Eye"], "lithograph": ["Lithograph", "thieves_things/Lithograph.glb", "Shows where the 5 jewels are"],
-	"gola_eye": ["Eye of Gola", "", "For the goddess under the bridge"],
+	"gola_eye": ["Eye of Gola", "labyrinth_items/Gola_Eye.glb", "For the goddess under the bridge"],
 	"lantern": ["Lantern", "labyrinth_items/Lantern.glb", "Lights up a dark room for good"], "logs": ["Logs", "labyrinth_items/Logs.glb", "Make a raft on the river of the labyrinth"],
 	"gola_nail": ["Gola's Nail", "labyrinth_items/Gola_Nail.glb", "One of three parts of Gola"], "gola_horn": ["Gola's Horn", "labyrinth_items/Gola_Horn.glb", "One of three parts of Gola"], "gola_fang": ["Gola's Fang", "labyrinth_items/Gola_Fang.glb", "One of three parts of Gola"],
 	"venus_stone": ["Venus Stone", "labyrinth_items/Venus_Stone.glb", "A magic ring"],
@@ -239,7 +239,10 @@ func _picture(file: String, id: String) -> void:
 	if n == null: return
 	var v := _stage(Vector2i(168, 168), false)
 	v.add_child(n)
-	n.rotation.y = 0.45
+	if id == "blue_ribbon" or id.begins_with("gola_"):
+		n.rotation.x = -0.32
+	else:
+		n.rotation.y = 0.45
 	_aim(v, _box(n), 1.02 if id == "lithograph" else 0.86)
 	pics[key] = v.get_texture()
 
@@ -260,6 +263,7 @@ func _show_big() -> void:              # right: the chosen thing, or Nigel as he
 		var n := _load(THINGS[id][1], id)
 		if n == null: return
 		turner.add_child(n)
+		if id == "blue_ribbon" or id.begins_with("gola_"): n.rotation.x = -0.30
 		var b := _box(n)
 		n.position = -b.get_center()
 		_aim(big, AABB(-b.size / 2.0, b.size), 1.35)
@@ -315,7 +319,7 @@ func _process(dt: float) -> void:
 	say_t = maxf(0.0, say_t - dt)
 	(back.material as ShaderMaterial).set_shader_parameter("open", smoothstep(0.0, 1.0, open))
 	if is_instance_valid(turner):
-		if big_what in ["item lithograph", "item safety_pass", "item whistle"]:      # keep their decorated faces in sight
+		if big_what.begins_with("item gola_") or big_what in ["item lithograph", "item safety_pass", "item whistle", "item blue_ribbon"]:      # keep their decorated faces in sight
 			turner.rotation.y = 0.38 * sin(t * 0.8)
 		else:
 			turner.rotation.y = 0.35 + (t * 0.9 if big_what.begins_with("item ") else 0.30 * sin(t * 0.8))

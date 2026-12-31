@@ -276,7 +276,8 @@ func _items_of(k: int) -> Array:
 		return o)
 
 # ---- 32: the blue ribbon that falls from the wall into the left court (TA_2F, scenes 111 112, flags 22.0 22.1; in the story it is good for nothing, there as here) ------------------------------------
-const RIBBON := Vector2(312, 360)
+# The court wall ends at x=320. Centre the bow on the exposed half of the ledge.
+const RIBBON := Vector2(328, 360)
 var ribbon: Node3D
 var spun := {}                            # who else is spun round (Massan)
 var purin_spin := 0                            # Purin (633)
@@ -307,13 +308,29 @@ func _physics_process(dt: float) -> void:
 				held = false
 				friday_out = false)
 	if number == 32: _ribbon()
-	elif ribbon != null and ribbon_t < 0:
+	elif is_instance_valid(ribbon):
 		ribbon.queue_free()
 		ribbon = null
+		ribbon_t = -1
+
+func _make_ribbon() -> void:
+	ribbon = _model(assets_base, {"file": "blue_ribbon/Blue_Ribbon.glb"})
+	if ribbon != null: world.add_child(ribbon)
+	ribbon_low = 32.0      # top of the stone ledge in castle_court.py
+
+func _land_ribbon() -> void:
+	ribbon_z = ribbon_low
+	ribbon.rotation = Vector3(-PI / 2 + 0.25, 0.25, 0)
+	ribbon.position = _at(RIBBON.x + 1.8, RIBBON.y + 7.0, ribbon_low + 1.0)
 
 func _ribbon() -> void:
 	if ribbon_t < 0:
-		if _flag("22.0") or leaving != "" or walk_left > 0 or talk_mode != "" or not grounded: return
+		if _flag("22.1") or leaving != "" or walk_left > 0 or talk_mode != "" or not grounded: return
+		if _flag("22.0"):
+			_make_ribbon()
+			ribbon_t = 1
+			if ribbon != null: _land_ribbon()
+			return
 		if absf(pos.x - 368.0) > 16.0 or absf(pos.y - 336.0) > 16.0: return
 		ribbon_t = 0
 		held = true
@@ -322,10 +339,7 @@ func _ribbon() -> void:
 		texts["RIB_LOOK"] = {"t": "{=friday}: " + str(texts.get("065D", {}).get("t", ""))}
 		texts["RIB_IS"] = {"t": "{=friday}: " + str(texts.get("065E", {}).get("t", ""))}
 		_lines(["RIB_LOOK"], {}, func():
-			ribbon = _model(assets_base, {"file": "blue_ribbon/Blue_Ribbon.glb"})
-			if ribbon != null: world.add_child(ribbon)
-			var g = _cell_top(RIBBON.x, RIBBON.y)
-			ribbon_low = g if g != null else 0.0
+			_make_ribbon()
 			ribbon_z = 130.0
 			ribbon_t = 1)
 		return
@@ -334,15 +348,14 @@ func _ribbon() -> void:
 	if ribbon_z > ribbon_low:
 		ribbon_z = maxf(ribbon_low, ribbon_z - 0.75)
 		var swing_ := (ribbon_z - ribbon_low) / 130.0
-		ribbon.position = _at(RIBBON.x + 14.0 * swing_ * sin(ribbon_t * 0.07), RIBBON.y + 8.0 * swing_ * cos(ribbon_t * 0.05), ribbon_z)
+		ribbon.position = _at(RIBBON.x + 7.0 * swing_ * (1.0 + sin(ribbon_t * 0.07)), RIBBON.y + 8.0 * swing_ * cos(ribbon_t * 0.05), ribbon_z)
 		ribbon.rotation = Vector3(0.5 * swing_ * sin(ribbon_t * 0.09), ribbon_t * 0.02, 0.7 * swing_ * cos(ribbon_t * 0.07))
 		if ribbon_z <= ribbon_low:
-			ribbon.rotation = Vector3(-PI / 2 + 0.25, 0.6, 0)
-			ribbon.position = _at(RIBBON.x, RIBBON.y, ribbon_low + 1.5)
+			_land_ribbon()
 			_lines(["RIB_IS"], {}, func():
 				held = false
 				_set_flag("22.0"))
-	elif talk_mode == "" and Vector2(pos.x, pos.y).distance_to(RIBBON) < 15.0:
+	elif talk_mode == "" and Vector2(pos.x, pos.y).distance_to(RIBBON) < 18.0:
 		ribbon.queue_free()
 		ribbon = null
 		ribbon_t = -1

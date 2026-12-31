@@ -296,3 +296,5 @@ General project lessons stay in `landstalker/docs/LESSONS.md`.
 - **Nose and ear joins (2026-12-28)** Shape the nose in the face mesh. Split shared edges on both sides and interpolate every skin and expression attribute. Look for an old occlusion stripe in the skin atlas. Check the saved model from the front and side under the same light. For Lara, move the long hair behind the ear while leaving the front lock over its root.
 
 - 2026-12-31 A thin whistle or badge can disappear edge-on in the menu. Rock its decorated side through a small angle and check both the icon and the enlarged view.
+
+- 2026-12-31 For a satin bow, carry the strip around the turn and back under the knot. Give the lining its own surface and close both hems. Check the silhouette at icon size and let the menu tilt compensate for the elevated camera.
