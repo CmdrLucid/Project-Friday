@@ -84,6 +84,7 @@ func _walked_out(e: Dictionary) -> Array:      # where his program leaves him: [
 	return [p, way]
 
 func _add_knight(base: String, e: Dictionary) -> void:      # a fighter with a program of his own until it makes him hostile; till then he waits deep below, his program puts him where he comes from
+	if _flag("38.3"): return      # all three beaten: none of them comes again (user 2026-12-31; the room's hide list named only the first, two came back)
 	if knights_out:
 		var end := _walked_out(e)
 		var at: Vector3 = end[0]
