@@ -167,18 +167,21 @@ func _try_talk() -> void:
 		return
 	var w := _lift_ahead()
 	if not w.is_empty() and grounded:
-		carry = w
-		w.act = "held"
-		carry_act = "lift"
-		carry_f = 0.0
-		carry_low = w.pos.z - pos.z < 6.0
-		carry_from = w.pos
-		facing = atan2(w.pos.x - pos.x, w.pos.y - pos.y)
-		carry_turn = angle_difference(facing, w.face)
-		vel = Vector2.ZERO
-		_snap(16)
+		_begin_lift(w)
 		return
 	super()
+
+func _begin_lift(w: Dictionary) -> void:
+	carry = w
+	w.act = "held"
+	carry_act = "lift"
+	carry_f = 0.0
+	carry_low = w.pos.z - pos.z < 6.0
+	carry_from = w.pos
+	facing = atan2(w.pos.x - pos.x, w.pos.y - pos.y)
+	carry_turn = angle_difference(facing, w.face)
+	vel = Vector2.ZERO
+	_snap(16)
 
 func _lay_spot(_p: Vector2, _w: Dictionary) -> Variant:      # height at which the thing would stand there, null = no room (dungeon.gd)
 	return null

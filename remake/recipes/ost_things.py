@@ -67,7 +67,35 @@ def ring(P):
     P.tube([V3((2.3 * math.cos(a), 2.3 * math.sin(a), 9.6)) for a in np.linspace(0, tau, 17)[:-1]], .55, steel(P), 7, closed=True)
 @make("Whistle")
 def whistle(P):
-    g = gold(P); P.tube([V3((-6, 0, 3)), V3((-1, 0, 3)), V3((3, 0, 3.4)), V3((6, 0, 4.4))], [1.1, 1.3, 1.9, 2.7], g, 14); P.tube([V3((-2 + 5 * math.cos(a), 0, 3 + 4 * math.sin(a))) for a in np.linspace(3.4, 6.0, 12)], .35, g, 7)
+    # Curved whistle with a rolled bell, a pierced mouthpiece and hanging loop.
+    g = gold(P)
+    lip = plain(P, "whistle_lip", (255, 215, 105), .28, .42, .025, 32)
+    shade = plain(P, "whistle_inner", (118, 59, 15), .42, .32, .03, 33)
+    deep = plain(P, "whistle_hole", (62, 31, 16), .64, .1, .02, 34)
+    profile = [(-6.6, 3.9, .82), (-5.8, 3.9, .82), (-3.7, 3.95, 1.08),
+               (-2.4, 4, 1.19), (0, 4.2, 1.38), (1.9, 4.65, 1.85),
+               (3.4, 5.32, 2.45), (4.65, 6.18, 3.12)]
+    P.tube([(x, 0, z) for x, z, r in profile], [r for x, z, r in profile], g, 24, caps=False)
+    def collar(c, axis, radius, width, material):
+        up = V3((0, 1, 0))
+        side = axis.cross(up)
+        P.tube([c + radius*(math.cos(a)*up + math.sin(a)*side)
+                for a in np.linspace(0, tau, 24, endpoint=False)], width, material, 8, closed=True)
+    mouth = V3((-6.6, 0, 3.9))
+    P.tube([mouth, mouth + V3((.6, 0, 0))], .76, deep, 20)
+    collar(mouth, V3((1, 0, 0)), .76, .18, lip)
+    for x, z, r in (profile[2], profile[3], profile[5]):
+        collar(V3((x, 0, z)), V3((1, 0, .28 if x > 0 else .04)).normalized(), r, .18, lip)
+    bell = V3((4.65, 0, 6.18))
+    axis = (bell - V3((3.4, 0, 5.32))).normalized()
+    collar(bell, axis, 3.0, .34, lip)
+    inner = len(P.f)
+    P.tube([bell - axis*.05, bell - axis*.94, bell - axis*1.85], [2.91, 2.16, 1.28], shade, 24, caps=False)
+    P.f[inner:] = [f[::-1] for f in P.f[inner:]]
+    P.tube([bell - axis*1.82, bell - axis*1.90], 1.34, deep, 24)
+    P.blob((-1.15, 0, 5.25), .72, deep, (.85, .83, .23), 12, 8)
+    P.tube([(-5.1, 0, 3.45), (-5, 0, 2.1), (-4.2, 0, 1.08), (-2.8, 0, .55),
+            (-1.25, 0, .53), (.65, 0, 1.06), (2.14, 0, 2.05), (2.9, 0, 3.23)], .38, g, 10)
 @make("Axe_Magic")
 def axe(P):
     P.tube([V3((0, 0, 0)), V3((0, 0, 14))], .7, P.m("orange"), 10); s = steel(P)

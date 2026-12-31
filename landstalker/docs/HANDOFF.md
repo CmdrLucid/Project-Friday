@@ -3,18 +3,18 @@
 **Contents of HANDOFF.md** (line numbers; read a part with `sed -n 'A,Bp' docs/HANDOFF.md | cut -c1-800`; the 0a entries are NOT in number order in the file)
 
 - 0. One-paragraph summary: lines 68-73
-- 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1798-1809
-- 1. Where we are: lines 1810-2058
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 2059-2678
-- 3. How the user works (important): lines 2679-2694
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2695-2719
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2720-2728
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2729-2734
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2735-2783
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2784-2793
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2794-2795
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2796-2798
-- NEXT STEPS, newest first: -571 2068, -573 2070, -572 2071, -569 2072, -568 2073, -567 2074, -566 2075, -565 2076, -563 2077, -562 2078
+- 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 1798-1810
+- 1. Where we are: lines 1811-2060
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 2061-2680
+- 3. How the user works (important): lines 2681-2696
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2697-2721
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2722-2730
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2731-2736
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2737-2785
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 2786-2795
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 2796-2797
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 2798-2800
+- NEXT STEPS, newest first: -571 2070, -573 2072, -572 2073, -569 2074, -568 2075, -567 2076, -566 2077, -565 2078, -563 2079, -562 2080
 - Newest entries:
   - 0a883 line 74: 2026-12-31 part 6 (Deck, lead, REMAKE, on dev): VIEW FROM RYUMA'S LIGHTHOUSE + STONE ARCH IN HOUSE 722; pic...
   - 0a882 line 80: 2026-12-31 part 5 (Deck, lead, REMAKE, on dev): ALL BOSSES LAID BESIDE THE ORIGINAL; robot + pictures, NOT...
@@ -1807,6 +1807,7 @@ Setup: new ZIP of `dev`, `build.sh`, `bash tools/verify_build.sh`, start `~/Land
 8. Older open checks: Shadow size / room 430 flicker, Quick Items in play, Equip swap (later, needs a save with more equipment), Music / Effects volume, speech sound off.
 Next ideas the user agreed to (in this order): skip title logos, room name popup on entering a room, rumble on damage; later equipment swap on a quick button.
 
+- 2026-12-31 Greenmaze on dev. Robot verified whistle, four falling trees, stone lift, return and simulated delivery. All 18 outdoor rooms compared visually. Both island versions passed check_firs.gd. User play confirmation pending.
 ## 1. Where we are
 - **2026-12-31 (remake, after d7377408)** User liked the cave interiors and asked for the previous outdoors and King Nole’s labyrinth. Restored both locally. Verified in Godot at the forest sign, labyrinth entrance, blue and hot rooms and Kazalt. User reviewed pictures, no play report.
 - **2026-12-31 (remake, dev 763421bd base)** Greenmaze cave rock and floor revised. The user said "viel besser". Refresh the packaged ost_rooms for the next release.
@@ -2056,6 +2057,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 - **Deck round 10 (2026-10-11, user played full height in Gumi, save slot 1):** R4 works but moved to R2 (right trigger, the last free shoulder button; F4 unchanged). User saw garbage at the bottom while walking and a tearing look like the old wave effect. Cause found headless (detector `rigid shift of band vs picture`, 17 of 1000 frames in a Gumi walk): the game flushes the VDP queue (scroll + tiles of the NEXT frame) while the display is off in the HInt band, and the renderer drew the band lines after that flush. Fix: `lk_tall_prerender` renders the remaining lines at the moment of the display-off write (patch_tall.py, vdp_ctrl.c hook). Result: 0 of 1000 / 2200 frames non-rigid at WIDE=0 and 32, work RAM identical to TALL=0 (only stack word $FFEE as before), no RTS/no-function lines. NOT yet seen by the user: ask them to walk in Gumi with R2 on (and WIDE 32/48).
 - **2026-11-06 later (Opus 5.5, `dev` pushed, `main` = v1.8.0):** GPU step 2 measured and dropped (clouds 0.07 ms, water 0.2, haze ~1 of ~10 ms per frame); GPU LIGHTING GL1..GL4 built (`tools/patch_gpulight.py`, `LK_GPULT v4`): the GPU lights the game when GPU Filters are On (`LANDSTALKER_GPULT=0` = CPU, `=2` = compare harness). Verified HEADLESS / windowed-hidden: compare harness 0 worse pixels over ~2 G pixels (rooms 177, 610, 171, 403, 425, 630 incl. time-lapse), presented pictures GPU vs CPU near identical, Ryuma -21 % user CPU cycles, headless + GPU Filters Off identical to before, Windows compiles (not run). USER CONFIRMED by playing: GL4 'sieht gut aus und ist flüssiger'; earlier the same day fade at room changes, no stutter, fireflies, GPU filter look. NOT tested: Windows GPU path, a release. NEXT: GL5 in a new session (RENDERER_IDEAS 'GL5').
 
+- 2026-12-31 Greenmaze, base 4e6e5371. Next play check is the lift between the pillars in 564. Walk close or press the action button from the adjacent tile.
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
 - **NEXT remake (0a882): he plays the bosses, verdict on the difficulty (Zak, duke, Spinner, Nole, Gola).**
 - **NEXT remake (0a881): he plays the scenes from the lighthouse on (Verla attack 711 first, then the dog 560, gnomes 563, Zak 486 492, Pockets 281, hall 170).**

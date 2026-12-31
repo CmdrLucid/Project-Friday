@@ -26,8 +26,8 @@ const THINGS := {
 	"buyer_card": ["Buyer Card", "klein_things/Buyer_Card.glb", "Opens the storehouse at the docks"], "casino_ticket": ["Casino Ticket", "klein_things/Casino_Ticket.glb", "One visit to the Casino Arthurlier"],
 	"blue_ribbon": ["Blue Ribbon", "blue_ribbon/Blue_Ribbon.glb", "Somebody dropped it at the castle"],
 	"pawn_ticket": ["Pawn Ticket", "klein_things/Casino_Ticket.glb", "Turns Nigel's hearts into golds, once"],
-	"safety_pass": ["Safety Pass", "", "Allows entry to Mercator"],
-	"axe_magic": ["Axe Magic", "", "Lets the sword cut sacred trees"], "whistle": ["Einstein Whistle", "", "Lets Nigel talk with dogs"],
+	"safety_pass": ["Safety Pass", "safety_pass/Safety_Pass.glb", "Allows entry to Mercator"],
+	"axe_magic": ["Axe Magic", "", "Lets the sword cut sacred trees"], "whistle": ["Einstein Whistle", "ost_things/Whistle.glb", "Lets Nigel talk with dogs"],
 	"sun_stone": ["Sun Stone", "sun_lantern/Sun_Stone.glb", "The light of the lighthouse"], "saturn_stone": ["Saturn Stone", "", "A magic ring"]}
 const USABLE := ["ekeeke", "dahl", "idol_stone", "garlic", "detox_grass", "restoration", "golden_statue", "gaia_statue", "whistle", "short_cake", "spell_book", "oracle_stone", "death_statue", "lantern", "logs", "gola_eye", "pawn_ticket", "mind_repair", "anti_paralyze"]      # what place.gd _quick knows; the others tell that nothing happens
 const WORLD := ["idol_stone", "garlic", "gaia_statue", "whistle", "lantern", "logs", "gola_eye"]                         # work on the world: the menu closes first
@@ -315,7 +315,7 @@ func _process(dt: float) -> void:
 	say_t = maxf(0.0, say_t - dt)
 	(back.material as ShaderMaterial).set_shader_parameter("open", smoothstep(0.0, 1.0, open))
 	if is_instance_valid(turner):
-		if big_what == "item lithograph":      # keep Gola and the five jewels in sight
+		if big_what in ["item lithograph", "item safety_pass", "item whistle"]:      # keep their decorated faces in sight
 			turner.rotation.y = 0.38 * sin(t * 0.8)
 		else:
 			turner.rotation.y = 0.35 + (t * 0.9 if big_what.begins_with("item ") else 0.30 * sin(t * 0.8))
@@ -350,7 +350,6 @@ func _paint(ci: Control) -> void:
 	Look.window(ci, Rect2(60, 640, 1160, 112), 3.0, true, true)
 	_glow(ci, Vector2(1028, 366), 176.0)
 	ci.draw_texture_rect(big.get_texture(), Rect2(850, 136, 356, 480), false)
-	if big_what == "item safety_pass": _sheet(ci, Rect2(918, 241, 220, 270))
 	var goal := Rect2()
 	match page:
 		0: goal = _paint_use(ci)
@@ -418,18 +417,6 @@ func _icon(ci: Control, key: String, r: Rect2, id := "") -> void:
 		ci.draw_style_box(s, r.grow_individual(-18, -10, -18, -10))
 		for i in 3: ci.draw_line(r.position + Vector2(28, 26 + i * 9), r.position + Vector2(r.size.x - 28, 26 + i * 9), Color(0.45, 0.34, 0.22), 2.5, true)
 		ci.draw_circle(r.position + r.size * Vector2(0.62, 0.72), 7.0, Color(0.75, 0.10, 0.12), true, -1, true)
-
-func _sheet(ci: Control, r: Rect2) -> void:      # the pass large: a sheet with a red seal (no model yet)
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.93, 0.86, 0.68)
-	s.border_color = Color(0.70, 0.56, 0.34)
-	s.set_border_width_all(5)
-	s.set_corner_radius_all(10)
-	s.shadow_color = Color(0, 0, 0, 0.35)
-	s.shadow_size = 10
-	ci.draw_style_box(s, r)
-	for i in 6: ci.draw_line(r.position + Vector2(34, 58 + i * 24), r.position + Vector2(r.size.x - (34 if i < 5 else 90), 58 + i * 24), Color(0.45, 0.34, 0.22), 4.0, true)
-	for q in [[27.0, Color(0.55, 0.05, 0.08)], [23.0, Color(0.80, 0.12, 0.14)], [13.0, Color(0.62, 0.07, 0.10)]]: ci.draw_circle(r.end - Vector2(56, 52), q[0], q[1], true, -1, true)
 
 func _paint_use(ci: Control) -> Rect2:
 	var goal := Rect2()

@@ -100,24 +100,65 @@ def maze_paths(n):
     keep.update((int(x//16), int(y//16)) for _, x, y, *_ in room["items"])
     ground = {(x, y): (k, h) for x, y, k, h in room["ground"]
               if (x, y) not in keep and cells.get((x, y)) == (h, 0)}
+    # At a few turns the riser hid part of the landing in the overhead
+    # view. Carry the tread to the lip. The high corner above the gnome
+    # in 567 is grass, with dirt on the approaches.
+    corrected = {(x, y): kind for x, y, kind in MAZE_TREADS.get(n, ())}
+    for (x, y), kind in corrected.items():
+        if (x, y) in ground:
+            ground[x, y] = (kind, ground[x, y][1])
     return [[x, y, int(k == "d")] for (x, y), (k, h) in sorted(ground.items())
-            if k == "d" or (k == "g" and any(ground.get((x+i, y+j)) == ("d", h)
+            if k == "d" or (x, y) in corrected or (k == "g" and any(ground.get((x+i, y+j)) == ("d", h)
                                               for i, j in SIDES))]
 
 
+MAZE_TREADS = {
+    563: [(27, y, "d") for y in range(8, 12)] + [(26, 27, "d"), (27, 27, "d")],
+    564: [(30, 34, "d"), (31, 34, "d")],
+    567: [(11, y, "g") for y in range(19, 23)],
+    570: [(6, y, "d") for y in range(9, 13)],
+}
+
+
+def maze_hedges(n):
+    """Walkable treetops sit one step above the lawn. Leave the signpost clear."""
+    room = world.load(n)
+    cells = world.cells(n)
+    signs = {(int(x//16), int(y//16)) for name, x, y, *_ in room["items"]
+             if name.endswith("/Signpost.glb")}
+    hedges = []
+    for name, x, y, z, *_ in room["items"]:
+        k = int(x//16), int(y//16)
+        if name.endswith("/Shrub.glb") and k not in signs and cells.get(k) == (z/16 + 1, 0):
+            hedges.append([*k, int(z)])
+    return sorted(hedges)
+
+
 def maze_firs(n):
-    """Runs of authored, blocked pine cells. Never fill gaps from this list."""
+    """Keep the original thinning deep in the wood. Mark the wayside rows
+    and old lawn overrides as required even on an already built island."""
     room = world.load(n)
     cells = world.cells(n)
     keep = maze_reserve(n, room)
     trees = {(int(x//16), int(y//16)) for name, x, y, *_ in room["items"]
              if name.endswith("/Pine.glb")}
+    # The north side of the well is a continuous row, outside its mouth.
+    if n == 567:
+        keep.difference_update((x, 10) for x in range(41, 44))
+    # These are gaps or round bushes inside continuous pine stands in the
+    # earlier island. Never replace a hedge whose top is a step.
+    infill = {560: {(8, 13), (15, 15), (30, 24)}, 563: {(10, 23)},
+              566: {(11, 35), (13, 33), (16, 33)}}.get(n, set())
+    trees.update(infill)
+    soft = {(x, y) for x, y, *_ in room.get("soft", [])}
     runs = []
     for y, x in sorted((y, x) for x, y in trees - keep if cells.get((x, y), (0, 0))[1]):
-        if runs and runs[-1][0] == y and runs[-1][2] == x - 1:
+        required = (x, y) in infill or (x, y) in soft or any(cells.get((x+i, y+j), (0, 1))[1] == 0
+                                         for i in (-1, 0, 1) for j in (-1, 0, 1))
+        if runs and runs[-1][0] == y and runs[-1][2] == x - 1 and runs[-1][3] == int(required):
             runs[-1][2] = x
         else:
-            runs.append([y, x, x])
+            runs.append([y, x, x, int(required)])
     return runs
 
 
@@ -142,3 +183,4 @@ if __name__ == "__main__":
     write(OUT.with_name("jump_steps.json"), jumps)
     write(OUT.with_name("maze_paths.json"), {n: rows for n in sorted(land.PLANTED) if (rows := maze_paths(n))})
     write(OUT.with_name("maze_firs.json"), {n: maze_firs(n) for n in sorted(land.PLANTED)})
+    write(OUT.with_name("maze_hedges.json"), {n: rows for n in sorted(land.PLANTED) if (rows := maze_hedges(n))})

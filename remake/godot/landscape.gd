@@ -448,14 +448,43 @@ static func of(room: int, assets: String):
 			return l
 	return null
 
-# Only trunks actually present on authored, closed cells. The same world
-# coordinates are used for collision on either side of a room boundary.
+# Earlier islands sometimes baked the top of a hedge into the lawn or
+# placed a fir on the same square. Keep the low plant and its landing together.
+func _maze_hedges() -> Dictionary:
+	var rows: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/maze_hedges.json"))
+	var hedges := {}
+	for key in rows:
+		if not info.rooms.has(key) or not walk.has(key): continue
+		var r: Array = info.rooms[key]
+		var base := Vector2i(r[0], r[1]) / 16
+		var changes := {}
+		for c in walk[key].set:
+			if int(c[4]) == int(key): changes[Vector2i(c[0], c[1])] = c
+		for row in rows[key]:
+			var k := Vector2i(row[0], row[1])
+			var centre := (base + k) * 16 + Vector2i(8, 8)
+			var floor_z := float(row[2]) + float(r[2])
+			hedges[base + k] = floor_z
+			if absf(lies(centre.x - off.x, centre.y - off.y) + off.z - floor_z) > 6.0:
+				var at := ((base + k) * 16 - Vector2i(info.x, info.y)) / 4
+				heights.fill_rect(Rect2i(at, Vector2i(4, 4)), Color(floor_z, 0, 0))
+			if changes.has(k) and absf(changes[k][2] - row[2] - 16.0) > 3.0:
+				changes[k][2] = row[2] + 16.0
+	return hedges
+
+func _plant_cell(plant: Array) -> Vector2i:
+	return Vector2i(floori(plant[0] / 16.0), floori(plant[1] / 16.0))
+
+# Never open a gap in a planted row beside a path. Deep in the forest
+# keep the island builder's thinning for the frame rate.
 var maze_firs := {}
 func _seat_maze_firs() -> void:
 	if int(info.res) != 4: return
 	var rows: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/maze_firs.json"))
-	for tree in info.plants.get("pine", []):
-		firs_[Vector2i(floori(tree[0] / 16.0), floori(tree[1] / 16.0))] = tree
+	var hedges := _maze_hedges()
+	for tree in info.plants.pine:
+		var cell := _plant_cell(tree)
+		if not hedges.has(cell): firs_[cell] = tree
 	for key in rows:
 		if not info.rooms.has(key): continue
 		var r: Array = info.rooms[key]
@@ -463,7 +492,12 @@ func _seat_maze_firs() -> void:
 		for run in rows[key]:
 			for x in range(int(run[1]), int(run[2]) + 1):
 				var cell := base + Vector2i(x, run[0])
-				if not firs_.has(cell): continue
+				if not firs_.has(cell):
+					if int(run[3]) == 0: continue
+					# The old island omitted trees on cells once treated as lawn.
+					var added := [0, 0, 0, posmod(cell.x * 73 + cell.y * 151, 360), 1.0, 2]
+					firs_[cell] = added
+					info.plants.pine.append(added)
 				maze_firs[cell] = true
 				var tree: Array = firs_[cell]
 				# At the centre the fine mesh has a vertex sampling the four
@@ -473,6 +507,23 @@ func _seat_maze_firs() -> void:
 				tree[0] = centre.x
 				tree[1] = centre.y
 				tree[2] = z - 1.5
+	# Keep one tree per protected cell without thinning any other forest.
+	info.plants.pine = info.plants.pine.filter(func(tree):
+		var cell := _plant_cell(tree)
+		return not hedges.has(cell) and (not maze_firs.has(cell) or is_same(firs_[cell], tree)))
+	var present := {}
+	var shrubs := []
+	for bush in info.plants.shrub:
+		var cell := _plant_cell(bush)
+		if maze_firs.has(cell) or present.has(cell): continue
+		if hedges.has(cell):
+			present[cell] = true
+			if absf(bush[2] - hedges[cell]) > 6.0: bush[2] = hedges[cell] - 0.6
+		shrubs.append(bush)
+	for cell in hedges:
+		if present.has(cell): continue
+		shrubs.append([cell.x * 16 + 8, cell.y * 16 + 8, hedges[cell] - 0.6, posmod(cell.x * 73 + cell.y * 151, 360), 1.0])
+	info.plants.shrub = shrubs
 
 # Greenmaze keeps its own planting and raised banks. Fill the missing dirt
 # on open path cells after loading the island, leaving sand and paving alone.

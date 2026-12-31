@@ -1151,3 +1151,8 @@ The adult studies measure 32 units in the standing pose. The two residents use t
 - `destel_things/Nole_Arcade` right side out, earth on top; `Nole_Wall`: 7 rows of niches one cell wide (4 / 2 by turns, rows 16 apart from z 24), courses 4 high; `Nole_Stage` in the same stone.
 - Ways into the rock outdoors are no models any more: `godot/openings.gd`, sizes in `godot/rooms/openings.json`.
 - `swamp_things/Cliff_Way` (148): 112 wide, 142 high, hole 35 x 47, leans back above 72 into the cliff behind the old shelf.
+
+## 2026-12-31 Mercator and Greenmaze inventory
+
+- Menu item $20, Einstein Whistle. ost_things/Whistle.glb has an open rolled bell, mouthpiece, collars and a hanging loop.
+- Menu item $33, Safety Pass. safety_pass/Safety_Pass.glb has a clipped gilt frame and blue jewel. Both were compared with the local inventory pictures and shown in the menu.

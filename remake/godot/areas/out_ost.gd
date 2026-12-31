@@ -172,7 +172,7 @@ func _condition(n: int, d: Dictionary) -> bool:
 		90: return in_ and c.y == 18 and c.x in [17, 18, 19]
 		94: return in_ and c.x == 35 and c.y in range(18, 22)
 		95: return range(4).all(func(k): return temp.has("1.%d" % k))
-		96: return int(journey.get("bag", {}).get("sun_stone", 0)) > 0
+		96: return not _flag("38.2") and _bag("sun_stone") > 0
 		100: return in_ and c.x == 21 and c.y in [47, 48]
 	return super(n, d)
 
@@ -340,20 +340,50 @@ func _gol(d: Dictionary) -> void:              # CS_003A: first who he is (flag 
 	_set_flag("26.7")
 	_says_on(first, d, Callable(), {"yes": ["04B5", "04B6", "04B7", "04B8", "04B9", "04BA"], "no": ["04BA"]})
 
-# The Sun Stone (type 222) lies between its pillars in the open until he picks it up; with it in the bag its program sets flag 38.2 (condition 96)
+# Record pickup immediately. Condition 96 also covers older saves with the stone in the bag.
 const STONE := Vector3(568, 168, 16)
 var stone: Node3D
 func _stone_gone() -> bool: return _flag("38.2") or int(journey.get("bag", {}).get("sun_stone", 0)) > 0
-func _pick_stone() -> bool:
-	if number != 564 or _stone_gone() or talk_mode != "" or held or not grounded: return false
-	var front := Vector2(pos.x, pos.y) + Vector2(sin(facing), cos(facing)) * 12.0
-	if front.distance_to(Vector2(STONE.x, STONE.y)) > 13.0 or absf(pos.z - STONE.z) > 18.0: return false
-	_gets("sun_stone")
-	texts["found_sun_stone"] = {"t": "Found Sun Stone."}
-	if stone != null and is_instance_valid(stone):      # up over his head as out of a chest, there it stays until the message is read
-		stone.global_position = world.to_global(_at(pos.x, pos.y, pos.z + 38.0))
-	_says_on(["found_sun_stone"], {}, func(): if stone != null and is_instance_valid(stone): stone.visible = false)
+
+# Cutter and Einstein wait for the persistent whistle flag. Only start their
+# programs on the visit when they can still hear it for the first time.
+func _story_of(room: int) -> Dictionary:
+	var story := super(room)
+	if room != 564 or story.is_empty() or not (_flag("38.0") or _stone_gone()): return story
+	var visit := story.duplicate()
+	visit.things = story.things.filter(func(t): return int(t.i) not in [6, 7, 8])
+	return visit
+
+func _stone_in_reach(touch: bool) -> bool:
+	if number != 564 or _stone_gone() or talk_mode != "" or held or not grounded or not carry_free(): return false
+	var to_stone := Vector2(STONE.x - pos.x, STONE.y - pos.y)
+	# Between the two pillars. On contact facing does not matter. The
+	# action button also reaches from the neighbouring tile in the aisle.
+	if absf(pos.z - STONE.z) > 8.0 or absf(to_stone.y) > 12.0: return false
+	if to_stone.length() > 13.0:
+		if touch or to_stone.length() > 25.0: return false
+		if to_stone.dot(Vector2(sin(facing), cos(facing))) <= 0.0: return false
 	return true
+
+func _person_ahead() -> bool:
+	return _stone_in_reach(false) or super()
+
+func _pick_stone(touch := false) -> bool:
+	if not _stone_in_reach(touch): return false
+	if is_instance_valid(stone):
+		_begin_lift({"node": stone, "pos": STONE, "face": stone.rotation.y, "type": 222})
+	else:
+		_found_stone()
+	return true
+
+func _found_stone() -> void:
+	_gets("sun_stone")
+	_set_flag("38.2")
+	texts["found_sun_stone"] = {"t": "Found Sun Stone."}
+	_says_on(["found_sun_stone"], {}, func():
+		if is_instance_valid(stone): stone.visible = false
+		carry = {}
+		carry_act = "")
 
 func _try_talk() -> void:
 	if _pick_stone(): return
@@ -376,7 +406,12 @@ func _quick(item: String) -> void:
 
 func _update_maze() -> void:
 	_back_door()
-	if number == 564: _felling()
+	if number == 564:
+		_felling()
+		if carry_act == "hold" and carry.get("type") == 222:
+			if not _stone_gone(): _found_stone()
+		else:
+			_pick_stone(true)
 	if pushed > 0:
 		pushed -= 1
 		pos.y = minf(pos.y + 2.0, 455.0)          # into the lower lane, not into the hedge behind it

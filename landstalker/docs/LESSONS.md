@@ -10,9 +10,9 @@
 - 5. Open questions / assumptions: lines 76-80
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
-- 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1259
-  - 955 entries, newest at the END; the last 12: 1247 (2026-12-31, remake) The UV offsets of nolekit....; 1248 (2026-12-31, remake) "The scene ran to the end"...; 1249 (2026-12-31, remake) The height of a fir in the...; 1250 (2026-12-31, remake) A shape taken over from th...; 1251 (2026-12-31, remake) The land takes a model for...; 1252 (2026-12-31, remake) A rule for "all caves" was...; 1253 (2026-12-31, remake) A scene written by hand ("...; 1254 (2026-12-31, remake) A hole that gets dark in t...; 1255 (2026-12-31) LANDSTALKER_POKE only ADDS bits un...; 1256 2026-12-31 (bosses): the _B entry of an EnemyAI...; 1257 (2026-12-31, remake) A still of room 370 missed...; 1258 (2026-12-31) Labyrinth room 362 and Kazalt use...
+- 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-102
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 103-1260
+  - 955 entries, newest at the END; the last 12: 1248 (2026-12-31, remake) The UV offsets of nolekit....; 1249 (2026-12-31, remake) "The scene ran to the end"...; 1250 (2026-12-31, remake) The height of a fir in the...; 1251 (2026-12-31, remake) A shape taken over from th...; 1252 (2026-12-31, remake) The land takes a model for...; 1253 (2026-12-31, remake) A rule for "all caves" was...; 1254 (2026-12-31, remake) A scene written by hand ("...; 1255 (2026-12-31, remake) A hole that gets dark in t...; 1256 (2026-12-31) LANDSTALKER_POKE only ADDS bits un...; 1257 2026-12-31 (bosses): the _B entry of an EnemyAI...; 1258 (2026-12-31, remake) A still of room 370 missed...; 1259 (2026-12-31) Labyrinth room 362 and Kazalt use...
 
 <!-- /TOC -->
 
@@ -99,6 +99,7 @@ After the merge of branch `ccr-34f3ef0b-tl76g2` into `main` a new session must r
 4. Keep playing on `dev` and feed `interp:` log lines back (verify instruction boundary with tools/disasm.py before seeding; tables with 6-byte stride need explicit rows in gen_seeds.py).
 Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms, off by default; sleeping frame wait instead of busy-wait (battery).
 
+- 2026-12-31 Keep the whistle flag for story progress but omit the waiting actors on later visits. Check fir rows against the actual loaded island, including missing trees, and test bush landings separately.
 ## 9. Fragile spots (things that may bite later) -- keep this list current
 - (2026-12-30) Remake contact damage belongs on the actual blocked step. Keep _npc_at and _ground_at free of damage because placement and pathfinding also call them. Use world height for enemy steps on raised floors. During _move_foe the route code temporarily stores height relative to the floor. When checking the Magic Sword trail, test only the five visible Wide meshes for colour. The old Back and Down strokes stay hidden. Use the charge recorded for the strike because the gauge is spent before its arc shows. File selection passes only the five Wide meshes from Wardrobe.arcs to Wardrobe.sweep. Gameplay holds additional inactive meshes. The Broad Sword uses an empty equipment key.
 - (2026-12-30) Keep charged flames on the animated sweep. A second trail sampled from the blade misses the wider tail and crosses the legs. Store the element on emitted particles because an impact can outlive a weapon change.

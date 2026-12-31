@@ -165,6 +165,7 @@ FILES += ['terrain_paint/%s.png' % name for name in (
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'MassanTerrain')
 
 # the outdoor areas of 2026-12-26: woods and Greenmaze, Verla, Destel (user the same day: 'neue Einzelmodelle schonmal hoch'; NOT looked at by him yet, what he does not like is changed later)
+FILES += ['safety_pass/Safety_Pass.glb']
 FILES += ['ost_things/%s.glb' % f for f in ('Axe_Magic', 'Cloth_Blue', 'Field_Helga', 'Fire_Ring', 'Fountain_Dry', 'Ring_Saturn', 'Vine', 'Vine_Roll', 'Whistle')] + ['verla_things/%s.glb' % f for f in ('Cave_Arch_High', 'Thunder_Sword', 'Well_Verla')]
 FILES += ['destel_things/%s.glb' % f for f in ('Bed_176x64', 'Bed_32x144', 'Bed_48x128', 'Bed_64x96', 'Bed_80x112', 'Bed_80x80', 'Bed_96x64', 'Hide_Grey', 'House_Destel_A', 'House_Destel_B', 'House_Destel_C', 'House_Destel_C2', 'House_Destel_D', 'House_Destel_D2', 'House_Destel_E',
     'Inn_Destel', 'Ladder_96', 'Lake_Shrine', 'Lava_Bridge', 'Ledge_517', 'Mars_Stone', 'Moon_Stone', 'Nole_Arcade', 'Nole_Stage', 'Nole_Wall', 'Plank_Bed', 'Restoration', 'Stair_Posts', 'Straw_Seat', 'Vine_Shaft', 'Well_Destel')]
