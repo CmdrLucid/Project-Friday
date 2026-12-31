@@ -234,8 +234,8 @@ func _arrive_here() -> void:
 		pos = Vector3(18.5 * 16.0, 41.0 * 16.0, 64.0)
 		facing = PI
 	elif number in [112, 113]:
-		pos = Vector3(286, 181, 64) if number == 112 else Vector3(286, 230, 64)
-		facing = PI if number == 112 else 0.0
+		pos = Vector3(286, 185, 64) if number == 112 else Vector3(264, 216, 64)      # as in the running original (2026-12-31): in 112 he still looks west at the duke, in 113 he stands at cell $1C,$19 and looks south
+		facing = -PI / 2 if number == 112 else 0.0
 	else: return
 	prev_pos = pos
 	cam_z = pos.z
