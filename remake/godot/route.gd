@@ -723,7 +723,7 @@ func _move_on(to: int) -> void:
 		for k in ["cloud", "pop", "spores", "heap", "wisp", "earth"]: if d.has(k): d[k].queue_free()
 	for c in coming: alive.append(c[0])      # he only ran through
 	coming.clear()
-	left_alive[from] = alive
+	# as in the original every room is filled anew when he comes in: who was beaten stands again once he has left the room (user 2026-12-31: 'mach es wie im original'); left_alive stays empty
 	var kept_: Array = foes.map(func(d): return d.node)
 	for q in late: q.call()              # he ran through before all stood
 	late.clear()
@@ -788,7 +788,7 @@ func _move_on(to: int) -> void:
 	_shape_here()
 	print("route: on into %d at (%.0f, %.0f), %.1f ms (behind %.1f, new %.1f, book %.1f, people %.1f)" % [number, pos.x, pos.y, (Time.get_ticks_usec() - t) / 1000.0, (t0 - t) / 1000.0, (t2 - t0) / 1000.0, (t1 - t2) / 1000.0, (Time.get_ticks_usec() - t1) / 1000.0])
 
-# Beaten enemies stay down while he is in the room; they stand again once he has left it and is no longer next door (left_alive above).  Only the ghosts of a heap of bones come back by themselves, as in the original (CheckRespawnGhost).
+# Beaten enemies stay down while he is in the room; they stand again once he has left it, as in the original (_move_on).  Only the ghosts of a heap of bones come back by themselves, as in the original (CheckRespawnGhost).
 func _back_by_time(d: Dictionary) -> bool: return int(d.get("type", -1)) in NEST_GHOSTS
 
 func _beside(n: int) -> bool: return n == number or data.exits.any(func(e): return int(e.to) == n)
