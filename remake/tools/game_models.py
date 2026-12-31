@@ -155,7 +155,7 @@ FILES += ['labyrinth_things/lab_rock%s%s.png' % (k, n) for k in ('', '_hot', '_k
 FILES += ['plants_land/%s_Shade.glb' % k for k in ('Pine', 'Shrub')] + [N + 'massan_square/Steps.glb']
 FILES += ['labyrinth_things/Pad_%s.glb' % f for f in ('Palace', 'Hall', 'Nole')]      # warp plates after their drawings, with the new Pad_Labyrinth (2026-12-27)
 FILES += ['kazalt_door/Door_Kazalt_%s.glb' % f for f in 'NW']      # battered metal doors of the houses of Kazalt (user 2026-12-30: 'ja die passt so')
-FILES += ['greenmaze_things/Maze_%s.glb' % f for f in ('Cave', 'Fall', 'Mouth', 'Plaza', 'Shaft', 'Slabs', 'Stack', 'Stool', 'Swamp', 'Tunnel')]      # Greenmaze as drawn (user 2026-12-27: 'modelle passen'; Stack and Stool of 560: OK 2026-12-31)
+FILES += ['greenmaze_things/Maze_%s.glb' % f for f in ('Cave', 'Fall', 'Mouth', 'Plaza', 'Shaft', 'Slabs', 'Stack', 'Stool', 'Swamp', 'Tunnel', 'Well')]      # Greenmaze as drawn (user 2026-12-27: 'modelle passen'; Stack, Stool of 560 and Well of 567: OK 2026-12-31)
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'MassanTerrain')
 
 # the outdoor areas of 2026-12-26: woods and Greenmaze, Verla, Destel (user the same day: 'neue Einzelmodelle schonmal hoch'; NOT looked at by him yet, what he does not like is changed later)
