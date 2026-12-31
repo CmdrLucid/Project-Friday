@@ -2,8 +2,6 @@ extends "res://areas/klein.gd"
 # KING NOLE'S CAVE THE SECOND TIME (145 147 150 152 154 158 160 164 166 and the lizards' caves 161 162; facts: remake/lib/areas/kazalt.md): from the Eye of Gola on (flag 42.6) the rooms of the opening have enemies and gates.
 # Floor and walls are those of the first rooms (areas.gd LATE).
 const HEAP_GREY := 144                 # a heap of bones as 143, the blue ghosts come out of it (158)
-const LOOK_NOLE := {
-	46: {"pace": 0.75, "from": 32.0, "high": 28.0, "notice": 190.0, "see": [128.0, 128.0, 128.0], "strikes": [["Pounce", -36.0, 36.0, 36.0, 0.4, ""]]}}      # as the brown one of the lake shrine (see.gd 45)
 
 func _init() -> void:
 	super()

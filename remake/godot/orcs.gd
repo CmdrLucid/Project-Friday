@@ -4,7 +4,7 @@ extends "res://training.gd"
 # type 6 light red 8 / 6 / 6. Hits needed = health as with the slimes (one original stroke = 256 + 0..95). The blow uses the original strength
 # (attack x 256 before armour).
 # Behaviour since 2026-12-26 from EnemyAI_Orc1 $1A4CD6 / 2 / 3 (user: 'Orks sind auch zu langsam'): runs at him, blows standing, with a step or (yellow) a jump,
-# leaps from two cells away, now and then runs off a little. At most AT_ONCE attack together. Direct checks passes 15..30. The previous mode checks once at 27. Last hit: clip Fall (knees, face down, flat on the belly), a dust cloud rises where he lies,
+# leaps from two cells away, now and then runs off a little. Only the older combat mode limits simultaneous attacks. Direct checks passes 15..30. The previous mode checks once at 27. Last hit: clip Fall (knees, face down, flat on the belly), a dust cloud rises where he lies,
 # he is gone in it and the money bag is left (user 2026-12-22).
 const ORC_FILES := {4: "Orc_yellow", 5: "Orc_dark_red", 6: "Orc_light_red"}
 const ORC_STATS := {4: {"health": 4, "power": 2, "gold": 2}, 5: {"health": 5, "power": 4, "gold": 4}, 6: {"health": 8, "power": 6, "gold": 6}}
@@ -256,9 +256,9 @@ static func _enemy_strike(d: Dictionary, at: Vector3) -> bool:
 			front = 33.0
 			side = 13.0
 		41, 42, 43:
-			if d.act == "Lunge": front = 41.0
+			if d.act == "Lunge" or d.type == 43 and d.act == "Rush": front = 41.0
 		26, 27, 28:
-			if d.get("with", "") in ["long", "step", "hop", "leap"]: front = 41.0
+			if d.get("with", "") in ["long", "step", "hop", "leap"] or d.act == "Rush": front = 41.0
 		33, 34: return _inside_strike(to, ahead, -41.0, 41.0, 25.0, HALF)
 		32, 136, 137, 138:  # remake-only close attacks
 			var a := to.dot(ahead)
@@ -268,17 +268,33 @@ static func _enemy_strike(d: Dictionary, at: Vector3) -> bool:
 # ---- how the original's enemies think (EnemyAI_*, read and watched frame by frame in the running original 2026-12-26) -------------------------------------------------------------
 # All of them walk one unit per pass, half as fast as Nigel (2.0 there, 1.5 here: TIME); they notice him in a box before / behind / beside them, then follow him for good.  Every pass they roll the dice for a
 # move that fits the distance; near and in front of them they always strike.  While he is still protected after a hit they only follow.
-const TIME := 0.75                    # units and chances of a pass there, in ours
+const TIME := 0.75                    # movement scale, never a multiplier on decision probabilities
 const LOSES := 290.0                  # farther away they forget him (own: the original forgets with the room)
+# The logic tests a rectangle along one of four axes. Round the vector too,
+# so a right angle cannot push a point on the edge outside through float error.
+func _commit_face(d: Dictionary) -> void:
+	if _direct(): d.face = snappedf(d.face, PI / 2.0)
+
+func _approach(d: Dictionary, to: Vector2) -> Vector2:
+	if _direct() and to.length() <= 32.0:
+		var a := _ahead(d, to)
+		if a.x >= 12 and a.y > 8 and minf(absf(to.x), absf(to.y)) > 8:
+			# Walk along the obstacle when already touching at a corner.
+			if absf(to.x) >= absf(to.y): return Vector2(0, signf(to.y))
+			return Vector2(signf(to.x), 0)
+	return to.normalized()
+
 func _ahead(d: Dictionary, to: Vector2) -> Vector2:      # x = how far before him, y = how far beside
-	var f := Vector2(sin(d.face), cos(d.face))
+	var angle := snappedf(d.face, PI / 2.0) if _direct() else float(d.face)
+	var f := Vector2(sin(angle), cos(angle))
+	if _direct(): f = f.round()
 	return Vector2(to.dot(f), absf(to.cross(f)))
 
 func _awake(d: Dictionary, to: Vector2, before: float, behind: float, beside: float) -> bool:
 	if leaving != "" or walk_left > 0: return false
 	if d.chase: return to.length() < LOSES
 	var a := _ahead(d, to)
-	return a.x < before and a.x > -behind and a.y < beside
+	return a.x <= before and a.x >= -behind and a.y <= beside
 
 func _striking() -> int:
 	return foes.filter(func(o): return o.act in ["Attack", "Lunge", "Leap"]).size()
@@ -288,23 +304,39 @@ func _come_down(d: Dictionary) -> void:      # struck or done in the air
 		d.pos.z = maxf(0.0, d.pos.z - 2.6)
 		if d.pos.z == 0.0: d.air = false
 
+func _orc_awake(d: Dictionary, to: Vector2) -> bool:
+	return _awake(d, to, 96, [32, 48, 64][d.type - 4], 48)
+
 func _orc_goes_at_him(d: Dictionary, to: Vector2) -> bool:      # EnemyAI_Orc1 / 2 / 3
-	if safe > 0 or _striking() >= AT_ONCE: return false
+	if safe > 0 or not _direct() and _striking() >= AT_ONCE: return false
 	var a := _ahead(d, to)
-	var far := to.length()
-	var luck := dice.randf()
-	if a.x >= 0.0 and a.x <= 32.0 and a.y <= 8.0:
-		d["with"] = "" if luck < 0.5 else "hop" if d.type == 4 else "step"
-		_act(d, "Attack")
-		return true
-	if d.act != "Walk": return false
-	if far > 56.0 and far < 80.0 and luck < 0.012 * TIME:
-		d.dir = to.normalized()
-		d.face = atan2(to.x, to.y)
+	var span := maxf(absf(a.x), a.y)
+	if span > 56 and span <= 80 and dice.randi_range(0, 999) < (13 if d.type == 4 else 9):
+		_commit_face(d)
+		d.dir = Vector2(sin(d.face), cos(d.face))
 		_act(d, "Leap")
 		return true
-	if d.type != 6 and far > 40.0 and far < 48.0 and luck < 0.012 * TIME: d.flee = roundi(32.0 / TIME)      # turns round and runs a little way off
-	return false
+	var outer := absf(a.x) <= 56 and a.y <= 16
+	var band := outer and span > (32 if d.type == 6 else 40)
+	if band and dice.randi_range(0, 999) < (13 if d.type == 6 else 19):
+		if d.type == 4:
+			_act(d, "Stand")
+			d.wait = 60
+			return true
+		d["with"] = "step" if d.type == 5 else "leap"
+	elif band and (d.type == 6 or span <= 48) and dice.randi_range(0, 999) < (19 if d.type == 5 else 13):
+		if d.type != 6:
+			d.flee = 32
+			_act(d, "Walk")
+			return true
+		d["with"] = "step"
+	elif a.x >= 0 and a.x <= 32 and a.y <= 8:
+		var still := dice.randi_range(0, 99) < (60 if d.type == 5 else 50)
+		d["with"] = "" if still else ["hop", "step", "leap"][d.type - 4]
+	else: return false
+	_commit_face(d)
+	_act(d, "Attack")
+	return true
 
 func _move_foe(d: Dictionary, to: Vector2) -> void:
 	if d.kind != "orc":
@@ -317,15 +349,15 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 	_come_down(d)
 	match d.act:
 		"Stand":
-			if _awake(d, to, 96.0, 48.0, 64.0):
+			if _orc_awake(d, to):
 				if not d.chase:
 					d.chase = true
 					d.wait = mini(d.wait, 8)
 				d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.14)
 				d.wait -= 1
 				if d.wait <= 0 and not _orc_goes_at_him(d, to):
-					if to.length() > 26.0:
-						d.dir = to.normalized()
+					if to.length() > 26.0 or _ahead(d, to).y > 8:
+						d.dir = _approach(d, to)
 						_act(d, "Walk")
 					else:
 						d.wait = 3
@@ -339,16 +371,17 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 			var went := true
 			if d.chase:
 				d.flee = maxi(0, int(d.get("flee", 0)) - 1)
-				d.dir = d.dir.lerp(to.normalized() * (-1.0 if d.flee > 0 else 1.0), 0.14).normalized()
-			d.face = lerp_angle(d.face, atan2(d.dir.x, d.dir.y), 0.2)
+				var aim := -to.normalized() if d.flee > 0 else _approach(d, to)
+				d.dir = aim if _direct() and to.length() <= 32 else d.dir.lerp(aim, 0.14).normalized()
+			d.face = lerp_angle(d.face, atan2(to.x, to.y) if d.chase and d.flee == 0 else atan2(d.dir.x, d.dir.y), 0.2)
 			went = _slide(d, d.dir * ORC_SPEED)
 			d.walk_f += ORC_SPEED / RUN_STRIDE if went else 0.0
 			if d.chase:
-				if not _awake(d, to, 96.0, 48.0, 64.0):
+				if not _orc_awake(d, to):
 					_act(d, "Stand")
 				elif d.flee == 0 and _orc_goes_at_him(d, to):
 					pass
-				elif d.flee == 0 and to.length() < 24.0:
+				elif d.flee == 0 and to.length() < 24.0 and _ahead(d, to).y <= 8:
 					_act(d, "Stand")
 					d.wait = 3
 				elif not went and to.length() > 30.0:      # another one stands in his way: round it
@@ -371,14 +404,15 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 			var at := float(window.x) if window.y > 0 else ceilf(BLOW_AT / ORC_RATE)
 			var finish: float = window.y if window.y > 0 else ORC_LONG.Attack / ORC_RATE
 			if d.f == maxf(1.0, at - 7.0): _play("sword")      # as the other weapons: the swing, not the sound of landing
-			if d.f < (at * 0.65 if window.y > 0 else TURN_UNTIL / ORC_RATE):
+			if not _direct() and d.f < TURN_UNTIL / ORC_RATE:
 				d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.2)
 			if d.get("with", "") == "step" and d.f < at + 4.0:
 				_slide(d, Vector2(sin(d.face), cos(d.face)) * ORC_SPEED)
-			elif d.get("with", "") == "hop" and d.f > 4.0 and d.f <= minf(finish, 4.0 + LEAP_LONG):
+			elif d.get("with", "") in ["hop", "leap"] and d.f > 4.0 and d.f <= minf(finish, 4.0 + LEAP_LONG):
 				d.air = true
 				var u := (float(d.f) - 4.0) / minf(finish - 4.0, LEAP_LONG)
 				d.pos.z = LEAP_HIGH * 0.8 * 4.0 * u * (1.0 - u)
+				if d["with"] == "leap": _slide(d, Vector2(sin(d.face), cos(d.face)) * ORC_SPEED)
 			if d.f == at:
 				impact.dust(Vector3(d.pos.x + sin(d.face) * 26.0 - ORIGIN.x, FLOOR + float(d.get("floor", 0.0)), d.pos.y + cos(d.face) * 26.0 - ORIGIN.y))
 				_blow(0, 0.03, 0.2, 0.4, 0.1)

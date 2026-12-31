@@ -2,17 +2,17 @@ extends RefCounted
 # What the enemies of the original can do beside walking and striking (EnemyAI_* read and watched frame by frame in the running original, 2026-12-26; user: 'mach die offenen Punkte').  g = the place (route.gd), d = the enemy.
 #   Block          knights: only while Nigel strikes, the blade across, nothing hurts them (EnemyAI_Knight1 $1A6EE4 state $22)
 #   Unwind Heap Rise   mummies fall into a heap of bandages, lie in wait and wind themselves up again when he is within 48 (EnemyAI_Mummy1 $1A7B08 state $22)
-#   Grab           mummies: a quarter of a heart every 40 passes there as long as he stays before them (state $24, no pose of its own); the arms round him are OURS (user 2026-12-26: 'lass mal, find ich ggf. gut')
+#   Grab           mummies: a quarter of a heart every 41 passes as long as he stays before them (state $24, no pose of its own); the arms round him are OURS (user 2026-12-26: 'lass mal, find ich ggf. gut')
 #   Guard Dodge    unicorns: sway three or four cells away while he looks at them; jump back from his stroke (EnemyAI_Unicorn1 $1A8B40 states $20 $22)
-#   Pounce OnHead  chests with a mouth jump on his head and bite, a heart every 30 passes there, until he walks out from under them (EnemyAI_Mimic1 $1A9B4E states $21 $23)
+#   Pounce OnHead  chests with a mouth jump on his head and bite, damage and interval depend on colour, until he walks out from under them (EnemyAI_Mimic1 $1A9B4E states $21 $23)
 #   Vanish Hidden Appear  spectres go out of sight, come up to him and are there again;  Cast: a shot (EnemyAI_Spectre1 $1AD352)
 #   Leap           a jump over two cells (giants, orcs.gd has its own)
 const TIME := 0.75
-const OWN := ["Block", "Unwind", "Grab", "Pounce", "Vanish", "Cast", "Leap", "Flee", "Rush"]
-const FREE := ["Block", "Unwind", "Vanish", "Flee"]      # no strikes: they do not wait for the others
+const OWN := ["Pause", "Feint", "Block", "Unwind", "Grab", "Pounce", "Vanish", "Cast", "Leap", "Flee", "Rush"]
+const FREE := ["Pause", "Feint", "Block", "Unwind", "Vanish", "Flee"]      # no strikes: they do not wait for the others
 const Spores := preload("res://spores.gd")
-const DOWN := 32.0                    # passes until a mummy lies there (24 there)
-const UP := 22.0
+const DOWN := 24.0
+const UP := 16.0
 const FADE := 12.0
 const ON_HEAD := 15.0                 # so high its feet are when the mouth has his head: the legs hang down on him
 
@@ -30,7 +30,6 @@ static func drain(g, d: Dictionary, n: int) -> void:      # RemoveHealth: neithe
 	if g.testing: print("pass %d drained by type %d, hearts %.2f" % [g.pass_no, d.type, g.health / 256.0])
 
 static func tick(g, d: Dictionary) -> void:      # every pass, whatever it does
-	if d.has("shy"): d.shy = maxi(0, int(d.shy) - 1)
 	if not d.has("wisp") or not d.wisp.visible: return
 	var w: Node3D = d.wisp
 	d.wisp_f += 1
@@ -85,7 +84,11 @@ static func _back(g, d: Dictionary) -> void: if not d in g.npcs: g.npcs.append(d
 static func _turn(d: Dictionary, to: Vector2, k := 0.14) -> void: d.face = lerp_angle(d.face, atan2(to.x, to.y), k)
 
 static func can(g, d: Dictionary, what: String) -> bool:      # besides distance and dice
-	if what == "Block": return striking(g) and looks_at(g, Vector2(g.pos.x - d.pos.x, g.pos.y - d.pos.y))
+	if what == "Block":
+		if d.type in [31, 43]: return true
+		if d.type == 42: return _opposed(g, d)
+		if d.type in [29, 30]: return striking(g)
+		return striking(g) and looks_at(g, Vector2(g.pos.x - d.pos.x, g.pos.y - d.pos.y))
 	if what == "Cast": return not d.has("wisp") or not d.wisp.visible
 	return true
 
@@ -93,16 +96,31 @@ static func can(g, d: Dictionary, what: String) -> bool:      # besides distance
 static func move(g, d: Dictionary, to: Vector2) -> bool:
 	var far := to.length()
 	match d.act:
+		"Pause":
+			if d.f >= 32:
+				g._act(d, "Rush" if d["with"] == "rush" else "Stand")
+				d.wait = 0
+		"Feint":
+			var a: Vector2 = g._ahead(d, to)
+			if d.f >= 128 or a.x < 56 or a.x > 64 or a.y > 32:
+				g._act(d, "Stand")
+				d.wait = 0
 		"Block":
-			_turn(d, to, 0.2)
-			if d.f == 2.0 and g.testing: print("pass %d foe %d: Block" % [g.pass_no, d.type])
-			if d.f >= 23.0 / TIME: g._act(d, "Stand")
+			if not g._direct(): _turn(d, to, 0.2)
+			if d.type == 31:
+				var u := minf(1, d.f / 23.0)
+				d.pos.z = g.LEAP_HIGH * 4.0 * u * (1.0 - u)
+				d.air = u < 1
+				g._slide(d, d.dir * TIME)
+			if d.f >= (40 if d.type in [42, 43] else 23):
+				g._act(d, "Stand")
+				d.wait = 0
 		"Unwind":
 			if d.f >= DOWN:
 				_gone(g, d)
 				g._act(d, "Heap")
 		"Heap":
-			if g._awake(d, to, 48.0, 48.0, 48.0) and maxf(absf(to.x), absf(to.y)) < 48.0 and far > 17.0 and g._npc_at(d.pos.x, d.pos.y, d.floor, d) == null:
+			if g._awake(d, to, 48.0, 48.0, 48.0) and maxf(absf(to.x), absf(to.y)) <= 48.0 and far > 17.0 and g._npc_at(d.pos.x, d.pos.y, d.floor, d) == null:
 				_back(g, d)
 				d.face = atan2(to.x, to.y)
 				g._act(d, "Rise")
@@ -112,30 +130,38 @@ static func move(g, d: Dictionary, to: Vector2) -> bool:
 				d.wait = 2
 		"Grab":
 			var a: Vector2 = g._ahead(d, to)
-			var held: bool = d.f >= 10.0 and a.x > -4.0 and a.x < 27.0 and a.y < 15.0 and absf(g.pos.z - d.floor) < 20.0 and not g._untouchable()
-			if d.f < 10.0: _turn(d, to, 0.25)
-			elif d.f == 10.0 and not held or d.f > 10.0 and not held:
+			if a.x < -9 or a.x > 21 or a.y > 9 or g.pos.z < d.floor or g.pos.z > d.floor + 33 or not _can_hold(g):
 				g._act(d, "Stand")
-				d.wait = 24
-			elif int(d.f - 10.0) % 53 == 0:
+				d.wait = 0
+			elif int(d.f) % 41 == 1:
 				drain(g, d, 64)
-				if d.f == 10.0: g._play("throw")
+				if d.f == 1: g._play("throw")
 		"Guard":
-			_turn(d, to, 0.2)
-			if d.f >= 21.0: g._act(d, "Stand")
-		"Dodge":
-			if d.f == 1.0 and g.testing: print("pass %d foe %d: Dodge" % [g.pass_no, d.type])
-			if d.f < 21.0: g._slide(d, -Vector2(sin(d.face), cos(d.face)) * 1.5)
-			d.walk_f -= 1.5 / float(d.get("stride", 0.42)) * 0.5
-			if d.f >= 24.0:
+			var span := maxf(absf(to.x), absf(to.y))
+			if span <= 48 or span > 64 or not _opposed(g, d):
 				g._act(d, "Stand")
-				d.wait = 4
+				d.wait = 0
+			elif int(d.f) % 16 == 0 and g.dice.randi_range(0, 99) < FOLLOW[d.type - 38]:
+				g._act(d, "Pursue")
+		"Pursue":
+			_turn(d, to, 0.2)
+			if g._slide(d, to.normalized() * TIME): d.walk_f += TIME / d.stride
+			if d.f >= 16:
+				g._act(d, "Stand")
+				d.wait = 0
+		"Dodge":
+			g._slide(d, -Vector2(sin(d.face), cos(d.face)) * 2.0)
+			d.walk_f -= 1.0 / float(d.get("stride", 0.42))
+			if d.f >= 16:
+				g._act(d, "Stand")
+				d.wait = 0
 		"Leap":      # look.leap = [passes in the air, height, passes it stays down after landing] for one with a jump of its own (Quake)
 			var own: Array = d.look.get("leap", [g.LEAP_LONG, g.LEAP_HIGH, 0.0])
 			var u: float = minf(1.0, d.f / own[0])
 			d.air = u < 1.0
 			d.pos.z = own[1] * 4.0 * u * (1.0 - u)
 			if u < 1.0: g._slide(d, d.dir * TIME)
+			if d.type == 59 and u >= 0.5: g._strikes_him(d)
 			if d.f == own[0]:
 				g._play("land")
 				g.impact.dust(g._at(d.pos.x, d.pos.y, d.floor))
@@ -144,56 +170,92 @@ static func move(g, d: Dictionary, to: Vector2) -> bool:
 				g._act(d, "Stand")
 				d.wait = 6
 		"Pounce":
-			if d.f < 9.0:
-				_turn(d, to, 0.3)
-				return true
-			var u: float = (d.f - 9.0) / 32.0
-			var top: float = g.pos.z - d.floor + ON_HEAD
-			d.air = true
-			d.pos.z = maxf(0.0, top * u + 4.0 * 38.0 * u * (1.0 - u))
-			var step := to.limit_length(1.7)
-			if d.pos.z > g.pos.z - d.floor + 26.0 or far < 22.0 and u > 0.5:      # over him: nothing in its way
-				d.pos.x += step.x
-				d.pos.y += step.y
-			else: g._slide(d, step)
-			if u > 0.8 and far < 11.0 and d.pos.z < top + 14.0:
-				if g._untouchable():
-					g._narrow(d)
-					_fall_off(g, d)
-				elif g.leaving == "":
-					_gone(g, d)
-					g._act(d, "OnHead")
-			elif u >= 1.0: _fall_off(g, d)
+			_pounce(g, d, to)
 		"OnHead":
-			d.pos.z = g.pos.z - d.floor + ON_HEAD + 1.2 * absf(sin(d.f * 0.35))
-			d.air = true
-			if int(d.f) % 40 == 1: drain(g, d, 256)
-			if far > 13.0 or not g.grounded or g._untouchable() or g.leaving != "" or g.health <= 0: _fall_off(g, d)
+			var i: int = d.type - 44
+			if not _can_hold(g) or not g.grounded or not _over_head(g, d, to):
+				_fall_off(g, d)
+			else:
+				d.pos.z = g.pos.z - d.floor + ON_HEAD + 1.2 * absf(sin(d.f * 0.35))
+				d.air = true
+				if int(d.f) % BITE_PERIOD[i] == 1: drain(g, d, 256 * (i + 1))
+		"Escape":
+			var u := minf(1.0, d.f / 32.0)
+			d.pos.z = d.escape_z * (1.0 - u) + 60.0 * u * (1.0 - u)
+			d.air = u < 1.0
+			if u >= 1 or not g._slide(d, d.dir * (3.0 if d.type == 45 else 6.0)):
+				g._act(d, "Stand")
+				d.wait = 0
 		"Vanish":
 			if d.f >= FADE:
 				_gone(g, d)
 				d.node.visible = false
 				g._act(d, "Hidden")
 		"Hidden":
+			if d.type in [24, 25, 136, 137, 138]:
+				_relocate(g, d)
+				return true
 			_turn(d, to, 0.3)
 			if far > 26.0: g._slide(d, to.normalized() * TIME * 1.3)
-			if d.f >= 40.0 and far > 18.0 and g._npc_at(d.pos.x, d.pos.y, d.floor, d) == null:
+			var a: Vector2 = g._ahead(d, to)
+			var reveal: bool = a.x >= 0 and a.x <= 96 and a.y <= 32 and g.dice.randi_range(0, 999) <= 6
+			if (reveal or d.f >= 40.0) and far > 18.0 and g._npc_at(d.pos.x, d.pos.y, d.floor, d) == null:
 				_back(g, d)
 				d.node.visible = true
 				g._act(d, "Appear")
 		"Appear":
 			_turn(d, to, 0.3)
 			if d.f >= FADE:
-				g._act(d, "Stand")
-				d.wait = 6
+				if d.type in [136, 137, 138] and can(g, d, "Cast"):
+					g._commit_face(d)
+					g._act(d, "Cast")
+				else:
+					g._act(d, "Stand")
+					d.wait = 6
 		"Cast":
-			if d.f < 50.0: _turn(d, to, 0.1)
-			if d.f == 60.0: _wisp(g, d)
-			if d.f >= 92.0:
+			if d.f < 50.0 and not g._direct(): _turn(d, to, 0.1)
+			if d.f == (45 if g._direct() else 60): _wisp(g, d)
+			if d.f >= (70 if g._direct() else 92):
 				g._act(d, "Stand")
-				d.wait = 10
+				d.wait = 0 if g._direct() else 10
 		_: return false
 	return true
+
+static func _can_hold(g) -> bool:
+	return g.health > 0 and g.leaving == "" and not g._untouchable()
+
+const BITE_PERIOD := [31, 31, 11]
+# One roll upon reaching head height. The comparisons are inclusive on a 0..99
+# roll. Retrying every pass over Nigel would turn the rare bites into common ones.
+const LAST_BITE_ROLL := [99, 10, 5]
+static func _over_head(g, d: Dictionary, to: Vector2) -> bool:
+	var a: Vector2 = g._ahead(d, to)
+	return a.x >= 0 and a.x <= 16 and a.y <= 8
+
+static func _pounce(g, d: Dictionary, to: Vector2) -> void:
+	if d.f < 9: return
+	var u := minf(1, (d.f - 9.0) / 32.0)
+	var top: float = g.pos.z - d.floor + ON_HEAD
+	d.air = true
+	d.pos.z = 4.0 * 38.0 * u * (1.0 - u)
+	# Keep the direction chosen on takeoff. Stop above the target rather
+	# than following it through a turn or steering onto a higher platform.
+	var step: Vector2 = d.dir * [1.0, 2.0, 4.0][d.type - 44]
+	if not _over_head(g, d, to):
+		g._slide(d, step)
+	var offset := Vector2(g.pos.x - d.pos.x, g.pos.y - d.pos.y)
+	if u >= 0.5 and d.pos.z >= top and d.pos.z < top + 32 and _over_head(g, d, offset):
+		if not _can_hold(g) or not g.grounded:
+			_fall_off(g, d)
+		elif g.dice.randi_range(0, 99) <= LAST_BITE_ROLL[d.type - 44]:
+			d.pos.z = top
+			_gone(g, d)
+			g._act(d, "OnHead")
+		else:
+			d.escape_z = d.pos.z
+			d.dir = -d.dir
+			g._act(d, "Escape")
+	elif u >= 1.0: _fall_off(g, d)
 
 static func _fall_off(g, d: Dictionary) -> void:
 	var away := Vector2(d.pos.x - g.pos.x, d.pos.y - g.pos.y)
@@ -202,49 +264,90 @@ static func _fall_off(g, d: Dictionary) -> void:
 	g._act(d, "Stand")
 	d.wait = 34
 
-static func guards(g, d: Dictionary, to: Vector2) -> void:      # his stroke comes: the knight parries, the unicorn jumps back
-	if g.safe > 0 or not striking(g) or not looks_at(g, to) or to.length() > 48.0: return
-	var a: Vector2 = g._ahead(d, to)
-	if a.x < 0.0 or a.y > 20.0: return
-	if d.look.get("mind", "") == "unicorn":
-		if int(d.get("shy", 0)) == 0 and g.dice.randf() < 0.2:
-			d.shy = 90
-			g._act(d, "Dodge")
-	elif not d.look.strikes.is_empty() and d.look.strikes[0][0] == "Block" and g.dice.randf() < 0.15 * TIME:
-		g._act(d, "Block")
+const FOLLOW := [80, 50, 30]
+const DODGE := [30, 50, 80]
+static func _opposed(g, d: Dictionary) -> bool:
+	return absf(angle_difference(snappedf(d.face, PI / 2), snappedf(g.facing, PI / 2))) > PI * 0.75
 
-# the unicorn thinks about where he looks (EnemyAI_Unicorn1 sub_1A8B9A, sub_1A8C1E, sub_1A8C9E); true = done for this pass
-static func unicorn(g, d: Dictionary, to: Vector2) -> bool:
-	var far := to.length()
+static func guards(g, d: Dictionary, to: Vector2) -> void:
+	if g.safe > 0 or not striking(g): return
+	if d.look.get("mind", "") == "unicorn":
+		unicorn(g, d, to, true)
+	elif d.type in [29, 30, 31] and absf(g.pos.z - d.floor) <= 10:
+		var a: Vector2 = g._ahead(d, to)
+		for m in d.look.strikes:
+			if m[0] == "Block" and a.x >= m[1] and a.x <= m[2] and a.y <= m[3] and g.dice.randf() < m[4]:
+				g._commit_face(d)
+				d.dir = Vector2(sin(d.face), cos(d.face))
+				g._act(d, "Block")
+				return
+
+static func unicorn(g, d: Dictionary, to: Vector2, defend_only := false) -> bool:
 	var a: Vector2 = g._ahead(d, to)
-	var eye := looks_at(g, to)
-	d.burst = maxi(0, int(d.get("burst", 0)) - 1)
-	if g.safe > 0: return false
-	if far < 42.0 and a.x > 0.0 and a.y < 16.0 and eye and striking(g):
-		if int(d.get("shy", 0)) == 0 and g.dice.randf() < 0.2:      # there he jumps back nearly every time: own, so that a stroke gets through now and then
-			d.shy = 90
-			g._act(d, "Dodge")
-			return true
-		return false
-	if far < 40.0 and a.x > 0.0 and a.y < 13.0 and g._striking() < g.AT_ONCE and (eye or far < 32.0):
-		d["with"] = "" if far > 30.0 else "still"
-		g._act(d, "Lunge")
-		if g.testing: print("foe %d: Lunge %s from %.0f" % [d.type, d["with"], far])
+	var span := maxf(absf(a.x), a.y)
+	var eye := _opposed(g, d)
+	if eye and span > 48 and span <= 64 and not defend_only:
+		g._commit_face(d)
+		g._act(d, "Pursue" if g.dice.randi_range(0, 99) <= FOLLOW[d.type - 38] else "Guard")
 		return true
-	if far > 48.0 and far < 64.0 and eye and d.burst == 0:
-		if g.dice.randf() < 0.2:
-			g._act(d, "Guard")
-			return true
-		d.burst = 21
-	return false
+	if a.x < 0 or a.x > 40 or a.y > 16: return false
+	if eye and striking(g) and g.dice.randi_range(0, 99) <= DODGE[d.type - 38]:
+		g._commit_face(d)
+		g._act(d, "Dodge")
+		return true
+	var advance := eye and not striking(g)
+	if defend_only or not advance and a.x > 32: return false
+	if not g._direct() and g._striking() >= g.AT_ONCE: return false
+	g._commit_face(d)
+	d["with"] = "" if advance else "still"
+	g._act(d, "Lunge")
+	return true
+
+# Hooded mages choose a cast or a change of position once per 60 passes.
+static func mage(g, d: Dictionary, a: Vector2) -> bool:
+	d.mage_tick = int(d.get("mage_tick", 0)) + 1
+	if d.mage_tick < 60 and g.only_move == "": return false
+	d.mage_tick = 0
+	var cast: Array = d.look.strikes[0]
+	if a.x >= cast[1] and a.x <= cast[2] and a.y <= cast[3] and can(g, d, "Cast"):
+		g._commit_face(d)
+		g._act(d, "Cast")
+		return true
+	var chance: int = 200 + (d.type - 136) * 100
+	if g.dice.randi_range(0, 999) <= chance: d["with"] = "front"
+	elif g.dice.randi_range(0, 999) <= chance or g.only_move == "Vanish": d["with"] = "behind"
+	else: return false
+	g._act(d, "Vanish")
+	return true
+
+static func _relocate(g, d: Dictionary) -> void:
+	if d.f < 8: return
+	var mage_type: bool = d.type in [136, 137, 138]
+	var facing := snappedf(g.facing, PI / 2)
+	var step := Vector2(sin(facing), cos(facing)).round()
+	if d["with"] == "behind": step = -step
+	var dest := Vector2(g.pos.x, g.pos.y) + step * (104 if mage_type else 24)
+	var here := Vector2(d.pos.x, d.pos.y)
+	# New positions must be valid in this room. Fall back to the last safe
+	# spot if the intended landing would put the enemy inside a wall.
+	for at in [dest, here, here + step * 24, here - step * 24]:
+		if Vector2(g.pos.x, g.pos.y).distance_to(at) < 17: continue
+		if g._foe_top(at.x, at.y) != d.floor or g._npc_at(at.x, at.y, d.floor, d) != null: continue
+		if at != here and not g._slide(d, at - here): continue
+		d.face = atan2(g.pos.x - d.pos.x, g.pos.y - d.pos.y)
+		d.prev = Vector3(d.pos.x, d.pos.y, d.floor)
+		_back(g, d)
+		d.node.visible = true
+		g._act(d, "Appear")
+		return
 
 # ---- what is seen ----------------------------------------------------------------------------------------------------------------------------------------------------
 static func clip(act: String) -> String:
-	return {"Unwind": "Stand", "Heap": "Stand", "Rise": "Stand", "Guard": "Stand", "Dodge": "Walk", "Leap": "Walk", "Pounce": "Attack", "OnHead": "Attack", "Vanish": "Stand", "Hidden": "Stand", "Appear": "Stand"}.get(act, act)
+	return {"Escape": "Walk", "Pause": "Stand", "Feint": "Stand", "Pursue": "Walk", "Unwind": "Stand", "Heap": "Stand", "Rise": "Stand", "Guard": "Stand", "Dodge": "Walk", "Leap": "Walk", "Pounce": "Attack", "OnHead": "Attack", "Vanish": "Stand", "Hidden": "Stand", "Appear": "Stand"}.get(act, act)
 
 static func frame(act: String, now: float) -> float:      # of the clip, -1 = as usual
 	match act:
-		"Grab": return minf(now, 10.0) if now < 10.0 else 10.0 + fposmod(now - 10.0, 36.0)
+		"Grab": return 10.0 * now if now < 1.0 else 10.0 + fposmod(now - 1.0, 41.0) * 36.0 / 41.0
 		"Pounce": return minf(now * 0.75, 30.0)
 		"OnHead": return 32.0 + 8.0 * sin(now * 0.35)
 		"Guard": return 45.0 + 45.0 * sin(now * 0.3)

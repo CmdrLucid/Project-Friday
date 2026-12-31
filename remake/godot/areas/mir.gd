@@ -246,7 +246,7 @@ func _add_fighter(base: String, e: Dictionary) -> void:
 	if LOOK.has(d.type) and d.kind == "foe":
 		d.look = LOOK[d.type]
 		d.height = d.look.high
-	if d.type == 44: _disguise(base, d, e)
+	if d.type in [44, 45, 46]: _disguise(base, d, e)
 	if d.type == 55 and not e.prog.is_empty() and e.prog[0][0] == "WaitFlagSet":      # 766: they sleep until he steps on the switch
 		d.calm = true
 		d.by_flag = "%d.%d" % [e.prog[0][1], e.prog[0][2]]
@@ -267,7 +267,7 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 	if d.has("box"):                          # still a chest
 		if _wakes(d, to): _open_up(d)
 		return
-	if d.type == 44 and d.act in ["Stand", "Walk"] and d.chase and to.length() > 128.0:      # far away it is a chest again ($1A9B9E)
+	if d.type in [44, 45, 46] and d.act in ["Stand", "Walk"] and d.chase and to.length() > 128.0:      # far away it is a chest again ($1A9B9E)
 		var hp: int = d.health
 		var ahead := Vector2(sin(d.face), cos(d.face))
 		for k in 4: if DIRS[k].dot(ahead) > 0.7: d.dir_nr = k
@@ -303,7 +303,7 @@ func _wakes(d: Dictionary, to: Vector2) -> bool:
 	if leaving != "" or walk_left > 0 or talk_mode != "" or absf(pos.z - d.floor) > 24.0: return false
 	var way: Vector2 = DIRS[d.dir_nr]
 	var ahead := to.dot(way)
-	return d.struck >= 0 and d.since < 9 or ahead > -16.0 and ahead < 80.0 and absf(to.cross(way)) < 32.0
+	return d.struck >= 0 and d.since < 9 or ahead >= -16.0 and ahead <= 80.0 and absf(to.cross(way)) <= 32.0
 
 func _open_up(d: Dictionary) -> void:
 	d.box.queue_free()

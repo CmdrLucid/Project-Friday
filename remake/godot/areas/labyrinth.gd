@@ -2,7 +2,6 @@ extends "res://areas/nole.gd"
 # KING NOLE'S LABYRINTH (355 .. 423; facts, flags and state: remake/lib/areas/labyrinth.md, rooms: remake/lib/areas/labyrinth.py, stone: remake/lib/labyrinthkit.py).
 # Here: ice that carries him off (HandleIceNE .. NW $0065A0), dark rooms and the Lantern (LightableRooms $008800), the logs that become rafts (ItemUseLogs $008A4A), conditions 119 .. 134, things that lie about, the kinds of enemies that only live here.
 const ICE := {0x2A: Vector2(0, -1), 0x2B: Vector2(1, 0), 0x2C: Vector2(0, 1), 0x2D: Vector2(-1, 0)}
-const SAME := {43: 42, 25: 23, 37: 36, 28: 27, 151: 149}      # fights as that kind, with its own values from the room
 const RAFT_AT := {406: [Vector2i(32, 34), 104.0, "43.0"], 409: [Vector2i(8, 5), 56.0, "43.1"]}      # corner of the two by two cells where the logs are laid down (RAM cells minus 12)
 var lamp_k := 1.0                      # 0 = dark, 1 = lit
 var lamp_was: Array = []
@@ -26,16 +25,6 @@ func _add_person(base: String, e: Dictionary) -> void:
 	var before := foes.size()
 	_add_boss(base, e)
 	if foes.size() > before: _set_boss(foes[-1])
-
-func _add_fighter(base: String, e: Dictionary) -> void:
-	var before := foes.size()
-	super(base, e)
-	if foes.size() == before: return
-	var d: Dictionary = foes[-1]
-	if SAME.has(d.type): d.look = OTHER[SAME[d.type]]
-	elif d.type == 46:
-		d.look = LOOK_NOLE[46]
-		_disguise(base, d, e)
 
 func _update_label() -> void:
 	super()

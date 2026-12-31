@@ -8,10 +8,6 @@ const LIES := {192: ["ekeeke", "massan_items/EkeEke.glb", "Found EkeEke.", 0.62]
 	227: ["record", "massan_items/Book_Record.glb", "", 0.9]}
 var LIES_MORE := {}                     # an area that builds on this one: more of them (mine.gd)
 const LOOK_SEE := {
-	40: {"pace": 0.75, "from": 32.0, "high": 34.0, "notice": 260.0, "see": [160.0, 160.0, 160.0], "mind": "unicorn", "strikes": []},
-	45: {"pace": 0.75, "from": 32.0, "high": 28.0, "notice": 190.0, "see": [128.0, 128.0, 128.0], "strikes": [["Pounce", -36.0, 36.0, 36.0, 0.4, ""]]},
-	24: {"pace": 0.75, "from": 26.0, "high": 30.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.6}, "strikes": [["Attack", 56.0, 64.0, 32.0, 0.037, "leap"], ["Flee", 48.0, 56.0, 32.0, 0.012, ""], ["Attack", 0.0, 27.0, 14.0, 1.0, [["step", 0.4], ["", 1.0]]]]},
-	8: {"pace": 0.75, "from": 24.0, "high": 26.0, "notice": 150.0, "see": [80.0, 40.0, 40.0], "rate": {"Attack": 1.5}, "worm": true, "strikes": [["Attack", 24.0, 40.0, 20.0, 0.012, ""], ["Attack", 0.0, 25.0, 13.0, 1.0, ""]]},
 	147: {"pace": 0.6, "from": 32.0, "high": 36.0, "notice": 220.0, "see": [160.0, 96.0, 96.0], "rate": {"Attack": 1.3}, "strikes": [["Attack", 0.0, 32.0, 16.0, 1.0, ""]]},
 	# EnemyAI_Duke: from 80 .. 112 away a leap with the sword (86 of 1000), nearer he guards (125 of 1000: nothing harms him), at 40 he strikes, half of the time out of a hop
 	112: {"pace": 0.9, "from": 34.0, "high": 34.0, "notice": 400.0, "see": [400.0, 400.0, 400.0], "rate": {"Attack": 1.6}, "strikes": [["Attack", 72.0, 112.0, 16.0, 0.086, "leap"], ["Block", 0.0, 80.0, 16.0, 0.03, ""], ["Attack", 0.0, 40.0, 14.0, 1.0, [["hop", 0.5], ["", 1.0]]]]}}

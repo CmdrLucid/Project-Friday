@@ -3,51 +3,88 @@ extends "res://orcs.gd"
 # enemies with their values, exits, place on the world map) and recipes/outdoor_ground.py (outdoor_ground/Out<N>.glb); walked on the original height map (rooms/room<N>_cells.json) as Massan.
 # Change of room = the fade of place.gd.  Later without fade (user 2026-12-23: 'jetzt mit Blende, spaeter nahtlos'): data.world is the room's place in cells on one common map.
 # Fights: slimes and orcs of training.gd / orcs.gd; every other enemy (kind "foe") by _move_other below: walks up, winds up, strikes at the pass hit_at of its clip.  They keep to the height they stand on.
-const OTHER := {   # units per pass, distance he strikes from, height, sees him from
-	# strikes = the moves of the original's EnemyAI (orcs.gd has what they share): [clip, from, to (units before him), beside, chance per pass there (1 = always), with "" | "step" | "hop"]; rate = how much faster a clip
-	# plays, so that the blow falls as many passes after its beginning as there (15 = 20 here); see = box in which it notices him: before, behind, beside
-	54: {"pace": 0.75, "from": 24.0, "high": 28.0, "notice": 130.0, "see": [80.0, 48.0, 48.0], "rate": {"Attack": 1.5}, "strikes": MUSHROOM},
-	55: {"pace": 0.75, "from": 24.0, "high": 28.0, "notice": 130.0, "see": [80.0, 48.0, 48.0], "rate": {"Attack": 1.5}, "strikes": MUSHROOM},      # red (458, 465); there its spores may poison: the remake has no poison yet
-	41: {"pace": 0.75, "from": 30.0, "high": 30.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.5}, "strikes": SKELETON},
-	8: {"pace": 0.75, "from": 24.0, "high": 26.0, "notice": 150.0, "see": [80.0, 40.0, 40.0], "rate": {"Attack": 1.5}, "worm": true, "strikes": [["Attack", 24.0, 40.0, 20.0, 0.012, ""], ["Attack", 0.0, 25.0, 13.0, 1.0, ""]]},      # red (463)
-	57: {"pace": 0.75, "from": 38.0, "high": 40.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.9}, "strikes": GIANT},
+# Each room supplies health, strength and loot. Combat choices belong to the actual
+# enemy type even when two colours use the same model or animation lengths.
+const OTHER := {
+	7: {"pace": 0.75, "from": 24.0, "high": 26.0, "notice": 150.0, "see": [80, 16, 32], "rate": {"Attack": 1.5}, "worm": true, "strikes": WORM},
+	8: {"pace": 0.75, "from": 24.0, "high": 26.0, "notice": 150.0, "see": [80, 16, 32], "rate": {"Attack": 1.5}, "worm": true, "strikes": WORM},
+	9: {"pace": 0.75, "from": 24.0, "high": 26.0, "notice": 150.0, "see": [80, 16, 32], "rate": {"Attack": 1.5}, "worm": true, "strikes": WORM},
+	23: {"pace": 0.75, "from": 26.0, "high": 30.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.6}, "strikes": NINJA},
+	24: {"pace": 0.75, "from": 26.0, "high": 30.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.6}, "strikes": NINJA_RED},
+	25: {"pace": 0.75, "from": 26.0, "high": 30.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.6}, "strikes": NINJA_LAST},
+	26: {"pace": 0.75, "from": 30.0, "high": 32.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.65}, "strikes": LIZARD},
+	27: {"pace": 0.75, "from": 30.0, "high": 32.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.65}, "strikes": LIZARD_SECOND},
+	28: {"pace": 0.75, "from": 30.0, "high": 32.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.65}, "strikes": LIZARD_BLUE},
 	29: {"pace": 0.75, "from": 32.0, "high": 34.0, "notice": 220.0, "see": [96.0, 16.0, 48.0], "rate": {"Attack": 1.7}, "strikes": KNIGHT},
 	30: {"pace": 0.75, "from": 32.0, "high": 34.0, "notice": 220.0, "see": [96.0, 16.0, 48.0], "rate": {"Attack": 1.7}, "strikes": WHITE_KNIGHT},
-	31: {"pace": 0.75, "from": 32.0, "high": 34.0, "notice": 220.0, "see": [96.0, 16.0, 48.0], "rate": {"Attack": 1.7}, "strikes": WHITE_KNIGHT},      # golden (722)
+	31: {"pace": 0.75, "from": 32.0, "high": 34.0, "notice": 220.0, "see": [96.0, 16.0, 48.0], "rate": {"Attack": 1.7}, "strikes": GOLD_KNIGHT},
+	32: {"pace": 0.75, "from": 20.0, "high": 20.0, "notice": 170.0, "see": [160.0, 160.0, 160.0], "rate": {"Attack": 1.6}, "strikes": GHOST},
 	35: {"pace": 0.75, "from": 25.0, "high": 32.0, "notice": 150.0, "see": [112.0, 48.0, 48.0], "rate": {"Attack": 1.85}, "strikes": MUMMY},
 	36: {"pace": 0.75, "from": 25.0, "high": 32.0, "notice": 260.0, "see": [112.0, 48.0, 48.0], "rate": {"Attack": 1.85}, "strikes": GREEN_MUMMY},
+	37: {"pace": 0.75, "from": 25.0, "high": 32.0, "notice": 260.0, "see": [112.0, 48.0, 48.0], "rate": {"Attack": 1.85}, "strikes": RED_MUMMY},
 	38: {"pace": 0.75, "from": 32.0, "high": 34.0, "notice": 190.0, "see": [96.0, 48.0, 64.0], "mind": "unicorn", "strikes": []},
-	44: {"pace": 0.75, "from": 32.0, "high": 28.0, "notice": 190.0, "see": [128.0, 128.0, 128.0], "strikes": MIMIC},
-	149: {"pace": 0.75, "from": 24.0, "high": 26.0, "notice": 230.0, "see": [96.0, 32.0, 48.0], "rate": {"Attack": 1.45}, "strikes": SPECTRE},
-	7: {"pace": 0.75, "from": 24.0, "high": 26.0, "notice": 150.0, "see": [80.0, 40.0, 40.0], "rate": {"Attack": 1.5}, "worm": true, "strikes": [["Attack", 24.0, 40.0, 20.0, 0.012, ""], ["Attack", 0.0, 25.0, 13.0, 1.0, ""]]},
-	# the woods and the Greenmaze (area ost, 2026-12-26): second kinds of the same families (the AI differs in chances only), lizard, ninja, hooded mage and ghost after EnemyAI_Lizard2, _Ninja1, _Reaper1, _Ghost1
-	56: {"pace": 0.75, "from": 24.0, "high": 28.0, "notice": 130.0, "see": [80.0, 16.0, 32.0], "rate": {"Attack": 1.5}, "strikes": BLACK_MUSHROOM},
-	42: {"pace": 0.75, "from": 30.0, "high": 30.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.5}, "strikes": SKELETON},
-	58: {"pace": 0.75, "from": 38.0, "high": 40.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.9}, "strikes": GIANT},
 	39: {"pace": 0.75, "from": 32.0, "high": 34.0, "notice": 190.0, "see": [96.0, 48.0, 64.0], "mind": "unicorn", "strikes": []},
-	150: {"pace": 0.75, "from": 24.0, "high": 26.0, "notice": 230.0, "see": [96.0, 32.0, 48.0], "rate": {"Attack": 1.45}, "strikes": SPECTRE},
-	27: {"pace": 0.75, "from": 30.0, "high": 32.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.65}, "strikes": LIZARD},
-	23: {"pace": 0.75, "from": 26.0, "high": 30.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.6}, "strikes": NINJA},
+	40: {"pace": 0.75, "from": 32.0, "high": 34.0, "notice": 260.0, "see": [96.0, 48.0, 64.0], "mind": "unicorn", "strikes": []},
+	41: {"pace": 0.75, "from": 30.0, "high": 30.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.5}, "strikes": SKELETON},
+	42: {"pace": 0.75, "from": 30.0, "high": 30.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.5}, "strikes": VIOLET_SKELETON},
+	43: {"pace": 0.75, "from": 30.0, "high": 30.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.5}, "strikes": LAST_SKELETON},
+	44: {"pace": 0.75, "from": 32.0, "high": 28.0, "notice": 190.0, "see": [80, 16, 32], "strikes": MIMIC},
+	45: {"pace": 0.75, "from": 32.0, "high": 28.0, "notice": 190.0, "see": [80, 16, 32], "strikes": BROWN_MIMIC},
+	46: {"pace": 0.75, "from": 32.0, "high": 28.0, "notice": 190.0, "see": [80, 16, 32], "strikes": BLUE_MIMIC},
+	54: {"pace": 0.75, "from": 24.0, "high": 28.0, "notice": 130.0, "see": [80, 16, 32], "rate": {"Attack": 1.5}, "strikes": MUSHROOM},
+	55: {"pace": 0.75, "from": 24.0, "high": 28.0, "notice": 130.0, "see": [80, 16, 32], "rate": {"Attack": 1.5}, "strikes": RED_MUSHROOM},
+	56: {"pace": 0.75, "from": 24.0, "high": 28.0, "notice": 130.0, "see": [80, 16, 32], "rate": {"Attack": 1.5}, "strikes": BLACK_MUSHROOM},
+	57: {"pace": 0.75, "from": 38.0, "high": 40.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.9}, "strikes": GIANT},
+	58: {"pace": 0.75, "from": 38.0, "high": 40.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.9}, "strikes": SECOND_GIANT},
+	59: {"pace": 0.75, "from": 38.0, "high": 40.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.9}, "strikes": BLACK_GIANT},
+	133: {"pace": 0.75, "from": 38.0, "high": 40.0, "notice": 170.0, "see": [96.0, 48.0, 64.0], "rate": {"Attack": 1.9}, "strikes": ZAK_MOVES},
 	136: {"pace": 0.75, "from": 26.0, "high": 32.0, "notice": 260.0, "see": [256.0, 256.0, 256.0], "rate": {"Attack": 1.5}, "strikes": MAGE},
 	137: {"pace": 0.75, "from": 26.0, "high": 32.0, "notice": 260.0, "see": [256.0, 256.0, 256.0], "rate": {"Attack": 1.5}, "strikes": MAGE},
-	32: {"pace": 0.75, "from": 20.0, "high": 20.0, "notice": 170.0, "see": [160.0, 160.0, 160.0], "rate": {"Attack": 1.6}, "strikes": GHOST},
+	138: {"pace": 0.75, "from": 26.0, "high": 32.0, "notice": 260.0, "see": [256.0, 256.0, 256.0], "rate": {"Attack": 1.5}, "strikes": MAGE},
 	143: {"pace": 0.0, "from": 0.0, "high": 12.0, "notice": 0.0, "see": [0.0, 0.0, 0.0], "strikes": []},
 	144: {"pace": 0.0, "from": 0.0, "high": 12.0, "notice": 0.0, "see": [0.0, 0.0, 0.0], "strikes": []},
-	145: {"pace": 0.0, "from": 0.0, "high": 12.0, "notice": 0.0, "see": [0.0, 0.0, 0.0], "strikes": []}}      # the heaps of bones the ghosts come out of (_fill_nests)
-const BLACK_MUSHROOM := [["Spore", 0.0, 32.0, 32.0, 0.037, ""], ["Attack", 48.0, 56.0, 16.0, 0.012, "leap"], ["Attack", 0.0, 25.0, 12.0, 1.0, ""]]
-const LIZARD := [["Attack", 48.0, 80.0, 16.0, 0.018, "leap"], ["Attack", 48.0, 64.0, 16.0, 0.025, "step"], ["Attack", 0.0, 32.0, 14.0, 1.0, [["", 0.5], ["hop", 1.0]]]]
-const NINJA := [["Attack", 56.0, 64.0, 32.0, 0.037, "leap"], ["Flee", 48.0, 56.0, 32.0, 0.012, ""], ["Attack", 0.0, 27.0, 14.0, 1.0, [["step", 0.4], ["", 1.0]]]]
-const MAGE := [["Vanish", -100.0, 256.0, 128.0, 0.012, ""], ["Cast", 40.0, 112.0, 16.0, 0.03, ""], ["Attack", 0.0, 26.0, 12.0, 0.8, ""]]
+	145: {"pace": 0.0, "from": 0.0, "high": 12.0, "notice": 0.0, "see": [0.0, 0.0, 0.0], "strikes": []},
+	149: {"pace": 0.75, "from": 24.0, "high": 26.0, "notice": 230.0, "see": [96.0, 32.0, 48.0], "rate": {"Attack": 1.45}, "strikes": SPECTRE},
+	150: {"pace": 0.75, "from": 24.0, "high": 26.0, "notice": 230.0, "see": [96.0, 32.0, 48.0], "rate": {"Attack": 1.45}, "strikes": SECOND_SPECTRE},
+	151: {"pace": 0.75, "from": 24.0, "high": 26.0, "notice": 230.0, "see": [96.0, 32.0, 48.0], "rate": {"Attack": 1.45}, "strikes": LAST_SPECTRE}}
+
+# In priority order: action, near/far along the facing axis, half width, probability
+# per decision and motion (or cumulative alternatives). Inclusive random comparisons
+# include zero, e.g. 0..18 out of 1000. A normal close attack uses a strict threshold.
+const MUMMY := [["Pause",64,80,16,0.019,""], ["Flee",48,72,16,0.013,""], ["Unwind",40,56,16,0.021,""], ["Attack",0,24,8,1,[["",0.8],["!Grab",1]]]]
+const GREEN_MUMMY := [["Pause",64,80,16,0.019,""], ["Rush",56,72,16,0.026,""], ["Unwind",40,56,16,0.031,""], ["Attack",0,24,8,1,[["",0.6],["!Grab",1]]]]
+const RED_MUMMY := [["Pause",64,80,16,0.019,""], ["Pause",64,80,16,0.032,"rush"], ["Rush",56,72,16,0.019,""], ["Attack",0,24,8,1,[["",0.4],["!Grab",1]]]]
+const MIMIC := [["Pounce",-32,32,32,0.401,""]]
+const BROWN_MIMIC := [["Pounce",0,80,32,0.041,""]]
+const BLUE_MIMIC := [["Pounce",0,80,32,0.081,""]]
+
+const KNIGHT := [["Pause",64,72,16,0.038,""], ["Flee",48,56,8,0.026,""], ["Block",0,40,16,0.151,""], ["Attack",0,32,8,1,[["hop",0.3],["",1]]]]
+const WHITE_KNIGHT := [["Pause",64,72,16,0.026,""], ["Attack",24,48,8,0.026,"leap"], ["Block",0,48,16,0.151,""], ["Attack",0,32,8,1,[["hop",0.2],["",1]]]]
+const GOLD_KNIGHT := [["Attack",48,64,16,0.019,"leap"], ["Block",32,56,8,0.019,"leap"], ["Attack",0,48,16,0.076,"step"], ["Attack",0,40,8,1,[["hop",0.1],["",1]]]]
+const SKELETON := [["Rush",96,144,16,0.037,""], ["Attack",48,64,16,0.037,"leap"], ["Lunge",40,72,8,0.037,""], ["Attack",0,32,8,1,[["",0.6],["hop",1]]]]
+const VIOLET_SKELETON := [["Rush",80,112,16,0.063,"jump"], ["Block",0,80,16,0.061,""], ["Lunge",32,48,8,0.019,""], ["Attack",0,40,8,1,[["leap",0.4],["step",1]]]]
+const LAST_SKELETON := [["Rush",80,112,16,0.087,"long"], ["Block",0,80,16,0.126,""], ["Lunge",32,48,8,0.044,""], ["Attack",0,40,8,1,[["leap",0.5],["step",1]]]]
+
+const GIANT := [["Pause",72,80,32,0.026,""], ["Leap",64,88,32,0.009,""], ["Attack",32,56,16,0.005,"step"], ["Attack",0,40,16,1,[["",0.7],["slow",1]]]]
+const SECOND_GIANT := [["Rush",72,96,32,0.009,""], ["Leap",64,88,32,0.013,""], ["Attack",0,56,16,0.004,"step"], ["Attack",0,40,16,1,[["",0.4],["slow",1]]]]
+const BLACK_GIANT := [["Rush",64,88,16,0.009,"long"], ["Leap",56,72,16,0.019,""], ["Attack",0,56,16,0.006,"step"], ["Attack",0,40,16,1,[["",0.5],["slow",1]]]]
+const ZAK_MOVES := [["Leap",64,88,32,0.008,""], ["Attack",32,56,16,0.004,"step"], ["Attack",0,32,8,1,[["",0.7],["slow",1]]]]
+const LIZARD := [["Pause",64,72,16,0.013,""], ["Leap",56,80,16,0.026,""], ["Attack",48,64,16,0.019,"step"], ["Attack",0,32,16,1,[["",0.6],["long",1]]]]
+const LIZARD_SECOND := [["Pause",64,72,16,0.007,""], ["Rush",48,80,16,0.019,""], ["Attack",48,64,16,0.026,"leap"], ["Attack",0,32,16,1,[["",0.5],["step",1]]]]
+const LIZARD_BLUE := [["Rush",48,80,40,0.051,"fast"], ["Attack",48,64,40,0.032,"leap"], ["Attack",48,64,16,0.032,"step"], ["Attack",0,32,16,1,[["",0.4],["step",1]]]]
+const NINJA := [["Feint",56,64,32,0.038,""], ["Flee",48,56,56,0.013,""], ["Attack",-48,48,48,0.019,"leap"], ["Attack",0,22,16,1,[["step",0.4],["",1]]]]
+const NINJA_RED := [["Feint",56,64,32,0.038,""], ["Flee",48,56,56,0.013,""], ["Vanish",-56,56,56,0.013,"flank"], ["Attack",-48,48,48,1,[["leap",0.5],["step",1]]]]
+const NINJA_LAST := [["Feint",56,64,32,0.026,""], ["Vanish",48,56,56,0.019,"behind"], ["Vanish",48,56,56,0.019,"front"], ["Attack",-48,48,48,1,[["leap",0.7],["step",1]]]]
+
+const WORM := [["Attack",0,24,8,1,""]]
+const MUSHROOM := [["Pause",48,56,16,0.026,""], ["Spore",24,32,16,0.051,""], ["Attack",0,24,8,1,[["",0.5],["step",1]]]]
+const RED_MUSHROOM := [["Pause",48,56,16,0.013,""], ["Spore",24,32,16,0.063,""], ["Attack",0,24,8,1,[["",0.6],["step",1]]]]
+const BLACK_MUSHROOM := [["Pause",48,56,16,0.013,""], ["Spore",24,32,16,0.088,""], ["Attack",0,24,8,1,[["",0.7],["step",1]]]]
+const MAGE := [["Cast",72,96,16,1,""]]
+const SPECTRE := [["Vanish",-48,112,32,0.009,""], ["Cast",-72,96,16,0.013,""], ["Attack",0,24,8,0.8,""]]
+const SECOND_SPECTRE := [["Vanish",-48,112,32,0.019,""], ["Cast",-72,96,16,0.017,""], ["Attack",0,24,8,0.8,""]]
+const LAST_SPECTRE := [["Vanish",-48,112,32,0.033,""], ["Cast",-72,96,16,0.026,""], ["Attack",0,24,8,0.8,""]]
 const GHOST := [["Attack", 0.0, 22.0, 11.0, 1.0, ""]]
-const MUSHROOM := [["Spore", 24.0, 32.0, 16.0, 0.05, ""], ["Attack", 0.0, 25.0, 12.0, 1.0, ""]]
-const SKELETON := [["Rush", 96.0, 144.0, 16.0, 0.037, ""], ["Attack", 48.0, 64.0, 16.0, 0.037, "leap"], ["Lunge", 40.0, 72.0, 11.0, 0.037, ""], ["Attack", 0.0, 32.0, 12.0, 1.0, [["", 0.6], ["hop", 1.0]]]]
-const KNIGHT := [["Block", 0.0, 42.0, 20.0, 0.15, ""], ["Flee", 48.0, 56.0, 8.0, 0.025, ""], ["Attack", 0.0, 34.0, 12.0, 1.0, [["hop", 0.3], ["", 1.0]]]]
-const WHITE_KNIGHT := [["Block", 0.0, 48.0, 20.0, 0.15, ""], ["Attack", 24.0, 48.0, 10.0, 0.025, "leap"], ["Attack", 0.0, 34.0, 12.0, 1.0, [["hop", 0.2], ["", 1.0]]]]
-const MUMMY := [["Unwind", 40.0, 56.0, 16.0, 0.02, ""], ["Flee", 48.0, 72.0, 16.0, 0.012, ""], ["Attack", 0.0, 27.0, 12.0, 1.0, [["", 0.8], ["!Grab", 1.0]]]]
-const GREEN_MUMMY := [["Unwind", 40.0, 56.0, 16.0, 0.03, ""], ["Rush", 56.0, 72.0, 16.0, 0.025, ""], ["Attack", 0.0, 27.0, 12.0, 1.0, [["", 0.6], ["!Grab", 1.0]]]]
-const GIANT := [["Leap", 64.0, 88.0, 32.0, 0.008, ""], ["Attack", 32.0, 56.0, 16.0, 0.004, "step"], ["Attack", 0.0, 40.0, 16.0, 1.0, [["", 0.7], ["slow", 1.0]]]]
-const MIMIC := [["Pounce", -36.0, 36.0, 36.0, 0.4, ""]]
-const SPECTRE := [["Vanish", -48.0, 112.0, 32.0, 0.008, ""], ["Cast", 28.0, 96.0, 16.0, 0.012, ""], ["Attack", 0.0, 26.0, 12.0, 0.8, ""]]
 const Spores := preload("res://spores.gd")
 const Minds := preload("res://minds.gd")
 var told := false
@@ -1479,7 +1516,6 @@ func _update_npcs() -> void:
 	_move_gate()
 
 # ---- enemies -----------------------------------------------------------------------------------------------------------
-const AS := {133: 57, 8: 7, 9: 7, 56: 54, 58: 57, 59: 57, 39: 38, 40: 38, 150: 149, 151: 149}      # the other colours of a kind fight as it does, their values come with the room
 func _spawn_foes(base: String) -> void:
 	_add_people(base)
 	if OS.get_environment("LANDSTALKER_GODOT_EMPTY") != "":
@@ -1522,7 +1558,7 @@ func _new_other(base: String, e: Array, at: Vector3) -> void:
 	var x: Dictionary = n.get_meta("extras", {})
 	for k in n.find_children("*", "Node", true, false):
 		if k.has_meta("extras"): x = x.merged(k.get_meta("extras"))
-	var look: Dictionary = OTHER.get(int(e[1]), OTHER[AS.get(int(e[1]), 54)])
+	var look: Dictionary = OTHER.get(int(e[1]), OTHER[54])
 	var d := {"node": n, "ap": ap, "cloud": cloud, "long": long, "look": look, "hit_at": float(x.get("hit_at", 0.5)) * 60.0, "stats": [int(e[6]), int(e[7]), int(e[8])], "type": int(e[1]), "kind": "foe", "mode": "foe",
 		"talk": -1, "talking": false, "height": look.high, "pos": at, "prev": at, "home": at, "face": 0.0, "health": 0, "act": "", "f": 0.0, "wait": 0, "dir": Vector2.ZERO, "push": Vector2.ZERO, "struck": -1, "since": 999, "tired": 0,
 		"walk_f": 0.0, "chase": false, "fall_at": -1, "stride": float(x.get("ground_units_per_second", 25.0)) / 60.0}
@@ -1553,7 +1589,9 @@ func _doze(d: Dictionary, to: Vector2) -> bool:      # true = that is all it doe
 		"Asleep":
 			if d.get("calm", false): return true
 			var again: bool = d.wait > 0
-			if leaving == "" and walk_left == 0 and absf(pos.z - d.floor) < 40.0 and (to.length() < 80.0 if not again else to.length() < 56.0 and d.f > 40.0 and dice.randf() < 0.05):
+			var range_back := 56 if d.type == 54 else 32
+			var wake: bool = maxf(absf(to.x), absf(to.y)) <= range_back and dice.randi_range(0, 999) < [26, 19, 38][d.type - 54] if again else _awake(d, to, 80, 16, 32)
+			if leaving == "" and walk_left == 0 and absf(pos.z - d.floor) < 40.0 and wake:
 				_act(d, "Wakes")
 			return true
 		"Wakes":
@@ -1568,7 +1606,9 @@ func _doze(d: Dictionary, to: Vector2) -> bool:      # true = that is all it doe
 				d.wait = 1
 			return true
 		"Stand", "Walk":
-			if to.length() > 56.0 and to.length() < 72.0 and d.f > 30.0 and dice.randf() < 0.012:
+			var far := maxf(absf(to.x), absf(to.y))
+			var sleep_here := far > 56 and far <= 64 if d.type == 54 else far <= 32
+			if d.chase and safe == 0 and sleep_here and dice.randi_range(0, 999) < [26, 19, 38][d.type - 54]:
 				_act(d, "Dozes")
 				return true
 	return false
@@ -1621,6 +1661,7 @@ func _act(d: Dictionary, what: String) -> void:
 	d.act = what
 	d.f = 0.0
 	if what == "Attack": _prepare_blow(d)
+	if what == "Stand" and d.type in [136, 137, 138]: d.mage_tick = 0
 	elif what == "Lunge":
 		d.rush_ticks = (16 if d.look.get("mind", "") == "unicorn" else 15) if _direct() else 0
 	if what == "Stand":
@@ -1736,7 +1777,10 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 	d.pos.z -= d.floor + d.get("lag", 0.0)
 	d.rel = d.floor
 	var far: bool = to.length() > 420.0 and d.act in ["Stand", "Walk", "Under"]      # out of sight: rests, costs nothing
-	if not far and absf(pos.z - d.floor) > (6.0 if grounded else 40.0) and to.length() < 200.0:
+	# A stair waypoint is a direction for walking, never a target for a grip.
+	var above: float = pos.z - d.floor
+	var close_mummy: bool = d.type in [35, 36, 37] and above >= 0.0 and above <= 33.0 and to.length() <= 26.0
+	if not far and not close_mummy and not d.act in ["Grab", "Pounce", "OnHead"] and absf(pos.z - d.floor) > (6.0 if grounded else 40.0) and to.length() < 200.0:
 		to = _by_steps(d, to)             # Nigel is higher or lower: over the steps, if there is a way
 	if far:
 		pass
@@ -1883,7 +1927,7 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 			var finish := float(window.y) if window.y > 0 else float(d.long.Attack) / rate
 			var air_time := minf(LEAP_LONG, finish) if window.y > 0 else LEAP_LONG
 			if d.f == maxf(1.0, at - 7.0) and not d.get("with", "") in ["hop", "leap"]: _play("sword")      # the swing of the weapon; not Nigel's sound of landing (user 2026-12-26: cyclops with their clubs)
-			if d.f < at * 0.65:
+			if not _direct() and d.f < at * 0.65:
 				d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.16 * rate)
 			if d.get("with", "") in ["hop", "leap"]:      # the sabre comes down out of a jump, without Nigel's sound of jumping (user 2026-12-26)
 				var u := clampf((d.f + 2.0) / air_time, 0.0, 1.0)
@@ -1915,19 +1959,27 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 					_act(d, "Stand")
 					d.wait = 0
 			else:
-				if d.f < 6.0: d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.3)
+				if not _direct() and d.f < 6.0: d.face = lerp_angle(d.face, atan2(to.x, to.y), 0.3)
 				if d.f == 7.0: _play("sword")
 				if d.f > 6.0 and d.f <= 26.0 and d.get("with", "") != "still": _slide(d, Vector2(sin(d.face), cos(d.face)) * LUNGE_PACE)
 				if d.f >= 10.0 and d.f <= 28.0: _strikes_him(d)
 				if d.f >= d.long.Lunge:
 					_act(d, "Stand")
 					d.wait = dice.randi_range(34, 60) if d.look.get("mind", "") == "unicorn" else dice.randi_range(10, 26)
-		"Rush":                               # state $20: 24 passes straight at him, twice as fast
-			var free := _slide(d, d.dir * d.look.pace * 2.0)
-			d.walk_f += d.look.pace * 2.0 / float(d.get("stride", 0.42))
-			if not free or d.f >= 24.0 / TIME or to.length() < 30.0:
+		"Rush":
+			var duration := 40 if d["with"] in ["jump", "long"] else 28 if d["with"] == "fast" else 24
+			var speed: float = 2.0 if _direct() else d.look.pace * 2.0
+			if d["with"] == "jump" and d.f > 16:
+				var u: float = (d.f - 16.0) / 24.0
+				d.air = true
+				d.pos.z = LEAP_HIGH * 4.0 * u * (1.0 - u)
+			var free := _slide(d, d.dir * speed)
+			d.walk_f += speed / float(d.get("stride", 0.42))
+			if (d.type == 42 and d.f > 28) or (d.type == 43 and d.f > 16) or (d.type == 28 and d.f > 20):
+				_strikes_him(d)
+			if d.f >= duration or (not free and not d.get("air", false)):
 				_act(d, "Stand")
-				d.wait = 1
+				d.wait = 0
 		"Spore":                              # state $22 of the mushrooms: harm all round it
 			if d.f == SPORES_AT:
 				if not d.has("spores"):
@@ -1956,8 +2008,10 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 				d.chase = true
 				way = to.normalized()
 				var a := _ahead(d, to)
-				var far := to.length()
-				if safe == 0 and absf(pos.z - d.floor) < 24.0 and (far < 24.0 or dice.randf() < (0.031 if far < 56.0 and far > 40.0 else 0.012 if far < 40.0 else 0.0) * TIME) and a.x > 0.0:
+				var far := maxf(absf(to.x), absf(to.y))
+				var chance: int = [32, 44, 51][d.type - 7] if far > 40 and far <= 56 else [13, 32, 38][d.type - 7] if far > 24 and far <= 40 else 0
+				var close := a.x >= 0 and a.x <= 24 and a.y <= 8
+				if safe == 0 and absf(pos.z - d.floor) < 24.0 and (close or chance > 0 and dice.randi_range(0, 999) < chance):
 					_act(d, "Come_Up")
 					if testing: print("foe %d: Come_Up at %.0f" % [d.type, far])
 					_earth(d).burst(_at(d.pos.x, d.pos.y, d.floor), dice)
@@ -2040,13 +2094,22 @@ func _strikes_him(d: Dictionary) -> void:      # one harm for one move, also whe
 
 var only_move := OS.get_environment("LANDSTALKER_GODOT_MOVE")      # test aid: this move (Unwind, Cast, Vanish, Lunge ..) is made whenever the distance allows it, without dice
 func _begin(d: Dictionary, to: Vector2) -> bool:      # one of its moves, if one fits the distance and the dice say so
-	if safe > 0 or absf(pos.z - d.floor) > (10.0 if grounded else 34.0): return false
+	if safe > 0: return false
+	var dz: float = pos.z - d.floor
+	if d.type in [35, 36, 37]:
+		if dz < 0 or dz > 33: return false
+	elif absf(dz) > (10.0 if grounded else 34.0): return false
 	var a := _ahead(d, to)
+	if d.look.get("mind", "") == "unicorn": return Minds.unicorn(self, d, to)
+	if d.type in [136, 137, 138]: return Minds.mage(self, d, a)
 	for m in d.look.strikes:
-		if not d.long.has(m[0]) and not m[0] in Minds.OWN or _striking() >= AT_ONCE and not m[0] in Minds.FREE or a.x < m[1] or a.x > m[2] or a.y > m[3]: continue
-		if d.type == 133 and m[0] == "Attack" and m[1] == 0.0 and (a.x > 32.0 or a.y > 8.0): continue  # Zak shares giant moves but has a shorter sword
-		if m[4] < 1.0 and m[0] != only_move and dice.randf() >= m[4] * TIME: continue
+		if a.x < m[1] or a.x > m[2] or a.y > m[3]: continue
+		if not d.long.has(m[0]) and not m[0] in Minds.OWN: continue
+		if not _direct() and not m[0] in Minds.FREE and _striking() >= AT_ONCE: continue
+		if d.type == 23 and m[1] == -48 and maxf(absf(a.x), a.y) <= 40: continue
+		if d.type == 24 and m[1] == -56 and maxf(absf(a.x), a.y) <= 48: continue
 		if m[0] in Minds.OWN and not Minds.can(self, d, m[0]): continue
+		if m[4] < 1 and m[0] != only_move and dice.randf() >= m[4]: continue
 		var what: String = m[0]
 		d["with"] = ""
 		if m[5] is Array:
@@ -2058,12 +2121,13 @@ func _begin(d: Dictionary, to: Vector2) -> bool:      # one of its moves, if one
 			if d["with"].begins_with("!"): what = d["with"].substr(1)
 		else: d["with"] = m[5]
 		if what == "Flee":
-			d.flee = roundi(32.0 / TIME)
+			d.flee = 32 if _direct() else roundi(32.0 / TIME)
 			_act(d, "Walk")
 			return true
-		if what in ["Rush", "Leap"] or d["with"] == "leap":
-			d.dir = to.normalized()
-			d.face = atan2(to.x, to.y)
+		_commit_face(d)
+		if what in ["Rush", "Leap", "Pause", "Pounce"] or d["with"] == "leap":
+			d.dir = Vector2(sin(d.face), cos(d.face)) if _direct() else to.normalized()
+			if not _direct(): d.face = atan2(to.x, to.y)
 		_act(d, what)
 		if testing: print("pass %d foe %d: %s %s from %.0f" % [pass_no, d.type, what, d["with"], to.length()])
 		return true
@@ -2098,7 +2162,8 @@ func _as_there(d: Dictionary, to: Vector2) -> bool:      # standing and walking 
 		Minds.guards(self, d, to)             # out of breath, but not blind
 		return true
 	d.flee = maxi(0, int(d.get("flee", 0)) - 1)
-	if d.flee == 0 and (d.look.get("mind", "") == "unicorn" and Minds.unicorn(self, d, to) or _begin(d, to)): return true
+	if d.flee == 0 and _begin(d, to): return true
+	if d.type in [136, 137, 138]: return true
 	var far := to.length()
 	if d.flee > 0:                            # turns its back on him and runs a little way off
 		d.dir = d.dir.lerp(-to.normalized(), 0.2).normalized()
@@ -2106,13 +2171,17 @@ func _as_there(d: Dictionary, to: Vector2) -> bool:      # standing and walking 
 		if _slide(d, d.dir * d.look.pace): d.walk_f += d.look.pace / float(d.get("stride", 0.42))
 		else: d.flee = 0
 		return true
-	if worm and far > 40.0 and dice.randf() < (0.031 if far < 56.0 else 0.02) * TIME:
+	var span := maxf(absf(to.x), absf(to.y))
+	if worm and span > 40 and span <= 56 and dice.randi_range(0, 999) < (38 if d.type == 9 else 32):
 		_act(d, "Go_Down")
 		return true
-	if far > 21.0:
-		d.dir = d.dir.lerp(to.normalized(), 0.14).normalized()
+	# Close the lateral gap too. Stopping at a radius of 21 can strand an
+	# attacker diagonally outside its eight-unit lane forever.
+	if far > 21.0 or _direct() and _ahead(d, to).y > 8.0:
+		var aim := _approach(d, to)
+		d.dir = aim if _direct() and far <= 32 else d.dir.lerp(aim, 0.14).normalized()
 		if d.act == "Stand" and not worm:
-			d.dir = to.normalized()
+			d.dir = aim
 			_act(d, "Walk")
 			d.wait = 0
 		if _slide(d, d.dir * d.look.pace): d.walk_f += d.look.pace / float(d.get("stride", 0.42))
@@ -2140,12 +2209,13 @@ func _show_foe(d: Dictionary, now: float) -> void:
 		f = _attack_frame(d.window, now, d.hit_at, d.long.Attack - 0.5)
 	elif clip == "Lunge" and d.act == "Lunge" and d.rush_ticks > 0:
 		f = remap(now, 0.0, d.rush_ticks, 6.0, d.long.Lunge - 0.5)
+	if d.act == "Cast" and clip == "Cast" and _direct(): f = minf(now * 60.0 / 45.0, d.long.Cast - 0.5)
 	var own := Minds.frame(d.act, now)
 	if own >= 0.0: f = minf(own, d.long[clip] - 0.5)
 	d.ap.play(clip)
 	d.ap.seek(f / 60.0, true)
 
-func _parried(d: Dictionary) -> bool: return d.kind == "foe" and d.act == "Block" and d.f >= 2.0
+func _parried(d: Dictionary) -> bool: return d.kind == "foe" and d.act == "Block" and d.f >= 1.0
 
 func _draw_foe(d: Dictionary, p: Vector3) -> void:
 	if d.kind == "slime":
