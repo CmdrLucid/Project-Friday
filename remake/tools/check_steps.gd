@@ -33,10 +33,26 @@ func check_step(a: Vector2i, b: Vector2i, z: float) -> void:
 		failed += 1
 	tested += 1
 
+# The approach in Ryuma used to sink into the bank at (22,41),
+# making a second step that was not there in collision.
+func check_approach(land) -> void:
+	var mask := Image.create_empty(int(land.info.w) / 4, int(land.info.h) / 4, false, Image.FORMAT_R8)
+	var surface: Image = land._terrace_surface(mask)
+	var r: Array = land.info.rooms["610"]
+	var base := (Vector2i(r[0], r[1]) - Vector2i(land.info.x, land.info.y)) / 4
+	for y in range(40 * 4, 42 * 4):
+		for x in range(18 * 4, 24 * 4):
+			var top := 32.0 if x < 20 * 4 else 16.0
+			if absf(surface.get_pixelv(base + Vector2i(x, y)).r - float(r[2]) - top) > 0.1:
+				printerr("Broken approach in Ryuma at ", x, ",", y)
+				failed += 1
+				return
+
 func _initialize() -> void:
 	game = load("res://route.gd").new()
 	game.assets_base = preload("res://where.gd").assets()
 	game.scape = Land.of(610, game.assets_base)
+	check_approach(game.scape)
 	game.journey = {"flags":{"0.0":true, "2.4":true}}
 	var steps = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/jump_steps.json"))
 	for key in steps:

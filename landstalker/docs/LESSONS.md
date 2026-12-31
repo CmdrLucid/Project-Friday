@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-101
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1237
-  - 937 entries, newest at the END; the last 12: 1221 (2026-12-30, remake) Enemies that share one sta...; 1222 (2026-12-30, remake) A surface name with 'dark'...; 1223 (2026-12-31, remake) A wood that is thinned by...; 1224 (2026-12-31, remake) data/plants.json knows onl...; 1226 (2026-12-31, remake) Compare the decision area,...; 1228 (2026-12-31, remake) Outdoor path paint also gu...; 1230 (2026-12-31, remake) landscape.gd uses the heig...; 1231 (2026-12-31, remake) A plant of ours that nobod...; 1232 (2026-12-31, remake) Fir or bush: measure the l...; 1233 (2026-12-31, remake) A rule that spreads a kind...; 1234 (2026-12-31, remake) The walk map of a room can...; 1236 (2026-12-31, remake) Outdoor jump steps need bo...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 102-1239
+  - 938 entries, newest at the END; the last 12: 1222 (2026-12-30, remake) A surface name with 'dark'...; 1223 (2026-12-31, remake) A wood that is thinned by...; 1224 (2026-12-31, remake) data/plants.json knows onl...; 1226 (2026-12-31, remake) Compare the decision area,...; 1228 (2026-12-31, remake) Outdoor path paint also gu...; 1230 (2026-12-31, remake) landscape.gd uses the heig...; 1231 (2026-12-31, remake) A plant of ours that nobod...; 1232 (2026-12-31, remake) Fir or bush: measure the l...; 1233 (2026-12-31, remake) A rule that spreads a kind...; 1234 (2026-12-31, remake) The walk map of a room can...; 1236 (2026-12-31, remake) Outdoor jump steps need bo...; 1238 (2026-12-31, remake, user picture) A sharp step...
 
 <!-- /TOC -->
 
@@ -1234,3 +1234,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-31, remake) The walk map of a room can have holes (567 571): code that walks over its cells never sees what stands there.
 
 - (2026-12-31, remake) Outdoor jump steps need both the original height and hard collision. Even an already square grass stair is walkable with BANK and soft cells. The adjacent row of a dirt ramp can be lower than its own floor in the walk overrides. Restore it too.
+
+- (2026-12-31, remake, user picture) A sharp step beside a rounded bank needs a level approach across the full width. Look for an extra corner rising out of the dirt where the two meet. Check from the normal play camera. Ryuma 610 at 22,41 was a fixed walking cell with a sunken visible top.

@@ -64,8 +64,19 @@ def jump_steps(n):
             if floor.get(q) == h + 1:
                 steps.update(((x, y), q))
     rim = {(x+i, y+j) for x, y in steps for i in (-1, 0, 1) for j in (-1, 0, 1)}
-    return [[x, y, floor[x, y]*16] for x, y in sorted(steps)] + [
+    jumps = [[x, y, floor[x, y]*16] for x, y in sorted(steps)] + [
         [x, y, floor[x, y]*16, 1] for x, y in sorted((rim & floor.keys()) - steps)]
+    # Continue flat path tops beyond the ramp. Stopping at the last soft
+    # cell left a square lip above the next hard cell in Ryuma (22,41).
+    dirt = {(x, y) for x, y, kind, _ in room["ground"] if kind == "d"} & floor.keys()
+    approach = {(x, y) for x, y in steps & dirt
+                if any((x+i, y+j) in dirt and abs(floor[x+i, y+j] - floor[x, y]) == 1
+                       for i, j in SIDES)}
+    for _ in range(3):
+        approach |= {(x+dx, y+dy) for x, y in approach for dx, dy in SIDES
+                     if (x+dx, y+dy) in dirt and floor[x+dx, y+dy] == floor[x, y]}
+    props = {(int(x//16), int(y//16)) for _, x, y, *_ in room["items"]}
+    return jumps, [[x, y, floor[x, y]*16, 1] for x, y in sorted(approach - steps - props)]
 
 
 def write(path, rooms):
@@ -77,7 +88,13 @@ def write(path, rooms):
 if __name__ == "__main__":
     skip = land.PLANTED | land.CLEAR | land.DAM | land.TOWN | land.GARDEN | land.PIERS | land.SWAMP
     rooms = {n: rows for n in sorted(set(land.LANDS["insel"]["sea"]) - skip) if (rows := terraces(n))}
-    write(OUT, rooms)
-    jumps = {n: rows for n in sorted(set(land.LANDS["insel"]["sea"]) - land.PLANTED - land.GARDEN)
-             if (rows := jump_steps(n))}
+    jumps = {}
+    for n in sorted(set(land.LANDS["insel"]["sea"]) - land.PLANTED - land.GARDEN):
+        rows, approach = jump_steps(n)
+        if rows:
+            jumps[n] = rows
+        if approach:
+            existing = {(x, y) for x, y, _ in rooms.get(n, [])}
+            rooms.setdefault(n, []).extend(row for row in approach if tuple(row[:2]) not in existing)
+    write(OUT, dict(sorted(rooms.items())))
     write(OUT.with_name("jump_steps.json"), jumps)

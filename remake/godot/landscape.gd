@@ -680,7 +680,16 @@ func _terrace_surface(mask: Image) -> Image:
 			# Skip a changed floor, a slope or a recess in the loaded island.
 			var middle := heights.get_pixelv(at + Vector2i(1, 1)).r + heights.get_pixelv(at + Vector2i(2, 1)).r
 			middle += heights.get_pixelv(at + Vector2i(1, 2)).r + heights.get_pixelv(at + Vector2i(2, 2)).r
-			if absf(middle * 0.25 - top) > 3.0: continue
+			if edge.size() > 3:
+				# Finish the flat path across the join with the rounded bank.
+				# Do not fill a deep recess or cut into a higher wall.
+				var fits := true
+				for j in 4:
+					for i in 4:
+						var delta := heights.get_pixel(at.x + i, at.y + j).r - top
+						if delta < -12.0 or delta > 4.0: fits = false
+				if not fits: continue
+			elif absf(middle * 0.25 - top) > 3.0: continue
 			surface.fill_rect(Rect2i(at, Vector2i(4, 4)), Color(top, 0, 0))
 			mask.set_pixelv(at / 4, Color.WHITE)
 			count += 1
