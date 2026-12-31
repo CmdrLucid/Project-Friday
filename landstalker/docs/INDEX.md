@@ -25,7 +25,7 @@ Details/evidence for every item below: [DEBUGGING.md](DEBUGGING.md) (chronologic
 ## 1. Status (update this block every session)
 - **2026-12-31 (remake, dev 3063bebe base)** Level approaches to outdoor jumps. Ryuma picture matches the single playable step, tested across the full width.
 - **2026-12-31 (remake, dev 825977e4 base)** Outdoor one-level stairs require jumps. Sharper edges on nearby terraces. 1272 rises checked automatically, robot jumped the four steps of Ryuma. No Greenmaze changes.
-- **2026-12-31 (0a879, remake; pictures + way_check + robot, NOT played): Greenmaze: ways as narrow as drawn in all six rooms with raised ways, more than 300 bushes of ours and missing firs put right after the picture, no floating fir, stone shaft and stone table of 560 (wait for his OK).**
+- **2026-12-31 (0a879, remake; pictures + way_check + robot, NOT played): Greenmaze: ways as narrow as drawn in all six rooms with raised ways, more than 300 bushes of ours and missing firs put right after the picture, no floating fir, stone shaft and stone table of 560 (OK), well of 567 (waits for his OK).**
 - **2026-12-31 (remake, dev bee5a520 base)** Sharper platform edges on the outdoor display mesh, 1881 cells in Godot tests. Greenmaze and movement unchanged. User review open.
 - **2026-12-31 (remake, dev f8734e4a base)** Outdoor dirt paths follow the corners of the joined rooms again. Compared Godot pictures in 438 and 446. Greenmaze excluded. User review pending.
 - **2026-12-31 (0a878, remake, automated)** Enemy attack choices and sight by colour, timed grips and bites. Direct locks the heading on startup and removes the two-attacker cap. Run remake/tools/check_foes.gd after combat changes.

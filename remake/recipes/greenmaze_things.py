@@ -8,6 +8,7 @@ Maze_Shaft     the water at the bottom of the shaft before it (cells 11 .. 13 x 
 Maze_Swamp     the swamp under the platforms of room 566 (cells 22 .. 34 x 27 .. 39); origin = its north west corner on the water.
 Maze_Stack     the stone shaft of room 560 beside Cutter (2026-12-31; measured for the light in proxy_chimney_560.py): shaft of grey bricks 16 x 16, cap of twelve yellow blocks 32 x 32 at 54 .. 62 with an open hole, rungs in it, four twisted vines as posts; origin = its middle on the ground.
 Maze_Stool     the low table beside it (cell 9 35): four of the same blocks 16 x 16, top 16, on legs of vine; origin = middle on the ground.   ONLY=Maze_Stack,Maze_Stool builds these alone.
+Maze_Well      the grey stone well in the wood of room 567 (cell 41 12, user 2026-12-31): ring of ten stones 22 wide, top 16, a bowl under it on four claws, rungs in the dark; its foot goes 18 further down to the floor of the wood, firs hide it; origin = middle, 16 above the floor.
 Maze_Slabs     3 x 3 light slabs (25 .. 27 x 15 .. 17), a low step all round; origin = its north west corner."""
 import math, os, sys
 import numpy as np
@@ -144,7 +145,25 @@ def stool():
     P = Piece("Maze_Stool", 819); r = np.random.default_rng(561); blocks(P, 2, 9.6, 16.0, False, r); s = grey(P, 1); P.box(-3.2, 3.2, -3.2, 3.2, -.5, 9.8, .8, s, "x", 16.0)
     for a, b in ((-1, -1), (1, -1), (-1, 1), (1, 1)): twist(P, lambda u: V3((a * (6.6 - 2.6 * math.sin(math.pi * u * .5) + 2.4 * u * u), b * (6.6 - 2.6 * math.sin(math.pi * u * .5) + 2.4 * u * u), 10.4 - 9.8 * u)), r, .95, .3, False)
     return P
-ONLY = [n for n in os.environ.get("ONLY", "").split(",") if n]; ALL = dict(Maze_Mouth=mouth, Maze_Cave=lambda: mouth("Maze_Cave", 31, 50), Maze_Tunnel=tunnel, Maze_Plaza=plaza, Maze_Slabs=slabs, Maze_Fall=fall, Maze_Shaft=shaft, Maze_Swamp=swamp, Maze_Stack=stack, Maze_Stool=stool)
+def well():
+    P = Piece("Maze_Well", 820); r = np.random.default_rng(567); dk = plain(P, "maze_dark", (9, 8, 8), 1, 0, .04, 801); at = lambda q, a, z: V3((q * math.cos(a), q * math.sin(a), z))
+    def ring(pro, n, s, turn=0.0, gap=.035, jit=.25):      # n stones round the middle; pro = their outline (radius, height), counter-clockwise seen along the ring
+        c = V3((sum(p[0] for p in pro) / len(pro), sum(p[1] for p in pro) / len(pro), 0))
+        for i in range(n):
+            a0, a1 = tau * i / n + turn + gap, tau * (i + 1) / n + turn - gap; dz, dr = r.uniform(-jit, jit, 2); rows = []; uv = []; o = r.uniform(0, 1, 2)
+            for j, (u, k) in enumerate(((0, .86), (.07, 1), (.36, 1), (.64, 1), (.93, 1), (1, .86))):
+                a = a0 + (a1 - a0) * u; q = [at(c.x + (x - c.x) * k + dr, a, c.y + (z - c.y) * k + dz) for x, z in pro]; q.append(q[0].copy()); rows.append(q); uv.append([(o[0] + u * .5, o[1] + m * .16) for m in range(len(q))])
+            m = s(i); P.grid(rows, uv, m); P.face(rows[0][:-1][::-1], uv[0][:-1][::-1], m); P.face(rows[-1][:-1], uv[-1][:-1], m)
+    light = lambda i: grey(P, 2 if i % 3 else 0); mid = lambda i: grey(P, 0 if i % 2 else 1)
+    ring([(7.2, 10.6), (8.0, 10.0), (10.2, 10.0), (11.0, 10.8), (11.0, 15.0), (10.2, 16.0), (8.0, 16.0), (7.2, 15.2)], 10, light, .2)
+    ring([(5.0, 5.6), (6.4, 5.0), (8.2, 5.6), (9.6, 9.6), (8.8, 10.2), (6.4, 10.2)], 8, mid, 0.0)
+    P.lathe((0, 0, 0), [(.02, -18), (6.4, -18), (5.2, -9), (4.8, 2), (5.8, 6), (.02, 6)], grey(P, 1), 16)
+    for up in (True, False): P.grid([[at(q, tau * i / 20, z) for i in range(21)] for q, z in ((7.6, 15.2), (7.0, 6.4), (.05, 6.4))], [[(0, 0)] * 21] * 3, dk, up)
+    for z in (9.0, 11.6, 14.0): P.tube([V3((-3.4, 6.6, z)), V3((-3.4, 4.8, z)), V3((3.4, 4.8, z)), V3((3.4, 6.6, z))], .5, grey(P, 1), 6)
+    for i in range(4):      # claws along the axes of the room, as drawn two of them look to the lens: from under the ring in to the foot
+        a = tau * i / 4; P.tube([at(q, a, z) for q, z in ((9.8, 10.2), (10.0, 8.4), (9.0, 5.4), (7.6, 2.8), (7.6, 1.2), (8.8, .2))], [1.2, 1.9, 2.0, 1.9, 1.8, .7], grey(P, 2), 10, vlen=16)
+    return P
+ONLY = [n for n in os.environ.get("ONLY", "").split(",") if n]; ALL = dict(Maze_Mouth=mouth, Maze_Cave=lambda: mouth("Maze_Cave", 31, 50), Maze_Tunnel=tunnel, Maze_Plaza=plaza, Maze_Slabs=slabs, Maze_Fall=fall, Maze_Shaft=shaft, Maze_Swamp=swamp, Maze_Stack=stack, Maze_Stool=stool, Maze_Well=well)
 for n_, f in ALL.items():
     if ONLY and n_ not in ONLY: continue
     P = f(); o = P.build(50); G.export(o, P.name); objs.append(o)
