@@ -1,6 +1,9 @@
 extends Node3D
 # Test aid for Nigel's transformations (forms_fx.gd): one figure, its clips one after the other with fire, wind and lightning; made for --write-movie.
 # FORM = bird | dragon | beast, FORM_CLIPS = Appear,Stand:40,Ability,..  (name or name:pictures), FORM_VIEW = yaw,pitch,distance,height,share of his way the lens goes along
+const LOOPS := ["Stand", "Walk", "Run", "Fly", "Glide"]
+const SPEED := {"bird": {"Walk": 0.35, "Run": 1.44, "Fly": 1.1, "Glide": 1.1}, "dragon": {"Walk": 0.38, "Run": 1.56}, "beast": {"Walk": 0.42, "Run": 2.84}}      # printed by nigel_forms_moves.py
+const HIGH := 34.0                      # so high he flies here
 const FILES := {"bird": "NorthwindBird", "dragon": "FireDragon", "beast": "ThunderBeast"}
 var ap: AnimationPlayer
 var fx
@@ -12,7 +15,7 @@ var at := 0
 var f := 0.0
 var after := 0
 var go_on := 0.0
-var slow := 0.0
+var slow: Array = []                     # [ms, clip, picture]
 var v: PackedFloat64Array
 
 func _ready() -> void:
@@ -72,7 +75,7 @@ func _ready() -> void:
 func _show() -> void:
 	if at < list.size():
 		ap.play(list[at][0])
-		ap.seek(minf(fmod(f, maxf(1.0, ap.current_animation_length * 60.0)) if list[at][0] == "Stand" else f, ap.current_animation_length * 60.0 - 0.01) / 60.0, true)
+		ap.seek(minf(fmod(f, maxf(1.0, ap.current_animation_length * 60.0)) if ap.get_animation(list[at][0]).loop_mode != Animation.LOOP_NONE or list[at][0] in LOOPS else f, ap.current_animation_length * 60.0 - 0.01) / 60.0, true)
 	var root := skel.global_transform * skel.get_bone_global_pose(skel.find_bone("Root")).origin
 	var mid := Vector3(0, v[3], root.z * v[4])
 	var a := deg_to_rad(v[0])
@@ -81,10 +84,12 @@ func _show() -> void:
 
 func _process(_d: float) -> void:
 	_show()
-	var was := Time.get_ticks_usec()
+	var was := Time.get_ticks_usec()          # only the effects, not the pose
 	if at < list.size():
-		fx.step(list[at][0], f)
-		slow = maxf(slow, (Time.get_ticks_usec() - was) / 1000.0)
+		fx.step(list[at][0], fmod(f, round(ap.current_animation_length * 60.0)) if list[at][0] in LOOPS else f)
+		slow.append([snappedf((Time.get_ticks_usec() - was) / 1000.0, 0.1), list[at][0], int(f)])
+		figure.position.z += SPEED[fx.kind].get(list[at][0], 0.0)
+		figure.position.y = move_toward(figure.position.y, HIGH if list[at][0] in ["Fly", "Glide"] else 0.0, 2.0)
 		f += 1.0
 		if f >= list[at][1]:
 			if list[at][0] == "Leap" or (list[at][0] == "Ability" and fx.kind == "beast"): go_on = roundf((skel.get_bone_global_pose(skel.find_bone("Root")).origin - skel.get_bone_rest(skel.find_bone("Root")).origin).z)
@@ -97,5 +102,6 @@ func _process(_d: float) -> void:
 		fx.step("", 0.0)
 		after += 1
 		if after > 50:
-			print("slowest pass of the effects: %.1f ms" % slow)
+			slow.sort_custom(func(a, b): return a[0] > b[0])
+			print("slowest passes of the effects (ms, clip, picture): ", slow.slice(0, 7), "  middle ", slow[slow.size() / 2][0])
 			get_tree().quit()

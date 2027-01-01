@@ -107,6 +107,17 @@ void fragment() {                      // he himself turns into light while he c
 	ALPHA = clamp(strong * 1.15 - 0.15 + rim * strong, 0.0, 1.0);
 }
 """
+# what is heard: clip -> [picture, file below forms_sounds/, louder or softer in dB]; loops pass their pictures again every round.  recipes/forms_sounds.py; over the bus Effects, so his volume in the options counts
+const SOUNDS := {
+	"bird": {"Appear": [[0, "bird_appear", 0], [29, "bird_cry", 0]], "Ability": [[20, "bird_gust", -1], [45, "bird_gust", 2]], "Leap": [[28, "bird_flap", 0], [46, "bird_flap", -1], [67, "bird_cry", 0], [72, "bird_dive", 0], [99, "bird_land", 0]],
+		"Attack": [[14, "bird_peck", 0]], "Hit": [[0, "bird_hurt", 0]], "Fly": [[2, "bird_flap", -2]]},
+	"dragon": {"Appear": [[0, "dragon_appear", 0], [29, "dragon_roar", 0]], "Ability": [[6, "dragon_inhale", 0], [45, "dragon_fire", 0]], "Leap": [[33, "dragon_flap", 0], [53, "dragon_flap", -1], [57, "dragon_roar", 1], [83, "dragon_land", 1]],
+		"Attack": [[14, "dragon_swipe", 0], [30, "dragon_swipe", 0]], "Hit": [[0, "dragon_hurt", 0]], "Walk": [[1, "dragon_step", -2], [28, "dragon_step", -2]], "Run": [[1, "dragon_step", 1], [17, "dragon_step", 1]]},
+	"beast": {"Appear": [[0, "beast_appear", 0], [30, "beast_roar", 0]], "Ability": [[7, "beast_scrape", 0], [5, "beast_charge", -2], [20, "beast_scrape", 0], [26, "beast_growl", 0], [53, "beast_ram", 1]], "Leap": [[26, "beast_growl", 0], [50, "beast_roar", 0], [80, "beast_strike", 2]],
+		"Attack": [[10, "beast_growl", -2], [16, "beast_swipe", 0]], "Hit": [[0, "beast_hurt", 0]], "Walk": [[1, "beast_step", -5], [14, "beast_step", -5], [29, "beast_step", -5], [42, "beast_step", -5]], "Run": [[1, "beast_step", 1], [3, "beast_step", 0], [15, "beast_step", 1], [18, "beast_step", 0]]}}
+const VOLUME := -7.0                    # the files are loud and clean; this brings them beside the sounds of the game (rumble, foe_hit)
+static var heard := {}                  # file -> its stream, read once
+var mouths: Array = []                  # players; a new sound takes a free one
 static var made := {}
 var who: Node3D
 var kind := ""
@@ -195,19 +206,52 @@ func setup(figure: Node3D, form: String) -> void:
 	sheen = _look("sheen")
 	sheen.set_shader_parameter("tint", TINT[form])
 	lamp.light_color = TINT[form]
+	for c in SOUNDS[form].values(): for q in c: _heard(q[1])      # read now, not in the middle of a blow
+	_look("wind", "blend_add")
+	for i in 4:                             # the players too: the first picture of a clip shall not pay for all this
+		var m := AudioStreamPlayer.new()
+		if AudioServer.get_bus_index("Effects") >= 0: m.bus = "Effects"
+		add_child(m)
+		mouths.append(m)
+	if form == "bird":
+		for h in range(1, 13): for w in range(4, 12): _bow(snappedf(h * 0.05, 0.05), snappedf(w * 0.3, 0.3))
 
 # a point of the model (height map units, x = his left, y up, z ahead) where the bone has carried it
 func _frame(bone: String) -> Transform3D: return skel.global_transform * skel.get_bone_global_pose(skel.find_bone(bone)) * home[bone]
 func spot(bone: String, p: Vector3) -> Vector3: return _frame(bone) * p
 func way(bone: String, d: Vector3) -> Vector3: return (spot(bone, d) - spot(bone, Vector3.ZERO)).normalized()
 func _ball() -> Vector3: return Vector3(chance.randf_range(-1, 1), chance.randf_range(-1, 1), chance.randf_range(-1, 1))
+static func _heard(name: String) -> AudioStreamWAV:
+	if not heard.has(name):
+		var file: String = preload("res://where.gd").assets().path_join("forms_sounds/%s.wav" % name)
+		heard[name] = AudioStreamWAV.load_from_file(file) if FileAccess.file_exists(file) else null
+	return heard[name]
+
+func sound(name: String, db := 0.0) -> void:
+	if _heard(name) == null: return
+	var free_: AudioStreamPlayer = null
+	for m in mouths: if not m.playing: free_ = m
+	if free_ == null:
+		if mouths.size() >= 10: return
+		free_ = AudioStreamPlayer.new()
+		if AudioServer.get_bus_index("Effects") >= 0: free_.bus = "Effects"
+		add_child(free_)
+		mouths.append(free_)
+	free_.stream = heard[name]
+	free_.volume_db = VOLUME + db
+	free_.pitch_scale = chance.randf_range(0.96, 1.04)
+	free_.play()
+
 func _floor() -> float: return who.global_position.y
 
 func puff(k: int, at: Vector3, v: Vector3, life: float, from: float, to: float, tint := Color.WHITE, strength := 1.0, rise := 0.0, drag := 0.0) -> void:
 	if bits.size() >= MOST: bits.pop_front()
 	bits.append([at, v * size_, 0.0, life, from * size_, to * size_, k, tint, strength, rise * size_, drag, chance.randf()])
 
-func wind(at: Vector3, yaw: float, go: Vector3, wide: float, high: float, span: float, from: float, to: float, life: float, strong := 1.0, lean := 0.0) -> void:
+static var bows := {}                   # the same bow is used again: nine new ones in one pass could be felt
+static func _bow(high: float, span: float) -> ArrayMesh:
+	var key := Vector2(high, span)
+	if bows.has(key): return bows[key]
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 	for i in 41:
@@ -215,14 +259,18 @@ func wind(at: Vector3, yaw: float, go: Vector3, wide: float, high: float, span: 
 		var a := (u - 0.5) * span
 		for v in [0.0, 1.0]:
 			st.set_uv(Vector2(u, v))
-			var r := 1.0 + 0.16 * sin(v * PI)
-			st.add_vertex(Vector3(sin(a) * r * wide, (v - 0.5) * high, cos(a) * r * wide))
+			st.add_vertex(Vector3(sin(a), (v - 0.5) * high, cos(a)))
+	bows[key] = st.commit()
+	return bows[key]
+
+func wind(at: Vector3, yaw: float, go: Vector3, wide: float, high: float, span: float, from: float, to: float, life: float, strong := 1.0, lean := 0.0) -> void:
+	var bow := _bow(snappedf(high, 0.05), snappedf(span, 0.3) if span < 6.2 else TAU)
 	var m := _look("wind", "blend_add")
 	m.set_shader_parameter("tint", Color(0.66, 0.88, 1.0))
 	m.set_shader_parameter("seed", chance.randf() * 20.0)
 	m.set_shader_parameter("strong", strong)
 	m.set_shader_parameter("closed", 1.0 if span > 6.2 else 0.0)
-	var n := _shown(st.commit(), m, 5)
+	var n := _shown(bow, m, 5)
 	n.position = at
 	n.rotation = Vector3(lean, yaw, 0)
 	rings.append({"n": n, "m": m, "age": 0.0, "life": life, "way": go * size_, "from": from * size_, "to": to * size_})
@@ -264,6 +312,8 @@ func step(clip: String, f: float) -> void:
 		"Ability": call("_" + kind, f, hit)
 		"Leap": _leap(f, hit)
 	sheen.set_shader_parameter("strong", light)
+	for q in SOUNDS[kind].get(clip, []):
+		if hit.call(float(q[0])): sound(q[1], q[2])
 	for m: MeshInstance3D in who.find_children("*", "MeshInstance3D", true, false): m.material_overlay = sheen if light > 0.01 else null
 	last = clip
 	last_at = f
