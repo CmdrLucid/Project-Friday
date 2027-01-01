@@ -3161,3 +3161,6 @@ Godot at 60 Hz showed 75 frames of Stand while the old man crossed the approach 
 
 ## 2027-01-01 Waking in Massan
 The wake sequence repeatedly restored a height half a unit above the collision surface. Gravity retriggered land each time. Aligning BED to the floor removes the false impacts without muting sound effects. Fit the sleeping pose to the straw bed and set the villagers' initial headings after waking, including return visits. Godot test with dialogue advanced automatically observed no land playback during the scene, magic playback and both villagers facing into the room after reload.
+
+## 2027-01-01 Return to Massan
+On the continuous road from 424 to 592 the event stopped Nigel about 146 units from the speaker. His head projected above the standard camera frame throughout the dialogue. Lead Nigel along the path during the approach, facing the villager on arrival. In Godot the remaining separation was 34 to 37 units and the speaker's head cleared the upper edge by about 21 percent of frame height. Tested centre, both sides and direct entry. Dialogue returned control and the villager walked away.

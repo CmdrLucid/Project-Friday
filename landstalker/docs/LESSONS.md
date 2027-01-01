@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-103
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1288
-  - 979 entries, newest at the END; the last 12: 1273 (2027-01-01, remake) A comment put behind a one...; 1274 (2027-01-01, remake) The edge of the drawn land...; 1275 (2027-01-01, remake) In 426 the prone clip take...; 1276 (2027-01-01, remake) Restore acting before adva...; 1277 (2027-01-01, remake) Two numbers with a jump at...; 1278 (2027-01-01, remake) Cells a room does not have...; 1279 (2027-01-01, remake) A strange blade in a pictu...; 1281 2027-01-01. In acting.gd save and restore local...; 1283 2027-01-01. In the Kalva intro measure motion o...; 1285 2027-01-01. In room 593 keep BED on the physics...; 1286 (2027-01-01, remake) A small piece of map far o...; 1287 (2027-01-01, remake) While _read_room runs the...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1290
+  - 980 entries, newest at the END; the last 12: 1274 (2027-01-01, remake) The edge of the drawn land...; 1275 (2027-01-01, remake) In 426 the prone clip take...; 1276 (2027-01-01, remake) Restore acting before adva...; 1277 (2027-01-01, remake) Two numbers with a jump at...; 1278 (2027-01-01, remake) Cells a room does not have...; 1279 (2027-01-01, remake) A strange blade in a pictu...; 1281 2027-01-01. In acting.gd save and restore local...; 1283 2027-01-01. In the Kalva intro measure motion o...; 1285 2027-01-01. In room 593 keep BED on the physics...; 1286 (2027-01-01, remake) A small piece of map far o...; 1287 (2027-01-01, remake) While _read_room runs the...; 1289 2027-01-01. For outdoor encounters test the con...
 
 <!-- /TOC -->
 
@@ -1285,3 +1285,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - 2027-01-01. In room 593 keep BED on the physics floor. Offset the drawn sleeper separately for the blanket and incline his upper body for the raised straw.
 - (2027-01-01, remake) A small piece of map far outside a room in the ROM picture is the spare of a tile swap: something opens or changes there later. Look the room up in RoomGfxSwapFlags ($4FEA) and TileSwaps ($512C) before building its ways.
 - (2027-01-01, remake) While `_read_room` runs the journey is not handed over yet, `_flag` is always false there. Use `_told` (dungeon.gd).
+
+- 2027-01-01. For outdoor encounters test the continuous crossing as well as direct entry. In Massan the road continues south of the old entrance. Walk Nigel to the meeting using the scene controls so the fixed camera keeps its angle and zoom.

@@ -1507,6 +1507,21 @@ func _update_start() -> void:
 		walk_left = 0
 
 # ---- people ------------------------------------------------------------------------------------------------------------
+# The continuous road reaches Massan well south of the old entrance. Meet the
+# approaching villager on the path so both fit the fixed camera during scene 3.
+const MASSAN_MEETING := Vector2(352, 588)
+
+func _stand_ready() -> void:
+	if number == 592 and slot.has(8) and pos.y > MASSAN_MEETING.y:
+		walk_left = 0
+		walk_to = MASSAN_MEETING
+		walk_face = PI
+	else:
+		super()
+
+func _led_pace() -> float:
+	return 1.0 if number == 592 and walk_to == MASSAN_MEETING else super()
+
 func _add_people(base: String) -> void:
 	var chapter := _chapter(number)
 	var told_: bool = not _story_of(chapter).is_empty()
