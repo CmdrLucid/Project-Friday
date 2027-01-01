@@ -410,7 +410,7 @@ func place(f: String, p: Vector2, over: float, turn: float, size: float, tall: f
 	_in(f, p.x, p.y, z + over, turn, size, c)
 	if solid(f):
 		for e in cells_under({"file": f, "x": p.x, "y": p.y, "turn": turn, "size": size}):
-			if walk(e) != null: Hand.all().walk[e] = [z + (NOBODY if f.ends_with("Pine.glb") or tall > 40.0 else tall), true, false]
+			if walk(e) != null: Hand.all().walk[e] = [z + (NOBODY if tall > 24.0 or ["Pine.glb", "Stumps", "Signpost"].any(func(w): return f.contains(w)) else tall), true, false]      # a fence is 26 high, his jump 28: in the original nobody gets on one
 	h.refresh(was)
 	return true
 

@@ -13,7 +13,7 @@ const PATH := "res://rooms/hand.json"
 const PARTS := ["ground", "hill", "walk", "bare", "put", "gone", "inside"]
 const PLANTS := {"pine": "massan_square/Pine.glb", "shrub": "massan_square/Shrub.glb", "rock": "massan_stone/Boulder.glb", "reed": "swamp_things/Swamp_Reeds_16.glb", "dead": "swamp_things/Dead_Tree_1.glb"}
 const TOPS := {"massan_square/Shrub.glb": 15.4, "massan_stone/Boulder.glb": 11.8}      # so high over its foot he stands on it, as tools/landscape.py
-const COLOURS := {"g": Color(0, 0, 0), "d": Color(1, 0, 0), "s": Color(0, 1, 0), "r": Color(0, 0, 1)}
+const COLOURS := {"g": Color(0, 0, 0), "d": Color(1, 0, 0), "s": Color(0, 1, 0), "r": Color(0, 1, 1)}      # sand and stone at once = bare rock also where it is level (landscape.gd "ledge"); stone alone was still lawn there
 static var data_ = null
 
 static func all() -> Dictionary:

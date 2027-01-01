@@ -122,8 +122,8 @@ func _raise(ok: bool) -> void:
 	if _done(ok): level = here.level
 
 # ---- things -------------------------------------------------------------------------------------------------------------------------------------------------------------
-func _spot() -> Vector2:                     # where the thing in hand would stand: plants in the middle of a cell, others on a fourth of it
-	return Vector2(cell) * 16.0 + Vector2(8, 8) if Hand.PLANTS.values().has(held.file) else (at / 4.0).round() * 4.0
+func _spot() -> Vector2:                     # where the thing in hand would stand: all that is solid in the middle of a cell, flowers and the like on a fourth of it
+	return Vector2(cell) * 16.0 + Vector2(8, 8) if Hand.PLANTS.values().has(held.file) or r.solid(held.file) else (at / 4.0).round() * 4.0      # what shuts its cell stands in the middle of it, else he would walk into one half and hang at the other
 
 func _aim() -> Dictionary:
 	var a := deg_to_rad(g.yaw)
@@ -781,7 +781,7 @@ func _paint() -> void:
 			Look.text(face, r.position + Vector2(36, 48 + i * 44), rows[i], 2.2, WHITE if i == panel else PALE, Vector2.ONE, 0.0)
 
 # ---- test aid ------------------------------------------------------------------------------------------------------------------------------------------------------------
-var plan: Array = Array(OS.get_environment("LANDSTALKER_GODOT_BUILD").split(",", false))      # test aid: steps of the Build Mode one after the other: x y a b l r start take turn+ up down left right (the cursor), "cell:x:y", "tool:n", "wait:n", "shot:name" (folder of LANDSTALKER_GODOT_ROBOTDIR), "say", "quit", "pad:button", "heave:y:6" (Hills, held for 6 steps)
+var plan: Array = Array(OS.get_environment("LANDSTALKER_GODOT_BUILD").split(",", false))      # test aid: steps of the Build Mode one after the other: x y a b l r start take turn+ up down left right (the cursor), "cell:x:y", "tool:n", "wait:n", "shot:name" (folder of LANDSTALKER_GODOT_ROBOTDIR), "say", "quit", "pad:button", "heave:y:6" (Hills, held for 6 steps), "new:n" (thing n of the window)
 var plan_n := 0
 func _follow_plan() -> void:
 	plan_n += 1
@@ -802,6 +802,12 @@ func _follow_plan() -> void:
 			elif choosing: _choose({"up": Vector2(0, -1), "down": Vector2(0, 1), "left": Vector2(-1, 0), "right": Vector2(1, 0)}[k])
 			else: _step({"up": Vector2(1, -1), "down": Vector2(-1, 1), "left": Vector2(-1, -1), "right": Vector2(1, 1)}[k])
 		"quit": get_tree().quit()
+		"new":                                   # new:n = thing n of the window in hand
+			if choices.is_empty(): _open_choice()
+			choosing = true
+			pick = int(q[1])
+			press("x")
+			if not inside: print("build: new %d %s box %s solid %s" % [pick, Edit.name_of(held.file), r.box_of(held.file), r.solid(held.file)])
 		"heave":                                 # heave:y:6 = held for so many steps
 			for i in int(q[2]):
 				heave = q[1]
