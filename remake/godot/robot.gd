@@ -19,6 +19,7 @@ extends RefCounted
 #   cam:yaw,pitch,dist,n   moves the camera there evenly in n passes ("-" = stays as it is), he goes on with nothing      frame:text   prints the number of the picture (with --write-movie: where something begins, lktest tools for things that jump)
 #   cells        writes the heights the game walks on (tools/way_check.py)
 #   borders      walks over every open border between this room and those beside it, there and back (caves whose rooms go into each other)
+#   build        opens the Build Mode (LANDSTALKER_GODOT_BUILD)
 #   song         prints which music is to be heard
 #   shot:name    a picture beside the log (folder of LANDSTALKER_GODOT_ROBOTDIR)       end   closes the game
 # LANDSTALKER_GODOT_STRICT=1 ends the run at the first FAIL.  LANDSTALKER_GODOT_TRACE=1 prints his place every four passes.
@@ -483,6 +484,11 @@ func tick(g) -> void:
 			_done(g, "")
 		"foes":                           # where the enemies are
 			print("robot: foes of %d, he %.1f %.1f %.0f: %s" % [g.number, at.x / 16.0, at.y / 16.0, g.pos.z, " ".join(g._fighters().map(func(f): return "%d:%s(%.1f,%.1f,%.0f)" % [f.type, f.act, f.pos.x / 16.0, f.pos.y / 16.0, f.pos.z]))])
+			_done(g, "")
+		"build":                          # the Build Mode (build_mode.gd), LANDSTALKER_GODOT_BUILD = its steps
+			var m = load("res://build_mode.gd").new()
+			m.g = g
+			g.add_child(m)
 			_done(g, "")
 		"song":                           # which music is to be heard right now: of the place (and silent or not), of the scene
 			var m = g.get("music")

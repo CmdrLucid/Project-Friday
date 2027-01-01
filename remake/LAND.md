@@ -108,6 +108,15 @@ Shut cells where nothing is drawn: hidden in the picture = bush of ours, in plai
 - Checks: `check_ways.gd` (NECK = the level ground gets narrow at a join; 0 wide = bridge, cave, drawbridge or a step, no fault), `thin_walls.py [ASSETS]` (compare the list with the drawing, real cliffs are in it too).
 - After a change of these: `terraces.py`, `rooms.py install`, `land.sh whole` (8 min).
 
+## Build Mode (2027-01-01): the user changes a room himself, in the game
+Menu, Options, Build Mode (`godot/build_mode.gd`). L1 / R1 choose the tool, d-pad = one cell, left stick = free, right stick = turn and zoom, B = undo, Start = save / take back / leave. Keyboard: Q E, arrows or W A S D, Enter R F T for X Y A Select, 1 2 for L2 R2, Z undo, Esc.
+- Height: Y up, A down a step, X = the last height on other cells (hold and move), Select takes the height under the cursor. Ground: X lays, Y next kind. Things: X lift / put down, Y a new one, A take away, L2 R2 turn. Ways: X shut / open (red = shut).
+- Parts: `godot/room_edit.gd` = the room being changed (ground, cells, things, undo, `edits()`), no buttons, no pictures: the base for a later room editor; `godot/build_mode.gd` = cursor, plates, buttons; `godot/rooms/build_things.json` = what can be placed (`solid`) and what belongs to the room (`fixed`); `tools/build_apply.py FILE | restore ROOM` = backup, room files, terraces.py, rooms.py install, land.sh ROOM.
+- Backups of the room files: `~/.landstalker_remake/build_mode/backup/<time>_<room>/` (the newest 60); `python3 remake/tools/build_apply.py restore 610` takes the newest one back and builds.
+- "block" in `out<N>.json` = cells whose height was laid by hand: they stand exactly so high with sharp edges, also by the water and beside houses.
+- Test aid: LANDSTALKER_GODOT_BUILD (steps), robot command `build`.
+- For a room editor later (user: free, larger areas, no tie to the classic game): new rooms = a new `out<N>.json` + `room<N>_cells.json` and a place on the map (`world.py`, "anchors"), exits, people and foes are in the same files and only need tools of their own; the same `build_apply.py` builds it.
+
 ## Water as drawn
 
 `BROOK` in `landscape.py`: rooms whose water inside the map is taken cell by cell. Without it a river that runs into the sea was filled up by the land beside it (Ryuma 610). A narrow way between two waters then needs `"stairs"` in a land file, else it sinks (610, the dam at 17 to 23, 40).

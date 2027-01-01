@@ -58,7 +58,15 @@ def terraces(n):
                 keep.update((x+i, y+j) for i in (-1, 0, 1) for j in (-1, 0, 1))
             else:
                 edges.update((p, q))
-    return [[x, y, solid[x, y]*16] for x, y in sorted(edges - keep)]
+    # Heights the user has laid in the Build Mode ("block" in the room file) stand
+    # as blocks, by the water and beside things too: one raised cell was a cone.
+    laid = set()
+    for p in map(tuple, room.get("block", [])):
+        for dx, dy in SIDES:
+            q = p[0]+dx, p[1]+dy
+            if p in solid and q in solid and abs(solid[p] - solid[q]) >= 1:
+                laid.update((p, q))
+    return [[x, y, solid[x, y]*16] for x, y in sorted((edges - keep) | laid)]
 
 
 def jump_steps(n):

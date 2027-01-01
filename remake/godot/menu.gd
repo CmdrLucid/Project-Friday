@@ -171,8 +171,9 @@ func _has_ring(k: String) -> bool: return int(g.journey.get("bag", {}).get(k, 0)
 func _armours() -> Array:
 	return [""] + g.ARMOURS.keys().filter(func(k): return k in g.journey.get("own", []) or k == g.journey.get("armour", ""))
 
+const BuildMode := preload("res://build_mode.gd")
 func _rows() -> Array:                 # the page Options
-	return ["Continue", "Music", "Effects", "Jump Sound", "Display", "Resolution", "Camera", "Freecam", "Classic Heights", "Drop Shadow", "Vibration", "File Select", "Title" if Saves.can_go_back() else "Quit"]
+	return ["Continue", "Music", "Effects", "Jump Sound", "Display", "Resolution", "Camera", "Freecam", "Classic Heights", "Drop Shadow", "Vibration"] + (["Build Mode"] if BuildMode.possible(g) else []) + ["File Select", "Title" if Saves.can_go_back() else "Quit"]
 
 # ---- small stages for the 3D pictures -------------------------------------------------------------------------------------
 func _stage(size: Vector2i, always: bool) -> SubViewport:
@@ -545,7 +546,7 @@ func _leather(ci: Control, r: Rect2, y: int) -> void:      # what Nigel wears fr
 func _paint_options(ci: Control) -> void:
 	var rows := _rows()
 	for i in rows.size():
-		var o := Vector2(120, 166 + i * 37)      # thirteen rows
+		var o := Vector2(120, 166 + i * (37 if rows.size() < 14 else 34))      # thirteen rows, with the Build Mode fourteen
 		var on: bool = i == at[2]
 		if on: _bar(ci, Rect2(80, o.y - 32, 720, 42))
 		Look.text(ci, o, rows[i], 2.3, Color.WHITE if on else Color(0.90, 0.89, 0.95), Vector2.ONE, 0.0)
@@ -590,7 +591,7 @@ func _help() -> String:
 		return ["Keeps poison and paralysis away", "Keeps confusion and curses away", "The sword charges twice as fast", "The sword charges three times as fast"][x]
 	return {"Continue": "Back to the game", "Music": "How loud the music is", "Effects": "How loud voices and effects are", "Display": "A window, borderless or the full screen",
 		"Resolution": "Smaller runs faster, larger looks finer", "Camera": "How fast the right stick turns the view", "Freecam": "Off: view of the classic game, turn it and zoom out", "Classic Heights": "Steps, walls and houses as low as drawn in the classic game", "Drop Shadow": "A round shadow under Nigel shows where he lands", "Vibration": "The controller shakes when a blow lands", "Jump Sound": "The sound when Nigel jumps, as in the classic game",
-		"File Select": "To the four save slots, what is not saved is lost"}.get(_rows()[at[2]], "Leave the remake, what is not saved is lost")
+		"Build Mode": "Heights, ground and things of this room, changed by yourself", "File Select": "To the four save slots, what is not saved is lost"}.get(_rows()[at[2]], "Leave the remake, what is not saved is lost")
 
 func _paint_help(ci: Control) -> void:
 	var s := _help()
@@ -760,6 +761,11 @@ func _in_options(k: String) -> void:
 				Look.sound(get_tree(), "select")
 				match what:
 					"Continue": _close()
+					"Build Mode":
+						_close()
+						var m := BuildMode.new()
+						m.g = g
+						g.add_child(m)
 					"File Select":
 						get_tree().paused = false
 						get_tree().change_scene_to_file.call_deferred("res://slots.tscn")

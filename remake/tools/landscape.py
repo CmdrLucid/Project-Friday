@@ -848,6 +848,16 @@ def main(name, PART_=None, repaint=None):
         lo5 = ND.minimum_filter(np.where(known & ~seacell, hc, 1e9), 3); hi5 = ND.maximum_filter(np.where(known & ~seacell, hc, -1e9), 3); ours_ &= (hi5 - lo5) > 8      # only where there is an edge; the flat meadow keeps its small waves
         C_ = big(ours_) > .5; h = np.where(C_, big(np.where(ours_, hc, 0.0)), h); d_c = big(ours_ & (kind == "d")) > .5; g_c = C_ & ~d_c
         paint[d_c, 0] = 1.0; paint[d_c, 1] = 0.0; paint[g_c, 0] = 0.0; paint[C_, 2] = 0.0; print("landscape: cells of steps and terraces with clear edges: %d" % ours_.sum())
+    laid_ = [(x + T[n][0] - x0, y + T[n][1] - y0) for n in R for x, y in D[n].get("block", [])]
+    if laid_:                        # heights laid by hand in the Build Mode (godot/build_mode.gd): such a cell and the ground beside it stand exactly so high, else a single cell became a cone
+        on_ = np.zeros((H, W), bool)
+        for x, y in laid_:
+            for i, j in ((0, 0), (1, 0), (0, 1), (-1, 0), (0, -1)):
+                if 0 <= y + j < H and 0 <= x + i < W: on_[y + j, x + i] = True
+        own_ = np.zeros((H, W), bool)
+        for q, v in core.items():
+            if v[1] in "gdr" and 0 <= q[1] - y0 < H and 0 <= q[0] - x0 < W: own_[q[1] - y0, q[0] - x0] = True
+        on_ &= own_ & known & ~seacell; B_ = (big(on_) > .5) & ~L_.stone & ~L_.house; h = np.where(B_, big(np.where(on_, hc, 0.0)), h); print("landscape: cells laid by hand and beside them: %d" % on_.sum())
     if DAM:
         way_ = np.zeros((H, W), bool)
         for q, v in core.items():
