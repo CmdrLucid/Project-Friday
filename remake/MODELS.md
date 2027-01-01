@@ -1064,6 +1064,15 @@ User: 'Du muesstest dich ja schon ziemlich genau ans Original halten'. All nine 
 ## Nigel's Fire Dragon and Thunder Beast transformations (version 02, 2026-12-26)
 - The two models based on the user's concept drawings are in `game/near/nigel_study/forms02/`. `FireDragon.glb` has 19,847 triangles and 30 joints. `ThunderBeast.glb` has 23,207 triangles and 26 joints. Both are rigged without animation clips. The Blender files, build scripts and previews remain in the local `nigel_study/forms02/` folder. No gameplay changes.
 
+## Nigel's transformations move (version 04, 2027-01-01, wait for the user's OK)
+- `recipes/nigel_forms.py` builds all three (no Blender) into `game/near/nigel_study/forms04/`, `recipes/nigel_forms_moves.py` adds the clips and writes `forms04/moves/NorthwindBird.glb`, `FireDragon.glb`, `ThunderBeast.glb`. Run both with hdvenv. Versions 02 / 03 above stay in git until he has said yes to 04, then `game_models.py collect`.
+- Clips at 60 a second: Stand (loop, 240), Leap (once: bird 170, dragon 155, beast 150). Leap really travels, the way lies in the bone Root (58, 50, 72 units forward); for a game where the program moves him it has to be taken out as with Nigel's jumps.
+- User 2027-01-01: hair of the PRESENT Nigel (taken from his model, fitted to each skull, bones Fringe / Nape), his iris and narrow pupil, but NOT his brown brows and lid line ('sieht ein bisschen komisch aus'); the bird may have open wings.
+- The bird has two sets of wings, folded (Wing / Pinions, as approved) and open (Arm / Fore / Hand / Quills / Vanes); one of them is always scaled to nothing. Each finger of the dragon's wing has its own bone, so the fan closes.
+- Legs and arms were foreshortened as in the drawing (left foreleg of the beast little more than half the right one): now alike on both sides, the stance of the drawing is a pose.
+- Jaw and Beak open with a POSITIVE turn about X. Hair gives way by at most .10 radians (his remark: 'Frisur fliegt davon').
+- Plan agreed: a big wooden magic staff as the item, forms unlocked one by one, abilities (glide / fire / ram), only in new worlds. Nothing of it is built; the remaining clips (walk, run, attack, ability, hit, change) follow after his OK.
+
 ## Quake and the large trees (2026-12-26)
 - `game/near/monsters/quake03/` contains the approved stone Quake models in grey (167) and gold (171). Each has 11,734 triangles including the two-handed hammer. The hammer has its own bone. These rigged models have no animation clips. `recipes/quake_moves.py` builds the same figure from the study again and gives it Stand, Walk, Attack, Leap and Hit after the sprite: `monsters/Quake_Grey.glb` / `Quake_Gold.glb` in the parent folder, used in room 288 (grey) since 2026-12-26.
 - `game/near/trees/` contains the two exterior trees for areas such as rooms 451 and 488. `Forest_Tree` and `Forest_Large` have broader, rounded crowns with overlapping foliage (version 05, approved 2026-12-27). Each has 7,203 triangles.
