@@ -111,9 +111,9 @@ void fragment() {                      // he himself turns into light while he c
 const SOUNDS := {
 	"bird": {"Appear": [[0, "bird_appear", 0], [29, "bird_cry", 0]], "Ability": [[20, "bird_gust", -1], [45, "bird_gust", 2]], "Leap": [[28, "bird_flap", 0], [46, "bird_flap", -1], [67, "bird_cry", 0], [72, "bird_dive", 0], [99, "bird_land", 0]],
 		"Attack": [[14, "bird_peck", 0]], "Hit": [[0, "bird_hurt", 0]], "Fly": [[2, "bird_flap", -2]]},
-	"dragon": {"Appear": [[0, "dragon_appear", 0], [29, "dragon_roar", 0]], "Ability": [[6, "dragon_inhale", 0], [45, "dragon_fire", 0]], "Leap": [[33, "dragon_flap", 0], [53, "dragon_flap", -1], [57, "dragon_roar", 1], [83, "dragon_land", 1]],
+	"dragon": {"Appear": [[0, "dragon_appear", 0], [29, "dragon_roar", 2]], "Ability": [[6, "dragon_inhale", 0], [45, "dragon_fire", 0]], "Leap": [[33, "dragon_flap", 0], [53, "dragon_flap", -1], [50, "dragon_roar", 2], [83, "dragon_land", 1]],
 		"Attack": [[14, "dragon_swipe", 0], [30, "dragon_swipe", 0]], "Hit": [[0, "dragon_hurt", 0]], "Walk": [[1, "dragon_step", -2], [28, "dragon_step", -2]], "Run": [[1, "dragon_step", 1], [17, "dragon_step", 1]]},
-	"beast": {"Appear": [[0, "beast_appear", 0], [30, "beast_roar", 0]], "Ability": [[7, "beast_scrape", 0], [5, "beast_charge", -2], [20, "beast_scrape", 0], [26, "beast_growl", 0], [53, "beast_ram", 1]], "Leap": [[26, "beast_growl", 0], [50, "beast_roar", 0], [80, "beast_strike", 2]],
+	"beast": {"Appear": [[0, "beast_appear", 0], [29, "beast_roar", 2]], "Ability": [[7, "beast_scrape", 0], [5, "beast_charge", -2], [20, "beast_scrape", 0], [26, "beast_growl", 0], [53, "beast_ram", 1], [58, "beast_snarl", 1]], "Leap": [[26, "beast_growl", 0], [46, "beast_snarl", 1], [80, "beast_strike", 2]],
 		"Attack": [[10, "beast_growl", -2], [16, "beast_swipe", 0]], "Hit": [[0, "beast_hurt", 0]], "Walk": [[1, "beast_step", -5], [14, "beast_step", -5], [29, "beast_step", -5], [42, "beast_step", -5]], "Run": [[1, "beast_step", 1], [3, "beast_step", 0], [15, "beast_step", 1], [18, "beast_step", 0]]}}
 const VOLUME := -7.0                    # the files are loud and clean; this brings them beside the sounds of the game (rumble, foe_hit)
 static var heard := {}                  # file -> its stream, read once
