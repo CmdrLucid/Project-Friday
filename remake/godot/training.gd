@@ -932,6 +932,22 @@ func _aimed(reach := 56.0) -> Dictionary:
 		who = d
 	return who
 
+# As long as he blinks after a hit (63 passes) he walks THROUGH whatever is hostile, as in the original: HandleDirectionalControl asks sub_3058 instead of CollisionDetect while the counter $FF1142 runs, and that one leaves out
+# everything with the sign of an enemy.  Here they stood in his way all the time and had him in a corner (user 2027-01-01: 'die Iframes sind generell noch nicht beruecksichtigt')
+func _passes(d: Dictionary) -> bool:
+	return safe > 0 and down_t < 0 and (d.get("kind", "") in ["foe", "orc", "slime"] or d.get("kind", "") == "thing" and d.get("foe", false)) and not d.get("calm", false)
+
+# The floor itself hurts him (lava): he stays where he is and can go on, every 64 passes the next blow; who walks is thrown back by two cells against his own steps (RAM trace of 263, 2027-01-01)
+func _floor_hurts(power: int) -> void:
+	var step := vel
+	if not _hurt({"pos": pos, "type": -16, "kind": "thing", "stats": [0, power, 0]}): return
+	hurt_push = Vector2.ZERO
+	if health > 0 and step.length() > 0.3:
+		recoil_step = -step.normalized() * RECOIL_SPEED
+		recoil_left = RECOIL_STEPS - 2
+		vel = Vector2.ZERO
+		step_len = 0.0
+
 func _hurt(d: Dictionary) -> bool:
 	if safe > 0 or leaving != "" or walk_left > 0 or _untouchable() or frozen > 0 and only_two:      # while he stands in the stop of his own blow nobody else gets him
 		return false

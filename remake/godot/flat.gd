@@ -29,7 +29,14 @@ static func wanted() -> bool:
 func _came(n: Node) -> void:
 	# the slimes are the only living ones without bones
 	if (n is Skeleton3D or n is MeshInstance3D and String(n.name).begins_with("Slime")) and n.get_viewport() == get_tree().root:
-		bones.append([n, n.scale, n.position])
+		# its own measures are written on it: a figure that comes into the tree again, or a copy of one, may be stretched already and was stretched once more (user 2027-01-01: villagers pulled long)
+		if not n.has_meta("own_size"): n.set_meta("own_size", [n.scale, n.position])
+		else:                              # it was out of the tree while the switch was turned
+			n.scale = n.get_meta("own_size")[0]
+			n.position = n.get_meta("own_size")[1]
+		if not n.has_meta("flat_id") or n.get_meta("flat_id") != n.get_instance_id():
+			n.set_meta("flat_id", n.get_instance_id())
+			bones.append([n, n.get_meta("own_size")[0], n.get_meta("own_size")[1]])
 
 func _can(cam: Camera3D) -> bool:      # a tilted horizon or a painted background behind the scene (the lookouts) cannot be shown on the sheet
 	if cam == null or cam.projection == Camera3D.PROJECTION_FRUSTUM or absf(cam.global_basis.x.normalized().y) > 0.01: return false

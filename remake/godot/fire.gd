@@ -311,6 +311,7 @@ func dress(hero: Node3D, on: bool) -> void:
 # drawn = the blade is out of the scabbard; cutting = it is swung; great = this stroke has the whole charge
 func tick(skel: Skeleton3D, on: bool, full: bool, drawn: bool, cutting: bool, great: bool) -> void:
 	want = 0.0
+	var rests := kind == "bolt" and not cutting      # the Thunder Sword shows its lightning only while he strikes, however much it is charged (user 2027-01-01: the charged effect "auch wenn man es nicht benutzt, den bitte raus"); the gauge tells it
 	if on and skel != null and skel.is_inside_tree():
 		var b: Transform3D = skel.global_transform * skel.get_bone_global_pose(skel.find_bone("Blade"))
 		var s := b.basis.get_scale().y
@@ -318,7 +319,7 @@ func tick(skel: Skeleton3D, on: bool, full: bool, drawn: bool, cutting: bool, gr
 		var tip := b * Vector3(0, LONG, 0)
 		if last_tip == Vector3.INF or last_tip.distance_to(tip) > 60.0 * s:
 			last_tip = tip
-		if full and not was_full:             # the charge is there: it flares up once, also in the scabbard; no sound (user 2026-12-26)
+		if full and not was_full and not rests:             # the charge is there: it flares up once, also in the scabbard; no sound (user 2026-12-26)
 			for i in 12: _add(foot.lerp(tip, chance.randf() * (1.0 if drawn else 0.25)) + _ball() * 0.8 * s, _ball() * 0.22 * s + Vector3.UP * 0.16 * s, chance.randf_range(16, 34), chance.randf_range(0.35, 0.7) * s, 1.0, 0.004 * s)
 		if cutting:
 			var count := 3 if great else 2
@@ -332,15 +333,15 @@ func tick(skel: Skeleton3D, on: bool, full: bool, drawn: bool, cutting: bool, gr
 					size *= 2.5 if great else 1.8
 				_add(at, drift * s, chance.randf_range(14, 28), size * s, 1.0, 0.002 * s)
 			want = 1.0 if great else 0.3
-		elif full and drawn:
+		elif full and drawn and not rests:
 			want = 0.5
 			if chance.randf() < 0.22: _add(foot.lerp(tip, chance.randf()) + _ball() * 0.6 * s, Vector3.UP * chance.randf_range(0.06, 0.16) * s + _ball() * 0.05 * s, chance.randf_range(16, 34), chance.randf_range(0.14, 0.26) * s, 1.0, 0.001 * s)
-		elif full and chance.randf() < 0.16:  # in the scabbard: now and then a spark at the guard
+		elif full and not rests and chance.randf() < 0.16:  # in the scabbard: now and then a spark at the guard
 			_add(foot + _ball() * 0.7 * s, _ball() * 0.05 * s + Vector3.UP * 0.12 * s, chance.randf_range(18, 32), chance.randf_range(0.20, 0.34) * s, 0.9, 0.0)
 			want = 0.35
 		was_cutting = cutting
 		burn_up = move_toward(burn_up, 1.0 if (full and drawn) or (great and cutting) else 0.0, 0.10)
-		zig_on = (1.0 if great or full else 0.45) if kind == "bolt" and (cutting or full and (drawn or chance.randf() < 0.05)) else 0.0
+		zig_on = (1.0 if great or full else 0.45) if kind == "bolt" and cutting else 0.0
 		_zigzag(foot, tip, s)
 		flame.visible = burn_up > 0.01 and kind == "fire"
 		if flame.visible:
@@ -351,7 +352,7 @@ func tick(skel: Skeleton3D, on: bool, full: bool, drawn: bool, cutting: bool, gr
 		last_tip = tip
 		lamp.position = foot.lerp(tip, 0.6)
 		lamp.omni_range = 26.0 * s
-		var warm := 0.25 + (0.9 + 0.3 * sin(Time.get_ticks_msec() * 0.011) if full else 0.0) + (1.0 if great and cutting else 0.0)
+		var warm := 0.25 + (0.9 + 0.3 * sin(Time.get_ticks_msec() * 0.011) if full and not rests else 0.0) + (1.0 if great and cutting else 0.0)
 		for p in paints: p.emission_energy_multiplier = lerpf(p.emission_energy_multiplier, warm, 0.2)
 	else:
 		last_tip = Vector3.INF

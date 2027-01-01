@@ -47,7 +47,7 @@ func _find_ladder(d: Vector2) -> void:
 		var away := -rel.dot(to)
 		if absf(rel.dot(to.orthogonal())) > 7.0:
 			continue
-		if push > 0.5 and absf(pos.z - l.get("low", 0.0)) < 1.0 and away > l.get("near", 2.0) and away < STAND + _made(l)[1] + 4.0:      # near: a ladder before a wall that stands out (185) is gripped from closer
+		if push > 0.5 and pos.z > l.get("low", 0.0) - 1.0 and pos.z < l.top - HOIST and away > l.get("near", 2.0) and away < STAND + _made(l)[1] + 4.0:      # near: a ladder before a wall that stands out (185) is gripped from closer
 			_grip(l, "climb")
 		elif push < -0.5 and absf(pos.z - l.top) < 1.0 and away > -l.get("edge", EDGE) - 1.0 and away < 6.0:
 			_grip(l, "turn")
@@ -67,6 +67,14 @@ func _grip(l: Dictionary, way: String) -> void:
 	vel = Vector2.ZERO
 	landing = 0
 
+func _step_below() -> float:          # a block or platform before the ladder: he gets on and off there (263, user 2027-01-01: "die Leiter funktioniert nicht"; she begins 16 below it)
+	var z := -9999.0
+	var all = get("things")
+	if not all is Array: return z
+	for d in all:
+		if d is Dictionary and d.get("on", false) and not d.get("gone", false) and not d.get("foe", false) and d.has("tall") and absf(d.pos.x - pos.x) < d.half + 5.0 and absf(d.pos.y - pos.y) < d.half + 5.0 and d.pos.z + d.tall <= pos.z + 1.0: z = maxf(z, d.pos.z + d.tall)
+	return z
+
 func _off() -> void:
 	rail = {}
 	climb_way = ""
@@ -81,6 +89,7 @@ func _climbing(d: Vector2, jump: bool) -> bool:      # massan.gd: true = this pa
 	var to := Vector2(rail.dir[0], rail.dir[1])
 	var face := atan2(to.x, to.y)
 	var low: float = rail.get("low", 0.0)
+	var foot_at := maxf(low, _step_below())
 	var top: float = rail.top
 	var push := d.dot(to)
 	var down := false
@@ -98,8 +107,8 @@ func _climbing(d: Vector2, jump: bool) -> bool:      # massan.gd: true = this pa
 			if absf(push) > 0.3:
 				down = push < 0.0
 				climb_to = signf(push)
-				pos.z = clampf(pos.z + CLIMB_PACE * push, low, top)
-			if down and pos.z <= low + 0.01:
+				pos.z = clampf(pos.z + CLIMB_PACE * push, foot_at, top)
+			if down and pos.z <= foot_at + 0.01:
 				_off()
 				return false
 			if pos.z >= top - HOIST and push > 0.3:

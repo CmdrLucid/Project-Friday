@@ -50,9 +50,11 @@ func _read_room() -> void:
 			e.zone = [-9999.0, -9999.0, 1.0, 1.0]
 			e.oneway = true
 			if o.has("sill"): e.sill = float(o.sill)      # so high in the wall lies its threshold: he drops in (775)
-			if o.side == "E":
-				for c in o.cells:
-					for i in range(1, 4): cells.erase(Vector2i(int(c[0]) + i, int(c[1])))
+			var off: Vector2i = {"N": Vector2i(0, -1), "E": Vector2i(1, 0), "S": Vector2i(0, 1), "W": Vector2i(-1, 0)}[o.side]      # no floor behind it: he walked into the wall under the opening (231, user 2027-01-01)
+			for c in o.cells:
+				for i in range(1, 4):
+					var q := Vector2i(int(c[0]), int(c[1])) + off * i
+					if not real.has(q): cells.erase(q)
 		elif int(o.stairs) == 0:           # 763: the door opens on to a ledge one cell deep, he must not walk over its edge as he comes in
 			var into := Vector2i(e.dir[0], e.dir[1])
 			for c in o.cells:

@@ -3,7 +3,6 @@ extends "res://dungeon.gd"
 # 522: a Statue of Gaia shakes the cave, the lava outside before the Lake Shrine becomes a bridge (flag 39.2, ItemUseGaiaStatue $008734).  Lava takes five hearts and throws him back (HandleLava), the place before the goddess heals (HandleGoddessStatue).
 const LAVA := 0x29
 const GODDESS := 0x2E
-var safe_at := Vector3.INF            # the last firm ground
 var blessed := false
 
 func _init() -> void:
@@ -42,13 +41,8 @@ func _physics_process(dt: float) -> void:
 	if not grounded: return
 	if kind == LAVA and pos.z < 1.0:
 		if _lava_proof(): return
-		_hurt({"pos": pos, "type": -16, "kind": "thing", "stats": [0, 5, 0]})
-		if safe_at != Vector3.INF:
-			pos = safe_at
-			prev_pos = pos
-			cam_z = pos.z
+		_floor_hurts(5)
 		return
-	safe_at = pos
 	if kind != GODDESS: blessed = false
 	elif not blessed:
 		blessed = true

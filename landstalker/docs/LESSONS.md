@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-103
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1298
-  - 985 entries, newest at the END; the last 12: 1280 (2027-01-01, remake) Cells a room does not have...; 1281 (2027-01-01, remake) A strange blade in a pictu...; 1283 2027-01-01. In acting.gd save and restore local...; 1285 2027-01-01. In the Kalva intro measure motion o...; 1287 2027-01-01. In room 593 keep BED on the physics...; 1288 (2027-01-01, remake) A small piece of map far o...; 1289 (2027-01-01, remake) While _read_room runs the...; 1291 2027-01-01. For outdoor encounters test the con...; 1293 2027-01-01. The HUD quick slots also call menu....; 1295 2027-01-01. User reference clarification: Axe M...; 1296 (2027-01-01, remake) An invisible Godot run hea...; 1297 (2027-01-01, remake) What a person sets by hand...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1299
+  - 986 entries, newest at the END; the last 12: 1281 (2027-01-01, remake) A strange blade in a pictu...; 1283 2027-01-01. In acting.gd save and restore local...; 1285 2027-01-01. In the Kalva intro measure motion o...; 1287 2027-01-01. In room 593 keep BED on the physics...; 1288 (2027-01-01, remake) A small piece of map far o...; 1289 (2027-01-01, remake) While _read_room runs the...; 1291 2027-01-01. For outdoor encounters test the con...; 1293 2027-01-01. The HUD quick slots also call menu....; 1295 2027-01-01. User reference clarification: Axe M...; 1296 (2027-01-01, remake) An invisible Godot run hea...; 1297 (2027-01-01, remake) What a person sets by hand...; 1298 (2027-01-01, remake) A robot start "7.5,10.5" m...
 
 <!-- /TOC -->
 
@@ -1295,3 +1295,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - 2027-01-01. User reference clarification: Axe Magic depicts a scroll and the white surround on the red and purple jewels is light. Keep the menu halo behind the whole cut so it cannot wash over the lower tip at an oblique angle.
 - (2027-01-01, remake) An invisible Godot run hears the user's controller: he played beside my test, his presses went into it and it saved a changed room. Cut tests off: `/dev/input` empty, `SDL_JOYSTICK_HIDAPI=0`, the folders a test may write to as copies (bwrap round the `godot` call; LAND.md "Build Mode"). Whatever can WRITE the user's files is tested only on copies.
 - (2027-01-01, remake) What a person sets by hand must not go through a generator with rules of taste: it rounded, moved and left out exactly what he had set. A layer of its own over the finished result is exact, at once and survives every new build.
+- (2027-01-01, remake) A robot start "7.5,10.5" means cell + half a cell again: he stood at 8.0 and the ladder looked broken for a second reason. Read the place from the `robot:` line first. And `god` / `tough` hide every harm: test lava and hits with `LANDSTALKER_GODOT_LIFE=60` instead.

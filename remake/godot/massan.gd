@@ -1750,8 +1750,10 @@ func _npc_free(d: Dictionary, x: float, y: float) -> bool:
 		return false
 	return _npc_at(x, y, d.pos.z, d) == null
 
+func _passes(_d: Dictionary) -> bool: return false      # training.gd
 func _npc_at(x: float, y: float, z: float, me: Dictionary):
 	for d in npcs:
+		if me.is_empty() and _passes(d): continue
 		if d != me and absf(x - d.pos.x) < 15.0 and absf(y - d.pos.y) < 15.0 and z < d.pos.z + d.height and z + me.get("height", 32.0) > d.pos.z:
 			return d
 	return null

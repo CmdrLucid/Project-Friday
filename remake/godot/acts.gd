@@ -40,7 +40,7 @@ func _fighters() -> Array:                 # training.gd: its foes
 # ---- bodies ------------------------------------------------------------------------------------------------------------
 func _npc_at(x: float, y: float, z: float, me: Dictionary):
 	for d in things:
-		if d == me or not d.on or d.act != "":
+		if d == me or not d.on or d.act != "" or me.is_empty() and _passes(d):
 			continue
 		var r: float = d.half + HALF
 		if absf(x - d.pos.x) < r and absf(y - d.pos.y) < r and z < d.pos.z + d.tall - d.get("step", 4.0) and z + me.get("height", 32.0) > d.pos.z + 0.01:
@@ -603,12 +603,34 @@ func _fly_on(d: Dictionary) -> void:        # thrown
 func _hits_wall(_d: Dictionary) -> void:      # hands.gd: a thrown thing meets a wall
 	pass
 
+# Platforms that fall under him (WaitForCondition 1 .. HideSprite: 123 125 202 263 272 275 280 292 312 322 393 755) are back after BACK passes, at their place and as before.  In the original only when he comes into
+# the room anew: whoever had used them up was stuck there (263, user 2027-01-01: "sollten nach ner Weile wiederkommen")
+const BACK := 300
+func _falls_for_good(d: Dictionary) -> bool:
+	if d.get("foe", false) or not d.has("prog") or d.prog.size() < 4 or d.prog[-1][0] != "HideSprite": return false
+	return d.prog.any(func(c): return c[0] == "WaitForCondition" and int(c[1]) == 1)
+func _comes_back(d: Dictionary) -> void:
+	d.away = int(d.get("away", 0)) + 1
+	if d.away < BACK: return
+	if absf(pos.x - d.home.x) < d.half + HALF + 4.0 and absf(pos.y - d.home.y) < d.half + HALF + 4.0: return      # not into him, nor under his feet
+	d.away = 0
+	d.gone = false
+	d.on = true
+	d.show = 0.0
+	d.grav = false
+	d.fall = 0
+	d.pos = d.home
+	d.prev = d.home
+	d.pc = d.prog.find(d.prog.filter(func(c): return c[0] == "WaitForCondition")[0])
+	d.left = -1.0
+
 func _update_things() -> void:
 	for d in things + people:
 		d.prev = d.pos
 	for d in things:
 		if d.gone:
 			d.show = move_toward(d.show, 0.0, 0.045)
+			if _falls_for_good(d): _comes_back(d)
 			continue
 		if d.act == "flies":
 			_fly_on(d)

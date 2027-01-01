@@ -7,7 +7,6 @@ const FOREMAN := 31
 const LOOK_MINE := {
 	33: {"pace": 0.75, "from": 20.0, "high": 20.0, "notice": 170.0, "see": [160.0, 160.0, 160.0], "rate": {"Attack": 1.6}, "strikes": [["Attack", 0.0, 22.0, 11.0, 1.0, ""]]}}
 const SAYS := {216: ["0750", "0751", "0752", "0753"], 217: ["0754", "0755", "0756"], 318: ["0757"], 218: ["074F"], 219: ["0758", "0759", "075A", "075B"], 220: ["075C", "075D"]}      # numbers of the lines only: CSA_00D8 .. 00DC, 013E
-var safe_on := Vector3.INF             # the last firm ground beside the lava
 
 func _init() -> void:
 	super()
@@ -59,19 +58,7 @@ func _physics_process(dt: float) -> void:
 	super(dt)
 	if leaving != "" or walk_left > 0 or talk_mode != "" or held or not grounded: return
 	var c := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
-	if floor_kind.get(c, 0) != LAVA or pos.z > float(cells[c][0]) + 1.0:
-		if floor_kind.get(c, 0) != LAVA: safe_on = pos
-		return
-	if _lava_proof(): return
-	_hurt({"pos": pos, "type": -16, "kind": "thing", "stats": [0, 5, 0]})      # HandleLava: strength $0500, and he is thrown back to where he stood
-	if safe_on != Vector3.INF and health > 0:
-		pos = safe_on
-		prev_pos = pos
-		cam_z = pos.z
-
-func _went_over(from: int) -> void:
-	super(from)
-	safe_on = Vector3.INF                    # measured in the room he has left
+	if floor_kind.get(c, 0) == LAVA and pos.z <= float(cells[c][0]) + 1.0 and not _lava_proof(): _floor_hurts(5)      # HandleLava: strength $0500; until 2027-01-01 he was set back to firm ground (user: as in the original)
 
 # ---- the lifts ----------------------------------------------------------------------------------------------------------------------------------------------
 var by_lift := ""                      # what the next room is told: vine = he comes up beside the hole outside, lift = he stands on the lift below
