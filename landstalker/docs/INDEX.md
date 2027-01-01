@@ -32,7 +32,7 @@ Details/evidence for every item below: [DEBUGGING.md](DEBUGGING.md) (chronologic
 - 0a893. Massan return scene now brings Nigel within talking distance of the approaching villager.
 - 0a892. Massan wake scene grounded and villagers turned after waking.
 - 0a891. Kalva intro walks checked headless from quay to terrace.
-- 2027-01-01 (0a898, remake, film) Jump attacks of Nigel's three transformations, new hair and eyes. Awaiting his verdict, not in the game.
+- 2027-01-01 (0a898, remake, film) Nigel's three transformations with all clips (approved, models in git), effects made (await his look). Not in the game.
 - 0a890. Dialogue coverage extended to alternate and late speakers, tested headless on 2027-01-01.
 - 2027-01-01 (0a888, remake) Fixed repeated turns towards Friday. Dialogue actors use gaze, speech and gestures, 30 more figures have moving mouths and brows. Godot samples only.
 - 2027-01-01 (0a887, remake, Godot pictures) Nigel steps around in scenes and falls straight onto the path in 426. Awaiting play feedback.

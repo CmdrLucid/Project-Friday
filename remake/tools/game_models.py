@@ -96,9 +96,8 @@ FILES += ['mir_things/%s.glb' % f for f in ('Barrier', 'Curtain', 'Garlic', 'Hol
 FILES += ['north_gate/%s.glb' % f for f in ('North_Tower_S', 'North_Tower_N', 'Wall_Tower', 'Rock_Bridge')]
 # the wall of Mercator (630 633 636) and the gate 454 / 637 (user 2026-12-25: 'die zwei Sachen auch noch in die Sicherung')
 FILES += ['city_wall/%s.glb' % f for f in ('City_Wall_16', 'City_Wall_64', 'City_Wall_Holes', 'City_Wall_Corner', 'City_Tower', 'City_Gate', 'Bridge_Apron')] + ['gate_wall/%s.glb' % f for f in ('Guard_Gate', 'Guard_Tower', 'Guard_Wall_A', 'Guard_Wall_B')]
-# Nigel's Northwind Bird transformation, version 03 approved 2026-12-26.
-FILES += [N + 'nigel_study/forms03/NorthwindBird.glb']
-FILES += [N + 'nigel_study/forms02/%s.glb' % f for f in ('FireDragon', 'ThunderBeast')]
+# Nigel's three transformations with all their clips, version 04 (recipes/nigel_forms.py + nigel_forms_moves.py; user 2027-01-02: 'Ja, da passt jetzt so')
+FILES += [N + 'nigel_study/forms04/moves/%s.glb' % f for f in ('NorthwindBird', 'FireDragon', 'ThunderBeast')]
 FILES += [N + 'monsters/Ghost_%s.glb' % c for c in ('Gray', 'Green', 'Blue')]
 FILES += [N + 'monsters/Quake_%s.glb' % c for c in ('Grey', 'Gold')]      # animated (recipes/quake_moves.py), room 288
 # Keep the new rigged Quake models separate from the animated files loaded in the well.
