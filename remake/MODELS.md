@@ -1163,3 +1163,10 @@ The adult studies measure 32 units in the standing pose. The two residents use t
 - Inventory $18, blue_ribbon/Blue_Ribbon.glb. Gathered blue-violet bow with two loops, a wrapped centre and uneven ends. Also used in Mercator court 32.
 - Inventory $2B, labyrinth_items/Gola_Eye.glb. Amber eye with vertical pupil in a rounded diamond setting.
 - Inventory $37, $38 and $39, labyrinth_items/Gola_Nail.glb, Gola_Horn.glb and Gola_Fang.glb. A hooked talon, a slim horn and paired teeth on silver and violet mounts with gold cords. Also used in room 421.
+
+## 2027-01-01 Inventory models in the Use menu
+
+- Inventory $17, ost_things/Axe_Magic.glb. Interpreted the brown and gold silhouette as a short haft with an arched head and a long curved cutting edge on the right. The head fits over the grip.
+- Inventory $28 and $2A, mir_things/Red_Jewel.glb and Purple_Jewel.glb. Clear shoulders, a vertical coloured core and a transverse glint. Both use the same cut with separate materials.
+- Inventory $16, klein_things/Casino_Ticket.glb. Ochre card with a pearl set into a violet bezel and a double red mark.
+- Inventory $29, klein_things/Pawn_Ticket.glb. Pale document with a red cord, ochre backing and three gold circles. The reverse designs on both tickets are our own.

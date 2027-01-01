@@ -90,14 +90,66 @@ def cake():
         for i in range(8): t = i / 7; w = 1.5 * math.sin(math.pi * min(1, t * .92 + .06)); x = 5.2 * t; z = 1.0 * math.sin(math.pi * t); g.append([M @ V3((x, -w, z + .5 * (w > .1))), M @ V3((x, 0, z)), M @ V3((x, w, z + .5 * (w > .1)))])
         uv = [[(k / 2, i / 7) for k in range(3)] for i in range(8)]; P.grid(g, uv, gn); P.grid([r[::-1] for r in g], uv, gn)
     return P
+def pawn():
+    """Fahl's pawn ticket (41), silver slip on ochre stock with a knotted red cord."""
+    P = Piece("Pawn_Ticket", 41)
+    paper = plain(P, "pawn_paper", (189, 202, 190), .78, .02, .10, 391)
+    rim = plain(P, "pawn_hem", (90, 119, 122), .6, .1, .05, 392)
+    ochre = plain(P, "pawn_back", (203, 141, 41), .46, .22, .09, 393)
+    ink = plain(P, "pawn_ink", (41, 52, 65), .7, .02, .04, 394)
+    cord = plain(P, "pawn_silk", (211, 31, 17), .32, .03, .04, 395)
+    foil = plain(P, "pawn_gold", (250, 181, 47), .29, .45, .05, 396)
+    T = Matrix.Translation((0, 0, 8.5)) @ Rx(68) @ Rz(-22)
+    def at(x, y, z): return T @ V3((x, y, z))
+    def stroke(points, width, colour):
+        P.tube([at(*p) for p in points], width, colour, 10)
+    def plate(x, y, w, h, z, depth, colour):
+        bevel = min(.38, h * .24)
+        slab(P, [(x + a, y + b) for a, b in [(-w, -h + bevel), (-w + bevel, -h),
+            (w - bevel, -h), (w, -h + bevel), (w, h - bevel), (w - bevel, h),
+            (-w + bevel, h), (-w, h - bevel)]], z, z + depth, colour, T)
+    plate(.48, .42, 5.2, 6.5, -.49, .6, ochre)
+    stroke([(x, y, -.50) for x, y in [(-4, -5.3), (4.95, -5.3), (4.95, 6.15),
+            (-4, 6.15), (-4, -5.3)]], .13, foil)
+    for x, y in ((-1.0, 1.26), (1.92, 1.26), (.46, -1.24)):
+        stroke([(x + 1.2*math.cos(tau*i/28), y + 1.2*math.sin(tau*i/28), -.52)
+                for i in range(29)], .18, foil)
+    plate(0, 0, 5.2, 6.5, .08, .24, rim)
+    plate(-.15, -.13, 5.0, 6.25, .31, .14, paper)
+    # Punched eyelet, knot and two free ends.
+    stroke([(-3.85 + .59*math.cos(tau*i/24), 4.94 + .59*math.sin(tau*i/24), .49)
+            for i in range(25)], .19, foil)
+    P.blob(at(-3.85, 4.94, .68), .55, cord)
+    for length, lift in ((5.1, 1.35), (3.4, .45)):
+        stroke([(-3.85 - length*t, 5 + lift*math.sin(t*math.pi) - 2*t*t,
+                 .75 + .55*math.sin(t*math.pi)) for t in np.linspace(0, 1, 18)], .31, cord)
+    for x in (-2.4, 0, 2.4):
+        stroke([(x - .6, 3.45, .48), (x, 2.15, .48), (x + .55, 3.45, .48)], .23, ink)
+    for y, w in ((.8, 3.3), (-.12, 2.5), (-.98, 3)):
+        stroke([(-w, y, .46), (w, y, .46)], .12, rim)
+    plate(.12, -3.72, 3.58, 1.41, .42, .16, ink)
+    for x in (-1.88, 0, 1.88):
+        stroke([(x + .78*math.cos(tau*i/20), -3.72 + .82*math.sin(tau*i/20), .61)
+                for i in range(21)], .22, foil)
+    return P
+
 def ticket():
-    P = Piece("Casino_Ticket", 22); br = plain(P, "ticket_brown", (146, 100, 26), .85, 0, .12, 861); dk = plain(P, "ticket_dark", (92, 58, 16), .85, 0, .10, 862); pe = plain(P, "ticket_pearl", (206, 210, 214), .22, .2, 0, 863); vi = plain(P, "ticket_violet", (56, 26, 96), .5, 0, .03, 864); rd = plain(P, "ticket_red", (232, 42, 22), .5, 0, .04, 865)
-    T = Matrix.Translation((0, 0, 5.4)) @ Rx(-62) @ Rz(-16) @ Matrix.Translation((0, 0, 0)); T = Matrix.Translation((0, 1.0, 6.4)) @ Rx(62) @ Rz(-16); W, H = 8.6, 5.6
+    P = Piece("Casino_Ticket", 22); br = plain(P, "ticket_brown", (113, 71, 20), .85, 0, .12, 861); dk = plain(P, "ticket_dark", (92, 58, 16), .85, 0, .10, 862); pe = plain(P, "ticket_pearl", (158, 190, 184), .22, .2, 0, 863); vi = plain(P, "ticket_violet", (56, 26, 96), .5, 0, .03, 864); rd = plain(P, "ticket_red", (232, 42, 22), .5, 0, .04, 865)
+    T = Matrix.Translation((0, 1.0, 8.0)) @ Rx(67) @ Rz(-26); W, H = 7.7, 5.65
     pts = [(-W, -H + 1), (-W + 1, -H), (W - 1, -H), (W, -H + 1), (W, -1.3), (W - 1.3, 0), (W, 1.3), (W, H - 1), (W - 1, H), (-W + 1, H), (-W, H - 1), (-W, 1.3), (-W + 1.3, 0), (-W, -1.3)]; slab(P, pts, -.45, .45, br, T)
     q = [(x * .86, y * .78) for x, y in ((-W, -H), (W, -H), (W, H), (-W, H), (-W, -H))]; P.tube([T @ V3((x, y, .45)) for x, y in q], .22, dk, 6)
-    P.grid([[T @ V3((-3.4 + r * math.cos(tau * i / 32), .5 + r * math.sin(tau * i / 32), z)) for i in range(33)] for r, z in ((3.3, .46), (3.1, .75), (2.6, .8))], [[(i / 32, k / 3) for i in range(33)] for k in range(3)], vi); c = T @ V3((-3.4, .5, .9)); P.blob(c, 2.45, pe, (1, 1, 1), 22, 16)
-    for x, y in ((2.2, -1.4), (4.6, -2.0)): slab(P, [(x - 1.3, y), (x, y - 1.7), (x + 1.3, y), (x, y + 1.7)], .3, .8, rd, T)
-    for y in (1.4, 2.6): P.tube([T @ V3((1.2, y, .5)), T @ V3((6.2, y, .5))], .22, dk, 6)
+    P.tube([T @ V3((x, y, -.46)) for x, y in q], .15, dk, 8)
+    for x in (-2.2, 2.2):
+        P.tube([T @ V3((x+a, b, -.5)) for a, b in ((0, 2.4), (1.75, 0), (0, -2.4), (-1.75, 0))], .18, dk, 8, closed=True)
+    # A domed pearl with a closed bezel. The base sits inside the card.
+    def profile(r, z, mat):
+        P.tube([T @ V3((-3.25, .48, h)) for h in z], r, mat, 36)
+    profile([2.92, 2.98, 2.66], [.38, .68, 1.00], vi)
+    profile([2.45, 2.34, 1.94, 1.46, .85, .3], [.95, 1.46, 1.94, 2.25, 2.48, 2.56], pe)
+    for x in (1.0, 3.35):
+        slab(P, [(x - 1.15, -3.75), (x - 1.15, -1.15), (x + 1.15, -1.15), (x + 1.15, -2.1),
+                 (x - .2, -2.1), (x - .2, -3.75)][::-1], .42, .8, rd, T)
+    for y in (1.4, 2.6): P.tube([T @ V3((.7, y, .5)), T @ V3((5.5, y, .5))], .22, dk, 6)
     return P
 # ---- the three wares that are other things in the Japanese version (user 2026-12-27: 'nimm die Items aus der japanischen Version'; landstalker/docs/TEXT_LAYER.md section 9).  The pictures there show a pin-up and a bunny girl: here a plain cover with a heart, a rabbit and an unworn satin suit
 def pinkbook():
@@ -239,8 +291,12 @@ def passage():
         wall((x, -144), (x - 16, -144), z, T); wall((x - 16, -128), (x, -128), z, T)
     wall((-112, -144), (-112, -128), -32, T); wall((16, 0), (16, -192), 32, T); wall((16, -192), (0, -192), 32, T); wall((0, -192), (0, -144), 32, T); wall((0, -128), (0, 0), 32, 44); P.box(-1.6, .4, .2, 127.8, 43, 45, .4, ed, "y", 32)      # low: he is seen over it down at the chest
     wall((16, .4), (0, .4), -.2, 32); P.box(-.4, 16.4, -1.0, 1.2, 30.4, 32.3, .5, ed, "x", 32); return P      # below the sill was a black hole
-L = dict(Hen_Passage=passage, Pink_Book=pinkbook, Bunny_Chan=rabbit, Bunny_Suit=bunnysuit, Buyer_Card=medal, Anti_Paralyze=pot, Spell_Book=book, Death_Statue=idol, Oracle_Stone=egg, Short_Cake=cake, Casino_Ticket=ticket)
+L = dict(Hen_Passage=passage, Pink_Book=pinkbook, Bunny_Chan=rabbit, Bunny_Suit=bunnysuit, Buyer_Card=medal, Anti_Paralyze=pot, Spell_Book=book, Death_Statue=idol, Oracle_Stone=egg, Short_Cake=cake, Casino_Ticket=ticket, Pawn_Ticket=pawn)
 for n, f in L.items():
     if ONLY and n not in ONLY.split(","): continue
-    P = f(); o = P.build(38); G.export(o, P.name); objs.append(o)
+    P = f()
+    if n in ("Pawn_Ticket", "Casino_Ticket"):
+        floor = min(v[2] for v in P.v)
+        P.v = [(x, y, z - floor) for x, y, z in P.v]
+    o = P.build(38); G.export(o, P.name); objs.append(o)
 G.group_sheet(objs, "klein" if not ONLY else "probe", float(os.environ.get("WIDE", "150")), (1800, 700), ((0, 30),), samples=16, gap=6, rows=1)

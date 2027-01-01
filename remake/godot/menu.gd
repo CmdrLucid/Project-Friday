@@ -15,7 +15,7 @@ const THINGS := {
 	"detox_grass": ["Detox Grass", "room_things/Detox_Grass.glb", "Cures poison"], "golden_statue": ["Golden Statue", "room_things/Golden_Statue.glb", "Fills the sword meter for a while"],
 	"mind_repair": ["Mind Repair", "brunnen_things/Mind_Repair.glb", "Cures confusion"], "restoration": ["Restoration", "destel_things/Restoration.glb", "Cures every bad condition"], "gaia_statue": ["Statue of Gaia", "room_things/Gaia_Statue.glb", "Earthquake hits monsters nearby"], "key": ["Key", "shrine_key/Key.glb", "Opens locked doors"],
 	"idol_stone": ["Idol Stone", "gumi_things/Idol_Stone.glb", "Opens the Swamp Shrine door"], "garlic": ["Garlic", "mir_things/Garlic.glb", "Makes Miro run from Nigel"],
-	"armlet": ["Armlet", "kerker_things/Armlet.glb", "Breaks the Mir Tower barrier"], "red_jewel": ["Red Jewel", "mir_things/Purple_Jewel.glb", "Jewel for the Gola Eye"],
+	"armlet": ["Armlet", "kerker_things/Armlet.glb", "Breaks the Mir Tower barrier"], "red_jewel": ["Red Jewel", "mir_things/Red_Jewel.glb", "Jewel for the Gola Eye"],
 	"purple_jewel": ["Purple Jewel", "mir_things/Purple_Jewel.glb", "Jewel for the Gola Eye"], "lithograph": ["Lithograph", "thieves_things/Lithograph.glb", "Shows where the 5 jewels are"],
 	"gola_eye": ["Eye of Gola", "labyrinth_items/Gola_Eye.glb", "For the goddess under the bridge"],
 	"lantern": ["Lantern", "labyrinth_items/Lantern.glb", "Lights up a dark room for good"], "logs": ["Logs", "labyrinth_items/Logs.glb", "Make a raft on the river of the labyrinth"],
@@ -25,9 +25,9 @@ const THINGS := {
 	"death_statue": ["Death Statue", "klein_things/Death_Statue.glb", "Something baffling happens"], "oracle_stone": ["Bunny-chan", "klein_things/Bunny_Chan.glb", "Tells how much of the island you know"],
 	"buyer_card": ["Buyer Card", "klein_things/Buyer_Card.glb", "Opens the storehouse at the docks"], "casino_ticket": ["Casino Ticket", "klein_things/Casino_Ticket.glb", "One visit to the Casino Arthurlier"],
 	"blue_ribbon": ["Blue Ribbon", "blue_ribbon/Blue_Ribbon.glb", "Somebody dropped it at the castle"],
-	"pawn_ticket": ["Pawn Ticket", "klein_things/Casino_Ticket.glb", "Turns Nigel's hearts into golds, once"],
+	"pawn_ticket": ["Pawn Ticket", "klein_things/Pawn_Ticket.glb", "Turns Nigel's hearts into golds, once"],
 	"safety_pass": ["Safety Pass", "safety_pass/Safety_Pass.glb", "Allows entry to Mercator"],
-	"axe_magic": ["Axe Magic", "", "Lets the sword cut sacred trees"], "whistle": ["Einstein Whistle", "ost_things/Whistle.glb", "Lets Nigel talk with dogs"],
+	"axe_magic": ["Axe Magic", "ost_things/Axe_Magic.glb", "Lets the sword cut sacred trees"], "whistle": ["Einstein Whistle", "ost_things/Whistle.glb", "Lets Nigel talk with dogs"],
 	"sun_stone": ["Sun Stone", "sun_lantern/Sun_Stone.glb", "The light of the lighthouse"], "saturn_stone": ["Saturn Stone", "", "A magic ring"]}
 const USABLE := ["ekeeke", "dahl", "idol_stone", "garlic", "detox_grass", "restoration", "golden_statue", "gaia_statue", "whistle", "short_cake", "spell_book", "oracle_stone", "death_statue", "lantern", "logs", "gola_eye", "pawn_ticket", "mind_repair", "anti_paralyze"]      # what place.gd _quick knows; the others tell that nothing happens
 const WORLD := ["idol_stone", "garlic", "gaia_statue", "whistle", "lantern", "logs", "gola_eye"]                         # work on the world: the menu closes first
@@ -219,25 +219,14 @@ func _aim(v: SubViewport, b: AABB, room := 1.12) -> void:
 	c.far = c.size * 20.0
 	c.look_at_from_position(b.get_center() + Vector3(0, 0.42, 1.0).normalized() * c.size * 6.0, b.get_center())
 
-func _load(file: String, id: String) -> Node3D:
+func _load(file: String) -> Node3D:
 	if file == "": return null
-	var n: Node3D = g._model(preload("res://where.gd").assets(), {"file": file})
-	if n and id == "red_jewel":            # the same stone in red
-		for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
-			for i in m.mesh.get_surface_count():
-				var mat = m.get_active_material(i)
-				if mat is BaseMaterial3D:
-					var own := mat.duplicate() as BaseMaterial3D
-					own.albedo_texture = null
-					own.albedo_color = Color(0.86, 0.05, 0.10)
-					own.emission = Color(0.55, 0.0, 0.03)
-					m.set_surface_override_material(i, own)
-	return n
+	return g._model(preload("res://where.gd").assets(), {"file": file})
 
 func _picture(file: String, id: String) -> void:
 	var key := file + id
 	if file == "" or pics.has(key): return
-	var n := _load(file, id)
+	var n := _load(file)
 	if n == null: return
 	var v := _stage(Vector2i(168, 168), false)
 	v.add_child(n)
@@ -262,7 +251,7 @@ func _show_big() -> void:              # right: the chosen thing, or Nigel as he
 	big.add_child(turner)
 	if what.begins_with("item "):
 		var id := what.trim_prefix("item ")
-		var n := _load(THINGS[id][1], id)
+		var n := _load(THINGS[id][1])
 		if n == null: return
 		turner.add_child(n)
 		if id == "blue_ribbon" or id.begins_with("gola_"): n.rotation.x = -0.30

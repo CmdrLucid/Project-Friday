@@ -1,5 +1,5 @@
 """SMALL THINGS OF MIR TOWER (rooms 750..784).   ONLY=Torch python3 remake/tools/build_asset.py mir_things   -> mir_things/<name>.glb (LOCAL)
-Garlic, Purple_Jewel (chests), Barrier (Mir's false wall), Key_Door, Holy_Sign (775), Curtain, Rug, Shelf_32 / _48 / _80 (759, 784).  Torch: origin = foot of the holder on the wall, the wall behind it (the thing looks to -y).  Kit: lib/mirkit.py."""
+Garlic, Purple_Jewel, Red_Jewel, Barrier (Mir's false wall), Key_Door, Holy_Sign (775), Curtain, Rug, Shelf_32 / _48 / _80 (759, 784).  Torch: origin = foot of the holder on the wall, the wall behind it (the thing looks to -y).  Kit: lib/mirkit.py."""
 import math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "lib"))
 import gameprop as G
@@ -72,13 +72,41 @@ def garlic():
     P.tube([V3((0, 0, 9.4)), V3((.2, 0, 11.0)), V3((.9, .3, 12.6)), V3((2.2, .5, 13.4))], [.85, .7, .6, .45], st, 8)
     for k in range(9): a = tau * k / 9; P.tube([V3((.5 * math.cos(a), .5 * math.sin(a), .4)), V3((1.4 * math.cos(a), 1.4 * math.sin(a), -.1)), V3((2.2 * math.cos(a + .4), 2.2 * math.sin(a + .4), .1))], [.16, .12, .05], st, 4)
     G.export(P.build(60), "Garlic")
-def purple_jewel():
-    """the purple jewel of King Nole: a cut stone 11 wide, stands on its point"""
-    P = Piece("Purple_Jewel", 13); j = plain(P, "purple_jewel", (138, 44, 214), .05, 0, .03, 773, ((120, 30, 220), .55)); l = plain(P, "purple_jewel_light", (196, 120, 250), .04, 0, .03, 774, ((170, 80, 255), .7)); n = 8; ring = lambda r, z, o: [V3((r * math.cos(tau * (i + o) / n), r * math.sin(tau * (i + o) / n), z)) for i in range(n)]; A, B, C, D_ = ring(5.6, 6.6, 0), ring(5.6, 7.6, 0), ring(4.4, 9.4, .5), ring(3.0, 10.4, 0); T = V3((0, 0, .3)); uv = [(0, 0), (1, 0), (.5, 1)]
-    for i in range(n):
-        k = (i + 1) % n; m = V3((3.4 * math.cos(tau * (i + .5) / n), 3.4 * math.sin(tau * (i + .5) / n), 3.0)); P.face([T, m, A[i]][::-1] if False else [A[i], T, m], uv, j); P.face([m, T, A[k]], uv, j); P.face([A[i], m, A[k]], uv, l if i % 2 else j); P.face([A[i], A[k], B[k], B[i]], [(0, 0), (1, 0), (1, 1), (0, 1)], j)
-        P.face([B[i], B[k], C[i]], uv, l if i % 2 else j); P.face([B[k], C[k], C[i]], uv, j); P.face([C[i], C[k], D_[k]], uv, l); P.face([C[i], D_[k], D_[i]], uv, j)
-    P.face(D_, [(.5 + .5 * math.cos(tau * i / n), .5 + .5 * math.sin(tau * i / n)) for i in range(n)], l); o = P.build(5); [setattr(q, "use_smooth", False) for q in o.data.polygons]; G.export(o, "Purple_Jewel")
+def jewel(red=False):
+    """Tall coloured crystal between two clear shoulders, inventory 40 and 42."""
+    name = "Red_Jewel" if red else "Purple_Jewel"
+    P = Piece(name, 13)
+    colours = ([(157, 8, 24), (233, 27, 21), (251, 67, 45)] if red else
+               [(31, 14, 70), (59, 20, 112), (88, 52, 141)])
+    colours += [(157, 184, 190), (222, 230, 235), (98, 134, 140)]
+    mats = [plain(P, name + str(k), c, .14, .14, .015, 773 + k) for k, c in enumerate(colours)]
+    # The clear cut runs around the narrow ends of the core. The two deep
+    # centre facets carry a pale transverse glint on both reading faces.
+    def section(height, w, core, depth):
+        return [V3((x, y, height)) for x, y in (
+            (w, 0), (core, depth * .78), (0, depth), (-core, depth * .78),
+            (-w, 0), (-core, -depth * .78), (0, -depth), (core, -depth * .78))]
+    rows = [section(*s) for s in [(0, .22, .13, .2), (1.3, 1.65, 1.13, 1.4),
+            (5.7, 5.55, 1.94, 2.85), (7.5, 5.6, 1.94, 3.0),
+            (8.35, 4.65, 1.93, 2.88), (11.8, 1.72, 1.15, 1.5), (13, .22, .13, .2)]]
+    for k, (bottom, top) in enumerate(zip(rows, rows[1:])):
+        for j in range(8):
+            i = (j + 1) % 8
+            face = j % 4
+            if face in (0, 3):
+                tone = ([5, 3, 3, 4, 4, 5] if face == 0 else [5, 4, 4, 3, 3, 5])[k]
+            else:
+                tone = ([0, 1, 1, 1, 2, 1] if face == 1 else [0, 0, 0, 1, 1, 0])[k]
+            if k == 3 and face in (1, 2):
+                tone = 4 if face == 1 else 3
+            uv = [(0, 0), (1, 0), (1, 1)]
+            P.face([bottom[j], bottom[i], top[i]], uv, mats[tone])
+            P.face([bottom[j], top[i], top[j]], [(0, 0), (1, 1), (0, 1)], mats[tone])
+    for row in (rows[0][::-1], rows[-1]):
+        P.face(row, [(v.x, v.y) for v in row], mats[3])
+    G.export(P.build(1), name)
+
+
 def holy_sign():
     """golden sign of the goddess on the wall over the priest: a staff with two crescents and a red stone, 26 high"""
     P = Piece("Holy_Sign", 15); g = gold(P); b = K.board_dark(P); P.box(-6.5, 6.5, -.6, .4, -10, 9, .6, b, "z", 32); P.tube([V3((0, -1.6, -13)), V3((0, -1.6, 13))], [.7, .7], g, 8)
@@ -93,5 +121,5 @@ def key_door():
     for z in (6, 18, 32): P.box(-15.4, 15.4, -1.4, .4, z - 1.2, z + 1.2, .4, i, "x", 16); [P.blob((x, -1.4, z), .7, s, (1, .6, 1), 7, 4) for x in (-11.6, -5.8, 0, 5.8, 11.6)]
     P.box(-5.2, 5.2, -2.6, 0, 19.5, 30.5, .9, i, "x", 16); P.box(-4.2, 4.2, -3.0, 0, 20.5, 29.5, .6, plain(P, "lock_plate", (150, 136, 96), .35, .3, .1, 780), "x", 16); k = plain(P, "key_hole", (10, 8, 8), .9, 0, .05, 781); P.blob((0, -3.1, 26.2), 1.25, k, (1, .3, 1), 10, 6); P.box(-.6, .6, -3.25, -2.8, 22.6, 26, .1, k)
     G.export(P.build(44), "Key_Door")
-L = {"Torch": torch, "Shelf_32": lambda: shelf(32, "Shelf_32", 61), "Shelf_48": lambda: shelf(48, "Shelf_48", 63), "Shelf_80": lambda: shelf(80, "Shelf_80", 65), "Curtain": curtain, "Rug": rug, "Barrier": barrier, "Garlic": garlic, "Purple_Jewel": purple_jewel, "Holy_Sign": holy_sign, "Key_Door": key_door}
+L = {"Torch": torch, "Shelf_32": lambda: shelf(32, "Shelf_32", 61), "Shelf_48": lambda: shelf(48, "Shelf_48", 63), "Shelf_80": lambda: shelf(80, "Shelf_80", 65), "Curtain": curtain, "Rug": rug, "Barrier": barrier, "Garlic": garlic, "Purple_Jewel": jewel, "Red_Jewel": lambda: jewel(True), "Holy_Sign": holy_sign, "Key_Door": key_door}
 for n in os.environ.get("ONLY", "").split(",") if os.environ.get("ONLY") else L: L[n]()

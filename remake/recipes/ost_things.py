@@ -98,7 +98,57 @@ def whistle(P):
             (-1.25, 0, .53), (.65, 0, 1.06), (2.14, 0, 2.05), (2.9, 0, 3.23)], .38, g, 10)
 @make("Axe_Magic")
 def axe(P):
-    P.tube([V3((0, 0, 0)), V3((0, 0, 14))], .7, P.m("orange"), 10); s = steel(P)
-    for q in (-1, 1): P.grid([[V3((q * (1 + 4.5 * u), t * w * (1 - u), 11 + (1.2 + 3.4 * u) * v)) for v in (-1, 0, 1)] for u in (0, .5, 1) for t, w in ((1, .6),)], [[(i, j) for i in range(3)] for j in range(3)], s); P.grid([[V3((q * (1 + 4.5 * u), -.6 * (1 - u), 11 + (1.2 + 3.4 * u) * v)) for v in (1, 0, -1)] for u in (0, .5, 1)], [[(i, j) for i in range(3)] for j in range(3)], s)
+    """Inventory 23. Short swept haft, arched bronze back and trailing axe beard."""
+    bronze = plain(P, "axe_bronze", (131, 77, 21), .31, .48, .022, 177)
+    edge = plain(P, "axe_edge", (221, 149, 43), .26, .47, .035, 178)
+    dark = plain(P, "axe_recess", (74, 37, 17), .56, .22, .08, 179)
+    grip = plain(P, "axe_grip", (112, 52, 20), .64, .04, .1, 180)
+    pale = plain(P, "axe_inlay", (246, 202, 120), .32, .35, .02, 181)
+    def shaft(t):
+        return V3((-6.3 + 6.1*t + .62*math.sin(math.pi*t), 0, 1.6 + 13.35*t))
+    def band(t, length, r, mat):
+        P.tube([shaft(t + length * j) for j in (-.5, -.27, .27, .5)],
+               [r*.86, r, r, r*.86], mat, 20)
+    P.tube([shaft(t) for t in np.linspace(0, 1, 29)], .89, grip, 18)
+    band(.036, .081, 1.24, bronze)
+    band(.025, .025, 1.25, edge)
+    for i in range(6): band(.108 + i*.061, .055, 1.015, grip)
+    band(.48, .078, 1.22, edge)
+    band(.79, .37, 1.57, bronze)
+    for t in (.615, .944): band(t, .062, 1.65, edge)
+    # Continuous sections from the poll through the eye to the curved cutting edge.
+    # x, lower and upper ends, half thickness, outward bow.
+    sections = [(-5.4, 6.5, 12.9, .18, -.4), (-4.65, 7.6, 14.0, .66, -.28),
+                (-3.22, 9.7, 14.58, .91, -.12), (-1.6, 10.1, 14.78, 1.1, 0),
+                (.5, 9.35, 14.18, 1.0, .15), (1.85, 6.85, 13.72, .9, .41),
+                (2.12, 3.64, 13.27, .80, 1.48), (1.6, 1.0, 13.2, .65, 2.85),
+                (2.42, .67, 13.32, .49, 3.22), (3.4, .52, 13.46, .10, 3.58)]
+    def side(s, t, sign):
+        x, bottom, top, half, bow = s
+        return V3((x + bow*math.sin(t*math.pi*.83) + max(0, x)*t*.25,
+                   sign*half*(.73 + .27*math.sin(math.pi*t)), bottom + (top-bottom)*t))
+    steps = 20
+    sides = []
+    for sign in (-1, 1):
+        rows = [[side(s, j/steps, sign) for s in sections] for j in range(steps+1)]
+        sides.append(rows)
+        for k in range(len(sections)-1):
+            mat = edge if k in (0, 8) else dark if k == 7 else bronze
+            P.grid([r[k:k+2] for r in rows], [[(u, j/steps) for u in (0, 1)] for j in range(steps+1)], mat, sign > 0)
+        # Three short hammered marks at the wide end.
+        for z in (7.2, 8.15, 9.1):
+            path = []
+            for section in sections[5:8]:
+                t = (z - section[1]) / (section[2] - section[1])
+                path.append(side(section, t, sign) + V3((0, .04*sign, 0)))
+            P.tube(path, .19, pale, 9)
+        P.blob((-1.63, sign*1.41, 12.1), .69, dark, (1, .53, 1))
+        P.blob((-1.63, sign*1.61, 12.1), .47, edge, (1, .63, 1))
+    for k in (0, -1):
+        for strip, flip in [([r[k] for r in sides], k == 0),
+                            ([[r[k] for r in side_rows] for side_rows in sides], k != 0)]:
+            P.grid(strip, [[(i/len(r), j) for i in range(len(r))] for j, r in enumerate(strip)], edge, flip)
+    P.v = [(x, y, z - .52) for x, y, z in P.v]
+
 for o in objs: G.export(o, o.name)
 print("PROP ost_things", [(o.name, len(o.data.polygons)) for o in objs])

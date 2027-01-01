@@ -159,7 +159,7 @@ func _need(id: String) -> void:         # a thing without a rendered picture: on
 	var v: SubViewport = m._stage(Vector2i(168, 168), false)
 	m.remove_child(v)
 	add_child(v)
-	var n: Node3D = m._load(Menu.THINGS[id][1], id)
+	var n: Node3D = m._load(Menu.THINGS[id][1])
 	if n:
 		v.add_child(n)
 		n.rotation.y = 0.45
