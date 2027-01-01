@@ -1456,16 +1456,18 @@ func _air_passes(h: float) -> int:     # until he is down again at h above the t
 func _over_gap(d: Vector2) -> float:
 	var u := d.normalized()
 	var gap := false
+	var low := 1e9
 	var first := 0
 	for s in range(4, 66):
 		var g = _ground_at(pos.x + u.x * s, pos.y + u.y * s, pos.z + 27.9, true)
 		if g == null: return 1.0
-		if g < pos.z - 17.0:
+		if g < pos.z - 17.0 and (not gap or g < low + 20.0 or g < pos.z - 48.0):
 			if not gap: first = s
 			gap = true
-		elif gap:
+			low = minf(low, g)
+		elif gap:                            # the other side may lie lower than he, as long as it stands out of the gap (229: from the crate over the edge of the highest platform down to the chests, 32 lower: no help, a quarter too short, user 2027-01-01)
 			var need: float = (s + 2.5) / float(_air_passes(g - pos.z))
-			return maxf(1.0, need / SPEED) if need <= (GAP_SPEED if s - first <= GAP_NARROW else SPEED_OF_OLD) else 1.0
+			return maxf(1.0, need / SPEED) if need <= (GAP_SPEED if s - first <= GAP_NARROW else 2.2 if g < pos.z - 17.0 else SPEED_OF_OLD) else 1.0      # 2.2: there he need not stand on the last unit of the crate; without the crate over the edge it stays too far
 	return 1.0
 
 func _drawn_pos() -> Vector3:

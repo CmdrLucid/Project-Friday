@@ -1113,14 +1113,16 @@ func _record() -> void:                         # as shop.gd _save_game; the rec
 func _over_gap(d: Vector2) -> float:           # massan.gd counts only gaps deeper than a step; here he leaps from a platform over the floor on to a block (750)
 	var u := d.normalized()
 	var gap := false
+	var low := 1e9
 	var first := 0
 	for s in range(4, 74):
 		var g = _ground_at(pos.x + u.x * s, pos.y + u.y * s, pos.z + 27.9, true)
 		if g == null: return 1.0
-		if g < pos.z - 12.0:
+		if g < pos.z - 12.0 and (not gap or g < low + 20.0 or g < pos.z - 48.0):
 			if not gap: first = s
 			gap = true
+			low = minf(low, g)
 		elif gap:
 			var need: float = (s + 2.5) / float(_air_passes(g - pos.z))
-			return maxf(1.0, need / SPEED) if need <= (GAP_SPEED if s - first <= 50.0 else SPEED_OF_OLD) else 1.0      # 750: 48 units from the platform to the block, 'machbar, aber echt schwierig' (user 2026-12-25)
+			return maxf(1.0, need / SPEED) if need <= (GAP_SPEED if s - first <= 50.0 else 2.2 if g < pos.z - 17.0 else SPEED_OF_OLD) else 1.0      # 750: 48 units from the platform to the block, 'machbar, aber echt schwierig' (user 2026-12-25)
 	return 1.0
