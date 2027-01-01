@@ -405,3 +405,4 @@
 - L3139: 2026-12-31 Blue Ribbon and Gola relics
 - L3145: 2027-01-01 Opening turns and direct landing (0a887)
 - L3149: 2027-01-01 Friday turns and dialogue faces (0a888)
+- L3155: 2027-01-01 Speaker coverage in remake dialogue
