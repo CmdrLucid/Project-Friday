@@ -133,7 +133,8 @@ func _hero() -> void:
 	if not staff.give(hero): push_error("no staff")
 	figure.visible = false
 	steps = [["StaffStand", 50], ["StaffWalk", 96], ["StaffRun", 80], ["StaffStand", 40], ["StaffRaise", 116]]
-	if OS.get_environment("FORM_SHORT") == "1": steps = [["StaffStand", 30], ["StaffRaise", 116]]
+	if OS.get_environment("FORM_HOLD") != "": steps = [[OS.get_environment("FORM_HOLD").get_slice(":", 0), 24]]      # one clip, standing at one picture
+	elif OS.get_environment("FORM_SHORT") == "1": steps = [["StaffStand", 30], ["StaffRaise", 116]]
 
 func _sheen(k: float) -> void:
 	for m: MeshInstance3D in hero.find_children("*", "MeshInstance3D", true, false):
@@ -150,7 +151,9 @@ func _nigel() -> void:
 	if part == 0:
 		var clip: String = steps[n_at][0]
 		var long := hero_ap.get_animation(clip).length
-		_pose(clip, minf(n_f / 60.0, long) if clip == "StaffRaise" else fmod(n_f / 60.0, long))
+		if OS.get_environment("FORM_HOLD") != "": n_f = clampf(n_f, 0, 23)
+		if OS.get_environment("FORM_HOLD") != "": _pose(clip, float(OS.get_environment("FORM_HOLD").get_slice(":", 1)) / 60.0)
+		else: _pose(clip, minf(n_f / 60.0, long) if clip == "StaffRaise" else fmod(n_f / 60.0, long))
 		hero.position.z += {"StaffWalk": 0.55, "StaffRun": 1.35}.get(clip, 0.0)
 		staff.shine(0.0, 0.0, c)
 		if clip == "StaffRaise":
@@ -202,6 +205,11 @@ func _nigel() -> void:
 		if n_f > 150: get_tree().quit()
 
 func _look(z: float, near: float) -> void:
+	if OS.get_environment("FORM_HAND") != "":      # close to his right hand, the lens goes round it: once in FORM_HAND pictures
+		var b: Transform3D = staff.skel.global_transform * staff.skel.get_bone_global_pose(staff.skel.find_bone("Curl.R"))
+		var w := TAU * Engine.get_process_frames() / float(OS.get_environment("FORM_HAND"))
+		cam.look_at_from_position(b.origin + Vector3(sin(w), 0.18, cos(w)) * 17.0, b.origin)
+		return
 	var mid := Vector3(0, v[3] - 6.0, z * 0.97)
 	var a := deg_to_rad(v[0])
 	var p := deg_to_rad(v[1])

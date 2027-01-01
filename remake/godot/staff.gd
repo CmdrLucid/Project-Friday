@@ -36,6 +36,7 @@ func give(hero: Node3D) -> bool:
 	skel.add_child(hold)
 	hold.bone_name = "Staff"
 	hold.add_child(model)
+	model.scale = Vector3.ONE / (skel.get_parent() as Node3D).scale.x      # his root node is larger than one, the staff has its true size already
 	var way := ""                           # how his own clips name his bones
 	var own := ap.get_animation("Stand")
 	for i in own.get_track_count():
