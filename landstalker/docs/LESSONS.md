@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-103
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1281
-  - 973 entries, newest at the END; the last 12: 1267 (2027-01-01, remake) Robot pictures with god ma...; 1268 (2027-01-01, remake) Cells changed to 'd' for l...; 1269 (2027-01-01, remake) Light green on a cell is n...; 1270 (2027-01-01, remake) The blue channel of the gr...; 1271 (2027-01-01, remake) The riser of the land betw...; 1272 (2027-01-01, remake) Godot straightens the tran...; 1273 (2027-01-01, remake) A comment put behind a one...; 1274 (2027-01-01, remake) The edge of the drawn land...; 1275 (2027-01-01, remake) In 426 the prone clip take...; 1276 (2027-01-01, remake) Restore acting before adva...; 1278 2027-01-01. In acting.gd save and restore local...; 1280 2027-01-01. In the Kalva intro measure motion o...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1283
+  - 974 entries, newest at the END; the last 12: 1268 (2027-01-01, remake) Cells changed to 'd' for l...; 1269 (2027-01-01, remake) Light green on a cell is n...; 1270 (2027-01-01, remake) The blue channel of the gr...; 1271 (2027-01-01, remake) The riser of the land betw...; 1272 (2027-01-01, remake) Godot straightens the tran...; 1273 (2027-01-01, remake) A comment put behind a one...; 1274 (2027-01-01, remake) The edge of the drawn land...; 1275 (2027-01-01, remake) In 426 the prone clip take...; 1276 (2027-01-01, remake) Restore acting before adva...; 1278 2027-01-01. In acting.gd save and restore local...; 1280 2027-01-01. In the Kalva intro measure motion o...; 1282 2027-01-01. In room 593 keep BED on the physics...
 
 <!-- /TOC -->
 
@@ -1278,3 +1278,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - 2027-01-01. In acting.gd save and restore local position, rotation and scale together around set_bone_global_pose. Restoring rotation alone lets repeated gestures distort the skeleton.
 
 - 2027-01-01. In the Kalva intro measure motion on the retimed _way path. Original pose flags and film time disagree after the raft. Exclude riding and hidden changes of staircase.
+
+- 2027-01-01. In room 593 keep BED on the physics floor. Offset the drawn sleeper separately for the blanket and incline his upper body for the raised straw.
