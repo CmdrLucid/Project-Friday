@@ -3,7 +3,7 @@ extends Control
 # Top left: life as the game's tiered hearts (look.gd: small ones up to 10, one medium heart for every further ten, a big one for 50; landstalker/docs/HUD_IDEAS.md)
 # and the numbers 'now/max' as the modern HUD shows them (GetHealthDisplayValues $00F416: whole hearts). Bottom right: the golds with a money bag, in the shrines the keys above them.
 # place.gd makes one for every place and feeds it each frame (life in hearts, max hearts, golds).
-const BOX := Color(0x26 / 255.0, 0x13 / 255.0, 0x4c / 255.0, 0.84)   # massan.gd BOX_COLOUR, the text boxes
+const BOX := preload("res://look.gd").BOX      # the purple of the original, also for the discs (user 2027-01-01)
 const RIM := Color(0.62, 0.54, 0.86, 0.85)
 const TEXT := Color(0.85, 0.85, 0.85)
 const Look := preload("res://look.gd")
