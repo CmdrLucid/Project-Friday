@@ -335,7 +335,7 @@ func _input(ev: InputEvent) -> void:
 	var k := ""
 	if ev is InputEventKey or ev is InputEventJoypadButton: by_keys = ev is InputEventKey
 	if ev is InputEventJoypadButton and Pad.mine(ev) and ev.pressed:
-		k = {JOY_BUTTON_X: "x", JOY_BUTTON_Y: "y", JOY_BUTTON_A: "a", JOY_BUTTON_B: "b", JOY_BUTTON_START: "start", JOY_BUTTON_LEFT_SHOULDER: "l", JOY_BUTTON_RIGHT_SHOULDER: "r", JOY_BUTTON_BACK: "take",
+		k = {JOY_BUTTON_X: "x", JOY_BUTTON_Y: "y", JOY_BUTTON_A: "a", JOY_BUTTON_B: "b", JOY_BUTTON_START: "start", JOY_BUTTON_LEFT_SHOULDER: "l", JOY_BUTTON_RIGHT_SHOULDER: "r", JOY_BUTTON_BACK: "take", JOY_BUTTON_LEFT_STICK: "stick",
 			JOY_BUTTON_DPAD_UP: "up", JOY_BUTTON_DPAD_DOWN: "down"}.get(ev.button_index, "")
 	elif ev is InputEventJoypadMotion and Pad.mine(ev) and ev.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:
 		var side: int = 0 if ev.axis == JOY_AXIS_TRIGGER_LEFT else 1
@@ -349,6 +349,9 @@ var pulled := [false, false]
 
 func press(k: String) -> void:
 	if k == "" or building != 0 or is_queued_for_deletion(): return
+	if k == "stick":                         # the click that opened it: out again, with changes he is asked first
+		if panel < 0 and r.changes() == 0: return _leave()
+		k = "start"
 	if panel >= 0: return _in_panel(k)
 	match k:
 		"start":

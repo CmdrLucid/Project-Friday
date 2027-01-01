@@ -109,7 +109,7 @@ Shut cells where nothing is drawn: hidden in the picture = bush of ours, in plai
 - After a change of these: `terraces.py`, `rooms.py install`, `land.sh whole` (8 min).
 
 ## Build Mode (2027-01-01): the user changes a room himself, in the game
-Menu, Options, Build Mode (`godot/build_mode.gd`). L1 / R1 choose the tool, d-pad = one cell, left stick = free, right stick = turn and zoom, B = undo, Start = save / take back / leave. Keyboard: Q E, arrows or W A S D, Enter R F T for X Y A Select, 1 2 for L2 R2, Z undo, Esc.
+A click of the left stick, or menu, Options, Build Mode (`godot/build_mode.gd`); the same click leaves it (with changes the Start window opens). L1 / R1 choose the tool, d-pad = one cell, left stick = free, right stick = turn and zoom, B = undo, Start = save / take back / leave. Keyboard: Q E, arrows or W A S D, Enter R F T for X Y A Select, 1 2 for L2 R2, Z undo, Esc.
 - Height: Y up, A down a step, X = the last height on other cells (hold and move), Select takes the height under the cursor. Ground: X lays, Y next kind. Things: X lift / put down, Y a new one, A take away, L2 R2 turn. Ways: X shut / open (red = shut).
 - Parts: `godot/room_edit.gd` = the room being changed (ground, cells, things, undo, `edits()`), no buttons, no pictures: the base for a later room editor; `godot/build_mode.gd` = cursor, plates, buttons; `godot/rooms/build_things.json` = what can be placed (`solid`) and what belongs to the room (`fixed`); `tools/build_apply.py FILE | restore ROOM` = backup, room files, terraces.py, rooms.py install, land.sh ROOM.
 - Backups of the room files: `~/.landstalker_remake/build_mode/backup/<time>_<room>/` (the newest 60); `python3 remake/tools/build_apply.py restore 610` takes the newest one back and builds.

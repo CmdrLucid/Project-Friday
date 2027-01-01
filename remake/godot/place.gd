@@ -168,6 +168,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 			_open_menu()
 		get_viewport().set_input_as_handled()
 		return
+	if ev is InputEventJoypadButton and Pad.mine(ev) and ev.pressed and ev.button_index == JOY_BUTTON_LEFT_STICK and leaving == "" and talk_mode == "" and script_steps.is_empty() and BuildMode.possible(self):
+		_open_build()                      # a click of the left stick (user 2027-01-01), where a room can be changed
+		get_viewport().set_input_as_handled()
+		return
 	var k := -1
 	if ev is InputEventJoypadButton and Pad.mine(ev) and ev.pressed:
 		k = 0 if ev.button_index == JOY_BUTTON_DPAD_UP else 1 if ev.button_index == JOY_BUTTON_DPAD_RIGHT else -1
@@ -177,6 +181,11 @@ func _unhandled_input(ev: InputEvent) -> void:
 		_quick(_slot(k))
 	super(ev)
 
+const BuildMode := preload("res://build_mode.gd")
+func _open_build() -> void:            # also menu.gd, row Build Mode
+	var m := BuildMode.new()
+	m.g = self
+	add_child(m)
 func _open_menu() -> void:
 	var m := Menu.new()
 	m.g = self

@@ -223,7 +223,7 @@ func tick(g) -> void:
 			_done(g, "")
 		"pad" when not arg.is_valid_int():                            # pad:X  presses this button on the controller itself, on the way a player's press takes (_buttons decides what X means; 'act' goes past that: Friday at the door could not be spoken to, no test saw it)
 			var ev := InputEventJoypadButton.new()
-			ev.button_index = {"A": JOY_BUTTON_A, "B": JOY_BUTTON_B, "X": JOY_BUTTON_X, "Y": JOY_BUTTON_Y, "SELECT": JOY_BUTTON_BACK}[arg]
+			ev.button_index = {"A": JOY_BUTTON_A, "B": JOY_BUTTON_B, "X": JOY_BUTTON_X, "Y": JOY_BUTTON_Y, "SELECT": JOY_BUTTON_BACK, "L3": JOY_BUTTON_LEFT_STICK}[arg]
 			ev.pressed = n < 4
 			g.testing = false
 			g.script_steps = []
@@ -486,9 +486,7 @@ func tick(g) -> void:
 			print("robot: foes of %d, he %.1f %.1f %.0f: %s" % [g.number, at.x / 16.0, at.y / 16.0, g.pos.z, " ".join(g._fighters().map(func(f): return "%d:%s(%.1f,%.1f,%.0f)" % [f.type, f.act, f.pos.x / 16.0, f.pos.y / 16.0, f.pos.z]))])
 			_done(g, "")
 		"build":                          # the Build Mode (build_mode.gd), LANDSTALKER_GODOT_BUILD = its steps
-			var m = load("res://build_mode.gd").new()
-			m.g = g
-			g.add_child(m)
+			g._open_build()
 			_done(g, "")
 		"song":                           # which music is to be heard right now: of the place (and silent or not), of the scene
 			var m = g.get("music")
