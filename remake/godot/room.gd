@@ -723,6 +723,12 @@ func _ready() -> void:
 	_setup_npcs(base, cells_path)
 	_setup_story(base, version if version > 0 else number)
 	_turn_from_walls()
+	if number == 593 and not journey.get("wake", false) and (journey.get("up", false) or _flag("0.7")):
+		# After the vigil they face into the room, including on later visits.
+		for d in npcs:
+			if d.get("talk", -1) not in [0, 1]: continue
+			d.face = atan2(96.0 - d.pos.x, 112.0 - d.pos.y)
+			if d.node: d.node.rotation.y = d.face
 	_face_light()
 	_setup_audio(base)
 	_setup_talk()
@@ -1070,9 +1076,20 @@ func _music_piece() -> String:              # churches, Gumi, lonely huts, Verla
 
 # ---- waking up in the mayor's house (593, scenes 28 and 29 of the original): he lies in the bed, Friday sits over him, the mayor comes to the foot of the bed -------------------------------
 var wake_t := -1
-const BED := Vector3(73, 48.5, 16.5)
+# Rest on the collision surface. Even half a unit above it triggers a landing each pass.
+const BED := Vector3(67.5, 48.5, 16)
 const WATCH := Vector3(-2, 11, 13)     # she hovers over the edge of the bed
 const HEALS := 256                     # pass of the scene at which her magic begins (sub_1584A after the last words)
+# The blanket is lower than the collision surface, with raised straw under his head.
+func _place_hero(dt: float = 1.0) -> void:
+	super(dt)
+	if wake_t >= 0 and hero: hero.position.y -= 2.3
+
+func _pose_hero() -> void:
+	super()
+	if wake_t >= 0 and clip == "Sleep":
+		_pitch_limb(skel.find_bone("Body"), 0.28)
+
 func _start_wake() -> void:
 	wake_t = 0
 	held = true
