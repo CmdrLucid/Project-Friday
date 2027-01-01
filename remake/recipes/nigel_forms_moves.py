@@ -119,7 +119,11 @@ class Fig:
             for b in s.names:
                 for path,ty in (('rotation','VEC4'),('translation','VEC3'),('scale','VEC3')):
                     if b not in need[path]:continue
-                    sa.append({'input':t,'output':g.add(tr[b][path].astype('f'),ty),'interpolation':'LINEAR'});ch.append({'sampler':len(sa)-1,'target':{'node':node[b],'path':path}})
+                    v=tr[b][path];home=A(*g.j['nodes'][node[b]].get(path,(1,1,1)))
+                    if np.abs(v-home).max()<2e-3:                       # Godot drops a track that stays at rest, and the bone keeps what the last clip did to it: a hair beside the rest, not to be seen
+                        v=(Ro.from_quat(home)*Ro.from_euler('x',.006)).as_quat()[None]*np.ones((n,1)) if path=='rotation' else np.ones((n,1))*home+.003
+                        if path=='rotation':v=v*(1 if v[0]@home>0 else -1)
+                    sa.append({'input':t,'output':g.add(v.astype('f'),ty),'interpolation':'LINEAR'});ch.append({'sampler':len(sa)-1,'target':{'node':node[b],'path':path}})
             g.j['animations'].append({'name':name,'channels':ch,'samplers':sa})
         OUT.mkdir(parents=True,exist_ok=True);g.save(OUT/(s.name+'.glb'));print(s.name,[(n,len(f)-1) for n,f in s.clips],OUT/(s.name+'.glb'),flush=True)
 
