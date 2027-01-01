@@ -12,6 +12,7 @@ extends RefCounted
 const PATH := "res://rooms/hand.json"
 const PARTS := ["ground", "hill", "walk", "bare", "put", "gone", "inside"]
 const PLANTS := {"pine": "massan_square/Pine.glb", "shrub": "massan_square/Shrub.glb", "rock": "massan_stone/Boulder.glb", "reed": "swamp_things/Swamp_Reeds_16.glb", "dead": "swamp_things/Dead_Tree_1.glb"}
+const TOPS := {"massan_square/Shrub.glb": 15.4, "massan_stone/Boulder.glb": 11.8}      # so high over its foot he stands on it, as tools/landscape.py
 const COLOURS := {"g": Color(0, 0, 0), "d": Color(1, 0, 0), "s": Color(0, 1, 0), "r": Color(0, 0, 1)}
 static var data_ = null
 
@@ -68,6 +69,25 @@ static func walk_over(l, n: int, out: Dictionary, soft: Dictionary) -> void:    
 	for c in hill:                         # rock he may not stand on is as high as it is drawn now
 		var k: Vector2i = c - from
 		if hill[c][0] != null and out.has(k) and out[k][1] and not w.has(c): out[k] = [minf(out[k][0] + hill[c][0], INF if hill[c][1] == null or out[k][0] > 900.0 else hill[c][1] - z), true]
+	# A bush or a stone he placed is what those of the land are (route.gd _cells_of): shut, one jumps on it; with its top as high as the ground beside it he simply walks over it (470, user 2027-01-01).  Opened with "Ways": he walks on its top
+	var tops := {}
+	for q in all().put:
+		var high: float = TOPS.get(q[0], 0.0) * float(q[5])
+		if high <= 0.0: continue
+		var c := Vector2i(floori(q[1] / 16.0), floori(q[2] / 16.0))
+		var k: Vector2i = c - from
+		if not out.has(k) and not box.has_point(c): continue
+		tops[k] = float(q[3]) + high - z
+		out[k] = [tops[k], not w.has(c) or w[c][1]]
+		soft.erase(k)
+	for again in 3:                        # rows of them, one after the other
+		for k in tops:
+			if not out[k][1]: continue
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var q = out.get(k + d)
+				if q != null and not q[1] and absf(q[0] - tops[k]) < 3.0:
+					out[k] = [q[0], false]
+					break
 static func things_over(l, n: int, list: Array) -> Array:      # the things of room n, without the plants
 	var d := all()
 	if d.put.is_empty() and d.gone.is_empty() or not l.info.rooms.has(str(n)): return list
