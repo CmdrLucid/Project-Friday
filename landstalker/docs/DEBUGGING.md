@@ -3155,3 +3155,6 @@ All 30 new models loaded in Godot. Compared each original triangle including col
 ## 2027-01-01 Speaker coverage in remake dialogue
 The initiating NPC may differ from the speaker. Match visible role variants, retry during typing for late entrances and let areas specify Friday lines before the dialogue starts. Fahl has a separate node. For rigs with Jaw and no Talk shape use jaw rotation. Repeated gestures exposed pose drift, fixed by restoring all local pose components.
 Headless Godot with real models and staged casts matched 379 entries for 27 roles. Accelerated scene dialogue matched all 18 lines in the finale and 39 visible speakers in 40 palace lines. The duke disappears before his remaining line. Directly triggered Fahl and Marty/Helga exchanges each matched twice. This checks assignment, leaving visual timing and other story paths for play review.
+
+## 2027-01-01 Kalva walk
+Godot at 60 Hz showed 75 frames of Stand while the old man crossed the approach and 87 for Nigel coming out on the terrace. The lateral correction also started halfway through its easing interval. Start it earlier and use the retimed path tangent for both walkers. Headless rerun after the jumps through the terrace conversation start found zero visible Stand frames moving over 0.15 units and at most one unit of horizontal travel per frame. Does not measure sole contact.
