@@ -108,14 +108,19 @@ Shut cells where nothing is drawn: hidden in the picture = bush of ours, in plai
 - Checks: `check_ways.gd` (NECK = the level ground gets narrow at a join; 0 wide = bridge, cave, drawbridge or a step, no fault), `thin_walls.py [ASSETS]` (compare the list with the drawing, real cliffs are in it too).
 - After a change of these: `terraces.py`, `rooms.py install`, `land.sh whole` (8 min).
 
-## Build Mode (2027-01-01): the user changes a room himself, in the game
-A click of the left stick, or menu, Options, Build Mode (`godot/build_mode.gd`); the same click leaves it (with changes the Start window opens). L1 / R1 choose the tool, d-pad = one cell, left stick = free, right stick = turn and zoom, B = undo, Start = save / take back / leave. Keyboard: Q E, arrows or W A S D, Enter R F T for X Y A Select, 1 2 for L2 R2, Z undo, Esc.
-- Height: Y up, A down a step, X = the last height on other cells (hold and move), Select takes the height under the cursor. Ground: X lays, Y next kind. Things: X lift / put down, Y a new one, A take away, L2 R2 turn. Ways: X shut / open (red = shut).
-- Parts: `godot/room_edit.gd` = the room being changed (ground, cells, things, undo, `edits()`), no buttons, no pictures: the base for a later room editor; `godot/build_mode.gd` = cursor, plates, buttons; `godot/rooms/build_things.json` = what can be placed (`solid`) and what belongs to the room (`fixed`); `tools/build_apply.py FILE | restore ROOM` = backup, room files, terraces.py, rooms.py install, land.sh ROOM.
-- Backups of the room files: `~/.landstalker_remake/build_mode/backup/<time>_<room>/` (the newest 60); `python3 remake/tools/build_apply.py restore 610` takes the newest one back and builds.
-- "block" in `out<N>.json` = cells whose height was laid by hand: they stand exactly so high with sharp edges, also by the water and beside houses.
-- Test aid: LANDSTALKER_GODOT_BUILD (steps), robot command `build`.
-- For a room editor later (user: free, larger areas, no tie to the classic game): new rooms = a new `out<N>.json` + `room<N>_cells.json` and a place on the map (`world.py`, "anchors"), exits, people and foes are in the same files and only need tools of their own; the same `build_apply.py` builds it.
+## Build Mode (2027-01-01): the user changes the land himself, in the game
+A click of the left stick, or menu, Options, Build Mode (`godot/build_mode.gd`); the same click saves and leaves. The cursor goes over the whole land, room borders do not matter. Every change is there at once, NOTHING is built.
+- L1 / R1 tool, d-pad = one cell, left stick = free, right stick = turn and zoom, B = undo, Start = save / leave without saving / as before the last save / this room without my changes. Keyboard: Q E, arrows or W A S D, Enter R F T for X Y A Select, 1 2 for L2 R2, Z undo, Esc.
+- Height: Y up, A down a step, X = the picked height on other cells (hold and move), Select picks it. Below the last step comes water, water raised becomes land he can walk on.
+- Hills: a soft round brush (L2 / R2 = size) for the rock and the hills: Y raises, A lowers (hold), X draws everything towards the picked height. Ways, houses and the mouths of caves stay; plants go along.
+- Ground: X lays, Y next, Select picks. Things: X lift / put down, Select copies what stands there (size and turn too), Y = window with pictures, A take away, L2 R2 turn. Ways: X shut / open (red = shut).
+- **The hand layer `godot/rooms/hand.json` (`godot/hand.gd`)**: everything changed there, by cell of the whole map, in git like the rooms. It is laid over the finished land when it is read (heights, paint, plants) and over the rooms (`route.gd` `_cells_of`, `_items_of`). Nothing in `landscape.py` can round, move or leave out anything of it, and a new build of the land does not touch it. Room files and the land tools do NOT know it: whoever changes a room at such a place looks into hand.json first (and if `world.json` moves the whole map, hand.json must move too).
+- Parts: `godot/land_edit.gd` = what can be done, undo, saving (no buttons, no pictures: the base for a later room editor); `godot/rooms/build_things.json` = what can be placed (`solid`) and what belongs to the room (`fixed`).
+- The state before every save: `~/.landstalker_remake/build_mode/hand_<time>.json`, the newest 60.
+- Cost: a change 1 to 30 ms, sending the picture of the heights / the paint to the graphics chip some 50 ms (whole pictures, 40 / 80 MB), at most six times a second while drawing.
+- Test aid: LANDSTALKER_GODOT_BUILD (steps), robot command `build`. TEST RUNS MUST BE CUT OFF: an invisible Godot hears the user's controller (2027-01-01: his presses went into a test run and changed room 633). `bwrap --dev-bind / / --tmpfs /dev/input --bind COPY .../godot/rooms`, `SDL_JOYSTICK_HIDAPI=0`, round the `godot` call only (not round gamescope).
+- The first version (same day) wrote room files and built the land (`build_apply.py`, a minute each time). Given up: the rules of landscape.py overruled the user (path became lawn again, his fir left out, cells of the ring ignored).
+- For a room editor later (user: free, larger areas, no tie to the classic game): new land out of the sea already works; missing are exits, people, foes, chests and a place on the map for new rooms.
 
 ## Water as drawn
 

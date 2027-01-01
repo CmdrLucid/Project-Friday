@@ -450,7 +450,7 @@ func tick(g) -> void:
 			_done(g, "")
 		"cells":                          # the heights the game walks on, land and all: <ROBOTDIR>/cells_<room>.json [x, y, z, shut] (tools/way_check.py)
 			var tops := {}
-			if "scape" in g and g.scape != null: for c in g.scape.walk.get(str(g.number), {}).get("set", []): if int(c[3]) != 0: tops[Vector2i(int(c[0]), int(c[1]))] = true
+			if "scape" in g and g.scape != null: for c in g.scape.walk.get(str(g.number), {}).get("set", []): if int(c[3]) != 0 and not _by_hand(g, Vector2i(int(c[0]), int(c[1]))): tops[Vector2i(int(c[0]), int(c[1]))] = true
 			var all := []
 			for c: Vector2i in g.cells: all.append([c.x, c.y, snappedf(g.cells[c][0], 0.1), int(g.cells[c][1] and not tops.has(c))])
 			var f := FileAccess.open(OS.get_environment("LANDSTALKER_GODOT_ROBOTDIR").path_join("cells_%d.json" % g.number), FileAccess.WRITE)
@@ -508,7 +508,7 @@ func _road(g, goal: Vector2i) -> Array:      # cells from where he is to the goa
 	var here := Vector2i(floori(g.pos.x / 16.0), floori(g.pos.y / 16.0))
 	var from := {here: here}
 	var tops := {}                        # bushes and stones he gets on to by a jump (walk map of the land)
-	if "scape" in g and g.scape != null: for c in g.scape.walk.get(str(g.number), {}).get("set", []): if int(c[3]) != 0: tops[Vector2i(int(c[0]), int(c[1]))] = true
+	if "scape" in g and g.scape != null: for c in g.scape.walk.get(str(g.number), {}).get("set", []): if int(c[3]) != 0 and not _by_hand(g, Vector2i(int(c[0]), int(c[1]))): tops[Vector2i(int(c[0]), int(c[1]))] = true
 	var line := [here] if g.cells.has(here) else []
 	while not line.is_empty() and not from.has(goal):
 		var c: Vector2i = line.pop_front()
@@ -573,3 +573,7 @@ func _borders(g) -> void:
 		if s[-1] == s[2] and (g.number == seam_home or s[3] > s[4]): seam_ok += 1
 		elif s[-1] == s[2]: print("BORDER FAIL back %d <- %d at cell %s way %s: in %d at (%.1f, %.1f, %.0f) blocks %s" % [seam_home, s[2], s[0], s[1], g.number, g.pos.x / 16.0, g.pos.y / 16.0, g.pos.z, g._npc_at(g.pos.x - to.x * 3.0, g.pos.y - to.y * 3.0, g.pos.z, {})])
 	_steps(g, (to if g.number == seam_home else Vector2.ZERO) if i < 36 else -to if i < 100 and g.number != seam_home else Vector2.ZERO, 1 if i >= 36 and i < 90 and g.number != seam_home and i % 3 == 0 else 0)
+
+static func _by_hand(g: Node, c: Vector2i) -> bool:      # changed in the Build Mode: hand.gd says what is there
+	var h = load("res://hand.gd")
+	return h.all().walk.has(c + h._from(g.scape, g.number))

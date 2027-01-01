@@ -206,6 +206,7 @@ func _glides(ground: float) -> bool:       # down a bank he walks, he does not f
 
 # ---- the landscape (2026-12-25, trial: 438 439 610 183): landscape.gd + tools/landscape.py; the neighbours are seen where they lie, the sea goes on to the horizon ----
 const Landscape := preload("res://landscape.gd")
+const Hand := preload("res://hand.gd")
 const Kept := preload("res://main.gd")
 var scape = null
 const GROUND_OF_ROOM := ["Rock_Shelf.glb", "Pine.glb", "Shrub.glb", "Church_Path.glb", "Sea_128.glb"]      # what the landscape brings itself
@@ -264,7 +265,7 @@ func _walk_check(file: String) -> void:
 func _state_of(n: int) -> bool: return _flag("0.0") if n == 425 else _flag("2.4") if n == 601 else true
 
 func _items_of(k: int) -> Array:
-	var list: Array = _book(k).data.items.filter(func(i): return not _of_ground(str(i[0])))
+	var list: Array = Hand.things_over(scape, k, _book(k).data.items).filter(func(i): return not _of_ground(str(i[0])))
 	if k == 601 and not _flag("2.4"):     # the way behind the tavern goes round the two guards: a fence there as long as they stand (_guarded), no wall that nobody sees
 		list.append(["massan_square/FenceB.glb", 452, 280, 96.0, 90.0, 1.0])
 	for b in _book(k).data.get("baked", []): list.append([b[0], b[1], b[2], b[3], b[4], 1.0])      # quay and cobbles of the harbour
@@ -599,6 +600,7 @@ func _cells_of(n: int, d: Dictionary) -> Dictionary:
 			if not out[k][1] and scape.jump_steps.has(k + from):
 				out[k] = [scape.jump_steps[k + from] - own[2], false]
 				soft.erase(k)
+		Hand.walk_over(scape, n, out, soft)      # changed by hand (Build Mode)
 		books[n].soft = soft
 	return out
 

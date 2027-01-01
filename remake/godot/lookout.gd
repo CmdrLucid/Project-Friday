@@ -60,7 +60,6 @@ func _build(place: Node, base: String, v: Dictionary) -> void:
 	scape = Landscape.of(int(v.out), base)
 	scape.info.carpets = [[14.0, 0.0, 700.0, 6.0, 1]]
 	scape.build(self)
-	if scape.flies: scape.flies.visible = false
 	Landscape.last = his
 	_sea()
 	_things()

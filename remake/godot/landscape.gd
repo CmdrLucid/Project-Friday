@@ -630,7 +630,7 @@ func _bushes_on_their_cells() -> void:
 	print("landscape: %d bushes set on their cells" % moved)
 
 func drop() -> void:
-	for n in [root, flies, gulls] + flocks.map(func(f): return f[0]): if n != null and is_instance_valid(n): n.queue_free()
+	for n in [root, gulls] + flocks.map(func(f): return f[0]): if n != null and is_instance_valid(n): n.queue_free()
 	root = null
 
 func height(x: float, y: float) -> float:      # of the room's units
@@ -727,7 +727,7 @@ func shrubs_near(low: Vector2, size: Vector2) -> Array:
 func ready_made() -> bool: return root != null and is_instance_valid(root)
 func release() -> void:                # before the scene goes
 	if not ready_made(): return
-	for n in [root, flies, gulls] + flocks.map(func(f): return f[0]):
+	for n in [root, gulls] + flocks.map(func(f): return f[0]):
 		if n != null and n.get_parent() != null: n.get_parent().remove_child(n)
 
 func _settle() -> void:                # where the land lies, seen from this room
@@ -742,7 +742,7 @@ func _zero() -> Vector3: return Vector3(g.ORIGIN.x + off.x, off.z - g.FLOOR, g.O
 func take(place: Node) -> void:        # the land of the scene before
 	g = place
 	g.world.add_child(root)
-	for n in [flies, gulls] + flocks.map(func(f): return f[0]): if n != null: g.add_child(n)
+	for n in [gulls] + flocks.map(func(f): return f[0]): if n != null: g.add_child(n)
 	_settle()
 
 static var soft: ImageTexture
@@ -848,7 +848,10 @@ func build(place: Node) -> void:
 	var zero := Vector2(info.x, info.y)      # of the common map
 	var mask := Image.create_empty(ceili(info.w / 4.0), ceili(info.h / 4.0), false, Image.FORMAT_R8)
 	var surface := _terrace_surface(mask)
-	mat.set_shader_parameter("steps", ImageTexture.create_from_image(mask))
+	hand = preload("res://hand.gd").new(self)      # what was changed by hand lies over the finished land
+	hand.start(surface, mask)
+	hand.steps = ImageTexture.create_from_image(mask)
+	mat.set_shader_parameter("steps", hand.steps)
 	for q in [["high", ImageTexture.create_from_image(surface)], ["paint", ImageTexture.create_from_image(info.paint)], ["grass", _tex("town_grass.png")], ["dirt", _tex("town_dirt.png")], ["pave", _tex("court_pave.png")], ["sand", _tex("beach_sand.png")], ["rock", _tex("route_rock.png")],
 			["rock_n", _tex("route_rock_n.png", true)], ["zero", zero], ["span", Vector2(info.w, info.h) * info.res], ["lift", off.z], ["level", _level()], ["level_box", level_box], ["origin", Vector3(g.ORIGIN.x + off.x, g.FLOOR, g.ORIGIN.y + off.y)], ["soft_noise", _noise()]]:
 		mat.set_shader_parameter(q[0], q[1])
@@ -883,6 +886,7 @@ func build(place: Node) -> void:
 			highs[ty * tiles.x + tx] = b + 40.0
 	pool = [[], [], [], []]
 	shown = {}
+	for c in hand.base: hand._bounds(c)
 	to_lay = []
 	to_go = []
 	fresh_ = []
@@ -893,6 +897,7 @@ func build(place: Node) -> void:
 	_flyers()
 
 var ground: ShaderMaterial
+var hand = null                        # hand.gd
 var openings = null
 var grids: Array = []
 var tiles: Vector2i
@@ -1000,7 +1005,7 @@ func many(kind: String, spots: Array) -> void:
 		g.world.remove_child(one)
 		one.queue_free()
 	var groups := _sorted(spots, WIDE)
-	for w in made: for k in groups: _group(w, groups[k])
+	for w in made: for k in groups: _group(w, groups[k]).set_meta("plants", kind)
 
 func _sorted(spots: Array, side: float) -> Dictionary:
 	var out := {}
@@ -1174,72 +1179,48 @@ func follow(at: Vector3, eye: Vector3) -> void:      # route.gd, every picture: 
 	for c in carpets:                     # the shader finds the cell from the place, so the patch must lie on the grid of the map's units
 		var q := Vector2(roundf((mid.x + off.x) / c[1]) * c[1] - off.x, roundf((mid.y + off.y) / c[1]) * c[1] - off.y)
 		c[0].position = Vector3(q.x - g.ORIGIN.x, at.z + g.FLOOR, q.y - g.ORIGIN.y) - root.position
-	if flies and (flies_at.x > 1e8 or flies.global_position.distance_to(Vector3(at.x - g.ORIGIN.x, at.z + g.FLOOR, at.y - g.ORIGIN.y) / 16.0) > 16.0):
-		flies.global_position = Vector3(at.x - g.ORIGIN.x, at.z + g.FLOOR + 8.0, at.y - g.ORIGIN.y) / 16.0
-		flies_at = Vector2(at.x, at.y)
-		flies.visible = _meadow(at.x, at.y)
 	for f in flocks: f[0].global_position = Vector3(f[1].x - off.x - g.ORIGIN.x, f[1].z - off.z + g.FLOOR, f[1].y - off.y - g.ORIGIN.y) / 16.0      # every flock has its own piece of coast and stays there
 	if gulls: gulls.global_position = Vector3(at.x - g.ORIGIN.x, (sea_level(at.x + off.x, at.y + off.y) - off.z + g.FLOOR + 210.0), at.y - g.ORIGIN.y) / 16.0
 
-var flies: MultiMeshInstance3D
-var flies_at := Vector2(1e9, 1e9)
-func _meadow(x: float, y: float) -> bool:      # butterflies fly over land only: beside the pier of Verla they looked like tiny gulls over the sea (user 2027-01-01)
-	for k in 17:
-		var p := Vector2(x, y) + (Vector2.ZERO if k == 0 else Vector2.from_angle(k * TAU / 8.0) * (90.0 if k < 9 else 170.0))
-		if height(p.x, p.y) + off.z < sea_level(p.x + off.x, p.y + off.y) + 1.0: return false
-	return true
 var gulls: MultiMeshInstance3D       # the one flock of the film (kalva.gd says where)
 var flocks: Array = []               # [node, home on the map (units; z = height)]
-func _flyers() -> void:                # gulls over the coast, butterflies where he stays: they fly by themselves on the chip
-	for gull in [true, false]:
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		if not gull:                       # two round pairs of wings, no long body
-			for s in [-1.0, 1.0]:
-				for w in [[0.62, 0.42, 0.50, 0.95], [0.46, -0.44, 0.36, 2.2]]:      # middle across, along, size, turn
-					for k in 10:
-						for q in [-1.0, k, k + 1]:
-							var a: float = q * TAU / 10.0
-							var v := Vector2(w[0], w[1]) + (Vector2.ZERO if q < 0.0 else Vector2(cos(a) * w[2] * 1.15, sin(a) * w[2] * 0.85).rotated(w[3] - 1.2))
-							st.set_uv(Vector2(0.0 if q < 0.0 else 0.8, 0))
-							st.set_normal(Vector3.UP)
-							st.add_vertex(Vector3(maxf(v.x, 0.02) * s, 0.0, v.y))
-		else:
-			for s in [-1.0, 1.0]:
-				for v in [[0.0, 0.0, 0.22], [s * 0.55, 0.06, 0.10], [0.0, 0.0, -0.18], [s * 0.55, 0.06, 0.10], [s * 1.0, 0.0, -0.16], [0.0, 0.0, -0.18]]:
-					st.set_uv(Vector2(v[0], 0))
-					st.set_normal(Vector3.UP)
-					st.add_vertex(Vector3(v[0], v[1], v[2]))
-			for v in [[-0.09, 0, 0.2], [0.09, 0, 0.2], [0, 0.02, 0.55], [-0.09, 0, -0.2], [0.09, 0, -0.2], [0, 0.02, -0.5], [-0.09, 0, 0.2], [0.09, 0, -0.2], [-0.09, 0, -0.2], [-0.09, 0, 0.2], [0.09, 0, 0.2], [0.09, 0, -0.2]]:
-				st.set_uv(Vector2.ZERO)
-				st.set_normal(Vector3.UP)
-				st.add_vertex(Vector3(v[0], v[1], v[2]))
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = st.commit()
-		mm.instance_count = 9 if gull else 7
-		for i in mm.instance_count: mm.set_instance_transform(i, Transform3D(Basis(), Vector3.ZERO if gull else Vector3(sin(i * 2.4) * (2.0 + i), 0, cos(i * 2.4) * (2.0 + i))))
-		var m := ShaderMaterial.new()
-		m.shader = Shader.new()
-		m.shader.code = WINGS
-		for q in [["gull", gull], ["size", 0.85 if gull else 0.16], ["flap", 7.0 if gull else 17.0], ["ring", 17.0]]: m.set_shader_parameter(q[0], q[1])
-		var inst := MultiMeshInstance3D.new()
-		inst.multimesh = mm
-		inst.material_override = m
-		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		inst.custom_aabb = AABB(Vector3(-40, -20, -40), Vector3(80, 40, 80))
-		g.add_child(inst)                 # in metres, not in the units of the world
-		if not gull: flies = inst
-		elif not info.has("level"): gulls = inst
-		else:
-			flocks = []
-			var homes := _coast()
-			for k in homes.size():
-				var one: MultiMeshInstance3D = inst if k == 0 else inst.duplicate()
-				if k > 0: g.add_child(one)
-				one.visibility_range_end = 170.0
-				flocks.append([one, homes[k]])
-			if homes.is_empty(): inst.queue_free()
+func _flyers() -> void:                # gulls over the coast: they fly by themselves on the chip (no butterflies any more, user 2027-01-01)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for s in [-1.0, 1.0]:
+		for v in [[0.0, 0.0, 0.22], [s * 0.55, 0.06, 0.10], [0.0, 0.0, -0.18], [s * 0.55, 0.06, 0.10], [s * 1.0, 0.0, -0.16], [0.0, 0.0, -0.18]]:
+			st.set_uv(Vector2(v[0], 0))
+			st.set_normal(Vector3.UP)
+			st.add_vertex(Vector3(v[0], v[1], v[2]))
+	for v in [[-0.09, 0, 0.2], [0.09, 0, 0.2], [0, 0.02, 0.55], [-0.09, 0, -0.2], [0.09, 0, -0.2], [0, 0.02, -0.5], [-0.09, 0, 0.2], [0.09, 0, -0.2], [-0.09, 0, -0.2], [-0.09, 0, 0.2], [0.09, 0, 0.2], [0.09, 0, -0.2]]:
+		st.set_uv(Vector2.ZERO)
+		st.set_normal(Vector3.UP)
+		st.add_vertex(Vector3(v[0], v[1], v[2]))
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = st.commit()
+	mm.instance_count = 9
+	for i in mm.instance_count: mm.set_instance_transform(i, Transform3D(Basis(), Vector3.ZERO))
+	var m := ShaderMaterial.new()
+	m.shader = Shader.new()
+	m.shader.code = WINGS
+	for q in [["gull", true], ["size", 0.85], ["flap", 7.0], ["ring", 17.0]]: m.set_shader_parameter(q[0], q[1])
+	var inst := MultiMeshInstance3D.new()
+	inst.multimesh = mm
+	inst.material_override = m
+	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	inst.custom_aabb = AABB(Vector3(-40, -20, -40), Vector3(80, 40, 80))
+	g.add_child(inst)                 # in metres, not in the units of the world
+	if not info.has("level"): gulls = inst
+	else:
+		flocks = []
+		var homes := _coast()
+		for k in homes.size():
+			var one: MultiMeshInstance3D = inst if k == 0 else inst.duplicate()
+			if k > 0: g.add_child(one)
+			one.visibility_range_end = 170.0
+			flocks.append([one, homes[k]])
+		if homes.is_empty(): inst.queue_free()
 
 func _coast() -> Array:                 # homes of the gulls: open sea as far as they fly (WINGS: up to 1.6 x 17 m), land within sight; none over a town, a moat, a lake (user 2026-12-25: 'nur am Hafen')
 	var out := []

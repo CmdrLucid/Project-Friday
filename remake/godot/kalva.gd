@@ -88,7 +88,6 @@ func build(base: String, place: Node) -> void:      # when this node is in the t
 	scape.info.flat = true                 # gentle land throws no shadow worth its price
 	scape.info.carpets = [[7.0, 0.0, 330.0, 6.6, 2], [14.0, 300.0, 900.0, 7.6, 1], [15.0, 0.0, 600.0, 7.8, 0]]
 	scape.build(self)
-	if scape.flies: scape.flies.visible = false
 	for t in scape.root.get_children(): if t is MeshInstance3D: t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # gentle land throws no shadow worth its price
 	for c in scape.carpets:            # flat boxes, so that a house can hide them
 		for t in c[0].get_children(): t.custom_aabb = AABB(Vector3(t.custom_aabb.position.x, -30.0, t.custom_aabb.position.z), Vector3(t.custom_aabb.size.x, 190.0, t.custom_aabb.size.z))

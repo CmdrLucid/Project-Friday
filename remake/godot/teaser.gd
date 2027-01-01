@@ -109,7 +109,6 @@ func _ready() -> void:
 	scape = Landscape.of(number, base)
 	scape.info.carpets = [[3.9, 0.0, 165.0, 5.8, 3], [7.2, 150.0, 350.0, 6.4, 2], [14.5, 320.0, 1300.0, 7.2, 1], [12.0, 0.0, 360.0, 7.2, 0]]
 	scape.build(place)
-	if scape.flies: scape.flies.visible = false
 	for f in scape.flocks: f[0].visibility_range_end = 0.0
 	_water()
 	_things_of_all(base)
