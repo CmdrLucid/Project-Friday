@@ -591,6 +591,7 @@ func _update_talk(press: bool, mv: Vector2) -> void:
 func _draw_talk() -> void:
 	super()
 	if talk_mode == "count":
+		talk_label.visible_characters = -1
 		talk_label.text = "How many?\n\n          \u25c0   %d   \u25b6          %d golds" % [count, count * int(deal_ware.get("price", 0))]
 
 func _save_game() -> void:

@@ -6,7 +6,7 @@ const RED := Color(0.86, 0.08, 0.13)
 const LIGHT := Color(1.0, 0.55, 0.68)
 const RIM := Color(0.97, 0.95, 0.97)
 const EMPTY := Color(0.04, 0.02, 0.05)
-const BOX := Color(0x26 / 255.0, 0x13 / 255.0, 0x4c / 255.0, 0.84)   # massan.gd BOX_COLOUR, the text boxes (user 2026-12-27: the menu too)
+const BOX := Color(0x44 / 255.0, 0x22 / 255.0, 0x88 / 255.0, 0.96)   # the purple of the original for text boxes and menu (user 2027-01-01)
 const DARK := Color(0.03, 0.01, 0.06, 0.80)
 
 static func assets() -> String:

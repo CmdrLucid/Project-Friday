@@ -119,7 +119,7 @@ func _build_screen() -> void:
 	cl.add_child(veil)
 	box = PanelContainer.new()                # the text box of the game (massan.gd)
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.13, 0.09, 0.30, 0.86)
+	sb.bg_color = preload("res://look.gd").BOX
 	sb.border_color = Color(0.62, 0.54, 0.86, 0.85)
 	sb.set_border_width_all(3)
 	sb.set_corner_radius_all(14)

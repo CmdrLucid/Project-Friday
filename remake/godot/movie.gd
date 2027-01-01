@@ -172,9 +172,4 @@ func _draw_talk() -> void:
 	talk_box.custom_minimum_size = Vector2(w, 240)
 	talk_label.custom_minimum_size = Vector2(w - 44.0, 0)
 	talk_box.position = Vector2((vs.x - w) / 2.0, vs.y - 300.0)
-	var t := talk_text.substr(0, talk_shown)
-	if talk_mode == "wait":
-		t += "  ▼" if (pass_no / 20) % 2 == 0 else "   "
-	elif talk_mode == "choice":
-		t = talk_text + "\n" + ("      ▶ Yes          No" if talk_yes else "         Yes       ▶ No")
-	talk_label.text = t
+	_fill_talk()

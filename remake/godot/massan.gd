@@ -38,7 +38,7 @@ const TALK := {   # entity dialogue index -> message ids at the FIRST visit (US 
 	3: {"lines": ["01A5", "01A6"], "yes": ["01A7"], "no": ["01A8", "01A9"]},
 	4: {"lines": ["01AD"]}, 6: {"lines": ["01B9"]}, 7: {"lines": ["01C1"]}, 8: {"lines": ["0148"]}}
 var talk_table := TALK                 # room.gd puts the speakers of its room here
-const BOX_COLOUR := Color(0x26 / 255.0, 0x13 / 255.0, 0x4c / 255.0, 0.84)   # the original purple #482490 (CRAM line 2 entry 2) darkened ~47 % (user 2026-12-21: darker = more modern), a little see-through
+const BOX_COLOUR := preload("res://look.gd").BOX      # the original purple (user 2027-01-01: text boxes and menu; from 2026-12-21 on it was darkened by half)
 const TEXT_COLOUR := Color(0xd8 / 255.0, 0xd8 / 255.0, 0xd8 / 255.0)
 const MUSIC_PIECE := "1"              # Massan's piece in Mods/music/music.json (user 2026-12-21: Bustling Street)
 const HALF := 7.0                     # half of the 15 x 15 box
@@ -148,6 +148,7 @@ var texts := {}                      # lang/en_tone.json strings (English in the
 var names := {}
 var talk_box: PanelContainer
 var talk_label: Label
+var talk_marks: Control                # the arrow for the next text, Yes and No
 var talk_queue: Array = []
 var talk_entry := {}
 var talk_npc := {}
@@ -1891,7 +1892,14 @@ func _setup_talk() -> void:
 	talk_label.add_theme_constant_override("shadow_offset_x", 2)
 	talk_label.add_theme_constant_override("shadow_offset_y", 2)
 	talk_label.add_theme_constant_override("line_spacing", 6)
+	talk_label.size_flags_vertical = Control.SIZE_FILL      # every text begins at the same height, whether it has one line or three
+	talk_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	talk_label.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING      # the lines are broken once, for the whole text: no word jumps into the next line while it is written
 	talk_box.add_child(talk_label)
+	talk_marks = Control.new()            # arrow and Yes / No stand for themselves: as a part of the text the blinking arrow broke the last line anew with every blink (user 2027-01-01)
+	talk_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	talk_marks.draw.connect(_draw_marks)
+	talk_box.add_child(talk_marks)
 	talk_box.visible = false
 	cl.add_child(talk_box)
 
@@ -2021,12 +2029,29 @@ func _draw_talk() -> void:
 	talk_box.custom_minimum_size = Vector2(w, 170)
 	talk_label.custom_minimum_size = Vector2(w - 44.0, 0)
 	talk_box.position = Vector2((vs.x - w) / 2.0, vs.y - 205.0)
-	var t := talk_text.substr(0, talk_shown)
-	if talk_mode == "wait":
-		t += "  \u25bc" if (pass_no / 20) % 2 == 0 else "   "
-	elif talk_mode == "choice":
-		t = talk_text + "\n" + ("      \u25b6 Yes          No" if talk_yes else "         Yes       \u25b6 No")
-	talk_label.text = t
+	_fill_talk()
+
+func _fill_talk() -> void:
+	var t := talk_text + ("\n " if talk_mode == "choice" else "")      # a line for the answers
+	if talk_label.text != t: talk_label.text = t
+	talk_label.visible_characters = talk_shown if talk_mode == "type" else -1
+	talk_marks.queue_redraw()
+
+func _draw_marks() -> void:
+	var s := talk_marks.size
+	var px := talk_label.get_theme_font_size("font_size")
+	var u := px / 34.0
+	var tri := func(c: Vector2, right: bool) -> void:
+		var p := PackedVector2Array([Vector2(-7, -10), Vector2(9, 0), Vector2(-7, 10)] if right else [Vector2(-11, -7), Vector2(11, -7), Vector2(0, 8)])
+		for k in 2: talk_marks.draw_colored_polygon(Transform2D(0.0, Vector2(u, u), 0.0, c + Vector2(2, 2) * u * (1 - k)) * p, Color(0, 0, 0, 0.6) if k == 0 else TEXT_COLOUR)
+	if talk_mode == "wait" and (pass_no / 20) % 2 == 0: tri.call(Vector2(s.x - 8.0 * u, s.y + 6.0 * u), false)      # in the lower right corner, below the last line
+	if talk_mode == "choice":
+		var f := talk_label.get_theme_font("font")
+		for k in 2:
+			var at := Vector2((70.0 + 210.0 * k) * u, s.y - 8.0 * u)
+			talk_marks.draw_string(f, at + Vector2(2, 2) * u, ["Yes", "No"][k], HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(0, 0, 0, 0.6))
+			talk_marks.draw_string(f, at, ["Yes", "No"][k], HORIZONTAL_ALIGNMENT_LEFT, -1, px, TEXT_COLOUR)
+			if (k == 0) == talk_yes: tri.call(at + Vector2(-26, -12) * u, true)
 
 # ---- sky: a painted style-C sky (gradient, soft drifting clouds, sun glow), no image files (user 2026-12-21: skybox) ------
 const SKY_SHADER := """

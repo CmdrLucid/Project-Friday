@@ -1079,7 +1079,9 @@ func _update_talk(press: bool, mv: Vector2) -> void:
 
 func _draw_talk() -> void:
 	super()
-	if talk_mode == "count": talk_label.text = "How many?\n\n          \u25c0   %d   \u25b6          %d golds" % [count, count * int(count_of.good[3])]
+	if talk_mode == "count":
+		talk_label.visible_characters = -1
+		talk_label.text = "How many?\n\n          \u25c0   %d   \u25b6          %d golds" % [count, count * int(count_of.good[3])]
 
 func _ask_words(t: String, f: Callable) -> void:
 	texts["#mir"] = {"t": t}
