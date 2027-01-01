@@ -65,14 +65,14 @@ if D.get("baked"):                                           # our own pieces (c
     bpy.context.view_layer.objects.active = o; bpy.ops.object.join()
 G.export(o, P.name); print("PROP room %d: %d land, %d water, %d rock, %d walls" % (ROOM, len(land), len(water), len(rock), len(E)))
 
-# ---- the bridge: four logs along the way (y), 48 long, on two cross beams, sawn ends; origin = middle, top z 0 --------------------------------------------------------------
+# ---- the bridge: five logs along the way (y), 64 long (8 of them on each bank since 2027-01-01, user: they ended in the air before the ways), on two cross beams, sawn ends; origin = middle, top z 0 --------------------------------------------------------------
 def bridge():
     B = Piece("Log_Bridge", 5); s = own(B, "bridge_log", lambda: G.wood("bridge_log", (176, 122, 52), 3, 61, 512, .8, 1.1)); e = own(B, "bridge_end", end)
     def log(a, b, q, seg=14):
         a, b = V3(a), V3(b); t = (b - a).normalized(); u = t.orthogonal().normalized(); w = t.cross(u); L = (b - a).length; ph = B.rng.uniform(0, 1); ring = lambda c, k: [c + (u * math.cos(tau * i / seg) + w * math.sin(tau * i / seg)) * k for i in range(seg + 1)]
         R = [ring(a, q - .5), ring(a + t * .6, q), ring(a + t * L / 2, q * 1.03), ring(b - t * .6, q), ring(b, q - .5)]; B.grid(R, [[(i / seg, ph + v / 32) for i in range(seg + 1)] for v in (0, .6, L / 2, L - .6, L)], s); uv = [(.5 + .46 * math.cos(tau * i / seg), .5 + .46 * math.sin(tau * i / seg)) for i in range(seg)]; B.face(R[0][:seg][::-1], uv[::-1], e); B.face(R[4][:seg], uv, e)
     for y in (-17, 17): log((-18.5, y, -9.6), (18.5, y, -9.6), 2.6, 12)
-    for i in range(5): x = -12.8 + 6.4 * i; j = B.rng.uniform(-1.6, 1.6, 2); q = 3.35 + B.rng.uniform(-.15, .12); log((x, -27 + j[0], -q + .2), (x, 27 + j[1], -q + .2), q)
+    for i in range(5): x = -12.8 + 6.4 * i; j = B.rng.uniform(-1.6, 1.6, 2); q = 3.35 + B.rng.uniform(-.15, .12); log((x, -32 + j[0], -q + .2), (x, 32 + j[1], -q + .2), q)
     for y in (-17, 17):
         for sg in (-1, 1): B.tube([V3((sg * 15.6, y - .9 + .6 * k, -11.5)) + V3((0, 0, 0)) for k in range(4)], .5, B.m("rope"), 6)
     return B

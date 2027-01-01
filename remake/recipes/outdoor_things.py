@@ -15,6 +15,7 @@ def rock(P, name, c, moss=(74, 110, 56), much=0.35, seed=1, size=16, px=16, roug
     def make():
         p = Paint(size, size, c, px, 0.13, seed); q = np.clip(p.noise(3.2) + p.noise(0.9) * 0.6 - 0.05, 0, 1); p.c *= (1 + 0.16 * p.noise(1.4))[..., None]; m = np.clip((p.noise(2.6) + p.noise(0.7) * 0.7 - 0.62 + much) * 2.2, 0, 1)[..., None]; p.c = p.c * (1 - m * 0.7) + np.array(moss, float) * m * 0.7 * (0.8 + 0.4 * q[..., None]); return material(name, p.c, rough)
     return own(P, name, make)
+field = lambda P: rock(P, "field_stone", (136, 135, 128), (104, 104, 84), 0.10, 4)      # the grey of the stone stairs of Ryuma and Verla
 granite = lambda P: rock(P, "granite", (168, 170, 168), (112, 112, 70), 0.12, 3)
 mossy = lambda P: rock(P, "mossy", (112, 132, 134), (62, 112, 56), 0.42, 5)
 old = lambda P: rock(P, "old_stone", (172, 170, 160), (96, 128, 50), 0.22, 7)
@@ -96,6 +97,23 @@ def jetty():
     for x in (-9, 9): log(P, (x, 5.5, 0), (x, 5.5, 5.6), 1.3, "tan"); log(P, (x, -5.5, 0), (x, -5.5, 5.6), 1.3, "tan"); log(P, (x, -7.6, 5.6), (x, 7.6, 5.6), 1.0, "dark")
     for k in range(5): x = -12.8 + 6.4 * k; log(P, (x, -8.6 + 0.4 * (k % 2), 8.8), (x, 8.4 + 0.4 * (k % 2), 8.8), 3.15, "log" if k % 2 else "tan")
     return P
+def stone_step():      # one step of the stone stairs of Ryuma and Verla (grey field stones as in the well): 32 wide, 16 deep, 16 high, riser to the south; origin = middle of the foot (2027-01-01)
+    P = Piece("Stone_Step", 31); s = field(P); g = np.random.default_rng(31)
+    bricks(P, -16, 16, -6, 12.2, -8, s, 3, 4, 3.0, seed=31)
+    for sg in (1, -1): bricks(P, *((-5.2, 8) if sg > 0 else (-8, 5.2)), -6, 12.2, -16, s, 3, 2, 3.0, None, Matrix.Rotation(sg * math.pi / 2, 4, "Z"), seed=32 + sg)
+    for j, (y0, y1) in enumerate(((-8.2, -0.1), (0.1, 8.0))):
+        x = -16.1; cuts = [-16.1, -7.2 + 2.4 * j, 1.6 - 1.8 * j, 9.0 + 1.0 * j, 16.1]
+        for i, (a, b) in enumerate(zip(cuts, cuts[1:])): P.box(a + .1, b - .1, y0, y1, 11.6, 16.3 + .2 * math.sin(i * 2.3 + j), .9, s, "x", 16, off=(g.uniform(), g.uniform()))
+    P.box(-15.6, 15.6, -7.6, 7.6, 10, 15.7, .1, s)      # the joints are stone too
+    return P
+def pit_rim():      # the square hole of room 529: a rim of field stones level with the lawn round 2 x 2 cells, walls of stone going down into the dark (2027-01-01); origin = middle, lawn = 0
+    P = Piece("Pit_Rim", 37); s = field(P); g = np.random.default_rng(37)
+    for k in range(4):
+        M = Matrix.Rotation(math.pi / 2 * k, 4, "Z"); bricks(P, -16.2, 16.2, -32, -2.4, 15.4, s, 5, 4, 3.0, None, M, seed=50 + k)
+        for i in range(5): P.box(-28.6 + 8.9 * i + .1, -28.6 + 8.9 * (i + 1) - .1, -28.6 + g.uniform(-.8, .8), -22.2, -3, .7 + .2 * math.sin(i * 3 + k), .9, s, "x", 16, off=(i * .31, k * .17), M=M)
+        for i in range(4): P.box(-22.0 + 9.4 * i + .1, -22.0 + 9.4 * (i + 1) - .1, -22.0, -15.4, -3.6, .9 + .2 * math.sin(i * 2 + k), .9, s, "x", 16, off=(i * .23, k * .4), M=M)
+    dark = own(P, "well_dark", lambda: material("well_dark", Paint(8, 8, (6, 7, 9), 4, 0.0, 9).c, 1.0)); P.box(-16.6, 16.6, -16.6, 16.6, -31.6, -31.0, .05, dark)
+    return P
 def bridge_short():      # the small bridge of Ryuma at the end of the dam: the Log_Bridge of outdoor_ground.py over a cut one cell wide (same logs, beams and colours; user 2027-01-01: 'ueberall anders haben wir Bruecken anders dargestellt'); origin = middle, top z 0, way along y
     B = Piece("Log_Bridge_Short", 5); s = own(B, "bridge_log", lambda: G.wood("bridge_log", (176, 122, 52), 3, 61, 512, .8, 1.1))
     def end():
@@ -105,7 +123,7 @@ def bridge_short():      # the small bridge of Ryuma at the end of the dam: the 
         a, b = V3(a), V3(b); t = (b - a).normalized(); u = t.orthogonal().normalized(); w = t.cross(u); L = (b - a).length; ph = B.rng.uniform(0, 1); ring = lambda c, k: [c + (u * math.cos(tau * i / seg) + w * math.sin(tau * i / seg)) * k for i in range(seg + 1)]
         R = [ring(a, q - .5), ring(a + t * .6, q), ring(a + t * L / 2, q * 1.03), ring(b - t * .6, q), ring(b, q - .5)]; B.grid(R, [[(i / seg, ph + v / 32) for i in range(seg + 1)] for v in (0, .6, L / 2, L - .6, L)], s); uv = [(.5 + .46 * math.cos(tau * i / seg), .5 + .46 * math.sin(tau * i / seg)) for i in range(seg)]; B.face(R[0][:seg][::-1], uv[::-1], e); B.face(R[4][:seg], uv, e)
     for y in (-5.5, 5.5): trunk((-18.5, y, -9.0), (18.5, y, -9.0), 2.3, 12)
-    for i in range(5): x = -12.8 + 6.4 * i; j = B.rng.uniform(-1.2, 1.2, 2); q = 3.35 + B.rng.uniform(-.15, .12); trunk((x, -14.5 + j[0], -q + .2), (x, 14.5 + j[1], -q + .2), q)
+    for i in range(5): x = -12.8 + 6.4 * i; j = B.rng.uniform(-1.2, 1.2, 2); q = 3.35 + B.rng.uniform(-.15, .12); trunk((x, -17.5 + j[0], -q + .2), (x, 17.5 + j[1], -q + .2), q)
     return B
 def lump(P, slot, W, D, H, r=1.6, n=9, bump=0.35, seed=1, cuts=()):      # a block with worn faces: a cube grid pushed in and out a little
     g = np.random.default_rng(seed); K = [(g.normal(size=3) * 0.5, g.uniform(0, 6.28)) for _ in range(7)]; f = lambda p: bump * sum(math.sin(p.x * q[0] + p.y * q[1] + p.z * q[2] + a) for q, a in K) / 2.6
@@ -237,7 +255,7 @@ def fir():        # clipped garden fir: a slim cone of overlapping boughs, pale 
         for f, q, dz in ((0.25, 0, 0.6), (0.75, 1, 0.15), (1.0, 1, 0), (0.86, 0.7, 0.35), (0.45, 0.2, 0.75), (0.06, 0, 1.0)): rows.append([V3((r * f * (1 - 0.22 * q * (0.5 - 0.5 * math.cos(n * a + 0))) * math.cos(a + k * 0.7), r * f * (1 - 0.22 * q * (0.5 - 0.5 * math.cos(n * a))) * math.sin(a + k * 0.7), z + h * dz - 1.0 * q * (0.5 + 0.5 * math.cos(n * a)))) for a in [tau * j / m for j in range(m)] + [0.0]])
         P.grid(rows, [[(j / m * 3, v) for j in range(m + 1)] for v in (0.1, 0.55, 0.98, 0.75, 0.35, 0.05)], s)
     P.blob((0, 0, 35.2), 0.9, s, (1, 1, 2.2), 8, 7); return P
-L = {"Well_Square": well, "Well_Round": well_round, "Planter": planter, "Tulip_Row": tulips, "Dog_House": dog_house, "Reed_Tuft": reeds, "Garden_Fir": fir, "Log_Store": log_shed, "Jetty_Logs": jetty, "Log_Bridge_Short": bridge_short, "Granite_Block": stone_block, "Mossy_Cube": stone_cube, "Stone_Face": stone_face, "Shrine_Pillar": pillar, "Slab_Stack": lambda: stack("Slab_Stack", 16, 16, 32, 4), "Slab_Step": lambda: stack("Slab_Step", 32, 16, 16, 2),
+L = {"Well_Square": well, "Well_Round": well_round, "Planter": planter, "Tulip_Row": tulips, "Dog_House": dog_house, "Reed_Tuft": reeds, "Garden_Fir": fir, "Log_Store": log_shed, "Jetty_Logs": jetty, "Log_Bridge_Short": bridge_short, "Stone_Step": stone_step, "Pit_Rim": pit_rim, "Granite_Block": stone_block, "Mossy_Cube": stone_cube, "Stone_Face": stone_face, "Shrine_Pillar": pillar, "Slab_Stack": lambda: stack("Slab_Stack", 16, 16, 32, 4), "Slab_Step": lambda: stack("Slab_Step", 32, 16, 16, 2),
      "Carved_Pier": pier, "Palace_Podium": podium, "Crystal_Block_1": lambda: crystal_block("Crystal_Block_1", 16), "Crystal_Block_2": lambda: crystal_block("Crystal_Block_2", 32, ("dark", (58, 58, 92))), "Crystal_Block_3": lambda: crystal_block("Crystal_Block_3", 48, ("blue", (54, 96, 224))), "Light_Pillar": light_pillar, "Palace_Column": palace_column, "Palace_Gallery": gallery}
 for n, f in L.items():
     if ONLY and n not in ONLY.split(","): continue

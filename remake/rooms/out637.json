@@ -1872,7 +1872,7 @@
     ["city_wall/City_Wall_64.glb",48,88,32,90,1],
     ["city_wall/City_Wall_64.glb",48,24,32,90,1],
     ["city_wall/City_Wall_64.glb",48,-40,32,90,1],
-    ["outdoor_things2/Log_Bridge.glb",168,128,32,90,1],
+    ["outdoor_things2/Log_Bridge.glb",168,128,33.5,90,1],
     ["massan_square/Pine.glb",248,152,32,294,1]
   ],
   "exits": [

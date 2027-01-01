@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-103
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1268
-  - 962 entries, newest at the END; the last 12: 1256 (2026-12-31, remake) A hole that gets dark in t...; 1257 (2026-12-31) LANDSTALKER_POKE only ADDS bits un...; 1258 2026-12-31 (bosses): the _B entry of an EnemyAI...; 1259 (2026-12-31, remake) A still of room 370 missed...; 1260 (2026-12-31) Labyrinth room 362 and Kazalt use...; 1261 (2026-12-31, remake) A plant in the wrong place...; 1262 (2026-12-31, remake) A rule that fills what "lo...; 1263 (2026-12-31, remake) The builder drops the mark...; 1264 (2026-12-31, remake) Water of a room that touch...; 1265 (2026-12-31) pkill -f with a pattern that also...; 1266 (2027-01-01, remake) A thing the original has a...; 1267 (2027-01-01, remake) Robot pictures with god ma...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1271
+  - 965 entries, newest at the END; the last 12: 1259 (2026-12-31, remake) A still of room 370 missed...; 1260 (2026-12-31) Labyrinth room 362 and Kazalt use...; 1261 (2026-12-31, remake) A plant in the wrong place...; 1262 (2026-12-31, remake) A rule that fills what "lo...; 1263 (2026-12-31, remake) The builder drops the mark...; 1264 (2026-12-31, remake) Water of a room that touch...; 1265 (2026-12-31) pkill -f with a pattern that also...; 1266 (2027-01-01, remake) A thing the original has a...; 1267 (2027-01-01, remake) Robot pictures with god ma...; 1268 (2027-01-01, remake) Cells changed to 'd' for l...; 1269 (2027-01-01, remake) Light green on a cell is n...; 1270 (2027-01-01, remake) The blue channel of the gr...
 
 <!-- /TOC -->
 
@@ -1265,3 +1265,6 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2026-12-31) `pkill -f` with a pattern that also stands in the own command line ends the own shell.
 - (2027-01-01, remake) A thing the original has and we lack (small bridge): take the model of its big sister in the same room, flush with the way, water under it. Logs of another make lying on the way read as rubbish.
 - (2027-01-01, remake) Robot pictures with `god` may miss Nigel, he blinks while protected. Take them without it before suspecting the land.
+- (2027-01-01, remake) Cells changed to 'd' for looks alone change the land: between two 'd' cells one step apart the builder makes a ramp and pulls the lawn beside it along. Paint by the thing that lies there instead.
+- (2027-01-01, remake) Light green on a cell is not always a fir: green borders of beds and tulips show it too. Look at the enlarged drawing before adding one.
+- (2027-01-01, remake) The blue channel of the ground paint is taken (mountains, park): a new mark needs a combination nobody uses.

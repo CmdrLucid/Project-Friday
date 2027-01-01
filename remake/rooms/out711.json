@@ -2619,7 +2619,13 @@
     ["town_things/Flower_Patch.glb",408,440,80,48,1],
     ["town_things/Flower_Patch.glb",424,470,80,64,1],
     ["town_things/Flower_Patch.glb",436,500,80,76,1],
-    ["town_things/Flower_Patch.glb",410,410,80,50,1]
+    ["town_things/Flower_Patch.glb",410,410,80,50,1],
+    ["outdoor_things/Stone_Step.glb",384,280,96.8,0,1],
+    ["outdoor_things/Stone_Step.glb",384,296,80.8,0,1],
+    ["outdoor_things/Stone_Step.glb",384,312,64.8,0,1],
+    ["outdoor_things/Stone_Step.glb",336,424,64.8,0,1],
+    ["outdoor_things/Stone_Step.glb",336,440,48.8,0,1],
+    ["outdoor_things/Stone_Step.glb",336,456,32.8,0,1]
   ],
   "exits": [
     {"to":474,"at":[320.0,766],"dir":[0,-1],"zone":[300.0,758,40,60],"z":48}

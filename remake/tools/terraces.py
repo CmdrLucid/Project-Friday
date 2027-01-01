@@ -93,18 +93,33 @@ def jump_steps(n):
 
 
 def edges(n):
-    """Every cell at a rise between two cells he can stand on, whatever the kind
-    of room. Only what a thing of the room covers is left out."""
+    """Every cell he can stand on where the ground beside it is higher or lower:
+    steps, tops of cliffs, banks of water. Fourth value 1 = banks that carry a
+    bridge and the floor of a pit, there the drawing is made flat in any case."""
     room = world.load(n)
     cells = world.cells(n)
-    floor = {(x, y): h for x, y, kind, h in room["ground"]
-             if kind in ("d", "g", "r") and cells.get((x, y)) == (h, 0)}
+    ground = {(x, y): (k, h) for x, y, k, h in room["ground"]}
+    floor = {p: h for p, (k, h) in ground.items() if k in ("d", "g", "r") and cells.get(p) == (h, 0)}
+    pit = {p: cells[p][0] for p, (k, h) in ground.items()
+           if k != "w" and p in cells and not cells[p][1] and h - cells[p][0] > 1.5}
     for cell in maze_reserve(n, room):
         floor.pop(cell, None)
-    loose = ("Pine.glb", "Shrub.glb", "Signpost.glb", "Platform_Drip.glb")
+    sand = {p for p, (k, _) in ground.items() if k == "s"}
+    bridge = {p for p, (k, _) in ground.items() if k == "w" and p in cells and not cells[p][1]}
+    loose = ("Pine.glb", "Shrub.glb", "Signpost.glb", "Platform_Drip.glb", "Stone_Step.glb",
+             "Pit_Rim.glb", "Log_Bridge.glb", "Log_Bridge_Short.glb")
     under = {(int(x//16), int(y//16)) for name, x, y, *_ in room["items"] if not name.endswith(loose)}
-    return [[x, y, h*16] for (x, y), h in sorted(floor.items()) if (x, y) not in under
-            and any(abs(floor.get((x+i, y+j), h) - h) >= 1 for i, j in SIDES)]
+    rows = []
+    for (x, y), h in sorted(floor.items()):
+        beside = [(x+i, y+j) for i, j in SIDES]
+        corner = [(x+i, y+j) for i in (-1, 1) for j in (-1, 1)]
+        if (x, y) in under or any(q in sand for q in beside + corner):
+            continue
+        if any(q in bridge for q in beside) or any(q in pit for q in beside + corner):
+            rows.append([x, y, h*16, 1])
+        elif any(q in ground and (ground[q][0] == "w" or abs(ground[q][1] - h) >= 1) for q in beside + corner):
+            rows.append([x, y, h*16])
+    return rows + [[x, y, h*16, 1] for (x, y), h in sorted(pit.items()) if (x, y) not in under]
 
 
 def maze_paths(n):

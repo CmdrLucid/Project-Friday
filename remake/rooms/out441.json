@@ -1229,9 +1229,7 @@
     ["ost_things/Cloth_Blue.glb",50,141.5,32,0,1],
     ["ost_things/Cloth_Blue.glb",92,141.5,32,0,1],
     ["ost_things/Cloth_Blue.glb",109.5,130,32,90,1],
-    ["small_things/Skull.glb",243.2,57.6,32,200,1.6],
-    ["massan_square/Pine.glb",104,152,0,321,1],
-    ["massan_square/Pine.glb",104,184,0,143,1]
+    ["small_things/Skull.glb",243.2,57.6,32,200,1.6]
   ],
   "exits": [
     {"to":444,"at":[232.0,350],"dir":[0,-1],"zone":[220.0,342,24,60],"z":32}

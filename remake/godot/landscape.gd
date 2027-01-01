@@ -325,6 +325,10 @@ void fragment() {
 	float big = soft(q / 900.0) * 0.6 + soft(q.yx / 370.0) * 0.4;      // slow change of colour, so nothing looks tiled
 	float steep = 1.0 - n.y;
 	float bare = smoothstep(0.17, 0.34, steep + (big - 0.45) * 0.22 + c.b * 0.10);
+	float ledge = smoothstep(0.35, 0.65, min(c.g, c.b)) * (1.0 - c.r);      // sand and stone at once = a ledge inside a wall of rock (landscape.py "ledges"): drawn bare, no strip of lawn in the cliff
+	c.g *= 1.0 - ledge;
+	c.b *= 1.0 - ledge;
+	bare = max(bare, ledge);
 	bare *= 1.0 - smoothstep(0.55, 0.95, c.r) * (1.0 - smoothstep(0.28, 0.42, steep)) * step(c.b, 0.5);      // a way that climbs stays a way, no bare rock across it (stairs of 468, 2026-12-26)
 	float side = p.x + p.z;
 	// every kind of ground is reckoned only where it shows (measured 2026-12-25: the ground was the dearest part of the picture); the gradients are taken outside of the branches
@@ -811,10 +815,10 @@ func _terrace_surface(mask: Image) -> Image:
 			var steep := false
 			for j in 4:
 				for i in 4:
-					var off_ := absf(surface.get_pixel(at.x + i, at.y + j).r - top)
-					if off_ < 3.0: level += 1
-					steep = steep or off_ > 30.0
-			if steep or level < 9: continue
+					var off_ := surface.get_pixel(at.x + i, at.y + j).r - top
+					if absf(off_) < 3.0: level += 1
+					steep = steep or off_ > 30.0      # rock over it: the mouth of a cave
+			if row.size() < 4 and (steep or level < 6): continue
 			surface.fill_rect(Rect2i(at, Vector2i(4, 4)), Color(top, 0, 0))
 			mask.set_pixelv(at / 4, Color.WHITE)
 			count += 1

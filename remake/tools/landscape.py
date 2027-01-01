@@ -65,7 +65,7 @@ def box(file):
     A = [j["accessors"][q["attributes"]["POSITION"]] for m in j["meshes"] for q in m["primitives"]]
     return min(a["min"][0] for a in A), max(a["max"][0] for a in A), min(a["min"][2] for a in A), max(a["max"][2] for a in A)
 # ---- the things of the rooms on the land, by their real triangles (user 2026-12-25: rock through the inn, bushes in crates, stones and the well, grass on a floor of stone): a box round a model says nothing about where it stands
-SOFT = ("Pine.glb", "Shrub.glb", "Tulip", "Flower", "Reeds", "Reed_", "Stumps", "Sea_", "Sand_", "Raft.glb", "Bed_", "Stair_Posts", "Twinkle_Hole")      # no body: other plants, water
+SOFT = ("Pine.glb", "Shrub.glb", "Tulip", "Flower", "Reeds", "Reed_", "Stumps", "Sea_", "Sand_", "Raft.glb", "Bed_", "Stair_Posts", "Twinkle_Hole", "Stone_Step", "Pit_Rim")      # no body: other plants, water
 NATURE = ("Forest_Large", "Rock_", "Cave_", "Gate_Recess", "Cliff", "_Tree.glb", "Bridge.glb", "Boardwalk", "Pier_", "Ship", "Jetty", "Dead_Tree", "Stone_Face", "Dark_Mouth", "Waterfall")      # rock may stand in rock, bridges and piers hang over the ground
 FLOOR = ("Church_Path", "Paving", "Pale_Slab", "Cobble", "Quay", "Bridge_Apron", "City_Gate", "Guard_Gate", "Castle_Court", "Well_", "Slab_")      # their lowest part is a floor of stone
 TALL = {"pine": 34.0, "shrub": 15.0, "rock": 6.0}
@@ -494,8 +494,26 @@ def main(name, PART_=None, repaint=None):
     wide = smooth(.12, .3, FF.gauss((h < SEA).astype(float), 16)); sand = np.maximum(FF.gauss(beach_, 1.6), sand * wide); sand = np.maximum(sand, smooth(.25, .6, strand) * smooth(SEA + 13, SEA + 8, h) * smooth(1.3, .7, slope) * (dk > 0))      # no sand on the lawn beside a brook
     stones = np.zeros((H, W), bool)
     for (x, y), v in core.items(): stones[y - y0, x - x0] = v[1] == "d" and bool(D[v[3]].get("paved"))
-    laid = L_.paved.astype(float); stones = np.maximum(smooth(.4, .6, FF.gauss(big(stones), 2.0)), laid); way = np.maximum(way, laid)      # below a floor of stone (gate, church path, cobbles) the land is painted as paving: no grass at its edge
+    laid = L_.paved.astype(float)
+    for n in R:                      # stairs of stone and the rim of a pit: grey stone between their blocks, no grass through them (they have no body, his height there is the one of the map)
+        for i in D[n]["items"]:
+            if not i[0].endswith(("Stone_Step.glb", "Pit_Rim.glb")): continue
+            u, v = (30, 30) if "Pit" in i[0] else (8, 16) if i[4] % 180 else (16, 8); a = int((i[2] + P[n][1]) / RES - y0 * K); b = int((i[1] + P[n][0]) / RES - x0 * K); u, v = u // RES, v // RES
+            if a - v >= 0 and b - u >= 0: laid[int(a - v):int(a + v), int(b - u):int(b + u)] = 1
+    stones = np.maximum(smooth(.4, .6, FF.gauss(big(stones), 2.0)), laid); way = np.maximum(way, laid)      # below a floor of stone (gate, church path, cobbles) the land is painted as paving: no grass at its edge
     wood = smooth(.05, .45, fbm(S, 75, 51)) * smooth(10, 40, dk) * smooth(.8, .4, slope) * (h > SEA + 30) * smooth(SEA + 520, SEA + 380, h) * (1 - front * smooth(330, 200, dk)); paint = np.dstack([way, sand, np.maximum(np.maximum(smooth(SEA + 330, SEA + 470, h + 40 * small) * smooth(60, 260, dk), stones), .55 * (park_ > .5) * (way < .3)), wood])
+    # ledges: a shut cell of rock between a higher and a lower one is the slanted face of the cliff in the drawing, not a strip of lawn (711: green stripes across every wall of the town, 2027-01-01); marked with sand AND stone at once, the ground shader paints bare rock there
+    ledges = np.zeros((H, W), bool)
+    for n in R:
+        if n in GARDEN: continue
+        g_ = {(x, y): (k, v) for x, y, k, v in D[n]["ground"]}
+        for c, (k, v) in g_.items():
+            if k != "r" or c not in C[n] or not C[n][c][1] or (n, *c) in things: continue
+            b_ = [g_[q][1] for q in ((c[0] + i, c[1] + j) for i, j in near8) if q in g_]; i_ = (c[1] + T[n][1] - y0, c[0] + T[n][0] - x0)
+            if max(b_) > v + .9 and min(b_) < v - .9 and max(b_) - min(b_) < 7 and any(not C[n].get((c[0] + i, c[1] + j), (0, 1))[1] for i in range(-2, 3) for j in range(-2, 3)) and 0 <= i_[0] < H and 0 <= i_[1] < W: ledges[i_] = True
+    face_ = np.clip(FF.gauss(big(ledges).astype(np.float32), .9) * 1.3, 0, 1)
+    if ledges.any(): paint[..., 0] *= 1 - face_; paint[..., 1] = np.maximum(paint[..., 1], face_); paint[..., 2] = np.maximum(paint[..., 2], face_)
+    print("landscape: ledges in walls of rock: %d cells" % ledges.sum())
     # where a way goes over a step of one cell it is a ramp, no dark edge of rock across it (446, user 2026-12-26); he walks it (soft, see the walk map)
     ramp = np.zeros((H, W), bool)
     for y, x in np.argwhere(known & ~wall & (kind == "d")):
@@ -554,7 +572,7 @@ def main(name, PART_=None, repaint=None):
                 if k == "shrub" and lawn(X, Y): single.add(q); taken.add(q); plants[k].append([round(X, 1), round(Y, 1), 0, round(i[4]), round(size, 2), 2])
                 continue
             if k == "pine" and core[q][3] == n:      # since 2026-12-31 in EVERY room, not only in the Greenmaze (user: 'deutlich naeher wieder ans Original'); before, six of ten were left out, the rest moved, made larger or turned into bushes: 950 of 3100 firs beside the ways stood as drawn
-                filler = not any(0 <= c[0] + a < H and 0 <= c[1] + b < W and known[c[0] + a, c[1] + b] and not wall[c[0] + a, c[1] + b] for a in range(-2, 3) for b in range(-2, 3))      # three cells or more from any way: only there to fill the wood; two of five go (user 2026-12-30: fillers may), for the frame rate with the camera far out; in knight's moves, as every other one left stripes that looked like lanes
+                filler = not any(0 <= c[0] + a < H and 0 <= c[1] + b < W and (not wall[c[0] + a, c[1] + b] if known[c[0] + a, c[1] + b] else n not in PLANTED) for a in range(-2, 3) for b in range(-2, 3))      # three cells or more from any way: only there to fill the wood; two of five go (user 2026-12-30: fillers may), for the frame rate with the camera far out; in knight's moves, as every other one left stripes that looked like lanes
                 if filler and q not in bushes and (2 * q[0] + q[1]) % 5 in (0, 2) and not any(a <= i[1] // 16 <= e and b <= i[2] // 16 <= f for a, b, e, f in D[n].get("grove", [])): continue
                 taken.add(q); plants[k].append([q[0] * 16 + 8, q[1] * 16 + 8, 0, rnd.randint(0, 359), 1.0, 2]); continue
             if k == "pine" and (n in MAZE or n in DENSE and q not in bushes):

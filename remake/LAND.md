@@ -97,7 +97,7 @@ Shut cells where nothing is drawn: hidden in the picture = bush of ours, in plai
 
 ## Edges of steps (2026-12-31)
 
-`terraces.py` also writes `godot/rooms/edges.json`: every cell at a rise between two cells he can stand on, in all rooms with towns and swamp. The loader draws its top flat to the edge where nine of sixteen samples already lie at that height. `check_edges.gd` compares all rooms: 3316 rises, 2 without a jump (cave of 567), 141 of 5123 edge cells still rounded (mouths of caves, steep walls). The pale worn lip along the edges is gone (user 2027-01-01), the bevel takes the colour of the top.
+`terraces.py` also writes `godot/rooms/edges.json`: every cell he can stand on with higher or lower ground or water beside it, in all rooms. The loader draws its top flat to the edge where six of sixteen samples already lie at that height; rows with a fourth value (banks of a bridge, floor of a pit) always. `check_edges.gd` compares all rooms: 3316 rises, 2 without a jump (cave of 567), 85 of 5123 edge cells still rounded (mouths of caves, steep walls). The pale worn lip along the edges is gone (user 2027-01-01), the bevel takes the colour of the top.
 
 ## Water as drawn
 

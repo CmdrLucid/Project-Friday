@@ -3781,7 +3781,7 @@
     ["town_things/Flower_Row.glb",262,330,48,90,1],
     ["town_things/Flower_Patch.glb",214,478,48,20,1],
     ["town_things/Flower_Patch.glb",112,480,48,70,1],
-    ["outdoor_things2/Log_Bridge.glb",312,304,48,90,1],
+    ["outdoor_things2/Log_Bridge.glb",312,304,49.5,90,1],
     ["town_houses/House_Ryuma_Right.glb",504.0,232.0,48,0,1],
     ["town_houses/House_Ryuma_Hill.glb",144.0,208.0,112,0,1],
     ["town_houses/House_Ryuma_Left.glb",168.0,632.0,32,0,1],
@@ -3803,7 +3803,16 @@
     ["outdoor_things/Tulip_Row.glb",168,584,33,0,1],
     ["outdoor_things/Tulip_Row.glb",360,584,17,0,1],
     ["outdoor_things/Tulip_Row.glb",120,680,33,0,1],
-    ["outdoor_things/Log_Bridge_Short.glb",400,632,16.5,0,1]
+    ["outdoor_things/Log_Bridge_Short.glb",400,632,17.8,0,1],
+    ["outdoor_things/Stone_Step.glb",320,152,96.8,0,1],
+    ["outdoor_things/Stone_Step.glb",320,168,80.8,0,1],
+    ["outdoor_things/Stone_Step.glb",320,184,64.8,0,1],
+    ["outdoor_things/Stone_Step.glb",320,200,48.8,0,1],
+    ["outdoor_things/Stone_Step.glb",528,296,32.8,0,1],
+    ["outdoor_things/Stone_Step.glb",528,312,16.8,0,1],
+    ["outdoor_things/Stone_Step.glb",192,488,32.8,0,1],
+    ["outdoor_things/Stone_Step.glb",192,504,16.8,0,1],
+    ["outdoor_things/Stone_Step.glb",312,656,16.8,90,1]
   ],
   "exits": [
     {"to":183,"at":[894,280.0],"dir":[-1,0],"zone":[886,268.0,60,24],"z":16},
