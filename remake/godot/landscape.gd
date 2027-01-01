@@ -177,6 +177,7 @@ void vertex() {
 	vec3 v = VERTEX * size * (gull ? smoothstep(6.0, 14.0, distance((MODEL_MATRIX * vec4(at, 1.0)).xyz, CAMERA_POSITION_WORLD)) : 1.0);      // none right before the lens
 	VERTEX = at + go * v.z + side * v.x * cos(beat) + vec3(0.0, abs(v.x) * sin(beat) + v.y, 0.0);
 	tint = gull ? mix(vec3(0.96), vec3(0.45, 0.48, 0.55), smoothstep(0.6, 1.0, abs(UV.x))) : a < 0.4 ? vec3(0.98, 0.86, 0.25) : a < 0.7 ? vec3(0.95, 0.95, 0.98) : vec3(0.35, 0.55, 0.95);
+	if (!gull) { tint *= mix(1.0, 0.62, smoothstep(0.5, 0.8, UV.x)); }
 }
 void fragment() { ALBEDO = tint * 0.92; }
 """
@@ -1173,26 +1174,46 @@ func follow(at: Vector3, eye: Vector3) -> void:      # route.gd, every picture: 
 	for c in carpets:                     # the shader finds the cell from the place, so the patch must lie on the grid of the map's units
 		var q := Vector2(roundf((mid.x + off.x) / c[1]) * c[1] - off.x, roundf((mid.y + off.y) / c[1]) * c[1] - off.y)
 		c[0].position = Vector3(q.x - g.ORIGIN.x, at.z + g.FLOOR, q.y - g.ORIGIN.y) - root.position
-	if flies: flies.global_position = Vector3(at.x - g.ORIGIN.x, at.z + g.FLOOR + 8.0, at.y - g.ORIGIN.y) / 16.0 if flies.global_position.distance_to(Vector3(at.x - g.ORIGIN.x, at.z + g.FLOOR, at.y - g.ORIGIN.y) / 16.0) > 16.0 else flies.global_position
+	if flies and (flies_at.x > 1e8 or flies.global_position.distance_to(Vector3(at.x - g.ORIGIN.x, at.z + g.FLOOR, at.y - g.ORIGIN.y) / 16.0) > 16.0):
+		flies.global_position = Vector3(at.x - g.ORIGIN.x, at.z + g.FLOOR + 8.0, at.y - g.ORIGIN.y) / 16.0
+		flies_at = Vector2(at.x, at.y)
+		flies.visible = _meadow(at.x, at.y)
 	for f in flocks: f[0].global_position = Vector3(f[1].x - off.x - g.ORIGIN.x, f[1].z - off.z + g.FLOOR, f[1].y - off.y - g.ORIGIN.y) / 16.0      # every flock has its own piece of coast and stays there
 	if gulls: gulls.global_position = Vector3(at.x - g.ORIGIN.x, (sea_level(at.x + off.x, at.y + off.y) - off.z + g.FLOOR + 210.0), at.y - g.ORIGIN.y) / 16.0
 
 var flies: MultiMeshInstance3D
+var flies_at := Vector2(1e9, 1e9)
+func _meadow(x: float, y: float) -> bool:      # butterflies fly over land only: beside the pier of Verla they looked like tiny gulls over the sea (user 2027-01-01)
+	for k in 17:
+		var p := Vector2(x, y) + (Vector2.ZERO if k == 0 else Vector2.from_angle(k * TAU / 8.0) * (90.0 if k < 9 else 170.0))
+		if height(p.x, p.y) + off.z < sea_level(p.x + off.x, p.y + off.y) + 1.0: return false
+	return true
 var gulls: MultiMeshInstance3D       # the one flock of the film (kalva.gd says where)
 var flocks: Array = []               # [node, home on the map (units; z = height)]
 func _flyers() -> void:                # gulls over the coast, butterflies where he stays: they fly by themselves on the chip
 	for gull in [true, false]:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for s in [-1.0, 1.0]:
-			for v in [[0.0, 0.0, 0.22], [s * 0.55, 0.06, 0.10], [0.0, 0.0, -0.18], [s * 0.55, 0.06, 0.10], [s * 1.0, 0.0, -0.16], [0.0, 0.0, -0.18]]:
-				st.set_uv(Vector2(v[0], 0))
+		if not gull:                       # two round pairs of wings, no long body
+			for s in [-1.0, 1.0]:
+				for w in [[0.62, 0.42, 0.50, 0.95], [0.46, -0.44, 0.36, 2.2]]:      # middle across, along, size, turn
+					for k in 10:
+						for q in [-1.0, k, k + 1]:
+							var a: float = q * TAU / 10.0
+							var v := Vector2(w[0], w[1]) + (Vector2.ZERO if q < 0.0 else Vector2(cos(a) * w[2] * 1.15, sin(a) * w[2] * 0.85).rotated(w[3] - 1.2))
+							st.set_uv(Vector2(0.0 if q < 0.0 else 0.8, 0))
+							st.set_normal(Vector3.UP)
+							st.add_vertex(Vector3(maxf(v.x, 0.02) * s, 0.0, v.y))
+		else:
+			for s in [-1.0, 1.0]:
+				for v in [[0.0, 0.0, 0.22], [s * 0.55, 0.06, 0.10], [0.0, 0.0, -0.18], [s * 0.55, 0.06, 0.10], [s * 1.0, 0.0, -0.16], [0.0, 0.0, -0.18]]:
+					st.set_uv(Vector2(v[0], 0))
+					st.set_normal(Vector3.UP)
+					st.add_vertex(Vector3(v[0], v[1], v[2]))
+			for v in [[-0.09, 0, 0.2], [0.09, 0, 0.2], [0, 0.02, 0.55], [-0.09, 0, -0.2], [0.09, 0, -0.2], [0, 0.02, -0.5], [-0.09, 0, 0.2], [0.09, 0, -0.2], [-0.09, 0, -0.2], [-0.09, 0, 0.2], [0.09, 0, 0.2], [0.09, 0, -0.2]]:
+				st.set_uv(Vector2.ZERO)
 				st.set_normal(Vector3.UP)
 				st.add_vertex(Vector3(v[0], v[1], v[2]))
-		for v in [[-0.09, 0, 0.2], [0.09, 0, 0.2], [0, 0.02, 0.55], [-0.09, 0, -0.2], [0.09, 0, -0.2], [0, 0.02, -0.5], [-0.09, 0, 0.2], [0.09, 0, -0.2], [-0.09, 0, -0.2], [-0.09, 0, 0.2], [0.09, 0, 0.2], [0.09, 0, -0.2]]:
-			st.set_uv(Vector2.ZERO)
-			st.set_normal(Vector3.UP)
-			st.add_vertex(Vector3(v[0], v[1], v[2]))
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = st.commit()

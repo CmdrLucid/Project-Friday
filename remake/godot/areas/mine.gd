@@ -138,10 +138,35 @@ func _add_fighter(base: String, e: Dictionary) -> void:
 
 func _move_foe(d: Dictionary, to: Vector2) -> void:
 	var led: bool = d.type == FOREMAN and d.has("script") and not d.script.is_empty()
+	var was := Vector2(d.pos.x, d.pos.y)
 	super(d, to)
+	if led: _walks_led(d, was)
 	if led and d.get("script", []).is_empty():
 		d.calm = false
+		var on = _cell_top(d.pos.x, d.pos.y)
+		if on != null:                       # he fights on the floor he has come down to
+			d.floor = float(on)
+			d.drop = maxf(0.0, d.pos.z - d.floor)
+			d.fall_n = 0
 		print("mine: the foreman of %d fights" % number)
+
+# His program only moves him: he slid along without a step and went on through the air where the platform ends (255, 269; user 2027-01-01).  The same as in kerker.gd
+func _walks_led(d: Dictionary, was: Vector2) -> void:
+	var went := Vector2(d.pos.x, d.pos.y).distance_to(was)
+	if not (d.act == "Attack" and d.f < d.long.get("Attack", 0.0)):
+		if went > 0.05 and went < 12.0:
+			d.act = "Walk"
+			d.walk_f += went / 0.42
+		elif d.act in ["Walk", "Attack"]: d.act = "Stand"
+	d.f += 1.0
+	if d.get("hop", -1) >= 0: return
+	var on = _cell_top(d.pos.x, d.pos.y)
+	if on == null or d.pos.z <= float(on):
+		d.fall_n = 0
+		return
+	d.fall_n += 1
+	d.pos.z = maxf(float(on), d.pos.z - FALL_DOWN[mini(d.fall_n, FALL_DOWN.size() - 1)])
+	if d.pos.z <= float(on): _play("land")
 
 func _scene(n: int, d: Dictionary) -> void:
 	if SAYS.has(n): _say_then(SAYS[n], d)

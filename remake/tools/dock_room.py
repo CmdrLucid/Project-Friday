@@ -91,14 +91,14 @@ def docks():
     save(n, ground=[[x, y, k, h] for (x, y), (k, h) in sorted(G.items())], baked=B, items=I, exits=E, people=P, talk=T, inner=[7, 47, 7, 28], extra_cells=X, houses=[dict(room=703, cell=[17, 8], dir=[1, 0], z=48)])
 def ship():
     n = 493; C = rd.load(F.ROM, n)["cells"]
-    I = [["ship/Ship.glb", 448, 498, 0, 0, 1], [H_ + "Pier_End.glb", 536, 448, 0, 0, 1]] + [[H_ + "Pier_Straight.glb", 544, 400 - 64 * k, 0, 0, 1] for k in range(10)] + sea(-640, -400, 1664, 1300, -22)
+    I = [["ship/Ship.glb", 448, 498, 0, 0, 1], [H_ + "Pier_End.glb", 544, 448, 0, 0, 1]] + [[H_ + "Pier_Straight.glb", 544, 400 - 64 * k, 0, 0, 1] for k in range(10)] + sea(-640, -400, 1664, 1300, -22)
     I.append([H_ + "Dock_Crate.glb", 520, 440, 0, 0, 1])                                        # the step on board (in the original he carries it to the rail)
     I += [[H_ + "Dock_Crate.glb", 16 * x + 8, 16 * y + 8, 0, 0, 1] for x, y in ((26, 25), (27, 25), (30, 26))]      # the last one = the step back over the rail
     E = [dict(to=641, at=[544, 206], dir=[0, 1], zone=[514, 130, 60, 62], z=0)]; P, T = people(494, C, 493)
     save(n, items=I, exits=E, people=P, talk=T, inner=[24, 34, 10, 39], extra_cells=[[32, 27, 1], [26, 25, 1], [27, 25, 1], [30, 26, 1]], ground=[[x, y, "w", 0] for x in (-90, -89) for y in (-90, -89)])
 def pier2():
     """544: the second pier of the harbour, empty: nobody and no ship"""
-    I = [[H_ + "Pier_End.glb", 536, 448, 0, 0, 1]] + [[H_ + "Pier_Straight.glb", 544, 400 - 64 * k, 0, 0, 1] for k in range(10)] + sea(-640, -400, 1664, 1300, -22)
+    I = [[H_ + "Pier_End.glb", 544, 448, 0, 0, 1]] + [[H_ + "Pier_Straight.glb", 544, 400 - 64 * k, 0, 0, 1] for k in range(10)] + sea(-640, -400, 1664, 1300, -22)
     E = [dict(to=641, at=[544, 206], dir=[0, 1], zone=[514, 130, 60, 62], z=0)]; save(544, items=I, exits=E, inner=[31, 34, 10, 29], ground=[[x, y, "w", 0] for x in (-90, -89) for y in (-90, -89)])
 def pieces(G, z):
     """cobbles (kind k) with quay walls where they meet water (kind w): the pieces of harbour_ground"""

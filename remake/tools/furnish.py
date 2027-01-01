@@ -82,7 +82,8 @@ def folk_in(n, J, cells, beds=(), base=0, stage=None):
     for e_ in ents:
         x = 16 * (e_["x"] - 12) + 8 + (8 if e_["half_x"] else 0); y = 16 * (e_["y"] - 12) + 8 + (8 if e_["half_y"] else 0); t = e_["type"]; cell = cells.get((e_["x"] - 12, e_["y"] - 12)); z = 16 * (cell["h"] if cell else e_["z"]) - 16 * base
         if t in WARE:
-            name, f, s = WARE[t]; wares.append((t, {"item": name, "file": f + ".glb", "x": x, "y": y, "z": round(z + .1, 1), "yaw": [180, 90, 0, 270][e_["orient"]] if t in BOOK else (20 if t == 229 else 0), "size": s}))
+            # the books of a church stand before the north or the west wall and always show their cover to the room (613 699 were turned by hand, 721 749 came out with the back to the front again; user 2027-01-01)
+            name, f, s = WARE[t]; wares.append((t, {"item": name, "file": f + ".glb", "x": x, "y": y, "z": round(z + .1, 1), "yaw": [0, 90, 0, 90][e_["orient"]] if t in BOOK else (20 if t == 229 else 0), "size": s}))
         elif t == 18: chests.append([x, y, z, [0, 270, 180, 90][e_["orient"]]])      # the lock looks into the room (user 2026-12-23), as in Massan
         elif t == 19: lifts.append({"item": "ball", "file": "room_things/Ball.glb", "x": x, "y": y, "z": z, "yaw": 0})
         elif t == 17: lifts.append({"item": "vase", "file": "massan_household/Vase.glb", "x": x, "y": y, "z": z, "yaw": (x * 7) % 360})
