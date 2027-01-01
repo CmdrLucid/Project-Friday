@@ -38,6 +38,7 @@ var lead: Dictionary = {}                 # Nigel in `actors`
 var air: Array = []                       # his jumps: [frame of the pose 0, first frame on the ground, frame he leaves it]
 var strokes: Array = []                   # frames at which he draws the sword
 var walks_in := {}                        # figure -> [frame it really begins to move, way, units per frame, frames before]
+var pivot := preload("res://pivot.gd").new()
 var pass_n := -1
 var nearer := Vector2.ZERO
 var from_near := Vector2.ZERO
@@ -673,7 +674,13 @@ func _hero_pass(n: int) -> void:
 	a.dir = s[1]
 	var face := atan2(DIR[s[1]].x, DIR[s[1]].y)
 	var turned := _turned(0, face, n)
-	facing = face if pass_n < 0 else lerp_angle(facing, turned, 0.28 if turned == face else 0.11) if absf(angle_difference(facing, turned)) < 0.9 else rotate_toward(facing, turned, 0.075)
+	# He hears the stone, turns through the camera side, then pushes off already facing downhill.
+	if room == 139 and n >= 1218 and n < 1243: turned = -PI / 2
+	if pass_n >= 0 and jump.is_empty() and state in [0, 4] and cut == "" and p.distance_to(prev_pos) < 0.15:
+		facing = pivot.advance(facing, turned, (1.0 if n < 1218 else -1.0) if room == 139 else 0.0)
+	else:
+		pivot.clear()
+		facing = face if pass_n < 0 else lerp_angle(facing, turned, 0.28 if turned == face else 0.11) if absf(angle_difference(facing, turned)) < 0.9 else rotate_toward(facing, turned, 0.075)
 	if OS.get_environment("LANDSTALKER_GODOT_TURNS") != "" and n % 4 == 0: print("turn: %d film %d wanted %d body %d legs %s her %s" % [n, roundi(rad_to_deg(face)), roundi(rad_to_deg(turned)), roundi(rad_to_deg(facing)), clip, fly_mode])      # test aid: which way he turns
 	pass_n = n
 	vel = Vector2(pos.x - prev_pos.x, pos.y - prev_pos.y)
@@ -727,6 +734,11 @@ func _hero_pass(n: int) -> void:
 	if at >= 0.0: hero_ap.seek(at / 60.0, true)
 	_her_times(n)
 	_pose_hero()
+	if want == "Stand": pivot.pose(self)
+	if room == 139 and n >= 1148 and n < 1250:
+		var alarm := smoothstep(1148, 1172, n) * (1.0 - smoothstep(1218, 1243, n))
+		_pitch_limb(skel.find_bone("Head"), -0.32 * alarm)
+		_pitch_limb(skel.find_bone("Body"), -0.12 * alarm + 0.26 * smoothstep(1223, 1242, n) * (1.0 - smoothstep(1242, 1250, n)))
 	if OS.get_environment("LANDSTALKER_GODOT_STAND") != "" and grounded and state != 64 and hero.visible: _stand_check(n)
 	_update_arc()
 	if playing.has(0):

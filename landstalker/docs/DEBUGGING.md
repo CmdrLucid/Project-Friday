@@ -3141,3 +3141,7 @@ Compared 556 through 573 to the local drawings. Restored required firs, includin
 The five inventory pictures were inspected locally with item_picture.py. The eye had an empty model path. The earlier ribbon had open edges. Built solid cloth strips with a lining and shaped the gold pendants separately. Checked all five icons and enlarged views in the Godot inventory using an isolated asset folder. The same three pendant paths serve the finale.
 
 In court 32 the old landing point at x=312 was inside the wall. The player stopped at about x=342. A Godot screenshot confirms that the new bow is visible on the ledge. Three automated runs from (23,21) to (21.4,22.5) confirmed one bow after the fall, one on returning after the fall with only 22.0 set, and no new bow if 22.1 is already set.
+
+## 2027-01-01 Opening turns and direct landing (0a887)
+
+Godot at 60 passes per second, intro 139. Direction changes at 1148 and 1243. Start the return at 1218 to complete two steps before running. In 426 the raft hits at 128 while Nigel is still 89 units up. Checked descending height each pass and pictures at 70, 128, 140, 145 and 300. At 145 and 300 he is at (306,408,0). The first test accessed the freed node at 299 and crashed. With that probe stopped before 299 the test reached 300, with resource warnings on forced exit.

@@ -403,3 +403,4 @@
 - L3129: 2026-12-31 Restore outdoor terrain and King Nole’s labyrinth (remake, after d7377408)
 - L3134: 2026-12-31 Greenmaze return, Sun Stone and forest edges
 - L3139: 2026-12-31 Blue Ribbon and Gola relics
+- L3145: 2027-01-01 Opening turns and direct landing (0a887)

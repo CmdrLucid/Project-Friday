@@ -1,12 +1,12 @@
 extends Node3D
 # Down the waterfall (426, start of the game; user 2026-12-24: 'der Fall vom Wasserfall runter ist noch nicht gut').  The raft comes over the edge of the cliff, tips, he loses his footing and
-# falls beside it, legs and arms going, the camera falls with him; the pool throws him over the fence, head over heels, onto the path.
+# falls beside it, legs and arms going, the camera falls with him; only the raft hits the pool. He lands directly on the path.
 # route.gd calls step() once per pass and draw() once per picture; everything follows from the time t in passes, so both agree.  Lengths are units of the height map.
 const LIP := Vector3(246, 400, 322)       # where the water leaves the cliff
 const TIP := 34.0                         # passes until the raft tips over
-const HIT := 128.0                        # he is down in the pool
-const DOWN := 182.0                       # and down on the path
-const REST := 200.0
+const HIT := 128.0                        # the raft reaches the pool
+const DOWN := 144.0                       # he hits the path, already face down
+const REST := 166.0
 const FREE := 300.0                       # the camera is the game's own again
 var g                                     # route.gd
 var lies := Vector2.ZERO
@@ -41,23 +41,35 @@ func _fall(t: float) -> float:             # how deep below the edge
 func him(t: float) -> Vector3:
 	if t < TIP:                               # he rides on the raft over the edge
 		return Vector3(lerpf(LIP.x - 34.0, LIP.x + 10.0, t / TIP), LIP.y, LIP.z + 8.0)
-	if t < HIT:
-		var s := t - TIP
-		return Vector3(LIP.x + 10.0 + 22.0 * (1.0 - exp(-s / 26.0)), LIP.y + 5.0 * sin(s * 0.05), LIP.z + 8.0 + 9.0 * sin(PI * clampf(s / 26.0, 0.0, 1.0)) - _fall(t) * (LIP.z + 8.0) / LIP.z)
-	if t < DOWN:
-		var k := (t - HIT) / (DOWN - HIT)
-		return Vector3(lerpf(LIP.x + 32.0, lies.x - 7.0, k), lerpf(LIP.y, lies.y, k), 54.0 * 4.0 * k * (1.0 - k))
-	var r := clampf((t - DOWN) / (REST - DOWN), 0.0, 1.0)
-	return Vector3(lies.x - 7.0 * (1.0 - r) * (1.0 - r), lies.y, 3.0 * sin(PI * clampf(r * 1.6, 0.0, 1.0)))
+	var u := clampf((t - TIP) / (DOWN - TIP), 0.0, 1.0)
+	var edge := Vector2(LIP.x + 10.0, LIP.y)
+	var path := edge.lerp(lies, u)
+	return Vector3(path.x, path.y, (LIP.z + 8.0) * (1.0 - u * u))
 
-func _turn(t: float) -> Basis:             # he falls over backwards, slowly; out of the pool once head over heels
-	var b := Basis(Vector3.UP, g.facing)
-	if t < TIP: return b * Basis(Vector3.RIGHT, 0.16 * sin(t * 0.35) + 0.30 * smoothstep(TIP - 14.0, TIP, t))
-	if t < HIT:
-		var s := (t - TIP) / (HIT - TIP)
-		return b * Basis(Vector3.RIGHT, 0.30 - 0.95 * smoothstep(0.0, 1.0, s)) * Basis(Vector3.BACK, 0.30 * sin((t - TIP) * 0.11))
-	if t < DOWN: return b * Basis(Vector3.RIGHT, TAU * smoothstep(0.0, 0.86, (t - HIT) / (DOWN - HIT)) - 0.65 * (1.0 - smoothstep(0.0, 0.3, (t - HIT) / (DOWN - HIT))))
-	return b
+func _turn(t: float) -> Basis:
+	var tilt := smoothstep(TIP - 16.0, TIP + 4.0, t)
+	var loose := smoothstep(TIP, TIP + 24.0, t)
+	var settle := 1.0 - smoothstep(DOWN - 26.0, DOWN, t)
+	var pitch := (0.27 * tilt - 0.55 * loose + 0.7 * smoothstep(TIP + 36.0, DOWN - 16.0, t)) * settle
+	var roll := 0.21 * sin((t - TIP) * 0.09) * loose * settle
+	return Basis(Vector3.UP, g.facing) * Basis(Vector3.RIGHT, pitch) * Basis(Vector3.BACK, roll)
+
+# Once per pose, after the base clip. Reach for balance, kick, then brace for impact.
+func pose(t: float) -> void:
+	var w := smoothstep(TIP - 12.0, TIP + 12.0, t) * (1.0 - smoothstep(DOWN - 29.0, DOWN - 9.0, t))
+	if w <= 0.0: return
+	var sk: Skeleton3D = g.skel
+	for side in [".L", ".R"]:
+		var sign_ := 1.0 if side == ".L" else -1.0
+		var beat := sign_ * sin((t - TIP) * 0.19)
+		var arm := sk.find_bone("Upper arm" + side)
+		var parent := sk.get_bone_global_pose(sk.get_bone_parent(arm)).basis
+		var reach := Quaternion((parent.inverse() * Vector3.BACK).normalized(), sign_ * (1.38 + 0.52 * beat) * w)
+		sk.set_bone_pose_rotation(arm, reach * sk.get_bone_pose_rotation(arm))
+		g._pitch_limb(arm, -0.46 * w)
+		g._pitch_limb(sk.find_bone("Thigh" + side), (-0.35 + 0.48 * beat) * w)
+		g._pitch_limb(sk.find_bone("Shin" + side), (0.83 - 0.35 * beat) * w)
+	g._pitch_limb(sk.find_bone("Head"), 0.36 * w)
 
 func step(t: int) -> void:
 	var p := him(t)
@@ -66,22 +78,19 @@ func step(t: int) -> void:
 	g.vel = Vector2.ZERO
 	g.facing = PI / 2
 	g.grounded = t >= int(DOWN)
-	g.lying = "Stand" if t < TIP - 8.0 else "Run" if t < HIT else "Jump" if t < DOWN - 12.0 else "Death"
+	# The prone clip takes 30 passes to touch down.
+	g.lying = "Stand" if t < DOWN - 29.0 else "Death"
 	if t == int(TIP) - 6: g._play("fall")
 	elif t == int(HIT):
-		g._play("smash")
-		g._play("land")
-		_splash(Vector3(LIP.x + 30.0, LIP.y, 2.0))
-		g.shake = 0.10
-		g.shake_t = 0.0
+		_splash(Vector3(LIP.x + 8.0, LIP.y - 4.0, 2.0))
 	elif t == int(DOWN):
+		trail.emitting = false
 		g._play("land")
 		g.shake = 0.05
 		g.shake_t = 0.0
 		var d = g.Impact.Dust.new()
 		g.world.add_child(d)
 		d.start(g._at(lies.x, lies.y, 1.0), RandomNumberGenerator.new())
-	elif t == int(REST) + 40: trail.emitting = false
 	elif t == int(FREE) - 1: queue_free()
 
 func draw(t: float) -> void:
@@ -96,24 +105,24 @@ func draw(t: float) -> void:
 	if raft:
 		var s := maxf(t - TIP, 0.0)
 		var tip := -1.45 * smoothstep(0.0, 40.0, s) - 0.05 * sin(s * 0.13)
-		var z := LIP.z - 0.0 - _fall(t + 2.0) if t < HIT else -14.0 * smoothstep(HIT + 4.0, HIT + 60.0, t) + 5.0 * absf(sin((t - HIT) * 0.09)) * exp(-(t - HIT) / 26.0)
+		var z := LIP.z - _fall(t + 2.0) if t < HIT else -14.0 * smoothstep(HIT + 4.0, HIT + 60.0, t) + 5.0 * absf(sin((t - HIT) * 0.09)) * exp(-(t - HIT) / 26.0)
 		if t >= HIT: tip = lerpf(-1.45, -0.25, smoothstep(HIT, HIT + 16.0, t))
-		raft.position = g._at(him(minf(t, TIP)).x + 12.0 * smoothstep(0.0, 30.0, s), LIP.y - 4.0 * smoothstep(0.0, 60.0, s), z)
+		raft.position = g._at(him(minf(t, TIP)).x - 2.0 * smoothstep(0.0, 30.0, s), LIP.y - 4.0 * smoothstep(0.0, 60.0, s), z)
 		raft.basis = Basis(Vector3.BACK, tip) * Basis(Vector3.UP, PI / 2 + 0.25 * sin(s * 0.02))
 		raft.visible = t < HIT + 60.0
 	# the camera: above the edge, down with him a little later than he, at last over the path
 	var down := smoothstep(TIP - 4.0, TIP + 34.0, t)
-	var end := smoothstep(HIT - 22.0, HIT + 26.0, t)
+	var end := smoothstep(DOWN - 20.0, DOWN + 6.0, t)
 	var late := him(maxf(t - 5.0 * down * (1.0 - end), 0.0))
-	var aim := Vector3(lerpf(LIP.x + 6.0, late.x, down), LIP.y, maxf(late.z + 14.0, 26.0))
+	var aim := Vector3(lerpf(LIP.x + 6.0, late.x, down), late.y, maxf(late.z + 14.0, 26.0))
 	aim = aim.lerp(Vector3(lies.x - 12.0, lies.y, 16.0), end)
-	var yaw := lerpf(lerpf(38.0, 66.0, down), 62.0, end)
+	var yaw := lerpf(lerpf(38.0, 46.0, down), 62.0, smoothstep(DOWN, REST + 30.0, t))
 	var pitch := lerpf(lerpf(-14.0, -38.0, down), -24.0, end)
 	var far := lerpf(lerpf(8.5, 10.5, down), 12.5, end)
 	var e := Basis.from_euler(Vector3(deg_to_rad(pitch), deg_to_rad(yaw), 0))
 	var own: Transform3D = g.cam.global_transform
 	var at := Transform3D(e, Vector3(aim.x - g.ORIGIN.x, g.FLOOR + aim.z, aim.y - g.ORIGIN.y) / g.CELL + e * Vector3(0, 0, far))
-	if t > HIT and t < HIT + 16.0: at.origin += e * Vector3(sin(t * 2.3), cos(t * 1.9), 0) * 0.07 * (1.0 - (t - HIT) / 16.0)
+	if t > DOWN and t < DOWN + 16.0: at.origin += e * Vector3(sin(t * 2.3), cos(t * 1.9), 0) * 0.07 * (1.0 - (t - DOWN) / 16.0)
 	g.cam.global_transform = at.interpolate_with(own, smoothstep(REST + 20.0, FREE, t))
 	if g.dof: g.dof.dof_blur_far_distance = lerpf(60.0, g.dof.dof_blur_far_distance, smoothstep(REST + 20.0, FREE, t))
 	if t >= DOWN: g.cam_z = 0.0

@@ -1039,6 +1039,20 @@ func _update_talk(press: bool, mv: Vector2) -> void:
 	if fly_mode == "hover" or friday_t > 240:
 		_next_message()
 
+var pivot := preload("res://pivot.gd").new()
+
+func _pose_hero() -> void:
+	super()
+	if held and grounded and clip == "Stand" and lying == "" and cut == "":
+		pivot.advance(hero.rotation.y if is_nan(pivot.yaw) else pivot.yaw, facing)
+		pivot.pose(self)
+	else:
+		pivot.clear()
+
+func _place_hero(dt: float = 1.0) -> void:
+	super(dt)
+	if held and not is_nan(pivot.yaw): hero.rotation.y = pivot.yaw
+
 var lying := ""                           # clip he lies in: Sleep, Death
 func _load_clip(want: String) -> String:
 	return lying if lying != "" else super(want)

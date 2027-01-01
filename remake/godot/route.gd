@@ -1415,6 +1415,10 @@ const Plunge := preload("res://plunge.gd")
 const LIES_AT := Vector2(306, 408)
 var splash_t := -1
 var plunge: Node3D                        # the fall itself
+func _pose_hero() -> void:
+	super()
+	if is_instance_valid(plunge): plunge.pose(splash_t)
+
 func _start_splash() -> void:
 	splash_t = 0
 	held = true
