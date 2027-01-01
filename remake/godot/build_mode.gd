@@ -3,12 +3,15 @@ extends CanvasLayer
 # The game stands still; a cursor goes over the cells of the whole land, whichever room they belong to.  Height: a cell up or down by a step.  Hills: a round soft brush that raises, lowers or levels the land.  Ground: grass, path, sand, rock.  Things: plants, fences, signposts .. lifted, copied, turned,
 # put down, taken away, new ones from a window with pictures.  Ways: a cell that is shut or open.
 # Every change is there at once: it goes into the hand layer over the finished land (hand.gd), nothing is built anew.  What can be done and taken back: land_edit.gd; here are only buttons and pictures.
+# In a dungeon (inside_edit.gd) only its things: platforms, crates, balls, switches, chests, enemies; L1 / R1 = lower / higher, a line shows the way a platform goes.  Houses and shops: not yet.
+# R3 lays the picture of the original over it (drawn from the player's own ROM by tools/orig_room.py, kept in his data folder, never in git): half, whole, off.  Start: borders of the rooms with their numbers.
 # Only where the repository is (not in the package for players) and only in the landscape.
 const Look := preload("res://look.gd")
 const Pad := preload("res://pad.gd")
 const Where := preload("res://where.gd")
 const Edit := preload("res://land_edit.gd")
 const Hand := preload("res://hand.gd")
+const Inside := preload("res://inside_edit.gd")
 const TOOLS := ["Height", "Hills", "Ground", "Things", "Ways"]
 enum {HEIGHT, HILLS, GROUND, THINGS, WAYS}
 const KINDS := ["g", "d", "s", "r"]        # as land_edit.gd
@@ -17,7 +20,8 @@ const KIND_COLOURS := {"g": Color(0.30, 0.66, 0.22), "d": Color(0.80, 0.55, 0.32
 const PLATE := 15.0                        # how far round the cursor shut cells are shown, in cells
 
 var g: Node                                # the place (route.gd)
-var r := Edit.new()                        # what can be changed
+var r = null                               # what can be changed: land_edit.gd, in a dungeon inside_edit.gd
+var inside := false
 var at := Vector2.ZERO                     # the cursor, units of the map
 var cell := Vector2i.ZERO
 var here := {}                             # what is at the cursor: {"kind", "level", "walk", "thing", "room"}
@@ -45,15 +49,30 @@ var mark: MeshInstance3D                   # the cursor
 var face: Control
 
 static func possible(place: Node) -> bool:
-	return not Where.exported() and "scape" in place and place.scape != null and place.scape.has(place.number) and place.scape.hand != null and place.has_method("_fill_part")
+	if Where.exported() or not "scape" in place: return false
+	if place.scape == null: return place.has_method("_add_thing") and "box" in place and place.data.has("as_made")
+	return place.scape.has(place.number) and place.scape.hand != null and place.has_method("_fill_part")
+func _off() -> Vector3: return Vector3.ZERO if inside else g.scape.off
+func _sea(c: Vector2i) -> float: return -1e9 if inside else g.scape.hand.sea(c)
+func _in(c: Vector2i) -> bool: return Rect2(g.box[0] - 32.0, g.box[1] - 32.0, g.box[2] - g.box[0] + 64.0, g.box[3] - g.box[1] + 64.0).has_point(Vector2(c) * 16.0 + Vector2(8, 8)) if inside else g.scape.hand.inside(c)
+func _ground(c: Vector2i) -> float: return maxf(here.level, _sea(c))
 
 func _ready() -> void:
 	layer = 21
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	inside = g.scape == null
+	r = Inside.new() if inside else Edit.new()
+	if inside: tool = THINGS
 	r.begin(g)
-	at = Vector2(g.pos.x + g.scape.off.x, g.pos.y + g.scape.off.y)
+	at = Vector2(g.pos.x + _off().x, g.pos.y + _off().y)
 	cell = Vector2i((at / 16.0).floor())
 	mark = _sheet()
+	sheet = Control.new()
+	sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sheet.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sheet.draw.connect(_paint_sheet)
+	add_child(sheet)
 	face = Control.new()
 	face.set_anchors_preset(Control.PRESET_FULL_RECT)
 	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -80,7 +99,7 @@ func _sheet() -> MeshInstance3D:
 	g.world.add_child(m)
 	return m
 
-func _spot_of(x: float, y: float, h: float) -> Vector3: return g._at(x - g.scape.off.x, y - g.scape.off.y, h - g.scape.off.z)
+func _spot_of(x: float, y: float, h: float) -> Vector3: return g._at(x - _off().x, y - _off().y, h - _off().z)
 
 func _look_at_cell() -> void:                # asked only when the cursor or the land has changed
 	here = {"kind": r.kind(cell), "level": r.level(cell), "walk": r.walk(cell), "thing": _aim(), "room": r.owner(cell)}
@@ -126,6 +145,21 @@ func _take_hand(file: String, turn: float, size: float, up: float, moved: bool) 
 func _empty_hand() -> void:
 	if not held.is_empty(): held.node.queue_free()
 	held = {}
+func _take_inside(q: Dictionary, moved: bool) -> bool:      # in a dungeon: it keeps its height, not the one over the floor
+	_empty_hand()
+	var m: Node3D = r.model(q.type)
+	if m == null and q.get("i", -1) >= 0 and r.seen.has(q.i): m = r.seen[q.i].node.duplicate()
+	if m == null:
+		_tell("This model is missing")
+		return false
+	g.world.add_child(m)
+	m.visible = true
+	held = {"file": q.file, "type": q.type, "like": q.get("i", -1), "turn": 0.0, "size": 1.0, "up": 0.0, "high": q.z, "node": m, "moved": moved, "tall": q.tall, "half": q.half, "at": Vector2(q.x, q.y), "from": at}
+	return true
+func _inside_spot() -> Vector3:              # it goes as far as the cursor does, in quarters of a cell
+	var p: Vector2 = held.at + ((at - held.from) / 4.0).round() * 4.0
+	return Vector3(p.x, p.y, held.high)
+
 func _let_go() -> void:                      # a thing that was lifted goes back to where it was
 	var moved: bool = held.moved
 	_empty_hand()
@@ -134,6 +168,9 @@ func _let_go() -> void:                      # a thing that was lifted goes back
 func _lift() -> void:
 	var q: Dictionary = _aim()
 	if not r.movable(q): return _tell(r.why)
+	if inside:
+		if _take_inside(q, true): _done(r.take_away(q))
+		return Look.sound(get_tree(), "select")
 	var over: float = q.z - r.level(Edit.cell_of(q.x, q.y))
 	if not _take_hand(q.file, q.turn, q.size, over, true): return
 	_done(r.take_away(q))
@@ -141,24 +178,31 @@ func _lift() -> void:
 
 func _put() -> void:
 	var b := held
+	if inside:
+		if not _done(r.place(b.type, b.like, _inside_spot(), b.moved)): return
+		if b.moved: _empty_hand()
+		return Look.sound(get_tree(), "select")
 	if not _done(r.place(b.file, _spot(), b.up, b.turn, b.size, b.tall, b.moved)): return
 	if b.moved: _empty_hand()                 # a new one stays in hand, for the next of its kind
 	Look.sound(get_tree(), "select")
 
 func _delete() -> void:
 	if not held.is_empty():
-		var what := Edit.name_of(held.file)
+		var what: String = r.name_of(held.file)
 		var moved: bool = held.moved
 		_empty_hand()                         # it was taken out of the land when it was lifted
 		if moved: _tell("%s taken away" % what)
 		return
 	var q: Dictionary = _aim()
-	_done(r.take_away(q), "" if q.is_empty() else "%s taken away" % Edit.name_of(q.file))
+	_done(r.take_away(q), "" if q.is_empty() else "%s taken away" % r.name_of(q.file))
 
 func _copy() -> void:                         # the pipette (user 2027-01-01): one more of what stands at the cursor, as large, turned and high as it
 	var q: Dictionary = _aim()
 	if not r.movable(q): return _tell(r.why)
 	if not held.is_empty(): _let_go()
+	if inside:
+		if _take_inside(q, false): _tell("%s copied" % q.file)
+		return Look.sound(get_tree(), "select")
 	if not _take_hand(q.file, q.turn, q.size, q.z - r.level(Edit.cell_of(q.x, q.y)), false): return
 	if not q.file in choices: choices.append(q.file)
 	pick = choices.find(q.file)
@@ -176,8 +220,8 @@ const ROWS := 4                              # rows that are seen
 func _open_choice() -> void:
 	if not held.is_empty(): _let_go()
 	if choices.is_empty():                    # the list, then what else stands round here
-		choices = Edit.things().map(func(q): return q.file)
-	for q in r.things_near(at, 300.0): if not q.file in choices and not Edit.fixed(q.file): choices.append(q.file)
+		choices = Edit.things().map(func(q): return q.file) if not inside else Inside.NEW.filter(func(k): return g.forms.has(k)).map(func(k): return g.forms[k] + ".glb")
+	if not inside: for q in r.things_near(at, 300.0): if not q.file in choices and not Edit.fixed(q.file): choices.append(q.file)
 	choosing = true
 	step_t = 0.3
 	stick_was = _dir()
@@ -187,7 +231,10 @@ func _in_choice(k: String) -> void:
 	match k:
 		"x":
 			choosing = false
-			_take_hand(choices[pick], 0.0, 1.0, 0.0, false)
+			if inside:
+				var kd: int = Inside.NEW.filter(func(v): return g.forms.has(v))[pick]
+				_take_inside({"file": Inside.NAMES[kd], "type": kd, "x": at.x, "y": at.y, "z": here.level + (16.0 if kd in [21, 76, 89, 90] else 0.0), "tall": float(Hand.NEW_INSIDE[kd][1]), "half": float(Hand.NEW_INSIDE[kd][0])}, false)
+			else: _take_hand(choices[pick], 0.0, 1.0, 0.0, false)
 			Look.sound(get_tree(), "select")
 		"b", "y", "a", "start":
 			choosing = false
@@ -295,7 +342,7 @@ func _show_mark() -> void:
 		for y in range(-PLATE, PLATE + 1):
 			for x in range(-PLATE, PLATE + 1):
 				var c := cell + Vector2i(x, y)
-				if not g.scape.hand.inside(c): continue
+				if not _in(c): continue
 				var w = r.walk(c)
 				if (w == null or w[1]) and g.scape.hand.middle(c) > g.scape.hand.sea(c): _plate(s, c, maxf(g.scape.hand.middle(c), g.scape.hand.sea(c)) + 1.0, Color(0.95, 0.12, 0.10, 0.36), 0.8)
 	if tool == HILLS:                          # the rim of the brush, lying on the land
@@ -309,17 +356,97 @@ func _show_mark() -> void:
 			was = v
 	if tool == THINGS and held.is_empty() and not here.thing.is_empty():      # round the foot of what is meant
 		var q: Dictionary = here.thing
-		var b := AABB(Vector3(-7, 0, -7), Vector3(14, 1, 14)) if q.plant else r.box_of(q.file).grow(1.0)
+		var b: AABB = AABB(Vector3(-7, 0, -7), Vector3(14, 1, 14)) if q.plant else AABB(Vector3(-q.half, 0, -q.half), Vector3(q.half, 1, q.half) * 2.0) if inside else r.box_of(q.file).grow(1.0)
 		var was := Vector3.INF
 		for p in [Vector2(b.position.x, b.position.z), Vector2(b.end.x, b.position.z), Vector2(b.end.x, b.end.z), Vector2(b.position.x, b.end.z), Vector2(b.position.x, b.position.z)]:
 			var w: Vector2 = Vector2(q.x, q.y) + (p * q.size).rotated(-deg_to_rad(q.turn))
-			var v := _spot_of(w.x, w.y, q.z + 2.0)
-			if was != Vector3.INF: for e in [[3.0, Color(0.05, 0.15, 0.30, 0.9)], [1.6, Color(0.55, 0.90, 1.0) if not Edit.fixed(q.file) else Color(1.0, 0.45, 0.35)]]: _quad(s, [was + Vector3(0, e[0], 0), v + Vector3(0, e[0], 0), v, was], e[1])
+			var v := _spot_of(w.x, w.y, q.z + 2.0 + (q.tall if inside else 0.0))
+			if was != Vector3.INF: for e in [[3.0, Color(0.05, 0.15, 0.30, 0.9)], [1.6, Color(0.55, 0.90, 1.0) if (not q.type in g.GATES if inside else not Edit.fixed(q.file)) else Color(1.0, 0.45, 0.35)]]: _quad(s, [was + Vector3(0, e[0], 0), v + Vector3(0, e[0], 0), v, was], e[1])
 			was = v
-	var h: float = maxf(here.level, g.scape.hand.sea(cell))
+		if inside: _path(s, r.way_of(q), q.tall)
+	if inside and not held.is_empty():         # a plumb line down to the floor, and its way from here
+		var p := _inside_spot()
+		for e in [Vector3(0.8, 0, 0), Vector3(0, 0, 0.8)]: _quad(s, [_spot_of(p.x, p.y, here.level) - e, _spot_of(p.x, p.y, here.level) + e, _spot_of(p.x, p.y, p.z) + e, _spot_of(p.x, p.y, p.z) - e], Color(1.0, 0.86, 0.30, 0.9))
+		if held.like >= 0:
+			var l: Dictionary = r.now()
+			var src: Dictionary = l.get(held.like, {})
+			if src.is_empty(): for t_ in g.data.as_made: if int(t_.i) == held.like: src = t_
+			if not src.is_empty():
+				var m: Dictionary = Hand._moved(src, p.x, p.y, p.z)
+				_path(s, r.way_of({"x": p.x, "y": p.y, "z": p.z, "dir": int(m.get("dir", 0)), "speed": float(m.get("speed", 0)), "prog": m.get("prog", [])}), held.tall)
+	if borders and not inside: _show_borders(s)
+	var h: float = _ground(cell)
 	_frame(s, cell, h + 1.2, Color(0.15, 0.05, 0.35, 0.95), 2.6)
 	_frame(s, cell, h + 1.3, Color(1.0, 0.86, 0.30, 1.0), 1.5)
 	mark.mesh = s.commit()
+
+func _path(s: SurfaceTool, l: Array, tall: float) -> void:
+	for i in range(1, l.size()):
+		var a := _spot_of(l[i - 1].x, l[i - 1].y, l[i - 1].z + tall)
+		var b := _spot_of(l[i].x, l[i].y, l[i].z + tall)
+		var side := Vector3(0.9, 0, -0.9) if absf(a.y - b.y) > 0.1 else Vector3(0, 1.1, 0)
+		_quad(s, [a - side, b - side, b + side, a + side], Color(0.55, 0.90, 1.0, 0.95))
+
+# ---- borders of the rooms -------------------------------------------------------------------------------------------------------------------------------------------------
+var borders := false
+var owners := {}                             # cell -> its room, asked once
+var names := {}                              # room -> [sum of its places, how many] round the cursor: where its number is written
+const ROUND_BY := 26
+func _owner(c: Vector2i) -> int:
+	if not owners.has(c): owners[c] = r.owner(c)
+	return owners[c]
+func _show_borders(s: SurfaceTool) -> void:
+	names = {}
+	for y in range(-ROUND_BY, ROUND_BY + 1):
+		for x in range(-ROUND_BY, ROUND_BY + 1):
+			var c := cell + Vector2i(x, y)
+			if absi(x) + absi(y) > ROUND_BY + 8 or not _in(c): continue
+			var n := _owner(c)
+			if not names.has(n): names[n] = [Vector2.ZERO, 0]
+			names[n][0] += Vector2(c)
+			names[n][1] += 1
+			for w in [Vector2i(1, 0), Vector2i(0, 1)]:
+				if not _in(c + w) or _owner(c + w) == n: continue
+				var h: float = maxf(maxf(g.scape.hand.middle(c), g.scape.hand.middle(c + w)), _sea(c)) + 1.5
+				var a := Vector2(c + w) * 16.0
+				var b := a + (Vector2(0, 16) if w.x == 1 else Vector2(16, 0))
+				var t_ := Vector2(1.3, 0) if w.x == 1 else Vector2(0, 1.3)
+				_quad(s, [_spot_of(a.x - t_.x, a.y - t_.y, h), _spot_of(b.x - t_.x, b.y - t_.y, h), _spot_of(b.x + t_.x, b.y + t_.y, h), _spot_of(a.x + t_.x, a.y + t_.y, h)], Color(1.0, 0.35, 0.85, 0.95))
+
+# ---- the picture of the original -----------------------------------------------------------------------------------------------------------------------------------------
+var orig := 0                                # 0 off, 1 half, 2 whole
+var sheet: Control
+static var originals := {}                   # room -> its picture, null = being drawn
+var drawing := {}                            # room -> the process that draws it
+func _scale_now() -> float: return 0.70711 * face.size.y / (g.cam.size * 16.0)      # pixels of the screen for a pixel of the original
+func _on_screen(x: float, y: float, h: float) -> Vector2:      # a place of the map, seen from the side of the original
+	var d := Vector3(x - at.x, y - at.y, h - z)
+	return face.size / 2.0 + Vector2(d.x - d.y, (d.x + d.y) / 2.0 - d.z) * _scale_now()
+func _original(n: int) -> Texture2D:
+	var f := Where.data().path_join("originals/%d.png" % n)
+	if originals.get(n) == null and not drawing.has(n):
+		if FileAccess.file_exists(f): originals[n] = ImageTexture.create_from_image(Image.load_from_file(f))
+		else: drawing[n] = OS.create_process("env", ["-u", "LD_LIBRARY_PATH", "-u", "LD_PRELOAD", "python3", "-B", ProjectSettings.globalize_path("res://").path_join("../tools/orig_room.py").simplify_path(), str(n)])
+	if drawing.has(n) and not OS.is_process_running(drawing[n]):
+		drawing.erase(n)
+		if FileAccess.file_exists(f): originals[n] = ImageTexture.create_from_image(Image.load_from_file(f))
+		else:
+			_tell("No picture of the original for room %d" % n)
+			orig = 0
+	return originals.get(n)
+func _paint_sheet() -> void:
+	if orig == 0: return
+	var n: int = here.room
+	var t_ := _original(n)
+	if t_ == null: return
+	var o := Vector3.ZERO if inside else Vector3(g.scape.info.rooms[str(n)][0], g.scape.info.rooms[str(n)][1], g.scape.info.rooms[str(n)][2])
+	var zero := _on_screen(o.x, o.y, o.z)
+	var k := _scale_now()
+	sheet.draw_texture_rect(t_, Rect2(zero - Vector2(1184.0, 192.0) * k, t_.get_size() * k), false, Color(1, 1, 1, 0.55 if orig == 1 else 1.0))
+func _turn_original() -> void:
+	orig = (orig + 1) % 3
+	if orig > 0: g.yaw = 45.0                  # only from there do the two fit
+	_tell(["Without the original", "The original, half", "The original"][orig])
 
 # ---- every picture -------------------------------------------------------------------------------------------------------------------------------------------------------
 func _process(dt: float) -> void:
@@ -332,30 +459,35 @@ func _process(dt: float) -> void:
 	if not choosing:
 		var rx := Pad.axis(JOY_AXIS_RIGHT_X)
 		var ry := Pad.axis(JOY_AXIS_RIGHT_Y)
-		if absf(rx) > 0.15: g.yaw -= rx * 120.0 * g.cam_speed * dt
+		if absf(rx) > 0.15 and orig == 0: g.yaw -= rx * 120.0 * g.cam_speed * dt
 		if absf(ry) > 0.15: zoom = clampf(zoom * (1.0 + ry * 1.2 * dt), 0.8, 2.5)
 	shown_t += dt
 	if shown_t > 0.15 or not laying:           # while he draws the ground follows some times a second
-		g.scape.hand.show()
+		if not inside: g.scape.hand.show()
 		shown_t = 0.0
-	z = lerpf(z, maxf(here.level, g.scape.hand.sea(cell)), clampf(dt * 6.0, 0.0, 1.0))
+	z = lerpf(z, _ground(cell), clampf(dt * 6.0, 0.0, 1.0))
 	_look()
 	if not held.is_empty():
-		var p := _spot()
-		_stand(held.node, [held.file, p.x, p.y, maxf(here.level, g.scape.hand.sea(cell)) + held.up + 3.0 + 1.5 * sin(t * 5.0), held.turn, held.size])
+		var p := _spot() if not inside else Vector2.ZERO
+		if inside:
+			var q := _inside_spot()
+			held.node.position = _spot_of(q.x, q.y, q.z + 0.6 * sin(t * 5.0))
+			if Engine.get_process_frames() % 3 == 0: _show_mark()
+		else: _stand(held.node, [held.file, p.x, p.y, _ground(cell) + held.up + 3.0 + 1.5 * sin(t * 5.0), held.turn, held.size])
+	sheet.queue_redraw()
 	face.queue_redraw()
 	_follow_plan()
 
 func _look() -> void:                        # the lens of the original, on the cursor
 	var cam: Camera3D = g.cam
-	var off: Vector3 = g.scape.off
+	var off := _off()
 	g.target = Vector3(at.x - off.x - g.ORIGIN.x, z - off.z + g.FLOOR, at.y - off.y - g.ORIGIN.y) / g.CELL
 	var b := Basis.from_euler(Vector3(deg_to_rad(g.OLD_PITCH), deg_to_rad(g.yaw), 0))
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	cam.size = g.OLD_HIGH * zoom
 	cam.transform = Transform3D(b, g.target + b * Vector3(0, 0, g.OLD_BACK + 8.6 * maxf(0.0, zoom - 1.0)))
 	if g.dof: g.dof.dof_blur_far_enabled = false
-	g.scape.follow(Vector3(at.x - off.x, at.y - off.y, z - off.z), Vector3(cam.position.x * 16.0 + g.ORIGIN.x, cam.position.z * 16.0 + g.ORIGIN.y, cam.position.y * 16.0 - g.FLOOR))
+	if not inside: g.scape.follow(Vector3(at.x - off.x, at.y - off.y, z - off.z), Vector3(cam.position.x * 16.0 + g.ORIGIN.x, cam.position.z * 16.0 + g.ORIGIN.y, cam.position.y * 16.0 - g.FLOOR))
 
 func _move(dt: float) -> void:
 	var s := Vector2(Pad.axis(JOY_AXIS_LEFT_X), Pad.axis(JOY_AXIS_LEFT_Y))
@@ -402,7 +534,7 @@ func _step(w: Vector2) -> void:
 
 func _go(to: Vector2) -> void:
 	var c := Vector2i((to / 16.0).floor())
-	if not g.scape.hand.inside(c): return
+	if not _in(c): return
 	at = to
 	if c == cell:
 		if tool == THINGS:
@@ -423,14 +555,14 @@ func _input(ev: InputEvent) -> void:
 	var k := ""
 	if ev is InputEventKey or ev is InputEventJoypadButton: by_keys = ev is InputEventKey
 	if ev is InputEventJoypadButton and Pad.mine(ev) and ev.pressed:
-		k = {JOY_BUTTON_X: "x", JOY_BUTTON_Y: "y", JOY_BUTTON_A: "a", JOY_BUTTON_B: "b", JOY_BUTTON_START: "start", JOY_BUTTON_LEFT_SHOULDER: "l", JOY_BUTTON_RIGHT_SHOULDER: "r", JOY_BUTTON_BACK: "take", JOY_BUTTON_LEFT_STICK: "stick",
+		k = {JOY_BUTTON_X: "x", JOY_BUTTON_Y: "y", JOY_BUTTON_A: "a", JOY_BUTTON_B: "b", JOY_BUTTON_START: "start", JOY_BUTTON_LEFT_SHOULDER: "l", JOY_BUTTON_RIGHT_SHOULDER: "r", JOY_BUTTON_BACK: "take", JOY_BUTTON_LEFT_STICK: "stick", JOY_BUTTON_RIGHT_STICK: "original",
 			JOY_BUTTON_DPAD_UP: "up", JOY_BUTTON_DPAD_DOWN: "down"}.get(ev.button_index, "")
 	elif ev is InputEventJoypadMotion and Pad.mine(ev) and ev.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:
 		var side: int = 0 if ev.axis == JOY_AXIS_TRIGGER_LEFT else 1
 		if ev.axis_value > 0.6 and not pulled[side]: k = ["turn-", "turn+"][side]
 		if ev.axis_value > 0.6 or ev.axis_value < 0.3: pulled[side] = ev.axis_value > 0.6
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
-		k = {KEY_ENTER: "x", KEY_R: "y", KEY_F: "a", KEY_Z: "b", KEY_BACKSPACE: "b", KEY_ESCAPE: "start", KEY_Q: "l", KEY_E: "r", KEY_T: "take", KEY_1: "turn-", KEY_2: "turn+", KEY_UP: "up", KEY_DOWN: "down"}.get(ev.keycode, "")
+		k = {KEY_ENTER: "x", KEY_R: "y", KEY_F: "a", KEY_Z: "b", KEY_BACKSPACE: "b", KEY_ESCAPE: "start", KEY_Q: "l", KEY_E: "r", KEY_T: "take", KEY_O: "original", KEY_1: "turn-", KEY_2: "turn+", KEY_UP: "up", KEY_DOWN: "down"}.get(ev.keycode, "")
 	get_viewport().set_input_as_handled()
 	press(k)
 var pulled := [false, false]
@@ -440,6 +572,7 @@ func press(k: String) -> void:
 	if k == "stick":                         # the click that opened it: what was done stays, out again
 		if panel < 0 and not choosing: return _leave(true)
 		k = "start"
+	if k == "original": return _turn_original()
 	if panel >= 0: return _in_panel(k)
 	if choosing: return _in_choice(k)
 	match k:
@@ -448,6 +581,12 @@ func press(k: String) -> void:
 			panel = 0
 			Look.sound(get_tree(), "select")
 		"b": _undo()
+		"l", "r" when inside:                    # the thing in hand, or the one at the cursor, lower or higher
+			if held.is_empty():
+				_lift()
+				if held.is_empty(): return
+			held.high += Inside.STEP * (1.0 if k == "r" else -1.0)
+			_show_mark()
 		"l", "r":
 			if not held.is_empty(): _let_go()
 			tool = posmod(tool + (1 if k == "r" else -1), TOOLS.size())
@@ -512,7 +651,7 @@ func _things(k: String) -> void:
 		"turn-": if not held.is_empty(): held.turn += 45.0
 		"turn+": if not held.is_empty(): held.turn -= 45.0
 
-func _rows() -> Array: return ["Go on building", "Save and leave", "Leave without saving", "As before the last save", "Room %d without my changes" % here.room]
+func _rows() -> Array: return ["Go on building", "Save and leave", "Leave without saving", "As before the last save", "Room %d without my changes" % here.room, "Original picture: %s" % ["Off", "Half", "Whole"][orig]] + ([] if inside else ["Room borders: %s" % ("On" if borders else "Off")])
 func _in_panel(k: String) -> void:
 	match k:
 		"up": panel = maxi(0, panel - 1)
@@ -526,6 +665,10 @@ func _in_panel(k: String) -> void:
 				2: return _leave(false)
 				3: _done(r.back_to_last(), "As before the last save")
 				4: _done(r.without(here.room), "Without your changes, B takes it back")
+				5: _turn_original()
+				6:
+					borders = not borders
+					_show_mark()
 	Look.sound(get_tree(), "move")
 
 func _tell(s: String) -> void:
@@ -536,7 +679,7 @@ func _leave(keep: bool) -> void:
 	if not held.is_empty(): _let_go()
 	if keep and r.changed(): r.save()
 	elif not keep: r.drop_all()
-	g.scape.hand.show()
+	if not inside: g.scape.hand.show()
 	r.stand_up()
 	mark.queue_free()
 	g.hud.visible = true
@@ -552,12 +695,13 @@ const PALE := Color(0.80, 0.75, 0.96)
 const GOLD := Color(0.98, 0.80, 0.30)
 func _hands() -> Array:                      # [button, key, what it does]
 	if panel >= 0 or choosing: return [["X", "Enter", "Choose"], ["B", "Z", "Back"]]
+	if inside: return ([["X", "Enter", "Lift"], ["Select", "T", "Copy"], ["Y", "R", "New thing"], ["A", "F", "Take away"]] if held.is_empty() else [["X", "Enter", "Put down"], ["L1 R1", "Q E", "Lower / higher"]] + ([["A", "F", "Take away"]] if held.moved else [])) + [["B", "Z", "Undo" if held.is_empty() else "Let go"], ["R3", "O", "Original"], ["Start", "Esc", "More"], ["L3", "Esc", "Done"]]
 	var l: Array = [[["Y", "R", "Higher"], ["A", "F", "Lower"], ["X", "Enter", "Lay"], ["Select", "T", "Pick height"]],
 		[["Y", "R", "Higher"], ["A", "F", "Lower"], ["X", "Enter", "Flatten" if is_inf(hill_to) else "Level"], ["Select", "T", "Pick height"], ["L2 R2", "1 2", "Size"]],
 		[["X", "Enter", "Lay"], ["Y", "R", "Next"], ["Select", "T", "Pick"]],
 		[["X", "Enter", "Lift"], ["Select", "T", "Copy"], ["Y", "R", "New thing"], ["A", "F", "Take away"]] if held.is_empty() else [["X", "Enter", "Put down"], ["L2 R2", "1 2", "Turn"]] + ([["A", "F", "Take away"]] if held.moved else [["Select", "T", "Copy"], ["Y", "R", "New thing"]]),
 		[["X", "Enter", "Shut / open"]]][tool]
-	return l + [["B", "Z", "Undo" if held.is_empty() else "Let go"], ["Start", "Esc", "More"], ["L3", "Esc", "Done"]]
+	return l + [["B", "Z", "Undo" if held.is_empty() else "Let go"], ["R3", "O", "Original"], ["Start", "Esc", "More"], ["L3", "Esc", "Done"]]
 
 func _button(c: Vector2, s: String) -> float:
 	var w := maxf(28.0, Look.wide(s, 1.5) + 16.0)
@@ -573,7 +717,7 @@ func _button(c: Vector2, s: String) -> float:
 func _paint() -> void:
 	var size := face.size
 	Look.window(face, Rect2(24, 18, 620, 112), 2.0, true, true)
-	for i in TOOLS.size():
+	for i in TOOLS.size() if not inside else 0:
 		var x := 44.0 + i * 120.0
 		if i == tool:
 			var b := StyleBoxFlat.new()
@@ -582,9 +726,10 @@ func _paint() -> void:
 			face.draw_style_box(b, Rect2(x - 8, 32, 114, 34))
 		Look.text(face, Vector2(x, 56), TOOLS[i], 2.0, WHITE if i == tool else PALE, Vector2.ONE, 0.0)
 	var k: String = KIND_NAMES.get(here.kind, "")
-	var steps: float = (here.level - float(g.scape.info.rooms[str(here.room)][2])) / 16.0
+	var steps: float = (here.level - (0.0 if inside else float(g.scape.info.rooms[str(here.room)][2]))) / 16.0
+	if inside: Look.text(face, Vector2(44, 56), "Room %d" % here.room, 2.0, WHITE, Vector2.ONE, 0.0)
 	var info := "Room %d   %s   height %s" % [here.room, k, String.num(steps, 1).trim_suffix(".0")]
-	if choosing: info = Edit.name_of(choices[pick])
+	if choosing: info = Inside.NAMES[Inside.NEW.filter(func(v): return g.forms.has(v))[pick]] if inside else Edit.name_of(choices[pick])
 	elif tool == HILLS: info = "Brush %s   height %s   hold to go on" % ["1 cell" if brush < 1.5 else str(int(brush)), String.num(steps, 1).trim_suffix(".0")]
 	elif tool == GROUND:                       # all grounds side by side, the chosen one framed
 		info = ""
@@ -597,10 +742,17 @@ func _paint() -> void:
 			b.set_corner_radius_all(6)
 			face.draw_style_box(b, Rect2(p, Vector2(34, 32)))
 			Look.text(face, p + Vector2(44, 23), KIND_NAMES[KINDS[i]], 1.6, WHITE if i == kind else PALE, Vector2.ONE, 0.0)
-	elif tool == THINGS: info = "In hand: " + Edit.name_of(held.file) if not held.is_empty() else "Here: " + ("nothing" if here.thing.is_empty() else Edit.name_of(here.thing.file))
+	elif tool == THINGS: info = "In hand: " + r.name_of(held.file) + ("   height %s" % String.num(held.high / 16.0, 1).trim_suffix(".0") if inside else "") if not held.is_empty() else "Here: " + ("nothing" if here.thing.is_empty() else r.name_of(here.thing.file) + ("   height %s" % String.num(here.thing.z / 16.0, 1).trim_suffix(".0") if inside else ""))
 	elif tool == WAYS: info = "Red cells are shut      here: " + ("shut" if here.walk == null or here.walk[1] else "open")
 	Look.text(face, Vector2(40, 106), info, 1.8, GOLD if tool in [GROUND, THINGS] else WHITE, Vector2.ONE, 0.0)
 	if choosing: _paint_choice()
+	if borders and not inside and orig < 2:
+		for n in names:
+			if names[n][1] < 12: continue
+			var c_: Vector2 = names[n][0] / names[n][1]
+			var k_: Vector2i = Vector2i(c_)
+			var p_ := _on_screen(c_.x * 16.0 + 8.0, c_.y * 16.0 + 8.0, maxf(g.scape.hand.middle(k_), _sea(k_)) if _in(k_) else z)
+			Look.text(face, p_ - Vector2(Look.wide(str(n), 2.4) / 2.0, 0), str(n), 2.4, Color(1.0, 0.55, 0.9), Vector2.ONE, 0.0)
 	# below: what the buttons do
 	var l := _hands()
 	var all := -26.0
@@ -637,7 +789,7 @@ func _follow_plan() -> void:
 	var k: String = plan.pop_front()
 	var q := k.split(":")
 	match q[0]:
-		"cell": _go((Vector2(int(q[1]), int(q[2])) + Vector2(0.5, 0.5)) * 16.0 + Vector2(g.scape.off.x, g.scape.off.y))
+		"cell": _go((Vector2(int(q[1]), int(q[2])) + Vector2(0.5, 0.5)) * 16.0 + Vector2(_off().x, _off().y))
 		"tool":
 			if not held.is_empty(): _let_go()
 			tool = int(q[1])      # 0 Height 1 Hills 2 Ground 3 Things 4 Ways

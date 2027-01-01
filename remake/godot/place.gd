@@ -183,6 +183,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 const BuildMode := preload("res://build_mode.gd")
 func _open_build() -> void:            # also menu.gd, row Build Mode
+	if not BuildMode.possible(self): return
 	var m := BuildMode.new()
 	m.g = self
 	add_child(m)

@@ -49,6 +49,8 @@ func _read_room() -> void:
 	Slime.sunny = false
 	var b: Array = data.box
 	box = [b[0] * 16.0, b[1] * 16.0, (b[0] + b[2]) * 16.0, (b[1] + b[3]) * 16.0]
+	data.as_made = data.things                # before the changes of the Build Mode
+	data.things = preload("res://hand.gd").things_of(number, data.things)
 	shut = data.exits.filter(func(e): return e.has("later") and not _told(str(e.later)))      # the stair down in 177 opens when Fara has been carried off, as in the original (RoomGfxSwapFlags; user 2027-01-01)
 	data.exits = data.exits.filter(func(e): return not shut.has(e))
 	for c in data.cells:
@@ -748,7 +750,7 @@ func _spawn_foes(base: String) -> void:
 		if not h[2]: locks[int(h[0])] = "%d.%d" % [h[1][0][0], h[1][0][1]]
 		if all:
 			for t in data.things:
-				if int(t.i) == int(h[0]) or (h[2] and int(t.i) > int(h[0])):
+				if int(t.i) == int(h[0]) or (h[2] and int(t.i) > int(h[0]) and int(t.i) < 300):
 					gone[int(t.i)] = true
 	for e in data.things:
 		var i := int(e.i)
@@ -804,7 +806,7 @@ func _add_thing(base: String, e: Dictionary) -> void:
 	if not forms.has(t):
 		print("dungeon: type %d has no model yet" % t)
 		return
-	var n := _model(base, {"file": key_door if d.i >= 100 else forms[t] + ".glb"})      # 100 on = a door that is drawn in the wall
+	var n := _model(base, {"file": key_door if d.i >= 100 and d.i < 300 else forms[t] + ".glb"})      # 100 on = a door that is drawn in the wall
 	if n == null:
 		push_warning("dungeon: missing " + forms[t])
 		return

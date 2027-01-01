@@ -416,23 +416,32 @@ func place(f: String, p: Vector2, over: float, turn: float, size: float, tall: f
 
 # ---- keeping it -------------------------------------------------------------------------------------------------------------------------------------------------------------
 static func safe() -> String: return preload("res://where.gd").data().path_join("build_mode")
-func save() -> void:                         # the state before goes to ~/.landstalker_remake/build_mode, the newest 60 are kept
-	DirAccess.make_dir_recursive_absolute(safe())
-	var old := Array(DirAccess.get_files_at(safe())).filter(func(f): return f.begins_with("hand_"))
+static func _olds() -> Array:
+	var old := Array(DirAccess.get_files_at(safe())).filter(func(f): return f.begins_with("hand_")) if DirAccess.dir_exists_absolute(safe()) else []
 	old.sort()
+	return old
+static func keep(d: Dictionary) -> void:     # the state before goes to ~/.landstalker_remake/build_mode, the newest 60 are kept
+	DirAccess.make_dir_recursive_absolute(safe())
+	var old := _olds()
 	for f in old.slice(0, maxi(0, old.size() - 59)): DirAccess.remove_absolute(safe().path_join(f))
 	var f := FileAccess.open(safe().path_join("hand_%s.json" % Time.get_datetime_string_from_system().replace(":", "")), FileAccess.WRITE)
-	if f: f.store_string(Hand.text(first))
+	if f: f.store_string(Hand.text(d))
+static func last_kept():                     # the state before the last save, null = none; it is used up by this
+	var old := _olds()
+	if old.is_empty(): return null
+	var d := Hand.read(safe().path_join(old[-1]))
+	DirAccess.remove_absolute(safe().path_join(old[-1]))
+	return d
+func save() -> void:
+	keep(first)
 	settle()
 	Hand.store()
 	first = Hand.all().duplicate(true)
 	log_.clear()
 func back_to_last() -> bool:                 # as before the last save
-	var old := Array(DirAccess.get_files_at(safe())).filter(func(f): return f.begins_with("hand_")) if DirAccess.dir_exists_absolute(safe()) else []
-	if old.is_empty(): return _no("Nothing was saved before")
-	old.sort()
-	_to(Hand.read(safe().path_join(old[-1])))
-	DirAccess.remove_absolute(safe().path_join(old[-1]))
+	var d = last_kept()
+	if d == null: return _no("Nothing was saved before")
+	_to(d)
 	settle()
 	Hand.store()
 	first = Hand.all().duplicate(true)

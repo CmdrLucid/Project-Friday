@@ -8,8 +8,9 @@ extends RefCounted
 #   bare    cell -> true                              the plants of the land there are gone
 #   put     [file, x, y, z, turn, size, solid, room]  a thing that was placed
 #   gone    [room, file, x, y]                        a thing of a room file that was taken away (x, y of the room)
+#   inside  [room, number, type, x, y, z, like]      things of a dungeon: type -1 = its thing of that number stands here now (x null = it is gone); else a new one (numbers from 300 on), like = made after that number, -1 = it only stands there
 const PATH := "res://rooms/hand.json"
-const PARTS := ["ground", "hill", "walk", "bare", "put", "gone"]
+const PARTS := ["ground", "hill", "walk", "bare", "put", "gone", "inside"]
 const PLANTS := {"pine": "massan_square/Pine.glb", "shrub": "massan_square/Shrub.glb", "rock": "massan_stone/Boulder.glb", "reed": "swamp_things/Swamp_Reeds_16.glb", "dead": "swamp_things/Dead_Tree_1.glb"}
 const COLOURS := {"g": Color(0, 0, 0), "d": Color(1, 0, 0), "s": Color(0, 1, 0), "r": Color(0, 0, 1)}
 static var data_ = null
@@ -18,7 +19,7 @@ static func all() -> Dictionary:
 	if data_ == null: data_ = read(PATH)
 	return data_
 static func read(path: String) -> Dictionary:
-	var out := {"ground": {}, "hill": {}, "walk": {}, "bare": {}, "put": [], "gone": []}
+	var out := {"ground": {}, "hill": {}, "walk": {}, "bare": {}, "put": [], "gone": [], "inside": []}
 	var d = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
 	if not d is Dictionary: return out
 	for q in d.get("ground", []): out.ground[Vector2i(q[0], q[1])] = [q[2], str(q[3])]
@@ -27,9 +28,10 @@ static func read(path: String) -> Dictionary:
 	for q in d.get("bare", []): out.bare[Vector2i(q[0], q[1])] = true
 	out.put = d.get("put", [])
 	out.gone = d.get("gone", [])
+	out.inside = d.get("inside", [])
 	return out
 static func text(d: Dictionary) -> String:      # one entry a line, in a fixed order
-	var l := {"ground": [], "hill": [], "walk": [], "bare": [], "put": d.put, "gone": d.gone}
+	var l := {"ground": [], "hill": [], "walk": [], "bare": [], "put": d.put, "gone": d.gone, "inside": d.inside}
 	for c in d.ground: l.ground.append([c.x, c.y, d.ground[c][0], d.ground[c][1]])
 	for c in d.walk: l.walk.append([c.x, c.y, d.walk[c][0], int(d.walk[c][1])] + ([1] if d.walk[c][2] else []))
 	for c in d.hill: l.hill.append([c.x, c.y] + d.hill[c].map(func(v): return null if v == null else snappedf(v, 0.01)))
@@ -74,6 +76,41 @@ static func things_over(l, n: int, list: Array) -> Array:      # the things of r
 	if not gone.is_empty(): list = list.filter(func(i): return i[1] is String or not gone.any(func(q): return q[1] == i[0] and absf(q[2] - i[1]) < 1.0 and absf(q[3] - i[2]) < 1.0))
 	for q in d.put: if int(q[7]) == n and not PLANTS.values().has(q[0]): list = list + [[q[0], q[1] - own[0], q[2] - own[1], q[3] - own[2], q[4], q[5]]]
 	return list
+
+# ---- the things of a dungeon (dungeon.gd _read_room) ----------------------------------------------------------------------------------------------------------------------------
+const NEW_INSIDE := {21: [8, 16, false], 76: [16, 8, false], 90: [8, 8, false], 89: [8, 8, false], 22: [8, 16, false], 73: [8, 16, true], 74: [12, 28, true], 19: [8, 16, true]}      # type -> half width, height, it hurts
+static func _moved(t: Dictionary, x: float, y: float, z: float) -> Dictionary:      # its program knows some places of the room: they move with it
+	var o := t.duplicate(true)
+	var by := Vector3(x - float(t.x), y - float(t.y), z - float(t.z))
+	o.x = x
+	o.y = y
+	o.z = z
+	for c in o.get("prog", []):
+		if str(c[0]) in ["MoveUpAbs", "MoveDownAbs", "MoveToZ"] and c.size() > 1: c[1] = float(c[1]) + by.z
+		elif str(c[0]) == "MoveToXY" and c.size() > 2:
+			c[1] = float(c[1]) + by.x / 16.0
+			c[2] = float(c[2]) + by.y / 16.0
+	return o
+static func things_of(n: int, list: Array) -> Array:
+	var mine: Array = all().inside.filter(func(q): return int(q[0]) == n)
+	if mine.is_empty(): return list
+	var by := {}
+	for t in list: by[int(t.i)] = t
+	var out := {}
+	for t in list: out[int(t.i)] = t
+	for q in mine:
+		var i := int(q[1])
+		if q[3] == null: out.erase(i)
+		elif int(q[2]) < 0:
+			if by.has(i): out[i] = _moved(by[i], q[3], q[4], q[5])
+		elif int(q[6]) >= 0 and by.has(int(q[6])):
+			out[i] = _moved(by[int(q[6])], q[3], q[4], q[5])
+			out[i].i = i
+		elif NEW_INSIDE.has(int(q[2])):
+			var w: Array = NEW_INSIDE[int(q[2])]
+			out[i] = {"i": i, "type": int(q[2]), "x": float(q[3]), "y": float(q[4]), "z": float(q[5]), "dir": 0, "speed": 0, "half": w[0], "tall": w[1], "foe": w[2], "lift": int(q[2]) == 22, "talk": -1, "fly": int(q[2]) != 22, "hidden": false, "prog": [["Pause", 0]], "beh": 0}
+			if w[2]: out[i].stats = [255, 3 if int(q[2]) == 74 else 2 if int(q[2]) == 73 else 1, 0]
+	return out.values()
 
 # ---- on the land (landscape.gd) --------------------------------------------------------------------------------------------------------------------------------------------
 var l                                  # the land
