@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-103
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1300
-  - 987 entries, newest at the END; the last 12: 1283 2027-01-01. In acting.gd save and restore local...; 1285 2027-01-01. In the Kalva intro measure motion o...; 1287 2027-01-01. In room 593 keep BED on the physics...; 1288 (2027-01-01, remake) A small piece of map far o...; 1289 (2027-01-01, remake) While _read_room runs the...; 1291 2027-01-01. For outdoor encounters test the con...; 1293 2027-01-01. The HUD quick slots also call menu....; 1295 2027-01-01. User reference clarification: Axe M...; 1296 (2027-01-01, remake) An invisible Godot run hea...; 1297 (2027-01-01, remake) What a person sets by hand...; 1298 (2027-01-01, remake) A robot start "7.5,10.5" m...; 1299 2027-01-01 (arms of a figure): an arm whose HAN...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1301
+  - 988 entries, newest at the END; the last 12: 1285 2027-01-01. In the Kalva intro measure motion o...; 1287 2027-01-01. In room 593 keep BED on the physics...; 1288 (2027-01-01, remake) A small piece of map far o...; 1289 (2027-01-01, remake) While _read_room runs the...; 1291 2027-01-01. For outdoor encounters test the con...; 1293 2027-01-01. The HUD quick slots also call menu....; 1295 2027-01-01. User reference clarification: Axe M...; 1296 (2027-01-01, remake) An invisible Godot run hea...; 1297 (2027-01-01, remake) What a person sets by hand...; 1298 (2027-01-01, remake) A robot start "7.5,10.5" m...; 1299 2027-01-01 (arms of a figure): an arm whose HAN...; 1300 2027-01-02 (reading a drawing): lines in a draw...
 
 <!-- /TOC -->
 
@@ -1297,3 +1297,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2027-01-01, remake) What a person sets by hand must not go through a generator with rules of taste: it rounded, moved and left out exactly what he had set. A layer of its own over the finished result is exact, at once and survives every new build.
 - (2027-01-01, remake) A robot start "7.5,10.5" means cell + half a cell again: he stood at 8.0 and the ladder looked broken for a second reason. Read the place from the `robot:` line first. And `god` / `tough` hide every harm: test lava and hits with `LANDSTALKER_GODOT_LIFE=60` instead.
 - **2027-01-01 (arms of a figure):** an arm whose HAND is drawn to points (two bones and a pole) looks like a puppet: the elbow goes anywhere, the swing is no arc. Give swing, spread, elbow and hand as angles and let forearm and hand follow a little later; points only for feet on the ground and hands that hold something.
+- **2027-01-02 (reading a drawing):** lines in a drawing are mostly EDGES OF FORM, not marks on a surface: ask how the thing has grown or is folded before modelling (the snail on the staff = the wood itself rolled up; pressed in as a pattern it 'looked painted on').
