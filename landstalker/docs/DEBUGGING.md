@@ -3170,3 +3170,14 @@ Axe Magic had no menu path, the Pawn Ticket reused the casino model and the red 
 
 ## 2027-01-01 Scroll and jewel light
 Rechecked the item symbols against the user correction. Replaced the axe with a rolled spell sheet and narrowed both coloured crystals. A billboard at the centre of the stone covered its tip. Set it behind the model along the orthographic view axis and let it follow the lifetime of the preview. Checked the menu icons, frontal and turned views in Godot.
+
+## 2027-01-01 Waterfall Shrine
+
+Compared local room pictures and Godot renders for 174 through 182. In 175 both statues
+started above the lower step. At y 200 they stand on the landing at height 32 and move
+24 units apart each when flag 4.5 is set. In 180 the water classification missed blocked
+low cells along both banks. Rebuilt Dun180_Floor and checked both sides from the walkway.
+Closed the exposed edges, cropped water beyond the bend in 175 and removed the lake
+from the shafts of 176 and 181. Rendering 177 twice in one process reproduced a covered
+stair after flag 0.0. With separate cut meshes the second visit showed steps and a down arrow.
+The multi-room test logged light and instance RID leaks on exit. No script errors.

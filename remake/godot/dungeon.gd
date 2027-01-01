@@ -751,7 +751,11 @@ func _spawn_foes(base: String) -> void:
 		if fighters.has(int(e.type)):
 			_add_fighter(base, e)
 		elif PEOPLE.has(int(e.type)) and int(e.type) != 53:      # 53 = the raft: outdoors one of the people of the duke (488 525), here a thing one stands on (647: he sank through it, user 2026-12-27)
-			_add_person(base, e)
+			if number == 175 and int(e.type) == 119:
+				# The pair slide apart on the landing. The next row is already one step lower.
+				_add_person(base, e.merged({"y": 200.0}, true))
+			else:
+				_add_person(base, e)
 		else:
 			_add_thing(base, e)
 			if int(e.type) == 108 and locks.has(i): slot[i].lock = locks[i]

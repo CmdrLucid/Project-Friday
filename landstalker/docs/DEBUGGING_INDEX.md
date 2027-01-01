@@ -411,3 +411,4 @@
 - L3165: 2027-01-01 Return to Massan
 - L3168: 2027-01-01 Inventory artwork
 - L3171: 2027-01-01 Scroll and jewel light
+- L3174: 2027-01-01 Waterfall Shrine

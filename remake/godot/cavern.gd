@@ -69,7 +69,7 @@ static func cut_floor(n: Node3D, room: int, assets: String, more: Array = []) ->
 		var box: AABB = rel * m.mesh.get_aabb()
 		var near: Array = rects.map(_narrow).filter(func(c): return box.position.x < c[2] and box.end.x > c[0] and box.position.z < c[3] and box.end.z > c[1])
 		if near.is_empty(): continue
-		var key := "%d/%d" % [room, no]
+		var key := "%d/%s/%d" % [room, n.get_meta("file", ""), no] # 177 uses different floors before and after the stair opens
 		if not cut_meshes.has(key):
 			var out := ArrayMesh.new()
 			for i in m.mesh.get_surface_count():
@@ -842,8 +842,9 @@ func build(owner_: Node) -> void:
 		_air()
 		_warm_light()
 		return
-	_rock()
-	if look.get("cloud", 0) == 0 and info.get("abyss", 0) == 0: _lake()
+	if g.number not in [176, 181]: # black shafts between the ledges and around the pillars
+		_rock()
+		if look.get("cloud", 0) == 0 and info.get("abyss", 0) == 0 and g.number != 177: _lake()
 	_wisps()
 	_halls()
 	for q in info.falls: _fall(q)
@@ -1024,6 +1025,8 @@ func _lake() -> void:                  # the shader of the harbour (flow.gd); no
 	var rows: Array = info.water
 	for y in rows.size():
 		var x := 0
+		# The upper arm of the L-shaped room starts at the inner west wall.
+		if g.number == 175 and info.y + y * 16 < 28 * 16: x = int((15 * 16 - info.x) / 16)
 		while x < rows[y].length():
 			if rows[y][x] != "~":
 				x += 1
@@ -1390,7 +1393,40 @@ func _bank(q: Array) -> void:
 		n.mesh = st.commit()
 		n.mesh.surface_set_material(0, stone[part])
 		root.add_child(n)
+# The shrine floor ends at the near walls. Once they fade, close the cut
+# right down to the rock, including the open end of the secret stair.
+func _shrine_edges() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for c in g.data.cells:
+		var x := float(c[0]) * 16.0
+		var y := float(c[1]) * 16.0
+		if x < g.box[0] or y < g.box[1] or x >= g.box[2] or y >= g.box[3]: continue
+		var top := float(c[2]) * 16.0
+		if g.number == 180 and top == 0.0 and int(c[3]) != 0: continue
+		if g.number == 177 and not g.shut.is_empty(): top = 16.0
+		for east in [false, true]:
+			var rim: bool = x + 16.0 == g.box[2] if east else y + 16.0 == g.box[3]
+			if not rim:
+				if g.number not in [176, 181]: continue
+				var next := Vector2i(int(c[0]), int(c[1])) + (Vector2i.RIGHT if east else Vector2i.DOWN)
+				if g.cells.has(next): continue
+			# Continue the internal stone faces where the model stops.
+			var a := Vector3(x + 16.0, y + 16.0, top if rim else -30.0)
+			var b := a - (Vector3.UP if east else Vector3.RIGHT) * 16.0
+			_both_uv(st, [a, Vector3(a.x, a.y, -120), Vector3(b.x, b.y, -120), b], Vector3.RIGHT if east else Vector3.BACK, true, [1.0, 0.0])
+	st.generate_tangents()
+	var side := MeshInstance3D.new()
+	side.mesh = st.commit()
+	var stone: Material = _stone_of_floor()[1]
+	if stone is BaseMaterial3D:
+		stone = stone.duplicate()
+		stone.vertex_color_use_as_albedo = true
+	side.material_override = stone
+	root.add_child(side)
+
 func _close_sides() -> void:
+	if g.number >= 174 and g.number <= 182: _shrine_edges()
 	if BANKS.has(int(g.number)): _bank(BANKS[int(g.number)])
 	for q in OPEN_SIDES.get(int(g.number), []):
 		var st := SurfaceTool.new()

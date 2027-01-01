@@ -247,6 +247,11 @@ def cave_wall(name):
     save(P, marks)
 CANDLES = {175: [("W2", 16 * t + 8, 58) for t in (13, 21)], 177: [("W", 32, 74)] + [("N", 48 * k + 40, 74) for k in range(8)], 178: [("W", 184, 62)], 182: [("N", 60, 128), ("N", 120, 128), ("W", 60, 128), ("W", 120, 128)]}
 if ROOM == 177: H.update({(x, 1): 1 for x in range(1, 29)}); KIND.update({(x, 1): "s" for x in range(1, 29)}); FT.update({(x, 1): 0 for x in range(1, 29)})      # the row of the statues before the wall
+# Prospero's pools extend to the two descending side paths. The blocked
+# cells between them and the island also include the parts hidden by the steps.
+if ROOM == 180:
+    for x, y, h, blocked, tile, kind in D["cells"]:
+        if blocked and h == 0: KIND[x, y] = "b"
 GOLD = (); WET = {174: 0, 175: 0, 180: 0}
 LAKE = {(x, y) for x in range(X0, X1) for y in range(28 if ROOM == 175 else Y0, Y1) if (x, y) not in H and not (ROOM == 175 and y == 28 and x < 9)} if ROOM in (174, 175) else set()      # water that is no cell of the map
 if ROOM == 175: [H.pop((x, 5), None) for x in range(12, 26)]      # the shut row behind the north wall lay there as a loose strip
