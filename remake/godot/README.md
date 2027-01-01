@@ -292,3 +292,5 @@ In Bisher the following additional options apply.
 
 ## Teaser (2026-12-27)
 `teaser.tscn` / `teaser.gd` = the film 'Project Friday R', a flight over the whole island, no part of the game; started unseen and cut by `remake/tools/teaser.py`. Single pictures: `LANDSTALKER_GODOT_SHOT=folder` with `LANDSTALKER_GODOT_SEQ=seconds,..` or `LANDSTALKER_GODOT_CLOSE=x,y,z,tx,ty,tz,fov;..` (places on the common map). It prints where the lens comes near the ground.
+
+Teaser 2 (2027-01-01): scenes of the game itself, played by the robot. Everything lies in `~/Project-Friday-Test/lktest/teaser2`, nothing of it in git: `go.sh NAME WHERE FLAGS START ROBOT` films one clip (1920 x 1080, 60 a second, effects without music) from a COPY of `godot/` laid over the folder with bwrap, so neither the user's controller nor his files are touched; `schnitt.py` = list of the cuts, on the beat of his song. Things learned: the size of a film is that of `project.godot`, not `--resolution`; always `--quit-after`; `tough` instead of `god` (with `god` Nigel blinks and enemies do not strike); the intro starts in the flight with `LANDSTALKER_GODOT_INTRO=11800`, not before the change of scene.

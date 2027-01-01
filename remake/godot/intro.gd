@@ -1180,9 +1180,9 @@ func _sky_ride() -> void:
 
 # He rides as on the official picture: astride before the wings, bent forward, both hands in the feathers of the neck (user 2026-12-24).  Legs and arms are set by two bones each to places on the bird,
 # so hands and knees stay where they are while the wings beat.  Places in the bird's own space, y up, z ahead.
-const SADDLE := Vector3(0, 50.4, 12.5)
-const GRIP := Vector3(3.4, 49.0, 24.8)
-const FOOT := Vector3(8.7, 44.6, 13.8)
+const SADDLE := Vector3(0, 57.8, 12.5)       # the back is 50.6 high there: he sits on it, belt and thighs are to be seen (user 2027-01-01: he sat sunk in the feathers)
+const GRIP := Vector3(3.4, 51.4, 24.8)
+const FOOT := Vector3(9.4, 48.6, 14.5)
 func _aim(sk: Skeleton3D, bone: String, at: Vector3, way: Vector3, twist := 0.0) -> void:
 	var i := sk.find_bone(bone)
 	var r := sk.get_bone_global_rest(i).basis.orthonormalized()
