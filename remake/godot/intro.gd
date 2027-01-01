@@ -503,7 +503,16 @@ func _find_start(a: Dictionary, from: int, before: int) -> void:
 
 func _track(a: Dictionary, n: float) -> Array:
 	var s := _way(a, n)
-	if room == 142 and a.type in [0, 1] and absf(s[0].z - 80.0) < 0.5 and s[0].y < 183.4: s[0].z = 80.0 + _steps_down(s[0].y)
+	if room == 142 and a.type in [0, 1]:
+		if absf(s[0].z - 80.0) < 0.5 and s[0].y < 183.4: s[0].z = 80.0 + _steps_down(s[0].y)
+		# Both follow the retimed path. The original pose flags can already say Stand at the door.
+		if n >= 4134.0 + (BEHIND if a.type == 0 else 0.0) and n < walks_in[0][0]:
+			var delta: Vector3 = _way(a, n + 1.0)[0] - s[0]
+			var motion := Vector2(delta.x, delta.y)
+			if motion.length() < 2.0:  # skip the hidden change of staircase
+				s[2] = 8 if motion.length() > 0.15 else 0
+				s[4] = Vector3(motion.x, motion.y, 0)
+				s.append(motion)
 	return s
 
 # In the original he runs past the old man and waits at the door; the old man knows the way, so he goes behind him, up the stairs too (user 2026-12-24)
@@ -577,7 +586,7 @@ func _way(a: Dictionary, n: float) -> Array:
 		var v: Vector2 = DIR[l[2]] * 2.0
 		return [l[1] + Vector3(v.x, v.y, 0) * (n - l[0]), l[2], 8, 4 * (int(n / 4.0) % 8), Vector3(v.x, v.y, 0)]
 	if a.type == 1 and room == 142: n = _stroll(n)
-	if a.type == 1 and room == 142 and (n > 4600.0 and n < walks_in[1][0]): return _stairs(a, n)
+	if a.type == 1 and room == 142 and (n > 4584.0 and n < walks_in[1][0]): return _stairs(a, n)
 	if BACK.has(a.type) and room == 142 and n < 6700.0: return _round_the_house(a, n)
 	if a.type == 0: n = _warp(n)
 	if walks_in.has(a.type):
@@ -673,6 +682,7 @@ func _hero_pass(n: int) -> void:
 	a.pos = p
 	a.dir = s[1]
 	var face := atan2(DIR[s[1]].x, DIR[s[1]].y)
+	if s.size() > 5 and s[5].length() > 0.15: face = atan2(s[5].x, s[5].y)
 	var turned := _turned(0, face, n)
 	# He hears the stone, turns through the camera side, then pushes off already facing downhill.
 	if room == 139 and n >= 1218 and n < 1243: turned = -PI / 2
@@ -831,7 +841,10 @@ func _update_actors(dt: float) -> void:
 			if step < 0.15: face = _turned(a.type, face, int(f))
 			n.rotation.y = lerp_angle(n.rotation.y, face, 1.0 - exp(-dt * 9.0)) if a.has("seen") else face
 			a.seen = true
-			if a.ap: _clip(a, "Run" if step > 1.4 and a.ap.has_animation("Run") else "Walk" if step > 0.15 else "Stand", clampf(step / 1.2, 0.8, 1.8) if step > 0.15 else 1.0)
+			if a.ap:
+				# His short cane-assisted steps need a quicker cadence than the other walkers.
+				var pace := step * 1.85 if room == 142 and a.type == OLD else step / 1.2
+				_clip(a, "Run" if step > 1.4 and a.ap.has_animation("Run") else "Walk" if step > 0.15 else "Stand", clampf(pace, 0.8, 1.8) if step > 0.15 else 1.0)
 			if a.ap and playing.has(a.type):
 				playing[a.type].before()
 				a.ap.advance(dt)
@@ -948,7 +961,7 @@ func _stairs(a: Dictionary, n: float) -> Array:      # the old man: in at the st
 		var s := _sample(a, minf(n, 4609.0))
 		var p: Vector3 = s[0]
 		if n > 4609.0: p.y -= n - 4609.0
-		p.x = lerpf(p.x, 134.0, smoothstep(292.0, 268.0, p.y))
+		p.x = lerpf(p.x, 134.0, smoothstep(296.0, 268.0, p.y))
 		p.z = 32.0 + _steps_up(p.y)
 		return [p, 0, 8, 4 * (int(n / 4.0) % 8), Vector3(0, -1, 0)]
 	var e: Vector3 = _sample(a, w[0])[0]
