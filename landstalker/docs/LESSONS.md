@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-103
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1272
-  - 966 entries, newest at the END; the last 12: 1260 (2026-12-31) Labyrinth room 362 and Kazalt use...; 1261 (2026-12-31, remake) A plant in the wrong place...; 1262 (2026-12-31, remake) A rule that fills what "lo...; 1263 (2026-12-31, remake) The builder drops the mark...; 1264 (2026-12-31, remake) Water of a room that touch...; 1265 (2026-12-31) pkill -f with a pattern that also...; 1266 (2027-01-01, remake) A thing the original has a...; 1267 (2027-01-01, remake) Robot pictures with god ma...; 1268 (2027-01-01, remake) Cells changed to 'd' for l...; 1269 (2027-01-01, remake) Light green on a cell is n...; 1270 (2027-01-01, remake) The blue channel of the gr...; 1271 (2027-01-01, remake) The riser of the land betw...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1274
+  - 968 entries, newest at the END; the last 12: 1262 (2026-12-31, remake) A rule that fills what "lo...; 1263 (2026-12-31, remake) The builder drops the mark...; 1264 (2026-12-31, remake) Water of a room that touch...; 1265 (2026-12-31) pkill -f with a pattern that also...; 1266 (2027-01-01, remake) A thing the original has a...; 1267 (2027-01-01, remake) Robot pictures with god ma...; 1268 (2027-01-01, remake) Cells changed to 'd' for l...; 1269 (2027-01-01, remake) Light green on a cell is n...; 1270 (2027-01-01, remake) The blue channel of the gr...; 1271 (2027-01-01, remake) The riser of the land betw...; 1272 (2027-01-01, remake) Godot straightens the tran...; 1273 (2027-01-01, remake) A comment put behind a one...
 
 <!-- /TOC -->
 
@@ -1269,3 +1269,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2027-01-01, remake) Light green on a cell is not always a fir: green borders of beds and tulips show it too. Look at the enlarged drawing before adding one.
 - (2027-01-01, remake) The blue channel of the ground paint is taken (mountains, park): a new mark needs a combination nobody uses.
 - (2027-01-01, remake) The riser of the land between two samples is slanted and stands up to 4 units before the cell: a block that only fills its cell is half buried. Let its front stand 5 before it, and look at every new piece enlarged beside the drawing before showing it.
+- (2027-01-01, remake) Godot straightens the transform of every camera: a scaled one only shifts the picture. Measure a distance in the picture before believing it is pressed. Any 3 x 3 view = upright triangle x turn, so a second lens, a frustum offset and a stretched sheet show it exactly.
+- (2027-01-01, remake) A comment put behind a one-line `if` swallows its statement: the whole script fails and every test still makes pictures, without the new part. Count script errors after EVERY edit, equal numbers for on and off are a warning.

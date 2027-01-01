@@ -2179,7 +2179,7 @@ func _process(dt: float) -> void:
 # The camera of the original (user 2026-12-29: 'in den genauen Winkel und die genaue Distanz des Originals .. ich darf sie dann nur drehen').
 # Its projection is X = x - y, Y = (x + y) / 2 - z with the camera always on Nigel (FORMATS.md 'Screen projection'): no vanishing point, a cell of the floor is 32 x 16 lines,
 # that is a look 30 degrees down with sqrt(2) lines to a unit, 224 lines high; his feet stand 8 lines above the middle.  Compared with the ROM's pictures of 592 and 149: every place
-# of the floor lies on the same spot.  (Only upright things are 1.22 as high as drawn: the original presses them flat, no real camera does; 35.26 degrees would mend that and make the floor too steep.)
+# of the floor lies on the same spot.  (Only upright things are 1.22 as high as drawn: the original presses them flat, no real camera does; 35.26 degrees would mend that and make the floor too steep.  Since 2027-01-01 flat.gd mends it in the picture: menu, Classic Heights.)
 # Only the turn (yaw) and how far out (old_zoom, never nearer than the original; user 2026-12-29) can be changed, no hill, wall, enemy or scene moves it.
 const OLD_PITCH := -30.0
 const OLD_HIGH := 224.0 / (16.0 * 1.4142136)      # metres from the upper to the lower edge of the picture

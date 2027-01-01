@@ -11,6 +11,9 @@ boot_splash/show_image=false
 boot_splash/bg_color=Color(0, 0, 0, 1)
 boot_splash/minimum_display_time=0
 
+[autoload]
+Flat="*res://flat.gd"
+
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=800

@@ -38,6 +38,7 @@ const RING_FILES := {"mars_stone": "destel_things/Mars_Stone.glb", "moon_stone":
 const ROWS := 5                         # rows of a column that are seen
 const ARMOUR_NAMES := {"": ["Leather Breast", ""], "steel_breast": ["Steel Breast", "Takes 1/10 off every blow"], "chrome_breast": ["Chrome Breast", "Takes 1/5 off every blow"],
 	"shell_breast": ["Shell Breast", "Takes 3/10 off every blow"], "hyper_breast": ["Hyper Breast", "Takes half off every blow"]}
+const Flat := preload("res://flat.gd")
 const SETTINGS := "settings.json"
 const GOLD := Color(0.98, 0.80, 0.30)
 const BLUR := """
@@ -80,6 +81,7 @@ static func settings() -> Dictionary:
 static var heard := false
 static var shown := false
 static func use_settings() -> void:    # place.gd at the start of every place, slots.gd
+	Flat.on = Flat.wanted()
 	var s := settings()
 	for k in ["music", "effects"]:         # "sound" = the one loudness of before 2026-12-27
 		var bus := AudioServer.get_bus_index(k.capitalize())
@@ -170,7 +172,7 @@ func _armours() -> Array:
 	return [""] + g.ARMOURS.keys().filter(func(k): return k in g.journey.get("own", []) or k == g.journey.get("armour", ""))
 
 func _rows() -> Array:                 # the page Options
-	return ["Continue", "Music", "Effects", "Jump Sound", "Display", "Resolution", "Camera", "Freecam", "Drop Shadow", "Vibration", "File Select", "Title" if Saves.can_go_back() else "Quit"]
+	return ["Continue", "Music", "Effects", "Jump Sound", "Display", "Resolution", "Camera", "Freecam", "Classic Heights", "Drop Shadow", "Vibration", "File Select", "Title" if Saves.can_go_back() else "Quit"]
 
 # ---- small stages for the 3D pictures -------------------------------------------------------------------------------------
 func _stage(size: Vector2i, always: bool) -> SubViewport:
@@ -529,7 +531,7 @@ func _leather(ci: Control, r: Rect2, y: int) -> void:      # what Nigel wears fr
 func _paint_options(ci: Control) -> void:
 	var rows := _rows()
 	for i in rows.size():
-		var o := Vector2(120, 170 + i * 40)      # twelve rows
+		var o := Vector2(120, 166 + i * 37)      # thirteen rows
 		var on: bool = i == at[2]
 		if on: _bar(ci, Rect2(80, o.y - 32, 720, 42))
 		Look.text(ci, o, rows[i], 2.3, Color.WHITE if on else Color(0.90, 0.89, 0.95), Vector2.ONE, 0.0)
@@ -542,6 +544,7 @@ func _paint_options(ci: Control) -> void:
 				v = "%d x %d" % [z.x, z.y]
 			"Vibration": v = "On" if g.feel.rumble else "Off"
 			"Freecam": v = "On" if g.free_cam else "Off"
+			"Classic Heights": v = "On" if Flat.on else "Off"
 			"Jump Sound": v = "On" if g.jump_sound else "Off"
 			"Drop Shadow": v = "On" if g.drop_shadow else "Off"
 		if v != "": Look.text(ci, Vector2(430, o.y), v, 2.3, GOLD, Vector2.ONE, 0.0)
@@ -572,7 +575,7 @@ func _help() -> String:
 			2: return ["What Nigel set out in", "Heal Nigel while he walks", "Carry Nigel over lava unharmed", "Carry Nigel over spikes unharmed", "Do not slip on ice"][x]
 		return ["Keeps poison and paralysis away", "Keeps confusion and curses away", "The sword charges twice as fast", "The sword charges three times as fast"][x]
 	return {"Continue": "Back to the game", "Music": "How loud the music is", "Effects": "How loud voices and effects are", "Display": "A window, borderless or the full screen",
-		"Resolution": "Smaller runs faster, larger looks finer", "Camera": "How fast the right stick turns the view", "Freecam": "Off: view of the classic game, turn it and zoom out", "Drop Shadow": "A round shadow under Nigel shows where he lands", "Vibration": "The controller shakes when a blow lands", "Jump Sound": "The sound when Nigel jumps, as in the classic game",
+		"Resolution": "Smaller runs faster, larger looks finer", "Camera": "How fast the right stick turns the view", "Freecam": "Off: view of the classic game, turn it and zoom out", "Classic Heights": "Steps, walls and houses as low as drawn in the classic game", "Drop Shadow": "A round shadow under Nigel shows where he lands", "Vibration": "The controller shakes when a blow lands", "Jump Sound": "The sound when Nigel jumps, as in the classic game",
 		"File Select": "To the four save slots, what is not saved is lost"}.get(_rows()[at[2]], "Leave the remake, what is not saved is lost")
 
 func _paint_help(ci: Control) -> void:
@@ -730,6 +733,9 @@ func _in_options(k: String) -> void:
 				g.free_cam = not g.free_cam
 				keep("free_camera", g.free_cam)
 				g._update_camera()
+			elif what == "Classic Heights":
+				Flat.on = not Flat.on
+				keep("classic_heights", Flat.on)
 			elif what == "Vibration":
 				g.feel.rumble = not g.feel.rumble
 				if g.feel.rumble: g.feel.shake = true
