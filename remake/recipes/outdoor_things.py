@@ -97,14 +97,39 @@ def jetty():
     for x in (-9, 9): log(P, (x, 5.5, 0), (x, 5.5, 5.6), 1.3, "tan"); log(P, (x, -5.5, 0), (x, -5.5, 5.6), 1.3, "tan"); log(P, (x, -7.6, 5.6), (x, 7.6, 5.6), 1.0, "dark")
     for k in range(5): x = -12.8 + 6.4 * k; log(P, (x, -8.6 + 0.4 * (k % 2), 8.8), (x, 8.4 + 0.4 * (k % 2), 8.8), 3.15, "log" if k % 2 else "tan")
     return P
-def stone_step():      # one step of the stone stairs of Ryuma and Verla (grey field stones as in the well): 32 wide, 16 deep, 16 high, riser to the south; origin = middle of the foot (2027-01-01)
-    P = Piece("Stone_Step", 31); s = field(P); g = np.random.default_rng(31)
-    bricks(P, -16, 16, -6, 12.2, -8, s, 3, 4, 3.0, seed=31)
-    for sg in (1, -1): bricks(P, *((-5.2, 8) if sg > 0 else (-8, 5.2)), -6, 12.2, -16, s, 3, 2, 3.0, None, Matrix.Rotation(sg * math.pi / 2, 4, "Z"), seed=32 + sg)
-    for j, (y0, y1) in enumerate(((-8.2, -0.1), (0.1, 8.0))):
-        x = -16.1; cuts = [-16.1, -7.2 + 2.4 * j, 1.6 - 1.8 * j, 9.0 + 1.0 * j, 16.1]
-        for i, (a, b) in enumerate(zip(cuts, cuts[1:])): P.box(a + .1, b - .1, y0, y1, 11.6, 16.3 + .2 * math.sin(i * 2.3 + j), .9, s, "x", 16, off=(g.uniform(), g.uniform()))
-    P.box(-15.6, 15.6, -7.6, 7.6, 10, 15.7, .1, s)      # the joints are stone too
+def cobbles(P, O, U, V, w, h, size=6.2, seed=1, high=.75):
+    """a face of w x h laid with single field stones (corner O, along U and V, looking along U x V): cells of scattered points, each a rounded stone of its own, dark joints between them as in the drawing"""
+    g = np.random.default_rng(seed); O, U, V = V3(O), V3(U), V3(V); N = U.cross(V); nu, nv = max(1, round(w / size)), max(1, round(h / (size * .86))); pts = []
+    for j in range(-1, nv + 1):
+        for i in range(-1, nu + 1): pts.append(((i + .5 + (.25 if j % 2 else -.25) + g.uniform(-.24, .24)) * w / nu, (j + .5 + g.uniform(-.22, .22)) * h / nv))
+    tint = [rock(P, n, c, (104, 104, 78), .05, 60 + k) for k, (n, c) in enumerate((("cobble_light", (148, 148, 142)), ("cobble_mid", (126, 126, 120)), ("cobble_dark", (104, 104, 97))))]
+    for k, (px, py) in enumerate(pts):
+        poly = [(0, 0), (w, 0), (w, h), (0, h)]
+        for m, (qx, qy) in enumerate(pts):
+            if m == k: continue
+            nx, ny = qx - px, qy - py; lim = (qx * qx + qy * qy - px * px - py * py) / 2; out = []
+            for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]):
+                d0, d1 = nx * x0 + ny * y0 - lim, nx * x1 + ny * y1 - lim
+                if d0 <= 0: out.append((x0, y0))
+                if d0 * d1 < 0: t = d0 / (d0 - d1); out.append((x0 + (x1 - x0) * t, y0 + (y1 - y0) * t))
+            poly = out
+            if len(poly) < 3: break
+        if len(poly) < 3: continue
+        cx, cy = sum(x for x, _ in poly) / len(poly), sum(y for _, y in poly) / len(poly); area = abs(sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]))) / 2
+        if area < 3: continue
+        # the corners cut off: a worn stone, no tile
+        poly = [q for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]) for q in ((x0 * .84 + x1 * .16, y0 * .84 + y1 * .16), (x0 * .16 + x1 * .84, y0 * .16 + y1 * .84))]
+        r = math.sqrt(area / math.pi); top = high * g.uniform(.8, 1.15); rows, uv = [], []; ou, ov = g.uniform(0, 1, 2)
+        for f, z in ((1 - .20 / r, -.8), (1 - .24 / r, .30 * top), (1 - .60 / r, .80 * top), (1 - 1.15 / r, top), (.02, 1.06 * top)):
+            f = max(f, .02); q = [(cx + (x - cx) * f, cy + (y - cy) * f) for x, y in poly]; q.append(q[0]); rows.append([O + U * x + V * y + N * z for x, y in q]); uv.append([(ou + x / 16, ov + y / 16) for x, y in q])
+        P.grid(rows, uv, tint[int(g.choice(3, p=(.4, .4, .2)))])
+def stone_step():      # one step of the stone stairs of Ryuma and Verla, all of stone down to the ground: 32 wide, riser to the south standing 5 before its cell so that the slanted earth behind it stays hidden; top 16, origin = middle of the cell, foot 0 (2027-01-01, second try: the first looked like slabs on earth)
+    P = Piece("Stone_Step", 31); W, F, B, T = 16.6, -12.6, 8.0, 15.5
+    joint = own(P, "joint_dark", lambda: material("joint_dark", Paint(8, 8, (74, 72, 54), 12, .12, 8).c, 1.0)); P.box(-W, W, F, B, -4, T, .3, joint)
+    cobbles(P, (-W, F, T), (1, 0, 0), (0, 1, 0), 2 * W, B - F, 7.2, 71)
+    cobbles(P, (-W, F, -3.5), (1, 0, 0), (0, 0, 1), 2 * W, T + 3.5, 7.0, 72)
+    cobbles(P, (W, F, -3.5), (0, 1, 0), (0, 0, 1), B - F, T + 3.5, 7.0, 73)
+    cobbles(P, (-W, B, -3.5), (0, -1, 0), (0, 0, 1), B - F, T + 3.5, 7.0, 74)
     return P
 def pit_rim():      # the square hole of room 529: a rim of field stones level with the lawn round 2 x 2 cells, walls of stone going down into the dark (2027-01-01); origin = middle, lawn = 0
     P = Piece("Pit_Rim", 37); s = field(P); g = np.random.default_rng(37)
