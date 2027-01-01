@@ -104,10 +104,8 @@
   "exits": [
     {"to":165,"side":"S","cells":[[5,19]],"z":16,"stairs":0,"key":false,"start":0},
     {"to":172,"side":"N","cells":[[5,5],[6,5]],"z":48,"stairs":0,"key":false,"start":2},
-    {"to":637,"side":"N","cells":[[5,7],[6,7],[7,7],[8,7]],"z":48,"stairs":0,"key":false,"start":2},
-    {"to":637,"side":"N","cells":[[5,8],[6,8],[7,8],[8,8]],"z":48,"stairs":0,"key":false,"start":2},
-    {"to":637,"side":"N","cells":[[5,7],[6,7],[7,7],[8,7]],"z":48,"stairs":0,"key":false,"start":0},
-    {"to":637,"side":"N","cells":[[5,8],[6,8],[7,8],[8,8]],"z":48,"stairs":0,"key":false,"start":0}
+    {"to":637,"side":"N","cells":[[5,7]],"z":48,"stairs":0,"key":false,"start":0,"pad":true,"there":[4,10]},
+    {"to":637,"side":"N","cells":[[5,8]],"z":48,"stairs":0,"key":false,"start":0,"pad":true,"there":[4,11]}
   ],
   "things": [],
   "hide": [],

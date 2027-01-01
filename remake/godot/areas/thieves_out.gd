@@ -147,7 +147,60 @@ func _scene(n: int, d: Dictionary) -> void:
 
 func _exits() -> void:
 	if held: return
+	if _step_later(): return
 	super()
+
+# ---- what the story brings later in two rooms under the open sky (RoomGfxSwapFlags $004FEA, missing until 2027-01-01) -------------------------------------------------------
+# 637: a warp plate between the firs before the north gate, to 171, once Lara is free (39.1).  515: a vine lies rolled up at the edge of the step; whoever stands there makes it fall, from then on it hangs (56.1).
+const PLATE := Vector3(80, 176, 32)
+const VINE := {"x": 264.0, "y": 256.0, "dir": [0, -1], "low": 16.0, "top": 64.0, "edge": 10.0, "vine": true}
+var on_plate := true                     # he has not stepped off since he came
+var roll: Node3D
+func _add_people(base: String) -> void:
+	super(base)
+	roll = null
+	on_plate = true
+	if number == 637 and _flag("39.1"):
+		for x in [-8.0, 8.0]:
+			for y in [-8.0, 8.0]:
+				var n := _model(base, {"file": "labyrinth_things/Pad_Nole.glb"})
+				if n == null: continue
+				world.add_child(n)
+				n.position = _at(PLATE.x + x, PLATE.y + y, PLATE.z)
+	if number == 515:
+		if _flag("56.1"): _hang_vine(base)
+		else:
+			roll = _model(base, {"file": "ost_things/Vine_Roll.glb"})
+			if roll != null:
+				world.add_child(roll)
+				roll.position = _at(VINE.x, VINE.y - 8.0, VINE.top)
+
+func _hang_vine(base: String) -> void:
+	ladders.append(VINE.duplicate())
+	var n := _model(base, {"file": "ost_things/Vine.glb"})
+	if n == null: return
+	world.add_child(n)
+	n.position = _at(VINE.x, VINE.y + 1.5, VINE.low)
+	n.scale.y = (VINE.top - VINE.low) / 64.0
+
+func _step_later() -> bool:
+	if leaving != "" or walk_left > 0 or not grounded: return false
+	if number == 515 and roll != null and Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0)) == Vector2i(16, 15) and pos.z > 60.0:
+		roll.visible = false
+		roll = null
+		_set_flag("56.1")
+		_play("drop")
+		_hang_vine(assets_base)
+	if number == 637 and _flag("39.1"):
+		var here := absf(pos.x - PLATE.x) < 16.0 and absf(pos.y - PLATE.y) < 16.0 and absf(pos.z - PLATE.z) < 3.0
+		if not here: on_plate = false
+		elif not on_plate:
+			on_plate = true
+			_play("warp")
+			to_dun = 171
+			_leave(Areas.scene(171), Vector2.ZERO)
+			return true
+	return false
 
 func _update_npcs() -> void:
 	super()

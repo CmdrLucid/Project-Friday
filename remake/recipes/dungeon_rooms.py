@@ -27,7 +27,17 @@ plain_ = next((c for c in D["cells"] if ROOM == 653 and c[:2] == [13, 7]), None)
 D["cells"] = [[*c[:2], UNSEEN[(c[0], c[1])], *plain_[3:]] if (c[0], c[1]) in UNSEEN else c for c in D["cells"]]
 if UNSEEN:
     for r in D["runs"]: r[5] = [0 if ((r[2] + i, r[1]) if r[0] == "N" else (r[1] - 1, r[2] + i)) in UNSEEN else q for i, q in enumerate(r[5])] if r[0] in "NE" else r[5]
+if D["style"] == "nole" and not D.get("area"): D["exits"] = [e for e in D["exits"] if not e.get("pad")]      # a warp plate lies in the floor: no door and no ledge for it (172 had arches over them)
 H = {(c[0], c[1]): c[2] for c in D["cells"]}; KIND = {(c[0], c[1]): c[5] for c in D["cells"]}; FT = {(c[0], c[1]): c[4] for c in D["cells"]}; SW = D["style"] == "swamp"; rng = np.random.default_rng(ROOM + 11)
+# one more row of floor before the back walls, for the eye only: the rock bulges at its foot and lay over the warp plates and the red tiles (172, 171, user 2027-01-01)
+BACK = {171: "W", 172: "NW"}.get(ROOM, "")
+if BACK:
+    for sd in BACK:
+        line = min(c[1 if sd == "N" else 0] for c in H)
+        for c in [c for c in H if c[1 if sd == "N" else 0] == line]: q = (c[0], c[1] - 1) if sd == "N" else (c[0] - 1, c[1]); H[q], KIND[q], FT[q] = H[c], KIND[c], 0
+        for r in D["runs"]:
+            if r[0] == sd: r[1] -= 1
+            elif r[0] in ("WE" if sd == "N" else "NS"): r[2] -= 1
 I = Matrix.Identity(4); Rz = lambda a: Matrix.Rotation(a, 4, "Z")
 SIDE = {"N": (Matrix.Translation((16 * X0, -16 * Y0, 0)), lambda t: t), "W": (Matrix.Translation((16 * X0, -16 * Y1, 0)) @ Rz(math.pi / 2), lambda t: 16 * NY - t), "S": (Matrix.Translation((16 * X1, -16 * Y1, 0)) @ Rz(math.pi), lambda t: 16 * NX - t), "E": (Matrix.Translation((16 * X1, -16 * Y0, 0)) @ Rz(-math.pi / 2), lambda t: t)}
 def save(P, marks=()):
@@ -280,13 +290,22 @@ def cave_floor():
 GROOVE = {(163, "W"): [632], (159, "W"): [624]}
 RIVER_IN = {165: [("S", 13, 14)], 167: [("S", 10, 11)]}                                       # where the river comes in; ways out are in the map
 RIVER = {163: ((18, 22), (0, -1)), 165: ((13, 12), (0, -1)), 167: ((25, 9), (1, 0)), 168: ((25, 9), (1, 0)), 169: ((25, 9), (1, 0)), 159: ((12, 38), (0, 1))}
+RED = {171: [(5, 15, 7, 20), (5, 11, 7, 15), (3, 7, 5, 9), (5, 5, 7, 7), (5, 9, 7, 11), (7, 7, 9, 9)]}
+def red_tile(P, ring):
+    def make():
+        n = 64; Y, X = np.mgrid[0:n, 0:n] / (n - 1.0); e = np.minimum(np.minimum(X, 1 - X), np.minimum(Y, 1 - Y)); r = np.hypot(X - .5, Y - .5); q = np.maximum(np.abs(X - .5), np.abs(Y - .5)); c = np.zeros((n, n, 3)); c[:] = (168, 10, 30) if ring else (112, 8, 16)
+        lay_ = lambda w, col: c.__setitem__(slice(None), c * (1 - w[..., None]) + np.array(col) * w[..., None]); soft = lambda d, w: np.clip(.5 + d / w, 0, 1)
+        if ring: lay_(soft(.20 - r, .03), (96, 4, 14)); lay_(soft(.055 - np.abs(r - .25), .03), (246, 206, 212))
+        else: lay_(soft(.035 - np.abs(q - .27), .03), (64, 12, 8)); lay_(soft(.09 - q, .03), (64, 12, 8))
+        lay_(soft(.045 - e, .03), (222, 22, 70)); return G.material("nole_red_ring" if ring else "nole_red", c[::-1], .85)
+    return own(P, "nole_red_ring" if ring else "nole_red", make)
 CARPET = {163: [(12, 14.4, 15, 21.8, 64), (12, 22.1, 15, 22.9, 48), (12, 23.1, 15, 23.9, 32), (12, 24.1, 15, 26.9, 16)], 165: [(7, 5.4, 10, 10.6, 64), (7, 17.4, 10, 21.6, 64)]}
 def falling(P, x, y, z, W, H, turn, seed=3):         # a waterfall of the shrine kit, set into this piece
     Q = Piece("w", seed); Q.names, Q.mats = P.names, P.mats; C.waterfall(Q, W, H, seed); M = Matrix.Translation((x, -y, z)) @ Rz(math.radians(turn)); o = len(P.v); P.v += [tuple(M @ V3(v)) for v in Q.v]; P.f += [tuple(i + o for i in f) for f in Q.f]; P.uv += Q.uv; P.s += Q.s
 def nole_wall(k, name):
     side, line, a, b, top, c0, c1 = D["runs"][k]; P = Piece("Dun%d_Wall%s" % (ROOM, name), ROOM + ord(side) + k); L = 16 * (b - a); g = np.random.default_rng(ROOM * 7 + ord(side) + 31 * k); X, Y = 16 * line, -16 * line
     M, T = {"N": (Matrix.Translation((16 * a, Y, 0)), lambda t: t), "S": (Matrix.Translation((16 * b, Y, 0)) @ Rz(math.pi), lambda t: L - t), "W": (Matrix.Translation((X, -16 * b, 0)) @ Rz(math.pi / 2), lambda t: L - t), "E": (Matrix.Translation((X, -16 * a, 0)) @ Rz(-math.pi / 2), lambda t: t)}[side]
-    ends = [n for n, v in zip("ab" if side in "NE" else "ba", (c0, c1)) if v]; cell = lambda t: (int(a + t // 16), line - (side == "S")) if side in "NS" else (line - (side == "E"), int(a + t // 16)); feet = [H.get(cell(16 * i + 8)) for i in range(b - a)]; low = 16 * min(h for h in H.values()); z0 = min([16 * h for h in feet if h is not None] + [top]) - 6; D_ = []
+    ends = [n for n, v in zip("ab" if side in "NE" else "ba", (c0, c1)) if v]; cell = lambda t: (int(a + t // 16), line - (side == "S")) if side in "NS" else (line - (side == "E"), int(a + t // 16)); feet = [H.get(cell(16 * i + 8)) for i in range(b - a)]; low = 16 * min(h for h in H.values()); z0 = min([16 * h for h in feet if h is not None] + [top]) - (70 if ROOM == 172 else 6); D_ = []
     for e in D["exits"]:
         q = [c for c in e["cells"] if any(cell(16 * i + 8) == tuple(c) for i in range(b - a))]
         if e["side"] == side and q: u = [c[0] if side in "NS" else c[1] for c in q]; D_.append((T(8 * (min(u) + max(u)) + 8 - 16 * a), e["z"]) + ((1.42,) if KIND[tuple(q[0])] == "b" else ()))
@@ -331,6 +350,9 @@ def nole_floor():
     if wet: K.river(P, wet, 2.0, RIVER[ROOM])
     if ROOM == 159: K.river(P, pit, -34.0, RIVER[159]); falling(P, 203, 624, -34, 28, 188, 90)
     if ROOM == 163: falling(P, 171, 632, 2, 28, 122, 90)
+    for x0_, y0_, x1_, y1_ in RED.get(ROOM, []):      # red carpet of single tiles, pale rings on every second one (171, as drawn; user 2027-01-01)
+        for x in range(x0_, x1_):
+            for y in range(y0_, y1_): P.face([V3((16 * x + i, -16 * y - j, 16.0 * H[(x, y)] + .7)) for i, j in ((0, 16), (16, 16), (16, 0), (0, 0))], [(0, 0), (1, 0), (1, 1), (0, 1)], red_tile(P, (x + y) % 2 == (1 if y > 10 else 0 if x < 5 or x > 6 or y > 8 else 1)))
     for r in CARPET.get(ROOM, []): K.carpet(P, 16 * r[0] + 2, 16 * r[1], 16 * r[2] - 2, 16 * r[3], r[4])
     L = sorted(c for c in solid if X0 < c[0] < X1 - 1 and Y0 < c[1] < Y1 - 1 and not any(r[0] <= c[0] < r[2] and r[1] - 1 < c[1] < r[3] for r in CARPET.get(ROOM, [])))
     wide = [c for c in L if KIND[c] == "p" and all((c[0] + a, c[1] + b) in H and KIND[(c[0] + a, c[1] + b)] == "p" for a in (-1, 0, 1) for b in (-1, 0, 1))]; done = []

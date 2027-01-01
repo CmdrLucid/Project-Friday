@@ -1,17 +1,9 @@
 {
   "runs": [
-    ["E",17,11,18,88,0,1],
-    ["E",21,11,18,88,0,1],
     ["E",25,11,20,88,0,0],
-    ["N",11,15,17,80,0,0],
-    ["N",11,19,21,80,0,0],
-    ["N",11,23,25,80,0,0],
-    ["N",18,17,19,144,1,1],
-    ["N",18,21,23,192,1,1],
+    ["N",11,15,25,80,0,0],
     ["S",20,15,25,88,0,0],
-    ["W",15,11,20,80,0,0],
-    ["W",19,11,18,144,0,1],
-    ["W",23,11,18,144,0,1]
+    ["W",15,11,20,80,0,0]
   ],
   "props": [],
   "room": 172,
@@ -83,18 +75,12 @@
   ],
   "exits": [
     {"to":171,"side":"S","cells":[[19,19]],"z":16,"stairs":0,"key":false,"start":0},
-    {"to":422,"side":"N","cells":[[15,11],[16,11]],"z":16,"stairs":0,"key":false,"start":2},
-    {"to":422,"side":"N","cells":[[15,12],[16,12]],"z":16,"stairs":0,"key":false,"start":2},
-    {"to":410,"side":"N","cells":[[19,11],[20,11]],"z":16,"stairs":0,"key":false,"start":2},
-    {"to":410,"side":"N","cells":[[19,12],[20,12]],"z":16,"stairs":0,"key":false,"start":2},
-    {"to":404,"side":"N","cells":[[23,11],[24,11]],"z":16,"stairs":0,"key":false,"start":2},
-    {"to":404,"side":"N","cells":[[23,12],[24,12]],"z":16,"stairs":0,"key":false,"start":2},
-    {"to":404,"side":"N","cells":[[23,11],[24,11]],"z":16,"stairs":0,"key":false,"start":0},
-    {"to":404,"side":"N","cells":[[23,12],[24,12]],"z":16,"stairs":0,"key":false,"start":0},
-    {"to":410,"side":"N","cells":[[19,11],[20,11]],"z":16,"stairs":0,"key":false,"start":0},
-    {"to":410,"side":"N","cells":[[19,12],[20,12]],"z":16,"stairs":0,"key":false,"start":0},
-    {"to":422,"side":"N","cells":[[15,11],[16,11]],"z":16,"stairs":0,"key":false,"start":0},
-    {"to":422,"side":"N","cells":[[15,12],[16,12]],"z":16,"stairs":0,"key":false,"start":0}
+    {"to":422,"side":"N","cells":[[15,11]],"z":16,"stairs":0,"key":false,"start":0,"pad":true,"there":[27,4]},
+    {"to":422,"side":"N","cells":[[15,12]],"z":16,"stairs":0,"key":false,"start":0,"pad":true,"there":[27,5]},
+    {"to":410,"side":"N","cells":[[19,11]],"z":16,"stairs":0,"key":false,"start":0,"pad":true,"there":[30,29]},
+    {"to":410,"side":"N","cells":[[19,12]],"z":16,"stairs":0,"key":false,"start":0,"pad":true,"there":[30,30]},
+    {"to":404,"side":"N","cells":[[23,11]],"z":16,"stairs":0,"key":false,"start":0,"pad":true,"there":[18,31]},
+    {"to":404,"side":"N","cells":[[23,12]],"z":16,"stairs":0,"key":false,"start":0,"pad":true,"there":[18,32]}
   ],
   "things": [],
   "hide": [],
