@@ -106,12 +106,13 @@ def edges(n):
         floor.pop(cell, None)
     sand = {p for p, (k, _) in ground.items() if k == "s"}
     bridge = {p for p, (k, _) in ground.items() if k == "w" and p in cells and not cells[p][1]}
-    loose = ("Pine.glb", "Shrub.glb", "Signpost.glb", "Platform_Drip.glb", "Stone_Step.glb",
+    loose = ("Pine.glb", "Shrub.glb", "Signpost.glb", "Platform_Drip.glb", "Stone_Step.glb", "Stone_Step_Edge.glb",
              "Pit_Rim.glb", "Log_Bridge.glb", "Log_Bridge_Short.glb")
     under = {(int(x//16), int(y//16)) for name, x, y, *_ in room["items"] if not name.endswith(loose)}
-    stone = {(x + i, y + j) for name, px, py, _, yaw, *_ in room["items"] if name.endswith("Stone_Step.glb")
+    stone = {(x + i, y + j) for name, px, py, _, yaw, *_ in room["items"] if "/Stone_Step" in name
              for x, y in [(int(px//16), int(py//16))]
              for i, j in (((0, 0), (0, -1)) if yaw % 180 else ((0, 0), (-1, 0)))}      # no earth over the steps of stone
+    free = {(int(px//16), int(py//16)) for name, px, py, *_ in room["items"] if name.endswith("Stone_Step_Edge.glb")}
     rows = []
     for (x, y), h in sorted(floor.items()):
         beside = [(x+i, y+j) for i, j in SIDES]
@@ -119,7 +120,8 @@ def edges(n):
         if (x, y) in under or any(q in sand for q in beside + corner):
             continue
         if (x, y) in stone or any(q in bridge for q in beside) or any(q in pit for q in beside + corner):
-            rows.append([x, y, h*16, 1])
+            # fifth value: the free east side of a step of stone, there the earth inside keeps back by so much
+            rows.append([x, y, h*16, 1] + [16] * ((x, y) in free))
         elif any(q in ground and (ground[q][0] == "w" or abs(ground[q][1] - h) >= 1) for q in beside + corner):
             rows.append([x, y, h*16])
     return rows + [[x, y, h*16, 1] for (x, y), h in sorted(pit.items()) if (x, y) not in under]

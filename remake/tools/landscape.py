@@ -497,7 +497,7 @@ def main(name, PART_=None, repaint=None):
     laid = L_.paved.astype(float)
     for n in R:                      # stairs of stone and the rim of a pit: grey stone between their blocks, no grass through them (they have no body, his height there is the one of the map)
         for i in D[n]["items"]:
-            if not i[0].endswith(("Stone_Step.glb", "Pit_Rim.glb")): continue
+            if not i[0].endswith(("Stone_Step.glb", "Stone_Step_Edge.glb", "Pit_Rim.glb")): continue
             u, v = (30, 30) if "Pit" in i[0] else (8, 16) if i[4] % 180 else (16, 8); a = int((i[2] + P[n][1]) / RES - y0 * K); b = int((i[1] + P[n][0]) / RES - x0 * K); u, v = u // RES, v // RES
             if a - v >= 0 and b - u >= 0: laid[int(a - v):int(a + v), int(b - u):int(b + u)] = 1
     stones = np.maximum(smooth(.4, .6, FF.gauss(big(stones), 2.0)), laid); way = np.maximum(way, laid)      # below a floor of stone (gate, church path, cobbles) the land is painted as paving: no grass at its edge

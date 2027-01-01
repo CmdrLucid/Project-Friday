@@ -820,6 +820,8 @@ func _terrace_surface(mask: Image) -> Image:
 					steep = steep or off_ > 30.0      # rock over it: the mouth of a cave
 			if row.size() < 4 and (steep or level < 6): continue
 			surface.fill_rect(Rect2i(at, Vector2i(4, 4)), Color(top, 0, 0))
+			# Steps of stone with a free side: no earth between their stones.
+			if row.size() > 4: surface.fill_rect(Rect2i(at + Vector2i(2, 1), Vector2i(2, 3)), Color(top - float(row[4]), 0, 0))
 			mask.set_pixelv(at / 4, Color.WHITE)
 			count += 1
 	print("landscape: %d terrace cells" % count)

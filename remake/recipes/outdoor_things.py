@@ -123,13 +123,14 @@ def cobbles(P, O, U, V, w, h, size=6.2, seed=1, high=.75):
         for f, z in ((1 - .20 / r, -.8), (1 - .24 / r, .30 * top), (1 - .60 / r, .80 * top), (1 - 1.15 / r, top), (.02, 1.06 * top)):
             f = max(f, .02); q = [(cx + (x - cx) * f, cy + (y - cy) * f) for x, y in poly]; q.append(q[0]); rows.append([O + U * x + V * y + N * z for x, y in q]); uv.append([(ou + x / 16, ov + y / 16) for x, y in q])
         P.grid(rows, uv, tint[int(g.choice(3, p=(.4, .4, .2)))])
-def stone_step():      # one step of the stone stairs of Ryuma and Verla, all of stone down to the ground: 32 wide, riser to the south standing 5 before its cell so that the slanted earth behind it stays hidden; top 16, origin = middle of the cell, foot 0 (2027-01-01, second try: the first looked like slabs on earth)
-    P = Piece("Stone_Step", 31); W, F, B, T = 16.6, -12.6, 8.0, 15.5
-    joint = own(P, "joint_dark", lambda: material("joint_dark", Paint(8, 8, (74, 72, 54), 12, .12, 8).c, 1.0)); P.box(-W, W, F, B, -4, T, .3, joint)
-    cobbles(P, (-W, F, T), (1, 0, 0), (0, 1, 0), 2 * W, B - F, 7.2, 71)
-    cobbles(P, (-W, F, -3.5), (1, 0, 0), (0, 0, 1), 2 * W, T + 3.5, 7.0, 72)
-    cobbles(P, (W, F, -3.5), (0, 1, 0), (0, 0, 1), B - F, T + 3.5, 7.0, 73)
-    cobbles(P, (-W, B, -3.5), (0, -1, 0), (0, 0, 1), B - F, T + 3.5, 7.0, 74)
+def stone_step(name="Stone_Step", right=16.6, foot=-3.5):      # one step of the stone stairs of Ryuma and Verla, all of stone down to the ground: 32 wide, riser to the south standing 5 before its cell so that the slanted earth behind it stays hidden; top 16, origin = middle of the cell, foot 0 (2027-01-01, second try: the first looked like slabs on earth)
+    """Stone_Step_Edge: the east side stands free over a drop (the long stairs of Ryuma): it ends where the lawn is seen to end, 1.3 before the cell, and on its height, nothing hangs over the edge of the cliff (user 2027-01-01)"""
+    P = Piece(name, 31); W, F, B, T = 16.6, -12.6, 8.0, 15.5
+    joint = own(P, "joint_dark", lambda: material("joint_dark", Paint(8, 8, (74, 72, 54), 12, .12, 8).c, 1.0)); P.box(-W, right, F, B, foot - .1, T, .3, joint)
+    cobbles(P, (-W, F, T), (1, 0, 0), (0, 1, 0), W + right, B - F, 7.2, 71)
+    cobbles(P, (-W, F, foot), (1, 0, 0), (0, 0, 1), W + right, T - foot, 7.0, 72)
+    cobbles(P, (right, F, foot), (0, 1, 0), (0, 0, 1), B - F, T - foot, 7.0, 73)
+    cobbles(P, (-W, B, foot), (0, -1, 0), (0, 0, 1), B - F, T - foot, 7.0, 74)
     return P
 def pit_rim():      # the square hole of room 529: a rim of field stones level with the lawn round 2 x 2 cells, walls of stone going down into the dark (2027-01-01); origin = middle, lawn = 0
     P = Piece("Pit_Rim", 37); s = field(P); g = np.random.default_rng(37)
@@ -280,7 +281,7 @@ def fir():        # clipped garden fir: a slim cone of overlapping boughs, pale 
         for f, q, dz in ((0.25, 0, 0.6), (0.75, 1, 0.15), (1.0, 1, 0), (0.86, 0.7, 0.35), (0.45, 0.2, 0.75), (0.06, 0, 1.0)): rows.append([V3((r * f * (1 - 0.22 * q * (0.5 - 0.5 * math.cos(n * a + 0))) * math.cos(a + k * 0.7), r * f * (1 - 0.22 * q * (0.5 - 0.5 * math.cos(n * a))) * math.sin(a + k * 0.7), z + h * dz - 1.0 * q * (0.5 + 0.5 * math.cos(n * a)))) for a in [tau * j / m for j in range(m)] + [0.0]])
         P.grid(rows, [[(j / m * 3, v) for j in range(m + 1)] for v in (0.1, 0.55, 0.98, 0.75, 0.35, 0.05)], s)
     P.blob((0, 0, 35.2), 0.9, s, (1, 1, 2.2), 8, 7); return P
-L = {"Well_Square": well, "Well_Round": well_round, "Planter": planter, "Tulip_Row": tulips, "Dog_House": dog_house, "Reed_Tuft": reeds, "Garden_Fir": fir, "Log_Store": log_shed, "Jetty_Logs": jetty, "Log_Bridge_Short": bridge_short, "Stone_Step": stone_step, "Pit_Rim": pit_rim, "Granite_Block": stone_block, "Mossy_Cube": stone_cube, "Stone_Face": stone_face, "Shrine_Pillar": pillar, "Slab_Stack": lambda: stack("Slab_Stack", 16, 16, 32, 4), "Slab_Step": lambda: stack("Slab_Step", 32, 16, 16, 2),
+L = {"Well_Square": well, "Well_Round": well_round, "Planter": planter, "Tulip_Row": tulips, "Dog_House": dog_house, "Reed_Tuft": reeds, "Garden_Fir": fir, "Log_Store": log_shed, "Jetty_Logs": jetty, "Log_Bridge_Short": bridge_short, "Stone_Step": stone_step, "Stone_Step_Edge": lambda: stone_step("Stone_Step_Edge", 14.3, -.9), "Pit_Rim": pit_rim, "Granite_Block": stone_block, "Mossy_Cube": stone_cube, "Stone_Face": stone_face, "Shrine_Pillar": pillar, "Slab_Stack": lambda: stack("Slab_Stack", 16, 16, 32, 4), "Slab_Step": lambda: stack("Slab_Step", 32, 16, 16, 2),
      "Carved_Pier": pier, "Palace_Podium": podium, "Crystal_Block_1": lambda: crystal_block("Crystal_Block_1", 16), "Crystal_Block_2": lambda: crystal_block("Crystal_Block_2", 32, ("dark", (58, 58, 92))), "Crystal_Block_3": lambda: crystal_block("Crystal_Block_3", 48, ("blue", (54, 96, 224))), "Light_Pillar": light_pillar, "Palace_Column": palace_column, "Palace_Gallery": gallery}
 for n, f in L.items():
     if ONLY and n not in ONLY.split(","): continue
