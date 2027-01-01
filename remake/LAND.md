@@ -131,3 +131,15 @@ A click of the left stick, or menu, Options, Build Mode (`godot/build_mode.gd`);
 ## Water as drawn
 
 `BROOK` in `landscape.py`: rooms whose water inside the map is taken cell by cell. Without it a river that runs into the sea was filled up by the land beside it (Ryuma 610). A narrow way between two waters then needs `"stairs"` in a land file, else it sinks (610, the dam at 17 to 23, 40).
+
+## Own worlds (2027-01-01): the room editor of the remake, for players too
+
+User: a room editor for the remake, free, LARGE areas like the whole island, no tie to the classic game, laid out as the classic room editor, usable by players later; Undo AND Redo. File select, "Editor" (`godot/slots.gd`).
+- **One land without rooms** (`godot/worlds/`): every cell has a height, a kind of ground and flags (level / soft, shut / open by hand); sizes 256 x 256, 512 x 512, 960 x 704, 1408 x 960 cells (the island has 1402 x 972). Sea = height 0, first step = 16.
+- `world.gd` = data, brushes, filling, undo / redo (only the touched blocks of 32 x 32 cells are kept, 200 steps), the file. `world_land.gd` (extends landscape.gd) = the two pictures of the ground, things in blocks, which cells are shut. `world_play.gd` (extends the outdoor scene) = Nigel in it; his cells are a window of 44 round him that goes along, so there are no borders. `world_editor.gd` = tools, cursor, cards; `world_windows.gd` = menu, worlds, new world, settings, map. `things.json` = the 120 models to place; `deck` = bridges and piers, set at the chosen height and walked on.
+- Handling as in the classic editor: A sets, X erases, Y next tool (held = wheel: Pen, Rectangle, Fill, Eraser, Picker), L1 / R1 height, L2 / R2 brush up to 80 cells (houses: turn), Select = cards (L1 / R1 category), Start = test from the cursor (saves first), a click of the left stick leads back; B back, B held again; R3 map of the world, A goes there; L3 menu. Keyboard: Enter, X, Tab, Q E, 1 2, C, F5, Z, Y, M, Esc.
+- Firs, bushes, stones, reeds, flowers are sown with a large brush; on water the grounds make new land at the chosen height.
+- A world = ONE file `~/.landstalker_remake/worlds/<name>.lkworld` (zip: world.json, ground.bin), the states before the last ten saves in `worlds/before/`. In git only when the user says so.
+- Measured (Deck, whole island): a stroke 1 to 23 ms, 60 pictures a second while drawing, saved in 0.12 s, open in 3 to 6 s.
+- Checks: `LANDSTALKER_REMAKE_DATA=DIR godot --headless --path remake/godot -s ../tools/check_worlds.gd` (undo / redo of random steps, file); `LANDSTALKER_GODOT_WORLD` + `LANDSTALKER_GODOT_WORLDPLAN` (steps, `pad:n:ms` and `stick:x:y:ms` = real presses). Cut off as every test.
+- NOT there yet: people with talk, enemies, chests, switches, doors into houses and dungeons, a caves kit, lakes and rivers higher than the sea, mouse, starting a world without the editor, sharing from the menu.

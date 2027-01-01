@@ -7,7 +7,7 @@ extends SceneTree
 func _init():
 	var bad := 0
 	var n := 0
-	for d in ["res://", "res://areas/"]:
+	for d in ["res://", "res://areas/", "res://worlds/"]:
 		for f in DirAccess.get_files_at(d):
 			if not f.ends_with(".gd") and not f.ends_with(".tscn"): continue
 			n += 1

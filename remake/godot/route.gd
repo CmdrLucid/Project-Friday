@@ -1063,8 +1063,9 @@ func _sea_to_horizon(z: float) -> void:      # one water plane, the shader of th
 		break
 	from.queue_free()
 
+func _land(): return Landscape.of(number, assets_base)      # worlds/world_play.gd: an own world
 func _build_training() -> Array:
-	scape = Landscape.of(number, assets_base)
+	scape = _land()
 	Slime.sunny = true
 	cells = _book(number).cells.duplicate()
 	var broken := number == 425 and not _flag("0.0")

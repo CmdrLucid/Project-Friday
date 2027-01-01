@@ -1,0 +1,692 @@
+extends CanvasLayer
+# THE EDITOR OF OWN WORLDS, laid out and handled as the room editor of the classic game (user 2027-01-01: "Orientiere dich am Room Editor vom Classic-Modus"; landstalker/docs/ROOM_EDITOR_PLAN.md): a large picture of the land,
+# on the right one line with the category and its cards, below what the buttons do.  A sets, X erases, Y changes the tool (held = the wheel), L1 / R1 = height, Select = all cards, Start = test.
+# Made for large areas: brushes up to 80 cells, rectangles, filling, forests sown with the brush, the lens goes far back, R3 = map of the whole world.
+# B takes back, B held does again (as in the Build Mode).  What can be done with the land: world.gd; its picture: world_land.gd; here only buttons, windows and the cursor.
+const World := preload("res://worlds/world.gd")
+const Pad := preload("res://pad.gd")
+const Look := preload("res://look.gd")
+const TOOLS := ["Pen", "Rectangle", "Fill", "Eraser", "Picker"]
+enum {PEN, RECT, FILL, ERASER, PICKER}
+const GROUPS := [["Terrain", "Heights"], ["Terrain", "Grounds"], ["Terrain", "Ways"], ["Nature", "Trees & plants"], ["Nature", "Flowers"], ["Nature", "Rocks"], ["Built", "Houses"], ["Built", "Large buildings"], ["Built", "Walls & gates"], ["Built", "Bridges & piers"], ["Built", "Objects"]]
+const HEIGHTS := ["Level", "Step up", "Step down", "Hill", "Dip", "Smooth", "Flatten", "Make steps", "Water"]
+const HELP := {"Level": "Lays the chosen height (L1 / R1)", "Step up": "One step higher", "Step down": "One step lower", "Hill": "Soft hill, hold to let it grow", "Dip": "Soft hollow, hold to let it sink", "Smooth": "Takes the edges off",
+	"Flatten": "Draws all towards the chosen height", "Make steps": "Soft land becomes steps to jump on", "Water": "Open sea", "Grass": "On water: new land at the chosen height", "Path": "On water: new land at the chosen height", "Sand": "On water: new land at the chosen height",
+	"Rock": "On water: new land at the chosen height", "Paving": "On water: new land at the chosen height", "Shut": "Nobody can walk here", "Open": "Can be walked on, whatever stands there", "As it is": "Steps, things and water decide"}
+const WAYS := ["Shut", "Open", "As it is"]
+const SLOW := ["Hill", "Dip", "Smooth", "Flatten"]      # go on as long as the button is held
+const BACK := Color("1b1e2a")
+const PANEL := Color("272b3d")
+const CARD := Color("323750")
+const GOLD := Color("f2c84b")
+const TXT := Color("e8eaf2")
+const DIM := Color("9aa0b8")
+const WIDTH := 316.0                   # of the column on the right
+const ROW := 46.0                      # of the lines above and below
+
+var g: Node                            # world_play.gd
+var w: World
+var land                               # world_land.gd
+var things := {}                       # worlds/things.json
+var at := Vector2.ZERO                 # the cursor, units
+var cell := Vector2i.ZERO
+var tool := PEN
+var group := 1
+var pick := {}                         # group -> its chosen card
+var step := 1                          # the chosen height, steps over the sea
+var wide := 3.0                        # the brush, cells across
+var turn := 0.0                        # of the thing in hand
+var large := 1.0                       # its size
+var zoom := 1.6
+var z := 16.0
+var t := 0.0
+var say := ""
+var say_t := 0.0
+var face: Control
+var mark: MeshInstance3D
+var ghost: Node3D                      # the thing in hand
+var ghost_of := ""
+var windows = null                     # world_windows.gd: menu, list of worlds, settings, map
+var in_cards := false                  # Select: the d-pad goes over the cards
+var by_keys := false
+var mode := ""                         # a stroke that is being made: "set" or "erase"
+var done_cells := {}                   # cells this stroke has changed already
+var beat := 0.0
+var corner = null                      # Rectangle: its first corner
+var wheel := -1                        # the tool under the stick, -1 = the wheel is shut
+var y_t := -1.0
+var b_t := -1.0
+var b_again := 0.0
+var stick_was := Vector2.ZERO
+var step_t := 0.0
+var send_t := 0.0
+var fast := 1.0
+var dice := RandomNumberGenerator.new()
+var took := 0.0
+var filled := 0                        # cells of the last filling
+var haze: Environment = null
+
+func _ready() -> void:
+	layer = 21
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	w = g.own
+	land = g.scape
+	things = land.list()
+	windows = load("res://worlds/world_windows.gd").new()
+	windows.e = self
+	at = Vector2(g.pos.x, g.pos.y)
+	cell = World.cell_of(at.x, at.y)
+	z = maxf(0.0, w.level(cell))
+	step = maxi(1, roundi(z / 16.0))
+	mark = preload("res://build_mode.gd")._sheet_for(g.world)
+	face = Control.new()
+	face.set_anchors_preset(Control.PRESET_FULL_RECT)
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	face.draw.connect(_paint)
+	add_child(face)
+	g.hud.visible = false
+	if "note" in g and g.note != null: g.note.text = ""
+	g.hero.visible = false                 # the green ring shows where he begins
+	for we in g.find_children("*", "WorldEnvironment", true, false):      # from far away everything lay in the haze
+		if we.environment.fog_enabled: haze = we.environment
+	if haze != null: haze.fog_enabled = false
+	get_tree().paused = true
+	Look.sound(get_tree(), "menu_open")
+	_show_mark()
+	_take_pictures()
+
+# ---- what is chosen -----------------------------------------------------------------------------------------------------------------------------------------------------------
+func cards() -> Array:                 # names of the cards of the category
+	match GROUPS[group][1]:
+		"Heights": return HEIGHTS
+		"Grounds": return World.KINDS
+		"Ways": return WAYS
+	return things[GROUPS[group][1]].map(func(q): return q[0])
+func card() -> String: return cards()[mini(pick.get(group, 0), cards().size() - 1)]
+func file() -> String: return things[GROUPS[group][1]][mini(pick.get(group, 0), cards().size() - 1)][1] if group > 2 else ""
+func sown() -> bool: return file() in things.scatter and (wide > 1.5 or tool in [RECT, FILL])
+func height() -> float: return step * World.CELL if step > 0 else World.BOTTOM
+func choose(to_group: int, to_card: int) -> void:
+	group = posmod(to_group, GROUPS.size())
+	pick[group] = clampi(to_card, 0, cards().size() - 1)
+	corner = null
+	_in_hand()
+	_take_pictures()
+	_show_mark()
+func _in_hand() -> void:               # the thing hangs at the cursor
+	var f := file() if not sown() and tool in [PEN] else ""
+	if f == ghost_of: return
+	if ghost != null: ghost.queue_free()
+	ghost = null
+	ghost_of = f
+	if f == "": return
+	ghost = g._model(g.assets_base, {"file": f})
+	if ghost == null: return tell("This model is missing")
+	g.world.add_child(ghost)
+func tell(s: String) -> void:
+	say = s
+	say_t = 2.4
+
+# ---- setting and erasing ------------------------------------------------------------------------------------------------------------------------------------------------------
+func _where() -> Dictionary:
+	match tool:
+		RECT: return w.box(corner if corner != null else cell, cell)
+		FILL:
+			var all := w.same(cell, group != 0)
+			filled = all.size()
+			return all
+	return w.brush(at, wide)
+func _lay(where: Dictionary) -> void:
+	var c := card()
+	match group:
+		0: pass
+		1: w.paint(where, World.KINDS.find(c), step)
+		2: w.way(where, [World.SHUT, World.OPEN, 0][WAYS.find(c)])
+		_: _place(where)
+	match c:
+		"Level": w.lay(where, step)
+		"Water": w.lay(where, 0)
+		"Step up", "Step down":            # a cell once a stroke
+			var new := {}
+			for q in where: if not done_cells.has(q): new[q] = 1.0
+			done_cells.merge(new)
+			w.raise(new, 1 if c == "Step up" else -1)
+		"Hill": w.heave(where, 3.0 if tool == PEN else 16.0)
+		"Dip": w.heave(where, -3.0 if tool == PEN else -16.0)
+		"Smooth": w.smooth(where)
+		"Flatten": w.flatten(where, height())
+		"Make steps": w.steps(where)
+func _place(where: Dictionary) -> void:
+	var f := file()
+	if sown():                             # a wood, a meadow of flowers: loose rows, never two in one cell
+		var apart := 2
+		for c in where:
+			if done_cells.has(c) or w.wet(c) and not f.contains("Reeds"): continue
+			done_cells[c] = true
+			if posmod(c.x + (c.y / apart % 2), apart) != 0 or c.y % apart != 0 or dice.randf() < 0.22: continue
+			if not w.near(Vector2(c) * 16.0 + Vector2(8, 8), 15.0).is_empty(): continue
+			w.put(f, c.x * 16.0 + 8.0 + dice.randf_range(-2, 2), c.y * 16.0 + 8.0 + dice.randf_range(-2, 2), 0.0, dice.randf_range(0, 360), dice.randf_range(0.88, 1.22))
+		return
+	if done_cells.has(cell): return
+	done_cells[cell] = true
+	if not w.inside(cell): return tell("The world ends here")
+	var p := spot()
+	if high_up(f): return w.put(f, p.x, p.y, height_of(f), turn, large, true)
+	if w.wet(cell) and not ["Reeds", "Stumps", "Dead_", "Boulder", "Bollard"].any(func(v): return f.contains(v)): return tell("Not into the water")
+	w.put(f, p.x, p.y, 0.0, turn, large)
+func high_up(f: String) -> bool: return things.deck.has(f) or f in things.afloat      # stands at the chosen height, whatever is below
+func height_of(f: String) -> float: return maxf(0.0, step * World.CELL) - float(things.deck.get(f, 0)) + (1.5 if f.contains("Log_") else 0.0)      # 1.5: as the log bridges of the island lie
+func spot() -> Vector2:                # bridges and steps: their edges on the lines of the cells, everything else in the middle of one
+	var f := file()
+	if not (things.deck.has(f) or things.step.has(f)): return Vector2(cell) * 16.0 + Vector2(8, 8)
+	var b: AABB = land.tell.box_of(f)
+	var long := Vector2i(roundi(b.size.x / 16.0), roundi(b.size.z / 16.0))
+	if int(turn) % 180 != 0: long = Vector2i(long.y, long.x)
+	return Vector2(cell) * 16.0 + Vector2(0 if long.x % 2 == 0 else 8, 0 if long.y % 2 == 0 else 8)
+func _erase(where: Dictionary) -> void:
+	match group:
+		0: w.lay(where, 0)
+		1: w.paint(where.keys().filter(func(c): return not w.wet(c)).reduce(func(d, c): d[c] = 1.0; return d, {}), 0, 1)
+		2: w.way(where, 0)
+		_:
+			for q in w.within(where): w.take(q)
+			if wide < 1.5 and tool != RECT:      # a large thing: it is enough to be on it
+				for q in w.near(at, 260.0): if land.tell.over({"file": q[0], "x": q[1], "y": q[2], "turn": q[4], "size": q[5]}, at): w.take(q)
+func _work() -> void:                  # one beat of a stroke
+	var t0 := Time.get_ticks_usec()
+	w.begin()
+	if mode == "erase": _erase(_where())
+	else: _lay(_where())
+	land.refresh()
+	took = (Time.get_ticks_usec() - t0) / 1000.0
+	_show_mark()
+func press_set(what: String) -> void:
+	if tool == PICKER and what == "set": return _picked()
+	if mode != "": return
+	if tool == ERASER: what = "erase"
+	if tool == RECT:
+		if corner == null:
+			corner = cell
+			Look.sound(get_tree(), "move")
+			return _show_mark()
+	mode = what
+	done_cells = {}
+	beat = 0.30
+	_work()
+	if tool in [RECT, FILL]: _finish()
+	if tool == FILL and filled >= World.MOST: tell("Very large: press again to go on")
+func _finish() -> void:
+	mode = ""
+	corner = null
+	if w.end(): Look.sound(get_tree(), "select")
+	_show_mark()
+func _picked() -> void:                # the pipette: height, ground or thing
+	if group > 2:
+		var l := w.near(at, 40.0).filter(func(q): return Vector2(q[1], q[2]).distance_to(at) < 12.0 or land.tell.over({"file": q[0], "x": q[1], "y": q[2], "turn": q[4], "size": q[5]}, at))
+		if l.is_empty(): return tell("Nothing stands here")
+		for k in range(3, GROUPS.size()):
+			for i in things[GROUPS[k][1]].size():
+				if things[GROUPS[k][1]][i][1] != l[0][0]: continue
+				turn = l[0][4]
+				large = l[0][5]
+				wide = 1.0
+				tool = PEN
+				return choose(k, i)
+		return
+	step = maxi(0, roundi(w.level(cell) / 16.0))
+	if group == 1: pick[1] = w.ground(cell)
+	tool = PEN
+	tell("Height %d, %s" % [step, "water" if w.wet(cell) else World.KINDS[w.ground(cell)]])
+	Look.sound(get_tree(), "select")
+	_show_mark()
+func back(again: bool) -> void:
+	if corner != null: corner = null
+	elif w.redo() if again else w.undo():
+		land.refresh()
+		tell("Done again" if again else "Taken back")
+		Look.sound(get_tree(), "move")
+	else: tell("Nothing to do again" if again else "Nothing to take back")
+	_show_mark()
+
+# ---- hands ----------------------------------------------------------------------------------------------------------------------------------------------------------------
+var pulled := [false, false]
+func _input(ev: InputEvent) -> void:
+	var k := ""
+	if ev is InputEventKey or ev is InputEventJoypadButton: by_keys = ev is InputEventKey
+	if windows.typing and ev is InputEventKey and ev.pressed:
+		get_viewport().set_input_as_handled()
+		return windows.letter(ev)
+	if ev is InputEventJoypadButton and Pad.mine(ev) and ev.pressed:
+		k = {JOY_BUTTON_A: "a", JOY_BUTTON_B: "b", JOY_BUTTON_X: "x", JOY_BUTTON_Y: "y", JOY_BUTTON_LEFT_SHOULDER: "l", JOY_BUTTON_RIGHT_SHOULDER: "r", JOY_BUTTON_BACK: "select", JOY_BUTTON_START: "start", JOY_BUTTON_LEFT_STICK: "l3", JOY_BUTTON_RIGHT_STICK: "r3"}.get(ev.button_index, "")
+	elif ev is InputEventJoypadMotion and Pad.mine(ev) and ev.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:
+		var side: int = 0 if ev.axis == JOY_AXIS_TRIGGER_LEFT else 1
+		if ev.axis_value > 0.6 and not pulled[side]: k = ["l2", "r2"][side]
+		if ev.axis_value > 0.6 or ev.axis_value < 0.3: pulled[side] = ev.axis_value > 0.6
+	elif ev is InputEventKey and ev.pressed and not ev.echo:
+		k = {KEY_ENTER: "a", KEY_SPACE: "a", KEY_X: "x", KEY_DELETE: "x", KEY_TAB: "y", KEY_Z: "b", KEY_BACKSPACE: "b", KEY_Y: "redo", KEY_Q: "l", KEY_E: "r", KEY_1: "l2", KEY_2: "r2", KEY_C: "select", KEY_F5: "start", KEY_ESCAPE: "l3", KEY_M: "r3"}.get(ev.keycode, "")
+	get_viewport().set_input_as_handled()
+	press(k)
+func down(b: int, k: int) -> bool: return Pad.pressed(b) or not windows.typing and Input.is_key_pressed(k)
+func press(k: String) -> void:
+	if k == "" or is_queued_for_deletion(): return
+	if windows.what != "": return windows.press(k)
+	if in_cards: return _press_cards(k)
+	match k:
+		"a": press_set("set")
+		"x": press_set("erase")
+		"y": y_t = 0.0
+		"b":
+			b_t = 0.0
+			b_again = 0.0
+		"redo": back(true)
+		"l", "r":
+			step = clampi(step + (1 if k == "r" else -1), 0, World.TOP)
+			Look.sound(get_tree(), "move")
+		"l2", "r2":
+			if group > 2 and not file() in things.scatter: turn = fposmod(turn + (45.0 if k == "l2" else -45.0), 360.0)
+			else: wide = clampf(wide + (1.0 if wide < 12 else 4.0 if wide < 40 else 10.0) * (1.0 if k == "r2" else -1.0), 1.0, 80.0)
+			_in_hand()
+			_show_mark()
+		"select":
+			in_cards = true
+			step_t = 0.3
+			Look.sound(get_tree(), "menu_open")
+		"start": test()
+		"l3": windows.open("menu")
+		"r3": windows.open("map")
+func _press_cards(k: String) -> void:
+	match k:
+		"a", "b", "select":
+			in_cards = false
+			Look.sound(get_tree(), "select")
+		"l", "l2", "r", "r2":
+			choose(group + (1 if k in ["r", "r2"] else -1), pick.get(posmod(group + (1 if k in ["r", "r2"] else -1), GROUPS.size()), 0))
+			Look.sound(get_tree(), "move")
+		"start": test()
+		"l3": windows.open("menu")
+func _card_step(d: Vector2) -> void:
+	var l := cards().size()
+	var per := _per_row()
+	var i: int = pick.get(group, 0) + int(d.x) + int(d.y) * per
+	if i < 0: return choose(group - 1, 999)
+	if i >= l:
+		if int(d.y) != 1 or pick.get(group, 0) / per >= (l - 1) / per: return choose(group + 1, 0)
+		i = l - 1
+	choose(group, i)
+	Look.sound(get_tree(), "move")
+func dir() -> Vector2:
+	if down(JOY_BUTTON_DPAD_UP, KEY_UP): return Vector2(0, -1)
+	if down(JOY_BUTTON_DPAD_DOWN, KEY_DOWN): return Vector2(0, 1)
+	if down(JOY_BUTTON_DPAD_RIGHT, KEY_RIGHT): return Vector2(1, 0)
+	if down(JOY_BUTTON_DPAD_LEFT, KEY_LEFT): return Vector2(-1, 0)
+	if windows.what == "" and not in_cards and wheel < 0: return Vector2.ZERO
+	var s := Vector2(Pad.axis(JOY_AXIS_LEFT_X), Pad.axis(JOY_AXIS_LEFT_Y))
+	if s.length() < 0.5: return Vector2.ZERO
+	return Vector2(signf(s.x), 0) if absf(s.x) > absf(s.y) else Vector2(0, signf(s.y))
+func again(d: Vector2, dt: float, every: float) -> bool:
+	var go := d != Vector2.ZERO and (d != stick_was or step_t <= 0.0)
+	if d == Vector2.ZERO: step_t = 0.0
+	elif go: step_t = 0.28 if d != stick_was else every
+	step_t -= dt
+	stick_was = d
+	return go
+
+func _process(dt: float) -> void:
+	t += dt
+	say_t = maxf(0.0, say_t - dt)
+	if windows.what != "": windows.tick(dt)
+	elif in_cards:
+		var d := dir()
+		if again(d, dt, 0.10): _card_step(d)
+	else: _hands(dt)
+	send_t += dt
+	if send_t > 0.12 or mode == "":
+		land.send()
+		send_t = 0.0
+	z = lerpf(z, maxf(0.0, w.level(cell)), clampf(dt * 6.0, 0.0, 1.0))
+	_look()
+	if ghost != null:
+		ghost.visible = windows.what == ""
+		var p := spot()
+		ghost.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(turn)).scaled(Vector3.ONE * large), g._at(p.x, p.y, (height_of(ghost_of) if high_up(ghost_of) else maxf(0.0, land.under(p.x, p.y))) + 2.0 + 1.2 * sin(t * 5.0)))
+	face.queue_redraw()
+	_follow_plan()
+func _hands(dt: float) -> void:
+	if y_t >= 0.0:                         # Y: a tap = the next tool, held = the wheel
+		y_t += dt
+		var held := down(JOY_BUTTON_Y, KEY_TAB)
+		if y_t > 0.25 and held and wheel < 0: wheel = tool
+		if wheel >= 0:
+			var s := Vector2(Pad.axis(JOY_AXIS_LEFT_X), Pad.axis(JOY_AXIS_LEFT_Y))
+			if s.length() < 0.5: s = dir()
+			if s.length() > 0.5:
+				var best := -2.0
+				for i in TOOLS.size():
+					var fit := s.normalized().dot(Vector2.from_angle(-PI / 2 + i * TAU / TOOLS.size()))
+					if fit > best:
+						best = fit
+						wheel = i
+		if not held:
+			tool = wheel if wheel >= 0 else (tool + 1) % TOOLS.size()
+			wheel = -1
+			y_t = -1.0
+			corner = null
+			Look.sound(get_tree(), "move")
+			_in_hand()
+			_show_mark()
+		return
+	if b_t >= 0.0:
+		b_t += dt
+		if not (down(JOY_BUTTON_B, KEY_Z) or Input.is_key_pressed(KEY_BACKSPACE)):
+			if b_again == 0.0: back(false)
+			b_t = -1.0
+		elif b_t > 0.45 and b_t > b_again:
+			b_again = b_t + 0.40
+			back(true)
+	# the cursor: the stick runs, faster the farther the lens is back and the longer it is held; the d-pad goes cell by cell
+	var s := Vector2(Pad.axis(JOY_AXIS_LEFT_X), Pad.axis(JOY_AXIS_LEFT_Y)) + Vector2(int(Input.is_key_pressed(KEY_D)) - int(Input.is_key_pressed(KEY_A)), int(Input.is_key_pressed(KEY_S)) - int(Input.is_key_pressed(KEY_W)))
+	var a := deg_to_rad(g.yaw)
+	var was := cell
+	fast = minf(2.2, fast + dt * 0.9) if s.length() > 0.9 else 1.0
+	if s.length() > 0.2: go(at + (Vector2(cos(a), -sin(a)) * s.x - Vector2(-sin(a), -cos(a)) * s.y).limit_length(1.0) * 110.0 * zoom * fast * dt)
+	var d := dir()
+	if again(d, dt, 0.07):
+		var v := Vector2(cos(a), -sin(a)) * (d.x - d.y) - Vector2(-sin(a), -cos(a)) * (d.x + d.y)
+		go((Vector2(cell) + Vector2(0.5, 0.5) + (Vector2(signf(v.x), 0) if absf(v.x) > absf(v.y) else Vector2(0, signf(v.y)))) * 16.0)
+	var rx := Pad.axis(JOY_AXIS_RIGHT_X)
+	var ry := Pad.axis(JOY_AXIS_RIGHT_Y) + 0.8 * (int(Input.is_key_pressed(KEY_MINUS)) - int(Input.is_key_pressed(KEY_PLUS)))
+	if absf(rx) > 0.2: g.yaw -= rx * 110.0 * dt
+	if absf(ry) > 0.2: zoom = clampf(zoom * (1.0 + ry * 1.6 * dt), 0.7, 14.0)
+	if mode == "": return
+	if not (down(JOY_BUTTON_A, KEY_ENTER) or Input.is_key_pressed(KEY_SPACE) if mode == "set" and tool != ERASER else down(JOY_BUTTON_A, KEY_ENTER) or down(JOY_BUTTON_X, KEY_X) or Input.is_key_pressed(KEY_DELETE)): return _finish()
+	beat -= dt
+	if cell != was and not (group == 0 and mode == "set" and card() in SLOW) or beat <= 0.0 and group == 0 and mode == "set" and card() in SLOW:
+		beat = 0.07
+		_work()
+func go(to: Vector2) -> void:
+	at = to.clamp(Vector2(40, 40), Vector2(w.size) * 16.0 - Vector2(40, 40))
+	var c := World.cell_of(at.x, at.y)
+	if c == cell: return
+	cell = c
+	_show_mark()
+
+func test() -> void:                   # as START in the classic editor: what was made is kept and Nigel goes
+	var to := cell
+	for far in 40:                         # the nearest place he can stand
+		for c in w.box(cell - Vector2i(far, far), cell + Vector2i(far, far)):
+			if maxi(absi(c.x - cell.x), absi(c.y - cell.y)) == far and not land.walk_at(c)[1]:
+				to = c
+				far = 99
+				break
+		if far == 99: break
+	if land.walk_at(to)[1]: return tell("Nobody can stand here")
+	if not w.saved and not w.write(): tell("Could not be saved")
+	g.set_down(Vector2(to) * 16.0 + Vector2(8, 8))
+	close()
+func close() -> void:
+	land.send()
+	mark.queue_free()
+	if ghost != null: ghost.queue_free()
+	if studio != null: studio.queue_free()
+	g.hud.visible = true
+	g.hero.visible = true
+	if haze != null: haze.fog_enabled = true
+	for k in ["jump_held", "act_held", "x_held", "dodge_held"]: if k in g: g.set(k, true)
+	get_tree().paused = false
+	g._update_camera()
+	g.editor = null
+	queue_free()
+
+# ---- the lens and the cursor ----------------------------------------------------------------------------------------------------------------------------------------------------
+func _look() -> void:                  # as in the classic game, over the cursor, which stands in the middle of the free part of the picture
+	var cam: Camera3D = g.cam
+	var b := Basis.from_euler(Vector3(deg_to_rad(g.OLD_PITCH), deg_to_rad(g.yaw), 0))
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.size = g.OLD_HIGH * zoom
+	g.target = Vector3(at.x - g.ORIGIN.x, z + g.FLOOR, at.y - g.ORIGIN.y) / g.CELL
+	var high := maxf(1.0, face.size.y)
+	cam.transform = Transform3D(b, g.target + b * Vector3(WIDTH / 2.0 / high * cam.size, 0, g.OLD_BACK + 9.0 * maxf(0.0, zoom - 1.0)))
+	cam.far = maxf(cam.far, 60.0 + 40.0 * zoom)
+	if g.dof: g.dof.dof_blur_far_enabled = false
+	land.follow(Vector3(at.x, at.y, z), Vector3(cam.position.x * 16.0 + g.ORIGIN.x, cam.position.z * 16.0 + g.ORIGIN.y, cam.position.y * 16.0 - g.FLOOR))
+
+func _quad(s: SurfaceTool, p: Array, col: Color) -> void:
+	for k in [0, 1, 2, 0, 2, 3]:
+		s.set_color(col)
+		s.add_vertex(p[k])
+func _show_mark() -> void:
+	var s := SurfaceTool.new()
+	s.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var col := Color(1.0, 0.35, 0.30) if tool == ERASER or mode == "erase" else Color(1.0, 0.86, 0.30)
+	var line := 0.9 + 0.55 * zoom
+	var edge := func(c: Vector2i, d: Vector2i, thick: float, colour: Color, up: float) -> void:
+		var h: float = maxf(w.level(c), World.SEA) + up
+		var p := Vector2(c) * 16.0
+		var r := Rect2(p, Vector2(16, thick)) if d.y < 0 else Rect2(p + Vector2(0, 16 - thick), Vector2(16, thick)) if d.y > 0 else Rect2(p, Vector2(thick, 16)) if d.x < 0 else Rect2(p + Vector2(16 - thick, 0), Vector2(thick, 16))
+		_quad(s, [g._at(r.position.x, r.position.y, h), g._at(r.end.x, r.position.y, h), g._at(r.end.x, r.end.y, h), g._at(r.position.x, r.end.y, h)], colour)
+	var area := {} if tool in [FILL, PICKER] or group > 2 and ghost != null and tool == PEN else _where()
+	for c in area:
+		for d in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
+			if not area.has(c + d):
+				edge.call(c, d, line * 1.7, Color(0.10, 0.06, 0.20, 0.9), 1.2)
+				edge.call(c, d, line, col, 1.4)
+	if group == 2:                         # what is shut lies in red, round the cursor
+		for y in range(-18, 19):
+			for x in range(-18, 19):
+				var c := cell + Vector2i(x, y)
+				if not w.has(c) or w.wet(c) or not land.walk_at(c)[1]: continue
+				var p := Vector2(c) * 16.0 + Vector2(1, 1)
+				var h := w.level(c) + 1.0
+				_quad(s, [g._at(p.x, p.y, h), g._at(p.x + 14, p.y, h), g._at(p.x + 14, p.y + 14, h), g._at(p.x, p.y + 14, h)], Color(0.95, 0.12, 0.10, 0.36))
+	var home := World.cell_of(w.start.x, w.start.y)
+	for d in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]: edge.call(home, d, line * 1.6, Color(0.25, 0.95, 0.40), 1.3)
+	for d in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
+		edge.call(cell, d, line * 1.5, Color(0.10, 0.06, 0.20, 0.95), 1.5)
+		edge.call(cell, d, line * 0.8, Color.WHITE, 1.6)
+	mark.mesh = s.commit()
+
+# ---- pictures of the things, one after the other ---------------------------------------------------------------------------------------------------------------------------------
+static var pics := {}
+var studio: SubViewport = null
+var at_work := false
+func _take_pictures() -> void:
+	if group < 3 or at_work: return
+	at_work = true
+	if studio == null:
+		studio = preload("res://build_mode.gd")._studio_for(self)
+	while true:
+		var f := ""
+		for q in things[GROUPS[group][1]] if group > 2 else []:
+			if not pics.has(q[1]):
+				f = q[1]
+				break
+		if f == "": break
+		pics[f] = null
+		var m: Node3D = g._model(g.assets_base, {"file": f})
+		if m != null:
+			var pic = await preload("res://build_mode.gd")._portrait(studio, m)
+			if not is_inside_tree(): return
+			pics[f] = pic
+			m.queue_free()
+		await get_tree().process_frame
+		if not is_inside_tree(): return
+	at_work = false
+
+# ---- the picture -----------------------------------------------------------------------------------------------------------------------------------------------------------------
+var font: Font = ThemeDB.fallback_font
+func long_(s: String, px: int) -> float: return font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+func text(p: Vector2, s: String, px := 17, col := TXT, most := -1.0) -> void: face.draw_string(font, p, s, HORIZONTAL_ALIGNMENT_LEFT, most, px, col)
+func plate(r: Rect2, col: Color, rim := Color(0, 0, 0, 0), round_ := 8, thick := 2) -> void:
+	var b := StyleBoxFlat.new()
+	b.bg_color = col
+	b.border_color = rim
+	b.set_border_width_all(thick if rim.a > 0.0 else 0)
+	b.set_corner_radius_all(round_)
+	b.anti_aliasing = true
+	face.draw_style_box(b, r)
+func key(p: Vector2, s: String, gold := false) -> float:      # a button, its width
+	var wd := maxf(24.0, long_(s, 14) + 14.0)
+	plate(Rect2(p.x, p.y - 12, wd, 24), BACK, GOLD if gold else DIM, 6, 1)
+	text(Vector2(p.x + (wd - long_(s, 14)) / 2.0, p.y + 5), s, 14, GOLD if gold else TXT)
+	return wd
+func keys(l: Array, r: Rect2) -> void:      # [button, key, what]; from the left, closer together when there are many
+	var gap := 18.0
+	var all := 999999.0
+	while gap > 5.0:
+		all = 0.0
+		for q in l: all += maxf(24.0, long_(q[1] if by_keys else q[0], 14) + 14.0) + 6.0 + long_(q[2], 15) + gap
+		if all < r.size.x: break
+		gap -= 1.0
+	var x := r.position.x
+	for q in l:
+		x += key(Vector2(x, r.position.y + r.size.y / 2.0), q[1] if by_keys else q[0]) + 6.0
+		text(Vector2(x, r.position.y + r.size.y / 2.0 + 5), q[2], 15)
+		x += long_(q[2], 15) + gap
+func _per_row() -> int: return 3 if group > 2 else 2
+func _paint() -> void:
+	var size := face.size
+	# above: the world, what stands at the cursor
+	plate(Rect2(0, 0, size.x, ROW), BACK, Color(0, 0, 0, 0), 0)
+	text(Vector2(16, 29), w.name + ("" if w.saved else " *"), 19, GOLD)
+	var x := 32.0 + long_(w.name + " *", 19)
+	var h := w.level(cell) / 16.0
+	text(Vector2(x, 29), "%d, %d     %s     %s" % [cell.x, cell.y, "Water" if w.wet(cell) else World.KINDS[w.ground(cell)], "" if w.wet(cell) else "height " + String.num(h, 1).trim_suffix(".0")], 16, DIM)
+	x = size.x - 16.0 - long_("Test", 17)
+	text(Vector2(x, 29), "Test", 17, GOLD)
+	var ks := "F5" if by_keys else "Start"
+	x -= maxf(24.0, long_(ks, 14) + 14.0) + 8.0
+	key(Vector2(x, 23), ks, true)
+	for q in [["Redo", not w.back_.is_empty()], ["Undo", not w.log_.is_empty()]]:
+		x -= long_(q[0], 16) + 22.0
+		text(Vector2(x, 29), q[0], 16, TXT if q[1] else Color(DIM, 0.4))
+	# right: category and cards
+	var r := Rect2(size.x - WIDTH, ROW, WIDTH, size.y - ROW * 2.0)
+	plate(r, PANEL, Color(0, 0, 0, 0), 0)
+	plate(Rect2(r.position + Vector2(12, 12), Vector2(WIDTH - 24, 50)), CARD, GOLD if in_cards else Color(0, 0, 0, 0))
+	face.draw_rect(Rect2(r.position + Vector2(12, 18), Vector2(4, 38)), GOLD)
+	text(r.position + Vector2(28, 31), GROUPS[group][0], 13, DIM)
+	text(r.position + Vector2(28, 52), GROUPS[group][1], 19)
+	for q in [[WIDTH - 72, "L1" if not by_keys else "Q"], [WIDTH - 44, "R1" if not by_keys else "E"]] if in_cards else []: text(r.position + Vector2(q[0], 43), q[1], 14, GOLD)
+	var l := cards()
+	var per := _per_row()
+	var tall := 92.0 if group > 2 else 54.0
+	var wd := (WIDTH - 24.0 - 8.0 * (per - 1)) / per
+	var seen := int((r.size.y - 76.0 - 150.0) / (tall + 8.0))
+	var mine: int = pick.get(group, 0)
+	var top := clampi(mine / per - seen + 2, 0, maxi(0, (l.size() - 1) / per + 1 - seen))
+	for i in range(top * per, mini(l.size(), (top + seen) * per)):
+		var c := Rect2(r.position + Vector2(12 + (i % per) * (wd + 8.0), 74 + (i / per - top) * (tall + 8.0)), Vector2(wd, tall))
+		plate(c, CARD if i != mine else Color("454c70"), GOLD if i == mine else Color(0, 0, 0, 0))
+		if group > 2:
+			var pic = pics.get(things[GROUPS[group][1]][i][1])
+			if pic != null: face.draw_texture_rect(pic, Rect2(c.position + Vector2(wd / 2.0 - 44, 3), Vector2(88, 69)), false)
+			text(c.position + Vector2(5, tall - 6), l[i], 12, TXT, wd - 8)
+		else:
+			if group == 1: plate(Rect2(c.position + Vector2(8, 11), Vector2(32, 32)), [Color("4c9a3c"), Color("bd8350"), Color("e6d596"), Color("8b7861"), Color("a3a3a8")][i], Color(0, 0, 0, 0.4), 6, 1)
+			elif group == 0: _sign(c.position + Vector2(24, 27), l[i])
+			else: plate(Rect2(c.position + Vector2(8, 11), Vector2(32, 32)), [Color("c23a33"), Color("4c9a3c"), Color("6f7690")][i], Color(0, 0, 0, 0.4), 6, 1)
+			text(c.position + Vector2(48, 33), l[i], 15)
+	# below the cards: height, brush and tool, always in the same place
+	var y := r.end.y - 140.0
+	face.draw_line(Vector2(r.position.x + 12, y), Vector2(r.end.x - 12, y), CARD, 2.0)
+	var round_: bool = group < 3 or file() in things.scatter
+	for q in [["Height", "Water" if step == 0 else str(step), "L1 R1", "Q E"], ["Brush", "1 cell" if wide < 1.5 else "%d cells" % int(wide), "L2 R2", "1 2"] if round_ else ["Turn", "%d°" % int(turn), "L2 R2", "1 2"], ["Tool", TOOLS[tool], "Y", "Tab"]]:
+		y += 32.0
+		text(Vector2(r.position.x + 16, y - 6), q[0], 16, DIM)
+		text(Vector2(r.position.x + 90, y - 6), q[1], 17)
+		var kk: String = q[3] if by_keys else q[2]
+		key(Vector2(r.end.x - 16 - maxf(24.0, long_(kk, 14) + 14.0), y - 12), kk)
+	text(Vector2(r.position.x + 16, r.end.y - 14), HELP.get(card(), "Hold A: sown wherever the brush goes" if sown() else "Stands at the chosen height (L1 / R1)" if group > 2 and high_up(file()) else ""), 13, DIM, WIDTH - 28)
+	# below: the buttons
+	plate(Rect2(0, size.y - ROW, size.x, ROW), BACK, Color(0, 0, 0, 0), 0)
+	var b := [["A", "Enter", "Set" if tool != RECT else "First corner" if corner == null else "Second corner"], ["X", "X", "Erase"], ["Y", "Tab", "Tool, hold: wheel"], ["B", "Z", "Undo, hold: redo"], ["Select", "C", "Cards"], ["R3", "M", "Map"], ["L3", "Esc", "Menu"]]
+	if tool == PICKER: b[0][2] = "Take"
+	if in_cards: b = [["D-pad", "Arrows", "Choose"], ["L1 R1", "Q E", "Category"], ["A", "Enter", "Take"]]
+	if windows.what != "": b = windows.keys()
+	keys(b, Rect2(16, size.y - ROW, size.x - 32, ROW))
+	if wheel >= 0: _paint_wheel(Vector2((size.x - WIDTH) / 2.0, size.y / 2.0))
+	if say_t > 0.0 and say != "":
+		var ws := long_(say, 18) + 40.0
+		plate(Rect2((size.x - WIDTH - ws) / 2.0, size.y - ROW - 62.0, ws, 42.0), BACK, GOLD, 10, 1)
+		text(Vector2((size.x - WIDTH - ws) / 2.0 + 20.0, size.y - ROW - 35.0), say, 18)
+	if windows.what != "": windows.paint()
+func _paint_wheel(mid: Vector2) -> void:
+	face.draw_circle(mid, 150.0, Color(BACK, 0.92), true, -1.0, true)
+	for i in TOOLS.size():
+		var p := mid + Vector2.from_angle(-PI / 2 + i * TAU / TOOLS.size()) * 100.0
+		face.draw_circle(p, 38.0, GOLD if i == wheel else CARD, true, -1.0, true)
+		text(p + Vector2(-long_(TOOLS[i], 14) / 2.0, 5), TOOLS[i], 14, BACK if i == wheel else TXT)
+func _sign(p: Vector2, s: String) -> void:      # a small drawing for each of the heights
+	var l: Array = {"Level": [[-14, 4], [14, 4]], "Step up": [[-14, 8], [0, 8], [0, -6], [14, -6]], "Step down": [[-14, -6], [0, -6], [0, 8], [14, 8]], "Hill": [[-14, 8], [-8, 5], [-3, -6], [3, -6], [8, 5], [14, 8]], "Dip": [[-14, -6], [-8, -3], [-3, 8], [3, 8], [8, -3], [14, -6]],
+		"Smooth": [[-14, 4], [-9, -2], [-4, 0], [2, 3], [8, 0], [14, -4]], "Flatten": [[-14, 2], [14, 2], [14, 5], [-14, 5]], "Make steps": [[-14, 9], [-5, 9], [-5, 1], [5, 1], [5, -7], [14, -7]], "Water": [[-14, 2], [-9, -3], [-4, 2], [1, -3], [6, 2], [11, -3], [14, 0]]}.get(s, [])
+	var q := PackedVector2Array()
+	for v in l: q.append(p + Vector2(v[0], v[1]))
+	if q.size() > 1: face.draw_polyline(q, Color("6fb4ff") if s == "Water" else GOLD, 3.0, true)
+
+# ---- test aid ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+# LANDSTALKER_GODOT_WORLDPLAN = steps of the editor one after the other: a x b redo l r l2 r2 select start l3 r3 (up = let go), up down left right, cell:x:y, line:x:y = drawn to there, group:n, card:n, tool:n, wide:n, step:n, zoom:x, shot:name, say, wait:n, quit
+var plan: Array = Array(OS.get_environment("LANDSTALKER_GODOT_WORLDPLAN").split(",", false))
+var plan_n := 0
+func _follow_plan() -> void:
+	plan_n += 1
+	if plan.is_empty() or plan_n < 30 or plan_n % 6 != 0: return
+	var k: String = plan.pop_front()
+	var q := k.split(":")
+	match q[0]:
+		"cell": go((Vector2(int(q[1]), int(q[2])) + Vector2(0.5, 0.5)) * 16.0)
+		"line":                                # a stroke from here to there
+			mode = "set"
+			done_cells = {}
+			var to := Vector2(int(q[1]), int(q[2])) * 16.0 + Vector2(8, 8)
+			var n := maxi(1, int(at.distance_to(to) / 16.0))
+			var from := at
+			for i in n + 1:
+				go(from.lerp(to, float(i) / n))
+				_work()
+			_finish()
+		"hold":                                # hold:n = so many beats on the spot
+			mode = "set"
+			done_cells = {}
+			for i in int(q[1]): _work()
+			_finish()
+		"group": choose(int(q[1]), pick.get(int(q[1]), 0))
+		"card": choose(group, int(q[1]))
+		"tool":
+			tool = int(q[1])
+			_in_hand()
+			_show_mark()
+		"wide":
+			wide = float(q[1])
+			_in_hand()
+			_show_mark()
+		"step": step = int(q[1])
+		"zoom": zoom = float(q[1])
+		"yaw": g.yaw = float(q[1])
+		"wait": plan_n = -int(q[1])
+		"shot": get_viewport().get_texture().get_image().save_png(OS.get_environment("LANDSTALKER_GODOT_ROBOTDIR").path_join(q[1] + ".png"))
+		"say": print("world: %s, cell %s level %.1f ground %d walk %s, %d steps back, %d things, last %.1f ms, fps %d, '%s' %s" % [TOOLS[tool], cell, w.level(cell), w.ground(cell), land.walk_at(cell), w.log_.size(), w.things.values().reduce(func(a, b): return a + b.size(), 0), took, Engine.get_frames_per_second(), say, windows.what])
+		"up", "down", "left", "right":
+			var d: Vector2 = {"up": Vector2(0, -1), "down": Vector2(0, 1), "left": Vector2(-1, 0), "right": Vector2(1, 0)}[q[0]]
+			if windows.what != "": windows.move(d)
+			elif in_cards: _card_step(d)
+		"quit": get_tree().quit()
+		"pad":                                 # pad:n:ms = a real press of button n of the controller; stick:x:y:ms = its left stick
+			var ev := InputEventJoypadButton.new()
+			ev.button_index = int(q[1]) as JoyButton
+			ev.pressed = true
+			Input.parse_input_event(ev)
+			get_tree().create_timer(int(q[2]) / 1000.0, true).timeout.connect(func():
+				var u := ev.duplicate()
+				u.pressed = false
+				Input.parse_input_event(u))
+		"stick":
+			for i in 2:
+				var ev := InputEventJoypadMotion.new()
+				ev.axis = i as JoyAxis
+				ev.axis_value = float(q[1 + i])
+				Input.parse_input_event(ev)
+				get_tree().create_timer(int(q[3]) / 1000.0, true).timeout.connect(func():
+					var u := ev.duplicate()
+					u.axis_value = 0.0
+					Input.parse_input_event(u))
+		_: press(k)

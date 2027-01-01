@@ -1,0 +1,249 @@
+extends RefCounted
+# The windows of the editor of own worlds (world_editor.gd): menu, list of the worlds, a new world, settings of this one, a question, the map.
+# As decided for the classic editor: one setting a line, its name on the left, < value > on the right, the help of the chosen line below.
+const World := preload("res://worlds/world.gd")
+const Look := preload("res://look.gd")
+const Songs := preload("res://songs.gd")
+var e                                  # world_editor.gd
+var what := ""                         # "" none, menu, worlds, new, settings, sure, map
+var row := 0
+var typing := false                    # the name is being written on a keyboard
+var files: Array = []                  # worlds: [file, name, size, when]
+var new_size := 1
+var new_land := 0
+var ask := {}                          # sure: {"text", "rows": [[name, what then]], "back": window}
+var chart: ImageTexture                # map: the world from above
+var aim := Vector2.ZERO                # map: where the cross is, cells
+
+func open(k: String) -> void:
+	what = k
+	row = 0
+	typing = false
+	match k:
+		"worlds": _read_list()
+		"map": _draw_map()
+	Look.sound(e.get_tree(), "menu_open")
+func shut() -> void:
+	what = ""
+	typing = false
+	Look.sound(e.get_tree(), "move")
+
+func rows() -> Array:                  # [name, value or null, help]
+	var w: World = e.w
+	match what:
+		"menu": return [["Go on building", null, ""], ["Test here", null, "Saves the world, Nigel stands at the cursor. A click of the left stick leads back here"], ["Save", null, "The states before the last ten saves are kept too"], ["Start point here", null, "Where Nigel begins in this world"],
+			["World settings", null, "Name and music"], ["Worlds", null, "Another world, a new one, copy or delete"], ["Leave the editor", null, "To the file select"]]
+		"settings": return [["Name", w.name + ("_" if typing else ""), "A, then write on a keyboard (Steam button + X shows one), Enter ends"], ["Music", _song(), "Heard while this world is played"], ["Size", "%d x %d cells" % [w.size.x, w.size.y], "Chosen when a world is made"], ["Things", str(w.things.values().reduce(func(a, b): return a + b.size(), 0)), "So many things stand here"]]
+		"new": return [["Size", "%s  (%d x %d)" % [World.SIZES.keys()[new_size], World.SIZES.values()[new_size].x, World.SIZES.values()[new_size].y], "In cells. The island of the game has 1402 x 972"], ["Begin with", ["Open sea", "Meadow"][new_land], "Open sea has a small piece of meadow in the middle"], ["Make this world", null, ""]]
+		"worlds": return files.map(func(f): return [f[1], "%d x %d" % [f[2].x, f[2].y], f[3]]) + [["New world", null, "Small up to a whole island"]]
+		"sure": return ask.rows.map(func(q): return [q[0], null, ""])
+	return []
+func title() -> String: return {"menu": "World editor", "settings": "World settings", "new": "New world", "worlds": "Worlds", "sure": ask.get("text", "")}.get(what, "")
+func keys() -> Array:
+	match what:
+		"map": return [["Stick", "Arrows", "Move"], ["A", "Enter", "Go there"], ["B", "Z", "Back"]]
+		"worlds": return [["A", "Enter", "Open"], ["Y", "Tab", "Copy"], ["X", "X", "Delete"], ["B", "Z", "Back"]] if row < files.size() else [["A", "Enter", "Choose"], ["B", "Z", "Back"]]
+		"settings", "new": return [["D-pad", "Arrows", "Change"], ["A", "Enter", "Choose"], ["B", "Z", "Back"]]
+	return [["A", "Enter", "Choose"], ["B", "Z", "Back"]]
+
+func _pieces() -> Array: return Songs.PIECES
+func _song() -> String:
+	for p in _pieces(): if str(p[0]) == e.w.music: return str(p[1])
+	return "-"
+
+func _read_list() -> void:
+	files = []
+	for f in World.list():
+		var z := ZIPReader.new()
+		if z.open(f) != OK: continue
+		var d = JSON.parse_string(z.read_file("world.json").get_string_from_utf8())
+		z.close()
+		if d is Dictionary and d.get("size") is Array: files.append([f, str(d.name), Vector2i(int(d.size[0]), int(d.size[1])), "Saved " + Time.get_datetime_string_from_unix_time(FileAccess.get_modified_time(f) + Time.get_time_zone_from_system().bias * 60, true).left(16) + ("    open now" if f == e.w.file else "")])
+
+func question(s: String, l: Array, to: String) -> void:
+	ask = {"text": s, "rows": l, "back": to}
+	open("sure")
+func _go(w: World) -> void:            # another world: the scene begins anew
+	e.g.get_script().own = w
+	e.g.get_script().edit = true
+	e.get_tree().paused = false
+	e.get_tree().change_scene_to_file("res://worlds/world_play.tscn")
+func _leave() -> void:
+	e.g.get_script().own = null
+	e.get_tree().paused = false
+	e.get_tree().change_scene_to_file("res://slots.tscn")
+func _first(then: Callable) -> void:      # what is not saved yet
+	if e.w.saved: return then.call()
+	question("Save \"%s\" first?" % e.w.name, [["Save", func(): if e.w.write(): then.call() else: _failed()], ["Do not save", then], ["Back", func(): shut()]], "menu")
+func _failed() -> void:
+	shut()
+	e.tell("Could not be saved, is the disk full?")
+
+func press(k: String) -> void:
+	if what == "map": return _press_map(k)
+	match k:
+		"b", "l3":
+			typing = false
+			if what in ["settings", "worlds"]: open("menu")
+			elif what == "new": open("worlds")
+			elif what == "sure": open(ask.back)
+			else: shut()
+			return
+		"start": return
+		"x" when what == "worlds" and row < files.size():
+			var f: Array = files[row]
+			if f[0] == e.w.file: return e.tell("This world is open")
+			return question("Delete \"%s\" for good?" % f[1], [["No", func(): open("worlds")], ["Delete", func():
+				DirAccess.remove_absolute(f[0])
+				open("worlds")]], "worlds")
+		"y" when what == "worlds" and row < files.size():
+			var w = World.read(files[row][0])
+			if w == null: return e.tell("This world cannot be read")
+			w.name = w.name.left(24) + " 2"
+			w.file = w._free_file(w.name)
+			if not w.write(): return _failed()
+			return open("worlds")
+		"a": _take()
+func _take() -> void:
+	Look.sound(e.get_tree(), "select")
+	match what:
+		"menu":
+			match row:
+				0: shut()
+				1:
+					shut()
+					e.test()
+				2:
+					shut()
+					var t0 := Time.get_ticks_msec()
+					e.tell("Saved" if e.w.write() else "Could not be saved, is the disk full?")
+					print("world: saved in %d ms" % (Time.get_ticks_msec() - t0))
+				3:
+					if e.land.walk_at(e.cell)[1]: return e.tell("Nobody can stand here")
+					e.w.start = Vector2(e.cell) * 16.0 + Vector2(8, 8)
+					e.w.saved = false
+					shut()
+					e.tell("Nigel begins here")
+				4: open("settings")
+				5: open("worlds")
+				6: _first(_leave)
+		"settings":
+			if row == 0: typing = not typing
+		"new":
+			if row < 2: return move(Vector2(1, 0))
+			var w = World.fresh("World %d" % (files.size() + 1), World.SIZES.values()[new_size], new_land == 0)
+			_first(func(): _go(w))
+		"worlds":
+			if row == files.size(): return open("new")
+			if files[row][0] == e.w.file: return shut()
+			var w = World.read(files[row][0])
+			if w == null: return e.tell("This world cannot be read")
+			_first(func(): _go(w))
+		"sure": ask.rows[row][1].call()
+func move(d: Vector2) -> void:
+	if what == "map":
+		aim = (aim + d * 8.0).clamp(Vector2(3, 3), Vector2(e.w.size) - Vector2(4, 4))
+		return
+	if typing: return
+	if d.y != 0: row = posmod(row + int(d.y), rows().size())
+	elif what == "new" and row == 0: new_size = posmod(new_size + int(d.x), World.SIZES.size())
+	elif what == "new" and row == 1: new_land = 1 - new_land
+	elif what == "settings" and row == 1:
+		var l := _pieces().map(func(p): return str(p[0]))
+		e.w.music = l[posmod(l.find(e.w.music) + int(d.x), l.size())]
+		if e.g.has_method("_change_song"): e.g._change_song("")
+		e.w.saved = false
+	else: return
+	Look.sound(e.get_tree(), "move")
+func tick(dt: float) -> void:
+	if what == "map":
+		var s := Vector2(e.Pad.axis(JOY_AXIS_LEFT_X), e.Pad.axis(JOY_AXIS_LEFT_Y))
+		if s.length() > 0.2: aim = (aim + s * dt * e.w.size.x * 0.45).clamp(Vector2(3, 3), Vector2(e.w.size) - Vector2(4, 4))
+		elif e.again(e.dir(), dt, 0.05): move(e.stick_was)
+		return
+	var d: Vector2 = e.dir()
+	if e.again(d, dt, 0.12): move(d)
+func letter(ev: InputEventKey) -> void:      # the name
+	if ev.keycode in [KEY_ENTER, KEY_ESCAPE, KEY_KP_ENTER]: typing = false
+	elif ev.keycode == KEY_BACKSPACE: e.w.name = e.w.name.left(-1)
+	elif ev.unicode >= 32 and e.w.name.length() < 28: e.w.name += char(ev.unicode)
+	e.w.saved = false
+	if e.w.name == "" and not typing: e.w.name = "World"
+
+# ---- map -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+func _draw_map() -> void:              # at most 480 points wide
+	var w: World = e.w
+	aim = Vector2(e.cell)
+	var by := maxi(1, ceili(w.size.x / 480.0))
+	var n := Vector2i(w.size.x / by, w.size.y / by)
+	var img := Image.create_empty(n.x, n.y, false, Image.FORMAT_RGB8)
+	var cols := [Color("5aa845"), Color("c48d58"), Color("e6d596"), Color("8b7861"), Color("a3a3a8")]
+	for y in n.y:
+		for x in n.x:
+			var i := y * by * w.size.x + x * by
+			var h := w.high[i]
+			if h <= World.SEA + 1.0:
+				img.set_pixel(x, y, Color("2f62b5"))
+				continue
+			var slope := h - w.high[maxi(0, i - by * w.size.x - by)]
+			img.set_pixel(x, y, (cols[w.kind[i]] as Color) * (0.80 + clampf(h / 480.0, 0.0, 0.35)) * (1.18 if slope > 5.0 else 0.72 if slope < -5.0 else 1.0))
+	for b in w.things:
+		for q in w.things[b]:
+			var p := Vector2i(int(q[1] / 16.0) / by, int(q[2] / 16.0) / by).clamp(Vector2i.ZERO, n - Vector2i.ONE)
+			img.set_pixelv(p, Color("1f5d33") if q[0].contains("Pine") or q[0].contains("Shrub") else Color("d8503c") if q[0].contains("ouse") or q[0].contains("massan_homes") else Color("4a4038"))
+	chart = ImageTexture.create_from_image(img)
+func _press_map(k: String) -> void:
+	match k:
+		"a":
+			shut()
+			e.go((aim.floor() + Vector2(0.5, 0.5)) * 16.0)
+			e.z = maxf(0.0, e.w.level(e.cell))
+		"b", "r3", "l3": shut()
+func _paint_map() -> void:
+	var f: Control = e.face
+	var free := Rect2(20, e.ROW + 14, f.size.x - 40, f.size.y - e.ROW * 2.0 - 28)
+	e.plate(free, e.BACK, e.CARD, 12)
+	var s := Vector2(e.w.size)
+	# turned by 45 degrees as the land is seen: up in the picture = up on the map
+	var k := minf((free.size.x - 60.0) / (s.x + s.y) / 0.70711, (free.size.y - 40.0) / (s.x + s.y) / 0.70711 * 1.9)
+	var mid := free.get_center()
+	f.draw_set_transform_matrix(Transform2D(Vector2(0.70711, 0.35355) * k, Vector2(-0.70711, 0.35355) * k, mid) * Transform2D(0.0, -s / 2.0))
+	f.draw_texture_rect(chart, Rect2(Vector2.ZERO, s), false)
+	f.draw_set_transform_matrix(Transform2D.IDENTITY)
+	var place := func(c: Vector2) -> Vector2: return mid + Vector2((c.x - s.x / 2.0) - (c.y - s.y / 2.0), ((c.x - s.x / 2.0) + (c.y - s.y / 2.0)) * 0.5) * 0.70711 * k
+	var st: Vector2 = place.call(e.w.start / 16.0)
+	f.draw_circle(st, 6.0, Color.WHITE)
+	f.draw_circle(st, 4.0, Color("3c9a4a"))
+	var p: Vector2 = place.call(aim)
+	for d in [Vector2(1, 0), Vector2(0, 1)]:
+		f.draw_line(p - d * 16.0, p + d * 16.0, e.BACK, 5.0)
+		f.draw_line(p - d * 15.0, p + d * 15.0, e.GOLD, 2.0)
+	e.text(free.position + Vector2(18, 30), e.w.name, 20, e.GOLD)
+	e.text(free.position + Vector2(18, 54), "%d x %d cells    cursor %d, %d" % [e.w.size.x, e.w.size.y, int(aim.x), int(aim.y)], 15, e.DIM)
+	e.text(free.position + Vector2(18, 76), "green point = Nigel's start", 14, e.DIM)
+
+func paint() -> void:
+	if what == "map": return _paint_map()
+	var f: Control = e.face
+	f.draw_rect(Rect2(0, e.ROW, f.size.x, f.size.y - e.ROW * 2.0), Color(0.04, 0.05, 0.08, 0.55))
+	var l := rows()
+	var seen := mini(l.size(), 11)
+	var top := clampi(row - seen + 2, 0, maxi(0, l.size() - seen))
+	var wd := 620.0
+	var r := Rect2((f.size.x - wd) / 2.0, (f.size.y - (118.0 + seen * 44.0)) / 2.0, wd, 118.0 + seen * 44.0)
+	e.plate(r, e.PANEL, e.CARD, 12)
+	e.text(r.position + Vector2(26, 42), title(), 22, e.GOLD, wd - 50)
+	for i in range(top, top + seen):
+		var y := r.position.y + 64.0 + (i - top) * 44.0
+		if i == row:
+			f.draw_rect(Rect2(r.position.x + 1, y, wd - 2, 44), Color("3b4362"))
+			f.draw_rect(Rect2(r.position.x, y, 4, 44), e.GOLD)
+		e.text(Vector2(r.position.x + 26, y + 29), l[i][0], 18, e.TXT, wd * 0.55)
+		if l[i][1] == null: continue
+		var v: String = l[i][1]
+		var change: bool = what == "new" or what == "settings" and i == 1
+		e.text(Vector2(r.end.x - 48 - e.long_(v, 18), y + 29), v, 18, e.GOLD if i == row else e.DIM)
+		if change:
+			e.text(Vector2(r.end.x - 68 - e.long_(v, 18), y + 29), "<", 18, e.DIM)
+			e.text(Vector2(r.end.x - 36, y + 29), ">", 18, e.DIM)
+	if not l.is_empty(): e.text(Vector2(r.position.x + 26, r.end.y - 20), l[row][2], 14, e.DIM, wd - 50)

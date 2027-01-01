@@ -13,7 +13,7 @@ const GLIDE := 0.6
 const STRIKE := 70.0 / 60.0
 const DARK := 2.25                    # a little later than there (2.0): our stroke with the way back into the scabbard is longer
 const NIGEL := "nigel_study/charm01/Nigel.glb"        # massan.gd NIGEL
-const WORDS := [["Start", 46.0], ["Copy", 108.0], ["Delete", 162.0], ["Title", 232.0]]      # word, left end
+const WORDS := [["Start", 39.0], ["Copy", 92.0], ["Delete", 138.0], ["Editor", 199.0], ["Title", 260.0]]      # word, left end; Editor (2027-01-01) = own worlds, as in the bar of the classic file select
 const WHITE := Color(0.93, 0.93, 0.93)
 const GREY := Color(0.50, 0.50, 0.50)
 
@@ -179,7 +179,12 @@ func _do(k: String) -> bool:             # false: A does nothing here (an empty 
 				"right": word = posmod(word + 1, WORDS.size())
 				"back": Saves.leave(get_tree())
 				"ok":
-					if word == 3: Saves.leave(get_tree())
+					if word == 4: Saves.leave(get_tree())
+					elif word == 3:
+						var play = load("res://worlds/world_play.gd")
+						play.own = null            # the world used last
+						play.edit = true
+						get_tree().change_scene_to_file.call_deferred("res://worlds/world_play.tscn")
 					else: step = "slot"
 		"slot", "copy":
 			match k:
@@ -322,7 +327,7 @@ func _bar(u: float) -> void:
 		Look.text(self, _at(WORDS[1][1], 195), "Copy No.%d to" % (from_slot + 1), u, WHITE)
 	else:
 		for w in WORDS:
-			Look.text(self, _at(w[1], 195), "Quit" if w[0] == "Title" and not Saves.can_go_back() else w[0], u, WHITE)
+			Look.text(self, _at(w[1], 195), "Quit" if w[0] == "Title" and not Saves.can_go_back() else w[0], u * 0.92, WHITE)      # five words: a little smaller, else the arrow lies on the word before
 
 func _draw_top() -> void:
 	var u := _unit()

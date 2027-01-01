@@ -49,6 +49,7 @@ var mark: MeshInstance3D                   # the cursor
 var face: Control
 
 static func possible(place: Node) -> bool:
+	if place.has_method("open_editor"): return true      # an own world has an editor of its own (worlds/), for players too
 	if Where.exported() or not "scape" in place: return false
 	if place.scape == null: return place.has_method("_add_thing") and "box" in place and place.data.has("as_made")
 	return place.scape.has(place.number) and place.scape.hand != null and place.has_method("_fill_part")
@@ -66,7 +67,7 @@ func _ready() -> void:
 	r.begin(g)
 	at = Vector2(g.pos.x + _off().x, g.pos.y + _off().y)
 	cell = Vector2i((at / 16.0).floor())
-	mark = _sheet()
+	mark = _sheet_for(g.world)
 	sheet = Control.new()
 	sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
 	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -84,7 +85,7 @@ func _ready() -> void:
 	_look_at_cell()
 	z = here.level
 
-func _sheet() -> MeshInstance3D:
+static func _sheet_for(into: Node) -> MeshInstance3D:      # also worlds/world_editor.gd
 	var m := MeshInstance3D.new()
 	var p := StandardMaterial3D.new()
 	p.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -96,7 +97,7 @@ func _sheet() -> MeshInstance3D:
 	p.render_priority = 2
 	m.material_override = p
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	g.world.add_child(m)
+	into.add_child(m)
 	return m
 
 func _spot_of(x: float, y: float, h: float) -> Vector3: return g._at(x - _off().x, y - _off().y, h - _off().z)
@@ -261,58 +262,66 @@ func _choose(w: Vector2) -> void:
 	pick = to
 	Look.sound(get_tree(), "move")
 
-func _box_of(m: Node, to: Transform3D, box: Array) -> void:
+static func _box_of(m: Node, to: Transform3D, box: Array) -> void:
 	if m is VisualInstance3D:
 		var b: AABB = to * m.get_aabb()
 		if box.is_empty(): box.append(b)
 		else: box[0] = box[0].merge(b)
 	for c in m.get_children(): _box_of(c, to * c.transform if c is Node3D else to, box)
 
-func _take_pictures() -> void:               # one a picture of the game, seen as in the game; kept until it is left
-	if studio != null: studio.queue_free()
-	studio = SubViewport.new()
-	studio.size = Vector2i(224, 176)
-	studio.own_world_3d = true
-	studio.transparent_bg = true
-	var own := studio
-	studio.msaa_3d = Viewport.MSAA_4X
-	studio.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	add_child(studio)
+static func _studio_for(into: Node) -> SubViewport:      # where the pictures of things are taken; also worlds/world_editor.gd
+	var studio_ := SubViewport.new()
+	studio_.size = Vector2i(224, 176)
+	studio_.own_world_3d = true
+	studio_.transparent_bg = true
+	studio_.msaa_3d = Viewport.MSAA_4X
+	studio_.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	into.add_child(studio_)
 	var e := WorldEnvironment.new()
 	e.environment = Environment.new()
 	e.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.environment.ambient_light_color = Color(0.80, 0.85, 1.0)
 	e.environment.ambient_light_energy = 0.75
-	studio.add_child(e)
+	studio_.add_child(e)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-50, 10, 0)
 	sun.light_energy = 1.2
-	studio.add_child(sun)
+	studio_.add_child(sun)
 	var lens := Camera3D.new()
+	lens.name = "Lens"
 	lens.projection = Camera3D.PROJECTION_ORTHOGONAL
-	studio.add_child(lens)
+	studio_.add_child(lens)
 	lens.current = true
+	return studio_
+static func _portrait(studio_: SubViewport, m: Node3D) -> Texture2D:      # null = nothing to be seen, or the studio is gone
+	studio_.add_child(m)
+	var box := []
+	_box_of(m, m.transform, box)
+	if box.is_empty(): return null
+	var lens: Camera3D = studio_.get_node("Lens")
+	var b: AABB = box[0]
+	lens.basis = Basis.from_euler(Vector3(deg_to_rad(-30), deg_to_rad(45), 0))
+	lens.position = b.get_center() + lens.basis.z * (b.size.length() + 2.0)
+	lens.far = b.size.length() * 3.0 + 10.0
+	var half := Vector2.ZERO
+	for i in 8:
+		var p := lens.basis.inverse() * (b.get_endpoint(i) - b.get_center())
+		half = half.max(Vector2(absf(p.x), absf(p.y)))
+	lens.size = 2.1 * maxf(half.y, half.x * 176.0 / 224.0)
+	studio_.render_target_update_mode = SubViewport.UPDATE_ONCE
+	await RenderingServer.frame_post_draw
+	return ImageTexture.create_from_image(studio_.get_texture().get_image()) if is_instance_valid(studio_) and studio_.is_inside_tree() else null
+func _take_pictures() -> void:               # one a picture of the game, seen as in the game; kept until it is left
+	if studio != null: studio.queue_free()
+	studio = _studio_for(self)
+	var own := studio
 	for f in choices:
 		if pics.has(f): continue
 		var m: Node3D = g._model(g.assets_base, {"file": f})
 		if m == null: continue
-		studio.add_child(m)
-		var box := []
-		_box_of(m, m.transform, box)
-		if not box.is_empty():
-			var b: AABB = box[0]
-			lens.basis = Basis.from_euler(Vector3(deg_to_rad(-30), deg_to_rad(45), 0))
-			lens.position = b.get_center() + lens.basis.z * (b.size.length() + 2.0)
-			lens.far = b.size.length() * 3.0 + 10.0
-			var half := Vector2.ZERO
-			for i in 8:
-				var p := lens.basis.inverse() * (b.get_endpoint(i) - b.get_center())
-				half = half.max(Vector2(absf(p.x), absf(p.y)))
-			lens.size = 2.1 * maxf(half.y, half.x * 176.0 / 224.0)
-			studio.render_target_update_mode = SubViewport.UPDATE_ONCE
-			await RenderingServer.frame_post_draw
-			if not is_inside_tree() or own != studio: return
-			pics[f] = ImageTexture.create_from_image(studio.get_texture().get_image())
+		var pic = await _portrait(own, m)
+		if not is_inside_tree() or own != studio: return
+		if pic != null: pics[f] = pic
 		m.queue_free()
 		await get_tree().process_frame
 		if not is_inside_tree() or own != studio: return

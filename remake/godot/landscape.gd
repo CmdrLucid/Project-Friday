@@ -985,6 +985,10 @@ const WIDE := 448.0
 const FORMS := {"pine": ["plants_land/Pine.glb", "massan_square/Pine.glb", 0.0, 1.0], "shrub": ["plants_land/Shrub.glb", "massan_square/Shrub.glb", 240.0, 0.35], "rock": ["plants_land/Boulder.glb", "massan_stone/Boulder.glb", 260.0, 0.0],
 	"reed": ["", "swamp_things/Swamp_Reeds_16.glb", 0.0, 0.0], "dead": ["", "swamp_things/Dead_Tree_1.glb", 0.0, 0.0]}      # the one form (recipes/massan_square.py -- land, massan_stone.py ONLY=land), the model of the rooms if it is missing, until, different colours
 func many(kind: String, spots: Array) -> void:
+	var made := _form_of(kind)
+	var groups := _sorted(spots, WIDE)
+	for w in made: for k in groups: _group(w, groups[k]).set_meta("plants", kind)
+func _form_of(kind: String) -> Array:      # also worlds/world_land.gd
 	var f: Array = FORMS[kind]
 	var file: String = f[0] if f[0] != "" and FileAccess.file_exists(g.assets_base.path_join(f[0])) else f[1]
 	var made := []                       # [mesh, own place in the model, material, from, to, shadow]
@@ -1004,8 +1008,7 @@ func many(kind: String, spots: Array) -> void:
 			made.append([m.mesh, g.world.global_transform.affine_inverse() * m.global_transform, paint, 0.0, f[2] + WIDE / 16.0 if f[2] > 0.0 else 0.0, throws])
 		g.world.remove_child(one)
 		one.queue_free()
-	var groups := _sorted(spots, WIDE)
-	for w in made: for k in groups: _group(w, groups[k]).set_meta("plants", kind)
+	return made
 
 func _sorted(spots: Array, side: float) -> Dictionary:
 	var out := {}
