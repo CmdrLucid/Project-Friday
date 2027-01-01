@@ -73,37 +73,27 @@ def garlic():
     for k in range(9): a = tau * k / 9; P.tube([V3((.5 * math.cos(a), .5 * math.sin(a), .4)), V3((1.4 * math.cos(a), 1.4 * math.sin(a), -.1)), V3((2.2 * math.cos(a + .4), 2.2 * math.sin(a + .4), .1))], [.16, .12, .05], st, 4)
     G.export(P.build(60), "Garlic")
 def jewel(red=False):
-    """Tall coloured crystal between two clear shoulders, inventory 40 and 42."""
+    """Inventory 40 and 42. A long jewel with a small table and pointed ends.
+    The surrounding light is drawn in the menu, outside the actual cut."""
     name = "Red_Jewel" if red else "Purple_Jewel"
     P = Piece(name, 13)
-    colours = ([(157, 8, 24), (233, 27, 21), (251, 67, 45)] if red else
-               [(31, 14, 70), (59, 20, 112), (88, 52, 141)])
-    colours += [(157, 184, 190), (222, 230, 235), (98, 134, 140)]
-    mats = [plain(P, name + str(k), c, .14, .14, .015, 773 + k) for k, c in enumerate(colours)]
-    # The clear cut runs around the narrow ends of the core. The two deep
-    # centre facets carry a pale transverse glint on both reading faces.
-    def section(height, w, core, depth):
-        return [V3((x, y, height)) for x, y in (
-            (w, 0), (core, depth * .78), (0, depth), (-core, depth * .78),
-            (-w, 0), (-core, -depth * .78), (0, -depth), (core, -depth * .78))]
-    rows = [section(*s) for s in [(0, .22, .13, .2), (1.3, 1.65, 1.13, 1.4),
-            (5.7, 5.55, 1.94, 2.85), (7.5, 5.6, 1.94, 3.0),
-            (8.35, 4.65, 1.93, 2.88), (11.8, 1.72, 1.15, 1.5), (13, .22, .13, .2)]]
+    colours = ([(124, 9, 22), (226, 22, 12), (255, 60, 28), (255, 161, 130)] if red else
+               [(30, 8, 61), (61, 14, 111), (103, 48, 169), (170, 170, 230)])
+    mats = [plain(P, name + str(k), c, .13, .15, .012, 773 + k) for k, c in enumerate(colours)]
+    # Broad central facets, narrow bevels, one bright transverse reflection.
+    def ring(h, w, depth):
+        return [V3((x*w*.87, y*depth*.87, h)) for x, y in (
+            (1, 0), (.76, .74), (.14, 1), (-.68, .84), (-1, 0),
+            (-.76, -.74), (-.14, -1), (.68, -.84))]
+    rows = [ring(*s) for s in [(0, .14, .14), (1.85, 1.74, 1.29),
+            (7.55, 2.15, 1.74), (8.15, 2.11, 1.62), (11.4, 1.57, 1.2), (13, .16, .15)]]
+    tones = [(0, 0, 1, 0), (0, 1, 0, 2), (1, 3, 3, 2), (0, 2, 1, 3), (1, 2, 2, 1)]
     for k, (bottom, top) in enumerate(zip(rows, rows[1:])):
         for j in range(8):
             i = (j + 1) % 8
-            face = j % 4
-            if face in (0, 3):
-                tone = ([5, 3, 3, 4, 4, 5] if face == 0 else [5, 4, 4, 3, 3, 5])[k]
-            else:
-                tone = ([0, 1, 1, 1, 2, 1] if face == 1 else [0, 0, 0, 1, 1, 0])[k]
-            if k == 3 and face in (1, 2):
-                tone = 4 if face == 1 else 3
-            uv = [(0, 0), (1, 0), (1, 1)]
-            P.face([bottom[j], bottom[i], top[i]], uv, mats[tone])
-            P.face([bottom[j], top[i], top[j]], [(0, 0), (1, 1), (0, 1)], mats[tone])
+            P.face([bottom[j], bottom[i], top[i], top[j]], [(0, 0), (1, 0), (1, 1), (0, 1)], mats[tones[k][j % 4]])
     for row in (rows[0][::-1], rows[-1]):
-        P.face(row, [(v.x, v.y) for v in row], mats[3])
+        P.face(row, [(v.x, v.y) for v in row], mats[2])
     G.export(P.build(1), name)
 
 

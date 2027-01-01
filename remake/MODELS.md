@@ -1166,7 +1166,7 @@ The adult studies measure 32 units in the standing pose. The two residents use t
 
 ## 2027-01-01 Inventory models in the Use menu
 
-- Inventory $17, ost_things/Axe_Magic.glb. Interpreted the brown and gold silhouette as a short haft with an arched head and a long curved cutting edge on the right. The head fits over the grip.
-- Inventory $28 and $2A, mir_things/Red_Jewel.glb and Purple_Jewel.glb. Clear shoulders, a vertical coloured core and a transverse glint. Both use the same cut with separate materials.
+- Inventory $17, ost_things/Axe_Magic.glb. Axe Magic is a scroll (user correction). One continuous ochre sheet with rolled ends, a dark axe motif and three light marks. The menu rocks it gently so the drawing stays visible.
+- Inventory $28 and $2A, mir_things/Red_Jewel.glb and Purple_Jewel.glb. Narrow red and purple crystals with pointed ends and a transverse glint. The white surround in the original is light (user correction). The menu and HUD place it behind the stone, facing the viewer as the facets turn.
 - Inventory $16, klein_things/Casino_Ticket.glb. Ochre card with a pearl set into a violet bezel and a double red mark.
 - Inventory $29, klein_things/Pawn_Ticket.glb. Pale document with a red cord, ochre backing and three gold circles. The reverse designs on both tickets are our own.

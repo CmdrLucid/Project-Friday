@@ -223,6 +223,27 @@ func _load(file: String) -> Node3D:
 	if file == "": return null
 	return g._model(preload("res://where.gd").assets(), {"file": file})
 
+func _jewel_light(v: SubViewport, n: Node3D, id: String) -> void:
+	if id not in ["red_jewel", "purple_jewel"]: return
+	# Keep the halo behind the entire cut, including the tip nearest the camera.
+	# It belongs to the item but stays still as the facets turn.
+	var halo := Sprite3D.new()
+	var glow := GradientTexture2D.new()
+	glow.fill = GradientTexture2D.FILL_RADIAL
+	glow.fill_from = Vector2(0.5, 0.5)
+	glow.fill_to = Vector2(1.0, 0.5)
+	glow.gradient = Gradient.new()
+	glow.gradient.offsets = PackedFloat32Array([0.0, 0.39, 0.70, 1.0])
+	glow.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, .9), Color(.79, .92, 1, .42), Color(.65, .81, 1, 0)])
+	halo.texture = glow
+	halo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	halo.pixel_size = 14.0 / glow.width
+	halo.top_level = true
+	n.add_child(halo)
+	var eye: Camera3D = v.get_node("Eye")
+	halo.global_position = eye.global_transform * Vector3(0, 0, -8.0 * eye.size)
+
 func _picture(file: String, id: String) -> void:
 	var key := file + id
 	if file == "" or pics.has(key): return
@@ -233,8 +254,11 @@ func _picture(file: String, id: String) -> void:
 	if id == "blue_ribbon" or id.begins_with("gola_"):
 		n.rotation.x = -0.32
 	else:
-		n.rotation.y = 0.45
-	_aim(v, _box(n), 1.02 if id == "lithograph" else 0.86)
+		n.rotation.y = -0.30 if id == "axe_magic" else 0.45
+	var margin := 1.02 if id == "lithograph" else 0.86
+	if id in ["red_jewel", "purple_jewel"]: margin = 1.14
+	_aim(v, _box(n), margin)
+	_jewel_light(v, n, id)
 	pics[key] = v.get_texture()
 
 func _show_big() -> void:              # right: the chosen thing, or Nigel as he is dressed
@@ -258,6 +282,7 @@ func _show_big() -> void:              # right: the chosen thing, or Nigel as he
 		var b := _box(n)
 		n.position = -b.get_center()
 		_aim(big, AABB(-b.size / 2.0, b.size), 1.35)
+		_jewel_light(big, n, id)
 		back_off = 1.0
 	elif what.begins_with("nigel "):
 		var n: Node3D = g._model(preload("res://where.gd").assets(), {"file": g.nigel})
@@ -310,7 +335,7 @@ func _process(dt: float) -> void:
 	say_t = maxf(0.0, say_t - dt)
 	(back.material as ShaderMaterial).set_shader_parameter("open", smoothstep(0.0, 1.0, open))
 	if is_instance_valid(turner):
-		if big_what.begins_with("item gola_") or big_what in ["item lithograph", "item safety_pass", "item whistle", "item blue_ribbon"]:      # keep their decorated faces in sight
+		if big_what.begins_with("item gola_") or big_what in ["item axe_magic", "item lithograph", "item safety_pass", "item whistle", "item blue_ribbon"]:      # keep their decorated faces in sight
 			turner.rotation.y = 0.38 * sin(t * 0.8)
 		else:
 			turner.rotation.y = 0.35 + (t * 0.9 if big_what.begins_with("item ") else 0.30 * sin(t * 0.8))

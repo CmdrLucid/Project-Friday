@@ -98,57 +98,60 @@ def whistle(P):
             (-1.25, 0, .53), (.65, 0, 1.06), (2.14, 0, 2.05), (2.9, 0, 3.23)], .38, g, 10)
 @make("Axe_Magic")
 def axe(P):
-    """Inventory 23. Short swept haft, arched bronze back and trailing axe beard."""
-    bronze = plain(P, "axe_bronze", (131, 77, 21), .31, .48, .022, 177)
-    edge = plain(P, "axe_edge", (221, 149, 43), .26, .47, .035, 178)
-    dark = plain(P, "axe_recess", (74, 37, 17), .56, .22, .08, 179)
-    grip = plain(P, "axe_grip", (112, 52, 20), .64, .04, .1, 180)
-    pale = plain(P, "axe_inlay", (246, 202, 120), .32, .35, .02, 181)
-    def shaft(t):
-        return V3((-6.3 + 6.1*t + .62*math.sin(math.pi*t), 0, 1.6 + 13.35*t))
-    def band(t, length, r, mat):
-        P.tube([shaft(t + length * j) for j in (-.5, -.27, .27, .5)],
-               [r*.86, r, r, r*.86], mat, 20)
-    P.tube([shaft(t) for t in np.linspace(0, 1, 29)], .89, grip, 18)
-    band(.036, .081, 1.24, bronze)
-    band(.025, .025, 1.25, edge)
-    for i in range(6): band(.108 + i*.061, .055, 1.015, grip)
-    band(.48, .078, 1.22, edge)
-    band(.79, .37, 1.57, bronze)
-    for t in (.615, .944): band(t, .062, 1.65, edge)
-    # Continuous sections from the poll through the eye to the curved cutting edge.
-    # x, lower and upper ends, half thickness, outward bow.
-    sections = [(-5.4, 6.5, 12.9, .18, -.4), (-4.65, 7.6, 14.0, .66, -.28),
-                (-3.22, 9.7, 14.58, .91, -.12), (-1.6, 10.1, 14.78, 1.1, 0),
-                (.5, 9.35, 14.18, 1.0, .15), (1.85, 6.85, 13.72, .9, .41),
-                (2.12, 3.64, 13.27, .80, 1.48), (1.6, 1.0, 13.2, .65, 2.85),
-                (2.42, .67, 13.32, .49, 3.22), (3.4, .52, 13.46, .10, 3.58)]
-    def side(s, t, sign):
-        x, bottom, top, half, bow = s
-        return V3((x + bow*math.sin(t*math.pi*.83) + max(0, x)*t*.25,
-                   sign*half*(.73 + .27*math.sin(math.pi*t)), bottom + (top-bottom)*t))
-    steps = 20
-    sides = []
-    for sign in (-1, 1):
-        rows = [[side(s, j/steps, sign) for s in sections] for j in range(steps+1)]
-        sides.append(rows)
-        for k in range(len(sections)-1):
-            mat = edge if k in (0, 8) else dark if k == 7 else bronze
-            P.grid([r[k:k+2] for r in rows], [[(u, j/steps) for u in (0, 1)] for j in range(steps+1)], mat, sign > 0)
-        # Three short hammered marks at the wide end.
-        for z in (7.2, 8.15, 9.1):
-            path = []
-            for section in sections[5:8]:
-                t = (z - section[1]) / (section[2] - section[1])
-                path.append(side(section, t, sign) + V3((0, .04*sign, 0)))
-            P.tube(path, .19, pale, 9)
-        P.blob((-1.63, sign*1.41, 12.1), .69, dark, (1, .53, 1))
-        P.blob((-1.63, sign*1.61, 12.1), .47, edge, (1, .63, 1))
+    """Inventory 23. A spell on ochre parchment with a rolled crown and a curled foot."""
+    paper = plain(P, "spell_ochre", (144, 86, 24), .82, .0, .13, 177)
+    back = plain(P, "spell_back", (109, 57, 14), .85, .0, .11, 178)
+    rim = plain(P, "spell_edge", (211, 142, 41), .65, .02, .07, 179)
+    ink = plain(P, "spell_ink", (61, 29, 13), .92, .0, .09, 180)
+    gilt = plain(P, "spell_gold", (250, 192, 97), .35, .29, .03, 181)
+    # A single strip with thickness. Its centre falls almost vertically, both
+    # ends wind back on themselves and expose the paper edges in side view.
+    path = []
+    for sign, radius, angle in ((1, 1.84, 1.64*tau), (-1, 1.44, 1.30*tau)):
+        coil = []
+        for t in np.linspace(0, angle, 45):
+            r = radius * (1 - .71*t/angle)
+            coil.append(V3((0, sign*(radius - r*math.cos(t)), sign*(5.8 + r*math.sin(t)))))
+        if sign == 1: path = coil[::-1]
+        else:
+            path.extend(V3((0, 0, z)) for z in np.linspace(5.8, -5.8, 4)[1:-1])
+            path.extend(coil)
+    # Viewed a little from the right, with a slight bow across the sheet.
+    turn = Matrix.Rotation(math.radians(-18), 3, "Z")
+    def pos(x, y, z):
+        return turn @ V3((x, y + .021*x*x, z + .11*math.sin(.88*x) - .055*x))
+    xs = np.linspace(-5.4, 5.4, 15)
+    layers = []
+    for side, mat in ((1, paper), (-1, back)):
+        rows, uvs = [], []
+        for j, p in enumerate(path):
+            tangent = (path[min(j+1, len(path)-1)] - path[max(j-1, 0)]).normalized()
+            q = p + V3((0, tangent.z, -tangent.y)) * (.103*side)
+            rows.append([pos(x, q.y, q.z) for x in xs])
+            uvs.append([(x/8, j/36) for x in xs])
+        P.grid(rows, uvs, mat, side > 0)
+        layers.append(rows)
     for k in (0, -1):
-        for strip, flip in [([r[k] for r in sides], k == 0),
-                            ([[r[k] for r in side_rows] for side_rows in sides], k != 0)]:
-            P.grid(strip, [[(i/len(r), j) for i in range(len(r))] for j, r in enumerate(strip)], edge, flip)
-    P.v = [(x, y, z - .52) for x, y, z in P.v]
+        for strip, flip in [([rows[k] for rows in layers], k != 0),
+                            ([[row[k] for row in rows] for rows in layers], k == 0)]:
+            P.grid(strip, [[(i/len(r), j) for i in range(len(r))] for j, r in enumerate(strip)], rim, flip)
+    def line(points, width, colour):
+        P.tube([pos(x, -.115, z) for x, z in points], width, colour, 8)
+    for x in (-4.65, 4.65):
+        line([(x, -5.6), (x, 5.6)], .085, ink)
+        line([(x*.93, -5.6), (x*.93, 5.6)], .068, gilt)
+    # The axe is an ink mark on the sheet. Split the broad surface to follow the bow.
+    line([(-3.2, -3.4), (-2.45, -1.7), (-1.6, .3), (-.8, 2.5), (-.25, 4.4)], .32, ink)
+    blade = [(-3.45, 3.9, 1.15), (-2.5, 3.75, 1.86), (-1.5, 3.42, 1.87),
+             (-.45, 3.06, 1.53), (.65, 2.82, .85), (1.85, 2.95, -.12),
+             (2.9, 3.2, -.82), (3.4, 2.53, .42), (3.55, 1.93, 1.52)]
+    P.grid([[pos(x, -.142, b) for x, a, b in blade], [pos(x, -.142, a) for x, a, b in blade]],
+           [[(i/8, j) for i in range(9)] for j in range(2)], ink)
+    for z, w in [(-1.65, 2.95), (-2.65, 3.45), (-3.65, 2.45)]:
+        line([(x, z) for x in np.linspace(-.2, w, 6)], .18, gilt)
+    line([(-3.35, -1.47), (-2.35, -1.87)], .17, gilt)
+    low = min(v[2] for v in P.v)
+    P.v = [(x, y, z - low) for x, y, z in P.v]
 
 for o in objs: G.export(o, o.name)
 print("PROP ost_things", [(o.name, len(o.data.polygons)) for o in objs])

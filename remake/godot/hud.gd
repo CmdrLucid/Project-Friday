@@ -164,6 +164,7 @@ func _need(id: String) -> void:         # a thing without a rendered picture: on
 		v.add_child(n)
 		n.rotation.y = 0.45
 		m._aim(v, m._box(n))
+		m._jewel_light(v, n, id)
 		icons[id] = v.get_texture()
 	m.free()
 

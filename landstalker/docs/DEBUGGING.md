@@ -3167,3 +3167,6 @@ On the continuous road from 424 to 592 the event stopped Nigel about 146 units f
 
 ## 2027-01-01 Inventory artwork
 Axe Magic had no menu path, the Pawn Ticket reused the casino model and the red jewel lost contrast through a uniform colour override. Assigned distinct files and rebuilt the five models after inspecting the local references. The Godot menu test populated the bag, loaded all 33 Use entries and four ring previews with distinct paths and checked the selected models. Reviewed small and large renders and the backs of the tickets. The public model check matched all 789 entries.
+
+## 2027-01-01 Scroll and jewel light
+Rechecked the item symbols against the user correction. Replaced the axe with a rolled spell sheet and narrowed both coloured crystals. A billboard at the centre of the stone covered its tip. Set it behind the model along the orthographic view axis and let it follow the lifetime of the preview. Checked the menu icons, frontal and turned views in Godot.
