@@ -303,7 +303,7 @@
   "exits": [
     {"to":230,"side":"S","cells":[[14,30],[15,30]],"z":64,"stairs":0,"key":false,"start":0,"pad":false,"there":[29,13]},
     {"to":239,"side":"N","cells":[[10,10],[11,10]],"z":160,"stairs":0,"key":false,"start":0,"pad":false,"there":[1,20]},
-    {"to":232,"side":"N","cells":[[18,13]],"z":0,"stairs":0,"key":false,"start":0,"pad":false,"there":[8,7]},
+    {"to":232,"side":"N","cells":[[18,13]],"z":0,"stairs":0,"key":false,"start":0,"pad":false,"oneway":true,"sill":64,"there":[8,7]},
     {"to":234,"side":"E","cells":[[33,15],[33,16]],"z":32,"stairs":0,"key":false,"start":0,"pad":false,"there":[7,13]}
   ],
   "things": [

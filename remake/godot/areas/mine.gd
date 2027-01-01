@@ -16,6 +16,15 @@ func _init() -> void:
 	fighters.merge({5: "orc", 26: "monsters/Lizard_Green.glb", 27: "monsters/Lizard_Red.glb", 33: "monsters/Ghost_Green.glb", 36: "monsters/Mummy_Green.glb", 38: "monsters/Unicorn_Blue.glb", 39: "monsters/Unicorn_Red.glb", 58: "monsters/Giant_Brown.glb",
 		143: "monsters/Bone_Heap.glb"}, true)
 
+func _read_room() -> void:                # a door high in the wall he only comes out of (231 from 232, as 775 in Mir's tower)
+	super()
+	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_path(number)))
+	for k in mini(data.exits.size(), raw.exits.size()):
+		if not raw.exits[k].get("oneway", false): continue
+		data.exits[k].zone = [-9999.0, -9999.0, 1.0, 1.0]
+		data.exits[k].oneway = true
+		data.exits[k].sill = float(raw.exits[k].sill)
+
 func _update_label() -> void:
 	super()
 	if label != null and label.text != "": label.text = label.text.replace("Seeschrein", "Mine")
@@ -100,6 +109,7 @@ func _add_thing(base: String, e: Dictionary) -> void:
 		e.hidden = false
 		e.prog = [["Pause", 0]]
 	super(base, e)
+	if number == 242 and int(e.i) == -1 and slot.has(-1): for c in slot[-1].node.get_children(): c.visible = false      # bars nobody sees: it is rock (cavern.gd secret)
 	if number == 257 and int(e.type) == 76 and journey.get("lift", false) and slot.has(int(e.i)):
 		var d: Dictionary = slot[int(e.i)]
 		d.pos.z = -70.0
@@ -188,6 +198,7 @@ func _condition(n: int, d: Dictionary) -> bool:
 func _tile_swap(n: int, d: Dictionary) -> void:      # 242: the prisoner opens the way through the rock
 	if number == 242 and slot.has(-1):
 		_vanish(slot[-1])
+		if cave != null and cave.secret != null and is_instance_valid(cave.secret): cave.secret.queue_free()
 		_play("gate")
 	else: super(n, d)
 

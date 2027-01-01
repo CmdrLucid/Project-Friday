@@ -78,6 +78,10 @@ func _on_top(d: Dictionary) -> bool:
 			return true
 	return false
 
+# It rises under his feet: that lifts him and never stops it (platforms of speed 2 stood still as soon as he was on them, and a second one beside it that met him from below, 230, user 2027-01-01)
+func _from_below(d: Dictionary) -> bool: return d.kind == "thing" and not d.foe and absf(pos.x - d.pos.x) < d.half + HALF and absf(pos.y - d.pos.y) < d.half + HALF and d.pos.z + d.tall < pos.z + 1.2
+var taken_by := Vector2.ZERO                # by how much something has taken him along in this pass already
+var taken_at := -1
 var blocker := {}                          # the thing _free_for last found in the way
 func _free_for(d: Dictionary, p: Vector3) -> String:      # "" = free, else what is in the way
 	var r: float = d.half - 1.0
@@ -85,7 +89,7 @@ func _free_for(d: Dictionary, p: Vector3) -> String:      # "" = free, else what
 		var c = cells.get(Vector2i(floori((p.x + o.x) / 16.0), floori((p.y + o.y) / 16.0)))
 		if c == null or c[0] > p.z + 0.01:
 			return "wall"
-	if absf(p.x - pos.x) < d.half + HALF and absf(p.y - pos.y) < d.half + HALF and p.z < pos.z + 30.0 and p.z + d.tall > pos.z + 1.2:
+	if absf(p.x - pos.x) < d.half + HALF and absf(p.y - pos.y) < d.half + HALF and p.z < pos.z + 30.0 and p.z + d.tall > pos.z + 1.2 and not (p.z > d.pos.z and _from_below(d)):
 		return "nigel"
 	for o in things:
 		if o != d and o.on and o.act == "" and o.tall > 3.0 and absf(p.x - o.pos.x) < o.half + d.half - 1.0 and absf(p.y - o.pos.y) < o.half + d.half - 1.0 and p.z < o.pos.z + o.tall - 0.05 and p.z + d.tall > o.pos.z + 0.05:
@@ -122,19 +126,33 @@ func _shift(d: Dictionary, v: Vector3) -> bool:            # one step of a thing
 			_hurt(d)
 		return false
 	var nigel: bool = d.kind == "thing" and _rides(d)
+	var under_him: bool = v.z > 0.0 and _from_below(d)
 	var load := []
 	for o in things:
 		if o.lift and o.act == "" and o != d and absf(o.pos.x - d.pos.x) < o.half + d.half - 2.0 and absf(o.pos.y - d.pos.y) < o.half + d.half - 2.0 and absf(o.pos.z - d.pos.z - d.tall) < 1.2:
 			load.append(o)
+	var stands := -1e9                        # what else is under him and as high: he goes down only with the last of them
+	if nigel and v.z < 0.0:
+		for o in things: if o != d and o.on and not o.gone and o.tall > 3.0 and _rides(o): stands = maxf(stands, o.pos.z + o.tall)
 	d.pos += v
 	for o in load:
 		o.pos += v
 	if nigel:
+		if taken_at != Engine.get_physics_frames():
+			taken_at = Engine.get_physics_frames()
+			taken_by = Vector2.ZERO
+		if absf(v.x) + absf(v.y) > 0.0:       # on two platforms side by side he goes as far as one of them, not twice as far (231)
+			var go := Vector2(v.x, v.y)
+			var rest := go - taken_by if go.dot(taken_by) > 0.0 else go
+			if go.dot(taken_by) > 0.0 and rest.dot(go) <= 0.0: rest = Vector2.ZERO
+			taken_by += rest
+			v = Vector3(rest.x, rest.y, v.z)
 		var x := pos.x + v.x
 		var y := pos.y + v.y
 		if v.x != 0.0 and _ground_at(x, pos.y, pos.z + maxf(v.z, 0.0), true) != null and _npc_at(x, pos.y, pos.z, {}) == null: pos.x = x
 		if v.y != 0.0 and _ground_at(pos.x, y, pos.z + maxf(v.z, 0.0), true) != null and _npc_at(pos.x, y, pos.z, {}) == null: pos.y = y
-		pos.z += v.z
+		if v.z < 0.0: pos.z = maxf(pos.z + v.z, stands)
+	if under_him: pos.z = maxf(pos.z, d.pos.z + d.tall)
 	return true
 
 # ---- the programs -------------------------------------------------------------------------------------------------------

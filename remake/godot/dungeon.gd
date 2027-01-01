@@ -689,6 +689,14 @@ func _exits() -> void:
 	if _step_over(): return
 	if held and not _raft().is_empty():
 		return
+	for e in data.exits:                    # no way through a door that is still locked: it stands BEHIND the cell that leads on, he was in the next room without using his key (228 > 230, user 2027-01-01)
+		var shut: bool = things.any(func(d): return d.get("lock", "") != "" and d.on and not d.gone and absf(d.pos.x - e.at[0]) < 44.0 and absf(d.pos.y - e.at[1]) < 44.0 and absf(d.pos.z - float(e.z)) < 24.0)
+		if shut and not e.has("open_zone"):
+			e.open_zone = e.zone
+			e.zone = [-9999.0, -9999.0, 1.0, 1.0]
+		elif not shut and e.has("open_zone"):
+			e.zone = e.open_zone
+			e.erase("open_zone")
 	for e in data.exits:                    # a way down in the floor is shut as long as a plate lies on it (181: he ran through it with all enemies alive, user 2026-12-29); before, only Mir's tower, the lakes and the labyrinth knew that
 		if int(e.stairs) >= 0 or e.get("pad", false) or e.get("oneway", false): continue
 		if not e.has("hole"): e.hole = e.zone
@@ -931,7 +939,7 @@ func _push_doors() -> void:
 		_vanish(door)
 		print("dungeon: key used, %d left" % _bag("key"))
 	else:
-		_say("Verschlossen: hier fehlt ein Schluessel.")
+		_say("Locked. A key is missing.")
 
 # ---- fighters ----------------------------------------------------------------------------------------------------------
 func _power(d: Dictionary) -> int:

@@ -44,6 +44,11 @@ def build(g):
         real(P, marks)
     T.build(dict(g, save=save))
 def floor(P, D, H, ROOM, hot):
+    for e in D["exits"]:                 # a door high in the wall he only drops out of (231 from 232, user 2027-01-01): the floor inside it
+        if "sill" not in e: continue
+        q = e["cells"]; z = float(e["sill"]); a, b, c, d = 16 * q[0][0] - 7, 16 * q[-1][0] + 23, 16 * q[0][1] - 1, 16 * q[0][1] - 38
+        C.sheet(P, [(a, d, b, c)], z, earth(P, hot), 128.0)
+        for l in (((a, -d, z), (b, -d, z), (b, -d, z + 60), (a, -d, z + 60)), ((a, -c, z), (a, -d, z), (a, -d, z + 60), (a, -c, z + 60))): P.face([V3(v) for v in l], [(0, 0), (1, 0), (1, 1), (0, 1)], C.void(P))      # dark behind it, no look at the rock of the room
     for l in D["ladders"]:
         M = Matrix.Translation((l["x"], -l["y"], 0)) @ Rz(math.pi / 2 if l["dir"][0] else 0); TK.ladder(P, M, 0, l["low"], l["top"] + 14)
     for x0, y0, x1, y1, z, side in D["steps"]:               # hatches: steps down into the dark

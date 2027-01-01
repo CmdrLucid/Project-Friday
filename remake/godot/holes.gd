@@ -42,6 +42,9 @@ static func doors_of(room: int, exits: Array, side: String, part_ := "", tops :=
 		if river and e.cells.size() == 2: mid -= 8.0      # the brook is three cells wide, the way for the raft two of them
 		out.append([mid, float(e.get("sill", e.z)), e.cells.map(func(c): return c[1 if n else 0] * 16.0).min(), RIVER[room] if river else 15.0 if wide > 20.0 else 11.0, 60.0 if river else 42.0, not river and int(e.to) in SQUARE.get(room, []), room if room != 161 or part_ == "WallN2" else 0, 0.0, LIP, [], 24.0 if river else wide / 2.0])
 		var d: Array = out[-1]
+		if e.has("sill") and room < 750:      # high in the wall: the opening ends at the floor inside it, nothing hides what lies below (231)
+			d[1] += 11.5
+			d[4] -= 11.5
 		for way in [-1, 1]:                # no floor beside it: a wall or the end of the room
 			var ends: Array = e.cells.map(func(c): return int(c[0 if n else 1]))
 			var by: int = (ends.min() if way < 0 else ends.max()) + way
@@ -479,14 +482,14 @@ static func _clear_way(n: Node3D, room: int, part: String, exits: Array, tops: D
 		if moved: m.mesh = out
 
 # ---- rooms without models of their walls (mines, labyrinth, Kazalt, cave of Gumi): the rock of cavern.gd was slit open over each door up to its top; as drawn the wall goes on over a round opening (user 2026-12-30) ----
-static func fill(cave, e: Dictionary, stuff: Material, shut := false) -> void:      # shut = no opening at all: behind the doors of the houses
+static func fill(cave, e: Dictionary, stuff: Material, shut := false) -> MeshInstance3D:      # shut = no opening at all: behind the doors of the houses
 	var g = cave.g
 	var north: bool = str(e.side) == "N"
 	var tops := {}
 	for c in g.data.cells: tops[Vector2i(int(c[0]), int(c[1]))] = float(c[2]) * 16.0
 	var raw: Array = g.data.exits.filter(func(q): return str(q.side) == str(e.side) and int(q.to) == int(e.to) and int(q.stairs) == 0 and absf(float(q.z) - float(e.z)) < 1.0 and q.has("cells") and not q.cells.is_empty())
 	raw = doors_of(-1, raw, str(e.side), "", tops).filter(func(d): return absf(d[0] - e.at[0 if north else 1]) < 12.0)
-	if raw.is_empty(): return
+	if raw.is_empty(): return null
 	var d: Array = raw[0]
 	d[5] = square(str(g.data.get("area", "")), int(g.number), int(e.to), false)
 	var tall := func(a: float, t: float) -> float: return cave.rock_height(d[0] + a, d[2] + t) if north else cave.rock_height(d[2] + t, d[0] + a)
@@ -534,6 +537,7 @@ static func fill(cave, e: Dictionary, stuff: Material, shut := false) -> void:  
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	cave.root.add_child(m)
 	m.position = g._at(0, 0, 0)
+	return m
 
 # a door in the side of a block in the middle of a room: a dark round opening on its face, softly lost in the stone; slab = the closed metal doors of the houses of Kazalt
 # the form of a door as drawn (every one looked at in the pictures of the original, 2026-12-30; user: 'hier sind alles eckige Tueren' = the labyrinth)

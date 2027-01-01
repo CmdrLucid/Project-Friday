@@ -1486,6 +1486,7 @@ func _tongues() -> void:                 # as in the original: before every way 
 		_causeway(ns, line, line + TONGUE, u, float(e.z), _strip_wide(e, wide))
 
 const Holes := preload("res://holes.gd")
+var secret: MeshInstance3D = null      # rock before a way nobody knows of (242)
 func rock_height(x: float, y: float) -> float:      # of the rock of the cave itself
 	var i := int((x - float(info.x)) / float(info.res))
 	var j := int((y - float(info.y)) / float(info.res))
@@ -1505,6 +1506,8 @@ func _doors_behind() -> void:            # the doors in the north and west that 
 		if int(e.to) in UPWARDS.get(int(g.number), []): continue
 		if stuff == null: stuff = _paint(WALL_PIECE)
 		Holes.fill(self, e, stuff, _house(e) and int(e.to) != 749)
+		if int(g.number) == 242 and int(e.to) == 243 and not g._flag("39.5"):      # nothing but rock until the prisoner opens the secret way, as drawn (a grate stood there and gave it away, user 2027-01-01)
+			secret = Holes.fill(self, e, stuff, true)
 		if _house(e) and int(e.to) != 749: Holes.painted(self, e, e.cells.map(func(q): return q[1 if e.side == "N" else 0] * 16.0).min() - 0.6, true)
 
 const WALL_PIECE := """

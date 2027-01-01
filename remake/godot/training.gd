@@ -945,7 +945,8 @@ func _hurt(d: Dictionary) -> bool:
 	hurt_f = 0.0
 	var away := Vector2(pos.x - d.pos.x, pos.y - d.pos.y).normalized()
 	if d.get("kind", "") == "thing" or not rail.is_empty():
-		hurt_push = away * 16.0
+		# on a ball of spikes that lies still he is not thrown off: in the original he stands there, flinches once a second and can jump on (229: over the ball on the yellow platform to the chests, RAM trace 2027-01-01)
+		hurt_push = Vector2.ZERO if int(d.get("type", 0)) in [19, 20, 73, 74] and pos.z >= d.pos.z + d.tall - 1.5 and float(d.get("speed", 1.0)) <= 0.0 else away * 16.0
 	elif health > 0:
 		if away == Vector2.ZERO: away = -Vector2(sin(facing), cos(facing))
 		recoil_step = away * RECOIL_SPEED
