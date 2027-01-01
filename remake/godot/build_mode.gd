@@ -117,6 +117,21 @@ func _done(ok: bool, s := "") -> bool:        # after every change
 func _undo() -> void:
 	if not held.is_empty(): _let_go()          # first what he has in hand goes back
 	else: _done(r.undo(), "Taken back")
+func _redo() -> void:
+	if not held.is_empty(): _let_go()
+	_done(r.redo(), "Done again")
+var b_t := -1.0                              # B is down for so long; a short press takes back, a long one does again, step by step (user 2027-01-01)
+var b_again := 0.0                           # the next one comes then
+func _tend_back(dt: float) -> void:
+	if b_t < 0.0: return
+	if not (_down(JOY_BUTTON_B, KEY_Z) or Input.is_key_pressed(KEY_BACKSPACE)):
+		if b_again == 0.0: _undo()
+		b_t = -1.0
+		return
+	b_t += dt
+	if b_t < 0.45 or b_t < b_again: return
+	b_again = b_t + 0.45
+	_redo()
 
 func _raise(ok: bool) -> void:
 	if _done(ok): level = here.level
@@ -163,7 +178,7 @@ func _inside_spot() -> Vector3:              # it goes as far as the cursor does
 func _let_go() -> void:                      # a thing that was lifted goes back to where it was
 	var moved: bool = held.moved
 	_empty_hand()
-	if moved: _done(r.undo())
+	if moved: _done(r.undo(true))
 
 func _lift() -> void:
 	var q: Dictionary = _aim()
@@ -455,7 +470,9 @@ func _process(dt: float) -> void:
 	if choosing:
 		var w := _dir()
 		if _again(w, dt, 0.11): _choose(w)
-	elif panel < 0: _move(dt)
+	elif panel < 0:
+		_move(dt)
+		_tend_back(dt)
 	if not choosing:
 		var rx := Pad.axis(JOY_AXIS_RIGHT_X)
 		var ry := Pad.axis(JOY_AXIS_RIGHT_Y)
@@ -562,7 +579,7 @@ func _input(ev: InputEvent) -> void:
 		if ev.axis_value > 0.6 and not pulled[side]: k = ["turn-", "turn+"][side]
 		if ev.axis_value > 0.6 or ev.axis_value < 0.3: pulled[side] = ev.axis_value > 0.6
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
-		k = {KEY_ENTER: "x", KEY_R: "y", KEY_F: "a", KEY_Z: "b", KEY_BACKSPACE: "b", KEY_ESCAPE: "start", KEY_Q: "l", KEY_E: "r", KEY_T: "take", KEY_O: "original", KEY_1: "turn-", KEY_2: "turn+", KEY_UP: "up", KEY_DOWN: "down"}.get(ev.keycode, "")
+		k = {KEY_ENTER: "x", KEY_R: "y", KEY_F: "a", KEY_Z: "b", KEY_BACKSPACE: "b", KEY_Y: "redo", KEY_ESCAPE: "start", KEY_Q: "l", KEY_E: "r", KEY_T: "take", KEY_O: "original", KEY_1: "turn-", KEY_2: "turn+", KEY_UP: "up", KEY_DOWN: "down"}.get(ev.keycode, "")
 	get_viewport().set_input_as_handled()
 	press(k)
 var pulled := [false, false]
@@ -580,7 +597,12 @@ func press(k: String) -> void:
 			if not held.is_empty(): _let_go()
 			panel = 0
 			Look.sound(get_tree(), "select")
-		"b": _undo()
+		"b":
+			if not held.is_empty(): _undo()
+			else:
+				b_t = 0.0
+				b_again = 0.0
+		"redo": _redo()
 		"l", "r" when inside:                    # the thing in hand, or the one at the cursor, lower or higher
 			if held.is_empty():
 				_lift()
@@ -695,13 +717,13 @@ const PALE := Color(0.80, 0.75, 0.96)
 const GOLD := Color(0.98, 0.80, 0.30)
 func _hands() -> Array:                      # [button, key, what it does]
 	if panel >= 0 or choosing: return [["X", "Enter", "Choose"], ["B", "Z", "Back"]]
-	if inside: return ([["X", "Enter", "Lift"], ["Select", "T", "Copy"], ["Y", "R", "New thing"], ["A", "F", "Take away"]] if held.is_empty() else [["X", "Enter", "Put down"], ["L1 R1", "Q E", "Lower / higher"]] + ([["A", "F", "Take away"]] if held.moved else [])) + [["B", "Z", "Undo" if held.is_empty() else "Let go"], ["R3", "O", "Original"], ["Start", "Esc", "More"], ["L3", "Esc", "Done"]]
+	if inside: return ([["X", "Enter", "Lift"], ["Select", "T", "Copy"], ["Y", "R", "New thing"], ["A", "F", "Take away"]] if held.is_empty() else [["X", "Enter", "Put down"], ["L1 R1", "Q E", "Lower / higher"]] + ([["A", "F", "Take away"]] if held.moved else [])) + ([["B", "Z", "Undo, hold: Redo"]] if held.is_empty() else [["B", "Z", "Let go"]]) + [["R3", "O", "Original"], ["Start", "Esc", "More"], ["L3", "Esc", "Done"]]
 	var l: Array = [[["Y", "R", "Higher"], ["A", "F", "Lower"], ["X", "Enter", "Lay"], ["Select", "T", "Pick height"]],
 		[["Y", "R", "Higher"], ["A", "F", "Lower"], ["X", "Enter", "Flatten" if is_inf(hill_to) else "Level"], ["Select", "T", "Pick height"], ["L2 R2", "1 2", "Size"]],
 		[["X", "Enter", "Lay"], ["Y", "R", "Next"], ["Select", "T", "Pick"]],
 		[["X", "Enter", "Lift"], ["Select", "T", "Copy"], ["Y", "R", "New thing"], ["A", "F", "Take away"]] if held.is_empty() else [["X", "Enter", "Put down"], ["L2 R2", "1 2", "Turn"]] + ([["A", "F", "Take away"]] if held.moved else [["Select", "T", "Copy"], ["Y", "R", "New thing"]]),
 		[["X", "Enter", "Shut / open"]]][tool]
-	return l + [["B", "Z", "Undo" if held.is_empty() else "Let go"], ["R3", "O", "Original"], ["Start", "Esc", "More"], ["L3", "Esc", "Done"]]
+	return l + [["B", "Z", "Undo, hold: Redo" if held.is_empty() else "Let go"], ["R3", "O", "Original"], ["Start", "Esc", "More"], ["L3", "Esc", "Done"]]
 
 func _button(c: Vector2, s: String) -> float:
 	var w := maxf(28.0, Look.wide(s, 1.5) + 16.0)
@@ -713,6 +735,11 @@ func _button(c: Vector2, s: String) -> float:
 	face.draw_style_box(b, Rect2(c.x, c.y - 14, w, 28))
 	Look.text(face, Vector2(c.x + w / 2.0 - Look.wide(s, 1.5) / 2.0, c.y + 6), s, 1.5, WHITE, Vector2.ONE, 0.0)
 	return w
+
+func _row_wide(l: Array, gap: float) -> float:
+	var all := -gap
+	for q in l: all += maxf(28.0, Look.wide(q[1] if by_keys else q[0], 1.5) + 16.0) + 8.0 + Look.wide(q[2], 1.6) + gap
+	return all
 
 func _paint() -> void:
 	var size := face.size
@@ -755,14 +782,16 @@ func _paint() -> void:
 			Look.text(face, p_ - Vector2(Look.wide(str(n), 2.4) / 2.0, 0), str(n), 2.4, Color(1.0, 0.55, 0.9), Vector2.ONE, 0.0)
 	# below: what the buttons do
 	var l := _hands()
-	var all := -26.0
-	for q in l: all += maxf(28.0, Look.wide(q[1] if by_keys else q[0], 1.5) + 16.0) + 8.0 + Look.wide(q[2], 1.6) + 26.0
+	var gap := 26.0
+	while _row_wide(l, gap) > size.x - 56.0 and gap > 12.0: gap -= 2.0      # many buttons: closer together, then without the one that is in the Start window too
+	if _row_wide(l, gap) > size.x - 56.0: l = l.filter(func(q): return q[0] != "R3")
+	var all := _row_wide(l, gap)
 	Look.window(face, Rect2(size.x / 2.0 - all / 2.0 - 24.0, size.y - 66.0, all + 48.0, 50.0), 2.0, true, true)
 	var x := size.x / 2.0 - all / 2.0
 	for q in l:
 		x += _button(Vector2(x, size.y - 41.0), q[1] if by_keys else q[0]) + 8.0
 		Look.text(face, Vector2(x, size.y - 34.0), q[2], 1.6, WHITE, Vector2.ONE, 0.0)
-		x += Look.wide(q[2], 1.6) + 26.0
+		x += Look.wide(q[2], 1.6) + gap
 	var s := say if say_t > 0.0 else ""
 	if s != "":
 		var w := minf(size.x - 60.0, Look.wide(s, 2.2) + 60.0)
@@ -813,12 +842,12 @@ func _follow_plan() -> void:
 				heave = q[1]
 				_heave(i > 0)
 			heave = ""
-		"pad":                                   # a button of the controller (its number), down and after a while up
+		"pad":                                   # a button of the controller (its number), down and after a while up (pad:1:1000 = a second)
 			var e := InputEventJoypadButton.new()
 			e.button_index = int(q[1]) as JoyButton
 			e.pressed = true
 			Input.parse_input_event(e)
-			get_tree().create_timer(0.12, true).timeout.connect(func():
+			get_tree().create_timer(int(q[2]) / 1000.0 if q.size() > 2 else 0.12, true).timeout.connect(func():
 				var u := e.duplicate()
 				u.pressed = false
 				Input.parse_input_event(u))

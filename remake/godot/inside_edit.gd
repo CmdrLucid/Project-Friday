@@ -8,6 +8,7 @@ const STEP := 8.0                          # by so much a thing goes up or down
 var g: Node
 var first := {}
 var log_: Array = []
+var back_: Array = []                      # for redo, as land_edit.gd
 var why := ""
 var took := 0.0
 var seen := {}                             # number -> {"node", "off": from its place to that of its model, "was": where it was when the room stood still, "d": the thing of the room or null}
@@ -131,6 +132,7 @@ func movable(q: Dictionary) -> bool:
 func _step() -> void:
 	why = ""
 	log_.append(Hand.all().duplicate(true))
+	back_.clear()
 	if log_.size() > 300: log_.pop_front()
 func _drop(i: int) -> void: Hand.all().inside = Hand.all().inside.filter(func(q): return int(q[0]) != g.number or int(q[1]) != i)
 func take_away(q: Dictionary) -> bool:
@@ -159,10 +161,18 @@ func place(new_type: int, like: int, p: Vector3, same_step: bool) -> bool:      
 		Hand.all().inside.append([g.number, i, new_type] + at + [like])
 	_show()
 	return true
-func undo() -> bool:
+func undo(for_good := false) -> bool:
 	if log_.is_empty(): return _no("Nothing to take back")
 	why = ""
+	if not for_good: back_.append(Hand.all())
 	Hand.data_ = log_.pop_back()
+	_show()
+	return true
+func redo() -> bool:
+	if back_.is_empty(): return _no("Nothing to do again")
+	why = ""
+	log_.append(Hand.all())
+	Hand.data_ = back_.pop_back()
 	_show()
 	return true
 func changed() -> bool: return not log_.is_empty() and Hand.text(Hand.all()) != Hand.text(first)
@@ -173,6 +183,7 @@ func save() -> void:
 	Hand.store()
 	first = Hand.all().duplicate(true)
 	log_.clear()
+	back_.clear()
 func back_to_last() -> bool:
 	var d = Land.last_kept()
 	if d == null: return _no("Nothing was saved before")
@@ -180,11 +191,13 @@ func back_to_last() -> bool:
 	Hand.store()
 	first = Hand.all().duplicate(true)
 	log_.clear()
+	back_.clear()
 	_show()
 	return true
 func drop_all() -> void:
 	Hand.data_ = first.duplicate(true)
 	log_.clear()
+	back_.clear()
 	_show()
 func without(n: int) -> bool:
 	if not Hand.all().inside.any(func(q): return int(q[0]) == n): return _no("Nothing of yours in this room")

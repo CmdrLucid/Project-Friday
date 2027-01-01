@@ -15,6 +15,7 @@ var h                                      # its hand layer
 var first := {}                            # the layer when he began
 var took := 0.0                            # ms the last change needed (test aid)
 var log_: Array = []                       # the layer before every step
+var back_: Array = []                      # what was taken back, for redo; gone with the next change
 var why := ""                              # why the last change was not made
 var houses := {}                           # room -> its cells a house stands on
 var drawn := {}                            # room -> the open cells of its own map (not the meadow of ours beside it)
@@ -178,16 +179,24 @@ func _no(s: String) -> bool:
 func _step() -> void:                        # a step that can be taken back
 	why = ""
 	log_.append(Hand.all().duplicate(true))
+	back_.clear()
 	if log_.size() > 300: log_.pop_front()
 func _end() -> bool:
 	var t := Time.get_ticks_usec()
 	h.refresh(log_[-1])
 	took = (Time.get_ticks_usec() - t) / 1000.0
 	return true
-func undo() -> bool:
+func undo(for_good := false) -> bool:      # for_good = nothing to do again: a thing that was only lifted
 	if log_.is_empty(): return _no("Nothing to take back")
 	why = ""
+	if not for_good: back_.append(Hand.all())
 	_to(log_.pop_back())
+	return true
+func redo() -> bool:                         # (user 2027-01-01: 'keinen Weg, das Undo wieder rueckgaengig zu machen')
+	if back_.is_empty(): return _no("Nothing to do again")
+	why = ""
+	log_.append(Hand.all())
+	_to(back_.pop_back())
 	return true
 func _to(d: Dictionary) -> void:
 	var was := Hand.all()
@@ -438,6 +447,7 @@ func save() -> void:
 	Hand.store()
 	first = Hand.all().duplicate(true)
 	log_.clear()
+	back_.clear()
 func back_to_last() -> bool:                 # as before the last save
 	var d = last_kept()
 	if d == null: return _no("Nothing was saved before")
@@ -446,10 +456,12 @@ func back_to_last() -> bool:                 # as before the last save
 	Hand.store()
 	first = Hand.all().duplicate(true)
 	log_.clear()
+	back_.clear()
 	return true
 func drop_all() -> void:
 	_to(first.duplicate(true))
 	log_.clear()
+	back_.clear()
 	h.set_plants()
 func stand_up() -> void:                     # the ground under him may have been raised: he stands on it
 	var w = g.cells.get(Vector2i(floori(g.pos.x / 16.0), floori(g.pos.y / 16.0)))
