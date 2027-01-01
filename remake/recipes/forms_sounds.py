@@ -94,6 +94,10 @@ SOUNDS={
  'dragon_appear':lambda:room(at(1.6,(0,.20,shimmer(1.1,(440,660,988,1320),.8)),(0,.45,flames(.6,((0,.1),(.43,1),(.6,.5)))),(.41,1.,thump(.5,130,40,.6)),(.41,.9,flames(1.1,((0,0),(.06,1),(1.1,0))))),.6,.18,2400),
  'beast_appear':lambda:room(at(1.7,(0,.20,shimmer(1.1,(880,1244,1760,2489),.8)),(0,.45,crackle(.5,((0,60),(.43,700),(.5,100)))),(.42,1.,thunder(1.2))),.5,.1,3000),
  'bird_cry':lambda:room(cry(),.9,.30,5200),'dragon_roar':lambda:room(roar_dragon(),1.2,.24,1900),'beast_roar':lambda:room(roar_beast(),.9,.18,2400),'beast_snarl':lambda:room(roar_beast(.85,0),.7,.16,2600),
+ # the staff: wood on the ground; light that climbs up through the wood (pictures 64 to 104 of StaffRaise)
+ 'staff_thud':lambda:room(at(.5,(0,1.,thump(.22,210,95,.8)),(0,.5,unit(air(.12,lambda F,TT:bump(F,780,.5)*np.exp(-TT*45)+.5*bump(F,1900,.4)*np.exp(-TT*70))))),.5,.2,2600),
+ 'staff_light':lambda:room(unit(shimmer(.95,(587,880,1174,1760,2349),1.)*line(T(.95),(0,.15),(.66,1),(.95,0))+.18*whoosh(.95,.66,500,2600,.8)),1.0,.35,6000),
+ 'staff_lift':lambda:whoosh(.42,.24,260,900),
  # wind
  'bird_gust':lambda:room(gust(.95,1.),.4,.15,3500),'bird_flap':lambda:flap(.36,170),
  'bird_dive':lambda:unit(whoosh(.55,.46,420,2400,.7)+.5*whoosh(.55,.44,180,700)),
@@ -116,7 +120,7 @@ SOUNDS={
  'beast_step':lambda:thump(.16,95,52,.55),
 }
 # loudness of the loudest tenth of a second against the sword stroke of the game: what is far off in the picture is soft
-LEVEL={'step':.10,'flap':.20,'scrape':.16,'inhale':.16,'growl':.28,'charge':.20,'swipe':.22,'peck':.22,'dive':.22,'hurt':.32,'cry':.26,'gust':.32,'land':.36,'roar':.46,'snarl':.42,'fire':.36,'appear':.34,'ram':.42,'strike':.44}
+LEVEL={'thud':.24,'light':.22,'lift':.12,'step':.10,'flap':.20,'scrape':.16,'inhale':.16,'growl':.28,'charge':.20,'swipe':.22,'peck':.22,'dive':.22,'hurt':.32,'cry':.26,'gust':.32,'land':.36,'roar':.46,'snarl':.42,'fire':.36,'appear':.34,'ram':.42,'strike':.44}
 if __name__=='__main__':
     OUT.mkdir(parents=True,exist_ok=True)
     for name in sys.argv[1:] or SOUNDS:

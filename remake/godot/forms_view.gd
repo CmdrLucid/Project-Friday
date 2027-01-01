@@ -1,5 +1,6 @@
 extends Node3D
 # Test aid for Nigel's transformations (forms_fx.gd): one figure, its clips one after the other with fire, wind and lightning; made for --write-movie.
+# FORM_NIGEL=1: first Nigel with the staff (staff.gd): stands, walks, lifts it, changes; at the end back again.
 # FORM = bird | dragon | beast, FORM_CLIPS = Appear,Stand:40,Ability,..  (name or name:pictures), FORM_VIEW = yaw,pitch,distance,height,share of his way the lens goes along
 const LOOPS := ["Stand", "Walk", "Run", "Fly", "Glide"]
 const SPEED := {"bird": {"Walk": 0.35, "Run": 1.44, "Fly": 1.1, "Glide": 1.1}, "dragon": {"Walk": 0.38, "Run": 1.56}, "beast": {"Walk": 0.42, "Run": 2.84}}      # printed by nigel_forms_moves.py
@@ -15,6 +16,13 @@ var at := 0
 var f := 0.0
 var after := 0
 var go_on := 0.0
+var hero: Node3D
+var hero_ap: AnimationPlayer
+var staff
+var part := 0                           # 0 Nigel, 1 the form, 2 back again
+var steps: Array = []                   # of Nigel: [clip, pictures]
+var n_at := 0
+var n_f := 0.0
 var slow: Array = []                     # [ms, clip, picture]
 var v: PackedFloat64Array
 
@@ -71,6 +79,7 @@ func _ready() -> void:
 	gm.shader.code = "shader_type spatial;\nvarying vec3 w;\nvoid vertex() { w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }\nvoid fragment() { vec2 c = floor(w.xz / 16.0); float k = mod(c.x + c.y, 2.0); ALBEDO = mix(vec3(0.17, 0.27, 0.14), vec3(0.20, 0.31, 0.16), k); ROUGHNESS = 1.0; }"
 	ground.material_override = gm
 	add_child(ground)
+	if OS.get_environment("FORM_NIGEL") == "1": _hero()
 
 func _show() -> void:
 	if at < list.size():
@@ -83,6 +92,9 @@ func _show() -> void:
 	cam.look_at_from_position(mid + Vector3(sin(a) * cos(p), sin(p), cos(a) * cos(p)) * v[2], mid)
 
 func _process(_d: float) -> void:
+	if hero and part != 1:
+		_nigel()
+		return
 	_show()
 	var was := Time.get_ticks_usec()          # only the effects, not the pose
 	if at < list.size():
@@ -98,6 +110,9 @@ func _process(_d: float) -> void:
 			if at < list.size() and go_on != 0.0:      # he has really gone forward: the next clip starts where he stands
 				figure.position.z += go_on
 				go_on = 0.0
+	elif hero:
+		part = 2
+		n_f = 0.0
 	else:
 		fx.step("", 0.0)
 		after += 1
@@ -105,3 +120,89 @@ func _process(_d: float) -> void:
 			slow.sort_custom(func(a, b): return a[0] > b[0])
 			print("slowest passes of the effects (ms, clip, picture): ", slow.slice(0, 7), "  middle ", slow[slow.size() / 2][0])
 			get_tree().quit()
+
+func _hero() -> void:
+	hero = preload("res://staff.gd")._load(preload("res://where.gd").assets().path_join("game/near/nigel_study/charm01/Nigel.glb"))
+	add_child(hero)
+	hero_ap = hero.find_children("*", "AnimationPlayer", true, false).front()
+	hero_ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	hero_ap.play("Stand")
+	hero_ap.seek(0.0, true)
+	staff = preload("res://staff.gd").new()
+	hero.add_child(staff)
+	if not staff.give(hero): push_error("no staff")
+	figure.visible = false
+	steps = [["StaffStand", 50], ["StaffWalk", 96], ["StaffRun", 80], ["StaffStand", 40], ["StaffRaise", 116]]
+	if OS.get_environment("FORM_SHORT") == "1": steps = [["StaffStand", 30], ["StaffRaise", 116]]
+
+func _sheen(k: float) -> void:
+	for m: MeshInstance3D in hero.find_children("*", "MeshInstance3D", true, false):
+		if not staff.model.is_ancestor_of(m) and m != staff.model: m.material_overlay = fx.sheen if k > 0.01 else null
+	fx.sheen.set_shader_parameter("strong", k)
+
+func _pose(clip: String, sec: float) -> void:
+	hero_ap.play(clip)
+	hero_ap.seek(sec, true)
+
+func _nigel() -> void:
+	var c: Color = fx.TINT[fx.kind]
+	fx.step("", 0.0)
+	if part == 0:
+		var clip: String = steps[n_at][0]
+		var long := hero_ap.get_animation(clip).length
+		_pose(clip, minf(n_f / 60.0, long) if clip == "StaffRaise" else fmod(n_f / 60.0, long))
+		hero.position.z += {"StaffWalk": 0.55, "StaffRun": 1.35}.get(clip, 0.0)
+		staff.shine(0.0, 0.0, c)
+		if clip == "StaffRaise":
+			if n_f == 8: fx.sound("staff_lift")
+			if n_f == 40:
+				fx.sound("staff_thud")
+				fx._dust(Vector3(staff.foot_at().x, 0, staff.foot_at().z), 9, 0.5, Color(0.80, 0.78, 0.74), 2, 7, 0.30)
+			if n_f == 64: fx.sound("staff_light")
+			var go := smoothstep(64, 100, n_f)
+			staff.shine(lerpf(0.30, 1.0, go), smoothstep(62, 70, n_f) * (1.0 + 0.9 * smoothstep(92, 104, n_f)), c)
+			if n_f > 74:
+				fx.flash(staff.roll_at(), lerpf(0.10, 0.85, smoothstep(74, 104, n_f)), lerpf(8, 34, smoothstep(74, 104, n_f)))
+				for i in 2: fx.puff(2, staff.roll_at() + fx._ball() * lerpf(7.0, 3.0, go), fx._ball() * 0.12 + Vector3.UP * 0.08, 24, 1.1, 0.3, c)
+			_sheen(smoothstep(90, 104, n_f))
+			hero.scale = Vector3.ONE * lerpf(1.0, 0.30, smoothstep(103, 115, n_f))      # he becomes the ball out of which the form grows
+			if n_f == 104: fx.flash(hero.global_position + Vector3.UP * 16, 1.5, 90)
+		n_f += 1.0
+		if n_f >= steps[n_at][1]:
+			n_at += 1
+			n_f = 0.0
+			if n_at >= steps.size():
+				part = 1
+				hero.visible = false
+				figure.visible = true
+				figure.position = hero.position
+				_sheen(0.0)
+		_look(hero.position.z, 1.0)
+	else:                                  # back: the form rolls up again, he stands there
+		if n_f < 30.0:
+			ap.play("Appear")
+			ap.seek((30.0 - n_f) / 60.0, true)
+			for m: MeshInstance3D in figure.find_children("*", "MeshInstance3D", true, false): m.material_overlay = fx.sheen
+			fx.sheen.set_shader_parameter("strong", smoothstep(0, 7, n_f))
+			fx.flash(figure.global_position + Vector3.UP * lerpf(18, 6, n_f / 30.0), 0.8, lerpf(70, 40, n_f / 30.0))
+			if n_f == 0: fx.sound("staff_light", 1.0)
+		else:
+			if n_f == 30:
+				figure.visible = false
+				hero.visible = true
+				hero.position = figure.position
+				hero.scale = Vector3.ONE
+				fx._dust(hero.position, 12, 0.9, Color(0.80, 0.78, 0.74), 4, 13, 0.30)
+				for i in 30: fx.puff(2, hero.position + Vector3.UP * 14 + fx._ball() * 5.0, fx._ball().normalized() * randf_range(0.5, 1.4), randf_range(20, 44), 1.8, 0.4, c, 1.0, -0.004, 0.04)
+			_pose("StaffStand", fmod((n_f - 30.0) / 60.0, 1.0))
+			staff.shine(1.0, 1.0 - smoothstep(36, 80, n_f), c)
+			_sheen(1.0 - smoothstep(32, 52, n_f))
+		n_f += 1.0
+		_look(figure.position.z, 1.0)
+		if n_f > 150: get_tree().quit()
+
+func _look(z: float, near: float) -> void:
+	var mid := Vector3(0, v[3] - 6.0, z * 0.97)
+	var a := deg_to_rad(v[0])
+	var p := deg_to_rad(v[1])
+	cam.look_at_from_position(mid + Vector3(sin(a) * cos(p), sin(p), cos(a) * cos(p)) * v[2] * 0.78 * near * (float(OS.get_environment("FORM_NEAR")) if OS.get_environment("FORM_NEAR") != "" else 1.0), mid)

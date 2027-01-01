@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-103
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1305
-  - 992 entries, newest at the END; the last 12: 1291 2027-01-01. For outdoor encounters test the con...; 1293 2027-01-01. The HUD quick slots also call menu....; 1295 2027-01-01. User reference clarification: Axe M...; 1296 (2027-01-01, remake) An invisible Godot run hea...; 1297 (2027-01-01, remake) What a person sets by hand...; 1298 (2027-01-01, remake) A robot start "7.5,10.5" m...; 1299 2027-01-01 (arms of a figure): an arm whose HAN...; 1300 2027-01-02 (reading a drawing): lines in a draw...; 1301 (2027-01-01, remake) Films from the robot: what...; 1302 (2027-01-01, remake) Film and long test runs fr...; 1303 (2027-01-01, remake) A camera list with cuts (t...; 1304 (2027-01-01, remake) Nole's fight (111) starts...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1306
+  - 993 entries, newest at the END; the last 12: 1293 2027-01-01. The HUD quick slots also call menu....; 1295 2027-01-01. User reference clarification: Axe M...; 1296 (2027-01-01, remake) An invisible Godot run hea...; 1297 (2027-01-01, remake) What a person sets by hand...; 1298 (2027-01-01, remake) A robot start "7.5,10.5" m...; 1299 2027-01-01 (arms of a figure): an arm whose HAN...; 1300 2027-01-02 (reading a drawing): lines in a draw...; 1301 (2027-01-01, remake) Films from the robot: what...; 1302 (2027-01-01, remake) Film and long test runs fr...; 1303 (2027-01-01, remake) A camera list with cuts (t...; 1304 (2027-01-01, remake) Nole's fight (111) starts...; 1305 2027-01-02 (Godot shaders): pow() of a negative...
 
 <!-- /TOC -->
 
@@ -1302,3 +1302,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2027-01-01, remake) Film and long test runs from a COPY of `godot/` laid over the folder (bwrap `--bind`): other sessions change the live files meanwhile, and a broken half-done script of theirs would spoil the run.
 - (2027-01-01, remake) A camera list with cuts (two entries one frame apart) must not blend between them: the running frame is no whole number, one picture of a half turn flashes up (intro.gd `_update_eye`).
 - (2027-01-01, remake) Nole's fight (111) starts only with the room flag 1.0, which the riding platform sets. A test start beside him waits for ever; set `temp["1.0"]` (finale). The duke (348) needs some 330 passes before he comes to the door.
+- **2027-01-02 (Godot shaders):** `pow()` of a negative number is no number and with glow burns the whole thing white: square with x * x, clamp before pow. A GLB with COLOR_0 stays white until the material has `vertex_color_use_as_albedo`.

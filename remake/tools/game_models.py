@@ -98,8 +98,10 @@ FILES += ['north_gate/%s.glb' % f for f in ('North_Tower_S', 'North_Tower_N', 'W
 FILES += ['city_wall/%s.glb' % f for f in ('City_Wall_16', 'City_Wall_64', 'City_Wall_Holes', 'City_Wall_Corner', 'City_Tower', 'City_Gate', 'Bridge_Apron')] + ['gate_wall/%s.glb' % f for f in ('Guard_Gate', 'Guard_Tower', 'Guard_Wall_A', 'Guard_Wall_B')]
 # Nigel's three transformations with all their clips, version 04 (recipes/nigel_forms.py + nigel_forms_moves.py; user 2027-01-02: 'Ja, da passt jetzt so')
 FILES += [N + 'nigel_study/forms04/moves/%s.glb' % f for f in ('NorthwindBird', 'FireDragon', 'ThunderBeast')]
+# the wooden staff with which he changes (recipes/magic_staff.py; user 2027-01-02: 'Ja, finde ich gut')
+FILES += ['magic_staff/Magic_Staff.glb']
 # their sounds, reckoned by recipes/forms_sounds.py, nothing of the original (user 2027-01-02: bird 'schon perfekt', 'Drache und Biest passen')
-FILES += ['forms_sounds/%s.wav' % f for f in ('beast_appear', 'beast_charge', 'beast_growl', 'beast_hurt', 'beast_ram', 'beast_roar', 'beast_scrape', 'beast_snarl', 'beast_step', 'beast_strike', 'beast_swipe', 'bird_appear', 'bird_cry', 'bird_dive', 'bird_flap', 'bird_gust', 'bird_hurt', 'bird_land', 'bird_peck', 'dragon_appear', 'dragon_fire', 'dragon_flap', 'dragon_hurt', 'dragon_inhale', 'dragon_land', 'dragon_roar', 'dragon_step', 'dragon_swipe')]
+FILES += ['forms_sounds/%s.wav' % f for f in ('beast_appear', 'beast_charge', 'beast_growl', 'beast_hurt', 'beast_ram', 'beast_roar', 'beast_scrape', 'beast_snarl', 'beast_step', 'beast_strike', 'beast_swipe', 'bird_appear', 'bird_cry', 'bird_dive', 'bird_flap', 'bird_gust', 'bird_hurt', 'bird_land', 'bird_peck', 'dragon_appear', 'dragon_fire', 'dragon_flap', 'dragon_hurt', 'dragon_inhale', 'dragon_land', 'dragon_roar', 'dragon_step', 'dragon_swipe', 'staff_lift', 'staff_light', 'staff_thud')]
 FILES += [N + 'monsters/Ghost_%s.glb' % c for c in ('Gray', 'Green', 'Blue')]
 FILES += [N + 'monsters/Quake_%s.glb' % c for c in ('Grey', 'Gold')]      # animated (recipes/quake_moves.py), room 288
 # Keep the new rigged Quake models separate from the animated files loaded in the well.
