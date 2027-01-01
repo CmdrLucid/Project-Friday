@@ -1281,7 +1281,7 @@ func _update_eye(dt: float) -> void:
 	shot_i = i
 	var p: Array = K[i]
 	var q: Array = K[mini(i + 1, K.size() - 1)]
-	var k := smoothstep(0.0, 1.0, clampf((f - p[0]) / maxf(q[0] - p[0], 1.0), 0.0, 1.0))
+	var k := smoothstep(0.0, 1.0, clampf((f - p[0]) / maxf(q[0] - p[0], 1.0), 0.0, 1.0)) if q[0] - p[0] > 1 else 0.0      # a cut: nothing between the two views (one picture of a half turn flashed up)
 	var ends := []
 	for s in [p, q]:
 		if s[4] is Array: ends.append(Vector3(s[4][0] * 16.0, s[4][2], s[4][1] * 16.0))
