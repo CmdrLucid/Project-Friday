@@ -83,7 +83,7 @@ func _sheet() -> MeshInstance3D:
 func _spot_of(x: float, y: float, h: float) -> Vector3: return g._at(x - g.scape.off.x, y - g.scape.off.y, h - g.scape.off.z)
 
 func _look_at_cell() -> void:                # asked only when the cursor or the land has changed
-	here = {"kind": r.kind(cell), "level": r.level(cell), "walk": r.walk(cell), "thing": r.near(at), "room": r.owner(cell)}
+	here = {"kind": r.kind(cell), "level": r.level(cell), "walk": r.walk(cell), "thing": _aim(), "room": r.owner(cell)}
 	_show_mark()
 
 # ---- changing: land_edit.gd does it --------------------------------------------------------------------------------------------------------------------------------------------
@@ -105,6 +105,10 @@ func _raise(ok: bool) -> void:
 # ---- things -------------------------------------------------------------------------------------------------------------------------------------------------------------
 func _spot() -> Vector2:                     # where the thing in hand would stand: plants in the middle of a cell, others on a fourth of it
 	return Vector2(cell) * 16.0 + Vector2(8, 8) if Hand.PLANTS.values().has(held.file) else (at / 4.0).round() * 4.0
+
+func _aim() -> Dictionary:
+	var a := deg_to_rad(g.yaw)
+	return r.aimed(at, Vector2(sin(a), cos(a)))
 
 func _take_hand(file: String, turn: float, size: float, up: float, moved: bool) -> bool:
 	_empty_hand()
@@ -128,7 +132,7 @@ func _let_go() -> void:                      # a thing that was lifted goes back
 	if moved: _done(r.undo())
 
 func _lift() -> void:
-	var q: Dictionary = r.near(at)
+	var q: Dictionary = _aim()
 	if not r.movable(q): return _tell(r.why)
 	var over: float = q.z - r.level(Edit.cell_of(q.x, q.y))
 	if not _take_hand(q.file, q.turn, q.size, over, true): return
@@ -148,11 +152,11 @@ func _delete() -> void:
 		_empty_hand()                         # it was taken out of the land when it was lifted
 		if moved: _tell("%s taken away" % what)
 		return
-	var q: Dictionary = r.near(at)
+	var q: Dictionary = _aim()
 	_done(r.take_away(q), "" if q.is_empty() else "%s taken away" % Edit.name_of(q.file))
 
 func _copy() -> void:                         # the pipette (user 2027-01-01): one more of what stands at the cursor, as large, turned and high as it
-	var q: Dictionary = r.near(at)
+	var q: Dictionary = _aim()
 	if not r.movable(q): return _tell(r.why)
 	if not held.is_empty(): _let_go()
 	if not _take_hand(q.file, q.turn, q.size, q.z - r.level(Edit.cell_of(q.x, q.y)), false): return
@@ -298,9 +302,19 @@ func _show_mark() -> void:
 		var was := Vector3.INF
 		for i in 65:
 			var p := at + Vector2.from_angle(i * TAU / 64.0) * brush * 16.0
+			if brush < 1.5: break                # one cell: the cursor says it
 			var c := Edit.cell_of(p.x, p.y)
 			var v := _spot_of(p.x, p.y, (maxf(g.scape.lies(p.x - g.scape.off.x, p.y - g.scape.off.y) + g.scape.off.z, g.scape.hand.sea(c)) if g.scape.hand.inside(c) else here.level) + 2.0)
 			if was != Vector3.INF: for w in [[3.2, Color(0.15, 0.05, 0.35, 0.9)], [1.6, Color(1.0, 0.86, 0.30)]]: _quad(s, [was + Vector3(0, w[0], 0), v + Vector3(0, w[0], 0), v, was], w[1])
+			was = v
+	if tool == THINGS and held.is_empty() and not here.thing.is_empty():      # round the foot of what is meant
+		var q: Dictionary = here.thing
+		var b := AABB(Vector3(-7, 0, -7), Vector3(14, 1, 14)) if q.plant else r.box_of(q.file).grow(1.0)
+		var was := Vector3.INF
+		for p in [Vector2(b.position.x, b.position.z), Vector2(b.end.x, b.position.z), Vector2(b.end.x, b.end.z), Vector2(b.position.x, b.end.z), Vector2(b.position.x, b.position.z)]:
+			var w: Vector2 = Vector2(q.x, q.y) + (p * q.size).rotated(-deg_to_rad(q.turn))
+			var v := _spot_of(w.x, w.y, q.z + 2.0)
+			if was != Vector3.INF: for e in [[3.0, Color(0.05, 0.15, 0.30, 0.9)], [1.6, Color(0.55, 0.90, 1.0) if not Edit.fixed(q.file) else Color(1.0, 0.45, 0.35)]]: _quad(s, [was + Vector3(0, e[0], 0), v + Vector3(0, e[0], 0), v, was], e[1])
 			was = v
 	var h: float = maxf(here.level, g.scape.hand.sea(cell))
 	_frame(s, cell, h + 1.2, Color(0.15, 0.05, 0.35, 0.95), 2.6)
@@ -391,7 +405,9 @@ func _go(to: Vector2) -> void:
 	if not g.scape.hand.inside(c): return
 	at = to
 	if c == cell:
-		if tool == THINGS: here.thing = r.near(at)
+		if tool == THINGS:
+			here.thing = _aim()
+			_show_mark()
 		elif tool == HILLS: _show_mark()
 		return
 	cell = c
@@ -435,6 +451,7 @@ func press(k: String) -> void:
 		"l", "r":
 			if not held.is_empty(): _let_go()
 			tool = posmod(tool + (1 if k == "r" else -1), TOOLS.size())
+			hill_to = INF
 			Look.sound(get_tree(), "move")
 			_show_mark()
 		"up", "down": pass                       # the cursor, _move
@@ -459,23 +476,23 @@ func _height(k: String) -> void:
 			else: _done(r.set_height(cell, level))
 
 var brush := 5.0                            # Hills: cells from the middle to the rim
+var hill_to := INF                          # Hills: the height X levels to, INF = that of the way beside it
 var heave := ""                             # Hills: the button that is held
 var heave_t := 0.0
 func _hills(k: String) -> void:
 	match k:
 		"y", "a", "x":
-			if k == "x" and level > 1e8: return _tell("First pick a height")
 			heave = k
 			heave_t = 0.30
 			_heave(false)
 		"take":
-			level = g.scape.hand.middle(cell)
+			hill_to = g.scape.hand.middle(cell)
 			_tell("X levels to this height")
 		"turn-", "turn+":
-			brush = clampf(brush + (1.0 if k == "turn+" else -1.0), 2.0, 14.0)
+			brush = clampf(brush + (1.0 if k == "turn+" else -1.0), 1.0, 14.0)
 			_show_mark()
 func _heave(go_on: bool) -> void:
-	_done(r.hill(at, brush, {"y": 16.0, "a": -16.0, "x": 0.0}[heave], level if heave == "x" else null, go_on))
+	_done(r.hill(at, brush, {"y": 16.0, "a": -16.0, "x": 0.0}[heave], hill_to if heave == "x" else null, go_on))
 
 func _kind(k: String) -> void:
 	match k:
@@ -536,7 +553,7 @@ const GOLD := Color(0.98, 0.80, 0.30)
 func _hands() -> Array:                      # [button, key, what it does]
 	if panel >= 0 or choosing: return [["X", "Enter", "Choose"], ["B", "Z", "Back"]]
 	var l: Array = [[["Y", "R", "Higher"], ["A", "F", "Lower"], ["X", "Enter", "Lay"], ["Select", "T", "Pick height"]],
-		[["Y", "R", "Higher"], ["A", "F", "Lower"], ["X", "Enter", "Level"], ["Select", "T", "Pick height"], ["L2 R2", "1 2", "Size"]],
+		[["Y", "R", "Higher"], ["A", "F", "Lower"], ["X", "Enter", "Flatten" if is_inf(hill_to) else "Level"], ["Select", "T", "Pick height"], ["L2 R2", "1 2", "Size"]],
 		[["X", "Enter", "Lay"], ["Y", "R", "Next"], ["Select", "T", "Pick"]],
 		[["X", "Enter", "Lift"], ["Select", "T", "Copy"], ["Y", "R", "New thing"], ["A", "F", "Take away"]] if held.is_empty() else [["X", "Enter", "Put down"], ["L2 R2", "1 2", "Turn"]] + ([["A", "F", "Take away"]] if held.moved else [["Select", "T", "Copy"], ["Y", "R", "New thing"]]),
 		[["X", "Enter", "Shut / open"]]][tool]
@@ -568,7 +585,7 @@ func _paint() -> void:
 	var steps: float = (here.level - float(g.scape.info.rooms[str(here.room)][2])) / 16.0
 	var info := "Room %d   %s   height %s" % [here.room, k, String.num(steps, 1).trim_suffix(".0")]
 	if choosing: info = Edit.name_of(choices[pick])
-	elif tool == HILLS: info = "Brush %d   height %s   hold to go on" % [int(brush), String.num(steps, 1).trim_suffix(".0")]
+	elif tool == HILLS: info = "Brush %s   height %s   hold to go on" % ["1 cell" if brush < 1.5 else str(int(brush)), String.num(steps, 1).trim_suffix(".0")]
 	elif tool == GROUND:                       # all grounds side by side, the chosen one framed
 		info = ""
 		for i in KINDS.size():
@@ -627,7 +644,7 @@ func _follow_plan() -> void:
 			_show_mark()
 		"wait": plan_n = -int(q[1])
 		"shot": get_viewport().get_texture().get_image().save_png(OS.get_environment("LANDSTALKER_GODOT_ROBOTDIR").path_join(q[1] + ".png"))
-		"say": print("build: cell %s room %d %s level %.1f walk %s, %d steps, %.0f ms, said '%s', held %s" % [cell, here.room, here.kind, here.level, here.walk, r.log_.size(), r.took, say, held.get("file", "-")])
+		"say": print("build: cell %s room %d %s level %.1f walk %s, %d steps, %.0f ms, said '%s', held %s, thing %s" % [cell, here.room, here.kind, here.level, here.walk, r.log_.size(), r.took, say, held.get("file", "-"), here.thing])
 		"up", "down", "left", "right":
 			if panel >= 0: press(k)
 			elif choosing: _choose({"up": Vector2(0, -1), "down": Vector2(0, 1), "left": Vector2(-1, 0), "right": Vector2(1, 0)}[k])

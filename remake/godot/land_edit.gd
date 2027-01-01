@@ -17,6 +17,7 @@ var took := 0.0                            # ms the last change needed (test aid
 var log_: Array = []                       # the layer before every step
 var why := ""                              # why the last change was not made
 var houses := {}                           # room -> its cells a house stands on
+var drawn := {}                            # room -> the open cells of its own map (not the meadow of ours beside it)
 var places := {}                           # room -> its box on the map, in cells
 
 static func _list() -> void:
@@ -80,8 +81,13 @@ func house(c: Vector2i) -> bool:
 func _houses(k: int) -> Dictionary:
 	if not houses.has(k):
 		houses[k] = {}
+		drawn[k] = {}
 		var d = JSON.parse_string(FileAccess.get_file_as_string(g.assets_base.path_join("rooms/room%d_cells.json" % k)))
-		if d is Dictionary: for q in d.cells: if q.size() > 4 and str(q[4]) == "house": houses[k][Vector2i(int(q[0]), int(q[1])) + Hand._from(l, k)] = true
+		if d is Dictionary:
+			for q in d.cells:
+				var c := Vector2i(int(q[0]), int(q[1])) + Hand._from(l, k)
+				if q.size() > 4 and str(q[4]) == "house": houses[k][c] = true
+				if int(q[3]) == 0: drawn[k][c] = true
 	return houses[k]
 func things_near(at: Vector2, far: float) -> Array:      # {"file", "x", "y", "z", "turn", "size", "room", "put" number or -1, "plant" true / false}
 	var out := []
@@ -104,15 +110,63 @@ func things_near(at: Vector2, far: float) -> Array:      # {"file", "x", "y", "z
 			if Vector2(i[1] + r[0], i[2] + r[1]).distance_to(at) > far or d.gone.any(func(q): return int(q[0]) == k and q[1] == i[0] and absf(q[2] - i[1]) < 1.0 and absf(q[3] - i[2]) < 1.0): continue
 			out.append({"file": str(i[0]), "x": float(i[1]) + r[0], "y": float(i[2]) + r[1], "z": float(i[3]) + r[2], "turn": float(i[4]), "size": float(i[5]), "room": k, "put": -1, "plant": false, "own": [float(i[1]), float(i[2])]})
 	return out
-func near(at: Vector2) -> Dictionary:        # the nearest thing, {} = none
+static var boxes := {}                      # file -> its box on the ground and its height
+func box_of(f: String) -> AABB:
+	if not boxes.has(f):
+		var m: Node3D = g._model(g.assets_base, {"file": f})
+		var out := []
+		if m != null:
+			_grow(m, Transform3D.IDENTITY, out)
+			m.queue_free()
+		boxes[f] = AABB(Vector3(-6, 0, -6), Vector3(12, 16, 12)) if out.is_empty() else out[0]
+	return boxes[f]
+func _grow(m: Node, to: Transform3D, out: Array) -> void:
+	if m is VisualInstance3D:
+		var b: AABB = to * m.get_aabb()
+		if out.is_empty(): out.append(b)
+		else: out[0] = out[0].merge(b)
+	for c in m.get_children(): _grow(c, to * c.transform if c is Node3D else to, out)
+func over(q: Dictionary, p: Vector2, more := 0.0) -> bool:      # does a thing stand over this place?
+	var b := box_of(q.file)
+	var v: Vector2 = (p - Vector2(q.x, q.y)).rotated(deg_to_rad(q.turn)) / q.size
+	return Rect2(b.position.x, b.position.z, b.size.x, b.size.z).grow(more / q.size).has_point(v)
+func cells_under(q: Dictionary) -> Array:    # the cells it takes up: its own, of a large one all whose middle lies under it
+	var out := [cell_of(q.x, q.y)]
+	if Hand.PLANTS.values().has(q.file): return out
+	var b := box_of(q.file)
+	var far := ceili(maxf(b.size.x, b.size.z) * q.size / 16.0) + 1
+	for y in range(-far, far + 1):
+		for x in range(-far, far + 1):
+			var c: Vector2i = out[0] + Vector2i(x, y)
+			if c != out[0] and over(q, Vector2(c) * 16.0 + Vector2(8, 8)): out.append(c)
+	return out
+func near(at: Vector2) -> Dictionary:        # the nearest thing, {} = none; of a large one it is enough to be on it
 	var best := {}
 	var d := 1e9
-	for q in things_near(at, 20.0):
+	for q in things_near(at, 160.0):
 		var k := Vector2(q.x, q.y).distance_to(at)
+		if k > 20.0:
+			if q.plant or not over(q, at): continue
+			k = 12.0 + k * 0.05
 		if k < d:
 			d = k
 			best = q
 	return best
+func aimed(at: Vector2, lens: Vector2) -> Dictionary:      # what he means: the thing whose foot is at the cursor, else the one whose PICTURE the cursor lies on (a fir is seen far above its foot); lens = direction on the ground towards the lens
+	var q := near(at)
+	if not q.is_empty() and (Vector2(q.x, q.y).distance_to(at) < 9.0 or not q.plant and over(q, at)): return q
+	var best := {}
+	for p in things_near(at + lens * 40.0, 60.0):
+		var b := box_of(p.file)
+		var tall: float = b.end.y * p.size
+		var half: float = minf(b.size.x, b.size.z) * p.size * 0.5
+		for i in range(1, 9):
+			var z := tall * i / 9.0
+			if Vector2(p.x, p.y).distance_to(at + lens * z * 1.41) < half * (1.0 - 0.6 * i / 9.0) + 2.0:
+				if best.is_empty() or Vector2(p.x, p.y).dot(lens) > Vector2(best.x, best.y).dot(lens): best = p      # the one in front
+				break
+	return best if not best.is_empty() else q
+
 func solid(f: String) -> bool:
 	for q in things(): if q.file == f: return q.solid
 	return not ["Flower", "Tulip", "Reeds", "Step"].any(func(w): return f.contains(w))
@@ -202,12 +256,14 @@ func set_shut(c: Vector2i, on: bool) -> bool:
 	return _end()
 
 # A hill (user 2027-01-01: 'die Huegel der Insel erhoehen / niedriger machen, nicht nur den Boden'): a soft round brush.  by = units higher / lower in the middle, or to = the height everything is drawn towards.
-# Ways, houses and the mouths of caves stay as they are: raised land slopes down towards a way, lowered land goes no deeper than the way beside it, so neither walls nor ditches are left over there.
+# The ground of the rooms, ways, houses and the mouths of caves stay as they are: raised land slopes down towards them, lowered land goes no deeper than the lowest way round it, so neither walls nor ditches are left over there.
+# Our own meadow goes along, he walks on it wherever it is not too steep; what was levelled down to the way beside it can be walked on at once.  to = INF: level with that way
 var mouths = null                          # places of what belongs to a room and is no house: nothing moves round them
 func hill(at: Vector2, wide: float, by: float, to = null, go_on := false) -> bool:      # wide = cells from the middle to the rim; go_on = the button is held: one step together with the one before
 	var mid := cell_of(at.x, at.y)
 	if not h.inside(mid): return _no("The map ends here")
-	var reach := ceili(wide)
+	var one := wide < 1.5                     # a single cell
+	var reach := 0 if one else ceili(wide)
 	var box := Rect2i(mid - Vector2i(reach, reach), Vector2i(reach, reach) * 2 + Vector2i.ONE)
 	if mouths == null:
 		mouths = []
@@ -215,6 +271,8 @@ func hill(at: Vector2, wide: float, by: float, to = null, go_on := false) -> boo
 			var r: Array = l.info.rooms[str(k)]
 			for i in g._book(k).data.items: if not i[1] is String and fixed(str(i[0])): mouths.append(Vector2i(floori((i[1] + r[0]) / 16.0), floori((i[2] + r[1]) / 16.0)))
 	var safe_ := {}                          # cell -> height of what must stay
+	var meadow := {}                         # open cells that go along
+	var floor_ := 1e9                        # the lowest way round here
 	var d := Hand.all()
 	var around := box.grow(4)
 	for k in places:
@@ -227,52 +285,89 @@ func hill(at: Vector2, wide: float, by: float, to = null, go_on := false) -> boo
 			for x in range(around.position.x, around.end.x):
 				var c := Vector2i(x, y)
 				var q = cells.get(c - from)
-				if q != null and not q[1] and not d.walk.has(c): safe_[c] = q[0] + z
-				elif built.has(c): safe_[c] = h.middle(c)
+				if built.has(c): safe_[c] = h.middle(c)
+				elif q == null or q[1] or d.walk.has(c): continue
+				elif drawn[k].has(c) or meadow.has(c): pass
+				elif kind(c) in ["d", "p"]: drawn[k][c] = true
+				else: meadow[c] = true
+				if drawn[k].has(c) and not built.has(c):
+					safe_[c] = q[0] + z
+					floor_ = minf(floor_, q[0] + z)
+	for c in safe_: meadow.erase(c)
 	for y in range(around.position.y, around.end.y):
-		for x in range(around.position.x, around.end.x): if d.walk.has(Vector2i(x, y)) and not d.walk[Vector2i(x, y)][1]: safe_[Vector2i(x, y)] = d.walk[Vector2i(x, y)][0]
+		for x in range(around.position.x, around.end.x):
+			var c := Vector2i(x, y)
+			if not d.walk.has(c) or d.walk[c][1]: continue
+			if d.walk[c][2]:
+				meadow[c] = true
+				continue
+			safe_[c] = d.walk[c][0]
+			floor_ = minf(floor_, safe_[c])
 	for p in mouths:
 		if not around.grow(3).has_point(p): continue
 		for y in range(-3, 4): for x in range(-3, 4): if not safe_.has(p + Vector2i(x, y)) and h.inside(p + Vector2i(x, y)): safe_[p + Vector2i(x, y)] = h.middle(p + Vector2i(x, y))
-	var new := {}
+	if floor_ > 1e8: for y in range(box.position.y, box.end.y): for x in range(box.position.x, box.end.x): if h.inside(Vector2i(x, y)): floor_ = minf(floor_, h.middle(Vector2i(x, y)))
+	floor_ = maxf(floor_, h.sea(mid) + 3.0)
+	if to != null and is_inf(to): to = floor_
+	var new := {}                            # cell -> so much higher
+	var cut := {}                            # cell -> nothing stands out over this any more
 	for y in range(box.position.y, box.end.y):
 		for x in range(box.position.x, box.end.x):
 			var c := Vector2i(x, y)
-			var far := (Vector2(c) + Vector2(0.5, 0.5)).distance_to(at / 16.0) / wide
+			var far := 0.0 if one else (Vector2(c) + Vector2(0.5, 0.5)).distance_to(at / 16.0) / wide
 			if far >= 1.0 or safe_.has(c) or not h.inside(c): continue
 			var w := 0.5 + 0.5 * cos(PI * far)
 			var near_ := 9.0                       # cells to the next thing that stays
-			var low: float = h.sea(c) + 3.0
 			for b in range(-3, 4):
 				for a in range(-3, 4):
-					var q = safe_.get(c + Vector2i(a, b))
-					if q == null: continue
-					var e := Vector2(a, b).length()
-					if e < near_:
-						near_ = e
-						low = q
+					if safe_.has(c + Vector2i(a, b)): near_ = minf(near_, Vector2(a, b).length())
 			var now: float = h.middle(c)
-			var go: float = now + by * w if to == null else lerpf(now, to, 0.35 * w)
-			if go > now: go = now + (go - now) * smoothstep(0.0, 3.6, near_)
-			else: go = maxf(go, minf(now, low))
-			if absf(go - now) > 0.04: new[c] = go - now
-	if new.is_empty(): return _no("Ways and houses stay as they are" if safe_.has(mid) else "")
+			var top: float = h.summit(c)            # lowered is its highest place: no rib of rock stays
+			if by > 0.0 or to != null and to > now + 0.5:
+				var go: float = now + by * w if to == null else lerpf(now, to, 0.35 * w)
+				go = now + (go - now) * smoothstep(0.0, 3.6, near_)
+				if go - now > 0.04: new[c] = go - now
+			if by < 0.0 or to != null and to < top - 0.5:
+				var go: float = top + by * w if to == null else lerpf(top, to, 0.35 * w)
+				if to != null and go < to + 2.0: go = to
+				go = maxf(go, floor_)
+				if top - go > 0.04: cut[c] = go
+	if new.is_empty() and cut.is_empty(): return _no("Ways and houses stay as they are" if safe_.has(mid) else "")
 	var was := d.duplicate(true)
 	if not go_on: _step()
 	why = ""
 	for c in new:
 		if d.ground.has(c) and d.ground[c][0] != null: d.ground[c] = [d.ground[c][0] + new[c], d.ground[c][1]]
-		else: d.hill[c] = float(d.hill.get(c, 0.0)) + new[c]
-		if d.walk.has(c): d.walk[c] = [d.walk[c][0] + new[c], d.walk[c][1], d.walk[c][2]]
-		for k in Hand.ROUND: if safe_.has(c + k) and not d.hill.has(c + k): d.hill[c + k] = 0.0
+		else:
+			var q: Array = d.hill.get(c, [0.0, null])
+			d.hill[c] = [(0.0 if q[0] == null else q[0]) + new[c], null if q[1] == null else q[1] + new[c]]
+		if d.walk.has(c) and (d.walk[c][1] or not d.walk[c][2]): d.walk[c] = [d.walk[c][0] + new[c], d.walk[c][1], d.walk[c][2]]
+		for k in Hand.ROUND: if safe_.has(c + k) and not d.hill.has(c + k): d.hill[c + k] = [null, null]
+	for c in cut:
+		if d.ground.has(c) and d.ground[c][0] != null: d.ground[c] = [minf(d.ground[c][0], cut[c]), d.ground[c][1]]
+		else:
+			var q: Array = d.hill.get(c, [0.0, null])
+			d.hill[c] = [0.0 if q[0] == null else q[0], cut[c]]
+		if d.walk.has(c) and (d.walk[c][1] or not d.walk[c][2]): d.walk[c] = [minf(d.walk[c][0], cut[c] + NOBODY) if d.walk[c][0] > 900.0 else minf(d.walk[c][0], cut[c]), d.walk[c][1], d.walk[c][2]]
+		for k in Hand.ROUND:                 # the foot of the hill that lies on the way goes with it
+			if safe_.has(c + k) and not (d.ground.has(c + k) and d.ground[c + k][0] != null) and h.summit(c + k) > safe_[c + k] + 1.0: d.hill[c + k] = [null, maxf(safe_[c + k] + 0.5, cut[c])]
 	d.put = d.put.map(func(q):
 		var c := cell_of(q[1], q[2])
-		if not new.has(c): return q
+		if not new.has(c) and not cut.has(c): return q
 		var o: Array = q.duplicate()
-		o[3] = snappedf(q[3] + new[c], 0.01)
+		o[3] = snappedf(q[3] + new.get(c, 0.0) if not cut.has(c) else minf(q[3], cut[c]), 0.01)
 		return o)
 	var t := Time.get_ticks_usec()
 	h.refresh(was)
+	var full := {}
+	for q in things_near(at, wide * 16.0 + 16.0): if solid(q.file): full[cell_of(q.x, q.y)] = true
+	var both := new.duplicate()
+	for c in cut: both[c] = true
+	for c in both:                           # where he can walk now
+		if d.walk.has(c) and (d.walk[c][1] or not d.walk[c][2]) or full.has(c): continue
+		var m: float = h.middle(c)
+		if meadow.has(c) and (not d.walk.has(c) or absf(m - floor_) < 24.0) or absf(m - floor_) < 6.0: d.walk[c] = [snappedf(m, 0.01), false, true]
+		elif d.walk.has(c): d.walk.erase(c)
 	took = (Time.get_ticks_usec() - t) / 1000.0
 	return true
 
@@ -297,8 +392,12 @@ func take_away(q: Dictionary) -> bool:
 	_step()
 	_out(q)
 	var c := cell_of(q.x, q.y)
-	var w: Variant = walk(c)
-	if solid(q.file) and w != null and w[1] and kind(c) != "w" and not things_near(Vector2(c) * 16.0 + Vector2(8, 8), 11.5).any(func(p): return solid(p.file) and cell_of(p.x, p.y) == c): Hand.all().walk[c] = [level(c), false, false]      # nothing solid stands there any more: he can walk
+	var rest := things_near(Vector2(q.x, q.y), 160.0).filter(func(p): return solid(p.file))
+	for e in cells_under(q) if solid(q.file) else []:      # nothing solid stands there any more: he can walk
+		var w: Variant = walk(e)
+		if w == null or not w[1] or kind(e) == "w" or house(e) or h.summit(e) - h.middle(e) > 12.0: continue
+		if rest.any(func(p): return cell_of(p.x, p.y) == e or not p.plant and over(p, Vector2(e) * 16.0 + Vector2(8, 8))): continue
+		Hand.all().walk[e] = [level(e), false, h.flat(e) < -1e8]
 	return _end()
 func place(f: String, p: Vector2, over: float, turn: float, size: float, tall: float, same_step := false) -> bool:      # tall = height of the thing; same_step = it was lifted just before, both are one step
 	var c := cell_of(p.x, p.y)
@@ -309,7 +408,9 @@ func place(f: String, p: Vector2, over: float, turn: float, size: float, tall: f
 	if not same_step: _step()
 	var z := level(c)
 	_in(f, p.x, p.y, z + over, turn, size, c)
-	if solid(f) and walk(c) != null: Hand.all().walk[c] = [z + (NOBODY if f.ends_with("Pine.glb") or tall > 40.0 else tall), true, false]
+	if solid(f):
+		for e in cells_under({"file": f, "x": p.x, "y": p.y, "turn": turn, "size": size}):
+			if walk(e) != null: Hand.all().walk[e] = [z + (NOBODY if f.ends_with("Pine.glb") or tall > 40.0 else tall), true, false]
 	h.refresh(was)
 	return true
 
@@ -369,6 +470,6 @@ func settle() -> void:                       # where he walks is reckoned anew f
 		var b: Rect2i = places[k].grow(16)
 		if g.books.has(k) and at.keys().any(func(c): return b.has_point(c)): for w in ["raw", "cells"]: g.books[k].erase(w)
 	for k in places: g._book(k)
-	var new: Dictionary = g.books[g.number].cells
+	var new: Dictionary = g._book(g.number).cells      # asked again: reading a neighbour may have thrown them away (425 / 426: he walked through his own firs, user 2027-01-01)
 	for c in new: if old.get(c) != new[c]: g.cells[c] = new[c]
 	for c in old: if not new.has(c): g.cells.erase(c)

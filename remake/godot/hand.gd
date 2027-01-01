@@ -4,7 +4,7 @@ extends RefCounted
 # Everything in cells of the MAP (16 units; the whole island), heights in units of the map; so it does not matter which room a place belongs to.
 #   ground  cell -> [height or null, kind or ""]      kind: g grass, d path, s sand, r rock
 #   walk    cell -> [height he stands at, shut, the drawn land itself carries him (a slope)]
-#   hill    cell -> so much higher or lower than the land is there, soft from cell to cell; 0 = a way or a house, nothing runs over onto it
+#   hill    cell -> [so much higher, soft from cell to cell (null = a way or a house: nothing runs over onto it), nothing stands out over this height (null = no limit)]
 #   bare    cell -> true                              the plants of the land there are gone
 #   put     [file, x, y, z, turn, size, solid, room]  a thing that was placed
 #   gone    [room, file, x, y]                        a thing of a room file that was taken away (x, y of the room)
@@ -23,7 +23,7 @@ static func read(path: String) -> Dictionary:
 	if not d is Dictionary: return out
 	for q in d.get("ground", []): out.ground[Vector2i(q[0], q[1])] = [q[2], str(q[3])]
 	for q in d.get("walk", []): out.walk[Vector2i(q[0], q[1])] = [float(q[2]), int(q[3]) != 0, q.size() > 4 and int(q[4]) != 0]
-	for q in d.get("hill", []): out.hill[Vector2i(q[0], q[1])] = float(q[2])
+	for q in d.get("hill", []): out.hill[Vector2i(q[0], q[1])] = [null if q[2] == null or q.size() < 4 and float(q[2]) == 0.0 else float(q[2]), q[3] if q.size() > 3 else null]
 	for q in d.get("bare", []): out.bare[Vector2i(q[0], q[1])] = true
 	out.put = d.get("put", [])
 	out.gone = d.get("gone", [])
@@ -32,7 +32,7 @@ static func text(d: Dictionary) -> String:      # one entry a line, in a fixed o
 	var l := {"ground": [], "hill": [], "walk": [], "bare": [], "put": d.put, "gone": d.gone}
 	for c in d.ground: l.ground.append([c.x, c.y, d.ground[c][0], d.ground[c][1]])
 	for c in d.walk: l.walk.append([c.x, c.y, d.walk[c][0], int(d.walk[c][1])] + ([1] if d.walk[c][2] else []))
-	for c in d.hill: l.hill.append([c.x, c.y, snappedf(d.hill[c], 0.01)])
+	for c in d.hill: l.hill.append([c.x, c.y] + d.hill[c].map(func(v): return null if v == null else snappedf(v, 0.01)))
 	for c in d.bare: l.bare.append([c.x, c.y])
 	var out := "{\"about\": \"changed by hand in the Build Mode of the remake, cells and units of the whole map; godot/hand.gd\""
 	for k in PARTS:
@@ -65,7 +65,7 @@ static func walk_over(l, n: int, out: Dictionary, soft: Dictionary) -> void:    
 		else: soft.erase(k)
 	for c in hill:                         # rock he may not stand on is as high as it is drawn now
 		var k: Vector2i = c - from
-		if hill[c] != 0.0 and out.has(k) and out[k][1] and not w.has(c): out[k] = [out[k][0] + hill[c], true]
+		if hill[c][0] != null and out.has(k) and out[k][1] and not w.has(c): out[k] = [minf(out[k][0] + hill[c][0], INF if hill[c][1] == null or out[k][0] > 900.0 else hill[c][1] - z), true]
 static func things_over(l, n: int, list: Array) -> Array:      # the things of room n, without the plants
 	var d := all()
 	if d.put.is_empty() and d.gone.is_empty() or not l.info.rooms.has(str(n)): return list
@@ -99,21 +99,54 @@ func set_plants() -> void:             # info.plants = those of the land without
 		var list: Array = plants[k]
 		if not d.bare.is_empty(): list = list.filter(func(q): return not d.bare.has(Vector2i(floori(q[0] / 16.0), floori(q[1] / 16.0))))
 		var mine: Array = d.put.filter(func(q): return q[0] == PLANTS[k]).map(func(q): return q.slice(1, 6))
-		if not d.hill.is_empty(): list = list.map(func(q): return _lifted(q, d.hill))
+		if not d.hill.is_empty(): list = list.map(_lifted)
 		if not mine.is_empty(): list = list + mine
 		if not list.is_empty() or l.info.plants.has(k): l.info.plants[k] = list
 	l.firs_ = {}
 	l.shrubs = {}
 
-static func rise(hill: Dictionary, x: float, y: float) -> float:      # how much the land is raised at a place: soft between the middles of the cells
-	var u := x / 16.0 - 0.5
-	var v := y / 16.0 - 0.5
-	var c := Vector2i(floori(u), floori(v))
-	if hill.get(Vector2i(floori(x / 16.0), floori(y / 16.0))) == 0.0: return 0.0
-	return lerpf(lerpf(hill.get(c, 0.0), hill.get(c + Vector2i(1, 0), 0.0), u - c.x), lerpf(hill.get(c + Vector2i(0, 1), 0.0), hill.get(c + Vector2i(1, 1), 0.0), u - c.x), v - c.y)
-static func _lifted(q: Array, hill: Dictionary) -> Array:      # a plant of the land goes up and down with it
-	var by := rise(hill, q[0], q[1])
-	if by == 0.0: return q
+static func _up(hill: Dictionary, c: Vector2i) -> float:
+	var q = hill.get(c)
+	return 0.0 if q == null or q[0] == null else q[0]
+func _keep(c: Vector2i) -> Array:      # a cell as the land has it, before anything is changed
+	if not base.has(c):
+		var r := Rect2i(spot(c), Vector2i(4, 4))
+		base[c] = [l.heights.get_region(r), l.info.paint.get_region(r), surf.get_region(r), mask.get_pixelv(r.position / 4)]
+	return base[c]
+func _shape(c: Vector2i, hill: Dictionary) -> void:      # a cell on a hill that was changed: raised softly, cut off at its limit
+	var own = hill.get(c)
+	var still: bool = own != null and own[0] == null
+	var cap = null if own == null else own[1]
+	var at := spot(c)
+	var limits := {}                       # of the nine cells: only what was cut too goes over softly, everything else keeps its edge
+	if cap != null:
+		for w in ROUND:
+			var q = hill.get(c + w)
+			limits[w] = float(cap) if q == null or q[0] == null or q[1] == null or still else float(q[1])
+	var up := {}
+	var any := false
+	for w in ROUND:
+		up[w] = 0.0 if still else _up(hill, c + w)
+		any = any or up[w] != 0.0
+	if not any and cap == null: return
+	for y in 4:
+		for x in 4:
+			var u := (x + 0.5) / 4.0 - 0.5
+			var v := (y + 0.5) / 4.0 - 0.5
+			var a := Vector2i(signi(roundi(signf(u))), 0)
+			var b := Vector2i(0, signi(roundi(signf(v))))
+			var by := 0.0 if not any else lerpf(lerpf(up[Vector2i.ZERO], up[a], absf(u)), lerpf(up[b], up[a + b], absf(u)), absf(v))
+			var top := INF if cap == null else lerpf(lerpf(limits[Vector2i.ZERO], limits[a], absf(u)), lerpf(limits[b], limits[a + b], absf(u)), absf(v))
+			for m in [l.heights, surf]:
+				var z: float = m.get_pixel(at.x + x, at.y + y).r
+				var n := minf(z + by, top)
+				if n != z: m.set_pixel(at.x + x, at.y + y, Color(n, 0, 0))
+func _lifted(q: Array) -> Array:       # a plant of the land goes up and down with the ground under it
+	var c := Vector2i(floori(q[0] / 16.0), floori(q[1] / 16.0))
+	if not base.has(c): return q
+	var p := Vector2i(floori(q[0] / 4.0), floori(q[1] / 4.0)) - c * 4
+	var by: float = surf.get_pixelv(spot(c) + p).r - base[c][2].get_pixelv(p).r
+	if absf(by) < 0.01: return q
 	var o := q.duplicate()
 	o[2] = float(q[2]) + by
 	return o
@@ -128,23 +161,14 @@ func weave(cells: Array) -> void:      # these cells and those beside them as `g
 	for c in cells: for w in ROUND: if inside(c + w): near[c + w] = true
 	for c in near:
 		var at := spot(c)
-		var r := Rect2i(at, Vector2i(4, 4))
 		if base.has(c):                    # first as the land has it
 			l.heights.blit_rect(base[c][0], Rect2i(0, 0, 4, 4), at)
 			l.info.paint.blit_rect(base[c][1], Rect2i(0, 0, 4, 4), at)
 			surf.blit_rect(base[c][2], Rect2i(0, 0, 4, 4), at)
 			mask.set_pixelv(at / 4, base[c][3])
-		else: base[c] = [l.heights.get_region(r), l.info.paint.get_region(r), surf.get_region(r), mask.get_pixelv(at / 4)]
+		else: _keep(c)
 	var hill: Dictionary = all().hill
-	if not hill.is_empty():
-		for c in near:
-			if hill.get(c) == 0.0 or not ROUND.any(func(w): return hill.has(c + w)): continue
-			var at := spot(c)
-			for y in 4:
-				for x in 4:
-					var by := rise(hill, c.x * 16.0 + x * 4.0 + 2.0, c.y * 16.0 + y * 4.0 + 2.0)
-					if by == 0.0: continue
-					for m in [l.heights, surf]: m.set_pixel(at.x + x, at.y + y, Color(m.get_pixel(at.x + x, at.y + y).r + by, 0, 0))
+	if not hill.is_empty(): for c in near: if ROUND.any(func(w): return hill.has(c + w)): _shape(c, hill)
 	for c in near:
 		if not d.has(c): continue
 		if d[c][0] != null: _level(c, d[c][0])
@@ -179,6 +203,10 @@ func middle(c: Vector2i) -> float:     # height of the land in the middle of a c
 	for y in 4: for x in 4: l_.append(surf.get_pixelv(spot(c) + Vector2i(x, y)).r)
 	l_.sort()
 	return (l_[7] + l_[8]) / 2.0
+func summit(c: Vector2i) -> float:     # its highest place
+	var h := -1e9
+	for y in 4: for x in 4: h = maxf(h, surf.get_pixelv(spot(c) + Vector2i(x, y)).r)
+	return h
 func flat(c: Vector2i) -> float:       # its height if it is level, else -1e9
 	var h := middle(c)
 	if h < sea(c) + 1.0: return -1e9
@@ -231,7 +259,7 @@ func plants_of(c: Vector2i) -> Array:  # [[kind, [x, y, z, turn, size]]] of the 
 func plants_now(c: Vector2i) -> Array: # [[kind, plant, number in put or -1]] as it is to be
 	var d := all()
 	var out := []
-	if not d.bare.has(c): for q in plants_of(c): out.append([q[0], _lifted(q[1], d.hill), -1])
+	if not d.bare.has(c): for q in plants_of(c): out.append([q[0], _lifted(q[1]), -1])
 	for i in d.put.size():
 		var q: Array = d.put[i]
 		if PLANTS.values().has(q[0]) and Vector2i(floori(q[1] / 16.0), floori(q[2] / 16.0)) == c: out.append([PLANTS.find_key(q[0]), q.slice(1, 6), i])
@@ -260,7 +288,7 @@ func plant(cells: Array) -> void:      # the plants of these cells anew: what st
 			spots[q[0]].append(Transform3D(Basis(Vector3.UP, deg_to_rad(float(p[3]))).scaled(Vector3.ONE * float(p[4])), Vector3(p[0] - l.built.x, p[2] - l.built.y, p[1] - l.built.z)))
 	for k in spots: l.many(k, spots[k])
 
-func _lift_plants(cells: Dictionary, was: Dictionary, now: Dictionary) -> void:      # what stands on a hill that was raised or lowered
+func _lift_plants(cells: Dictionary, was: Dictionary) -> void:      # was: cell -> its heights before
 	var box := Rect2()
 	for c in cells: box = Rect2(Vector2(c) * 16.0, Vector2(16, 16)) if not box.has_area() else box.merge(Rect2(Vector2(c) * 16.0, Vector2(16, 16)))
 	var wide := box.grow(l.WIDE)
@@ -273,12 +301,15 @@ func _lift_plants(cells: Dictionary, was: Dictionary, now: Dictionary) -> void: 
 		for i in m.multimesh.instance_count:
 			var x := mid.x + buf[i * 12 + 3]
 			var y := mid.y + buf[i * 12 + 11]
-			if not box.has_point(Vector2(x, y)) or not cells.has(Vector2i(floori(x / 16.0), floori(y / 16.0))): continue
-			buf[i * 12 + 7] += rise(now, x, y) - rise(was, x, y)
+			if not box.has_point(Vector2(x, y)): continue
+			var c := Vector2i(floori(x / 16.0), floori(y / 16.0))
+			if not was.has(c): continue
+			var p := Vector2i(floori(x / 4.0), floori(y / 4.0)) - c * 4
+			var by: float = surf.get_pixelv(spot(c) + p).r - was[c].get_pixelv(p).r
+			if absf(by) < 0.01: continue
+			buf[i * 12 + 7] += by
 			some = true
-		if some:
-			m.multimesh.buffer = buf
-			m.custom_aabb = AABB()
+		if some: m.multimesh.buffer = buf
 
 func refresh(was: Dictionary) -> Dictionary:      # from the state `was` to that of now; says what is different: {"cells", "rooms"}
 	var d := all()
@@ -286,11 +317,10 @@ func refresh(was: Dictionary) -> Dictionary:      # from the state `was` to that
 	for w in [was.ground, d.ground]: for c in w: if was.ground.get(c) != d.ground.get(c): ground[c] = true
 	var hills := {}
 	for w in [was.hill, d.hill]: for c in w: if was.hill.get(c) != d.hill.get(c): hills[c] = true
+	var before := {}
 	if not hills.is_empty():
 		new_high = true
-		var round_ := {}
-		for c in hills: for w in ROUND: round_[c + w] = true
-		_lift_plants(round_, was.hill, d.hill)
+		for c in hills: for w in ROUND: if inside(c + w): before[c + w] = surf.get_region(Rect2i(spot(c + w), Vector2i(4, 4)))
 	var green := {}
 	for w in [was.bare, d.bare]: for c in w: if was.bare.has(c) != d.bare.has(c): green[c] = true
 	var rooms := {}
@@ -310,6 +340,7 @@ func refresh(was: Dictionary) -> Dictionary:      # from the state `was` to that
 			else: rooms[int(q[7])] = true
 	if not ground.is_empty() or not hills.is_empty():
 		weave(ground.keys() + hills.keys())
+		if not before.is_empty(): _lift_plants(before, before)
 		for c in ground:
 			var a: Array = was.ground.get(c, [null, ""])
 			var b: Array = d.ground.get(c, [null, ""])

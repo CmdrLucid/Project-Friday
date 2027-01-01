@@ -28,4 +28,4 @@
 {"name": "Dog house", "file": "outdoor_things/Dog_House.glb", "solid": true},
 {"name": "Skull", "file": "small_things/Skull.glb", "solid": false}
 ],
-"fixed": ["House", "homes", "Church", "Inn_", "Pier", "Bridge", "Well", "Shaft", "Mouth", "Hole", "Hatch", "Arch", "Platform", "Boardwalk", "Gate", "Wall", "Tower", "Raft", "Vine", "Hut", "Storehouse", "Ship", "Sea_", "Sand_", "Castle", "Nole_", "Maze_", "Recess", "Shelf", "Rock_Face", "Cliff", "Paving", "Slab", "Bed_", "Drawbridge", "Apron", "Shrine.glb", "Kalva", "Forest_", "Cave_", "Stone_Step", "Lighthouse", "Field_", "Fire_Ring", "Altar", "Steps", "Pit_Rim", "Shed"]}
+"fixed": ["/House_", "massan_homes", "Church.glb", "Inn_", "Lighthouse", "Castle_Front", "Castle_Court", "Door_Castle", "City_Gate", "Guard_Gate", "Mir_Tower", "Shrine.glb", "Kalva_", "Storehouse", "Crate_Shed", "Dock_Hut", "Ship", "Raft", "Bridge", "Pier_", "Boardwalk", "Platform", "Vine", "Cave", "Mouth", "Recess", "Maze_", "Hole", "Hatch", "Shaft", "Well", "Nole_", "Sea_", "Stone_Step", "Stair_Posts", "/Steps", "Cliff_Way", "Landslide"]}

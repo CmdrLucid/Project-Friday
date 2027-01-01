@@ -25,11 +25,8 @@ static func current(tree: SceneTree) -> int:
 	return clampi(int(tree.root.get_meta("slot", 1)), 1, COUNT)
 
 static func place_name(room: int) -> String:      # the town, as the classic file select names it
-	var f := "res://rooms/room%d.json" % room
-	var d = JSON.parse_string(FileAccess.get_file_as_string(f)) if FileAccess.file_exists(f) else null
-	var t: String = d.get("title", "") if d is Dictionary else ""
-	for town in ["Ryuma", "Mercator", "Gumi"]:
-		if t.contains(town): return town
+	for q in [[51, 130, "Mercator"], [601, 609, "Gumi"], [610, 629, "Ryuma"], [630, 710, "Mercator"], [711, 725, "Verla"], [726, 736, "Destel"], [737, 749, "Kazalt"], [750, 800, "Mir Tower"]]:      # by number: the church of Verla was called Massan (user 2027-01-01)
+		if room >= q[0] and room <= q[1]: return q[2]
 	return "Massan"
 
 static func can_go_back() -> bool:            # started from the title screen of the classic game (remake/start_remake.sh)
