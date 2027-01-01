@@ -50,7 +50,7 @@ s, w, f = -1, WR[-1], (WR[-1]-EL[-1]).normalized(); group('Sleeve-1'); cu = torn
 c0 = w-f*1.9; T_, e1, e2 = frames([c0, c0+f], X)[0]
 sheet(JACL, lambda u, v: c0+f*(u*1.55-cu(v)*.45*(1-u))+(e1*cos(tau*v)+e2*sin(tau*v))*(1.72+.16*sin(pi*u)+fc(u, tau*v)), 9, 60, .2, lining=JACD, loop=True, tone=lambda u, v: .95)
 kn = (f+V((.10, 0, -.10))).normalized(); th = V((.30, -1, .05)); th = (th-kn*th.dot(kn)).normalized(); arm_ok('right', -1, SH[-1], EL[-1], w, kn, th)
-fk.fist(-1, [SH[-1], EL[-1], w], th, V((-1, 0, 0)), .10, 'Hand.R', .66, 'e0a477', 'd6a98a')
+HANDR = (kn.copy(), th.copy()); fk.fist(-1, [SH[-1], EL[-1], w], th, V((-1, 0, 0)), .10, 'Hand.R', .66, 'e0a477', 'd6a98a')
 # left: the claw
 s, w, f = 1, WR[1], (WR[1]-EL[1]).normalized(); d = (f*.35+V((.10, -.10, -1))).normalized(); out_ = (V((.45, -1, .1))-d*V((.45, -1, .1)).dot(d)).normalized(); ac = d.cross(out_).normalized(); ac = ac if ac.x < 0 else -ac       # ac = across the knuckles, towards the leg
 group('Metal_Claw'); turned(STEEL, w-f*.9, f, [(0, 0), (0, 1.35), (.15, 1.74), (.5, 1.80), (.75, 1.66), (1.3, 1.60), (1.5, 1.72), (1.75, 1.66), (1.8, 0)], 30)
@@ -58,11 +58,13 @@ turned(IRON, w+ac*1.45-out_*.1, ac, [(-.5, 0), (-.5, .9), (-.3, 1.05), (.25, 1.0
 k0 = w+d*1.2
 with Skin(.14, 4, 1500): egg(STEEL, k0-d*.1+out_*.35, (1.3, 2.35, 1.75), M((out_, ac, d)).transposed().to_euler(), 24, 14); egg(STEEL, k0+d*.9+out_*.55, (.95, 2.15, 1.1), M((out_, ac, d)).transposed().to_euler(), 22, 12)
 for i in range(3): line(IRON, [(*(k0+out_*(1.50-.14*abs(i-1))+ac*(1.35-1.35*i)+d*(-1.0)), 0), (*(k0+out_*1.62+ac*(1.35-1.35*i)+d*.1), .12), (*(k0+out_*1.42+ac*(1.35-1.35*i)+d*1.5), 0)], ac, 7, 3)
+CLAW = []
 for i, (o, L, tw) in enumerate(((2.25, 8.2, 0), (.55, 8.9, 0), (-.95, 8.9, 0), (-2.35, 8.0, 0))):
     b = k0+d*1.1+ac*o*.92+out_*(.62-.10*abs(o)); sd = (ac+out_*(.22*(i-1.5))).normalized(); bow = out_*1.1+ac*(.55 if i == 0 else .1-.25*i)
+    group('Metal_Blade%d' % i); CLAW.append((b, b+d*L, ac))
     egg(IRON, b, (.62, .62, .62), n=14, r=9); turned(IRON, b-ac*.45, ac, [(0, 0), (0, .5), (.9, .5), (.9, 0)], 14)
     blade(STEEL, EDGE, [b+d*.1, b+d*L*.22+bow*.7, b+d*L*.5+bow, b+d*L*.78+bow*.5, b+d*L-out_*.3-ac*(.25-.3*(i == 3))], sd, lambda u: .36+.50*sin(pi*min(1, u*1.2))**.9, .19, .42, 8)
-blade(IRON, IRON, [k0-out_*.75+d*.7, k0-out_*1.0+d*2.0, k0-out_*.7+d*3.6], ac, .8, .18, .35)                                   # dark guard between the blades
+group('Metal_Claw'); HANDL = (d.copy(), ac.copy()); blade(IRON, IRON, [k0-out_*.75+d*.7, k0-out_*1.0+d*2.0, k0-out_*.7+d*3.6], ac, .8, .18, .35)                                   # dark guard between the blades
 
 # ---- legs ---------------------------------------------------------------------------------------------------------------------
 group('Pelvis'); fp = furrows(31, 8, deep=.12, wide=.08, reach=(.4, .9), t=(-1.2, 1.2)); sheet(TRO, lambda u, v: rnd_(tau*v, 15.5-3.1*u, .12+.25*u+fp(u, tau*v)), 18, 80, .2, loop=True)
@@ -98,7 +100,8 @@ def tail(x0, z0, L, w, lean, k, c, seed):                  # an end that hangs o
     for j in range(0, 27): p = G[30][j]; L_ = rs.uniform(.35, 1.15); a = V((rs.uniform(-.2, .2), rs.uniform(-.12, .05), 0)); line((EMB, c, SCL)[j % 3], [(*(p+Z*.25), 0), (*(p+Z*.05), .075), (*(p+a*.5-Z*L_*.5), .065), (*(p+a-Z*L_), 0)], X, 5, 3)
     for v in (0, 26):
         for i in range(3, 30, 3): p = G[i][v]; sg = -1 if v == 0 else 1; line(EMB, [(*p, 0), (*(p+V((sg*.22, -.06, -.10))), .055), (*(p+V((sg*rs.uniform(.35, .6), -.04, -.38))), 0)], Y, 5, 2)
-tail(-1.15, 21.9, 5.6, 1.25, -.35, .3, SC, 3); tail(.95, 21.7, 3.9, 1.05, .45, 2.0, SCL, 8)
+group('Scarf_End'); tail(-1.15, 21.9, 5.6, 1.25, -.35, .3, SC, 3); tail(.95, 21.7, 3.9, 1.05, .45, 2.0, SCL, 8)
+group('Scarf')
 with Skin(.11, 3, 900): egg(SC, rnd_(-.05, 21.75, 1.15), (1.15, .62, .80), (0, .25, 0), 18, 12); egg(SC, rnd_(-.16, 21.35, 1.05), (.7, .55, .6), (0, -.4, 0), 14, 9)          # where the ends are drawn through
 # ---- patch, strap, stubble, burns ------------------------------------------------------------------------------------------------
 group('Patch'); ex = V((-1.17, 0, 26.98)); front = lambda x, z, d=0.: (skull.ray_cast(V((x, -30, z)), Y)[0] or V((x, -2, z)))-Y*d
@@ -148,6 +151,10 @@ hm = M.Translation((0, .5, 32))@M.Scale(.90, 4)@M.Translation((0, -.5, -32)); bm
 for o in old: o.data.transform(hm)
 gr = sculpt.mesh.weights; co = sculpt.mesh.coords
 for i in range(len(co)): co[i] = (hm if gr[i] in ('Patch', 'Face', 'Hair') else bm_)@V(co[i])
+
+q_ = lambda p: bm_@V(p); dr_ = lambda d: (bm_.to_3x3()@V(d)).normalized()
+JT.update(legs={'.L': (q_(HIP[1]), q_(KNEE[1]), q_((3.35, .45, 2.9))), '.R': (q_(HIP[-1]), q_(KNEE[-1]), q_((-2.83, .25, .95)))}, arm={'.L': [q_(x) for x in (SH[1], EL[1], WR[1])], '.R': [q_(x) for x in (SH[-1], EL[-1], WR[-1])]}, hands={'.L': tuple(dr_(x) for x in HANDL), '.R': tuple(dr_(x) for x in HANDR)},
+          claw=[(q_(a), q_(b), dr_(c)) for a, b, c in CLAW], hips=q_((0, .5, 14.6)), waist=q_((0, .45, 17.2)), neck=q_((0, .5, 23.0)), scarf=(q_((-.2, -3.3, 21.6)), q_((-.5, -3.9, 16.5))))
 
 done('Duke_Burnt', [('v', -4, 5, 41, (0.8, 0, 16.2)), ('k', -4, 3, 14, (0, -1, 27.4)), ('l', 50, 12, 41, (0, 0, 16.2)), ('r', 160, 14, 41, (0, 0, 16.2)), ('s', -60, 8, 41, (0, 0, 16.2))], shares={'Sleeve': .55, 'Trousers': .5, 'Shirt': .45, 'Jacket': .5, 'Sash': .6, 'Cuff': .5, 'Pelvis': .5, 'Hand': .5},
      metal={'Metal_': (.75, .32)})

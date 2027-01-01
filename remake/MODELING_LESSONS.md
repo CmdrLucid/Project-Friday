@@ -307,3 +307,7 @@ General project lessons stay in `landstalker/docs/LESSONS.md`.
 - 2027-01-01 (user) Threatening: head bowed, one heavy frown with the sockets in shadow, slits with tiny pupils, teeth bared on one side, deep folds from nose to mouth. A grin with open eyes reads as cheeky.
 - 2027-01-01 Ask of every belt what it lies OVER (Zak's lower belt over the apron), and centre what hangs in front unless the figure is turned in the drawing.
 - 2027-01-01 Show a sheet drawing | front | head | back early: the user corrected five figures while the others were still being built.
+- 2027-01-01 A second outfit needs no clips of its own: build it on the standing model, give every point the weights of the nearest skin (only from the bones its group may use) and multiply by the inverse of its own skinning (`recipes/drawn/transfer.py`).
+- 2027-01-01 (user: 'das Holzbein ist noch lose') A group without a side in its name (`Peg`) fell to the left shin. After every rig look at each part in Walk, not only in Stand.
+- 2027-01-01 Feathers and thorns go as ONE piece: weights from the point where they sit, found per separate piece; a long piece that runs along the bones (the arm) must be told apart by its reach, not by its number of points (thinning changes that).
+- 2027-01-01 Lying and landing poses: measure the lowest point of the skin per frame and lift the whole clip by it (`lift` in motion.py / beasts.py), not for figures that stand in something (the eel's mud came up with it).

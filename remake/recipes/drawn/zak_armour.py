@@ -115,4 +115,14 @@ group('Fistfill'); q = boxes(k_, lambda lo, hi, n: n > 120 and hi.x < -2 and 8 <
 # raised left hand, forefinger up
 S, E, W = info['L']; hand(W, V((-.10, -.12, 1)), V((-.62, -.78, 0)), 1, SK, 1.42, (.06, 1.55, 1.62, 1.66), (1, 1.05, .8), (1.05, .25), .05, claw=HORN, wrist=.95, tris=2600)
 
+def moves(name, k):                                        # all clips of the present Zak, with his moon axe
+    import transfer; man, _ = prepare(name, **dict(k, ground=False))
+    def keep_(p): return keep(p) or p['ob'] == 'Weapon' or p['bone'] == 'Weapon' or p['bone'] == 'Hand.L'
+    allow = {'Metal_Breast': ['Chest'], 'Strap': ['Chest', 'Hips'], 'Kilt': ['Hips', 'Thigh.L', 'Thigh.R'], 'Belt': ['Hips'], 'Metal_Apron': ['Hips', 'Thigh.L', 'Thigh.R'], 'Apronrim': ['Hips', 'Thigh.L', 'Thigh.R']}
+    for s_, n in ((1, '.L'), (-1, '.R')): allow.update({'Metal_Greave%d' % s_: ['Shin'+n], 'Strap%d' % s_: ['Shin'+n], 'Metal_Spike%d' % s_: ['Shin'+n], 'Metal_Instep%d' % s_: ['Foot'+n], 'Bracer%d' % s_: ['Fore'+n]})
+    def tweak(g, p, w):
+        if g in ('Metal_Apron', 'Apronrim'): a = .42*step(16.5, 9, p.z); return {'Hips': 1-2*a*.9, 'Thigh.L': a*.9, 'Thigh.R': a*.9}          # a stiff plate: both thighs carry it alike
+    return transfer.dress(name, man, MODELS/'castle_folk/Zak.glb', keep_, pose, allow, skip=('Hand.L', 'Fistfill', 'T'), tweak=tweak)
+MOTION['Zak_Armour'] = moves
+
 done('Zak_Armour', [('v', 8, 5, 46, (0, 0, 19)), ('k', 4, 4, 21, (1, 0, 23)), ('l', 50, 12, 46, (0, 0, 19)), ('r', 165, 14, 46, (0, 0, 19)), ('f', 10, 12, 24, (0, 0, 8))], want=70000, metal={'Metal_': (.70, .36)})

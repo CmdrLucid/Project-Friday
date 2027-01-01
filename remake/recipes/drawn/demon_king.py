@@ -72,6 +72,7 @@ for s in sides:
         limb(SK, [(*(a-o*.9+Z*.3), 1.7), (*(a+u*.6), 1.85), (*(a+u*L*.55), 1.55), (*(e-u*.5), 1.18), (*e, 1.12)], 20); egg(SK, a+u*.9+o*.3, (1.75, 1.75, 1.9), n=18, r=12); egg(SK, a+u*L*.52-Y*.55, (1.12, 1.1, 1.65), (0, -s*.6, 0), 16, 10); egg(SK, a+u*L*.55+Y*.6, (1.1, 1.0, 1.7), (0, -s*.6, 0), 16, 10)
         limb(SK, [(*e, 1.12), (*(e+f*L2*.28), 1.38), (*(e+f*L2*.6), 1.12), (*(w-f*.3), .78), (*w, .76)], 20, 3, Z); egg(SK, e+f*L2*.3+o*.35, (1.1, 1.2, 1.3), n=16, r=10)
 # left: open claw hand, bangles
+g_staff = None
 s, w, f = 1, WR[1], (WR[1]-EL[1]).normalized(); group('Gold1'); [ring(GOLD, w-f*(.55+.50*i), f, .92+.05*i, .15, .13, 26, 8) for i in range(3)]
 hand(w, f*.7+V((-.25, -.15, -.55)), V((-.55, -.50, .55)), 1, SK, .86, (.25, .45, .62, .80), (1, .95, .8), (.75, .30), .10, claw=CLAW, wrist=.92, long_=1.12, tris=2600)
 # right: closed round the staff
@@ -97,4 +98,7 @@ for s in sides:
     for x, y in ((-1.15, -3.6), (0, -4.1), (1.15, -3.6)): spike(CLAW, at(x, y-.35, .68), tn@V((x*.08, -1, -.35)), .34, 1.35, 10)
     for i in range(n0, len(sculpt.mesh.coords)): q = V(sculpt.mesh.coords[i]); sculpt.mesh.coords[i] = V((q.x, q.y, max(q.z, .12)))
 
+NS = (('.L', 1), ('.R', -1)); fl_ = (WR[1]-EL[1]).normalized(); th_ = V((-.35, -.75, -.1)); th_ = (th_-fl_*th_.dot(fl_)).normalized(); fr_ = V((-.10, -1, -.05)); fr_ = (fr_-d*fr_.dot(d)).normalized()
+JT.update(legs={n: (V((1.9*s, .5, 15.0)), V((2.2*s, .0, 8.6)), V((2.6*s, .75+.2*s, 2.5))) for n, s in NS}, arm={n: [SH[s], EL[s], WR[s]] for n, s in NS}, hands={'.L': (fl_, th_), '.R': (fr_, d.copy())}, grip=g.copy(), hips=V((0, .5, 15.4)), waist=V((0, .4, 18.6)), neck=V((0, -.4, 29.6)),
+          lid=HM.to_3x3()@-pe.pk.LID_OPEN, cloak=[V((0, 3.4, 28.0)), V((0, 5.0, 17.5)), V((0, 5.8, 5.0))], cloakr=[V((-5.5, .6, 27.0)), V((-8.0, 1.4, 17.0)), V((-10.5, 2.0, 6.0))], mane=[V((0, 2.2, 32.0)), V((0, 5.0, 26.0)), V((0, 5.8, 19.5)), V((0, 6.0, 13.0))])
 done('Demon_King', [('v', 0, 4, 50, (0, 0, 20.5)), ('k', -6, 2, 17, (0, -3, 33)), ('l', 50, 12, 50, (0, 0, 20.5)), ('r', 165, 14, 50, (0, 0, 20.5)), ('s', -60, 8, 50, (0, 0, 20.5))], want=70000, metal={'Gold': (.75, .32)})

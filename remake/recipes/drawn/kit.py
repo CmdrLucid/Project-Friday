@@ -261,12 +261,12 @@ def borrow(path, keep, name='Borrowed', pose=None, keys={}, clip='Stand', frame=
     taken.extend(out); return out
 
 
-def melt_nose(obs, wide=.16, fine=.085, grow=.55):
+def melt_nose(obs, wide=.16, fine=.085, grow=.55, rest=False):
     """the nose of the older heads is a piece of its own set on the face (user 2027-01-01 on Kayla: 'aufgepappt'): here the skin itself is refined and drawn out to it, root, wings and tip flow into cheeks and brow.  APART = the old nose"""
     import bmesh
     co, fa = APART[-1]; nose = BVHTree.FromPolygons(co, fa); lo, hi = V([min(q[k] for q in co) for k in range(3)]), V([max(q[k] for q in co) for k in range(3)]); mid = (lo+hi)/2; best = None
     for o in obs:                                          # the face = the piece that lies behind the nose
-        h = solid_of([o]).ray_cast(V((mid.x, lo.y-5, mid.z)), Y)
+        h = (BVHTree.FromPolygons([v.co for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons]) if rest else solid_of([o])).ray_cast(V((mid.x, lo.y-5, mid.z)), Y)          # rest = live pieces in the space of their own mesh
         if h[0] and (best is None or h[0].y < best[1]): best = (o, h[0].y, h[2])
     o, _, face = best; bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-5); bm.faces.ensure_lookup_table(); h = BVHTree.FromBMesh(bm).ray_cast(V((mid.x, lo.y-5, mid.z)), Y); todo, skin = [bm.faces[h[2]]], {bm.faces[h[2]]}
     while todo:
@@ -282,7 +282,7 @@ def melt_nose(obs, wide=.16, fine=.085, grow=.55):
             for e in todo.pop().edges:
                 for g in e.link_faces:
                     if g not in skin: skin.add(g); todo.append(g)
-    W = {v for f in skin for v in f.verts if inside(v.co)}; uv = bm.loops.layers.uv.active; rim = [l[uv].uv.copy() for f in skin for l in f.loops if uv and inside(l.vert.co, .5) and not inside(l.vert.co, -.1)]; was = {}
+    W = {v for f in skin for v in f.verts if inside(v.co)}; first_ = {v: v.co.copy() for v in W}; uv = bm.loops.layers.uv.active; rim = [l[uv].uv.copy() for f in skin for l in f.loops if uv and inside(l.vert.co, .5) and not inside(l.vert.co, -.1)]; was = {}
     for v in W:
         h = nose.ray_cast(V((v.co.x, lo.y-5, v.co.z)), Y)[0]; a = v.co.y
         if h: b = h.y; was[v] = a; v.co.y = -wide*np.log(np.exp(-(a-mid.y)/wide)+np.exp(-(b-mid.y)/wide))+mid.y
@@ -296,6 +296,8 @@ def melt_nose(obs, wide=.16, fine=.085, grow=.55):
         for f in skin:
             for l in f.loops:
                 if inside(l.vert.co): q = l[uv].uv; d = min((l.vert.co.x-lo.x+grow), (hi.x+grow-l.vert.co.x), (hi.z+grow-l.vert.co.z), (l.vert.co.z-lo.z+grow*.5)); k = min(1, max(0, d/.4)); q.y += (m.y-q.y)*k*.9
+    for L in bm.verts.layers.shape.values():               # the face keys go along
+        for v in W: v[L] = V(v[L])+(v.co-first_[v]) if L.name != 'Basis' else v.co.copy()
     bm.to_mesh(o.data); bm.free()
     for n in ('custom_normal',):
         if n in o.data.attributes: o.data.attributes.remove(o.data.attributes[n])
@@ -333,7 +335,7 @@ def cone(c, p, d, r, L, n=4, turn=0.):
 
 
 # ---- finish --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-def finish(name, shares={}, metal=None, height=None, top=None, ground=True, want=46000, glass=None):
+def prepare(name, shares={}, metal=None, height=None, top=None, ground=True, want=46000, glass=None):
     """one file: what was built (+ what was taken over); height = scale so that `top` (or the highest point) stands there; shares = {group: part of the triangles kept}"""
     fk.count(); man = old_man.finish(name, 1); obs = [man]+taken
     if ground: low = min(v.co.z for o in obs for v in o.data.vertices)
@@ -356,7 +358,19 @@ def finish(name, shares={}, metal=None, height=None, top=None, ground=True, want
     for g, (a, rough) in (glass or {}).items():            # see-through parts: {group: (alpha, roughness)}
         n = len(man.data.materials); fk.shiny(man, {g: (.0, rough)})
         for m in list(man.data.materials)[n:]: m.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = a; m.surface_render_method = 'BLENDED'
+    PLACE.clear(); PLACE.update(k=k, low=low)               # joints of a recipe go the same way: V((x, y, z-low))*k
     OUT.mkdir(parents=True, exist_ok=True); tris = sum(len(p.vertices)-2 for o in obs for p in o.data.polygons); z = [v.co.z for o in obs for v in o.data.vertices]; print('%s: %d triangles, z %.2f .. %.2f, scale %.3f' % (name, tris, min(z), max(z), k), flush=True)
+    return man, obs
+
+
+PLACE = {}
+RIG = '--rig' in sys.argv                                   # the recipe builds the figure for its skeleton (arms hanging ..) and hands it to MOTION[name] of motion.py / beasts.py
+MOTION, JT = {}, {}
+GAME = base/'game/near/drawn'
+
+
+def finish(name, **q):
+    man, obs = prepare(name, **q)
     bpy.ops.wm.save_as_mainfile(filepath=str(OUT/(name+'.blend')), compress=True)
     for ob in bpy.data.objects: ob.select_set(ob in obs)
     bpy.context.view_layer.objects.active = man; file = OUT/(name+'.glb')
@@ -379,6 +393,10 @@ def pictures(file, shots, size=(560, 760), samples=8):
 
 
 def done(name, shots, **k):
+    if RIG:
+        if name not in MOTION: import motion
+        if name not in MOTION: import beasts
+        return MOTION[name](name, k)
     f = finish(name, **k)
     if '--preview' in sys.argv: pictures(f, shots)
 

@@ -26,7 +26,7 @@ Details/evidence for every item below: [DEBUGGING.md](DEBUGGING.md) (chronologic
 - 2026-12-31 Five remake inventory models revised against the local sprites. The Blue Ribbon, Eye of Gola, Nail, Horn and Fang now keep their silhouettes visible in the menu.
 ## 1. Status (update this block every session)
 
-- 2027-01-01 (0a900, remake; pictures, loads in Godot, in no room) 14 static figures after new drawings in `remake/recipes/drawn/`, waiting for the user's OK.
+- 2027-01-01 (0a900, remake; pictures, loads in Godot, in no room) 14 figures after new drawings in `remake/recipes/drawn/`, 13 with skeleton and clips, film waiting for the user's OK.
 - 2027-01-01 (0a899, remake): teaser 2 done and accepted by the user; Nigel sits on the bird in the intro; Classic Heights stays the standard (user).
 - 0a896. Waterfall Shrine floors, pools, guardians and secret stair checked in Godot.
 - 0a895. Axe Magic scroll and separate jewel halo rendered in Godot.

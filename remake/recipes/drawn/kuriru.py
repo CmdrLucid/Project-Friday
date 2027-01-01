@@ -11,7 +11,8 @@ pe.head(dict(iris=('3a2410', '8a5a22', '140c08'), z=25.0, tilt=.06, low=.78, hig
 H = Hair(pe.clay.tree, 9); fr = lambda x, z, d=0.: pe.clay.tree.ray_cast(V((x, -30, z)), Y)[0]-Y*d
 group('Face'); egg('7a4428', fr(-.15, 21.75, .0), (.09, .05, .09), n=8, r=5)          # beauty spot under the mouth
 group('Ear')
-for s in sides:                                            # long, nearly level, a little up
+for s in sides:
+    group('Ear%d' % s)                                            # long, nearly level, a little up
     with Skin(.11, 4, 900): limb(SKIN['skin'], [(s*4.2, -.3, 24.4, .80), (s*5.0, -.35, 24.7, .75)], 12); line(SKIN['skin'], [(s*4.1, -.4, 23.9, 0), (s*5.1, -.4, 24.7, 1.25, .42), (s*6.9, -.1, 25.5, 1.18, .38), (s*9.0, .4, 26.5, .70, .28), (s*11.3, 1.0, 27.7, 0)], V((.40*s, 0, -.91)), 16, 4)
     line(SKIN['warm'], [(s*4.9, -.84, 24.6, 0), (s*6.7, -.52, 25.4, .74, .10), (s*8.7, .02, 26.4, .38, .08), (s*10.1, .5, 27.1, 0)], V((.40*s, 0, -.91)), 10, 3)
 group('Hair')                                              # a smooth round crown, as drawn: one combed cap, only its ends are pointed locks
@@ -27,7 +28,7 @@ for a, e, t1, t2, r in ((-80, 46, (-2.2, .1, .15), (-4.6, .3, 1.15), .70), (-88,
 hair_ = solid(); q = [hair_.ray_cast(V((x, -40, z)), Y) for x, z in ((-1.72, 30.9), (-1.66, 29.9), (-1.62, 28.9), (-1.60, 27.9), (-1.60, 27.1))]; P = [h[0] for h in q]; y0 = [p.y for p in P]; P = [V((p.x, min(p.y, (y0[max(i-1, 0)]+y0[min(i+1, 4)])/2)-.10, p.z)) for i, p in enumerate(P)]; group('Clip'); P = [V(p) for p in sculpt.spline(P, 4)]; N = [X.cross(P[min(i+1, len(P)-1)]-P[max(i-1, 0)]).normalized()*(1) for i in range(len(P))]; N = [n if n.y < 0 else -n for n in N]; m = len(P)
 strap(CLIP, P, N, lambda u: .52*sqrt(max(.08, 1-(2*u-1)**8)), .15)
 for i in (3, m-4): egg('ffe9a8', P[i]+N[i]*.17, (.19, .12, .19), n=10, r=6)
-move(0, M.Translation((0, -.35, 15.25))@M.Rotation(-.10, 4, 'Z')@M.Rotation(-.03, 4, 'Y')@M.Rotation(.04, 4, 'X')@M.Scale(.512, 4)@M.Translation((0, .6, -20.75)))
+HM = M.Translation((0, -.35, 15.25))@(M.Rotation(-.10, 4, 'Z')@M.Rotation(-.03, 4, 'Y')@M.Rotation(.04, 4, 'X') if not RIG else M.Identity(4))@M.Scale(.512, 4)@M.Translation((0, .6, -20.75)); move(0, HM)
 
 # ---- robe: bell to the ground, wide folds, lies on the shoes -----------------------------------------------------------------------------------
 fo = furrows(5, 16, u=(.25, 1), deep=.16, wide=.07, slant=.25, reach=(.3, .8)); hem = lambda t: 1.55+.28*sin(2*t+.8)+.18*sin(5*t)-.35*max(0, -cos(t))
@@ -66,4 +67,7 @@ for s in sides:
     S_ = [tr_.ray_cast(at(0, 1.0, 1.05)+(tn@V((sin(t), -cos(t), .0)))*9, -(tn@V((sin(t), -cos(t), 0))))[0] for t in np.linspace(-1.25, 1.25, 12)]; S_ = [p for p in S_ if p]; line(SHD, [(*p, 0 if i in (0, len(S_)-1) else .05) for i, p in enumerate(S_)], Z, 5, 2)
     for a, b in zip(S_, S_[1:]): c = (a+b)/2; n = (c-at(0, 0, 1.05)).normalized(); d = (b-a).normalized(); [line(FR, [(*(c+d*.16*k+Z*.17+n*.03), 0), (*(c+n*.07), .05), (*(c-d*.16*k-Z*.17+n*.03), 0)], n, 5, 1) for k in (1, -1)]
 
+S_ = {n: (V((1.6*s, .25, 12.0)), V((2.85*s, .45, 9.0)), V((3.55*s, -.35, 6.15))) for n, s in (('.L', 1), ('.R', -1))}; f_ = {n: (q[2]-q[1]).normalized() for n, q in S_.items()}
+JT.update(legs={n: (V((1.3*s, .3, 7.6)), V((1.75*s, -.25, 4.3)), V((2.15*s, .35, 1.5))) for n, s in (('.L', 1), ('.R', -1))}, arm=S_, hands={n: (f_[n], (V((-.1*s, -1, 0))-f_[n]*V((-.1*s, -1, 0)).dot(f_[n])).normalized()) for n, s in (('.L', 1), ('.R', -1))}, hips=V((0, .3, 8.0)), waist=V((0, .3, 9.6)), neck=V((0, .1, 14.6)),
+          lid=HM.to_3x3()@-pe.pk.LID_OPEN, ear={s: (HM@V((s*4.3, -.35, 24.5)), HM@V((s*10, .6, 27))) for s in sides})
 done('Kuriru', [('v', 0, 4, 27, (0, 0, 10.6)), ('k', -4, 3, 10.5, (0, -1, 18.2)), ('l', 50, 12, 27, (0, 0, 10.6)), ('r', 165, 14, 27, (0, 0, 10.6)), ('s', -60, 8, 27, (0, 0, 10.6))], height=21.33, want=44000)

@@ -83,4 +83,14 @@ for s in sides:
     line(BOD, [(0, -.9, .92, 0), (0, -1.3, .62, .84, .16), (0, -2.3, .22, 1.02, .18), (.04*s, -3.3, .18, .90, .17), (.08*s, -4.3, .22, .52, .15), (.1*s, -4.75, .28, 0)], X, 14, 3); line(BOD, [(0, 1.0, 1.9, 0), (0, 1.0, 1.75, .66, .66), (0, .95, .9, .42, .46), (0, .9, .05, .36, .40), (0, .9, 0, 0)], X, 16, 2)
     move(f0, turn)
 
+def moves(name, k):                                        # all clips of the present Kayla, with her whip
+    import transfer; man, _ = prepare(name, **dict(k, ground=False)); H_ = ['Hips', 'Chest', 'Upper.L', 'Upper.R']
+    def keep_(p): return keep(p) or p['bone'] in ('Handle', 'Coil') or p['bone'].startswith('Lash') or (p['bone'] == 'Hand.R')
+    allow = {'Body': H_, 'Bodice': H_, 'Lace': ['Hips', 'Chest'], 'Sash': ['Hips', 'Chest'], 'Shorts': ['Hips', 'Thigh.L', 'Thigh.R']}
+    for s_, n in ((1, '.L'), (-1, '.R')): allow.update({'Hem%d' % s_: ['Thigh'+n], 'Leg%d' % s_: ['Thigh'+n, 'Shin'+n], 'Boot%d' % s_: ['Thigh'+n, 'Shin'+n, 'Foot'+n]})
+    def tweak(g, p, w):
+        if g == 'Sash' and p.z < 15.6: a = .45*step(15.6, 11, p.z); return {'Hips': 1-a, 'Thigh.R': a}          # the hanging ends swing a little with the right leg
+    return transfer.dress(name, man, MODELS/'kayla/Kayla.glb', keep_, pose, allow, nose_, tweak=tweak)
+MOTION['Kayla_Outfit'] = moves
+
 done('Kayla_Outfit', [('v', 6, 4, 38, (0.3, 0, 16.5)), ('k', 6, 3, 15, (.4, -1, 25.5)), ('n', 40, 3, 8, (.6, -1, 26)), ('l', 50, 12, 38, (0, 0, 16.5)), ('r', 165, 14, 38, (0, 0, 16.5)), ('s', -60, 8, 38, (0, 0, 16.5))], want=56000, metal={'Bodice': (.15, .30), 'Shorts': (.12, .34)})

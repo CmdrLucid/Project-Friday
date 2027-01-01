@@ -30,8 +30,9 @@ def takeout():
             for k, (y, x, r) in enumerate(((1.22, 1.04, .66), (.50, 1.07, .50), (-.12, 1.04, .47), (-.70, .98, .44), (-1.24, .89, .41))): limb(CR, [(*at(.72-.02*k, y*.95, -.02), r*w*1.02), (*at(x-.10, y*1.20, .18), r*w*.86), (*at(x, y*1.36, -.04), r*w*1.06)], 12, 3, up)
         for k, (y, x, r) in enumerate(((1.22, 1.04, .66), (.50, 1.07, .50), (-.12, 1.04, .47), (-.70, .98, .44), (-1.24, .89, .41))): n_ = (up+d*.35).normalized(); egg('fff3d6', at(x+.01, y*1.36, -.04)+n_*r*w*.96, (r*w*.58, r*w*.52, .10), M((a, n_.cross(a), n_)).transposed().to_euler(), 12, 7)
         for k in range(3): line(CRD, [(*(at(.16+.05*k, -.55, .92-.10*k)), 0), (*(at(.17+.05*k, 0, 1.24-.12*k)), .05), (*(at(.16+.05*k, .55, .92-.10*k)), 0)], d, 5, 3)                          # creases at the ankle
-    group('Leg-1'); limb(CR, [(*(c+V((-3.5, -1.2, -2.7))), .78), (*V((-5.2, -1.6, 5.3)), .80), (*V((-6.3, -1.8, 5.3)), .90)], 16, 4, Y); foot(V((-6.3, -1.8, 5.3)), V((-7.2, -1.9, 3.9)), (-.74, -.22, .64), (.45, -.42, .78), 9.6, -1, 1.52)
-    group('Leg1'); limb(CR, [(*(c+V((3.5, -1.2, -2.9))), .78), (*V((6.0, -1.5, 5.9)), .84), (*V((8.0, -1.8, 7.6)), .88)], 16, 4, Y); foot(V((8.0, -1.8, 7.6)), V((8.3, -1.6, 9.2)), (.66, -.24, -.71), (.72, -.35, .60), 8.6, 1, 1.42)
+    group('Leg-1'); limb(CR, [(*(c+V((-3.5, -1.2, -2.7))), .78), (*V((-5.2, -1.6, 5.3)), .80), (*V((-6.3, -1.8, 5.3)), .90)], 16, 4, Y); group('Foot-1'); foot(V((-6.3, -1.8, 5.3)), V((-7.2, -1.9, 3.9)), (-.74, -.22, .64), (.45, -.42, .78), 9.6, -1, 1.52)
+    group('Leg1'); limb(CR, [(*(c+V((3.5, -1.2, -2.9))), .78), (*V((6.0, -1.5, 5.9)), .84), (*V((8.0, -1.8, 7.6)), .88)], 16, 4, Y); group('Foot1'); foot(V((8.0, -1.8, 7.6)), V((8.3, -1.6, 9.2)), (.66, -.24, -.71), (.72, -.35, .60), 8.6, 1, 1.42)
+    JT.update(c=c, hip={-1: c+V((-3.5, -1.2, -2.7)), 1: c+V((3.5, -1.2, -2.9))}, ank={-1: V((-6.3, -1.8, 5.3)), 1: V((8.0, -1.8, 7.6))}, toe={-1: V((-.74, -.22, .64)), 1: V((.66, -.24, -.71))}, up={-1: V((.45, -.42, .78)), 1: V((.72, -.35, .60))})
     done('Takeout', [('v', 0, 6, 46, (0, 0, 11.5)), ('l', 40, 14, 40, (0, 0, 11.5)), ('r', 165, 14, 46, (0, 0, 11.5)), ('s', -70, 4, 36, (0, 0, 11.5))], ground=False, want=30000, height=None)
 
 
@@ -50,7 +51,7 @@ def mud_eel():
     f = lambda x, z: sk.tree.ray_cast(V((x, -45, z)), Y)[0]
     group('Mouth'); egg('3a1216', hd+V((0, -5.0, -4.7)), (3.5, 5.0, 1.5), (.16, 0, 0), 22, 14); line('b5646a', [(*(hd+V((0, -1.2, -5.0))), 0), (*(hd+V((0, -4.6, -5.2))), 1.6, .5), (*(hd+V((0, -7.6, -5.0))), 1.2, .4), (*(hd+V((0, -8.8, -4.8))), 0)], X, 14, 3)
     for up in (1, 0):                                      # lips with crooked teeth; the lower jaw stands far out before the upper one (user 2027-01-01), its long teeth stick up outside the upper lip
-        C_ = [hd+(V((3.7*sin(a), -2.2-5.4*max(0, cos(a))**.8, -3.0-.9*cos(a))) if up else V((4.15*sin(a), -2.4-9.2*max(0, cos(a))**.75, -5.9+.75*max(0, cos(a))+.5*abs(sin(a))))) for a in np.linspace(-1.5, 1.5, 19)]; line(LIP, [(*C_[0], 0)]+[(*p, .52 if up else .72) for p in C_[1:-1]]+[(*C_[-1], 0)], Z, 12, 3)
+        group('UpperLip' if up else 'LowerLip'); C_ = [hd+(V((3.7*sin(a), -2.2-5.4*max(0, cos(a))**.8, -3.0-.9*cos(a))) if up else V((4.15*sin(a), -2.4-9.2*max(0, cos(a))**.75, -5.9+.75*max(0, cos(a))+.5*abs(sin(a))))) for a in np.linspace(-1.5, 1.5, 19)]; line(LIP, [(*C_[0], 0)]+[(*p, .52 if up else .72) for p in C_[1:-1]]+[(*C_[-1], 0)], Z, 12, 3)
         for i in range(15):
             p = C_[2+i]
             if up: L = rn.uniform(.8, 1.3)*(1.5 if i in (3, 11) else 1); spike(TOOTH, p+V((0, .1, -.2)), V((rn.uniform(-.2, .2), -.05, -1)), .34, L, 8)
@@ -77,9 +78,11 @@ def mud_eel():
     for r, z in ((0, .5), (4, .6), (6.4, 2.6), (7.6, 2.3), (9.0, .9), (10.6, 1.3), (12.0, .55), (13.8, .85), (15.4, .35), (17.0, .10), (17.4, -.1)): rows.append([sculpt.vertex(V(((r*(1+.07*sin(3*t+1)+.04*sin(7*t)))*sin(t)*1.0, 2.0-(r*(1+.07*sin(3*t+1)+.04*sin(7*t)))*1.05*cos(t), z+.16*sin(5*t+r))), MUD if 2 < r < 17.3 else MUDD, .85+.15*sin(r*2.2)) for t in (tau*j/72 for j in range(72))])
     sculpt.mesh.surface(rows)
     for a, r, L in ((-.5, 11.3, 1.2), (.9, 12.8, 1.0), (2.4, 11.0, 1.1), (-2.0, 13.0, .9), (.2, 15.2, .8)): line(MUDL, [(*V(((r+.3*sin(3*t))*sin(t), 2.0-(r+.3*sin(3*t))*1.05*cos(t), 1.12-.05*abs(r-11))), 0 if k in (0, 8) else .20, 0 if k in (0, 8) else .07) for k, t in enumerate(np.linspace(a-L/2, a+L/2, 9))], Z, 7, 2)
-    b = hd+V((.4, -9.6, -9.0)); line(MUDL, [(*(b+Z*1.2), 0), (*b, .75), (*(b-Z*2.0), .45), (*(b-Z*(b.z-2.2)), .30), (*(b-Z*(b.z-.9)), 1.0), (*(b-Z*(b.z-.2)), 0)], X, 12, 5); ring(MUDL, V((b.x, b.y, .45)), Z, 1.9, .3, .25, 26, 8)
+    group('Drip'); b = hd+V((.4, -9.6, -9.0)); line(MUDL, [(*(b+Z*1.2), 0), (*b, .75), (*(b-Z*2.0), .45), (*(b-Z*(b.z-2.2)), .30), (*(b-Z*(b.z-.9)), 1.0), (*(b-Z*(b.z-.2)), 0)], X, 12, 5); group('Mud'); ring(MUDL, V((b.x, b.y, .45)), Z, 1.9, .3, .25, 26, 8)
+    group('Drops')
     for s, y in ((-1, -6.6), (1, -7.8)): q = hd+V((s*2.6, y, -8.3)); line(MUDL, [(*(q+Z*.8), 0), (*q, .4), (*(q-Z*1.5), .22), (*(q-Z*2.2), .34), (*(q-Z*2.7), 0)], X, 9, 4)
     for i in range(len(sculpt.mesh.coords)): q = V(sculpt.mesh.coords[i]); sculpt.mesh.coords[i] = V((q.x, q.y, max(q.z, -.1)))
+    JT.update(neck=[V(q) for q in ((0, 3.4, 0), (0, 4.0, 7.0), (0, 4.8, 14.5), (0, 4.5, 21.5), (0, 1.6, 27.3), (0, -4.0, 29.3), (0, -9.4, 26.6), (0, -13.2, 21.8))], hd=hd, drip=b.copy())
     done('Mud_Eel', [('v', 62, 8, 62, (0, -5, 18)), ('k', 40, 4, 26, (0, -14, 19)), ('l', 10, 10, 54, (0, 0, 18)), ('r', 200, 14, 54, (0, 0, 18)), ('s', -100, 8, 62, (0, -5, 18))], want=52000, metal={'Metal_': (.8, .3)}, ground=False)
 
 
@@ -108,8 +111,8 @@ def mute():
         for s in sides: egg(BONE, h+V((s*1.7, -4.6, .3)), (1.25, 1.3, 1.0), (0, 0, s*.4), 16, 10); limb(BONE, [(*(h+V((s*3.0, -1.5, -2.6))), 1.3), (*(h+V((s*2.7, -4.6, -4.2))), 1.0), (*(h+V((s*1.4, -6.3, -4.9))), .8)], 14)
     for s in sides:
         group('Eye%d' % s); q = fc.hit(h+V((s*1.55, -20, -.75)), Y)[0]; egg('1a1216', q+Y*.15, (1.05, .55, .62), (0, s*.55, 0), 18, 11); egg('ff7a2a', q-Y*.30+Z*.02, (.26, .16, .17), n=12, r=8); group('Skull'); line(BONE, [(*(q+V((-s*1.1, -.1, -.35))), 0), (*(q+V((-s*.55, -.55, .25))), .42, .36), (*(q+V((s*.35, -.55, .85))), .48, .40), (*(q+V((s*1.4, .1, 1.15))), 0)], Z, 10, 3)
-        group('Horns'); spike(HO, h+V((s*1.6, -5.2, .9)), V((s*.35, -.55, .75)), .62, 2.0, 12, bend=V((0, -.2, .3)))
-        blade(HO, 'f0cfc6', [h+V((s*3.3, -3.6, -3.4)), h+V((s*4.6, -6.0, -3.9)), h+V((s*4.1, -8.6, -4.7)), h+V((s*2.3, -9.9, -5.2))], Z, .85, .55, .45, 6)                                             # mandibles
+        group('HeadHorn'); spike(HO, h+V((s*1.6, -5.2, .9)), V((s*.35, -.55, .75)), .62, 2.0, 12, bend=V((0, -.2, .3)))
+        group('Mand%d' % s); blade(HO, 'f0cfc6', [h+V((s*3.3, -3.6, -3.4)), h+V((s*4.6, -6.0, -3.9)), h+V((s*4.1, -8.6, -4.7)), h+V((s*2.3, -9.9, -5.2))], Z, .85, .55, .45, 6)                                             # mandibles
     group('Teeth'); egg('2a0f12', h+V((0, -6.35, -3.9)), (2.1, .9, 1.25), n=16, r=10)
     for i in range(9): x = -1.9+.475*i; L = 2.9-.16*(i-4)**2*.6; q = h+V((x, -6.9+.16*abs(i-4)**1.4*.6, -2.9)); spike(TE, q, V((x*.05, -.18, -1)), .30, L, 8, bend=V((0, .25, 0))); i < 8 and spike(TE, h+V((x+.24, -6.5+.16*abs(i-3.5)**1.4*.6, -5.3)), V((0, -.2, 1)), .26, 1.7, 7)
     # horns: a wreath on the front, short ones along both sides
@@ -125,6 +128,7 @@ def mute():
     for i in (5, 6, 7):
         x, y, z, r, d = seg[i]; a = atan2(seg[min(i+1, 7)][0]-seg[i-1][0], seg[min(i+1, 7)][1]-seg[i-1][1]); ax = V((sin(a), cos(a), .12)).normalized()
         for k in (-.4, .35): ring('d8dde0', V((x, y, z))+ax*d*k, ax, r*.99*sqrt(1-k*k)+.05, .34, .22, 34, 8, .97, Z)
+    JT.update(seg=[V(q[:3]) for q in seg], r=[q[3] for q in seg], head=V((0, -7.6, 7.2)), mand={s: h+V((s*3.3, -3.6, -3.4)) for s in sides})
     done('Mute', [('v', 24, 24, 56, (4, 8, 8)), ('k', 8, 10, 22, (0, -12, 6.5)), ('l', 60, 14, 52, (3, 10, 8)), ('r', 160, 18, 52, (3, 12, 8)), ('s', -80, 8, 52, (3, 10, 8))], want=46000)
 
 
@@ -167,6 +171,7 @@ def busy_foot():
             with Skin(.16, 3, 700):
                 egg(BL, f-Z*.3, (1.0, 1.0, .9), n=14, r=9)
                 for an, L in ((-.62, 3.4), (0, 4.2), (.62, 3.4), (pi, 1.9)): d = M.Rotation(an, 3, 'Z')@out_; line(BL, [(*(f-Z*.4), 0), (*(f+d*.3-Z*.4), .75, .62), (*(f+d*L*.5-Z*.72), .80, .45), (*(f+d*L*.85-Z*1.15), .42, .26), (*(f+d*L-Z*1.38), 0)], d.cross(Z), 12, 4)
+    JT.update(legs={(i, s): (V((s*x, y, 11.6)), V((s*k[0], k[1], k[2]+(.8 if s < 0 and i == 1 else 0))), V((s*fx, fy, 1.5))) for s in sides for i, ((x, y), k, (fx, fy)) in enumerate(LEG)}, h=h)
     done('Busy_Foot', [('v', 24, 16, 52, (0, 0, 11)), ('k', 14, 6, 21, (0, -7, 10)), ('l', -50, 22, 54, (0, 0, 11)), ('r', 165, 24, 54, (0, 0, 11))], want=56000)
 
 
@@ -239,6 +244,7 @@ def harpy():
                 u = (i+.5)/n; q = .16+.84*u; x = q*(len(bone)-1); k = min(int(x), len(bone)-2); p = bone[k].lerp(bone[k+1], x-k); ang = -1.72+1.55*u**1.25; d = V((s*(.16+.84*max(0, sin(ang+pi/2))), .10, sin(ang))); Lg = L0*(.62+.62*sin(pi*min(1, .12+.80*u))); feather(c1, c2 if i % 4 else (ORD if c2 == OR else c2), p+Y*dy, d, Lg, w, N_, .03, .13, sp)
         for i in range(26): u = i/25; x = u*(len(bone)-1); k = min(int(x), len(bone)-2); p = bone[k].lerp(bone[k+1], x-k); d = (bone[k+1]-bone[k]).normalized(); i > 5 and feather(WH if i % 2 else CR, WH, p-Y*.75, d*.9+V((0, -.2, -.5)), 2.5, .8, N_, .0, .14, .6)
     for i in range(len(sculpt.mesh.coords)): sculpt.mesh.coords[i] = V(sculpt.mesh.coords[i])+Z*3.0
+    u3 = Z*3.0; JT.update(wing={s: [V(q)+u3 for q in ((s*3.5, .2, 23.6), (s*7.2, 1.6, 27.4), (s*11.4, 1.0, 34.0), (s*17.2, .6, 39.2))] for s in sides}, thigh={s: V((s*2.0, -.4, 17.2))+u3 for s in sides}, knee={-1: V((-3.4, -5.0, 8.4))+u3, 1: V((3.6, .6, 7.6))+u3}, ank={-1: V((-3.5, -7.6, 4.9))+u3, 1: V((3.9, 1.3, 2.9))+u3}, body=V((0, .2, 19))+u3, neck=V((0, -2.6, 24.8))+u3, tail=V((0, 2.2, 15.2))+u3)
     done('Harpy_Drawn', [('v', 22, 2, 52, (0, 0, 24)), ('k', 10, 2, 17, (0, -5, 31.5)), ('l', -35, 10, 52, (0, 0, 24)), ('r', 165, 12, 52, (0, 0, 24))], want=90000, ground=False)
 
 
@@ -281,6 +287,7 @@ def pale_wasp():
             for v in (-.96, -.4, .15, .62, .96): line('7fa6c8', [(*(o+d*L*u+sd*v*wd(u)+n*(.35*sin(3*u+j)+.10*sin(9*(v+1))+.03)), 0 if u > .97 else (.24 if v == -.96 else .10)*(1-.6*u)) for u in np.linspace(0, .98, 12)], n, 6, 2)
             egg(SHL, o, (.9, .9, .9), n=12, r=8)
     for i in range(len(sculpt.mesh.coords)): sculpt.mesh.coords[i] = V(sculpt.mesh.coords[i])+up
+    JT.update(front=[V(q)+up for q in ((0, -.6, 14.0), (0, -4.2, 14.0), (0, -7.6, 11.5), (0, -10.2, 8.0), (0, -11.8, 5.2))], hind=[V(q)+up for q in ((0, 1.6, 10.8), (0, 2.1, 6.6), (0, 1.6, 2.4), (0, .2, -1.6), (0, -1.6, -5.2))], body=V((0, .8, 13))+up, legs={(i, s): [V((s*q[0], q[1], q[2]))+up for q in L] for s in sides for i, L in enumerate(LG)}, mouth=m+up, tailc=V((0, -2.0, -6.0))+up, wing={(j, s): V((s*1.8, .9+.8*j, 15.6-.8*j))+up for s in sides for j in (0, 1)}, wdir={(j, s): V((s*dv[0], dv[1], dv[2])).normalized() for s in sides for j, dv in enumerate(((.62, .34, .78), (.86, .62, .28)))})
     done('Pale_Wasp', [('v', 52, 2, 54, (0, -1, 21)), ('k', 30, 0, 19, (0, -13, 13.5)), ('l', 5, 10, 54, (0, -1, 21)), ('r', 160, 16, 54, (0, -1, 21)), ('s', -60, 12, 54, (0, -1, 21))], want=52000, ground=False, glass={'Wing': (.42, .15)}, metal={'Case': (.1, .35)})
 
 

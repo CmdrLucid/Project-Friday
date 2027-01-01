@@ -98,4 +98,8 @@ for s in sides:
 co = sculpt.mesh.coords
 for i in range(len(co)): p = V(co[i]); up = 3.3 if i < HEAD_ else float(np.interp(p.z, [3.4, 7.5, 9.3, 12.2, 15.8], [0, 1.9, 2.5, 2.6, 3.3])); co[i] = p+V((0, 0, up))
 
+def wp(p): p = V(p); return p+V((0, 0, float(np.interp(p.z, [3.4, 7.5, 9.3, 12.2, 15.8], [0, 1.9, 2.5, 2.6, 3.3]))))
+NS = (('.L', 1), ('.R', -1)); f_ = {n: (WR[s]-EL[s]).normalized() for n, s in NS}
+JT.update(legs={n: (wp((2.1*s, .4, 7.8)), wp((2.85*s, -.25, 4.9)), V((3.05*s, .1, 2.2))) for n, s in NS}, arm={n: [wp(SH[s]), wp(EL[s]), wp(WR[s])] for n, s in NS}, hands={n: (f_[n], (V((-.62*s, -.35, .62))-f_[n]*V((-.62*s, -.35, .62)).dot(f_[n])).normalized()) for n, s in NS}, hips=wp((0, .4, 8.4)), waist=wp((0, .3, 10.6)), neck=wp((0, .2, 18.6)),
+          lid=(M.Rotation(.10, 3, 'X')@M.Rotation(-.04, 3, 'Y'))@-pe.pk.LID_OPEN*.575, cape=[wp((0, 2.9, 18.4)), wp((0, 4.4, 11.0)), wp((0, 5.2, 4.0))], beard=(wp((0, -3.0, 18.2)), wp((0, -3.9, 12.6))))
 done('Dwarf_Elder', [('v', 4, 4, 35, (0, 0, 13.8)), ('k', 4, 3, 13.5, (0, -1, 22.4)), ('l', 50, 12, 35, (0, 0, 13.8)), ('r', 165, 14, 35, (0, 0, 13.8)), ('s', -60, 8, 35, (0, 0, 13.8))], height=27.5, want=56000)
