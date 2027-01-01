@@ -3164,3 +3164,6 @@ The wake sequence repeatedly restored a height half a unit above the collision s
 
 ## 2027-01-01 Return to Massan
 On the continuous road from 424 to 592 the event stopped Nigel about 146 units from the speaker. His head projected above the standard camera frame throughout the dialogue. Lead Nigel along the path during the approach, facing the villager on arrival. In Godot the remaining separation was 34 to 37 units and the speaker's head cleared the upper edge by about 21 percent of frame height. Tested centre, both sides and direct entry. Dialogue returned control and the villager walked away.
+
+## 2027-01-01 Inventory artwork
+Axe Magic had no menu path, the Pawn Ticket reused the casino model and the red jewel lost contrast through a uniform colour override. Assigned distinct files and rebuilt the five models after inspecting the local references. The Godot menu test populated the bag, loaded all 33 Use entries and four ring previews with distinct paths and checked the selected models. Reviewed small and large renders and the backs of the tickets. The public model check matched all 789 entries.
