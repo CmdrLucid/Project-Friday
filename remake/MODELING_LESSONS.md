@@ -298,3 +298,12 @@ General project lessons stay in `landstalker/docs/LESSONS.md`.
 - 2026-12-31 A thin whistle or badge can disappear edge-on in the menu. Rock its decorated side through a small angle and check both the icon and the enlarged view.
 
 - 2026-12-31 For a satin bow, carry the strip around the turn and back under the knot. Give the lining its own surface and close both hems. Check the silhouette at icon size and let the menu tilt compensate for the elevated camera.
+
+- 2027-01-01 (user, demon king) Hair and cloak that fly in a drawing fly because the figure MOVES there. The standing model lets them hang; the flying belongs into the clips.
+- 2027-01-01 (user) A nose set on the face looks pasted. `melt_nose` in `recipes/drawn/kit.py` refines the skin there and draws it out to the old nose (soft minimum), then takes the shade painted round it away.
+- 2027-01-01 In `lock` / `line` the argument `axis` is the direction of the WIDTH. With the normal of the head in it every strand stands on edge and the hair looks like noodles or dreadlocks; give the tangent.
+- 2027-01-01 Strands of the back of the head must run as a great circle OVER the crown. Turning the azimuth step by step leads them round the sides and leaves a hole at the crown.
+- 2027-01-01 Front locks of Kayla and the Duke take their colour from the points (COLOR_0); exported again from Blender they are white. `ramps` in the kit turns them into a small picture.
+- 2027-01-01 (user) Threatening: head bowed, one heavy frown with the sockets in shadow, slits with tiny pupils, teeth bared on one side, deep folds from nose to mouth. A grin with open eyes reads as cheeky.
+- 2027-01-01 Ask of every belt what it lies OVER (Zak's lower belt over the apron), and centre what hangs in front unless the figure is turned in the drawing.
+- 2027-01-01 Show a sheet drawing | front | head | back early: the user corrected five figures while the others were still being built.
