@@ -2,10 +2,14 @@ extends Node
 # The same acting as the opening, after the automatic clips of the people and the manual ones of Nigel and Friday.
 const Acting := preload("res://acting.gd")
 const Voices := preload("res://voices.gd")
+# Extra roles without a unique voice entry. Miro uses Nigel's model in both appearances.
+const ROLES := {"miro": [0, 159], "spinner": [157, 170], "nole": [165], "marty": [14], "helga": [63],
+	"fara": [47, 66], "kayla": [105, 111], "duke": [112, 158]}
 var cast := {}
 var speaker: Node3D
 var partner: Node3D
 var line_id := ""
+var waiting := false
 var pending := false
 var applied := false
 
@@ -26,8 +30,9 @@ func _person(g, who: String) -> Node3D:
 	var npc: Dictionary = g.talk_npc
 	var direct = npc.get("node")
 	if who == "friday": return g.flyer if g.fly_mode == "hover" else null
-	var kind: int = Voices.PERSON.get(who, -1)
-	if kind < 0:
+	if who == "fahl" and "fahl" in g: return g.fahl
+	var kinds: Array = ROLES.get(who, [Voices.PERSON[who]] if Voices.PERSON.has(who) else [])
+	if kinds.is_empty():
 		if who in Voices.NAME and who != "nigel": return null
 		return direct if npc.get("kind") in ["person", "villager", "guard", "child", "woman", "old"] and _visible(direct) else null
 	# A scene can be started by somebody other than the speaker.
@@ -37,7 +42,7 @@ func _person(g, who: String) -> Node3D:
 		if d.get("kind") == "thing" or not _visible(d.get("node")): continue
 		var type := int(d.get("type", -1))
 		if type < 0: type = Voices._figure(d.node.get_meta("file", ""))
-		if type != kind and not (who == "fara" and type == 47 or who == "kayla" and type == 111): continue
+		if type not in kinds: continue
 		if d.node == direct: return direct
 		var gap: float = d.pos.distance_squared_to(g.pos)
 		if gap < distance:
@@ -53,11 +58,14 @@ func begin(id: String) -> void:
 	if who == "" and id in g.HER_LINES: who = "friday"
 	var other := _person(g, who)
 	if who == "nigel" and not other and g.fly_mode == "hover": other = g.flyer
-	speaker = g.hero if who == "nigel" else other
-	partner = other if who == "nigel" else g.hero
+	var hero: Node3D = g.sham if _visible(g.sham) else g.hero
+	speaker = hero if who == "nigel" else other
+	partner = other if who == "nigel" else hero
+	# Some scripts reveal the actor only after queuing the line (Nole's entrance).
+	waiting = not _visible(speaker) and who in ["nole", "friday", "duke", "lara", "moralis"]
 	if not _visible(speaker) or (g.voice.is_empty() and who == ""):
 		cast.clear()
-		set_process(false)
+		set_process(waiting)
 		return
 	for n in cast.keys():
 		if not is_instance_valid(n) or n not in [speaker, partner]: cast.erase(n)
@@ -67,6 +75,8 @@ func begin(id: String) -> void:
 			var a := Acting.new()
 			if not a.setup(n): continue
 			cast[n] = a
+		# Keep the hands on the stake, the bath rim or the weapon.
+		cast[n].seated = n == g.sham or (n == other and (who in ["spinner", "nole", "zak", "marty"] or n.get_meta("file", "").get_file() in ["Fara_Stake.glb", "Kayla_Bath.glb"]))
 		cast[n].hush()
 		cast[n].mood = {}
 		cast[n].act = ""
@@ -102,6 +112,9 @@ func _start(g) -> void:
 
 func _process(dt: float) -> void:
 	var g = get_parent()
+	if waiting and g.talk_mode == "type":
+		begin(line_id)
+		if waiting: return
 	if not g.talk_mode in ["type", "wait", "choice"] or not _visible(speaker):
 		restore()
 		cast.clear()

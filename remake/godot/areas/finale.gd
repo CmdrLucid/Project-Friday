@@ -119,19 +119,12 @@ func _init() -> void:
 	BOSS.merge({165: "nole", 162: "gola"}, true)
 	PEOPLE.merge({165: ["game/near/nole/Nole.glb", 49], 162: ["game/near/monsters/Gola.glb", 40]}, true)
 
+func _friday_line(id: String) -> bool:
+	return id in OF_THEM.Friday or super(id)
+
 func _speaker(id: String) -> String:
 	for w in OF_THEM: if id in OF_THEM[w]: return w + "\n"
 	return super(id)
-
-func _next_message() -> void:
-	if not talk_queue.is_empty() and talk_queue[0] in OF_THEM.Friday and flyer != null and fly_mode == "" and not friday_out:
-		friday_out = true
-		friday_t = 0
-		talk_mode = "friday"
-		talk_box.visible = false
-		_call_friday()
-		return
-	super()
 
 var said := -1
 var free_f := 0                        # passes since Nole is gone and Nigel is free

@@ -381,6 +381,9 @@ const SIGNS := {751: {0: ["0681", [], ["0682"], "22.5"], 1: ["0683", [], ["0684"
 var asked: Array = []
 var then_ := Callable()
 
+func _friday_line(id: String) -> bool:
+	return id in HERS or super(id)
+
 func _speaker(id: String) -> String:
 	if id in MIR: return "Mir\n"
 	if id in MIRO: return "Miro\n"
@@ -423,13 +426,6 @@ func _say_then(lines: Array, who: Dictionary, f := Callable()) -> void:
 	_next_message()
 
 func _next_message() -> void:
-	if not talk_queue.is_empty() and talk_queue[0] in HERS and flyer != null and fly_mode == "" and not friday_out:
-		friday_out = true                      # first she comes out of the pack, then she speaks (acts.gd)
-		friday_t = 0
-		talk_mode = "friday"
-		talk_box.visible = false
-		_call_friday()
-		return
 	super()
 	if talk_mode == "" and then_.is_valid():
 		var f := then_

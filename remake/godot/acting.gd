@@ -9,10 +9,11 @@ const REACH_YAW := 1.15                   # so far head and back turn together; 
 const REACH_UP := 0.62
 var sk: Skeleton3D
 var head := -1
+var jaw := -1
 var chest := -1
 var arms := {}
 var keys := {}                            # name -> [[mesh, index], ..]
-var saved := {}                           # bone -> rotation of the clip
+var saved := {}                           # bone -> local pose before set_bone_global_pose changes all three components
 var saved_keys := []
 var look := Vector3.INF
 var hold := 1.0                           # how much of the look (0 while it runs)
@@ -40,6 +41,7 @@ func setup(root: Node) -> bool:
 	if s.is_empty(): return false
 	sk = s[0]
 	head = sk.find_bone("Head")
+	jaw = sk.find_bone("Jaw")
 	for n in CHEST: chest = maxi(chest, sk.find_bone(n))
 	if head < 0 or chest < 0: return false
 	for names in ARMS:
@@ -96,14 +98,17 @@ func play(name: String, seconds := 1.6, at := Vector3.INF) -> void:
 
 # ---- over the clip --------------------------------------------------------------------------------------------------------
 func before() -> void:
-	for b in saved: sk.set_bone_pose_rotation(b, saved[b])
+	for b in saved:
+		sk.set_bone_pose_position(b, saved[b][0])
+		sk.set_bone_pose_rotation(b, saved[b][1])
+		sk.set_bone_pose_scale(b, saved[b][2])
 	saved.clear()
 	for q in saved_keys:
 		if is_instance_valid(q[0]): q[0].set_blend_shape_value(q[1], q[2])
 	saved_keys = []
 
 func _keep(b: int) -> void:
-	if not saved.has(b): saved[b] = sk.get_bone_pose_rotation(b)
+	if not saved.has(b): saved[b] = [sk.get_bone_pose_position(b), sk.get_bone_pose_rotation(b), sk.get_bone_pose_scale(b)]
 
 func _turn(b: int, r: Basis) -> void:     # about its own joint, in the space of the figure
 	_keep(b)
@@ -153,6 +158,8 @@ func after(dt: float) -> void:
 		mood_now[m] = lerpf(mood_now[m], mood.get(m, 0.0), 1.0 - exp(-dt * 9.0))
 		if mood_now[m] > 0.004: _key(m, mood_now[m])
 	for q in g.keys: _key(q, g.keys[q])
+	if wide > 0.004 and jaw >= 0 and not keys.has("Talk"):
+		_turn(jaw, Basis(Vector3.RIGHT, 0.19 * wide))
 	if wide > 0.004: _key("Talk", wide * g.loud * (1.0 - 0.72 * minf(1.0, mood_now.get("Determined", 0.0) * 1.3)), true)      # Nigel angry: the plain line, hardly open (user)
 	blink_t += dt
 	next_blink -= dt

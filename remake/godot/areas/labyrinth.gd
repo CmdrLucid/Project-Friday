@@ -105,19 +105,12 @@ const SPOKEN := {"Friday": ["082C", "082E", "0830", "0832", "0834"], "Nigel": ["
 var telling := -1                      # the scene being told: its program waits until the last word
 func _made(_l: Dictionary) -> Array: return [18.0, 2.2, 6.8, -1.0]      # its ladders and those of the palace stand out 14 more (recipes/areas/labyrinth.py, palace.py)
 
+func _friday_line(id: String) -> bool:
+	return id in SPOKEN.Friday or super(id)
+
 func _speaker(id: String) -> String:
 	for w in SPOKEN: if id in SPOKEN[w]: return w + "\n"
 	return super(id)
-
-func _next_message() -> void:
-	if not talk_queue.is_empty() and talk_queue[0] in SPOKEN.Friday and flyer != null and fly_mode == "" and not friday_out:
-		friday_out = true                      # first she comes out of the pack (as mir.gd)
-		friday_t = 0
-		talk_mode = "friday"
-		talk_box.visible = false
-		_call_friday()
-		return
-	super()
 
 func _command(c: Array, d: Dictionary) -> bool:
 	if c[0] in ["MoveDownTimed", "MoveUpTimed"]:      # so many passes, whatever is in the way does not stop the clock (as tibor.gd): the lids over the hatches of 379, 386

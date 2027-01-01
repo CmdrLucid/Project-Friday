@@ -1004,9 +1004,12 @@ func _scene(n: int, d: Dictionary) -> void:
 
 var dialogue: Node
 
+func _friday_line(id: String) -> bool:
+	return id in HER_LINES
+
 func _next_message() -> void:
 	if not talk_queue.is_empty() and SONG_AT.has(talk_queue[0]): _scene_song(SONG_AT[talk_queue[0]])
-	if not talk_queue.is_empty() and talk_queue[0] in HER_LINES and flyer != null and fly_mode == "" and not friday_out:
+	if not talk_queue.is_empty() and flyer != null and fly_mode == "" and not friday_out and _friday_line(talk_queue[0]):
 		friday_out = true                      # first she comes out of the pack, then she speaks
 		friday_t = 0
 		talk_mode = "friday"

@@ -15,6 +15,9 @@ func _init() -> void:
 	LOOK[170] = LOOK[157]
 	PEOPLE[170] = ["game/near/monsters/Spinner_Red.glb", 34]
 
+func _friday_line(id: String) -> bool:
+	return id in WHO_SAYS.Friday or super(id)
+
 func _speaker(id: String) -> String:
 	for w in WHO_SAYS: if id in WHO_SAYS[w]: return w + "\n"
 	return super(id)

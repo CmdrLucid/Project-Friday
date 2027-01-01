@@ -173,6 +173,8 @@ func _condition(n: int, d: Dictionary) -> bool:
 	if n == 112: return grounded and walk_left == 0 and leaving == "" and Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0)) == Vector2i(20, 17) and sin(facing) < -0.7      # TA_70: before the trunk, looking at it
 	return super(n, d)
 
+func _friday_line(id: String) -> bool: return id == "07D3" or super(id)
+
 func _speaker(id: String) -> String: return "Tibor\n" if id in TIBORS else "Helga\n" if id in HELGAS else "Friday\n" if id == "07D3" else super(id)
 
 func _spoken(n: int, d: Dictionary) -> void:           # HiCutscene n = scene 256 + n
