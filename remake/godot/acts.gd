@@ -868,6 +868,7 @@ func _add_rock(base: String, e: Dictionary) -> void:
 		d.node = n
 
 func _process(dt: float) -> void:
+	if dialogue: dialogue.restore()
 	if cam_scene != Vector2.INF:               # a scene turns the camera to where it can be seen; afterwards it is his again
 		var k := 1.0 - exp(-dt * 2.2)
 		if free_cam:                             # the camera of the original does not move in a scene
@@ -888,6 +889,7 @@ func _draw_rocks() -> void:
 var robot = null                           # test aid (robot.gd)
 var robot_asked := false
 func _physics_process(dt: float) -> void:
+	if dialogue: dialogue.restore()
 	if not robot_asked:
 		robot_asked = true
 		robot = load("res://robot.gd").make(get_tree())
@@ -1000,6 +1002,8 @@ func _scene(n: int, d: Dictionary) -> void:
 	talk_asked = false
 	_next_message()
 
+var dialogue: Node
+
 func _next_message() -> void:
 	if not talk_queue.is_empty() and SONG_AT.has(talk_queue[0]): _scene_song(SONG_AT[talk_queue[0]])
 	if not talk_queue.is_empty() and talk_queue[0] in HER_LINES and flyer != null and fly_mode == "" and not friday_out:
@@ -1010,7 +1014,13 @@ func _next_message() -> void:
 		_call_friday()
 		return
 	var said := talk_entry
+	var line := str(talk_queue.front()) if not talk_queue.is_empty() else ""
 	super()
+	if talk_mode == "type" and line != "":
+		if not dialogue:
+			dialogue = preload("res://dialogue.gd").new()
+			add_child(dialogue)
+		dialogue.begin(line)
 	if talk_mode != "":
 		return
 	if after_talk != "":

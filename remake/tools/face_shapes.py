@@ -212,7 +212,7 @@ def finish(g, F, moves, node, prim, at, P, I, who, src, dst, patches_only=False)
     for t in old: assert abs(t["POSITION"][ids]).max() < 1e-6, "an old key moves the face parts"
     keys = [k for k in KEYS if k in moves or any(p[1] == k for p in F.patches)]+list(F.follow); nw = np.full(len(P), -1); nw[ids] = np.arange(len(ids)); prims = []
     def put(attr, idx, targets, mat):
-        a = {k: g.add(v, {2: "VEC2", 3: "VEC3", 4: "VEC4"}[v.shape[1]], 34962, k == "POSITION", j["accessors"][prim["attributes"][k]].get("normalized", False)) for k, v in attr.items()}; idx = idx.astype(np.uint16)
+        a = {k: g.add(v, {2: "VEC2", 3: "VEC3", 4: "VEC4"}[v.shape[1]], 34962, k == "POSITION", v.dtype != np.float32 and j["accessors"][prim["attributes"][k]].get("normalized", False)) for k, v in attr.items()}; idx = idx.astype(np.uint16)
         prims.append({"attributes": a, "indices": g.add(idx.reshape(-1, 1), "SCALAR", 34963), "material": mat, "targets": [{"POSITION": g.add(t.astype(np.float32), "VEC3", 34962, True)} for t in targets]})
     shifts = []
     for k in keys:

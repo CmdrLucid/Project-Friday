@@ -734,7 +734,7 @@ func _hero_pass(n: int) -> void:
 	if at >= 0.0: hero_ap.seek(at / 60.0, true)
 	_her_times(n)
 	_pose_hero()
-	if want == "Stand": pivot.pose(self)
+	if want == "Stand": pivot.pose(self, stands.get(0, {}).get("look") == null)
 	if room == 139 and n >= 1148 and n < 1250:
 		var alarm := smoothstep(1148, 1172, n) * (1.0 - smoothstep(1218, 1243, n))
 		_pitch_limb(skel.find_bone("Head"), -0.32 * alarm)
@@ -1056,9 +1056,16 @@ func _spot(whom) -> Vector3:              # the face of him who is looked at, in
 	var sk_: Skeleton3D = playing[whom].sk
 	return sk_.global_transform * (sk_.get_bone_global_pose(playing[whom].head).origin + Vector3(0, 1.0 if whom == FRI else 3.6, 0))
 
-func _turned(who: int, face: float, _n: int) -> float:      # the body turns towards whom it looks at, the head does the rest
+func _turned(who: int, face: float, n: int) -> float:      # the body turns towards whom it looks at, the head does the rest
 	var s: Dictionary = stands.get(who, {})
 	if s.is_empty() or s.look == null or s.turn <= 0.0: return face
+	# Follow her flight with the eyes. The feet turn once towards her resting place.
+	if room == 142 and who == 0 and s.look == FRI:
+		if n < 6129: return face
+		var perch := _hover_place() - _hero_logic()
+		# The recording flips direction halfway through her second entrance.
+		var base_face := PI / 2 if n >= 9130 else face
+		return lerp_angle(base_face, atan2(perch.x, perch.z), s.turn)
 	var to := _spot(s.look)
 	if to == Vector3.INF or not playing.has(who): return face
 	var d: Vector3 = to - playing[who].sk.global_position

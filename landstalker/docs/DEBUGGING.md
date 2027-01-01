@@ -3145,3 +3145,9 @@ In court 32 the old landing point at x=312 was inside the wall. The player stopp
 ## 2027-01-01 Opening turns and direct landing (0a887)
 
 Godot at 60 passes per second, intro 139. Direction changes at 1148 and 1243. Start the return at 1218 to complete two steps before running. In 426 the raft hits at 128 while Nigel is still 89 units up. Checked descending height each pass and pictures at 70, 128, 140, 145 and 300. At 145 and 300 he is at (306,408,0). The first test accessed the freed node at 299 and crashed. With that probe stopped before 299 the test reached 300, with resource warnings on forced exit.
+
+## 2027-01-01 Friday turns and dialogue faces (0a888)
+
+Intro 142, fixed passes from 5960. At her first entrance the feet turn from -90 to 42 degrees in one step sequence starting at 6129. At her second they used to stop at -34 and turn again at 9166. Now they reach 16 by 9148 and stay there. Pictures and direction log checked.
+Room 593 with local test lines, frame_post_draw at 24 characters. Talk measured .61 on a villager, .43 on Nigel, .44 on Friday. The villager raised brows to .59. Cast empty after closing. Real scene 18 in 426 picked Fara and shock, brow target rising from .47 to .63, no listener overlay on prone Nigel. Abrupt test exit reports resources still in use.
+All 30 new models loaded in Godot. Compared each original triangle including colours and weights at rest and all clip samples to the source. Reviewed face grids, fixed whiskers and lip openings. game_models.py check reported 787 files and 0 problems.

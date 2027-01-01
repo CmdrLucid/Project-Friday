@@ -25,12 +25,12 @@ func clear() -> void:
 	length = 0
 	tick = 0
 
-func pose(g) -> void:
+func pose(g, lead_with_head := true) -> void:
 	if tick >= length: return
 	var t := float(tick) / length
 	var lead := arc * (smoothstep(0.0, 0.68, t) - smoothstep(0.08, 1.0, t))
 	var sk: Skeleton3D = g.skel
-	for part in ["Body", "Head"]:
+	for part in (["Body", "Head"] if lead_with_head else []):
 		var i := sk.find_bone(part)
 		var parent := sk.get_bone_global_pose(sk.get_bone_parent(i)).basis
 		var twist := Quaternion((parent.inverse() * Vector3.UP).normalized(), lead * (0.32 if part == "Body" else 0.52))

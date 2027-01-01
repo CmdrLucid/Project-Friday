@@ -4,7 +4,7 @@ extends RefCounted
 #   look = place in the world it looks at (INF = straight on); mood = wanted values of the keys of tools/face_shapes.py; say(text, seconds) moves the mouth by the vowels of the text; play(name, seconds, towards) = a gesture
 # Goals of the hands: from the shoulder, in lengths of the arm: x outwards, y up, z forwards (c = x from the middle of the body); twist = palm turned up.
 const CHEST := ["Body", "Chest"]
-const ARMS := [["Upper arm.", "Forearm.", "Hand."], ["Upper.", "Fore.", "Hand."]]
+const ARMS := [["Upper arm.", "Forearm.", "Hand."], ["Upper.", "Fore.", "Hand."], ["Upper.", "Fore.", "Paw."]]
 const REACH_YAW := 1.15                   # so far head and back turn together; for more the figure has to turn itself
 const REACH_UP := 0.62
 var sk: Skeleton3D
