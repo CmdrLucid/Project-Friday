@@ -3840,10 +3840,7 @@
     ["massan_square/Pine.glb",328,616,144,66,1],
     ["massan_square/Pine.glb",344,616,144,119,1],
     ["massan_square/Pine.glb",360,616,144,172,1],
-    ["massan_square/Pine.glb",376,616,144,225,1],
-    ["massan_square/Pine.glb",474.5512491200471,538.053240787674,176,81,1.13],
-    ["massan_square/Pine.glb",504.0063420606921,533.7818766083898,176,11,1.15],
-    ["massan_square/Pine.glb",456.17072391780664,554.560564641559,176,252,0.91]
+    ["massan_square/Pine.glb",376,616,144,225,1]
   ],
   "exits": [
     {"to":487,"at":[958,328.0],"dir":[-1,0],"zone":[950,316.0,60,24],"z":0},

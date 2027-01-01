@@ -2040,9 +2040,12 @@
     ["massan_square/Shrub.glb",120,40,32,270,1],
     ["massan_square/Shrub.glb",56,72,32,270,1],
     ["massan_square/Shrub.glb",72,72,32,0,1],
-    ["massan_square/Shrub.glb",376,40,16,270,1],
-    ["massan_square/Shrub.glb",536,136,16.0,90,1],
-    ["massan_square/Shrub.glb",536,152,16.0,270,1]
+    ["massan_square/Pine.glb",376,40,16,270,1],
+    ["massan_square/Pine.glb",392,40,16,350,1],
+    ["massan_square/Pine.glb",408,40,16,27,1],
+    ["massan_square/Pine.glb",424,40,16,64,1],
+    ["massan_square/Pine.glb",440,40,16,101,1],
+    ["massan_square/Pine.glb",456,40,16,138,1]
   ],
   "exits": [
     {"to":445,"at":[654,144.0],"dir":[-1,0],"zone":[646,124.0,60,40],"z":16},

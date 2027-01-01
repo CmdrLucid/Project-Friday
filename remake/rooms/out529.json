@@ -1457,7 +1457,23 @@
     ["massan_square/Shrub.glb",104,280,32,0,1],
     ["massan_square/Shrub.glb",120,280,32,90,1],
     ["massan_square/Shrub.glb",120,296,32,270,1],
-    ["massan_square/Shrub.glb",104,296,32,180,1]
+    ["massan_square/Shrub.glb",104,296,32,180,1],
+    ["massan_square/Pine.glb",72,120,32,65,1],
+    ["massan_square/Pine.glb",88,120,32,102,1],
+    ["massan_square/Pine.glb",104,120,32,139,1],
+    ["massan_square/Pine.glb",72,136,32,156,1],
+    ["massan_square/Pine.glb",72,152,32,247,1],
+    ["massan_square/Pine.glb",72,168,32,338,1],
+    ["massan_square/Pine.glb",72,184,32,69,1],
+    ["massan_square/Pine.glb",72,200,32,160,1],
+    ["massan_square/Pine.glb",72,216,32,251,1],
+    ["massan_square/Pine.glb",72,232,32,342,1],
+    ["massan_square/Pine.glb",72,248,32,73,1],
+    ["massan_square/Pine.glb",72,264,32,164,1],
+    ["massan_square/Pine.glb",72,280,32,255,1],
+    ["massan_square/Pine.glb",72,296,32,346,1],
+    ["massan_square/Pine.glb",72,312,32,77,1],
+    ["massan_square/Pine.glb",120,312,32,188,1]
   ],
   "exits": [
     {"to":530,"at":[176.0,494],"dir":[0,-1],"zone":[156.0,486,40,60],"z":32}

@@ -96,6 +96,17 @@ def jetty():
     for x in (-9, 9): log(P, (x, 5.5, 0), (x, 5.5, 5.6), 1.3, "tan"); log(P, (x, -5.5, 0), (x, -5.5, 5.6), 1.3, "tan"); log(P, (x, -7.6, 5.6), (x, 7.6, 5.6), 1.0, "dark")
     for k in range(5): x = -12.8 + 6.4 * k; log(P, (x, -8.6 + 0.4 * (k % 2), 8.8), (x, 8.4 + 0.4 * (k % 2), 8.8), 3.15, "log" if k % 2 else "tan")
     return P
+def bridge_short():      # the small bridge of Ryuma at the end of the dam: the Log_Bridge of outdoor_ground.py over a cut one cell wide (same logs, beams and colours; user 2027-01-01: 'ueberall anders haben wir Bruecken anders dargestellt'); origin = middle, top z 0, way along y
+    B = Piece("Log_Bridge_Short", 5); s = own(B, "bridge_log", lambda: G.wood("bridge_log", (176, 122, 52), 3, 61, 512, .8, 1.1))
+    def end():
+        p = Paint(8, 8, (214, 166, 92), 20, .09, 62); q = np.hypot(p.x - 4.1, p.y - 3.9); p.c *= (1 + .11 * np.sin(q * 7.5 + .7 * p.noise(2.0)))[..., None]; p.fill(-(q - 3.4), (118, 78, 36), .3, .9); return material("bridge_end", p.c, .9)
+    e = own(B, "bridge_end", end)
+    def trunk(a, b, q, seg=14):
+        a, b = V3(a), V3(b); t = (b - a).normalized(); u = t.orthogonal().normalized(); w = t.cross(u); L = (b - a).length; ph = B.rng.uniform(0, 1); ring = lambda c, k: [c + (u * math.cos(tau * i / seg) + w * math.sin(tau * i / seg)) * k for i in range(seg + 1)]
+        R = [ring(a, q - .5), ring(a + t * .6, q), ring(a + t * L / 2, q * 1.03), ring(b - t * .6, q), ring(b, q - .5)]; B.grid(R, [[(i / seg, ph + v / 32) for i in range(seg + 1)] for v in (0, .6, L / 2, L - .6, L)], s); uv = [(.5 + .46 * math.cos(tau * i / seg), .5 + .46 * math.sin(tau * i / seg)) for i in range(seg)]; B.face(R[0][:seg][::-1], uv[::-1], e); B.face(R[4][:seg], uv, e)
+    for y in (-5.5, 5.5): trunk((-18.5, y, -9.0), (18.5, y, -9.0), 2.3, 12)
+    for i in range(5): x = -12.8 + 6.4 * i; j = B.rng.uniform(-1.2, 1.2, 2); q = 3.35 + B.rng.uniform(-.15, .12); trunk((x, -14.5 + j[0], -q + .2), (x, 14.5 + j[1], -q + .2), q)
+    return B
 def lump(P, slot, W, D, H, r=1.6, n=9, bump=0.35, seed=1, cuts=()):      # a block with worn faces: a cube grid pushed in and out a little
     g = np.random.default_rng(seed); K = [(g.normal(size=3) * 0.5, g.uniform(0, 6.28)) for _ in range(7)]; f = lambda p: bump * sum(math.sin(p.x * q[0] + p.y * q[1] + p.z * q[2] + a) for q, a in K) / 2.6
     def surf(p):
@@ -226,7 +237,7 @@ def fir():        # clipped garden fir: a slim cone of overlapping boughs, pale 
         for f, q, dz in ((0.25, 0, 0.6), (0.75, 1, 0.15), (1.0, 1, 0), (0.86, 0.7, 0.35), (0.45, 0.2, 0.75), (0.06, 0, 1.0)): rows.append([V3((r * f * (1 - 0.22 * q * (0.5 - 0.5 * math.cos(n * a + 0))) * math.cos(a + k * 0.7), r * f * (1 - 0.22 * q * (0.5 - 0.5 * math.cos(n * a))) * math.sin(a + k * 0.7), z + h * dz - 1.0 * q * (0.5 + 0.5 * math.cos(n * a)))) for a in [tau * j / m for j in range(m)] + [0.0]])
         P.grid(rows, [[(j / m * 3, v) for j in range(m + 1)] for v in (0.1, 0.55, 0.98, 0.75, 0.35, 0.05)], s)
     P.blob((0, 0, 35.2), 0.9, s, (1, 1, 2.2), 8, 7); return P
-L = {"Well_Square": well, "Well_Round": well_round, "Planter": planter, "Tulip_Row": tulips, "Dog_House": dog_house, "Reed_Tuft": reeds, "Garden_Fir": fir, "Log_Store": log_shed, "Jetty_Logs": jetty, "Granite_Block": stone_block, "Mossy_Cube": stone_cube, "Stone_Face": stone_face, "Shrine_Pillar": pillar, "Slab_Stack": lambda: stack("Slab_Stack", 16, 16, 32, 4), "Slab_Step": lambda: stack("Slab_Step", 32, 16, 16, 2),
+L = {"Well_Square": well, "Well_Round": well_round, "Planter": planter, "Tulip_Row": tulips, "Dog_House": dog_house, "Reed_Tuft": reeds, "Garden_Fir": fir, "Log_Store": log_shed, "Jetty_Logs": jetty, "Log_Bridge_Short": bridge_short, "Granite_Block": stone_block, "Mossy_Cube": stone_cube, "Stone_Face": stone_face, "Shrine_Pillar": pillar, "Slab_Stack": lambda: stack("Slab_Stack", 16, 16, 32, 4), "Slab_Step": lambda: stack("Slab_Step", 32, 16, 16, 2),
      "Carved_Pier": pier, "Palace_Podium": podium, "Crystal_Block_1": lambda: crystal_block("Crystal_Block_1", 16), "Crystal_Block_2": lambda: crystal_block("Crystal_Block_2", 32, ("dark", (58, 58, 92))), "Crystal_Block_3": lambda: crystal_block("Crystal_Block_3", 48, ("blue", (54, 96, 224))), "Light_Pillar": light_pillar, "Palace_Column": palace_column, "Palace_Gallery": gallery}
 for n, f in L.items():
     if ONLY and n not in ONLY.split(","): continue

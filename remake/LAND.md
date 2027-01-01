@@ -15,6 +15,7 @@ Helpers and trials work in an asset folder of their own: `land.sh auto FOLDER` (
 - `"lake": [[x from, x to, y from, y to], ..]` = open water, as deep as the sea or the moat there.
 - `"clear": [rooms]` = steps, terraces and rocks keep the edges of their cells, stairs stay stairs. Before: `tools/drawn_tops.py ROM ROOM .. --write` (earth or grass on every top, from the picture of the original).
 - `"dense": [rooms]` = woods as thick as drawn, everything else as in an ordinary room.
+- **Since 2026-12-31 every room is planted as drawn** (see "Plants as drawn" below); `"planted"` still means the Greenmaze and its extra rules.
 - `"planted": [rooms]` = every fir and bush of the room file exactly on its cell, all alike, none of ours added (Greenmaze); two of five firs that stand three cells or more from any way are left out for the frame rate. A missing fir goes into the room file (foot = two steps under the height of its cell); nothing sets bushes of ours there.
 - `"dam": [rooms]` in `land_<area>.json` = raised ways of earth get a flat top and a clear edge (461 560 567); make them two cells wide first: `tools/wide_ways.py` (NOT the rooms of the Greenmaze: they are as narrow as drawn since 2026-12-31). `"maze": [rooms]` = every fir of the room stays.
 - `"stairs": [rooms]` in `land_<area>.json` = a way that climbs by single cells between a high wall and a drop: its ramp is made from the heights of the way alone. Without it the way tilts and breaks off (468, 465 on the way to Mir's tower: up to 55 units, not passable). After building let the robot walk the cliff way (`way:x,y`); 'no way' = broken.
@@ -82,3 +83,22 @@ In `terraces.json` a fourth value marks the approach on connected dirt at the sa
 The island builder leaves the maze paint to the load pass. Regenerate all four lists with terraces.py. maze_paths.json marks open dirt and adjoining grass at the same level. The loader updates only the path colour channel and preserves paving and sand. maze_reserve excludes three cells around cave and tunnel openings, shafts, wells and exits leading off the island from all four lists. Keep forest placement and underground rooms independent. Test the steps in 563 from (21,32) north and 571 from (18,5) south. The lane at (17,5) can be occupied.
 
 Greenmaze firs use maze_firs.json runs [row, first column, last column] on blocked pine cells. Only existing trees count. Centre each trunk on its cell after shaping the terrain, with the root 1.5 units below the finished surface. Close these cells after applying soft overrides and before testing adjoining bushes. Run check_firs.gd and check_steps.gd after changing terrain or planting.
+
+## Plants as drawn (2026-12-31, all rooms)
+
+A fir or bush stands inside a room only where the original draws one. The room files hold them, `landscape.py` puts every fir exactly on its cell (two of five that stand three cells or more from any way are left out for the frame rate) and adds nothing of ours on the map of a room. What is ours stands outside the maps only.
+
+1. Pictures of the original, local only: `python3 remake/tools/rom_picture.py ROM ROOM 0 0 2400 1400 ~/Project-Friday-Test/lktest/pflanzen31/orig/oROOM`.
+2. `~/Project-Friday-Test/hdvenv/bin/python3 -B remake/tools/plants_as_drawn.py [ROOM ..]` reports what the room file has too much or too little, `--write` corrects it. A second run must change nothing. Light green on top of the cell: .21 to .27 fir, .07 to .10 bush. The foot of a fir lies 37 to 41 points under the top of its cell, so every measured foot belongs to one fir.
+3. `rooms.py install`, `land.sh ..`, then `find_unseen.py --bushes` (writes `godot/rooms/bushes.json` and `open_cells.json`) and `terraces.py`.
+4. `plant_check.py`: OWN = a plant nobody drew. 14 on the whole island on 2026-12-31, 487 before. LOST also counts the thinned firs deep in the woods.
+
+Shut cells where nothing is drawn: hidden in the picture = bush of ours, in plain sight = no bush. It is opened only if nothing rises there, the room is not gated and no two parts of the room get joined.
+
+## Edges of steps (2026-12-31)
+
+`terraces.py` also writes `godot/rooms/edges.json`: every cell at a rise between two cells he can stand on, in all rooms with towns and swamp. The loader draws its top flat to the edge where nine of sixteen samples already lie at that height. `check_edges.gd` compares all rooms: 3316 rises, 2 without a jump (cave of 567), 141 of 5123 edge cells still rounded (mouths of caves, steep walls). The pale worn lip along the edges is gone (user 2027-01-01), the bevel takes the colour of the top.
+
+## Water as drawn
+
+`BROOK` in `landscape.py`: rooms whose water inside the map is taken cell by cell. Without it a river that runs into the sea was filled up by the land beside it (Ryuma 610). A narrow way between two waters then needs `"stairs"` in a land file, else it sinks (610, the dam at 17 to 23, 40).

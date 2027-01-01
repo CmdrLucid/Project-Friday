@@ -83,14 +83,34 @@ def main():
                 N = top_of(x + a, y + b); Q = np.concatenate([N[:, 4:], T], 1) if a == -1 else np.concatenate([T, N[:, :4]], 1) if a == 1 else np.concatenate([N[4:], T]) if b == -1 else np.concatenate([T, N[:4]])
                 on = (Q > h + RISE) | (Q < h - 14); s = float(on.any(1 if a else 0).mean()); best = (h, s) if best is None or s < best[1] else best      # share of the lanes in which something rises before him (a fence is thin) or the ground falls away
             if best and best[1] < .4: out.append([int(n), x, y, c[0], round(best[0], 1), round(best[1], 2)])
-    if "--bushes" in sys.argv:      # writes godot/rooms/bushes.json: the places on grass get a bush (landscape.gd more_bushes)
-        B = {}
-        planted = {int(v) for f in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "rooms", "land_*.json")) for v in json.load(open(f)).get("planted", [])}
+    if "--bushes" in sys.argv:      # since 2026-12-31 after the DRAWING (pictures: rom_picture.py, see plant_check.py).  In plain sight and no plant drawn: no bush of ours; where nothing at all rises the cell is open (godot/rooms/open_cells.json), else it stays shut, the wall beside it is the reason.  Hidden in the drawing: a bush as before (godot/rooms/bushes.json, landscape.gd more_bushes)
+        import plant_check as PC
+        from landscape import GATED
+        B = {}; O = {}; kept = collections.Counter(); side = ((1, 0), (-1, 0), (0, 1), (0, -1)); planted = {int(v) for f in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "rooms", "land_*.json")) for v in json.load(open(f)).get("planted", [])}; rooms = {}
         for n, x, y, top, h, s in out:
             if int(n) in planted: continue      # the Greenmaze: a missing fir goes into the room file, never a bush of ours
             d = json.load(open(A + "/rooms/out%d.json" % n)); kind = {(c[0], c[1]): c[2] for c in d["ground"]}; r = R[str(n)]; l = float(lies(np.array([x * 16 + 8. + r[0]]), np.array([y * 16 + 8. + r[1]]))[0] - r[2])
             if (x, y) in {(c[0], c[1]) for c in W.get(str(n), {}).get("set", [])} or kind.get((x, y), "g") != "g" or d.get("paved") or abs(l - h) > 7: continue
-            B.setdefault(str(n), []).append([x, y, round(l, 1)])
-        q = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "godot", "rooms", "bushes.json"); json.dump(B, open(q, "w"), separators=(",", ":")); print("find_unseen: %d bushes in %d rooms -> %s" % (sum(map(len, B.values())), len(B), os.path.normpath(q)))
+            if n not in rooms:
+                C = {(c[0], c[1]): (c[2], c[3]) for c in json.load(open(A + "/rooms/room%d_cells.json" % n))["cells"]}; free = {k: c[0] * 16.0 for k, c in C.items() if not c[1]}
+                for k in ("extra_cells", "soft", "way"): free.update({(c[0], c[1]): c[2] * 16.0 for c in d.get(k, [])})
+                part = {}
+                for k in free:      # what hangs together on foot: a cell that would join two parts stays shut (no short cuts the original does not have)
+                    if k in part: continue
+                    part[k] = k; todo = [k]
+                    for c in todo:
+                        for q in side:
+                            q = (c[0] + q[0], c[1] + q[1])
+                            if q in free and q not in part and abs(free[q] - free[c]) < 17: part[q] = k; todo.append(q)
+                rooms[n] = (PC.drawing(n), C, part)
+            im, C, part = rooms[n]; look = PC.look(im, C, (x, y)) if im is not None and (x, y) in C else (True,)
+            if look[0] or look[3] > .6: B.setdefault(str(n), []).append([x, y, round(l, 1)]); kept["hidden: bush"] += 1; continue
+            if look[1] >= .2: kept["fir drawn: belongs into the room file"] += 1; print("find_unseen: %d: %d,%d shows a fir" % (n, x, y)); continue
+            if int(n) in GATED: kept["shut, a gated room"] += 1; continue
+            if s > .15: kept["shut, the wall is seen"] += 1; continue
+            if len({part[q] for q in ((x + a, y + b) for a, b in side) if q in part}) > 1: kept["shut, would be a short cut"] += 1; print("find_unseen: %d: %d,%d would join two parts, stays shut" % (n, x, y)); continue
+            O.setdefault(str(n), []).append([x, y, round(l, 1)]); kept["open"] += 1
+        for name, v in (("bushes", B), ("open_cells", O)): json.dump(v, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "godot", "rooms", name + ".json"), "w"), separators=(",", ":"))
+        print("find_unseen:", dict(kept))
     o = os.environ.get("R_OUT") or os.path.expanduser("~/Project-Friday-Test/lktest/unseen.json"); json.dump(out, open(o, "w")); c = collections.Counter(q[0] for q in out); print("find_unseen: %d shut cells with nothing drawn, in %d rooms -> %s" % (len(out), len(c), o)); print(" ".join("%d:%d" % q for q in c.most_common()))
 if __name__ == "__main__": main()

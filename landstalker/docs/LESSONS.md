@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-103
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1261
-  - 955 entries, newest at the END; the last 12: 1249 (2026-12-31, remake) The UV offsets of nolekit....; 1250 (2026-12-31, remake) "The scene ran to the end"...; 1251 (2026-12-31, remake) The height of a fir in the...; 1252 (2026-12-31, remake) A shape taken over from th...; 1253 (2026-12-31, remake) The land takes a model for...; 1254 (2026-12-31, remake) A rule for "all caves" was...; 1255 (2026-12-31, remake) A scene written by hand ("...; 1256 (2026-12-31, remake) A hole that gets dark in t...; 1257 (2026-12-31) LANDSTALKER_POKE only ADDS bits un...; 1258 2026-12-31 (bosses): the _B entry of an EnemyAI...; 1259 (2026-12-31, remake) A still of room 370 missed...; 1260 (2026-12-31) Labyrinth room 362 and Kazalt use...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1268
+  - 962 entries, newest at the END; the last 12: 1256 (2026-12-31, remake) A hole that gets dark in t...; 1257 (2026-12-31) LANDSTALKER_POKE only ADDS bits un...; 1258 2026-12-31 (bosses): the _B entry of an EnemyAI...; 1259 (2026-12-31, remake) A still of room 370 missed...; 1260 (2026-12-31) Labyrinth room 362 and Kazalt use...; 1261 (2026-12-31, remake) A plant in the wrong place...; 1262 (2026-12-31, remake) A rule that fills what "lo...; 1263 (2026-12-31, remake) The builder drops the mark...; 1264 (2026-12-31, remake) Water of a room that touch...; 1265 (2026-12-31) pkill -f with a pattern that also...; 1266 (2027-01-01, remake) A thing the original has a...; 1267 (2027-01-01, remake) Robot pictures with god ma...
 
 <!-- /TOC -->
 
@@ -1258,3 +1258,10 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - **2026-12-31 (bosses):** the `_B` entry of an EnemyAI runs after every blow the enemy TOOK: with bosses it is their answer (Zak dives, Ifrit melts, Nole becomes light, Gola goes up) and was missing everywhere.  The number in BehaviourLUTIndex is half of a move ($1A = a run twice as fast, no leap; $07 = stands 60 passes): decode it with `dungeon_room.program(n)` before naming the move.  Robot tests with `god` never show an attack (enemies do not strike a protected Nigel): use `tough`.  LANDSTALKER_POKE is cut at 255 letters, without a word.
 - (2026-12-31, remake) A still of room 370 missed a material freed during the switch to 377. Reuse matching room materials across loads. Walk both ways with graphics and check the log for a null material as well as script errors.
 - (2026-12-31) Labyrinth room 362 and Kazalt use the same material names. Check the room area when painting both embedded surfaces and the surrounding cavern. Preserve the old large-scale mix for original rock.
+- (2026-12-31, remake) A plant in the wrong place: compare room file, `insel.json` and drawing before touching the file. The files were right, the island builder thinned, moved and invented.
+- (2026-12-31, remake) A rule that fills what "looks wrong" (shut cell without a plant = bush) puts things where the original has none: tulips, doors, bridges. Ask the drawing first.
+- (2026-12-31, remake) The builder drops the mark of a plant when it writes `insel.json` and once lost it for tightly standing ones: a filter by that mark took 13 000 good firs. Count before and after every filter.
+- (2026-12-31, remake) Water of a room that touches the edge of its map counts as ring and loses against land: a river vanished without any message. `BROOK`.
+- (2026-12-31) `pkill -f` with a pattern that also stands in the own command line ends the own shell.
+- (2027-01-01, remake) A thing the original has and we lack (small bridge): take the model of its big sister in the same room, flush with the way, water under it. Logs of another make lying on the way read as rubbish.
+- (2027-01-01, remake) Robot pictures with `god` may miss Nigel, he blinks while protected. Take them without it before suspecting the land.

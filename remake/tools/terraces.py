@@ -92,6 +92,21 @@ def jump_steps(n):
     return jumps, [[x, y, floor[x, y]*16, 1] for x, y in sorted(approach - steps - props)]
 
 
+def edges(n):
+    """Every cell at a rise between two cells he can stand on, whatever the kind
+    of room. Only what a thing of the room covers is left out."""
+    room = world.load(n)
+    cells = world.cells(n)
+    floor = {(x, y): h for x, y, kind, h in room["ground"]
+             if kind in ("d", "g", "r") and cells.get((x, y)) == (h, 0)}
+    for cell in maze_reserve(n, room):
+        floor.pop(cell, None)
+    loose = ("Pine.glb", "Shrub.glb", "Signpost.glb", "Platform_Drip.glb")
+    under = {(int(x//16), int(y//16)) for name, x, y, *_ in room["items"] if not name.endswith(loose)}
+    return [[x, y, h*16] for (x, y), h in sorted(floor.items()) if (x, y) not in under
+            and any(abs(floor.get((x+i, y+j), h) - h) >= 1 for i, j in SIDES)]
+
+
 def maze_paths(n):
     """Match dirt and the adjoining strip of grass on the same level."""
     room = world.load(n)
@@ -179,6 +194,7 @@ if __name__ == "__main__":
         if approach:
             existing = {(x, y) for x, y, _ in rooms.get(n, [])}
             rooms.setdefault(n, []).extend(row for row in approach if tuple(row[:2]) not in existing)
+    write(OUT.with_name("edges.json"), {n: rows for n in sorted(set(land.LANDS["insel"]["sea"]) - land.GARDEN) if (rows := edges(n))})
     write(OUT, dict(sorted(rooms.items())))
     write(OUT.with_name("jump_steps.json"), jumps)
     write(OUT.with_name("maze_paths.json"), {n: rows for n in sorted(land.PLANTED) if (rows := maze_paths(n))})

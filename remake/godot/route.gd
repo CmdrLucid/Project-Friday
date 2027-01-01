@@ -585,6 +585,7 @@ func _cells_of(n: int, d: Dictionary) -> Dictionary:
 				if up and down: steps.append(k)
 			for k in steps: out[k] = [roundf(out[k][0] / 16.0) * 16.0, false]
 			if not steps.is_empty(): print("route: %d bushes on the ways of %d are steps %s" % [steps.size(), n, steps.slice(0, 12)])
+		for c in Landscape.open_cells().get(str(n), []): out[Vector2i(int(c[0]), int(c[1]))] = [float(c[2]), false]
 		for c in Landscape.more_bushes().get(str(n), []): out[Vector2i(int(c[0]), int(c[1]))] = [float(c[2]) + BUSH_HIGH, true]      # shut in the map of the original, nothing was drawn there: a bush now
 		for k in firs: out[k] = [out[k][0] + FIR_HIGH, true]
 		books[n].beyond = beyond_

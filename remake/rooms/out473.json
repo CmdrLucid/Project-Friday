@@ -1744,7 +1744,8 @@
     ["massan_square/Shrub.glb",456,424,16,0,1],
     ["massan_square/Shrub.glb",456,440,32,180,1],
     ["massan_square/Shrub.glb",440,440,32,90,1],
-    ["massan_square/Shrub.glb",312,440,128,90,1]
+    ["massan_square/Pine.glb",312,440,128,90,1],
+    ["massan_square/Pine.glb",296,424,208,152,1]
   ],
   "exits": [
     {"to":478,"at":[98,320.0],"dir":[1,0],"zone":[46,300.0,60,40],"z":208},

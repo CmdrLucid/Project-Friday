@@ -1634,9 +1634,7 @@
     ["massan_square/Shrub.glb",120,312,16,90,1],
     ["massan_square/Shrub.glb",344,312,16,270,1],
     ["massan_square/Shrub.glb",88,312,64,270,1],
-    ["outdoor_things2/Signpost.glb",136,120,16,0,1],
-    ["massan_square/Pine.glb",296,264,16,346,0.9],
-    ["massan_square/Pine.glb",312,264,16,39,0.9]
+    ["outdoor_things2/Signpost.glb",136,120,16,0,1]
   ],
   "exits": [
     {"to":509,"at":[526,208.0],"dir":[-1,0],"zone":[518,188.0,60,40],"z":16},

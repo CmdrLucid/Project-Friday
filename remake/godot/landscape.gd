@@ -320,6 +320,7 @@ void fragment() {
 		face = normalize(face * sign(face.y));
 		n = normalize(mix(n, face, 0.86 * tread));
 	}
+	if (tread > 0.0) n = normalize(mix(n, vec3(0.0, 1.0, 0.0), tread * smoothstep(0.50, 0.66, n.y)));      // the small bevel along the edge of a step belongs to its top: no stripe of pale rock that catches the light
 	vec4 c = texture(paint, (q - zero) / span);
 	float big = soft(q / 900.0) * 0.6 + soft(q.yx / 370.0) * 0.4;      // slow change of colour, so nothing looks tiled
 	float steep = 1.0 - n.y;
@@ -338,12 +339,7 @@ void fragment() {
 		if (c.r > 0.004) {
 			vec3 floor_ = c.b < 0.5 ? textureGrad(dirt, q / 128.0, dx.xz / 128.0, dy.xz / 128.0).rgb : textureGrad(pave, q / 128.0, dx.xz / 128.0, dy.xz / 128.0).rgb;
 			col = mix(col, floor_, c.r * (1.0 - bare * 0.7));
-			if (c.r > 0.5 && c.b < 0.5 && far < 90.0) {      // earth before a drop is worn pale at its edge: ledges and stairs in the shade of a cliff had the colour of the wall behind them (468 503, user 2026-12-27)
-				float here = height(q);
-				float low = min(min(height(q + vec2(6.0, 0.0)), height(q - vec2(6.0, 0.0))), min(height(q + vec2(0.0, 6.0)), height(q - vec2(0.0, 6.0))));
-				float lip = smoothstep(7.0, 13.0, here - low) * smoothstep(0.5, 0.8, c.r) * (1.0 - bare) * smoothstep(90.0, 55.0, far) * step(sea + 2.0, low);      // not along water
-				col = mix(col, vec3(0.72, 0.52, 0.28) * (0.70 + 0.6 * soft(q / 60.0)), lip * 0.60);
-			}
+			// (a pale worn lip before every drop until 2027-01-01, user: 'dieser helle Streifen am Rand des Weges sollte generell auch weg')
 		}
 		if (c.g > 0.004) { col = mix(col, textureGrad(sand, q / 160.0, dx.xz / 160.0, dy.xz / 160.0).rgb * mix(vec3(0.62, 0.58, 0.50), vec3(1.0), smoothstep(sea + 1.0, sea + 9.0, p.y)), c.g); }      // wet at the water's edge
 	}
@@ -585,6 +581,11 @@ static var bushes_ = null
 static func more_bushes() -> Dictionary:
 	if bushes_ == null: bushes_ = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/bushes.json")) if FileAccess.file_exists("res://rooms/bushes.json") else {}
 	return bushes_
+# rooms/open_cells.json: shut in the map of the original, nothing drawn there and nothing of ours either: open (tools/find_unseen.py --bushes, user 2026-12-31: bushes beside every door of Mercator that the original does not have)
+static var open_ = null
+static func open_cells() -> Dictionary:
+	if open_ == null: open_ = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/open_cells.json")) if FileAccess.file_exists("res://rooms/open_cells.json") else {}
+	return open_
 func _bushes_on_their_cells() -> void:
 	var shut := {}                          # cell of the world -> true
 	for n in walk:
@@ -789,6 +790,31 @@ func _terrace_surface(mask: Image) -> Image:
 						if delta < -12.0 or delta > 4.0: fits = false
 				if not fits: continue
 			elif absf(middle * 0.25 - top) > 3.0: continue
+			surface.fill_rect(Rect2i(at, Vector2i(4, 4)), Color(top, 0, 0))
+			mask.set_pixelv(at / 4, Color.WHITE)
+			count += 1
+	# Every other edge between two cells he can stand on, in all rooms, towns
+	# and swamp too (user 2026-12-31: 'kantiger Look').  Flat to the edge where
+	# three quarters of the cell already lie as high as he stands; the rest is
+	# the rounded bank.  Whatever is steeper there (mouth of a cave) stays.
+	var stood: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/edges.json"))
+	for key in stood:
+		if not info.rooms.has(key): continue
+		var r: Array = info.rooms[key]
+		for row in stood[key]:
+			var cell := Vector2i(int(r[0]) >> 4, int(r[1]) >> 4) + Vector2i(row[0], row[1])
+			if occupied.has(cell): continue
+			var at := cell * 4 - Vector2i(info.x, info.y) / 4
+			if at.x < 0 or at.y < 0 or at.x + 4 > heights.get_width() or at.y + 4 > heights.get_height(): continue
+			var top := float(r[2]) + float(row[2])
+			var level := 0
+			var steep := false
+			for j in 4:
+				for i in 4:
+					var off_ := absf(surface.get_pixel(at.x + i, at.y + j).r - top)
+					if off_ < 3.0: level += 1
+					steep = steep or off_ > 30.0
+			if steep or level < 9: continue
 			surface.fill_rect(Rect2i(at, Vector2i(4, 4)), Color(top, 0, 0))
 			mask.set_pixelv(at / 4, Color.WHITE)
 			count += 1

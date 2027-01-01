@@ -2483,14 +2483,8 @@
     ["swamp_things/Fence_Rustic.glb",252,432,0,0,0.55],
     ["cave_kit/Cave_Fall_High.glb",246,400,-18,90,1],
     ["swamp_things/Rock_Shelf.glb",240,505,236,90,1],
-    ["massan_square/Pine.glb",249,500,237,40,0.9],
-    ["massan_square/Pine.glb",247,512,237,200,0.62],
     ["swamp_things/Rock_Shelf.glb",240,310,150,90,1],
-    ["massan_square/Pine.glb",249,305,151,40,0.9],
-    ["massan_square/Pine.glb",247,317,151,200,0.62],
     ["swamp_things/Rock_Shelf.glb",240,630,118,90,1.05],
-    ["massan_square/Pine.glb",249,625,119,40,0.9],
-    ["massan_square/Pine.glb",247,637,119,200,0.62],
     ["massan_square/Pine.glb",374.85891432055706,570.0074378470831,64,267,1.09],
     ["massan_square/Pine.glb",360.2479869993695,583.096261983706,64,35,0.85],
     ["massan_square/Pine.glb",505.07783350716915,469.74914399048856,64,64,0.96],
@@ -2626,7 +2620,6 @@
     ["massan_square/Pine.glb",761.2935036611601,118.61183115819894,192,154,1.09],
     ["massan_square/Pine.glb",758.9867322062323,181.56006821988905,0,173,1.14],
     ["massan_square/Pine.glb",759.1891021594012,218.96424320578996,0,247,1.05],
-    ["massan_square/Shrub.glb",248,360,0,270,1],
     ["thieves_things/Dark_Mouth.glb",521,544,0,270,1.0]
   ],
   "exits": [
