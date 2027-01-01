@@ -1072,6 +1072,7 @@ User: 'Du muesstest dich ja schon ziemlich genau ans Original halten'. All nine 
 - The bird has two sets of wings, folded (Wing / Pinions, as approved) and open (Arm / Fore / Hand / Quills / Vanes); one of them is always scaled to nothing. Each finger of the dragon's wing has its own bone, so the fan closes.
 - Legs and arms were foreshortened as in the drawing (left foreleg of the beast little more than half the right one): now alike on both sides, the stance of the drawing is a pose.
 - Jaw and Beak open with a POSITIVE turn about X. Hair gives way by at most .10 radians (his remark: 'Frisur fliegt davon').
+- Arms of the dragon (user 2027-01-01: everything else 'passt schon gut', the arms 'bewegen sich seltsam'): not drawn to points any more but turned in the joints (swing, out, in, elbow, hand; forearm and hand follow 2 and 4 pictures later), hands kept off thighs and belly, measured. Waits for his look.
 - Plan agreed: a big wooden magic staff as the item, forms unlocked one by one, abilities (glide / fire / ram), only in new worlds. Nothing of it is built; fire, wind and lightning are not drawn yet, only the bodies move.
 
 ## Quake and the large trees (2026-12-26)
