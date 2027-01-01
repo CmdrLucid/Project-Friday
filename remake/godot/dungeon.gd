@@ -38,11 +38,19 @@ func _start_room() -> int:
 func _music_piece() -> String:
 	return _piece_of(int(data.get("music", 1)))      # music byte of the room, acts.gd PIECES
 
+var shut: Array = []                   # ways out the story has not opened yet
+func _told(k: String) -> bool:          # a story flag while the room is read: the journey is handed over only afterwards (place.gd _build_ui), so it is looked up where the last room left it
+	if not journey.is_empty(): return _flag(k)
+	var root := get_tree().root
+	if root.has_meta("journey"): return root.get_meta("journey").get("flags", {}).has(k)
+	return OS.get_environment("LANDSTALKER_GODOT_FLAGS").split(",").has(k)
 func _read_room() -> void:
 	super()
 	Slime.sunny = false
 	var b: Array = data.box
 	box = [b[0] * 16.0, b[1] * 16.0, (b[0] + b[2]) * 16.0, (b[1] + b[3]) * 16.0]
+	shut = data.exits.filter(func(e): return e.has("later") and not _told(str(e.later)))      # the stair down in 177 opens when Fara has been carried off, as in the original (RoomGfxSwapFlags; user 2027-01-01)
+	data.exits = data.exits.filter(func(e): return not shut.has(e))
 	for c in data.cells:
 		var k := Vector2i(int(c[0]), int(c[1]))
 		floor_kind[k] = int(c[4])
@@ -50,6 +58,10 @@ func _read_room() -> void:
 			floor_kind[k] = 7
 			data.fall = 5
 		cells[k] = [c[2] * 16.0 if floor_kind[k] != 7 else -72.0, int(c[3]) != 0]
+	for e in shut:
+		for c in e.cells:
+			cells[Vector2i(int(c[0]), int(c[1]))] = [float(e.z) + 16.0, false]
+			floor_kind[Vector2i(int(c[0]), int(c[1]))] = 0
 	var opened := {}
 	for q in Cavern.walk(number, _out_path(1).get_base_dir().get_base_dir()):      # drawn floor that was shut in the original
 		opened[Vector2i(int(q[0]), int(q[1]))] = true
@@ -155,7 +167,7 @@ func _green_blocks(n: Node3D) -> void:
 			m.set_surface_override_material(i, own)
 # Rooms, neighbouring floors and the short ways out must sample the same materials.
 func _room_part(room: int, part: String) -> Node3D:
-	var n := _model(assets_base, {"file": "%s/Dun%d_%s.glb" % [Areas.folder(room), Areas.form(room), part]})
+	var n := _model(assets_base, {"file": "%s/Dun%d_%s.glb" % [Areas.folder(room), Areas.form(room), part + ("Shut" if part == "Floor" and room == number and not shut.is_empty() else "")]})
 	if n != null and part == "Floor":
 		var area := Areas.area(room)
 		preload("res://terrain_paint.gd").dress(_meshes(n), assets_base, area)

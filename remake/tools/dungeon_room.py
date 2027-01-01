@@ -272,6 +272,6 @@ def area_box(C):             # until the area says better: all cells that can be
     R = [k for k, v in C.items() if not v["blk"]] or list(C); xs, ys = [k[0] for k in R], [k[1] for k in R]; return min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1, 16 * max(v["h"] for v in C.values())
 def cave_box(n, C):
     if n in NOLE_LATE: R = nole_region(n, C); xs, ys = [k[0] for k in R], [k[1] for k in R]; return min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1, 16 * max(v["h"] for v in C.values())
-    B = {174: (7, 7, 17, 20, 112), 175: (4, 6, 21, 37, 96), 176: (5, 5, 19, 7, 96), 177: (1, 1, 28, 5, 96), 178: (7, 7, 19, 13, 112), 179: (6, 6, 25, 19, 176), 180: (8, 7, 41, 22, 192), 181: (0, 0, 14, 14, 96), 182: (7, 7, 16, 10, 160)}; return B[n]      # width and depth counted on the cell map (user 2026-12-24: 'Raeume noch nicht korrekt': 174 176 179 182 had wrong ones)
+    B = {174: (7, 7, 17, 20, 112), 175: (4, 6, 21, 37, 96), 176: (5, 5, 19, 7, 96), 177: (1, 1, 28, 7, 96), 178: (7, 7, 19, 13, 112), 179: (6, 6, 25, 19, 176), 180: (8, 7, 41, 22, 192), 181: (0, 0, 14, 14, 96), 182: (7, 7, 16, 10, 160)}; return B[n]      # width and depth counted on the cell map (user 2026-12-24: 'Raeume noch nicht korrekt': 174 176 179 182 had wrong ones)
 if __name__ == "__main__":
     for a in [int(q) for q in sys.argv[1:]] or SWAMP + CAVE: room(a)

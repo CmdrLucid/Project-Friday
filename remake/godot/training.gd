@@ -234,7 +234,6 @@ func _ready() -> void:
 	add_child(cam)
 	_build_ui(missing, base)
 	help = label
-	help.position.y += 56.0
 	help.visible = false                  # user 2026-12-22: no text here; Select / H shows it
 	var cl := CanvasLayer.new()
 	add_child(cl)

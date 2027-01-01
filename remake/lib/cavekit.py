@@ -195,6 +195,9 @@ def sheet(P, rects, z, slot=None, scale=64.0):
     if slot is None and STONE in OWN: scale = 128.0
     s = floor_mat(P) if slot is None else slot
     for x0, y0, x1, y1 in rects: P.face([V3((x0, -y1, z)), V3((x1, -y1, z)), V3((x1, -y0, z)), V3((x0, -y0, z))], [(q / scale, w / scale) for q, w in ((x0, -y1), (x1, -y1), (x1, -y0), (x0, -y0))], s)
+def along(o, a):
+    """offset of the picture for a face that begins at o and runs in direction a: faces in one plane go on into each other.  Before, every step of a stair had a strip of its own on its side (178, user 2027-01-01)"""
+    return round(o[0] * math.cos(a) + o[1] * math.sin(a) + 37.0 * (o[0] * math.sin(a) - o[1] * math.cos(a))) % 1024
 def stone_face(P, M, L, z0, z1, u_off=0.0):
     """upright face of a block L long, front y = 0 of M"""
     P.face([M @ V3(q) for q in ((0, 0, z0), (L, 0, z0), (L, 0, z1), (0, 0, z1))], [((u_off + u) / (128 if STONE in OWN else 64), v / (128 if STONE in OWN else 64)) for u, v in ((0, z0), (L, z0), (L, z1), (0, z1))], block_mat(P))
@@ -213,7 +216,7 @@ def rock_block(P, x0, y0, x1, y1, z0, z1, golden=False, sides="NESW", top=True):
     s = block_mat(P); C = {"S": ((x0, -y1), (x1, -y1)), "E": ((x1, -y1), (x1, -y0)), "N": ((x1, -y0), (x0, -y0)), "W": ((x0, -y0), (x0, -y1))}
     for k in sides:
         a, b = V3((*C[k][0], 0)), V3((*C[k][1], 0)); L = (b - a).length; o = {"S": x0, "E": -y1, "N": -x1, "W": y0}[k]; d = (b - a) / L; nn = V3((d.y, -d.x, 0))
-        stone_face(P, Matrix(((d.x, -nn.x, 0, a.x), (d.y, -nn.y, 0, a.y), (0, 0, 1, 0), (0, 0, 0, 1))), L, z0, z1, o % 997); rim(P, a, b, z1, golden=golden)
+        stone_face(P, Matrix(((d.x, -nn.x, 0, a.x), (d.y, -nn.y, 0, a.y), (0, 0, 1, 0), (0, 0, 0, 1))), L, z0, z1, o % 1024); rim(P, a, b, z1, golden=golden)
     if top: sheet(P, [(x0 + .5, y0 + .5, x1 - .5, y1 - .5)], z1 + .05)
 def steps(P, x0, y0, n, width=32.0, rise=16.0, run=16.0, z0=0.0, up="W"):
     """stairs of blocks: each step a block from the floor up; up = side they climb to (x)"""

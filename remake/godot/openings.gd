@@ -53,7 +53,7 @@ void fragment() {
 """
 const INTO := [Vector3(0, 0, -1), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(1, 0, 0)]
 # out from the outline, in from the face of the rock, light: a round lip, then walls that run into the dark
-const RINGS := [[3.5, 1.4, 1.0], [1.0, -0.7, 1.0], [-0.6, 0.6, 1.0], [-1.5, 3.5, 0.92], [-2.0, 9.0, 0.72], [-2.2, 17.0, 0.40], [-2.4, 27.0, 0.12], [-2.6, 40.0, 0.0]]
+const RINGS := [[3.5, 1.4, 1.0], [1.0, -0.7, 1.0], [-0.6, 0.6, 1.0], [-1.5, 3.0, 0.80], [-2.0, 7.0, 0.50], [-2.2, 12.0, 0.24], [-2.4, 19.0, 0.06], [-2.6, 40.0, 0.0]]      # black soon, as drawn: an entrance as light as the rock round it was overlooked (425, user 2027-01-01)
 var land
 var cut_ground: ShaderMaterial = null
 var holes: Array = []                    # [place on the map, yaw in quarters, half width, height]
@@ -154,7 +154,7 @@ func _way_in(h: Array, mat: Material) -> void:      # lip, walls and floor: ever
 				tool.set_normal(n if n.dot(inward) > 0.0 else -n)
 				tool.set_color(Color(RINGS[c[0]][2], 0, 0))
 				tool.add_vertex(points[c[0]][c[1]])
-	var floor_ := [[-6.0, 1.0], [6.0, 0.9], [14.0, 0.62], [24.0, 0.3], [deepest + 40.0, 0.0]]
+	var floor_ := [[-6.0, 1.0], [3.0, 0.9], [8.0, 0.55], [16.0, 0.2], [24.0, 0.0], [deepest + 40.0, 0.0]]
 	for i in floor_.size() - 1:
 		for c in [[i, -1], [i + 1, -1], [i, 1], [i, 1], [i + 1, -1], [i + 1, 1]]:
 			tool.set_normal(Vector3.UP)

@@ -584,7 +584,12 @@ func _build_ui(missing: Array, base: String) -> void:
 	var cl := CanvasLayer.new()
 	add_child(cl)
 	label = Label.new()
-	label.position = Vector2(12, 8)
+	label.anchor_top = 1.0                 # bottom left: at the top the hearts and the sword gauge lay over the room number (user 2027-01-01)
+	label.anchor_bottom = 1.0
+	label.offset_left = 12.0
+	label.offset_top = -10.0
+	label.offset_bottom = -10.0
+	label.grow_vertical = Control.GROW_DIRECTION_BEGIN      # several lines grow upwards
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	label.add_theme_constant_override("shadow_offset_x", 1)
 	label.add_theme_constant_override("shadow_offset_y", 1)

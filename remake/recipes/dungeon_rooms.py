@@ -12,7 +12,12 @@ import shrinekit as S, cavekit as C
 C.RES[:] = [9, 4]
 import nolekit as K
 from joinery import plain, own
-V3 = Vector; ROOM = int(os.environ.get("ROOM", "0")); A = os.path.join(os.environ["R_OUT"], ".."); D = json.load(open(os.path.join(A, "rooms", "dun%d.json" % ROOM))); X0, Y0, NX, NY, TOP = D["box"]; X1, Y1 = X0 + NX, Y0 + NY; DEEP = -56.0
+V3 = Vector; ROOM = int(os.environ.get("ROOM", "0")); A = os.path.join(os.environ["R_OUT"], ".."); D = json.load(open(os.path.join(A, "rooms", "dun%d.json" % ROOM)))
+# "later" of an exit (177): a stair down the story opens first.  SHUT=1 builds the floor of the time before, whole, as Dun<N>_FloorShut.glb (godot/dungeon.gd shut)
+SHUT = os.environ.get("SHUT") == "1"
+if SHUT:
+    for e in [e for e in D["exits"] if e.get("later")]: D["cells"] = [[*c[:2], c[2] + 1, c[3], 0, *c[5:]] if c[:2] in e["cells"] else c for c in D["cells"]]; D["exits"].remove(e)
+X0, Y0, NX, NY, TOP = D["box"]; X1, Y1 = X0 + NX, Y0 + NY; DEEP = -56.0
 if ROOM == 15:               # the same hall as room 5, one storey higher: its floor and lower doors are seen from the walkway
     D5 = json.load(open(os.path.join(A, "rooms", "dun5.json"))); D["cells"] = D5["cells"]; D["exits"] += D5["exits"]
 if ROOM == 22: D["cells"] = [c for c in D["cells"] if c[0] > 15 and c[1] > 15]      # the outer cells are the wall itself
@@ -26,6 +31,9 @@ H = {(c[0], c[1]): c[2] for c in D["cells"]}; KIND = {(c[0], c[1]): c[5] for c i
 I = Matrix.Identity(4); Rz = lambda a: Matrix.Rotation(a, 4, "Z")
 SIDE = {"N": (Matrix.Translation((16 * X0, -16 * Y0, 0)), lambda t: t), "W": (Matrix.Translation((16 * X0, -16 * Y1, 0)) @ Rz(math.pi / 2), lambda t: 16 * NY - t), "S": (Matrix.Translation((16 * X1, -16 * Y1, 0)) @ Rz(math.pi), lambda t: 16 * NX - t), "E": (Matrix.Translation((16 * X1, -16 * Y0, 0)) @ Rz(-math.pi / 2), lambda t: t)}
 def save(P, marks=()):
+    if SHUT:
+        if not P.name.endswith("_Floor"): return
+        P.name += "Shut"
     if P.f: o = P.build(46); G.export(o, P.name, marks)
 def beside(side, c):         # height of the floor before column c of a wall, None = a pit
     for k in range(3):
@@ -248,7 +256,7 @@ def cave_floor():
             return DEEP if q in pit or q not in H else 16.0 * H[q] if H[q] < h else None
         for o, a, n, z in edges(L, f):
             M = Matrix.Translation((o[0], o[1], 0)) @ Rz(a)
-            C.stone_face(P, M, n, max(z, 16 * min(H.values()) - 30.0), 16.0 * h, (o[0] - o[1]) % 997); C.rim(P, M @ V3((0, 0, 0)), M @ V3((n, 0, 0)), 16.0 * h, golden=ROOM in GOLD and z < 16 * h - 20)
+            C.stone_face(P, M, n, max(z, 16 * min(H.values()) - 30.0), 16.0 * h, C.along(o, a)); C.rim(P, M @ V3((0, 0, 0)), M @ V3((n, 0, 0)), 16.0 * h, golden=ROOM in GOLD and z < 16 * h - 20)
     if wet or ROOM in WET:
         s = own(P, "flow_cave", lambda: G.material("flow_cave", G.Paint(4, 4, (10, 40, 90), 16, .06, 99).c, .1)); W = wet | {q for c in bridge for q in [c]}
         W |= {(x, y) for x in range(X0, X1) for y in range(Y0, Y1) if (x, y) not in H and any((x + a, y + b) in wet for a in (-2, -1, 0, 1, 2) for b in (-2, -1, 0, 1, 2))}
@@ -310,7 +318,7 @@ def nole_floor():
                 return DEEP if q in pit else 16.0 * H[q] if H[q] < h else None
             for o, a, n, z in edges(L, f):
                 M = Matrix.Translation((o[0], o[1], 0)) @ Rz(a); C.block_mat = K.wall_mat if kd == "e" or math.sin(a) > .5 or math.cos(a) < -.5 else K.block_mat      # towards the light pale rock, the other sides red brown like the walls
-                C.stone_face(P, M, n, max(z, 16 * min(H.values()) - 30.0) if z not in (DEEP, BODY) else z, 16.0 * h, (o[0] - o[1]) % 997); K.lip(P, M @ V3((0, 0, 0)), M @ V3((n, 0, 0)), 16.0 * h, rng, TOPS[kd](P) if kd != "p" else K.pave_mat(P, True))
+                C.stone_face(P, M, n, max(z, 16 * min(H.values()) - 30.0) if z not in (DEEP, BODY) else z, 16.0 * h, C.along(o, a)); K.lip(P, M @ V3((0, 0, 0)), M @ V3((n, 0, 0)), 16.0 * h, rng, TOPS[kd](P) if kd != "p" else K.pave_mat(P, True))
     for e in D["exits"]:
         q = e["cells"]; z = float(e["z"]); a, b, c, d = 16 * q[0][0], 16 * q[0][1], 16 * q[-1][0] + 16, 16 * q[-1][1] + 16; kd = KIND[tuple(q[0])]
         if e["stairs"]: continue

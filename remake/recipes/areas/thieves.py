@@ -99,7 +99,7 @@ def floor(G_, LEVEL, rng):
                 if q in dam_: return 16.0 * h - 40
                 return zt(q) if zt(q) < z - .5 else None
             for o, a, n, zb in edges(Lc, f):
-                side = {0: "S", 90: "E", 180: "N", 270: "W"}[round(math.degrees(a)) % 360]; M = Matrix.Translation((o[0], o[1], 0)) @ Rz(a); u = (o[0] - o[1]) % 997
+                side = {0: "S", 90: "E", 180: "N", 270: "W"}[round(math.degrees(a)) % 360]; M = Matrix.Translation((o[0], o[1], 0)) @ Rz(a); u = C.along(o, a)
                 C.block_mat = (lambda P_: T.brick(P_)) if kd == "r" else (lambda P_: stuff(P_, G_, side, kd == "g")); big = not G_ and kd == "g" and z - max(zb, 0) > 30 and zb > BODY + 1
                 if kd == "r": T.quad(P, M, 0, n, zb, z, 0, T.brick(P), u, 32.0)
                 elif ROOM == 196 and side == "S" and h >= 3: K.wall(P, n, zb, z - 2, M, u0=u)

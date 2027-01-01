@@ -99,6 +99,15 @@ Shut cells where nothing is drawn: hidden in the picture = bush of ours, in plai
 
 `terraces.py` also writes `godot/rooms/edges.json`: every cell he can stand on with higher or lower ground or water beside it, in all rooms. The loader draws its top flat to the edge where six of sixteen samples already lie at that height; rows with a fourth value (banks of a bridge, floor of a pit) always. `check_edges.gd` compares all rooms: 3316 rises, 2 without a jump (cave of 567), 85 of 5123 edge cells still rounded (mouths of caves, steep walls). The pale worn lip along the edges is gone (user 2027-01-01), the bevel takes the colour of the top.
 
+## Ways at the joins, thin walls (2027-01-01)
+
+- `landscape.py` gives a piece of way between two rooms two cells of lawn on each side (`shoulders`; not where it climbs, not on bridges, piers, swamp, Greenmaze). Where two rooms have another sea, steps are cut from TRUE heights (`seam`).
+- Own land outside the rooms stays under the line of sight from walkable ground to the lens (`sight`: 9 a cell on the diagonal, the lens rises 16). Only the rock right behind a waterfall is free of it.
+- `tools/flat_rims.py [ROOM ..] [--write] --orig DIR`: rims the original does not draw, and rock of our own filling that is one to three cells wide. Repeat after a new room from `outdoor_room.py`; 0 rims expected, the low banks are listed again and stay. About a minute for all rooms.
+- `tools/ways_as_drawn.py [--write]`: earth or grass of each open cell after the drawing. Under leaves it keeps what is there.
+- Checks: `check_ways.gd` (NECK = the level ground gets narrow at a join; 0 wide = bridge, cave, drawbridge or a step, no fault), `thin_walls.py [ASSETS]` (compare the list with the drawing, real cliffs are in it too).
+- After a change of these: `terraces.py`, `rooms.py install`, `land.sh whole` (8 min).
+
 ## Water as drawn
 
 `BROOK` in `landscape.py`: rooms whose water inside the map is taken cell by cell. Without it a river that runs into the sea was filled up by the land beside it (Ryuma 610). A narrow way between two waters then needs `"stairs"` in a land file, else it sinks (610, the dam at 17 to 23, 40).

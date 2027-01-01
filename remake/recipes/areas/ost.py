@@ -4,6 +4,7 @@ room file, measured by lktest/tunnel31/waende.py), falling with the steps of a s
 yellow blotches (M), faces to the south brown with slanting streaks (F), faces to the east dark (D), floor gold brown; 645 the same drawing in its other palette (grey floor, dark red rock with pale moss).
 Room file: "bare" = shut cells whose top is black, "pool" [level, cells], "falls" [x, y, z, width, height, turn], "planks" / "carpet" [x0, y0, x1, y1] in cells."""
 import glob, math, os
+from cavekit import along
 import numpy as np
 from mathutils import Matrix, Vector as V3
 import cavekit as C, nolekit as K, thieveskit as TK, gameprop as G
@@ -109,7 +110,7 @@ def floor():
             return z - max(RIM, deep[c] + (3.0 if deep[c] else 0))
         for o, a, n, zb in EDGES(L, f):
             s = {0: "S", 90: "E", 180: "N", 270: "W"}[round(math.degrees(a)) % 360]; M = Matrix.Translation((o[0], o[1], 0)) @ Rz(a); mid = M @ V3((n / 2, -8, 0)); q = (math.floor(mid.x / 16), math.floor(-mid.y / 16)); hang = q not in T and not (q in POOL and z - POOL[q] < 80)
-            upright(P, M, n, zb, z - .2, face_mat(P, s in "EN"), (o[0] - o[1]) % 997, hang)
+            upright(P, M, n, zb, z - .2, face_mat(P, s in "EN"), along(o, a), hang)
             # Carry the floor coordinates over the rounded lip, then unwrap down the side.
             start = len(P.v)
             K.lip(P, M @ V3((0, 0, 0)), M @ V3((n, 0, 0)), z, rng, floor_mat(P))

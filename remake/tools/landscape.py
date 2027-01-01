@@ -224,7 +224,7 @@ def main(name, PART_=None, repaint=None):
                 b, top = bool(C[n][(x, y)][1]), C[n][(x, y)][0]; item = (n, x, y) in things; high = not b and k != "w" and top - h > 2.5 and not trunk(n, x, y) and (x, y) not in COVER[n]; h = top if high else h; high and steps.append("%d: %d,%d" % (n, x, y))      # the ground of the room file is the truth; the height in the cells file is what he STANDS on (a bush is ground + 1, the trunk of a big tree + 3): taken as ground it heaped mounds under bushes and trees (user 2026-12-25)
                 if k == "w": core[q] = (SEA - 26, "w", True, n) if b or top - h < 1 or bridged(n, x, y) else (16.0 * top + T[n][2], "g", False, n)      # a way over water without a bridge is a bank
                 else: core[q] = (16.0 * (h if b else min(h, top)) + T[n][2], k if k != "r" else "g", b or top > h, n)
-                if item and n not in PLANTED and not b and k != "w" and top - h == 1 and any(C[n].get((x + a, y + c), (0, 1))[0] == top + 1 and not C[n][(x + a, y + c)][1] for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1))): core[q] = (16.0 * top + T[n][2], "g", False, n); climbs.append((n, x, y)); h = top; item = False      # the way leads on up from here: a step, no bush (458: two bushes stood on the first step up to the chest, user 2026-12-26)
+                # (until 2027-01-01 a bush on a step of a way up became a step of lawn, 52 of them: the room files hold only what is drawn now, 474 lost a whole hedge to it and got green ledges; he can jump on bushes as in the original)
                 if not b and top > h and k != "w": (solid if (x, y) in COVER[n] else bushes if item else lone if not trunk(n, x, y) and not bridged(n, x, y) and not any("Bollard" in i[0] and math.hypot(i[1] - x * 16 - 8, i[2] - y * 16 - 8) < 20 for i in D[n]["items"]) else solid).add(q)
             elif (x, y) in way: core.setdefault(q, (SEA - 26, "w", True, n) if bridged(n, x, y) and n in SWAMP | PIERS else (16.0 * way[(x, y)] + T[n][2], "k" if k == "k" else "d", False, n))
             elif k != "w" and BOX[n][0] <= x <= BOX[n][1] and BOX[n][2] <= y <= BOX[n][3]: core.setdefault(q, (16.0 * h + T[n][2], k, True, n)); holes.add(q)      # a hole in the map inside the room is its rock or its lawn
@@ -279,6 +279,23 @@ def main(name, PART_=None, repaint=None):
         if v[3] in (31, 32) and v[0] > T[v[3]][2] + 40: core[q] = (T[v[3]][2], "g", True, v[3])
     for q, v in list(core.items()):      # the quay is a piece of its own (cobbles, wall): our ground lies below it, at its edge below the water
         if v[1] == "k": core[q] = (SEA - 26 if any(core.get((q[0] + a, q[1] + b), (0, "w"))[1] == "w" for a, b in near8) else v[0] - 10, "k", v[2], v[3])
+    # shoulders: the piece of way between two rooms was two cells of earth and nothing beside it: where a river or the sea ran close it became a dam as thin as the way, right between two wide places (610 / 439, user 2027-01-01).
+    # Two cells of lawn on each side as high as the way, also over the water at the rim of a room's map; not where rock of the room stands beside it, not along bridges, piers, boardwalks and the raised ways of the Greenmaze
+    beside_way = {}
+    for n in R:
+        if n in PLANTED | DAM | SWAMP | PIERS | GARDEN: continue
+        for x, y, *_ in D[n].get("way", []):
+            q = (x + T[n][0], y + T[n][1]); v = core.get(q)
+            if (x, y) in C[n] or v is None or v[1] != "d": continue
+            if any(u is not None and u[1] in "dgs" and not u[2] and 4 < abs(u[0] + WET[u[3]] - v[0] - WET[v[3]]) < 100 for u in (core.get((q[0] + i, q[1] + j)) for i in range(-4, 5) for j in range(-4, 5))): continue      # a way that climbs, or two rooms that do not meet at the same height: the ramp there makes its own banks (484 got a chessboard of steps)
+            for i in range(-2, 3):
+                for j in range(-2, 3):
+                    p = (q[0] + i, q[1] + j); u = core.get(p)
+                    if u is not None and (u[1] != "w" or (p[0] - T[u[3]][0], p[1] - T[u[3]][1]) in C[u[3]] or u[3] in PIERS | SWAMP): continue
+                    if any(16.0 * RH[m][(p[0] - T[m][0], p[1] - T[m][1])] + T[m][2] + WET[m] > v[0] + WET[v[3]] + 8 for m in {n, ringl.get(p, n)} if p in ringl and (p[0] - T[m][0], p[1] - T[m][1]) in RH[m]): continue
+                    far = i * i + j * j
+                    if p not in beside_way or far < beside_way[p][0]: beside_way[p] = (far, (v[0], "g", True, v[3]))      # heights count from the sea of THEIR room (WET): the owner of the way, not the room whose list named it
+    core.update({p: v for p, (_, v) in beside_way.items()}); print("landscape: shoulders of the ways between rooms: %d cells" % len(beside_way), flush=True)
     tall = {}                      # a cliff right at the edge of a room (426: the waterfall comes down there) belongs to the room: the first four cells of it
     for q, n in ringl.items():
         if q in core or q in ringw: continue
@@ -395,13 +412,23 @@ def main(name, PART_=None, repaint=None):
     curl = fbm(S, 13, 15, 2)      # curl: the edge of a bank winds a little, no straight wall of cells
     stand = np.argwhere(known & ~wall); rounder = (smooth(.75, 1, mild) * smooth(.3, .7, FF.gauss(big(ND.maximum_filter(hn, 3) - ND.minimum_filter(hn, 3) > 40), 4))).astype(np.float32); some_round = bool((rounder > 0).any()); shore_ = np.ones(S, np.float32)      # shore_: the edge of any water runs in a line, a slanting shore was a saw (636)
          # rounder: high cliffs of the rooms lose their square corners and wind more (blocks like cubes stood beside the way, 445 449), not in the town
+    # where two rooms with another sea meet, the same level has two numbers: the step between the numbers was softened, the jump of the sea was not, and together they made a ridge and a ditch right across the way (438 / 451, 446, 428; user 2027-01-01).
+    # There the steps are cut from the TRUE heights; not beside water, its edge is reckoned from the sea of the room
+    seam = ND.maximum_filter(wet, 3, mode="nearest") - ND.minimum_filter(wet, 3, mode="nearest") > .5; seam &= ND.minimum_filter(ND.maximum_filter(known, 3).astype(np.uint8), 3, mode="nearest") > 0
+    seam = ND.binary_dilation(seam, iterations=3) & ~ND.binary_dilation(seacell | river, iterations=3); seam_ = np.clip(FF.gauss(big(seam), 2), 0, 1).astype(np.float32); around = ND.binary_dilation(seam, np.ones((3, 3)), iterations=7)
+    true_ = np.where(around, np.round(hn + wet, 1), 0.0); true_levels = sorted(set(np.unique(true_)))
     for again in (0, 1):
         hw = FF.terraces(hn, levels, K, curl, rounder, shore_, SEA, some_round, smooth)      # each step of the rooms softened and cut again
+        if seam.any(): hw = hw * (1 - seam_) + (FF.terraces(true_, true_levels, K, curl, rounder, shore_, -1e6, some_round, smooth) - field) * seam_
         off = np.zeros((H, W)); mid = hw[stand[:, 0] * K + K // 2, stand[:, 1] * K + K // 2]; off[tuple(stand[np.abs(mid - hc[tuple(stand.T)]) > .5].T)] = 1
         if not off.any(): break
         tight_ = FF.gauss(big(ND.maximum_filter(off, 5)), 3); rounder = rounder * smooth(.05, 0, tight_); shore_ = shore_ * smooth(.05, 0, tight_); curl = curl * (tight_ < .02)      # not where he stands on a narrow place
     # ---- our own land outside
-    hill = fbm(S, 150, 11, 5); ridge = fbm(S, 210, 12, 6, .52, True); small = fbm(S, 22, 13, 4); hs = FF.gauss(big(hn), 26); hb = smooth(3, 16, dk); hb = big(hn) * (1 - hb) + FF.gauss(big(hn), 6) * hb; hs = np.where(dk < 60, hs * smooth(0, 60, dk) + hb * (1 - smooth(0, 60, dk)), hs)      # blurred, else a crease runs through the meadow where the nearest cell changes
+    hill = fbm(S, 150, 11, 5); ridge = fbm(S, 210, 12, 6, .52, True); small = fbm(S, 22, 13, 4)
+    # every room counts its heights from its own sea; between two rooms the sea changes slowly (field), the nearest room at once: where 438 and 451 meet on one level the lawn beside the way sprang by 48, a needle of rock on each side of the join.
+    # So the land outside follows the TRUE height of the nearest cell (2027-01-01)
+    hn_ = big(hn) + big(wet)      # soften first, then take the sea off: the other way round the jump of the sea stays in it as a spike
+    hs = FF.gauss(hn_, 26); hb = smooth(3, 16, dk); hb = hn_ * (1 - hb) + FF.gauss(hn_, 6) * hb; hs = np.where(dk < 60, hs * smooth(0, 60, dk) + hb * (1 - smooth(0, 60, dk)), hs) - field      # blurred, else a crease runs through the meadow where the nearest cell changes
     inland = ND.distance_transform_edt(L > .5) * RES; out = ND.distance_transform_edt(L <= .5) * RES      # units from the coast, both ways
     # the face beside the way: two steps with a ledge between them, that goes in and out in pillars and bays, so no wall is flat (his OK came with 'noch recht glatt', 2026-12-25)
     pill = fbm(S, 17, 61, 3, .5, True); bay = fbm(S, 48, 62, 3); inout = smooth(5, 22, db) * (15 * bay + 11 * (pill - .4)); df = db + inout; part = .5 + .28 * fbm(S, 55, 63, 2); ledge = 15 + 15 * smooth(-.5, .7, fbm(S, 40, 64, 2))
@@ -462,9 +489,14 @@ def main(name, PART_=None, repaint=None):
     dw = np.where(big(known & (wall & (kind == "r")) ) > .5, ND.distance_transform_edt(big(known & ~wall) < .5) * RES, 0); dr_ = np.where(Kn, dw, db)      # rock inside the rooms where nobody can stand is broken too
     broad = smooth(30, 60, ND.maximum_filter(dw, 25))      # a narrow ridge stays as it is, else it becomes a row of spikes
     h += broad * np.where(Kn, smooth(4, 40, dw) * (34 * bay + 22 * (pill - .4)) - 26 * smooth(1, 6, dw) * (1 - smooth(8 + 26 * pill, 14 + 34 * pill, dw)) * (bay > -.2), 0)
-    gy, gx = np.gradient(h, RES); slope = np.hypot(gx, gy); steep = smooth(.6, 1.7, FF.gauss(slope, 1.6)); crag = fbm(S, 9, 31, 3) * 7 + fbm(S, 26, 32, 3, .5, True) * 11; h += crag * steep * smooth(5, 16, dr_)
-    lay = 17.0; q = (h + 9 * bay + 5 * small) / lay; f = q - np.floor(q); cut = lay * (np.floor(q) + smooth(.30, .80, f)) - 9 * bay - 5 * small; h = np.where(h > SEA + 4, h + (cut - h) * .75 * steep * smooth(6, 18, dr_), h); gy, gx = np.gradient(h, RES); slope = np.hypot(gx, gy)      # layers of the rock stand out as small ledges
+    gy, gx = np.gradient(h + field, RES); slope = np.hypot(gx, gy); steep = smooth(.6, 1.7, FF.gauss(slope, 1.6)); crag = fbm(S, 9, 31, 3) * 7 + fbm(S, 26, 32, 3, .5, True) * 11; h += crag * steep * smooth(5, 16, dr_)
+    lay = 17.0; q = (h + 9 * bay + 5 * small) / lay; f = q - np.floor(q); cut = lay * (np.floor(q) + smooth(.30, .80, f)) - 9 * bay - 5 * small; h = np.where(h > SEA + 4, h + (cut - h) * .75 * steep * smooth(6, 18, dr_), h); gy, gx = np.gradient(h + field, RES); slope = np.hypot(gx, gy)      # layers of the rock stand out as small ledges
     # a waterfall comes out of a cliff: on both sides and behind it the rock stands higher than its top, and a gully leads to it (user 2026-12-25: from far it hung in the sky)
+    # but never between the lens and ground he walks on: the rock of the fall of 426 stood 300 high right before the glade of 569, twenty cells away, and the game cut it open there, a thin blade of rock (user 2027-01-01).
+    # sight: how high the land may stand without covering the walkable cells behind it (to the north west): one cell further on the diagonal hides 16 more, 9 leave room for the trees
+    sight = ND.minimum_filter(np.where(walkable, hc + wet, 1e6), 7, mode="constant", cval=1e6)
+    for t in range(1, 40): sight[1:, 1:] = np.minimum(sight[1:, 1:], sight[:-1, :-1] + 9)
+    sight = ND.minimum_filter1d(ND.minimum_filter1d(small_(np.minimum(sight, 5000)), 2 * K + 1, axis=0), 2 * K + 1, axis=1); sight = FF.gauss(sight, 7) + 6 - field; by_fall = np.zeros(S, np.float32)
     for n in R:
         for i in D[n]["items"]:
             if "Cave_Fall" not in i[0]: continue
@@ -473,8 +505,10 @@ def main(name, PART_=None, repaint=None):
             m = smooth(3, 9, back) * smooth(330, 150, back) * smooth(420, 240, np.abs(side) + 30 * bay); want = top + 6 + 1.15 * np.clip(back - 14, 0, 50 + 14 * bay) + 14 * bay + 12 * small + 9 * (pill - .4);      # a rocky slope above the edge: from far the coarse net of the land paints a whole cliff with what lies behind its edge
             h = np.where(rock_, np.maximum(h, h * (1 - m) + want * m), h)
             m = smooth(24, 15, np.abs(side + 16 * smooth(20, 140, back) * np.sin(back / 45))) * smooth(330, 230, back); bed = top - 5 + .05 * back + .35 * np.clip(back - 170, 0, 200); h = np.where(rock_, np.minimum(h, h * (1 - m) + np.minimum(h, bed) * m), h)
+            by_fall = np.maximum(by_fall, rock_ * smooth(84, 56, back) * smooth(140, 100, np.abs(side)))      # the rock the water comes out of stays
             print("landscape: waterfall of %d: top %.0f, rock behind it %.0f, beside it %.0f and %.0f" % ((n, top) + tuple(h[at(X - fx * b + fy * c, Y - fy * b - fx * c)] for b, c in ((44, 0), (22, 45), (22, -45)))))
-    gy, gx = np.gradient(h, RES); slope = np.hypot(gx, gy)
+    sight = sight + 900 * by_fall; cut_ = ~Kn & (h > sight + 5 * small) & (sight < 3000); print("landscape: land of ours taken out of the view of walkable ground: %d texels, %.0f at most" % (cut_.sum(), (h - sight)[cut_].max() if cut_.any() else 0), flush=True); h = np.where(cut_, np.minimum(h, sight + 5 * small), h)
+    gy, gx = np.gradient(h + field, RES); slope = np.hypot(gx, gy)
     L_ = Lay(D, P, x0 * 16, y0 * 16, S, R); print("landscape: rock taken out of houses and walls: %d texels" % (L_.house & (h > L_.foot + 1)).sum(), flush=True); h = np.where(L_.house, np.minimum(h, L_.foot), h)
     for n in R:                      # a bed of flowers lies on level earth: none over a ditch, no rock through it
         for i in D[n]["items"]:
@@ -486,7 +520,7 @@ def main(name, PART_=None, repaint=None):
             if not i[0].endswith("Drawbridge.glb"): continue
             X, Y, z = i[1] + P[n][0], i[2] + P[n][1], i[3] + P[n][2]
             for y in (24, -50): a, b = at(X - 42, Y + y), at(X + 42, Y + y + 14); w = (slice(a[0], b[0] + 1), slice(a[1], b[1] + 1)); h[w] = np.maximum(h[w], z - 1)
-    gy, gx = np.gradient(h, RES); slope = np.hypot(gx, gy)
+    gy, gx = np.gradient(h + field, RES); slope = np.hypot(gx, gy)
     # ---- paint
     way = big((kind == "d") | (kind == "k")); wob = fbm(S, 10, 41, 3); keep_ = np.clip(1.6 * FF.gauss((ND.maximum_filter(L_.stone | L_.thing, 13)).astype(np.float32), 3), 0, 1); loose = smooth(.75, 1, mild) * (1 - keep_)
     sway = lambda a, k, amp: FF.sample(a.astype(np.float32), yy + amp * loose * fbm(S, 26, k, 2), xx + amp * loose * fbm(S, 26, k + 1, 2))      # ways and beaches wind a little (not beside houses, bridges, paving): the squares of the map had drawn them with a ruler
@@ -535,7 +569,7 @@ def main(name, PART_=None, repaint=None):
     for q in bushes:                 # a bush he is meant to climb stands as deep as in the room, whatever hill begins under the firs beside it (569: the way in to the lane hidden in the wood was 30 high, nobody got in; 2026-12-29)
         y, x = q[1] - y0, q[0] - x0
         if 0 <= y < H and 0 <= x < W and np.median(h[y * K:y * K + K, x * K:x * K + K]) > hc[y, x] + 6: h[y * K:y * K + K, x * K:x * K + K] = hc[y, x]; lifted_ += 1
-    print("landscape: bushes a hill had lifted, set down again: %d" % lifted_); gy, gx = np.gradient(h, RES); slope = np.hypot(gx, gy); print("landscape: ramps on the ways: %d cells" % ramp.sum())
+    print("landscape: bushes a hill had lifted, set down again: %d" % lifted_); gy, gx = np.gradient(h + field, RES); slope = np.hypot(gx, gy); print("landscape: ramps on the ways: %d cells" % ramp.sum())
     # ---- plants: those of the rooms on their cells, ours in woods and as single trees; positions in world units
     plants = {"pine": [], "shrub": [], "rock": []}
     e = (dk > 8) & (dk < 28); gap_ = np.abs(h - hs) < 9; print("landscape: rim that looks open: %.1f %% of the strip beside the ways" % (100 * (gap_ & e).sum() / max(1, e.sum())))

@@ -1,5 +1,6 @@
 """Area 'palace' in Blender: build(g) is called by recipes/dungeon_rooms.py (through palace_rooms.py): King Nole's palace and the halls of the teleporter (lib/areas/palace.py), stone and gold of lib/palacekit.py."""
 import importlib.util, math, os
+from cavekit import along
 import numpy as np
 from mathutils import Matrix, Vector as V3
 import thieveskit as TK, shrinekit as S, palacekit as K
@@ -26,7 +27,7 @@ def build(g):
                 continue
             def f(c, q): return BODY if q not in H or q in hole else 16.0 * H[q] if H[q] < h and KIND[q] != "c" else None
             for o, a, n, zb in edges(L, f):
-                M = Matrix.Translation((o[0], o[1], 0)) @ Rz(a); u = (o[0] - o[1]) % 997; TK.quad(P, M, 0, n, zb, z, 0, K.brick(P), u, 64.0); x = 0.0; r = np.random.default_rng(int(abs(o[0] * 7 + o[1])) % 9973)
+                M = Matrix.Translation((o[0], o[1], 0)) @ Rz(a); u = along(o, a); TK.quad(P, M, 0, n, zb, z, 0, K.brick(P), u, 64.0); x = 0.0; r = np.random.default_rng(int(abs(o[0] * 7 + o[1])) % 9973)
                 while x < n - .4: w = min(n - x, 16.0); P.box(x + .12, x + w - .12, -1.2, 3.0, z - 3.6, z + .32, .5, K.cornice(P, int(r.integers(2))), "x", 32, off=(r.random(), 0), M=M); x += w
             for o, a, n, zb in edges(L, f):                   # every step ends in a golden rail; on high ones stones hang below it
                 M = Matrix.Translation((o[0], o[1], 0)) @ Rz(a); P.box(0, n, -1.9, .4, z - 5.4, z - 3.9, .4, K.gold(P), "x", 32, M=M)

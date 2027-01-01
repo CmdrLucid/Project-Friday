@@ -1,6 +1,7 @@
 """Area 'kazalt' in Blender: build(g) is called by recipes/dungeon_rooms.py (through kazalt_rooms.py): the town of Kazalt and its grove (lib/areas/kazalt.py): grass, trodden earth and paving over the broken rock of lib/labyrinthkit.py (tone 2), still water,
 posts of pale wood with a rope along the edges, stairs.  The cave round it: tools/cavern.py look "kazalt"."""
 import math
+from cavekit import along
 import numpy as np
 from mathutils import Matrix, Vector as V3
 import labyrinthkit as L, gameprop as G
@@ -29,7 +30,7 @@ def build(g):
         Lc = {c for c in solid if H[c] == h}
         f = lambda c, q: BODY if q not in H else Z - 22 if q in wet else 16.0 * H[q] if H[q] < h else None
         for o, a, n, zb in edges(Lc, f):
-            M = Matrix.Translation((o[0], o[1], 0)) @ Rz(a); L.cliff(P, M, n, zb, z, (o[0] - o[1]) % 997)
+            M = Matrix.Translation((o[0], o[1], 0)) @ Rz(a); L.cliff(P, M, n, zb, z, along(o, a))
             if z - zb > 6: A, B = M @ V3((0, 0, 0)), M @ V3((n, 0, 0)); L.rim(P, A, B, z)
     # no sheet of water: the lake of the cave (tools/cavern.py, low = 9) stands in the hollows of the court and the square
     rails(P, D["rails"]); save(P, [])

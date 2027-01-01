@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-103
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1283
-  - 974 entries, newest at the END; the last 12: 1268 (2027-01-01, remake) Cells changed to 'd' for l...; 1269 (2027-01-01, remake) Light green on a cell is n...; 1270 (2027-01-01, remake) The blue channel of the gr...; 1271 (2027-01-01, remake) The riser of the land betw...; 1272 (2027-01-01, remake) Godot straightens the tran...; 1273 (2027-01-01, remake) A comment put behind a one...; 1274 (2027-01-01, remake) The edge of the drawn land...; 1275 (2027-01-01, remake) In 426 the prone clip take...; 1276 (2027-01-01, remake) Restore acting before adva...; 1278 2027-01-01. In acting.gd save and restore local...; 1280 2027-01-01. In the Kalva intro measure motion o...; 1282 2027-01-01. In room 593 keep BED on the physics...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1288
+  - 979 entries, newest at the END; the last 12: 1273 (2027-01-01, remake) A comment put behind a one...; 1274 (2027-01-01, remake) The edge of the drawn land...; 1275 (2027-01-01, remake) In 426 the prone clip take...; 1276 (2027-01-01, remake) Restore acting before adva...; 1277 (2027-01-01, remake) Two numbers with a jump at...; 1278 (2027-01-01, remake) Cells a room does not have...; 1279 (2027-01-01, remake) A strange blade in a pictu...; 1281 2027-01-01. In acting.gd save and restore local...; 1283 2027-01-01. In the Kalva intro measure motion o...; 1285 2027-01-01. In room 593 keep BED on the physics...; 1286 (2027-01-01, remake) A small piece of map far o...; 1287 (2027-01-01, remake) While _read_room runs the...
 
 <!-- /TOC -->
 
@@ -1274,9 +1274,14 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - (2027-01-01, remake) The edge of the drawn land lies 1.5 units inside its cell (samples every 4, middle of the last one): whatever must end flush with a cliff ends there, not on the line of the cell. Look at the foot of a new piece from two sides, enlarged.
 - (2027-01-01, remake) In 426 the prone clip takes 30 passes to hit the ground. Start it in the air. In tests stop calling plunge.him before pass 299 when the node frees itself.
 - (2027-01-01, remake) Restore acting before advancing a clip and apply it after the animation players. A process_frame sample comes before that pass. Use frame_post_draw to measure the visible mouth. Massan villagers can be in npcs but absent from people.
+- (2027-01-01, remake) Two numbers with a jump at the same place (height of a room + its sea) must be ADDED before anything is softened. Softening one of them makes a ridge and a ditch where the sum is flat (ways at 438 / 451).
+- (2027-01-01, remake) Cells a room does not have (`?` beside roomN_cells.json) are our own filling, no proof of a wall in the original. Compare with the drawing before keeping a wall; black in the drawing = barrier nobody saw.
+- (2027-01-01, remake) A strange blade in a picture can be the game cutting open a hill between lens and figure. Look what stands on the diagonal to the south east, not at the place where the blade seems to be.
 
 - 2027-01-01. In acting.gd save and restore local position, rotation and scale together around set_bone_global_pose. Restoring rotation alone lets repeated gestures distort the skeleton.
 
 - 2027-01-01. In the Kalva intro measure motion on the retimed _way path. Original pose flags and film time disagree after the raft. Exclude riding and hidden changes of staircase.
 
 - 2027-01-01. In room 593 keep BED on the physics floor. Offset the drawn sleeper separately for the blanket and incline his upper body for the raised straw.
+- (2027-01-01, remake) A small piece of map far outside a room in the ROM picture is the spare of a tile swap: something opens or changes there later. Look the room up in RoomGfxSwapFlags ($4FEA) and TileSwaps ($512C) before building its ways.
+- (2027-01-01, remake) While `_read_room` runs the journey is not handed over yet, `_flag` is always false there. Use `_told` (dungeon.gd).
