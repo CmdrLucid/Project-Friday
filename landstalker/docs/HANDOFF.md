@@ -73,8 +73,8 @@ Done so far: timing model fixed (was ~40 frames ahead of the real core), ref-vs-
 
 ## 0a898. 2027-01-01 (Deck, remake, dev) Nigel's three transformations move
 - New bodies and the jump attack of Northwind Bird, Fire Dragon, Thunder Beast: `remake/recipes/nigel_forms.py`, `nigel_forms_moves.py`, notes in `remake/MODELS.md` (version 04). Hair, iris and pupil of the present Nigel, open wings for the bird.
-- Measured: no foot or chin visibly in the ground, standing feet of bird and dragon stay put, paws of the beast slip up to 1.9 units for a moment at take-off and landing. Film in `lktest/formen/Sprungattacken.mp4`: user 'gut', only the bird's shake of the head at the end had to go (gone).
-- Same day: Walk, Run, Attack, Ability, Hit, Appear for all three, Fly and Glide for the bird; film `lktest/formen/Alle_Bewegungen.mp4`. Godot reads all clips (headless); they stand in no room. User: 'passt schon gut', arms of the dragon made again, then 'Ja, da passt jetzt so'; models in git.
+- Measured: no foot or chin visibly in the ground, standing feet of bird and dragon stay put, paws of the beast slip up to 1.9 units for a moment at take-off and landing. Film (deleted): user 'gut', only the bird's shake of the head at the end had to go (gone).
+- Same day: Walk, Run, Attack, Ability, Hit, Appear for all three, Fly and Glide for the bird; film (deleted). Godot reads all clips (headless); they stand in no room. User: 'passt schon gut', arms of the dragon made again, then 'Ja, da passt jetzt so'; models in git.
 - Effects (`remake/godot/forms_fx.gd`, test scene `forms_view.tscn`), film `lktest/formen/Effekte.mp4`. OPEN: his verdict on them, sounds, the wooden staff (he looks for a drawing). No gameplay (he wants a wooden staff as the item, later, in new worlds).
 - Teaser 2 does not need them any more (word of the session that makes it).
 
