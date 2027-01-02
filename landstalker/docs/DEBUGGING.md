@@ -3205,3 +3205,11 @@ approach in 264. Verified packaged texture references and counts below 256 on al
 In the lift test 264, 252, 245, 257, 262 the renderer reported 204 missing material
 errors while retiring the 51 surfaces of 257. Shared the dry rock tint variants in
 dungeon.gd. Repeated the test followed by 235, 232 and 239 with zero errors.
+
+### Struck enemies: how long they are helpless, original against remake (2027-01-02, commit fd3cdfbd)
+- Recipe for the original: `player_game.py` (blank save, `LANDSTALKER_WARP` into a room with one enemy, the others removed with `$7F` in the first two bytes of their slot, health held by `LANDSTALKER_POKE`), run to frame t, RAM of that frame, next ten frames of input, run again from the start. Rooms: 203 teal, 316 white, 372 gold, 7 yellow orc; 4 starts x 2 ways of playing x 800 frames. Scripts: `~/Project-Friday-Test/lktest/ritterkampf/arbeit`.
+- Remake: robot `tough;kill:n;duel:900[,stand]` in the scene of the area (`areas/thieves.tscn`, `see`, `labyrinth`; `dungeon.tscn` has no model for knights). Start on a cell whose four neighbours exist: at 11.9, 18.5 in room 7 Nigel stuck in the floor, a fault of the start only.
+- Helpless per hit: original 16 to 17 passes, remake before 31 (28 + the stop) plus 8 to 30 standing, orc 38 plus that; now 18. Guards, shares and the way the test player decides: HANDOFF 0a917. The test player must settle its steps in the same rhythm on both sides (ten passes), else it stops at another distance and the numbers of guards differ by half.
+- Blinking, logged from `hero.visible`: 15 passes seen, then 4 off / 4 on to the end of the 62.
+- Not explained: the white knight guards 10.4 times per 1000 passes here, 3.9 there, with the same box and dice; there it begins a blow twice as often (27 against 14).
+- Not measured: the gold knight before the change (the scene did not load in the test copy), and after it only with the older rhythm of the test player.

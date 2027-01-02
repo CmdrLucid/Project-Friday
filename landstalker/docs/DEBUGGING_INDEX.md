@@ -414,3 +414,4 @@
 - L3174: 2027-01-01 Waterfall Shrine
 - L3185: 2027-01-02 Swamp Shrine
 - L3195: 2027-01-02 Verla Mines
+  - L3209: Struck enemies: how long they are helpless, original against remake (2027-01-02, commit fd3cdfbd)

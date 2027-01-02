@@ -5,16 +5,16 @@
 - 0. One-paragraph summary: lines 69-74
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 2063-2076
 - 1. Where we are: lines 2077-2341
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 2342-2984
-- 3. How the user works (important): lines 2985-3000
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 3001-3025
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 3026-3034
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 3035-3040
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 3041-3089
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 3090-3099
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 3100-3101
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 3102-3104
-- NEXT STEPS, newest first: -571 2374, -573 2376, -572 2377, -569 2378, -568 2379, -567 2380, -566 2381, -565 2382, -563 2383, -562 2384
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 2342-2986
+- 3. How the user works (important): lines 2987-3002
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 3003-3027
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 3028-3036
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 3037-3042
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 3043-3091
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 3092-3101
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 3102-3103
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 3104-3106
+- NEXT STEPS, newest first: -571 2376, -573 2378, -572 2379, -569 2380, -568 2381, -567 2382, -566 2383, -565 2384, -563 2385, -562 2386
 - Newest entries:
   - 0a919 line 75: 2027-01-02 (Deck, lead, remake, dev) King Nole's palace 115 .. 138 170 173 and the finale 111 .. 114 compar...
   - 0a918 line 87: 2027-01-02 (Deck, lead, REMAKE, on dev): SECOND BUG TEST OF THE EDITORS OF OWN WORLDS AND ROOMS; scripted r...
@@ -2340,6 +2340,8 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 - 2026-12-31 Greenmaze, base 4e6e5371. Next play check is the lift between the pillars in 564. Walk close or press the action button from the adjacent tile.
 - 2026-12-31 Inventory, base b290c7e3. Check the Blue Ribbon in the castle court and the Gola relics at normal play size on the next playthrough.
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
+
+- 0a917. He fights knights (teal 203, white 316, gold 372) and orcs: do they feel as in the original now, is the faster clip Hit all right? Too hard: `REELS` in training.gd. Small question left: the white knight guards more often than there (DEBUGGING, last section).
 
 - 0a919. He plays the thieves' hideout, the two caves, the lake shrine, the labyrinth, the palace and the finale (all compared with the original and corrected, nothing of it played yet).
 
