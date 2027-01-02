@@ -842,7 +842,7 @@ func prepare(owner_: Node) -> void:
 # lake covered the empty corner of the L-shaped hall in 264.
 const MINE_BASINS := [251, 263, 264]
 const GLOOM := {"labyrinth_things/lab_rock": Vector3(.40, .55, .33), "labyrinth_things/lab_rock_hot": Vector3(.40, .22, .20)}      # the rock round King Nole's labyrinth as dark as its floors' own (terrain_paint.gd LABYRINTH; user 2027-01-02)
-func _whole() -> bool: return g.number >= 184 and g.number <= 225 or g.number >= 270 and g.number <= 354 or g.number >= 803 and g.number <= 807 or g.number == 532      # built whole as drawn, with walls: no rock of ours in and under them
+func _whole() -> bool: return g.number >= 174 and g.number <= 182 or g.number >= 184 and g.number <= 225 or g.number >= 270 and g.number <= 354 or g.number >= 803 and g.number <= 807 or g.number == 532      # built whole as drawn, with walls: no rock of ours in and under them
 
 func build(owner_: Node) -> void:
 	prepare(owner_)
@@ -1411,37 +1411,63 @@ func _bank(q: Array) -> void:
 		n.mesh = st.commit()
 		n.mesh.surface_set_material(0, stone[part])
 		root.add_child(n)
-# The shrine floor ends at the near walls. Once they fade, close the cut
-# right down to the rock, including the open end of the secret stair.
+# The shrine floor ends at the near walls. Once they fade, close the cut right down into the dark, including the open end of the secret stair.
+# Where a pool runs to the edge a low wall of the same stones holds the water (it stood there open, later cave rock of another kind was heaped before it: user 2027-01-02).
 func _shrine_edges() -> void:
 	var st := SurfaceTool.new()
+	var rim_ := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for c in g.data.cells:
-		var x := float(c[0]) * 16.0
-		var y := float(c[1]) * 16.0
-		if x < g.box[0] or y < g.box[1] or x >= g.box[2] or y >= g.box[3]: continue
-		var top := float(c[2]) * 16.0
-		if g.number == 180 and top == 0.0 and int(c[3]) != 0: continue
-		if g.number == 177 and not g.shut.is_empty(): top = 16.0
-		for east in [false, true]:
-			var rim: bool = x + 16.0 == g.box[2] if east else y + 16.0 == g.box[3]
-			if not rim:
-				if g.number not in [176, 181]: continue
-				var next := Vector2i(int(c[0]), int(c[1])) + (Vector2i.RIGHT if east else Vector2i.DOWN)
-				if g.cells.has(next): continue
-			# Continue the internal stone faces where the model stops.
-			var a := Vector3(x + 16.0, y + 16.0, top if rim else -30.0)
-			var b := a - (Vector3.UP if east else Vector3.RIGHT) * 16.0
-			_both_uv(st, [a, Vector3(a.x, a.y, -120), Vector3(b.x, b.y, -120), b], Vector3.RIGHT if east else Vector3.BACK, true, [1.0, 0.0])
-	st.generate_tangents()
-	var side := MeshInstance3D.new()
-	side.mesh = st.commit()
-	var stone: Material = _stone_of_floor()[1]
-	if stone is BaseMaterial3D:
-		stone = stone.duplicate()
-		stone.vertex_color_use_as_albedo = true
-	side.material_override = stone
-	root.add_child(side)
+	rim_.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var held := false
+	var pools: bool = g.number in [174, 175, 180]
+	for y in range(int(g.box[1] / 16.0), int(g.box[3] / 16.0)):
+		for x in range(int(g.box[0] / 16.0), int(g.box[2] / 16.0)):
+			var cell = g.cells.get(Vector2i(x, y))
+			var wet: bool = pools and (cell == null or cell[1] and cell[0] <= 0.0 and g.number == 180)
+			if cell == null and not wet: continue
+			var top: float = RIM_TOP if wet else cell[0]
+			if g.number == 177 and not g.shut.is_empty(): top = 16.0
+			for east in [false, true]:
+				var rim: bool = (x + 1) * 16.0 == g.box[2] if east else (y + 1) * 16.0 == g.box[3]
+				if not rim:
+					if g.number not in [176, 181]: continue
+					if g.cells.has(Vector2i(x, y) + (Vector2i.RIGHT if east else Vector2i.DOWN)): continue
+				# Continue the internal stone faces where the model stops.
+				var p := Vector3(x * 16.0 + 16.0, y * 16.0 + 16.0, top if rim else -30.0)
+				var q := p - (Vector3.UP if east else Vector3.RIGHT) * 16.0
+				var out := Vector3.RIGHT if east else Vector3.BACK
+				_both_uv(st, [p, Vector3(p.x, p.y, -150), Vector3(q.x, q.y, -150), q], out, true, [1.0, 0.0])
+				if wet and rim:                # the top of the low wall and its side to the water
+					held = true
+					var in_ := (Vector3.RIGHT if east else Vector3.UP) * 6.0
+					_both_uv(rim_, [p, p - in_, q - in_, q], Vector3.UP, false, [1.0, 1.0])
+					_both_uv(st, [p - in_, p - in_ - Vector3(0, 0, 14), q - in_ - Vector3(0, 0, 14), q - in_], -out, true, [0.8, 0.5])
+	var stone := _stone_of_floor()
+	for s in [[st, stone[1]], [rim_, stone[0]]] if held else [[st, stone[1]]]:
+		s[0].generate_tangents()
+		var side := MeshInstance3D.new()
+		side.mesh = s[0].commit()
+		var m: Material = s[1]
+		if m is BaseMaterial3D:
+			m = m.duplicate()
+			m.vertex_color_use_as_albedo = true
+		side.material_override = m
+		side.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(side)
+	if g.number == 180:                    # the way to 181 under the steps: dark, not a look through the hollow building on to the water
+		var n := MeshInstance3D.new()
+		var black := QuadMesh.new()
+		black.size = Vector2(62, 60)
+		n.mesh = black
+		var dark := StandardMaterial3D.new()
+		dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		dark.albedo_color = Color.BLACK
+		n.material_override = dark
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(n)
+		n.position = g._at(26.0 * 16.0 - 3.0, 18.0 * 16.0, 30.0)
+		n.rotation.y = PI / 2
+const RIM_TOP := -6.0                    # the water stands at -12
 
 func _close_sides() -> void:
 	if g.number >= 174 and g.number <= 182: _shrine_edges()

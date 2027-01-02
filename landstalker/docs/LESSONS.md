@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-103
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1346
-  - 1031 entries, newest at the END; the last 12: 1334 2027-01-02 (fight the original automatically):...; 1335 2027-01-02 (pkill -f): it also hits the shell w...; 1336 2027-01-02 (effects at a bone that is posed in...; 1337 2027-01-02 (fire that hits must be countable):...; 1338 2027-01-02 (many flames over one another): fbm...; 1339 2027-01-02 (committing only some hunks of a sha...; 1340 2027-01-02 (colours of an area): compare the ME...; 1341 2027-01-02 (patterns on a floor): kinds of the...; 1342 2027-01-02 (bright specks on rounded stones): t...; 1343 2027-01-02 (what hangs on a wall): unroll the w...; 1344 2027-01-02 (the robot finds no way): read the f...; 1345 2027-01-02 (START of the robot): LANDSTALKER_GO...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1348
+  - 1033 entries, newest at the END; the last 12: 1336 2027-01-02 (effects at a bone that is posed in...; 1337 2027-01-02 (fire that hits must be countable):...; 1338 2027-01-02 (many flames over one another): fbm...; 1339 2027-01-02 (committing only some hunks of a sha...; 1340 2027-01-02 (colours of an area): compare the ME...; 1341 2027-01-02 (patterns on a floor): kinds of the...; 1342 2027-01-02 (bright specks on rounded stones): t...; 1343 2027-01-02 (what hangs on a wall): unroll the w...; 1344 2027-01-02 (the robot finds no way): read the f...; 1345 2027-01-02 (START of the robot): LANDSTALKER_GO...; 1346 2027-01-02 (edges in 3D): what the drawing show...; 1347 2027-01-02 (sizes under world): g._at and every...
 
 <!-- /TOC -->
 
@@ -1343,3 +1343,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - **2027-01-02 (what hangs on a wall):** unroll the wall of the ROM picture with the exact projection (`remake/tools/room_compare/walls.py`): equal things are then equal point for point and a comparison finds them all, with their place and the height of the wall. Much faster and safer than judging slanted pictures.
 - **2027-01-02 (the robot finds no way):** read the facts of the room first (remake/lib/areas/*.md): 137, 806 and 367 were puzzles or the wrong one of two doors, not faults of ours.
 - **2027-01-02 (START of the robot):** `LANDSTALKER_GODOT_START` puts Nigel at height 0; in a room with a higher floor (7) he stands IN the ground until he jumps, every cell round him counts as higher. Begin such runs with `jump:` or look at z in `say`.
+- **2027-01-02 (edges in 3D):** what the drawing shows as a line along an edge (gold bar, pale knobs) looks stuck on as a body of its own, like bones. Build it as masonry: kerb stones flush with the ground, the line inlaid in them, nearly level.
+- **2027-01-02 (sizes under `world`):** `g._at` and everything under the cave root count in units of the map, only `world` is scaled: a plate given in metres (/ 16) was there and nobody saw it. Colour a thing that does not show in magenta first.

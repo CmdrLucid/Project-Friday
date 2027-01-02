@@ -82,3 +82,22 @@ for name, base, green in [("flags", (77, 105, 94), (55, 96, 51)), ("well", (51, 
     c = (1 + .19 * (K.blur(tone, .36) - .5) + .115 * rim + .68 * (dust - 1) + .038 * fine + .09 * chip)[..., None] * base
     c = lay(c, .74 * moss, green) * (1 - .34 * seam)[..., None]
     paint(name, c, .18 * rim - .58 * seam + .15 * fine if name == "flags" else None)
+
+# The waterfall shrine (user 2027-01-02: "die Bodentextur passt generell noch nicht"): the original has no great flags but cobbles, small round stones with dark joints and moss between them:
+# the floor 72,108,108 on 0,36,36 with 36,72,36, the upright faces the same stones paler, 108,144,180 and 216,216,216 (measured)
+def rows(X, Y, m, seed, j=.13):       # round stones in staggered rows, each a little off its place: distance to the middle, to the next joint, a number per stone
+    g = np.random.default_rng(seed); J = g.uniform(-j, j, (m, m, 2)); W = g.uniform(0, 1, (m, m)); u, v = X * m / K.S, Y * m / K.S; b = np.floor(v).astype(int); f1, f2, w = np.full_like(u, 9.), np.full_like(u, 9.), np.zeros_like(u)
+    for q in (-1, 0, 1):
+        r = b + q; s_ = .5 * (r % 2); a = np.floor(u - s_).astype(int)
+        for p in (-1, 0, 1):
+            o = J[r % m, (a + p) % m]; d_ = np.hypot(a + p + s_ + .5 + o[..., 0] - u, (r + .5 + o[..., 1] - v) * .94); n_ = d_ < f1; f2 = np.where(n_, f1, np.minimum(f2, d_)); w = np.where(n_, W[r % m, (a + p) % m], w); f1 = np.where(n_, d_, f1)
+    return f1, f2 - f1, w
+f, d, tone = rows((x + .5 * noise(7, 141)) % K.S, (y + .5 * noise(7, 142)) % K.S, 20, 143)
+body = (1 - K.smooth(f, .40, .55)) * K.smooth(d, .02, .16); joint = 1 - body; dome = body * np.sqrt(np.clip(1 - (f / .60) ** 2, 0, 1)); d = dome
+green = K.smooth(noise(19, 144) + .5 * noise(6, 145) + .22 * noise(1.9, 146), .20, .95)
+for name, base, light, moss_c, much in [("cobble", (66, 92, 82), (100, 126, 118), (40, 80, 40), .62), ("cobble_pale", (112, 126, 122), (176, 184, 182), (54, 86, 48), .36)]:
+    c = (.80 + .30 * K.blur(tone, .3) + .04 * fine)[..., None] * np.array(base, float)
+    c = lay(c, .75 * K.smooth(dome, .72, 1.0) * (.35 + .65 * tone), light)
+    c = lay(c, much * green * (.55 + .45 * joint), moss_c)
+    c = lay(c, .86 * joint, (10, 30, 28))
+    paint(name, c, 1.45 * dome + .08 * fine if name == "cobble" else None)

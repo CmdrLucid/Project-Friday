@@ -43,7 +43,14 @@ const LABYRINTH := {
 	"lab_rock": ["", "", Color(.68, .78, .62)], "lab_edge0": ["", "", Color(.58, .70, .66)], "lab_edge1": ["", "", Color(.58, .70, .66)], "lab_moss": ["", "", Color(.74, .68, .84)], "lab_spike": ["", "", Color(.74, .82, .84)],
 	"lab_rock_hot": ["", "", Color(.68, .52, .50)], "lab_edge0_hot": ["", "", Color(.72, .56, .50)], "lab_edge1_hot": ["", "", Color(.72, .56, .50)], "lab_moss_hot": ["", "", Color(1.25, .84, .62)],
 }
-static func _own(area: String) -> Dictionary: return HIDEOUT if area == "thieves" else WELL if area == "brunnen" else GROTTO if area in ["klein", "see"] else LABYRINTH if area == "labyrinth" else {}
+# the waterfall shrine 174 .. 182 (user 2027-01-02): the green boulders behind, cobbles on the ground, the same stones paler on every upright face, cream beads along the edges
+const FALL := {
+	"cave_bare_0": ["cave", "cave_n", Color(.84, 1.12, .78)], "cave_bare_1": ["cave", "cave_n", Color(.78, .98, .68)], "cave_bare_2": ["cave", "cave_n", Color(.94, 1.28, .90)], "cave_bare_3": ["cave", "cave_n", Color(.82, 1.06, .74)],      # the same wall as in the hideout, the cave of Massan and the lake shrine (user: "die Wand haben wir schon als Textur")
+	"cave_plates": ["cobble", "cobble_n"], "cave_crag": ["cobble_pale", "cobble_n"], "cave_crag_dark": ["cobble_pale", "cobble_n"],
+	"cave_bare_4": ["", "", Color(2.5, 1.55, 1.30)], "cave_bare_5": ["", "", Color(2.25, 1.42, 1.16)],
+}
+static func own_area(number: int, area: String) -> String: return "fall" if number >= 174 and number <= 182 else area
+static func _own(area: String) -> Dictionary: return FALL if area == "fall" else HIDEOUT if area == "thieves" else WELL if area == "brunnen" else GROTTO if area in ["klein", "see"] else LABYRINTH if area == "labyrinth" else {}
 static var textures := {}
 # Exits reuse the floor paint. Keep it alive while Godot retires the previous room (370 to 377).
 static var materials := {}
@@ -98,7 +105,7 @@ static func dress(meshes: Array, base: String, area: String) -> void:
 				if area == "brunnen": paint.albedo_color *= Color(1.04, 1.12, .92)
 			elif area == "destel":
 				paint.uv1_scale = Vector3.ONE * .25  # 32 units per old tile
-			elif key in ["th_floor", "nole_floor", "nole_earth", "th_earth"]:
+			elif key in ["th_floor", "nole_floor", "nole_earth", "th_earth"] or area == "fall":
 				# Carry the tread onto rolled rims whose old UVs start over on each side.
 				paint.uv1_triplanar = true
 				paint.uv1_world_triplanar = true
