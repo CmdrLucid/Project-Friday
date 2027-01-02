@@ -5,16 +5,16 @@
 - 0. One-paragraph summary: lines 69-74
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 2124-2137
 - 1. Where we are: lines 2138-2402
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 2403-3052
-- 3. How the user works (important): lines 3053-3068
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 3069-3093
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 3094-3102
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 3103-3108
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 3109-3157
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 3158-3167
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 3168-3169
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 3170-3172
-- NEXT STEPS, newest first: -574 2441, -571 2442, -573 2444, -572 2445, -569 2446, -568 2447, -567 2448, -566 2449, -565 2450, -563 2451
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 2403-3053
+- 3. How the user works (important): lines 3054-3069
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 3070-3094
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 3095-3103
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 3104-3109
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 3110-3158
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 3159-3168
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 3169-3170
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 3171-3173
+- NEXT STEPS, newest first: -574 2442, -571 2443, -573 2445, -572 2446, -569 2447, -568 2448, -567 2449, -566 2450, -565 2451, -563 2452
 - Newest entries:
   - 0a925 line 75: 2027-01-02 (Deck, lead, remake, dev) What ails Nigel is seen over his head, worms make him ill, Restoration...
   - 0a924 line 83: 2027-01-02 (Deck, lead, remake, dev) Gaia effect, whirlwind of the Ice Sword, skull of the Thunder Sword, s...
@@ -2402,6 +2402,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 - 2026-12-31 Inventory, base b290c7e3. Check the Blue Ribbon in the castle court and the Gola relics at normal play size on the next playthrough.
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
 
+- 0a924 / 0a925 (dev 7314d840). He plays room 365 of the labyrinth with the charged Ice Sword (jump, then strike), one fight each with the Thunder and the Gaia Sword (Options > Gaia Effect: Live / Original) and lets the black mushrooms make him ill: are the pictures over the head big enough in the normal camera, is the sound right? Not tested by anybody: Spinner, a change of room while stones fall.
 - 0a922. He builds a house in an own world (Editor, "Build a house") and goes through its door: is the handling as in the classic editor, are the sizes right? Then: a goal / an ending for a world, German texts of the editor.
 - 0a920. He strikes a house and a pine in Massan and a wall in a dungeon: loudness of the clank, sparks, does it disturb in fights near walls? Then a narrow row of firs in the Greenmaze (561, 570): the one-sided clank beside single trees STAYS as in the original (user 2027-01-02: 'wie im original soll es sein'). Knobs in massan.gd: `BLADE` (reach 22), `BOUNCE`, volume of `clang` (training.gd, massan.gd).
 

@@ -3220,3 +3220,11 @@ dungeon.gd. Repeated the test followed by 235, 232 and 239 with zero errors.
 - Time of the first question per wall model 3 to 92 ms, prepared on arrival 6 to 81 ms per room (headless).
 - Clank seen in 592, 189 and in the house 600; not under test: the stab against a wall with a real locked enemy (only forced in a copy), loudness.
 - Reach to the side (`_blade_beside`, dev 7847523e): lanes one cell wide 561 (16, 13 .. 16) and 570 (15 .. 18, 11), both ways: clank at pass 5; open ground in 592 in four directions: none; 12 fights in 203 316 372: none, 263 blows land. The lane was NOT looked at in the running original: rule from the disassembly + the user's memory. The 10 clanks of the original in 316 did not appear in ours, not explained (other places of the fight or the reach of 23 there, 22 here).
+
+## Charged swords, breakable statues, ills (2027-01-02, HANDOFF 0a924 on, dev d172715d + 7314d840)
+- All runs by robot (`~/Project-Friday-Test/lktest/effekte/spiel.sh NAME dun365 FLAGS "robot"`; GUI=1 with pictures). Nothing played by the user.
+- 365: whirlwind from the ground (z 80) ends at the ball, from a jump (z 101) it breaks the statue; with the three skeletons beaten: flag 50.5, platforms 80 -> 48. 385 and 321: the switch appears. 324: whirlwind from a jump on the floor. 310 and 49: one blow.
+- Gaia in 365: 3 or 4 of 4 struck (who blocks is spared); second statue while stones fall not used up; nobody in the room: not used up; Original: robot stands for the 130 passes, then goes on.
+- Bosses: Quake (288) takes all three ways; Ifrit (404) and Gola (112) struck by the blade, the whirlwind always ended at something in the way; the Spinner (410) was NOT tested, he was still in his scene.
+- Ills: red worm of 331 poisoned him after about 940 passes; Restoration lifts poison and confusion, a second one is refused while only the curse is left. The blue worm stands in none of the dungeon files (outdoor rooms not searched): its bite never ran.
+- Not tested: loudness of rumble and whirlwind, own worlds, a change of room while stones or a whirlwind are in the air.
