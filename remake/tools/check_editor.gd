@@ -55,7 +55,7 @@ func go() -> void:
 	change_scene_to_file("res://worlds/world_play.tscn")
 	if not await open(): return fail_all("the editor does not open")
 	var todo := OS.get_environment("CHECK").split(",", false)
-	for k in ["world", "room", "play", "hands", "list", "more", "templates", "monkey", "doors"]:
+	for k in ["world", "room", "play", "hands", "list", "more", "houses", "templates", "monkey", "doors"]:
 		if not todo.is_empty() and not k in todo or todo.is_empty() and k == "doors": continue
 		print("--- " + k)
 		await call("check_" + k)
@@ -72,14 +72,14 @@ func check_world() -> void:
 	var base: String = g.assets_base
 	for k in t:
 		if not t[k] is Array or k in ["afloat", "scatter"]: continue
-		for q in t[k]: if q[1] != e.MOUTH and not q[1].begins_with("ladder/") and not FileAccess.file_exists(base.path_join(q[1])) and not FileAccess.file_exists(base.path_join("game/near").path_join(q[1])): gone.append(q[1])
+		for q in t[k]: if q[1] != e.MOUTH and not q[1].begins_with("ladder/") and not q[1].begins_with("house/") and not q[1].begins_with("house_part/") and not FileAccess.file_exists(base.path_join(q[1])) and not FileAccess.file_exists(base.path_join("game/near").path_join(q[1])): gone.append(q[1])
 	ok(gone.is_empty(), "every card has its model %s" % [gone])
 	# every thing once, with its step back
 	var c := Vector2i(30, 30)
 	var n0 := things()
 	var tried := 0
 	for i in range(3, e.groups.size()):
-		if e.ONE_A_CELL.has(e.groups[i][1]): continue
+		if e.ONE_A_CELL.has(e.groups[i][1]) or e.groups[i][1] == "Build a house": continue
 		for k in t[e.groups[i][1]].size():
 			if t[e.groups[i][1]][k][1] == e.MOUTH: continue      # needs a rock wall
 			e.choose(i, k)
@@ -1296,6 +1296,208 @@ func check_doors() -> void:
 	print("--- %d doors of %d rooms" % [n, mini(b, l.size()) - a])
 
 # ---- presses at random: no fault of the script may come (look into the log), undo leads back to the beginning ----------------------------------------------------------------------
+# ---- houses drawn out to any size (house_kit.gd, house_hand.gd) -----------------------------------------------------------------------------------------------------------------
+func house_at(c: Vector2i) -> Array:
+	put_at(c)
+	return e.drawn.here()
+func draw(kind: String, a: Vector2i, b: Vector2i) -> Array:      # A on two corners
+	card_of("Build a house", kind)
+	put_at(a)
+	e.press("a")
+	put_at(b)
+	e.press("a")
+	return house_at(a)
+func press_at(name: String, c: Vector2i, k := "a") -> void:
+	card_of("Build a house", name)
+	put_at(c)
+	e.press(k)
+func check_houses() -> void:
+	var Kit = load("res://worlds/house_kit.gd")
+	Play.own = World.fresh("Houses", Vector2i(256, 256), false)
+	Play.edit = true
+	paused = false
+	change_scene_to_file("res://worlds/world_play.tscn")
+	if not await open(): return ok(false, "the editor does not open")
+	var w = e.w
+	w.start = Vector2(200 * 16 + 8, 200 * 16 + 8)
+	var wrong := []                          # every kind, many sizes: a mesh that stays over its ground, faces that look outwards
+	for kind in Kit.KINDS:
+		for s in [[4, 4, 1], [4, 9, 2], [5, 5, 1], [7, 6, 3], [13, 5, 1], [20, 20, 3]]:
+			for look in ["plain", "S1.0d", "E1.0r,N1.0w,S2.0d", "N1.0b,N3.0r,S2.0r,W1.0w"]:
+				if look.contains("3.0") and s[0] < 5: continue
+				var f := "house/%s/%dx%dx%d/%s.glb" % [kind, s[0], s[1], s[2], look]
+				var h: Dictionary = Kit.read(f)
+				if Kit.file_of(h) != f and not look.contains(",") or Kit.doors(f).size() != look.count("d"): wrong.append([f, "name"])
+				var n: Node3D = Kit.build(g, f)
+				var m: Mesh = n.get_child(0).mesh
+				var b := m.get_aabb()
+				if b.size.x < s[0] * 16.0 - 1.0 or b.size.x > s[0] * 16.0 + 14.0 or b.size.z < s[1] * 16.0 - 1.0 or b.size.z > s[1] * 16.0 + 14.0 or b.position.y < -3.1 or b.get_center().abs().x > 2.0 or b.end.y > Kit.eave(h) + 75.0: wrong.append([f, b])
+				var vol := 0.0
+				for q in m.get_surface_count():
+					var a := m.surface_get_arrays(q)
+					var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+					var nn: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+					var ii: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+					var back := 0
+					for i in range(0, ii.size(), 3):
+						var c := (v[ii[i + 2]] - v[ii[i]]).cross(v[ii[i + 1]] - v[ii[i]])
+						if c.length() > 0.05 and c.normalized().dot(nn[ii[i]] + nn[ii[i + 1]] + nn[ii[i + 2]]) < -0.3: back += 1
+					if back > ii.size() / 3 / 50 + 2: wrong.append([f, str(m.surface_get_material(q).resource_name), "faces the wrong way", back, ii.size() / 3])
+				n.free()
+	ok(wrong.is_empty(), "three kinds in many sizes %s" % [wrong.slice(0, 6)])
+	# drawn out: every direction, as large as drawn, the smallest size
+	var n0 := things()
+	var q := draw("Town house", Vector2i(30, 30), Vector2i(37, 35))
+	ok(not q.is_empty() and q[0] == "house/town/8x6x1/plain.glb" and e.drawn.cells_of(q) == Rect2i(30, 30, 8, 6), "a town house from corner to corner %s" % [q])
+	q = draw("Log house", Vector2i(60, 40), Vector2i(53, 32))
+	ok(not q.is_empty() and e.drawn.cells_of(q) == Rect2i(53, 32, 8, 9), "drawn the other way %s" % [q])
+	q = draw("Hut of Destel", Vector2i(70, 30), Vector2i(71, 30))
+	ok(not q.is_empty() and e.drawn.cells_of(q) == Rect2i(70, 30, 4, 4), "never smaller than four cells %s" % [q])
+	q = draw("Town house", Vector2i(90, 30), Vector2i(140, 33))
+	ok(not q.is_empty() and e.drawn.cells_of(q).size.x == Kit.MOST, "never larger than %d" % Kit.MOST)
+	ok(things() == n0 + 4, "four houses")
+	card_of("Build a house", "Town house")      # held and let go
+	put_at(Vector2i(30, 60))
+	e.press("a")
+	ok(e.drawn.busy() and things() == n0 + 4, "the first corner sets nothing yet")
+	e.press("r")
+	put_at(Vector2i(36, 66))
+	await wait(3)
+	q = house_at(Vector2i(33, 63))
+	ok(not q.is_empty() and q[0] == "house/town/7x7x2/plain.glb" and not e.drawn.busy(), "A let go at the second corner, two floors with R1 %s" % [q])
+	e.press("l")
+	card_of("Build a house", "Log house")
+	put_at(Vector2i(60, 60))
+	e.press("a")
+	put_at(Vector2i(66, 66))
+	e.press("b")
+	await wait(3)
+	ok(things() == n0 + 5 and not e.drawn.busy(), "B leaves it")
+	draw("Town house", Vector2i(35, 65), Vector2i(41, 70))
+	ok(things() == n0 + 5, "not into another house")
+	e.back(false)
+	e.press("b")
+	card_of("Build a house", "Town house")
+	for i in 12: e.back(false)
+	ok(things() == n0 and w.log_.is_empty(), "all taken back (%d)" % [things() - n0])
+	# ground and trees under it
+	card_of("Trees & plants", "Fir")
+	e.wide = 1.0
+	put_at(Vector2i(33, 33))
+	set_()
+	card_of("Heights", "Step up")
+	put_at(Vector2i(35, 34))
+	set_()
+	var n1 := things()
+	q = draw("Log house", Vector2i(30, 30), Vector2i(36, 36))
+	ok(things() == n1 and absf(w.level(Vector2i(35, 34)) - w.level(Vector2i(30, 30))) < 0.5, "the ground under it is level, no tree in it")
+	e.back(false)
+	ok(w.level(Vector2i(35, 34)) > w.level(Vector2i(30, 30)) + 8.0 and things() == n1 and house_at(Vector2i(31, 31)).is_empty(), "one step back: tree and step stand again")
+	# walls: nobody walks through, the door cell is free
+	q = draw("Town house", Vector2i(100, 100), Vector2i(107, 105))
+	ok(e.land.walk_at(Vector2i(100, 100))[1] and e.land.walk_at(Vector2i(107, 105))[1] and not e.land.walk_at(Vector2i(99, 100))[1] and not e.land.walk_at(Vector2i(108, 105))[1] and not e.land.walk_at(Vector2i(104, 106))[1], "its cells are shut, those round it are free")
+	var has := func(k: String) -> String: return Kit.read(house_at(Vector2i(103, 103))[0]).parts.get(k, "")
+	ok(Kit.read(house_at(Vector2i(103, 103))[0]).parts.is_empty() and e.land.doors_of(q[0], Vector2(q[1], q[2]), 0.0, 1.0).is_empty(), "no door and no window by itself")
+	press_at("Door", Vector2i(104, 106))
+	ok(has.call("S4.0") == "d", "its door is set")
+	press_at("Window", Vector2i(104, 106))
+	ok(has.call("S4.0") == "d", "no window over a door")
+	press_at("Window", Vector2i(108, 100))
+	ok(has.call("E0.0") == "w" and has.call("S4.0") == "d", "a window in the east wall, the others stay")
+	press_at("Window", Vector2i(108, 100))
+	ok(has.call("E0.0") == "", "A again takes it away")
+	press_at("Round window", Vector2i(108, 101))
+	press_at("Destel window", Vector2i(101, 106))
+	ok(has.call("E1.0") == "r" and has.call("S1.0") == "b", "the round one and that of Destel in a town house")
+	press_at("Window", Vector2i(108, 101))
+	ok(has.call("E1.0") == "w", "another window in its place")
+	press_at("Inn sign", Vector2i(106, 106))
+	ok(has.call("S6.0") == "j", "a sign")
+	press_at("Inn sign", Vector2i(106, 106), "x")
+	ok(has.call("S6.0") == "", "X takes it away")
+	press_at("Door", Vector2i(108, 103))
+	ok(has.call("E3.0") == "d" and Kit.doors(house_at(Vector2i(103, 103))[0]).size() == 2, "a second door")
+	press_at("Door", Vector2i(108, 103))
+	ok(e.windows.what == "being" and e.windows._is() == "door" and row_of("Inside"), "A on it: its window")
+	e.windows._change()
+	e.windows.being.room = 593
+	e.windows._changed()
+	shut()
+	ok(w.door_at(Vector2i(108, 103)) != null, "what is behind it is kept")
+	# its window
+	card_of("Build a house", "Town house")
+	put_at(Vector2i(102, 102))
+	e.press("a")
+	ok(e.windows.what == "house", "A on a house: its window")
+	for s in [["Width", 1, "9x6x1"], ["Width", -1, "8x6x1"], ["Depth", 1, "8x7x1"], ["Floors", 1, "8x7x2"], ["Floors", 1, "8x7x2"], ["Floors", 1, "8x7x3"]]:
+		row_of(s[0])
+		if s[2] == "8x7x2" and Kit.read(e.windows.home[0]).h == 2: continue
+		e.windows.move(Vector2(s[1], 0))
+		ok(e.windows.home[0].contains(s[2]) and e.drawn.cells_of(e.windows.home).position == Vector2i(100, 100), "%s %d: %s" % [s[0], s[1], e.windows.home[0]])
+	row_of("Width")
+	e.windows.move(Vector2(1, 0))
+	ok(w.door_at(Vector2i(109, 103)) != null and w.door_at(Vector2i(108, 103)) == null and int(w.door_at(Vector2i(109, 103)).room) == 593, "one wider: what is behind its door went along")
+	row_of("Kind")
+	e.windows.move(Vector2(1, 0))
+	ok(e.windows.home[0].begins_with("house/log/"), "another kind: %s" % e.windows.home[0])
+	ok(Kit.read(e.windows.home[0]).parts.get("S1.0", "") == "b" and Kit.doors(e.windows.home[0]).size() == 2, "its doors and windows stay")
+	row_of("Move elsewhere")
+	e.windows.press("a")
+	ok(e.windows.what == "" and e.drawn.carry != null, "it hangs at the cursor")
+	put_at(Vector2i(130, 130))
+	e.press("a")
+	q = house_at(Vector2i(130, 130))
+	ok(not q.is_empty() and house_at(Vector2i(102, 102)).is_empty() and w.door_at(World.cell_of(q[1] + Kit.doors(q[0])[0][0].x, q[2] + Kit.doors(q[0])[0][0].y)) != null, "set down elsewhere with the room behind its door")
+	e.tool = e.PICKER
+	put_at(Vector2i(130, 130))
+	e.press("a")
+	ok(e.tool == e.PEN and e.card() == "Log house" and e.drawn.floors == 3, "the picker takes kind and floors")
+	e.drawn.floors = 1
+	put_at(Vector2i(130, 130))
+	e.press("x")
+	ok(house_at(Vector2i(130, 130)).is_empty() and w.beings.values().all(func(l): return l.is_empty()), "X takes it away with its doors")
+	for i in 60: e.back(false)
+	ok(things() == n0 and w.log_.is_empty(), "all taken back again")
+	for i in 60: e.back(true)
+	ok(house_at(Vector2i(130, 130)).is_empty() and things() == n1, "all done again")
+	# file, and through two doors of one house
+	q = draw("Town house", Vector2i(120, 100), Vector2i(127, 106))
+	press_at("Door", Vector2i(123, 107))
+	press_at("Door", Vector2i(128, 103))
+	var all := Kit.doors(house_at(Vector2i(122, 102))[0]) as Array
+	for i in 2:
+		var c := World.cell_of(q[1] + all[i][0].x, q[2] + all[i][0].y)
+		press_at("Door", c)
+		ok(e.windows.what == "being", "the window of door %d" % i)
+		e.windows._change()
+		e.windows.being.room = [593, 594][i]
+		e.windows._changed()
+		shut()
+	w.start = Vector2(132 * 16 + 8, 112 * 16 + 8)
+	ok(w.write(), "saved")
+	var r_ = World.read(w.file)
+	ok(r_ != null and r_.things.values().any(func(l): return l.any(func(v): return v[0] == house_at(Vector2i(122, 102))[0])), "its name is in the file")
+	robot = load("res://robot.gd").new()
+	root.set_meta("robot", robot)
+	Play.own = r_
+	Play.edit = false
+	paused = false
+	change_scene_to_file("res://worlds/world_play.tscn")
+	if not await into("world_play"): return ok(false, "the world is played")
+	for i in 2:
+		var out: Vector2 = all[i][1]
+		var c := Vector2(World.cell_of(q[1] + all[i][0].x, q[2] + all[i][0].y)) + Vector2(0.5, 0.5)
+		g.pos = Vector3(c.x * 16.0 + out.x * 40.0, c.y * 16.0 + out.y * 40.0, g.pos.z)
+		await wait(20)
+		await do("door:%.1f,%.1f" % [c.x, c.y])
+		if not await into("room.tscn"): return ok(false, "in through door %d (%s, %s)" % [i, g.pos, g.data.get("houses")])
+		ok(true, "in through door %d" % i)
+		var o: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/room%d.json" % [593, 594][i])).out
+		var mid := Vector2(o.rect[0] + o.rect[2] / 2.0, o.rect[1] + o.rect[3] / 2.0) / 16.0
+		await do("go:%.2f,%.2f;door:%.2f,%.2f" % [mid.x - o.dir[0] * 3.0, mid.y - o.dir[1] * 3.0, mid.x + o.dir[0], mid.y + o.dir[1]])
+		if not await into("world_play"): return ok(false, "out of it again (%s, %s)" % [g.pos, o])
+		ok(Vector2(g.pos.x, g.pos.y).distance_to(c * 16.0) < 70.0, "out of it again before the same door (%.0f, %.0f)" % [g.pos.x, g.pos.y])
+	root.remove_meta("robot")
 func check_monkey() -> void:
 	await monkey()
 	while e.windows.what != "": e.windows.press("b")
@@ -1330,7 +1532,7 @@ func monkey() -> void:
 			"tool": if e.windows.what == "":
 				e.tool = dice.randi() % 5
 				e._in_hand()
-			"group": if e.windows.what == "": e.choose(dice.randi() % e.groups.size(), dice.randi() % 40)
+			"group": if e.windows.what == "": e.choose(group_of("Build a house") if group_of("Build a house") >= 0 and dice.randf() < 0.3 else dice.randi() % e.groups.size(), dice.randi() % 40)
 			"type": if e.windows.typing: for ch in "Ab 1": e.windows.letter(key(ch))
 			"go": if e.windows.what == "": e.go(e.at + Vector2(dice.randf_range(-90, 90), dice.randf_range(-90, 90)))
 			"a", "x":

@@ -48,7 +48,54 @@ func rows() -> Array:                  # [name, value or null, help]
 		"worlds": return files.map(func(f): return [f[1], "%d x %d" % [f[2].x, f[2].y], f[3]]) + [["New world", null, "Small up to a whole island"]]
 		"sure": return ask.rows.map(func(q): return [q[0], null, ""])
 		"being": return _being_rows()
+		"house": return _house_rows()
 	return []
+# A house he drew out (house_hand.gd): every change is one step back; its north corner stays where it is
+const Kit := preload("res://worlds/house_kit.gd")
+var home: Array = []                   # house: the thing
+func open_house(q: Array) -> void:
+	open("house")
+	home = q
+func _house_rows() -> Array:
+	var h := Kit.read(home[0])
+	return [["Kind", Kit.KINDS[h.kind].name, "Log house, hut of Destel or town house", "style"], ["Width", "%d cells" % h.w, "Along its south-west side", "w"], ["Depth", "%d cells" % h.d, "Along its south-east side", "d"], ["Floors", str(h.h), "One to three", "h"],
+		["Move elsewhere", null, "It hangs at the cursor, A sets it down with the rooms behind its doors", "carry"], ["Take away", null, "", "delete"], ["Done", null, "", "done"]]
+func _house_step(d: int) -> void:
+	var h: Dictionary = Kit.read(home[0]).duplicate(true)
+	var k: String = _house_rows()[row][3]
+	var f: String = home[0]
+	match k:
+		"style":
+			h.kind = Kit.KINDS.keys()[posmod(Kit.KINDS.keys().find(h.kind) + d, Kit.KINDS.size())]
+			f = Kit.file_of(Kit.read(Kit.file_of(h)))      # a log house has no window at its corner
+		"w": f = Kit.sized(f, h.w + d, h.d, h.h)
+		"d": f = Kit.sized(f, h.w, h.d + d, h.h)
+		"h": f = Kit.sized(f, h.w, h.d, h.h + d)
+		_: return
+	if f == home[0]: return
+	var r: Rect2i = e.drawn.cells_of(home)
+	var n := Kit.read(f)
+	r.size = Vector2i(n.w, n.d)
+	var no: String = e.drawn.why_not(r, home)
+	if no != "": return e.tell(no)
+	home = e.drawn.change(home, f, e.drawn.middle(r))
+func _press_house(k: String) -> void:
+	match k:
+		"b", "l3": shut()
+		"x": _house_end("delete")
+		"a": _house_end(_house_rows()[row][3])
+func _house_end(k: String) -> void:
+	match k:
+		"carry":
+			shut()
+			e.drawn.take_up(home)
+		"delete":
+			var q := home
+			shut()
+			e.drawn.step(func(): e._take(q))
+			e.tell("Taken away")
+		"done": shut()
+		_: move(Vector2(1, 0))
 func _foe() -> bool: return being.get("is", "") == "foe"
 func _is() -> String: return str(being.get("is", ""))
 # Chests and floor switches (2027-01-02) as in the classic room editor: a chest: Name, Facing, Content, Gold, Appears while; a floor switch: Name, Kind (Stays on / Only while pressed / Toggles), Switch.
@@ -115,7 +162,7 @@ func _being_rows() -> Array:           # [label, value or null, help, kind]; kin
 	out.append([{"foe": "Delete enemy", "chest": "Delete chest", "plate": "Delete floor switch", "crate": "Take away", "ladder": "Take away"}.get(_is(), "Delete figure"), null, "", "delete"])
 	out.append(["Done", null, "", "done"])
 	return out
-func title() -> String: return {"menu": "World editor", "settings": "World settings", "new": "New world", "worlds": "Worlds", "sure": ask.get("text", ""), "being": _being_name(), "rooms": "Rooms", "kinds": "New room: what kind?", "templates": sort}.get(what, "")
+func title() -> String: return {"menu": "World editor", "settings": "World settings", "new": "New world", "worlds": "Worlds", "sure": ask.get("text", ""), "being": _being_name(), "rooms": "Rooms", "kinds": "New room: what kind?", "templates": sort, "house": "House"}.get(what, "")
 func _rooms() -> Array: return ([0] if Array(e.land.houses().get(str(being.get("file", "")), {}).get("rooms", [])).is_empty() else []) + Array(e.land.houses().get(str(being.get("file", "")), {}).get("rooms", [])).map(func(v): return int(v)) + e.w.rooms.map(func(r): return -int(r.id))      # the rooms of the game behind this door (JSON: 613.0, find() would not see 613), then the own rooms (as -id)
 func _room_text(v: int) -> String:
 	if v < 0: return "My room: " + str(e.w.room_of(-v).name)
@@ -212,6 +259,7 @@ func keys() -> Array:
 		"templates": return [["L1 R1", "Q E", "Ten lines"], ["A", "Enter", "Choose"], ["B", "Z", "Back"]]
 		"rooms": return [["A", "Enter", "Edit"], ["X", "X", "Delete"], ["B", "Z", "Back"]] if row < e.w.rooms.size() else [["A", "Enter", "Choose"], ["B", "Z", "Back"]]
 		"settings", "new": return [["D-pad", "Arrows", "Change"], ["A", "Enter", "Choose"], ["B", "Z", "Back"]]
+		"house": return [["<>", "<>", "Change"], ["A", "Enter", "Choose"], ["X", "X", "Take away"], ["B", "Z", "Done"]]
 		"being": return [["Keyboard", "Keys", "Write"], ["Enter", "Enter", "Keep"]] if typing else [["<>", "<>", "Change"], ["A", "Enter", "Edit"], ["X", "X", "Delete"], ["B", "Z", "Done"]]      # wkeys of the classic room editor
 	return [["A", "Enter", "Choose"], ["B", "Z", "Back"]]
 
@@ -285,6 +333,7 @@ func _being_done() -> void:
 func press(k: String) -> void:
 	if what == "map": return _press_map(k)
 	if what == "being": return _press_being(k)
+	if what == "house": return _press_house(k)
 	match k:
 		"b", "l3":
 			if typing: _named()
@@ -493,6 +542,7 @@ func move(d: Vector2) -> void:
 		return
 	if typing: return
 	if d.y != 0: row = posmod(row + int(d.y), rows().size())
+	elif what == "house": _house_step(int(d.x))
 	elif what == "new" and row == 0: new_size = posmod(new_size + int(d.x), World.SIZES.size())
 	elif what == "new" and row == 1: new_land = 1 - new_land
 	elif what == "settings" and row == 1:
@@ -591,15 +641,16 @@ func _paint_map() -> void:
 func paint() -> void:
 	if what == "map": return _paint_map()
 	var f: Control = e.face
-	f.draw_rect(Rect2(0, e.ROW, f.size.x, f.size.y - e.ROW * 2.0), Color(0.04, 0.05, 0.08, 0.55))
+	f.draw_rect(Rect2(0, e.ROW, f.size.x, f.size.y - e.ROW * 2.0), Color(0.04, 0.05, 0.08, 0.55 if what != "house" else 0.0))
 	var l := rows()
 	var seen := mini(l.size(), 11)
 	var top := clampi(row - seen + 2, 0, maxi(0, l.size() - seen))
-	var wd := 620.0
+	var wd := 620.0 if what != "house" else 500.0
 	var r := Rect2((f.size.x - wd) / 2.0, (f.size.y - (118.0 + seen * 44.0)) / 2.0, wd, 118.0 + seen * 44.0)
 	if what == "templates":
 		r.position.x = 24.0
 		_paint_plan()
+	if what == "house": r.position.x = f.size.x - wd - 20.0      # beside the house, which changes at once
 	e.plate(r, e.PANEL, e.CARD, 12)
 	e.text(r.position + Vector2(26, 42), title(), 22, e.GOLD, wd - 50)
 	if what == "being": e.text(r.position + Vector2(44 + e.long_(title(), 22), 42), "Cell %d,%d" % [int(being.x) / 16, int(being.y) / 16], 16, e.DIM)      # as in the classic figure window
@@ -611,7 +662,7 @@ func paint() -> void:
 		e.text(Vector2(r.position.x + 26, y + 29), l[i][0], 18, e.TXT, wd * 0.55)
 		if l[i][1] == null: continue
 		var v: String = l[i][1]
-		var change: bool = what == "new" or what == "settings" and i == 1 or what == "being" and l[i].size() > 3 and (l[i][3] in ["facing", "move", "range", "kind", "content", "gold", "switch", "goal"] and l[i][1] != "-" or l[i][3] == "room" and _rooms().size() > 1) and not (l[i][3] == "move" and _foe())
+		var change: bool = what == "new" or what == "house" or what == "settings" and i == 1 or what == "being" and l[i].size() > 3 and (l[i][3] in ["facing", "move", "range", "kind", "content", "gold", "switch", "goal"] and l[i][1] != "-" or l[i][3] == "room" and _rooms().size() > 1) and not (l[i][3] == "move" and _foe())
 		e.text(Vector2(r.end.x - 48 - e.long_(v, 18), y + 29), v, 18, e.GOLD if i == row else e.DIM)
 		if change:
 			e.text(Vector2(r.end.x - 68 - e.long_(v, 18), y + 29), "<", 18, e.DIM)

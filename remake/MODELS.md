@@ -825,6 +825,9 @@ FINAL = with material, approved by the user.
 - READ ANEW on the drawings 627 / 628: ONE glass cylinder r 29.5 (its middle is hidden by the front post, the glow of the stone shows as orange edges) on a blue bowl with a lens and four golden scroll feet. 628 = the same room: glass rests below and above, front post snapped, bites in two posts, kerb broken; its 'small floating pyramid' is only the front corner of the big roof. The LIGHT SHAPES lantern_627 (two cylinders) and lantern_628 (small roof) still have the old reading.
 - Lantern_Room / Lantern_Room_Broken (origin = middle of the floor, game 408, 408, 16; stairs open downwards, user), Lantern_Whole / _Broken = lamp alone, Sun_Stone; big_things Lighthouse (lit, no fire any more) and Lighthouse_Dark. Empty node Sun_0 = light (godot/lamp.gd kind Sun, size 6 / 20 / 40).
 
+## House kit (`remake/recipes/house_kit.py`, 2027-01-02)
+Doors, windows, signs, posts, ridge wood and materials of the approved town houses, log houses and huts of Destel as parts of one file, for the houses of any size in own worlds (`godot/worlds/house_kit.gd`, LAND.md "Houses of any size"). No new forms; fewer windings on the ropes and fewer points on the round window.
+
 ## Town houses to be seen (`remake/recipes/town_houses.py`, 2026-12-23, OK by the user)
 - 19 models House_Mercator_1..9, House_Ryuma_*, House_Verla_* from the measured tables of the light recipes, 3800 to 14200 triangles, 0.8 to 1.5 MB. Signs: jug = inn (Mercator 3, Ryuma hill), crossed swords = weapons (Mercator 5, Ryuma left), flask = goods (Mercator 6, Verla e); the light tables call two of the signs windows.
 - `townkit.courses` = tiled roof over a union of wings (valleys come out right), `townkit.wall` = wall with recessed openings. North and west windows are ours.

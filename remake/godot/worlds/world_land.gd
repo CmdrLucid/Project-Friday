@@ -10,7 +10,10 @@ var edge_tex: ImageTexture
 const FINE_PAINT := 4                  # points of the ground picture a cell
 var blocks := {}                       # block -> Node3D
 var shut := {}                         # block -> {cell: height nobody gets over, or the top one may stand on}
-var tell := Edit.new()                 # how large a thing is, which cells it takes up
+class Tell extends "res://land_edit.gd":
+	func box_of(f: String) -> AABB: return Kit.box(f) if Kit.is_house(f) else super(f)
+const Kit := preload("res://worlds/house_kit.gd")
+var tell := Tell.new()                 # how large a thing is, which cells it takes up
 
 static func of_world(world: World):
 	var l = load("res://worlds/world_land.gd").new()
@@ -134,6 +137,10 @@ static func houses() -> Dictionary:
 static func turned(v: Vector2, turn: float) -> Vector2:      # a point of a model in its turn, as Basis(UP, turn) lays it on the map (x, y)
 	var a := deg_to_rad(turn)
 	return Vector2(v.x * cos(a) + v.y * sin(a), -v.x * sin(a) + v.y * cos(a))
+static func doors_of(f: String, at: Vector2, turn: float, wide: float) -> Array:      # every way in: a house he drew himself may have several
+	if Kit.is_house(f): return Kit.doors(f).map(func(q): return {"at": at + q[0], "cell": World.cell_of(at.x + q[0].x, at.y + q[0].y), "out": q[1], "up": 0.0, "room": 0, "any": false, "key": q[2]})
+	var dd := door_of(f, at, turn, wide)
+	return [dd] if not dd.is_empty() else []
 static func door_of(f: String, at: Vector2, turn: float, wide: float) -> Dictionary:      # {} = no way in; else the middle of the door, its cell, the way out, how much higher than the foot, the room behind it
 	var h = houses().get(f)
 	if h == null: return {}
@@ -203,8 +210,9 @@ func _shut_of(b: Vector2i) -> void:
 		var top: float = stand(q) + (NOBODY if tall > 24.0 or ["Pine.glb", "Stumps", "Signpost"].any(func(v): return q[0].contains(v)) else tall)
 		for c in tell.cells_under(what): if not out.has(c) or out[c][1] and out[c][0] < top: out[c] = [top, true]
 	for q in w.things.get(b, []):          # the cell of a door stays open, at the height of the door
-		var dd := door_of(q[0], Vector2(q[1], q[2]), q[4], q[5])
-		if not dd.is_empty(): out[dd.cell] = [stand(q) + dd.up, false]
+		for dd in doors_of(q[0], Vector2(q[1], q[2]), q[4], q[5]):
+			if Kit.is_house(q[0]) and not out.has(dd.cell): continue      # the free ground before it stays as the land is
+			out[dd.cell] = [stand(q) + dd.up, false]
 	if not out.is_empty(): shut[b] = out
 # where he can walk: [height, shut, the drawn land carries him]; a large thing may reach into the next block
 func walk_at(c: Vector2i) -> Array:

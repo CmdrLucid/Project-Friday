@@ -3,6 +3,7 @@ extends "res://areas/thieves_out.gd"
 # The editor (world_editor.gd) stands in the same scene: "Test" lets him go, a click of the left stick brings it back.
 const World := preload("res://worlds/world.gd")
 const Land := preload("res://worlds/world_land.gd")
+const Kit := preload("res://worlds/house_kit.gd")
 const ROOM := Land.ROOM
 const WINDOW := 44                     # cells round him
 static var own: World = null         # the one that is open
@@ -184,9 +185,7 @@ func _chest_mark(id: int) -> String: return "world/%s/%d" % [own.file.get_file()
 # ---- houses (2027-01-02): a house of worlds/houses.json has a door; route.gd leads him in (data "houses", room.tscn) and room.gd back out into this world (journey "world_door") ---------------------------
 func _doors_near(at: Vector2) -> void:
 	var l := []
-	for q in own.near(at, NEAR_IN):
-		var dd: Dictionary = Land.door_of(q[0], Vector2(q[1], q[2]), q[4], q[5])
-		if dd.is_empty(): continue
+	for q in own.near(at, NEAR_IN): for dd in Land.doors_of(q[0], Vector2(q[1], q[2]), q[4], q[5]):
 		var set = own.door_at(dd.cell)      # the window of the door: another room, opens only with a switch
 		if set != null:
 			if not cast_.holds(set): continue      # shut now: he stands in the doorway, nothing happens
@@ -242,7 +241,10 @@ func _pack() -> Dictionary:
 			j.world_door = {"file": own.file, "at": [h.cell[0] * 16.0 + 8.0, h.cell[1] * 16.0 + 8.0], "dir": h.dir, "lit": on}
 			break
 	return j
-func _model(base: String, entry: Dictionary) -> Node3D: return Land.Openings.picture() if str(entry.file) == Land.Openings.MOUTH else Crowd.Ladders.picture(entry.file) if Crowd.Ladders.KINDS.has(str(entry.file)) else super(base, entry)
+func _model(base: String, entry: Dictionary) -> Node3D:
+	if Kit.is_house(str(entry.file)): return Kit.build(self, entry.file)
+	if Kit.PARTS.has(str(entry.file)): return Kit.part(self, "town", Kit.PARTS[entry.file])
+	return Land.Openings.picture() if str(entry.file) == Land.Openings.MOUTH else Crowd.Ladders.picture(entry.file) if Crowd.Ladders.KINDS.has(str(entry.file)) else super(base, entry)
 func _message(id: String) -> String: return cast_.own_lines[id] if cast_.own_lines.has(id) else super(id)
 
 func _lies() -> void:                  # falls while testing: no game over, back to the editor, hearts full
