@@ -3213,3 +3213,9 @@ dungeon.gd. Repeated the test followed by 235, 232 and 239 with zero errors.
 - Blinking, logged from `hero.visible`: 15 passes seen, then 4 off / 4 on to the end of the 62.
 - Not explained: the white knight guards 10.4 times per 1000 passes here, 3.9 there, with the same box and dice; there it begins a blow twice as often (27 against 14).
 - Not measured: the gold knight before the change (the scene did not load in the test copy), and after it only with the older rhythm of the test player.
+
+## The sword meets a wall (2027-01-02, HANDOFF 0a920)
+- Original, from the logs of the closed loop (32 fights of 0a917): a stroke broken off by the clank goes from phase $100 straight to 0 after four passes. White knights 316: 10 of 294 strokes; teal 203 (walls are void) 0 of 295, gold 372 0 of 284, orcs 7 0 of 282. Ours in the same rooms: no clank, blows land.
+- Robot command `walls` (robot.gd): for every free cell at the edge of the map, does the sword clank towards the edge: `WALLS room {side: [clanks, edges]} silent N .. W ..`. About 80 rooms: silent are doors, and platforms whose drawn wall stands farther than 20 units behind (mines, labyrinth, Kazalt).
+- Time of the first question per wall model 3 to 92 ms, prepared on arrival 6 to 81 ms per room (headless).
+- Clank seen in 592, 189 and in the house 600; not under test: the stab against a wall with a real locked enemy (only forced in a copy), loudness.

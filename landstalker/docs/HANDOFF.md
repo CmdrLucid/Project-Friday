@@ -5,16 +5,16 @@
 - 0. One-paragraph summary: lines 69-74
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 2082-2095
 - 1. Where we are: lines 2096-2360
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 2361-3006
-- 3. How the user works (important): lines 3007-3022
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 3023-3047
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 3048-3056
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 3057-3062
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 3063-3111
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 3112-3121
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 3122-3123
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 3124-3126
-- NEXT STEPS, newest first: -571 2396, -573 2398, -572 2399, -569 2400, -568 2401, -567 2402, -566 2403, -565 2404, -563 2405, -562 2406
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 2361-3008
+- 3. How the user works (important): lines 3009-3024
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 3025-3049
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 3050-3058
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 3059-3064
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 3065-3113
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 3114-3123
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 3124-3125
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 3126-3128
+- NEXT STEPS, newest first: -571 2398, -573 2400, -572 2401, -569 2402, -568 2403, -567 2404, -566 2405, -565 2406, -563 2407, -562 2408
 - Newest entries:
   - 0a921 line 75: 2027-01-02 (Deck, lead, remake, dev) Waterfall shrine 174 .. 182 in the colours and stones of the original;...
   - 0a920 line 83: 2027-01-02 (Deck, lead, remake, dev) The sword stops at walls with the clank of the original (scripted runs...
@@ -2359,6 +2359,8 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 - 2026-12-31 Greenmaze, base 4e6e5371. Next play check is the lift between the pillars in 564. Walk close or press the action button from the adjacent tile.
 - 2026-12-31 Inventory, base b290c7e3. Check the Blue Ribbon in the castle court and the Gola relics at normal play size on the next playthrough.
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
+
+- 0a920. He strikes a house and a pine in Massan and a wall in a dungeon: loudness of the clank, sparks, does it disturb in fights near walls? Knobs in massan.gd: `BLADE` (reach 22), `BOUNCE`, volume of `clang` (training.gd, massan.gd).
 
 - 0a917. He fights knights (teal 203, white 316, gold 372) and orcs: do they feel as in the original now, is the faster clip Hit all right? Too hard: `REELS` in training.gd. Small question left: the white knight guards more often than there (DEBUGGING, last section).
 
