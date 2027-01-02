@@ -16,7 +16,7 @@
 - 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 3045-3047
 - NEXT STEPS, newest first: -571 2317, -573 2319, -572 2320, -569 2321, -568 2322, -567 2323, -566 2324, -565 2325, -563 2326, -562 2327
 - Newest entries:
-  - 0a911 line 107: 2027-01-02 (Deck, lead, REMAKE, on dev): OWN WORLDS: WAYS IN WITHOUT A HOUSE (cave mouth cut into the rock,...
+  - 0a912 line 107: 2027-01-02 (Deck, lead, REMAKE, on dev): OWN WORLDS: WAYS IN WITHOUT A HOUSE (cave mouth cut into the rock,...
   - 0a911 line 75: 2027-01-02 (Deck, lead, classic game, dev) BRAZILIAN PORTUGUESE = pull request #38 of sousaakira merged
   - 0a910 line 113: 2027-01-02 (Deck, lead, REMAKE, on dev): BUG TEST OF THE EDITORS, then DUNGEON ROOMS WITH ENEMIES, DOORS FR...
   - 0a909 line 120: 2027-01-02 (Deck, lead, remake, dev) Thieves' hideout 184 .. 226 compared with the original
@@ -58,7 +58,7 @@
 - All 0a entries (number line): 0a813 810, 0a814 808, 0a815 806, 0a816 804, 0a817 802, 0a818 800, 0a819 722, 0a820 798, 0a821 796, 0a822 794, 0a823 792, 0a824 790, 0a825 788, 0a826 786, 0a827 784, 0a828 782, 0a829 780, 0a830 778, 0a831 776, 0a832 774, 0a833 772, 0a834 770, 0a835 768, 0a836 766, 0a837 765, 0a838 763, 0a839 761, 0a840 755, 0a841 751, 0a842 745
 - All 0a entries (number line): 0a843 737, 0a844 732, 0a845 730, 0a846 724, 0a847 583, 0a848 578, 0a849 561, 0a850 556, 0a851 548, 0a852 542, 0a853 535, 0a854 526, 0a855 511, 0a856 507, 0a857 502, 0a858 498, 0a859 492, 0a860 486, 0a861 480, 0a862 472, 0a863 467, 0a864 454, 0a865 450, 0a866 441, 0a867 434, 0a868 428, 0a869 417, 0a870 409, 0a871 401, 0a872 391
 - All 0a entries (number line): 0a873 386, 0a874 372, 0a875 357, 0a876 351, 0a877 341, 0a878 336, 0a879 322, 0a880 312, 0a881 299, 0a882 289, 0a883 283, 0a884 272, 0a885 263, 0a886 253, 0a887 250, 0a888 247, 0a889 222, 0a890 219, 0a891 216, 0a892 213, 0a893 210, 0a894 207, 0a895 204, 0a896 197, 0a897 182, 0a898 174, 0a899 163, 0a899 168, 0a900 158, 0a901 153
-- All 0a entries (number line): 0a902 144, 0a903 139, 0a904 100, 0a905 92, 0a906 81, 0a907 133, 0a908 128, 0a909 120, 0a910 113, 0a911 75, 0a911 107
+- All 0a entries (number line): 0a902 144, 0a903 139, 0a904 100, 0a905 92, 0a906 81, 0a907 133, 0a908 128, 0a909 120, 0a910 113, 0a911 75, 0a912 107
 
 <!-- /TOC -->
 
@@ -104,7 +104,7 @@ Done so far: timing model fixed (was ~40 frames ahead of the real core), ref-vs-
 - Compared local original pictures and Godot renders. Tested switch states in 18, 22 and 27.
   Walking, collision, flags and the fall routes are unchanged. No full playthrough.
 
-## 0a911. 2027-01-02 (Deck, lead, REMAKE, on dev): OWN WORLDS: WAYS IN WITHOUT A HOUSE (cave mouth cut into the rock, rock, great tree, hatch), CAVES AND ALL DUNGEONS AS WALLS (276 rooms, floor plans); scripted runs + pictures, NOT played by the user
+## 0a912. 2027-01-02 (Deck, lead, REMAKE, on dev): OWN WORLDS: WAYS IN WITHOUT A HOUSE (cave mouth cut into the rock, rock, great tree, hatch), CAVES AND ALL DUNGEONS AS WALLS (276 rooms, floor plans); scripted runs + pictures, NOT played by the user
 - User after 0a910: "1 und 2". What, how, checks: `remake/LAND.md` "Own worlds", the bullet before "NOT there yet". Checks: check_editor.gd all parts 0 faults (walks in and out of cave mouth, tree, hatch).
 - Shared code touched: `openings.gd` only (split into functions, island compared before / after). Another session was changing dungeon.gd, cavern.gd, holes.gd, terrain_paint.gd meanwhile; own_dungeon.gd extends dungeon.gd, so run check_editor.gd after changes there.
 - Seen on the way, old, not fixed: thin light lines and a blue sliver on the floor of the opening in 425 (edge of the own floor of the way in).
@@ -2293,7 +2293,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 
 - 0a904. Check the descent through the stacked shafts during normal play.
 
-- 0a910. User plays the editor of own worlds: figures with text, enemies, chests, floor switches, houses, own rooms and dungeon rooms (menu, Rooms) with doors from room to room; entrances (cave mouth, tree, hatch) and caves (0a911); then a start of worlds without the editor, ladders / crates inside, or free shapes (stage 2).
+- 0a910. User plays the editor of own worlds: figures with text, enemies, chests, floor switches, houses, own rooms and dungeon rooms (menu, Rooms) with doors from room to room; entrances (cave mouth, tree, hatch) and caves (0a912); then a start of worlds without the editor, ladders / crates inside, or free shapes (stage 2).
 - 0a906. With the user: where the staff is found, which button takes it out and puts it away. His look at the new way onto the shoulder (film `lktest/stab2/Stab_am_Guertel.mp4`).
 - 0a902. The six corrected figures are in git (folder `Heart of Diamond`); he has not said anything on the film `Korrekturen_2027-01-02.mp4` itself.
 - 0a896. Check the return to the entrance after Prospero during normal play.

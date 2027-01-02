@@ -30,7 +30,7 @@ Details/evidence for every item below: [DEBUGGING.md](DEBUGGING.md) (chronologic
 
 - 0a909. Thieves' hideout compared with the original room by room, maps, colours and holes corrected (pictures + robot, not played).
 
-- 2027-01-02 (0a911, remake; scripted runs + pictures, NOT played): own worlds have ways in without a house (cave mouths cut into the rock, great tree, hatch) and 276 rooms as walls for own rooms (caves, all dungeons, houses), with floor plans. `remake/LAND.md` "Own worlds".
+- 2027-01-02 (0a912, remake; scripted runs + pictures, NOT played): own worlds have ways in without a house (cave mouths cut into the rock, great tree, hatch) and 276 rooms as walls for own rooms (caves, all dungeons, houses), with floor plans. `remake/LAND.md` "Own worlds".
 
 - 2027-01-02 (0a910, remake; scripted runs + pictures, NOT played): both editors tested through their buttons (`remake/tools/check_editor.gd`, 21 faults fixed), then own **dungeon rooms** with enemies, grates and chests after the fight, doors from room to room, floor switches inside; 136 rooms of the game to choose as walls. `remake/LAND.md` "Own worlds". Next: his play test.
 
