@@ -8,7 +8,16 @@ const Pieces := preload("res://worlds/pieces.gd")
 const WorldPlay := preload("res://worlds/world_play.gd")
 const World := WorldPlay.World
 const LEADS := 7000                    # the doors lead to the made-up room LEADS + k: route.gd finds the door, _leave here knows where it goes
-const ROOMS := [0, 1, 2, 4, 5, 6, 7, 8, 10, 11, 12, 13, 17, 19, 21, 22, 24, 25]      # of the swamp shrine, without pits and without what only lives from its puzzle
+const SORTS := [
+	["Swamp shrine", [0, 1, 2, 4, 5, 6, 7, 8, 10, 12, 13, 17, 19, 21, 22, 24, 25]],
+	["Caves: the thieves' hideout", [186, 188, 189, 190, 191, 192, 193, 194, 195, 198, 203, 205, 206, 210, 212, 213, 214, 217, 219, 220, 221, 224]],
+	["Caves: under the well", [270, 274, 278, 283, 284, 285, 286, 287, 288]],
+	["Caves: the mines", [228, 229, 234, 236, 240, 241, 242, 245, 246, 247, 250, 252, 254, 255, 256, 258, 266, 267]],
+	["Caves: tunnels and others", [807, 155, 156, 161, 162, 171, 172, 737, 739]],
+	["Castle dungeon and crypt", [37, 45, 48, 72, 79, 82, 64, 84, 90, 91, 92, 108, 646, 648, 650, 651, 653]],
+	["The tower", [755, 756, 758, 760, 761, 762, 765, 766, 771, 774, 778, 780, 784]],
+	["Lake shrine", [294, 298, 300, 301, 302, 303, 304, 306, 307, 308, 311, 314, 317, 318, 319, 323, 326, 328, 331, 334, 335, 336, 339, 341, 342, 344, 345, 347, 348, 352, 354]],
+	["Labyrinth and palace", [355, 364, 368, 372, 377, 378, 381, 386, 394, 395, 396, 397, 410, 411, 415, 416, 422, 115, 119, 127, 129, 170]]]      # what "New room" offers, by area: every door can be reached from every other, no pits, no lava, nothing that only lives from its puzzle; the same floor only once (chosen by script 2027-01-02, seen in pictures)
 var own := {}
 var room := {}
 var spec := {}                         # what the room editor asks: inner
@@ -26,7 +35,7 @@ var goes_to := -3                      # the own room he goes into, -1 = out
 static func title_of(d: Dictionary) -> String:      # size and on which sides its doors are, as the facings of the editor call them
 	var at := []
 	for e in d.exits: if not {"N": "NE", "E": "SE", "S": "SW", "W": "NW"}[e.side] in at: at.append({"N": "NE", "E": "SE", "S": "SW", "W": "NW"}[e.side])
-	return "Dungeon, %d x %d, %s %s" % [int(d.box[2]), int(d.box[3]), "door" if d.exits.size() == 1 else "%d doors" % d.exits.size(), " ".join(at)]
+	return "%d x %d, %s %s" % [int(d.box[2]), int(d.box[3]), "door" if d.exits.size() == 1 else "%d doors" % d.exits.size(), " ".join(at)]
 func _start_room() -> int:
 	name = "Dungeon"
 	var j: Dictionary = get_tree().root.get_meta("journey") if get_tree().root.has_meta("journey") else {}
@@ -40,7 +49,7 @@ func _read_room() -> void:
 	for k in ["things", "hide", "held", "unlock", "as_made"]: data[k] = []
 	data.talk = {}
 	data.fall = -1
-	game_title = title_of(data)
+	for q in SORTS: if number in q[1]: game_title = q[0]
 	spec = {"inner": box.duplicate()}
 	all_doors = data.exits.duplicate()
 	for k in all_doors.size():
@@ -54,6 +63,44 @@ func _spawn_foes(base: String) -> void:
 func _ready() -> void:
 	super()
 	if own.get("edit", false): open_editor.call_deferred()
+# The light of its area, and what hangs on its walls there (the scripts in areas/ do it for the game; their puzzles, lifts and bosses stay out)
+const LIGHT := {"brunnen": [Color(0.66, 0.80, 0.98), 0.50, Color(0.86, 0.94, 1.0), 0.95, Color(0.004, 0.008, 0.014)], "see": [Color(0.60, 0.70, 0.82), 0.46, Color(0.90, 0.95, 1.0), 0.95, null], "ost": [Color(0.86, 0.92, 0.70), 0.50, Color(1.0, 0.95, 0.80), 0.95, Color(0.010, 0.014, 0.006)],
+	"palace": [Color(0.92, 0.80, 0.62), 0.62, Color(1.0, 0.90, 0.70), 1.0, Color(0.006, 0.005, 0.004)], "kazalt": [Color(0.88, 0.86, 0.70), 0.75, null, 0.0, null], "kerker": [Color(0.78, 0.76, 0.72), 0.36, Color(1.0, 0.95, 0.86), 0.80, null], "mir": [Color(0.66, 0.76, 0.96), 0.44, Color(0.82, 0.90, 1.0), 0.75, Color(0.004, 0.006, 0.014)],
+	"green": [Color(0.60, 0.70, 0.82), 0.46, Color(0.90, 0.95, 1.0), 0.95, null]}      # as _build_environment there: light from all sides, how strong, the sun, how strong, the dark round the room
+func _build_environment() -> void:
+	super()
+	var area := str(data.get("area", ""))
+	if data.get("green", false): area = "green"
+	if not LIGHT.has(area) or area in ["brunnen", "see"] and cave != null: return
+	var l: Array = LIGHT[area]
+	for n in get_children():
+		if n is WorldEnvironment:
+			n.environment.ambient_light_color = l[0]
+			n.environment.ambient_light_energy = l[1]
+			if l[4] != null:
+				n.environment.background_color = l[4]
+				n.environment.fog_light_color = l[4]
+		elif n is DirectionalLight3D and l[2] != null:
+			n.light_color = l[2]
+			n.light_energy = l[3]
+func _build_training() -> Array:
+	for b in data.get("bowls", []): _hang("kerker_things/Bowl_Fire.glb", _at(b[0], b[1], b[2]), 0.0, "")
+	var items := super()
+	for h in data.get("hung", []):         # the castle: [file, wall, x, y, z, turn, size]
+		var n := _hang(h[0], _at(h[2], h[3], h[4]), float(h[5]), str(h[1]))
+		if n != null: n.scale = Vector3(h[6][0], h[6][1], h[6][2]) if h[6] is Array else Vector3.ONE * h[6]
+	for c in data.get("candles", []): _hang("thieves_things/Wall_Candle.glb", _at(c[2] * 16.0, c[1] * 16.0, c[3]) if c[0] == "N" else _at(c[1] * 16.0, c[2] * 16.0, c[3]), 0.0 if c[0] == "N" else 90.0, str(c[4]))
+	for d in data.get("decor", []):        # the tower: [what, side, line, along, z]
+		if d[0] == "torch": _hang("mir_things/Torch.glb", _at(d[3], d[2] * 16.0, d[4]) if d[1] == "N" else _at(d[2] * 16.0, d[3], d[4]), 0.0 if d[1] == "N" else 90.0, str(d[1]))
+	return items
+func _hang(f: String, at: Vector3, turn_: float, wall: String) -> Node3D:
+	var n := _model(assets_base, {"file": f})
+	if n == null: return null
+	world.add_child(n)
+	n.position = at
+	n.rotation_degrees.y = turn_
+	if walls.has(wall): walls[wall].parts.append_array(_meshes(n))      # goes with its wall
+	return n
 func _story_talk(_room: int) -> bool: return false
 func _setup_story(_base: String, _room: int) -> void: pass
 func _marks_the_way() -> bool: return false      # Friday gives no hints of the game here

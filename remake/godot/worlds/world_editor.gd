@@ -7,8 +7,10 @@ const World := preload("res://worlds/world.gd")
 const Pad := preload("res://pad.gd")
 const Look := preload("res://look.gd")
 const TOOLS := ["Pen", "Rectangle", "Fill", "Eraser", "Picker"]
+const WITH_DOOR := ["Houses", "Large buildings", "Entrances"]
+const MOUTH := "opening/Cave_Mouth.glb"      # world_openings.gd: cut into the rock
 enum {PEN, RECT, FILL, ERASER, PICKER}
-const GROUPS := [["Terrain", "Heights"], ["Terrain", "Grounds"], ["Terrain", "Ways"], ["Things", "Trees & plants"], ["Things", "Flowers"], ["Things", "Rocks"], ["Things", "Houses"], ["Things", "Large buildings"], ["Things", "Walls & gates"], ["Things", "Bridges & piers"], ["Things", "Objects"], ["Things", "Chests"], ["Beings", "Figures"], ["Beings", "Enemies"], ["Logic", "Triggers"]]      # groups and the names of figures, enemies, tools, windows as in the classic room editor (user 2027-01-02)
+const GROUPS := [["Terrain", "Heights"], ["Terrain", "Grounds"], ["Terrain", "Ways"], ["Things", "Trees & plants"], ["Things", "Flowers"], ["Things", "Rocks"], ["Things", "Houses"], ["Things", "Large buildings"], ["Things", "Entrances"], ["Things", "Walls & gates"], ["Things", "Bridges & piers"], ["Things", "Objects"], ["Things", "Chests"], ["Beings", "Figures"], ["Beings", "Enemies"], ["Logic", "Triggers"]]      # groups and the names of figures, enemies, tools, windows as in the classic room editor (user 2027-01-02)
 const HEIGHTS := ["Level", "Step up", "Step down", "Hill", "Dip", "Smooth", "Flatten", "Make steps", "Water"]
 const HELP := {"Level": "Lays the chosen height (L1 / R1)", "Step up": "One step higher", "Step down": "One step lower", "Hill": "Soft hill, hold to let it grow", "Dip": "Soft hollow, hold to let it sink", "Smooth": "Takes the edges off",
 	"Flatten": "Draws all towards the chosen height", "Make steps": "Soft land becomes steps to jump on", "Water": "Open sea", "Grass": "On water: new land at the chosen height", "Path": "On water: new land at the chosen height", "Sand": "On water: new land at the chosen height",
@@ -133,13 +135,17 @@ func terrain() -> bool: return groups[group][0] == "Terrain"      # heights, gro
 const ONE_A_CELL := {"Figures": "person", "Enemies": "foe", "Chests": "chest", "Triggers": "plate"}      # set one at a time, one a cell, each with its window (world.gd beings); the group of each
 func beings() -> bool: return ONE_A_CELL.has(groups[group][1])
 func choose(to_group: int, to_card: int) -> void:
+	var was_group := group
 	group = posmod(to_group, groups.size())
 	var was: int = pick.get(group, -1)
 	pick[group] = clampi(to_card, 0, cards().size() - 1)
 	corner = null
 	held = null
 	large = 1.0                            # the size of a thing the Picker took does not stay for the next card (2027-01-02: houses came 1.2 times as large after a fir)
-	if was != pick[group] or int(turn) % 45 != 0: turn = fposmod(snappedf(turn, 90.0 if beings() else 45.0), 360.0)
+	if not terrain() and things.get("usual", {}).has(file()):
+		large = things.usual[file()][0]
+		if was != pick[group] or group != was_group: turn = things.usual[file()][1]
+	elif was != pick[group] or int(turn) % 45 != 0: turn = fposmod(snappedf(turn, 90.0 if beings() else 45.0), 360.0)
 	_in_hand()
 	_take_pictures()
 	_show_mark()
@@ -201,14 +207,26 @@ func _place(where: Dictionary) -> void:
 			if not w.near(Vector2(c) * 16.0 + Vector2(8, 8), 15.0).is_empty(): continue
 			w.put(f, c.x * 16.0 + 8.0 + dice.randf_range(-2, 2), c.y * 16.0 + 8.0 + dice.randf_range(-2, 2), 0.0, dice.randf_range(0, 360), dice.randf_range(0.88, 1.22))
 		return
-	if done_cells.has(cell) or not done_cells.is_empty() and groups[group][1] in ["Houses", "Large buildings"]: return      # a house: one a press, a row of houses is never meant
+	if done_cells.has(cell) or not done_cells.is_empty() and groups[group][1] in WITH_DOOR: return      # a house: one a press, a row of houses is never meant
 	done_cells[cell] = true
 	if not w.inside(cell): return tell("The world ends here")
+	if f == MOUTH: return _set_mouth()
 	var p := spot()
 	if w.near(p, 0.6).any(func(q): return q[0] == f and (not high_up(f) or absf(q[3] - height_of(f)) < 1.0)): return tell("It stands here already")
 	if high_up(f): return w.put(f, p.x, p.y, height_of(f), turn, large, true)
 	if w.wet(cell) and not ["Reeds", "Stumps", "Dead_", "Boulder", "Bollard"].any(func(v): return f.contains(v)): return tell("Not into the water")
 	w.put(f, p.x, p.y, 0.0, turn, large)
+	if f.contains("Hatch"):                # no grass grows through it
+		var bare := {}
+		for c in w.box(cell - Vector2i.ONE, cell + Vector2i.ONE): if w.ground(c) == 0 and not w.wet(c) and absf(w.level(c) - w.level(cell)) < 1.0: bare[c] = 1.0
+		w.paint(bare, 1, step)
+func _set_mouth() -> void:
+	var m: Dictionary = land.Openings.place(w, cell, turn)
+	if m.is_empty(): return tell("It needs a rock wall, three steps high")
+	if w.within({m.cell: 1.0}).any(func(q): return q[0] == MOUTH): return tell("It stands here already")
+	if land.mouths.values().reduce(func(a, l): return a + l.size(), 0) >= land.Openings.MOST: return tell("No more than %d cave mouths in one world" % land.Openings.MOST)
+	w.put(MOUTH, m.cell.x * 16.0 + 8.0, m.cell.y * 16.0 + 8.0, m.z, m.turn, 1.0, true)
+	tell("A before it: where it leads")
 func _set_being() -> void:             # one a press, in the middle of the cell, not in the water, not where nobody can stand
 	if not done_cells.is_empty(): return
 	done_cells[cell] = true
@@ -262,9 +280,10 @@ func _door_here(make := false) -> Dictionary:      # A on the door of a house (t
 	if q != null: return q
 	for t in w.near(at, 260.0):
 		var dd: Dictionary = land.door_of(t[0], Vector2(t[1], t[2]), t[4], t[5])
-		if dd.is_empty() or dd.cell != cell: continue
+		if dd.is_empty() or dd.cell != cell and not (t[0] == MOUTH and dd.cell + Vector2i(dd.out) == cell): continue      # a cave mouth: also from the cell before the rock
+		if w.door_at(dd.cell) != null: return w.door_at(dd.cell)
 		if not make: return {"is": "door"}
-		return {"is": "door", "file": t[0], "x": cell.x * 16.0 + 8.0, "y": cell.y * 16.0 + 8.0, "room": dd.room, "switch": -1}      # kept with the first change in its window (world_windows.gd _change), only looking is no step
+		return {"is": "door", "file": t[0], "x": dd.cell.x * 16.0 + 8.0, "y": dd.cell.y * 16.0 + 8.0, "room": dd.room, "switch": -1}      # kept with the first change in its window (world_windows.gd _change), only looking is no step
 	return {}
 func _open_being(q: Dictionary) -> void:      # as A on a figure in the classic room editor: its window
 	if mode != "": _finish()
@@ -275,11 +294,22 @@ func _dress(m: Node3D, q: Array) -> void:
 	if q[1].ends_with("/Chest.glb"):       # a chest is box and lid (chest.gd)
 		var lid: Node3D = g._model(g.assets_base, {"file": q[1].get_base_dir().path_join("Chest_Lid.glb")})
 		if lid != null: m.add_child(lid)
-func hand_turn() -> float: return turn      # of the thing at the cursor; the room editor turns what hangs on a wall with the wall
+func hand_turn() -> float:            # of the thing at the cursor; the room editor turns what hangs on a wall with the wall
+	if ghost_of != MOUTH: return turn
+	var m: Dictionary = land.Openings.place(w, cell, turn)
+	return m.turn if not m.is_empty() else turn
 func high_up(f: String) -> bool: return things.deck.has(f) or f in things.afloat      # stands at the chosen height, whatever is below
 func height_of(f: String) -> float: return maxf(0.0, step * World.CELL) - float(things.deck.get(f, 0)) + (1.5 if f.contains("Log_") else 0.0)      # 1.5: as the log bridges of the island lie
+func ghost_high(p: Vector2) -> float:
+	if ghost_of == MOUTH:
+		var m: Dictionary = land.Openings.place(w, cell, turn)
+		return m.z if not m.is_empty() else maxf(0.0, w.level(cell))
+	return height_of(ghost_of) if high_up(ghost_of) else maxf(0.0, land.under(p.x, p.y))
 func spot() -> Vector2:                # bridges and steps: their edges on the lines of the cells, everything else in the middle of one
 	var f := file()
+	if f == MOUTH:
+		var m: Dictionary = land.Openings.place(w, cell, turn)
+		return Vector2(m.cell if not m.is_empty() else cell) * 16.0 + Vector2(8, 8)
 	var dd: Dictionary = land.door_of(f, Vector2(cell) * 16.0 + Vector2(8, 8), turn, large)
 	if not dd.is_empty():                  # a house that can be entered: moved so far that its door lies in the middle of a cell, as on the island
 		return Vector2(cell) * 16.0 + Vector2(8, 8) + Vector2(dd.cell) * 16.0 + Vector2(8, 8) - dd.at
@@ -320,7 +350,7 @@ func press_set(what: String) -> void:
 	if beings() and tool in [RECT, FILL]: tool = PEN
 	if what == "set" and tool in [RECT, FILL] and not terrain() and not file() in things.scatter: tool = PEN      # a single thing: no corners (2027-01-02)
 	if beings() and held == null and what == "set" and tool == PEN and w.being_at(cell) != null and w.being_at(cell).is != "door": return _open_being(w.being_at(cell))
-	if groups[group][1] in ["Houses", "Large buildings"] and what == "set" and tool == PEN and not _door_here().is_empty(): return _open_being(_door_here(true))
+	if groups[group][1] in WITH_DOOR and what == "set" and tool == PEN and not _door_here().is_empty(): return _open_being(_door_here(true))
 	if tool == ERASER: what = "erase"
 	if what == "erase": held = null
 	if tool == RECT:
@@ -341,6 +371,8 @@ func press_set(what: String) -> void:
 func _finish() -> void:
 	mode = ""
 	corner = null
+	for q in land.lost_mouths() if group == 0 and land.has_method("lost_mouths") else []: _take(q)      # the rock round a cave mouth is gone: the mouth too, in the same step
+	land.refresh()
 	if w.end(): Look.sound(get_tree(), "select")
 	if g.has_method("settle_crowd"): g.settle_crowd()
 	_show_mark()
@@ -424,7 +456,8 @@ func press(k: String) -> void:
 			step = clampi(step + (1 if k == "r" else -1), 0, World.TOP)
 			Look.sound(get_tree(), "move")
 		"l2", "r2":
-			if not terrain() and not file() in things.scatter: turn = fposmod(snappedf(turn, 90.0 if beings() else 45.0) + (1.0 if k == "l2" else -1.0) * (90.0 if beings() else 45.0), 360.0)      # figures: the four facings of the game
+			if not terrain() and int(things.get("usual", {}).get(file(), [1.0, 0])[1]) % 90 != 0: turn = fposmod(turn + (90.0 if k == "l2" else -90.0), 360.0)      # the great tree: its door looks askew in the model
+			elif not terrain() and not file() in things.scatter: turn = fposmod(snappedf(turn, 90.0 if beings() else 45.0) + (1.0 if k == "l2" else -1.0) * (90.0 if beings() else 45.0), 360.0)      # figures: the four facings of the game
 			else: wide = clampf(wide + (1.0 if wide < 12 else 4.0 if wide < 40 else 10.0) * (1.0 if k == "r2" else -1.0), 1.0, 80.0)
 			_in_hand()
 			_show_mark()
@@ -490,7 +523,7 @@ func _process(dt: float) -> void:
 	if ghost != null:
 		ghost.visible = windows.what == ""
 		var p := spot()
-		ghost.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(hand_turn())).scaled(Vector3.ONE * large), g._at(p.x, p.y, (height_of(ghost_of) if high_up(ghost_of) else maxf(0.0, land.under(p.x, p.y))) + 2.0 + 1.2 * sin(t * 5.0)))
+		ghost.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(hand_turn())).scaled(Vector3.ONE * large), g._at(p.x, p.y, ghost_high(p) + 2.0 + 1.2 * sin(t * 5.0)))
 	face.queue_redraw()
 	_follow_plan()
 func _hands(dt: float) -> void:
@@ -620,12 +653,12 @@ func _show_mark() -> void:
 				var p := Vector2(c) * 16.0 + Vector2(1, 1)
 				var h := w.level(c) + 1.0
 				_quad(s, [g._at(p.x, p.y, h), g._at(p.x + 14, p.y, h), g._at(p.x + 14, p.y + 14, h), g._at(p.x, p.y + 14, h)], Color(0.95, 0.12, 0.10, 0.36))
-	if groups[group][1] in ["Houses", "Large buildings"]:      # the doors (houses.json): an orange frame, that of the house in hand too
+	if groups[group][1] in WITH_DOOR:      # the doors (houses.json): an orange frame, that of the house in hand too
 		var doors := []
 		for q in w.near(at, 420.0):
 			var dd: Dictionary = land.door_of(q[0], Vector2(q[1], q[2]), q[4], q[5])
-			if not dd.is_empty(): doors.append(dd.cell)
-		if ghost != null and tool == PEN:
+			if not dd.is_empty(): doors.append(dd.cell + (Vector2i(dd.out) if q[0] == MOUTH else Vector2i.ZERO))      # of a cave mouth the cell before the rock
+		if ghost != null and tool == PEN and ghost_of != MOUTH:
 			var dd: Dictionary = land.door_of(ghost_of, spot(), turn, large)
 			if not dd.is_empty(): doors.append(dd.cell)
 		for c in doors:
@@ -752,7 +785,7 @@ func _paint() -> void:
 		text(Vector2(r.position.x + 90, y - 6), q[1], 17)
 		var kk: String = q[3] if by_keys else q[2]
 		key(Vector2(r.end.x - 16 - maxf(24.0, long_(kk, 14) + 14.0), y - 12), kk)
-	text(Vector2(r.position.x + 16, r.end.y - 14), {"Chests": "A on a chest: its window (content, gold, when it is there)", "Triggers": "A on a floor switch: its window (which switch, how it works)"}.get(groups[group][1], "A on a figure or enemy: its window") if beings() else HELP.get(card(), "Hold A: sown wherever the brush goes" if sown() else "Stands at the chosen height (L1 / R1)" if not terrain() and high_up(file()) else ("The orange cell is its door, A on it: its window" if not land.door_of(file(), Vector2.ZERO, 0.0, 1.0).is_empty() else "This one cannot be entered yet") if groups[group][1] in ["Houses", "Large buildings"] else ""), 13, DIM, WIDTH - 28)
+	text(Vector2(r.position.x + 16, r.end.y - 14), {"Chests": "A on a chest: its window (content, gold, when it is there)", "Triggers": "A on a floor switch: its window (which switch, how it works)"}.get(groups[group][1], "A on a figure or enemy: its window") if beings() else HELP.get(card(), "Hold A: sown wherever the brush goes" if sown() else "Stands at the chosen height (L1 / R1)" if not terrain() and high_up(file()) else ("Set before a rock wall, then A: where it leads" if file() == MOUTH else "The orange cell is its door, A on it: its window" if not land.door_of(file(), Vector2.ZERO, 0.0, 1.0).is_empty() else "This one cannot be entered yet") if groups[group][1] in WITH_DOOR else ""), 13, DIM, WIDTH - 28)
 	# below: the buttons
 	plate(Rect2(0, size.y - ROW, size.x, ROW), BACK, Color(0, 0, 0, 0), 0)
 	var b := [["A", "Enter", "Set" if tool != RECT else "First corner" if corner == null else "Second corner"], ["X", "X", "Erase"], ["Y", "Tab", "Tool, hold: wheel"], ["B", "Z", "Undo, hold: redo"], ["Select", "C", "Cards"], ["R3", "M", "Map"], ["L3", "Esc", "Menu"]]

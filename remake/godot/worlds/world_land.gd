@@ -75,6 +75,8 @@ func build(place: Node) -> void:
 	edge_tex = hand.steps
 	tell.g = place
 	tell.l = self
+	tell.boxes.merge(FEET, true)
+	openings = Openings.new(self)
 
 var wait_ground := false               # the graphics chip does not have the newest pictures yet
 func refresh() -> void:                # after a change: w.new_ground, w.new_blocks
@@ -84,6 +86,7 @@ func refresh() -> void:                # after a change: w.new_ground, w.new_blo
 		wait_ground = true
 		w.new_ground = Rect2i()
 	for b in w.new_blocks: fill(b)
+	if not w.new_blocks.is_empty() and not mouths.is_empty() or mouths_new: lay_mouths()
 	w.new_blocks = {}
 func send() -> void:                   # whole pictures: some milliseconds for a small world, 60 for a whole island; so not more often than needed (world_editor.gd)
 	if not wait_ground: return
@@ -118,8 +121,15 @@ func _form(f: String) -> Array:
 static var list_ = null
 # ---- houses that can be entered (2027-01-02): worlds/houses.json, made by remake/tools/world_houses.py from the rooms of the island -------------------------------------------------------------
 static var houses_ = null
+# Ways in that are no house (2027-01-02): no room of the game behind them, they lead into an own room (the window of the door says which); "any" = one steps onto it, from every side
+const Openings := preload("res://worlds/world_openings.gd")
+const ENTRANCES := {Openings.MOUTH: {"door": [0, 0], "out": [0, 1], "up": 0, "rooms": []}, "greenmaze_things/Maze_Mouth.glb": {"door": [0, 0], "out": [0, 1], "up": 0, "rooms": []},
+	"game/near/trees/Warp_Open.glb": {"door": [18.4, 18.4], "out": [0.7071, 0.7071], "up": 0, "rooms": []}, "kerker_things/Hatch_Open.glb": {"door": [0, 0], "out": [1, 0], "up": 0, "rooms": [], "any": true}}
+const FEET := {"game/near/trees/Warp_Open.glb": AABB(Vector3(-22, 0, -22), Vector3(44, 150, 44)), "kerker_things/Hatch_Open.glb": AABB(Vector3(-14, 0, -14), Vector3(28, 30, 28))}      # what stands in the way: the trunk, not the crown; of the hatch only its own cell
 static func houses() -> Dictionary:
-	if houses_ == null: houses_ = JSON.parse_string(FileAccess.get_file_as_string("res://worlds/houses.json")).houses
+	if houses_ == null:
+		houses_ = JSON.parse_string(FileAccess.get_file_as_string("res://worlds/houses.json")).houses
+		houses_.merge(ENTRANCES)
 	return houses_
 static func turned(v: Vector2, turn: float) -> Vector2:      # a point of a model in its turn, as Basis(UP, turn) lays it on the map (x, y)
 	var a := deg_to_rad(turn)
@@ -128,7 +138,7 @@ static func door_of(f: String, at: Vector2, turn: float, wide: float) -> Diction
 	var h = houses().get(f)
 	if h == null: return {}
 	var p := at + turned(Vector2(h.door[0], h.door[1]) * wide, turn)
-	return {"at": p, "cell": World.cell_of(p.x, p.y), "out": turned(Vector2(h.out[0], h.out[1]), turn).round(), "up": float(h.up) * wide, "room": int(h.rooms[0])}
+	return {"at": p, "cell": World.cell_of(p.x, p.y), "out": turned(Vector2(h.out[0], h.out[1]), turn).round(), "up": float(h.up) * wide, "room": int(h.rooms[0]) if not h.rooms.is_empty() else 0, "any": h.get("any", false)}      # room 0 = none of the game
 static func list() -> Dictionary:      # worlds/things.json
 	if list_ == null: list_ = JSON.parse_string(FileAccess.get_file_as_string("res://worlds/things.json"))
 	return list_
@@ -136,11 +146,28 @@ func stand(q: Array) -> float: return q[3] if q.size() > 6 else maxf(under(q[1],
 func under(x: float, y: float) -> float:
 	var c := World.cell_of(x, y)
 	return w.level(c) if w.flag(c) & World.LEVEL else lies(x - off.x, y - off.y) + off.z
+var mouths := {}                       # block -> its cave mouths
+var mouths_new := false
+func lay_mouths() -> void:
+	mouths_new = false
+	var l := []
+	for b in mouths: l += mouths[b]
+	openings.lay(l)
+func lost_mouths() -> Array:           # whose rock is gone (world_editor.gd takes them out in the same step)
+	var l := []
+	for b in mouths: l += mouths[b].filter(func(q): return not Openings.stands(w, q))
+	return l
 func fill(b: Vector2i) -> void:
 	if blocks.has(b) and is_instance_valid(blocks[b]): blocks[b].queue_free()
 	blocks.erase(b)
 	_shut_of(b)
 	var l: Array = w.things.get(b, [])
+	var m_ := l.filter(func(q): return q[0] == Openings.MOUTH)
+	if mouths.has(b) or not m_.is_empty(): mouths_new = true
+	mouths.erase(b)
+	if not m_.is_empty():
+		mouths[b] = m_
+		l = l.filter(func(q): return q[0] != Openings.MOUTH)
 	if l.is_empty(): return
 	var node := Node3D.new()
 	root.add_child(node)
@@ -154,7 +181,9 @@ func fill(b: Vector2i) -> void:
 			var m := _group(form, by[f])
 			root.remove_child(m)
 			node.add_child(m)
-func fill_all() -> void: for b in w.things: fill(b)
+func fill_all() -> void:
+	for b in w.things: fill(b)
+	lay_mouths()
 
 const NOBODY := 1000.0
 func _shut_of(b: Vector2i) -> void:
@@ -167,7 +196,7 @@ func _shut_of(b: Vector2i) -> void:
 			for c in tell.cells_under(what):
 				if c != World.cell_of(q[1], q[2]) or tell.over(what, Vector2(c) * 16.0 + Vector2(8, 8)): out[c] = [stand(q) + float(deck) * q[5], false]
 			continue
-		if not tell.solid(q[0]): continue
+		if q[0] == Openings.MOUTH or not tell.solid(q[0]): continue
 		var box: AABB = tell.box_of(q[0])
 		var tall := box.end.y * float(q[5])
 		if q[0] in preload("res://hand.gd").TOPS: tall = preload("res://hand.gd").TOPS[q[0]] * float(q[5])

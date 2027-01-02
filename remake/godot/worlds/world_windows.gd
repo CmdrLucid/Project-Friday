@@ -40,8 +40,9 @@ func rows() -> Array:                  # [name, value or null, help]
 	match what:
 		"menu": return [["Go on building", null, ""], ["Test here", null, "Saves the world, Nigel stands at the cursor. A click of the left stick leads back here"], ["Save", null, "The states before the last ten saves are kept too"], ["Start point here", null, "Where Nigel begins in this world"],
 			["World settings", null, "Name and music"], ["Rooms", null, "Own rooms, for the doors of the houses"], ["Worlds", null, "Another world, a new one, copy or delete"], ["Leave the editor", null, "To the file select"]]
-		"rooms": return w.rooms.map(func(r): return [str(r.name), "from " + (_room_name(int(r.from)) if str(r.get("kind", "")) != "dungeon" else "a dungeon"), "A edits it, X deletes it. A door leads into it: A on the door of a house, Inside"]) + [["New room", null, "The walls, floor and light of a room of the game, a house or a dungeon; what is in it is yours"]]
-		"templates": return _templates().map(func(q): return [q[1], "room %d" % q[0], "Walls, floor and light come from this room of the game" + (". Enemies can stand here" if q[2] == "dungeon" else "")])
+		"rooms": return w.rooms.map(func(r): return [str(r.name), "from " + (_room_name(int(r.from)) if str(r.get("kind", "")) != "dungeon" else "a dungeon or cave"), "A edits it, X deletes it. A door leads into it: A on the door of a house, Inside"]) + [["New room", null, "The walls, floor and light of a room of the game, a house or a dungeon; what is in it is yours"]]
+		"kinds": return _sorts().map(func(s): return [s, "%d rooms" % _templates().filter(func(q): return q[3] == s).size(), "Figures, chests, shelves: a house" if s == HOUSES else "Enemies can stand here"])
+		"templates": return _shown_ones().map(func(q): return [q[1], "room %d" % q[0], "Walls, floor and light come from this room of the game"])
 		"settings": return [["Name", w.name + ("_" if typing else ""), "A, then write on a keyboard (Steam button + X shows one), Enter ends"], ["Music", _song(), "Heard while this world is played"], ["Size", "%d x %d cells" % [w.size.x, w.size.y], "Chosen when a world is made"], ["Things", str(w.things.values().reduce(func(a, b): return a + b.size(), 0)), "So many things stand here"], ["People, enemies", "%d, %d" % [w.count_beings().x, w.count_beings().y], "So many stand in this world"]]
 		"new": return [["Size", "%s  (%d x %d)" % [World.SIZES.keys()[new_size], World.SIZES.values()[new_size].x, World.SIZES.values()[new_size].y], "In cells. The island of the game has 1402 x 972"], ["Begin with", ["Open sea", "Meadow"][new_land], "Open sea has a small piece of meadow in the middle"], ["Make this world", null, ""]]
 		"worlds": return files.map(func(f): return [f[1], "%d x %d" % [f[2].x, f[2].y], f[3]]) + [["New world", null, "Small up to a whole island"]]
@@ -92,7 +93,7 @@ func _being_rows() -> Array:           # [label, value or null, help, kind]; kin
 	if _is() == "door":                    # the door of a house: which room is behind it, when it opens
 		var rooms: Array = _rooms()
 		var v := _inside()
-		return [["Inside", ("My room: " + str(e.w.room_of(-v).name)) if v < 0 else _room_name(v), "The room behind this door: of the game, or one of yours (menu, Rooms)." + (" < > chooses." if rooms.size() > 1 else ""), "room"],
+		return [["Inside", _room_text(v), "The room behind this door: of the game, or one of yours." + (" < > chooses." if rooms.size() > 1 else ""), "room"], ["New room behind it", null, "Choose its walls, then furnish it. This door leads into it", "make"],
 			["Opens while", _sw_text(), "Always, or only while a switch is on / off. A: its name", "switch"], ["Done", null, "", "done"]]
 	if _is() == "plate":
 		out = [out[0], ["Kind", KINDS.get(str(being.get("kind", "stays")), "Stays on"), {"stays": "Once somebody stands on it, its switch stays on.", "while": "Its switch is on only as long as somebody stands on it.", "toggle": "Each step onto it turns its switch on or off."}.get(str(being.get("kind", "stays")), ""), "kind"],
@@ -112,8 +113,11 @@ func _being_rows() -> Array:           # [label, value or null, help, kind]; kin
 	out.append([{"foe": "Delete enemy", "chest": "Delete chest", "plate": "Delete floor switch"}.get(_is(), "Delete figure"), null, "", "delete"])
 	out.append(["Done", null, "", "done"])
 	return out
-func title() -> String: return {"menu": "World editor", "settings": "World settings", "new": "New world", "worlds": "Worlds", "sure": ask.get("text", ""), "being": _being_name(), "rooms": "Rooms", "templates": "New room: which walls?"}.get(what, "")
-func _rooms() -> Array: return Array(e.land.houses().get(str(being.get("file", "")), {}).get("rooms", [])).map(func(v): return int(v)) + e.w.rooms.map(func(r): return -int(r.id))      # the rooms of the game behind this door (JSON: 613.0, find() would not see 613), then the own rooms (as -id)
+func title() -> String: return {"menu": "World editor", "settings": "World settings", "new": "New world", "worlds": "Worlds", "sure": ask.get("text", ""), "being": _being_name(), "rooms": "Rooms", "kinds": "New room: what kind?", "templates": sort}.get(what, "")
+func _rooms() -> Array: return ([0] if Array(e.land.houses().get(str(being.get("file", "")), {}).get("rooms", [])).is_empty() else []) + Array(e.land.houses().get(str(being.get("file", "")), {}).get("rooms", [])).map(func(v): return int(v)) + e.w.rooms.map(func(r): return -int(r.id))      # the rooms of the game behind this door (JSON: 613.0, find() would not see 613), then the own rooms (as -id)
+func _room_text(v: int) -> String:
+	if v < 0: return "My room: " + str(e.w.room_of(-v).name)
+	return _room_name(v) if v > 0 else "Nowhere yet"
 func _inside() -> int: return -int(being.own) if being.has("own") and e.w.room_of(int(being.own)) != null else int(being.get("room", 0))
 static var templates_: Array = []
 static func _templates() -> Array:     # the rooms of the game with a door to the outside: [number, title], by title
@@ -121,16 +125,75 @@ static func _templates() -> Array:     # the rooms of the game with a door to th
 		for f in DirAccess.get_files_at("res://rooms"):
 			if not (f.begins_with("room") and f.ends_with(".json")): continue
 			var d = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/" + f))
-			if d is Dictionary and (d.has("out") or not d.get("ways", []).is_empty()) and d.has("inner"): templates_.append([int(f.trim_prefix("room").trim_suffix(".json")), str(d.get("title", f)), ""])
+			if d is Dictionary and (d.has("out") or not d.get("ways", []).is_empty()) and d.has("inner"): templates_.append([int(f.trim_prefix("room").trim_suffix(".json")), str(d.get("title", f)), "", HOUSES])
 		templates_.sort_custom(func(a, b): return a[1] < b[1] if a[1] != b[1] else a[0] < b[0])
 		var Dungeon = load("res://worlds/own_dungeon.gd")
-		var l := []
-		for n in Dungeon.ROOMS:
-			var d = JSON.parse_string(FileAccess.get_file_as_string(preload("res://where.gd").assets().path_join("rooms/dun%d.json" % n)))
-			if d is Dictionary: l.append([n, Dungeon.title_of(d), "dungeon", int(d.box[2]) * int(d.box[3])])
-		l.sort_custom(func(a, b): return a[3] < b[3] if a[3] != b[3] else a[0] < b[0])
-		templates_ = l + templates_        # the dungeons first, from small to large
+		var all := []
+		for s in Dungeon.SORTS:            # the dungeons and caves first, by area, in it from small to large
+			var l := []
+			for n in s[1]:
+				var d = JSON.parse_string(FileAccess.get_file_as_string(preload("res://where.gd").assets().path_join("rooms/dun%d.json" % n)))
+				if d is Dictionary: l.append([n, Dungeon.title_of(d), "dungeon", s[0], int(d.box[2]) * int(d.box[3])])
+			l.sort_custom(func(a, b): return a[4] < b[4] if a[4] != b[4] else a[0] < b[0])
+			all += l
+		templates_ = all + templates_
 	return templates_
+const HOUSES := "Houses and castle"
+var make_for := {}                     # the door a new room is made for
+var sort := HOUSES                     # templates: which of them are shown
+static func _sorts() -> Array:
+	var l := []
+	for q in _templates(): if not q[3] in l: l.append(q[3])
+	return l
+func _shown_ones() -> Array: return _templates().filter(func(q): return q[3] == sort)
+static var plans := {}                 # kind + number -> the floor plan
+static func plan_of(n: int, kind: String) -> ImageTexture:      # its floor from above, higher = lighter, furniture dark, doors orange
+	var key := "%s%d" % [kind, n]
+	if plans.has(key): return plans[key]
+	plans[key] = null
+	var base: String = preload("res://where.gd").assets()
+	var d = JSON.parse_string(FileAccess.get_file_as_string(base.path_join("rooms/%s%d%s.json" % ["dun" if kind == "dungeon" else "room", n, "" if kind == "dungeon" else "_cells"])))
+	if not d is Dictionary or d.get("cells", []).is_empty(): return null
+	var doors := {}
+	if kind == "dungeon": for e in d.exits: for c in e.cells: doors[Vector2i(int(c[0]), int(c[1]))] = true
+	else:
+		var s: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/room%d.json" % n))
+		for w in ([s.out] if s.has("out") else []) + s.get("ways", []):
+			if not w.has("rect"): continue
+			var to := Vector2(w.dir[0], w.dir[1])
+			var mid := Vector2(w.rect[0] + w.rect[2] / 2.0, w.rect[1] + w.rect[3] / 2.0)
+			for far in 5: doors[Vector2i(((mid - to * 16.0 * far) / 16.0).floor())] = far
+	var r := Rect2i(Vector2i(int(d.cells[0][0]), int(d.cells[0][1])), Vector2i.ONE)
+	var top := 1.0
+	for c in d.cells:
+		r = r.merge(Rect2i(Vector2i(int(c[0]), int(c[1])), Vector2i.ONE))
+		if int(c[2]) < 30: top = maxf(top, float(c[2]))
+	var img := Image.create_empty(r.size.x, r.size.y, false, Image.FORMAT_RGBA8)
+	var here := {}
+	for c in d.cells:
+		here[Vector2i(int(c[0]), int(c[1]))] = true
+		var v := 0.50 + 0.45 * clampf(float(c[2]) / top, 0.0, 1.0)
+		img.set_pixel(int(c[0]) - r.position.x, int(c[1]) - r.position.y, Color(v, v * 0.94, v * 0.80) if int(c[3]) == 0 else Color(0.33, 0.25, 0.20))
+	for c in doors:
+		if not here.has(c): continue
+		if doors[c] is int and range(doors[c]).any(func(k): return doors.keys().any(func(o): return doors[o] is int and doors[o] == k and here.has(o) and absi(o.x - c.x) + absi(o.y - c.y) == doors[c] - k)): continue      # of a house only the first cell with floor before the door
+		img.set_pixelv(c - r.position, Color(1.0, 0.55, 0.15))
+	img.resize(r.size.x * 12, r.size.y * 12, Image.INTERPOLATE_NEAREST)      # sharp cells
+	plans[key] = ImageTexture.create_from_image(img)
+	return plans[key]
+func _paint_plan() -> void:            # beside the list: the plan of the chosen room, turned as it is seen
+	var f: Control = e.face
+	var q: Array = _shown_ones()[row]
+	var t: ImageTexture = plan_of(q[0], q[2])
+	var r := Rect2(664.0, e.ROW + 60.0, f.size.x - 688.0, f.size.y - e.ROW * 2.0 - 120.0)
+	e.plate(r, e.PANEL, e.CARD, 12)
+	if t == null: return
+	var s := Vector2(t.get_size()) / 12.0
+	var k := minf(minf((r.size.x - 60.0) / (s.x + s.y) / 0.70711, (r.size.y - 90.0) / (s.x + s.y) / 0.35355), 26.0)
+	f.draw_set_transform_matrix(Transform2D(Vector2(0.70711, 0.35355) * k, Vector2(-0.70711, 0.35355) * k, r.get_center()) * Transform2D(0.0, -s / 2.0))
+	f.draw_texture_rect(t, Rect2(Vector2.ZERO, s), false)
+	f.draw_set_transform_matrix(Transform2D.IDENTITY)
+	e.text(Vector2(r.position.x + 20, r.end.y - 18), "Orange = doors, lighter = higher", 14, e.DIM)
 static func _room_name(n: int) -> String:
 	var d = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/room%d.json" % n))
 	return str(d.get("title", "Room %d" % n)) if d is Dictionary else "Room %d" % n
@@ -224,7 +287,14 @@ func press(k: String) -> void:
 		"b", "l3":
 			if typing: _named()
 			if what in ["settings", "worlds", "rooms"]: open("menu")
-			elif what == "templates": open("rooms")
+			elif what == "templates":
+				open("kinds")
+				row = maxi(0, _sorts().find(sort))
+			elif what == "kinds" and not make_for.is_empty():
+				open("being")
+				being = make_for
+				make_for = {}
+			elif what == "kinds": open("rooms")
 			elif what == "new": open("worlds")
 			elif what == "sure": open(ask.back)
 			else: shut()
@@ -287,9 +357,12 @@ func _take() -> void:
 				7: _first(_leave)
 		"rooms":
 			if row < e.w.rooms.size(): return e.g.edit_room(int(e.w.rooms[row].id), e.at)
+			open("kinds")
+		"kinds":
+			sort = _sorts()[row]
 			open("templates")
 		"templates":                           # a new room: the walls of this room of the game, its furniture to begin with (each piece knows where it came from: own_room.gd frees the floor under what is moved away)
-			var q: Array = _templates()[row]
+			var q: Array = _shown_ones()[row]
 			var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/room%d.json" % q[0])) if q[2] != "dungeon" else {}
 			var pieces := []
 			for i in d.get("pieces", []).size():
@@ -302,6 +375,12 @@ func _take() -> void:
 			e.w.next_room += 1
 			e.w.rooms.append(r)
 			e.w.saved = false
+			if not make_for.is_empty():        # from the window of a door: it leads there
+				being = make_for
+				make_for = {}
+				_change()
+				being.own = int(r.id)
+				_changed()
 			e.g.edit_room(int(r.id), e.at)
 		"settings":
 			if row == 0:
@@ -342,6 +421,9 @@ func _press_being(k: String) -> void:
 					if int(being.get("switch", -1)) < 0: return move(Vector2(1, 0))
 					line = -2
 					typing = true
+				"make":
+					make_for = being
+					open("kinds")
 				"carry":
 					var q := being
 					_being_done()
@@ -513,6 +595,9 @@ func paint() -> void:
 	var top := clampi(row - seen + 2, 0, maxi(0, l.size() - seen))
 	var wd := 620.0
 	var r := Rect2((f.size.x - wd) / 2.0, (f.size.y - (118.0 + seen * 44.0)) / 2.0, wd, 118.0 + seen * 44.0)
+	if what == "templates":
+		r.position.x = 24.0
+		_paint_plan()
 	e.plate(r, e.PANEL, e.CARD, 12)
 	e.text(r.position + Vector2(26, 42), title(), 22, e.GOLD, wd - 50)
 	if what == "being": e.text(r.position + Vector2(44 + e.long_(title(), 22), 42), "Cell %d,%d" % [int(being.x) / 16, int(being.y) / 16], 16, e.DIM)      # as in the classic figure window

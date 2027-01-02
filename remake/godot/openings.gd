@@ -67,23 +67,32 @@ func _init(l) -> void:
 		var r: Array = l.info.rooms[k]
 		for o in list[k]: holes.append([Vector3(o[0] + r[0], o[2] + r[2], o[1] + r[1]), int(o[3]) / 90 % 4, float(o[4]), float(o[5])])
 	if holes.is_empty(): return
+	_materials()
+	_tell_holes()
+	for h in holes: _way_in(h, way)
+
+const MOST := 40                         # as in CUT_IN
+var way: ShaderMaterial = null
+func _tell_holes() -> void:
+	var at := PackedVector4Array()
+	var by := PackedVector2Array()
+	for h in holes.slice(0, MOST):
+		at.append(Vector4(h[0].x, h[0].y, h[0].z, h[1]))
+		by.append(Vector2(h[2], h[3]))
+	at.resize(MOST)
+	by.resize(MOST)
+	cut_ground.set_shader_parameter("hole_at", at)
+	cut_ground.set_shader_parameter("hole_by", by)
+	cut_ground.set_shader_parameter("hole_n", mini(holes.size(), MOST))
+func _materials() -> void:               # the ground that is cut, the rock of the ways in
+	var l = land
 	var code: String = l.ground.shader.code
 	cut_ground = l.ground.duplicate()
 	cut_ground.shader = Shader.new()
 	cut_ground.shader.code = code.replace("void vertex() {", CUT_IN + "void vertex() {").replace("void fragment() {", "void fragment() {\n\tif (cut(p)) { discard; }")
-	var at := PackedVector4Array()
-	var by := PackedVector2Array()
-	for h in holes:
-		at.append(Vector4(h[0].x, h[0].y, h[0].z, h[1]))
-		by.append(Vector2(h[2], h[3]))
-	at.resize(40)
-	by.resize(40)
-	cut_ground.set_shader_parameter("hole_at", at)
-	cut_ground.set_shader_parameter("hole_by", by)
-	cut_ground.set_shader_parameter("hole_n", holes.size())
 	l.mats.append(cut_ground)
 	l.air.append(cut_ground)
-	var way: ShaderMaterial = l.ground.duplicate()
+	way = l.ground.duplicate()
 	way.shader = Shader.new()
 	var from := code.find("vec3 a = abs(n);")
 	var till := code.find("col = mix(col, stone, bare);", from)
@@ -91,7 +100,6 @@ func _init(l) -> void:
 	var stone := code.substr(from, till + 28 - from) + "\n\trn = rn * 2.0 - 1.0;\n\tvec3 t = normalize(cross(vec3(0.0, 1.0, 0.0), n) + vec3(0.0001));\n\tn = normalize(n + (t * rn.x + cross(n, t) * rn.y) * 0.9);"
 	way.shader.code = WAY_IN.replace("HEAD", code.substr(head, code.find("varying float tread;") - head)).replace("ROCK", stone)
 	l.mats.append(way)
-	for h in holes: _way_in(h, way)
 
 func in_the_way(x: float, y: float, z: float) -> bool:      # a plant in the opening or right before it
 	for h in holes:
@@ -114,7 +122,7 @@ func _face(h: Array, right: Vector3, u: float, v: float) -> float:      # how de
 		d += 0.5
 	return 0.0
 
-func _way_in(h: Array, mat: Material) -> void:      # lip, walls and floor: every line begins where the rock really is at that height
+func _way_in(h: Array, mat: Material) -> MeshInstance3D:      # lip, walls and floor: every line begins where the rock really is at that height
 	var into: Vector3 = INTO[h[1]]
 	var right := Vector3(-into.z, 0, into.x)
 	var w: float = h[2]
@@ -171,3 +179,4 @@ func _way_in(h: Array, mat: Material) -> void:      # lip, walls and floor: ever
 	m.material_override = mat
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	land.root.add_child(m)
+	return m

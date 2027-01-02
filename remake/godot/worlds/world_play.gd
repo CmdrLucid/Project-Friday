@@ -70,6 +70,10 @@ func _exits() -> void:                 # no ways to other rooms (data.exits is e
 	for h in data.houses:
 		var d := Vector2(h.dir[0], h.dir[1])
 		var c := Vector2(h.cell[0] * 16.0 + 8.0 - pos.x, h.cell[1] * 16.0 + 8.0 - pos.y)
+		if h.any and grounded and absf(pos.z - h.z) < 8.0 and maxf(absf(c.x), absf(c.y)) < 9.0:      # a hatch: from every side
+			to_room = int(h.room)
+			_leave("res://room.tscn", Vector2.ZERO)
+			return
 		if absf(c.dot(d)) > 10.0 or absf(c.dot(Vector2(absf(d.y), absf(d.x)))) > 10.0 or absf(pos.z - h.z) > 8.0 or Vector2(sin(facing), cos(facing)).dot(-d) < 0.7: continue
 		to_room = int(h.room)
 		_leave("res://room.tscn", -d)
@@ -166,7 +170,8 @@ func _doors_near(at: Vector2) -> void:
 			if not cast_.holds(set): continue      # shut now: he stands in the doorway, nothing happens
 			dd.room = int(set.get("room", dd.room))
 			if set.has("own") and own.room_of(int(set.own)) != null: dd.own = int(set.own)
-		l.append({"own": dd.get("own", -1), "room": own.door_room(dd.own) if dd.has("own") else dd.room, "cell": [dd.cell.x, dd.cell.y], "dir": [dd.out.x, dd.out.y], "z": scape.stand(q) + dd.up if scape != null else dd.up})
+		if int(dd.room) == 0 and not dd.has("own"): continue      # an entrance that leads nowhere yet
+		l.append({"any": dd.any, "own": dd.get("own", -1), "room": own.door_room(dd.own) if dd.has("own") else dd.room, "cell": [dd.cell.x, dd.cell.y], "dir": [dd.out.x, dd.out.y], "z": scape.stand(q) + dd.up if scape != null else dd.up})
 	data.houses = l
 var own_going := -1                    # the own room behind the door he goes through
 func _leave(scene: String, dir: Vector2) -> void:
@@ -203,6 +208,7 @@ func _pack() -> Dictionary:
 			j.world_door = {"file": own.file, "at": [h.cell[0] * 16.0 + 8.0, h.cell[1] * 16.0 + 8.0], "dir": h.dir, "lit": on}
 			break
 	return j
+func _model(base: String, entry: Dictionary) -> Node3D: return Land.Openings.picture() if str(entry.file) == Land.Openings.MOUTH else super(base, entry)
 func _message(id: String) -> String: return cast_.own_lines[id] if cast_.own_lines.has(id) else super(id)
 
 func _lies() -> void:                  # falls while testing: no game over, back to the editor, hearts full

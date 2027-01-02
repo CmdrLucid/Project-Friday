@@ -72,7 +72,7 @@ func check_world() -> void:
 	var base: String = g.assets_base
 	for k in t:
 		if not t[k] is Array or k in ["afloat", "scatter"]: continue
-		for q in t[k]: if not FileAccess.file_exists(base.path_join(q[1])) and not FileAccess.file_exists(base.path_join("game/near").path_join(q[1])): gone.append(q[1])
+		for q in t[k]: if q[1] != e.MOUTH and not FileAccess.file_exists(base.path_join(q[1])) and not FileAccess.file_exists(base.path_join("game/near").path_join(q[1])): gone.append(q[1])
 	ok(gone.is_empty(), "every card has its model %s" % [gone])
 	# every thing once, with its step back
 	var c := Vector2i(30, 30)
@@ -81,6 +81,7 @@ func check_world() -> void:
 	for i in range(3, e.groups.size()):
 		if e.ONE_A_CELL.has(e.groups[i][1]): continue
 		for k in t[e.groups[i][1]].size():
+			if t[e.groups[i][1]][k][1] == e.MOUTH: continue      # needs a rock wall
 			e.choose(i, k)
 			e.wide = 1.0
 			e._in_hand()
@@ -198,7 +199,7 @@ func check_world() -> void:
 	shut()
 	ok(e.w.log_.size() == steps, "only looking at the window of a door is no step to take back")
 	e.press("a")
-	e.windows.row = 1
+	row_of("Opens while")
 	e.windows.move(Vector2(1, 0))
 	e.windows.move(Vector2(1, 0))
 	shut()
@@ -209,6 +210,58 @@ func check_world() -> void:
 	ok(e.w.being_at(door) == null, "the house gone, its door gone too")
 	e.back(false)
 	ok(e.w.being_at(door) != null, "taken back: both there again")
+	# ways in without a house: a cave mouth is cut into a rock wall
+	n0 = things()
+	card_of("Entrances", "Cave mouth")
+	put_at(Vector2i(200, 200))
+	set_()
+	ok(things() == n0, "no cave mouth on flat land")
+	card_of("Heights", "Level")
+	e.step = 5
+	e.tool = e.RECT
+	put_at(Vector2i(195, 190))
+	e.press("a")
+	put_at(Vector2i(205, 199))
+	e.press("a")
+	e.tool = e.PEN
+	card_of("Entrances", "Cave mouth")
+	put_at(Vector2i(200, 200))
+	set_()
+	ok(things() == n0 + 1 and e.land.openings.holes.size() == 1 and not e.land.walk_at(Vector2i(200, 199))[1] and e.land.walk_at(Vector2i(200, 199))[0] == 16.0 and e.land.walk_at(Vector2i(199, 199))[0] == 80.0, "before a rock wall: a mouth, one can go in")
+	e.press("a")
+	ok(e.windows.title() == "Door" and e.windows.rows()[0][1] == "Nowhere yet", "A before it: where it leads (%s)" % [e.windows.rows()[0][1]])
+	shut()
+	e.press("a")
+	row_of("New room behind it")
+	e.press("a")
+	ok(e.windows.what == "kinds", "its window, New room behind it: what kind")
+	e.press("b")
+	ok(e.windows.what == "being" and e.windows.title() == "Door", "B: the window of the door again")
+	row_of("New room behind it")
+	e.press("a")
+	e.windows.row = e.windows._sorts().find("Caves: the mines")
+	e.press("a")
+	e.press("a")
+	ok(await open() and "room" in g and g.room.get("kind", "") == "dungeon", "a cave of the mines")
+	ok(await to_world(), "back to the world")
+	ok(int(e.w.door_at(Vector2i(200, 199)).own) == int(e.w.rooms[-1].id) and e.land.openings.holes.size() == 1, "the mouth leads into it")
+	card_of("Heights", "Level")
+	e.step = 1
+	e.wide = 9.0
+	put_at(Vector2i(200, 196))
+	set_()
+	ok(things() == n0 and e.land.openings.holes.is_empty(), "its rock dug away: the mouth is gone too")
+	e.back(false)
+	ok(things() == n0 + 1 and e.land.openings.holes.size() == 1, "taken back: both there again")
+	e.wide = 1.0
+	for v in ["Rock with a hole", "Great tree", "Hatch"]:
+		card_of("Entrances", v)
+		put_at(Vector2i(215, 215))
+		set_()
+		var q2: Array = e.w.near(Vector2(215, 215) * 16.0, 60.0)
+		var d2: Dictionary = e.land.door_of(q2[0][0], Vector2(q2[0][1], q2[0][2]), q2[0][4], q2[0][5]) if not q2.is_empty() else {}
+		ok(not d2.is_empty() and absf(d2.out.x) + absf(d2.out.y) == 1.0 and not e.land.walk_at(d2.cell)[1] and not e.land.walk_at(d2.cell + Vector2i(d2.out))[1], "%s: its door can be reached (%s)" % [v, d2])
+		e.back(false)
 	# a name must not be empty
 	e.press("l3")
 	row_of("World settings")
@@ -276,8 +329,12 @@ func new_room(from: int, kind := "") -> bool:      # menu, Rooms, New room
 	e.press("a")
 	row_of("New room")
 	e.press("a")
-	var l: Array = e.windows._templates()
-	for i in l.size(): if l[i][0] == from and l[i][2] == kind: e.windows.row = i
+	var l: Array = e.windows._templates().filter(func(q): return q[0] == from and q[2] == kind)
+	if l.is_empty() or e.windows.what != "kinds": return false
+	e.windows.row = e.windows._sorts().find(l[0][3])
+	e.press("a")
+	e.windows.row = e.windows._shown_ones().find(l[0])
+	if e.windows.plan_of(from, kind) == null: ok(false, "room %d has a plan" % from)
 	e.press("a")
 	return await open() and "room" in g and not g.room.is_empty() and int(g.room.from) == from
 func to_world() -> bool:
@@ -405,7 +462,7 @@ func check_room() -> void:
 	ok(e.windows.rows()[1][1] == "All enemies are beaten", "it waits until they are beaten")
 	shut()
 	var q_ = g.room.beings.filter(func(v): return v.is == "door")
-	ok(q_.size() == 1 and q_[0].to == id and q_[0].show_when == "clear" and g.grates[1].on, "a grate hangs in it")
+	ok(q_.size() == 1 and q_[0].to > 0 and q_[0].show_when == "clear" and g.grates[1].on, "a grate hangs in it")
 	for i in 3: e.back(false)
 	ok(g.room.beings.filter(func(v): return v.is == "door").is_empty(), "three steps back: as before")
 	for i in 3: e.back(true)
@@ -432,6 +489,7 @@ func into(what: String, limit := 900) -> bool:      # until this scene stands an
 		var s_ = current_scene
 		if s_ != null and s_.is_node_ready() and s_.scene_file_path.contains(what) and s_.leaving == "" and s_.walk_left == 0 and s_.dark < 0.1 and s_ != g:
 			g = s_
+			await wait(8)                  # robot.gd drops a "door:" that is there when it sees a new scene
 			print("world: in at (%.0f, %.0f, %.0f)" % [g.pos.x, g.pos.y, g.pos.z])
 			return true
 	return false
@@ -506,6 +564,34 @@ func check_play() -> void:
 	await do("way:19,14;door:%s" % cells_(way_out(e_)), 40.0)
 	if not await into("world_play"): return ok(false, "east out into the world (%s)" % g.pos)
 	ok(Vector2(g.pos.x, g.pos.y).distance_to(Vector2(dd.cell) * 16.0) < 70.0, "east out into the world, before the house")
+	# the other ways in: a cave mouth, the great tree, a hatch
+	for v in [["opening/Cave_Mouth.glb", 90.0, "N"], ["game/near/trees/Warp_Open.glb", 315.0, "N"], ["kerker_things/Hatch_Open.glb", 0.0, "W"]]:
+		var x = World.fresh("Ways", Vector2i(256, 256), false)
+		x.begin()
+		x.lay(x.box(Vector2i(100, 100), Vector2i(110, 120)), 5)
+		var c := Vector2i(110, 110) if v[0].contains("Cave") else Vector2i(140, 110)
+		var d3: Dictionary = preload("res://worlds/world_land.gd").door_of(v[0], Vector2(c) * 16.0 + Vector2(8, 8), v[1], 1.0)
+		x.put(v[0], c.x * 16.0 + 8.0, c.y * 16.0 + 8.0, 16.0 if v[0].contains("Cave") else 0.0, v[1], 1.0, v[0].contains("Cave"))
+		x.be({"is": "door", "file": v[0], "x": d3.cell.x * 16.0 + 8.0, "y": d3.cell.y * 16.0 + 8.0, "room": 0, "own": 1, "switch": -1})
+		x.end()
+		x.rooms = [{"id": 1, "name": "Cave", "from": 228, "kind": "dungeon", "pieces": [], "beings": [], "next_chest": 1}]
+		x.start = Vector2(d3.cell) * 16.0 + Vector2(8, 8) + d3.out * 60.0
+		x.write()
+		Play.own = x
+		Play.edit = false
+		g = null
+		if root.has_meta("journey"): root.remove_meta("journey")
+		change_scene_to_file("res://worlds/world_play.tscn")
+		if not await into("world_play"): return ok(false, "%s: the world" % v[0])
+		await do("door:%.1f,%.1f" % [d3.cell.x + 0.5, d3.cell.y + 0.5])
+		if not await into("own_dungeon"):
+			ok(false, "%s leads in (%s)" % [v[0], g.pos])
+			continue
+		var k1: int = g.first_door()
+		var q3: Dictionary = g.all_doors[k1]
+		await do("go:%.1f,%.1f;door:%s" % [(q3.at[0] + q3.dir[0] * 50.0) / 16.0, (q3.at[1] + q3.dir[1] * 50.0) / 16.0, cells_(q3.at)])
+		if not await into("world_play"): return ok(false, "%s and out again (%s)" % [v[0], g.pos])
+		ok(Vector2(g.pos.x, g.pos.y).distance_to(Vector2(d3.cell) * 16.0 + Vector2(8, 8)) < 60.0, "%s leads in and out again" % v[0])
 	# falls in the dungeon while testing: the editor of that room
 	root.remove_meta("robot")
 	Play.edit = true
@@ -521,6 +607,8 @@ func check_templates() -> void:        # every room of the game as walls: loads,
 		if not await new_room(q[0], q[2]):
 			ok(false, "room %d %s opens" % [q[0], q[1]])
 			if not await open(): return
+			if "room" in g and not g.room.is_empty(): await to_world()
+			shut()
 			continue
 		for p in g.room.pieces.duplicate():
 			e.go(Vector2(p.x, p.y))
