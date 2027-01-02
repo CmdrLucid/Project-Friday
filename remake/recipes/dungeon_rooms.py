@@ -282,7 +282,7 @@ if ROOM == 177: H.update({(x, 1): 1 for x in range(1, 29)}); KIND.update({(x, 1)
 if ROOM == 180:
     for x, y, h, blocked, tile, kind in D["cells"]:
         if blocked and h == 0: KIND[x, y] = "b"
-GOLD = {tuple(q) for q in D.get("gold", [])}; WET = {174: 0, 175: 0, 180: 0}       # edges with bars of gold, measured on the drawing: [x, y, side]
+GOLD = {tuple(q) for q in D.get("gold", [])}; WET = {174: 0, 175: 0, 180: 0}       # edges with the bright line of the drawing (key gold, measured): [x, y, side]; here a paler kerb
 LAKE = {(x, y) for x in range(X0, X1) for y in range(28 if ROOM == 175 else Y0, Y1) if (x, y) not in H and not (ROOM == 175 and y == 28 and x < 9)} if ROOM in (174, 175) else set()      # water that is no cell of the map
 if ROOM == 175: [H.pop((x, 5), None) for x in range(12, 26)]      # the shut row behind the north wall lay there as a loose strip
 BRIDGES = {174: [(10, 24, 12, 26)], 175: [(12, 39, 15, 41), (19, 24, 21, 28)]}      # the wooden footbridges of the drawing: in the map they are floor like any other

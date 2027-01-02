@@ -85,19 +85,28 @@ for name, base, green in [("flags", (77, 105, 94), (55, 96, 51)), ("well", (51, 
 
 # The waterfall shrine (user 2027-01-02: "die Bodentextur passt generell noch nicht"): the original has no great flags but cobbles, small round stones with dark joints and moss between them:
 # the floor 72,108,108 on 0,36,36 with 36,72,36, the upright faces the same stones paler, 108,144,180 and 216,216,216 (measured)
-def rows(X, Y, m, seed, j=.13):       # round stones in staggered rows, each a little off its place: distance to the middle, to the next joint, a number per stone
-    g = np.random.default_rng(seed); J = g.uniform(-j, j, (m, m, 2)); W = g.uniform(0, 1, (m, m)); u, v = X * m / K.S, Y * m / K.S; b = np.floor(v).astype(int); f1, f2, w = np.full_like(u, 9.), np.full_like(u, 9.), np.zeros_like(u)
-    for q in (-1, 0, 1):
-        r = b + q; s_ = .5 * (r % 2); a = np.floor(u - s_).astype(int)
-        for p in (-1, 0, 1):
-            o = J[r % m, (a + p) % m]; d_ = np.hypot(a + p + s_ + .5 + o[..., 0] - u, (r + .5 + o[..., 1] - v) * .94); n_ = d_ < f1; f2 = np.where(n_, f1, np.minimum(f2, d_)); w = np.where(n_, W[r % m, (a + p) % m], w); f1 = np.where(n_, d_, f1)
-    return f1, f2 - f1, w
-f, d, tone = rows((x + .5 * noise(7, 141)) % K.S, (y + .5 * noise(7, 142)) % K.S, 20, 143)
-body = (1 - K.smooth(f, .40, .55)) * K.smooth(d, .02, .16); joint = 1 - body; dome = body * np.sqrt(np.clip(1 - (f / .60) ** 2, 0, 1)); d = dome
+def packed(seed, sizes):       # stones of very different size thrown together, the great ones first, the small ones into the gaps (the drawing unrolled: six or seven to a field of 16, 3 to 7 units; user: "unterschiedlich grosse Trittsteine")
+    g = np.random.default_rng(seed); C = np.zeros((0, 3)); n_ = x.shape[0]; F1 = np.full(x.shape, 99.); F2 = np.full(x.shape, 99.); U = np.ones(x.shape); W = np.zeros(x.shape)
+    for lo, hi, tries in sizes:
+        for _ in range(tries):
+            p, r = g.uniform(0, K.S, 2), g.uniform(lo, hi)
+            if len(C):
+                q = np.abs(C[:, :2] - p); q = np.minimum(q, K.S - q)
+                if (np.hypot(q[:, 0], q[:, 1]) < C[:, 2] + r + .18).any(): continue
+            C = np.vstack((C, (*p, r)))
+    for px_, py_, r in C:
+        w = int((r + 4.5) * K.PX); i = (np.arange(-w, w + 1) + int(px_ * K.PX)) % n_; j = (np.arange(-w, w + 1) + int(py_ * K.PX)) % n_; I_ = np.ix_(j, i); t = np.arange(-w, w + 1) / K.PX; X, Y = np.meshgrid(t, t)
+        a_ = g.uniform(0, 3.1416); k_ = g.uniform(1.0, 1.22); u, v = (X * np.cos(a_) + Y * np.sin(a_)) / k_, (Y * np.cos(a_) - X * np.sin(a_)) * k_; an = np.arctan2(v, u); rr = np.hypot(u, v) * (1 + .055 * np.cos(3 * an + a_ * 5) + .035 * np.cos(5 * an + a_ * 9)); d_ = rr - r      # no circle: a little long, a little uneven
+        f1, f2 = F1[I_], F2[I_]; new = d_ < f1; F2[I_] = np.where(new, f1, np.minimum(f2, d_)); U[I_] = np.where(new, rr / r, U[I_]); W[I_] = np.where(new, g.uniform(), W[I_]); F1[I_] = np.where(new, d_, f1)
+    return F1, F2 - F1, U, W, C
+f, d, far, tone, stones = packed(143, ((3.9, 4.7, 240), (2.9, 3.6, 1200), (2.0, 2.5, 4000), (1.3, 1.6, 2500)))
+body = (1 - K.smooth(f, .25, 1.25)) * K.smooth(d, .10, 1.05); joint = 1 - body; dome = body * np.sqrt(np.clip(1 - (far / 1.35) ** 2, 0, 1))
+print("PROP stones to a field of 16:", round(len(stones) / 64, 1))
 green = K.smooth(noise(19, 144) + .5 * noise(6, 145) + .22 * noise(1.9, 146), .20, .95)
-for name, base, light, moss_c, much in [("cobble", (66, 92, 82), (100, 126, 118), (40, 80, 40), .62), ("cobble_pale", (112, 126, 122), (176, 184, 182), (54, 86, 48), .36)]:
-    c = (.80 + .30 * K.blur(tone, .3) + .04 * fine)[..., None] * np.array(base, float)
-    c = lay(c, .75 * K.smooth(dome, .72, 1.0) * (.35 + .65 * tone), light)
-    c = lay(c, much * green * (.55 + .45 * joint), moss_c)
-    c = lay(c, .86 * joint, (10, 30, 28))
-    paint(name, c, 1.45 * dome + .08 * fine if name == "cobble" else None)
+# calm, as painted wood: the joints only a darker shade of the stones, the stones nearly alike, the ground dark and green, the upright faces clearly paler (user: "wirkt furchtbar unruhig": black joints and stones of every brightness on all faces alike gave the eye no hold)
+for name, base, light, moss_c, much, seam_c, deep_ in [("cobble", (58, 84, 74), (72, 100, 88), (46, 80, 48), .50, (36, 58, 52), .80), ("cobble_pale", (112, 128, 126), (136, 152, 150), (84, 108, 80), .30, (66, 84, 84), .85)]:
+    c = (.95 + .10 * tone + .02 * fine)[..., None] * np.array(base, float)
+    c = lay(c, .55 * K.smooth(dome, .55, 1.0), light)
+    c = lay(c, much * green, moss_c)
+    c = lay(c, deep_ * joint, seam_c)
+    paint(name, c, .85 * dome + .05 * fine if name == "cobble" else None)

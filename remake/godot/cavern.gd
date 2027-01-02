@@ -1063,6 +1063,8 @@ func _lake() -> void:                  # the shader of the harbour (flow.gd); no
 	for c in [["deep_c", Color(0.015, 0.20, 0.27)], ["mid_c", Color(0.035, 0.40, 0.45)], ["swell_c", Color(0.07, 0.52, 0.55)], ["glint_c", Color(0.55, 1.0, 0.95)], ["calm", 0.22]]: w.set_shader_parameter(c[0], _c(look[c[0]]) if look.has(c[0]) else c[1])
 	if info.get("name", "") in ["well", "grotto"]:       # blue as drawn (283 805 806); it was black
 		for c in [["deep_c", Color(0.008, 0.055, 0.175)], ["mid_c", Color(0.022, 0.110, 0.290)], ["swell_c", Color(0.050, 0.180, 0.370)], ["glint_c", Color(0.35, 0.75, 0.92)]]: w.set_shader_parameter(c[0], c[1])
+	if g.number >= 174 and g.number <= 182:              # deep blue and nearly even as drawn: the great light and dark patches made the room restless (user 2027-01-02: "wirkt furchtbar unruhig")
+		for c in [["deep_c", Color(0.010, 0.125, 0.235)], ["mid_c", Color(0.018, 0.165, 0.290)], ["swell_c", Color(0.030, 0.210, 0.345)], ["glint_c", Color(0.28, 0.62, 0.78)]]: w.set_shader_parameter(c[0], c[1])
 	n.material_override = w if not look.has("lava") else lava(float(look.lava))
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(n)

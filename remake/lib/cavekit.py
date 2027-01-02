@@ -212,19 +212,18 @@ def rim(P, a, b, z, seed=0, golden=False):
         m = max(1, round(L / 8)); q = L / m; au = gold(P)
         for i in range(m): P.box(q * i + .9, q * (i + 1) - .9, .3, 2.3, -.2, 1.5, .55, au, "x", 16, M=M); 
 CURB = 5.0
-def rim_drawn(P, M, L, z, gold_at, e0=0.0, e1=0.0, seed=0):
+def rim_drawn(P, M, L, z, light_at, e0=0.0, e1=0.0, seed=0):
     """edge of a step in the waterfall shrine: kerb stones let into the ground, flush with it, their outer edge rounded, a little over the wall below (user 2027-01-02: loose stones and bars laid on top 'wirken so aufgesetzt, integriert sich in 3D nicht gut').
-    Where the drawing has its line of gold (gold_at(i) = field i of the edge) it is INLAID: a plain bar of gold in a dark groove (with knobs at the ends, as drawn, it looked like bones: user).  M = the edge (drop on its front side); e0, e1 = so much further at the ends, round an inner corner"""
-    def stone():
-        S = 64; p = Paint(S, S, (84, 108, 101), 8, .0, 447); t = tilenoise(p.x, p.y, S); p.c *= (1 + .13 * t(11, 1) + .10 * t(3.2, 2) + .06 * t(.9, 3))[..., None]; m = np.clip(t(8, 4) * 1.3 + .5 * t(2.4, 5) - .25, 0, 1)[..., None] * .5; p.c = p.c * (1 - m) + np.array((46, 82, 50.)) * m
-        return G.material("cave_kerb", np.clip(p.c, 0, 255), .85, normal=.5 * t(3.2, 2) + .35 * t(.9, 3))
-    g = np.random.default_rng(int(abs(M.translation.x * 7 + M.translation.y * 13 + z * 3 + seed)) % 99991); k = own(P, "cave_kerb", stone); au = plain(P, "cave_inlay", (224, 164, 40), .30, .60, .10, 448); dark = plain(P, "cave_groove", (16, 30, 28), .9, 0, .05, 449); T = M @ Matrix.Translation((0, 0, z)); n = int(round(L / 16))
+    Where the drawing has its bright line (light_at(i) = field i of the edge) the kerb is only a paler, trodden stone; no metal: 'ich wuesste nicht, warum im simplen Schrein Gold im Boden sein sollte'.  M = the edge (drop on its front side); e0, e1 = so much further at the ends, round an inner corner"""
+    def stone(name, col, moss, k):
+        def make():
+            S = 64; p = Paint(S, S, col, 8, .0, k); t = tilenoise(p.x, p.y, S); p.c *= (1 + .13 * t(11, 1) + .10 * t(3.2, 2) + .06 * t(.9, 3))[..., None]; m = np.clip(t(8, 4) * 1.3 + .5 * t(2.4, 5) - .25, 0, 1)[..., None] * moss; p.c = p.c * (1 - m) + np.array((46, 82, 50.)) * m
+            return G.material(name, np.clip(p.c, 0, 255), .85, normal=.5 * t(3.2, 2) + .35 * t(.9, 3))
+        return own(P, name, make)
+    g = np.random.default_rng(int(abs(M.translation.x * 7 + M.translation.y * 13 + z * 3 + seed)) % 99991); k = stone("cave_kerb", (84, 108, 101), .5, 447); pale = stone("cave_kerb_pale", (124, 134, 112), .35, 448); T = M @ Matrix.Translation((0, 0, z + (.07 if abs((M.to_3x3() @ V3((1, 0, 0))).y) > .5 else 0))); n = int(round(L / 16))      # at the corners one of the two lies on top, else they flicker
     for i in range(n):
         x0, x1 = 16.0 * i - (e0 if i == 0 else 0), 16.0 * i + 16 + (e1 if i == n - 1 else 0); cut = 16 * i + 8 + g.uniform(-1.5, 1.5)
-        for a_, b_ in ((x0, x1),) if gold_at(i) else ((x0, cut), (cut, x1)): P.box(a_ + .06, b_ - .06, -.7, CURB, -3.6, .32, .55, k, "x", 64, off=(g.random(), g.random()), M=T)
-        if not gold_at(i): continue
-        a_, b_, y = 16 * i + 1.9, 16 * i + 14.1, 1.9; P.face([T @ V3(q) for q in ((a_ - .35, y - 1.35, .35), (b_ + .35, y - 1.35, .35), (b_ + .35, y + 1.35, .35), (a_ - .35, y + 1.35, .35))], [(0, 0), (1, 0), (1, .2), (0, .2)], dark)
-        P.box(a_, b_, y - 1.0, y + 1.0, -.6, .72, .42, au, "x", 16, M=T)       # plain bar, rounded, it stands out of its groove by less than half a unit
+        for a_, b_ in ((x0, cut), (cut, x1)): P.box(a_ + .06, b_ - .06, -.7, CURB, -3.6, .32, .55, pale if light_at(i) else k, "x", 64, off=(g.random(), g.random()), M=T)
 def rock_block(P, x0, y0, x1, y1, z0, z1, golden=False, sides="NESW", top=True):
     """block of the small stones: walls with the picture of round stones, single stones along the upper edge"""
     s = block_mat(P); C = {"S": ((x0, -y1), (x1, -y1)), "E": ((x1, -y1), (x1, -y0)), "N": ((x1, -y0), (x0, -y0)), "W": ((x0, -y0), (x0, -y1))}
