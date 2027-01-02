@@ -1,5 +1,5 @@
 """THE WOODEN MAGIC STAFF with which Nigel changes into his three forms (user 2027-01-02), after the cover of the Mega Drive Cartridge Book 'Heart of Diamond', where he carries it over his shoulder.
-    ~/Project-Friday-Test/hdvenv/bin/python remake/recipes/magic_staff.py      -> magic_staff/Magic_Staff.glb      (no Blender)
+    ~/Project-Friday-Test/hdvenv/bin/python remake/recipes/magic_staff.py      -> Heart of Diamond/Magic_Staff.glb      (no Blender)
 Measured on the drawing against his head: 34 units long (he himself is 31.7), shaft 1.6 to 1.7 thick, head 5.4 wide and 5.4 long.  Foot = (0,0,0), staff upright along Y of the GLB, the head rolls over to +X, flat sides +Z / -Z.
 Drawn: thick, a little bent, furrows along the whole shaft, blunt foot; the shaft grows thicker and ROLLS INTO ITSELF like a young fern: the eye is the end of the wood, the lines of the snail are the gaps between its turns (user
 2027-01-02: 'wie sich das Gehoelz eindreht', a spiral pressed into a lump looked painted on).  A round bulge where it comes back below, a lobe that hangs down at the outer end.
@@ -89,4 +89,4 @@ g=Glb.__new__(Glb);g.views=[];g.j={'asset':{'version':'2.0','generator':'Project
  'meshes':[{'name':'Magic_Staff','primitives':[{'material':0,'attributes':{},'indices':0}]}]};q=g.j['meshes'][0]['primitives'][0]
 uv=np.column_stack([pick(along)[ii]/END,np.clip(pick(gap)[ii]*1.1+pick(fur)[ii]*.55+pick(fold)[ii]*.5*(P[ii,2]>29),0,1)])      # how far along the limb, how deep in a gap: the light runs along these (godot/staff.gd)
 q['attributes']={'TEXCOORD_0':g.add(np.ascontiguousarray(uv,'f'),'VEC2',34962),'POSITION':g.add(gl(Q).astype('f'),'VEC3',34962,True),'NORMAL':g.add(gl(M).astype('f'),'VEC3',34962),'COLOR_0':g.add(np.hstack([c,np.ones((len(c),1))]).astype('f'),'VEC4',34962)};q['indices']=g.add(f.reshape(-1,1).astype('I'),'SCALAR',34963)
-o=Path(ASSETS)/'magic_staff';o.mkdir(parents=True,exist_ok=True);g.save(str(o/'Magic_Staff.glb'));print('Magic_Staff',len(Q),'vertices',len(T2),'triangles of',len(T),'size',np.ptp(Q,0).round(2))
+o=Path(ASSETS)/'Heart of Diamond';o.mkdir(parents=True,exist_ok=True);g.save(str(o/'Magic_Staff.glb'));print('Magic_Staff',len(Q),'vertices',len(T2),'triangles of',len(T),'size',np.ptp(Q,0).round(2))

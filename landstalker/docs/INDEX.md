@@ -30,7 +30,7 @@ Details/evidence for every item below: [DEBUGGING.md](DEBUGGING.md) (chronologic
 
 - 0a904. Swamp Shrine floors 0 through 30 rebuilt and checked with the standard camera.
 
-- 2027-01-02 (0a906, remake; pictures + robot + film, NOT played, his word open) Nigel has shoulder straps on his pack; the magic staff hangs on his belt as a small wooden snail once found (`bag.magic_staff`), grows in his hand and rolls up again.
+- 2027-01-02 (0a906, remake; pictures + robot + film, user 'ja', NOT played) Nigel has shoulder straps on his pack; the magic staff hangs on his belt as a small wooden snail once found (`bag.magic_staff`), grows in his hand, rests over his shoulder and rolls up again. Staff, transformations and the 14 new figures lie in the folder `Heart of Diamond`.
 - 2027-01-02 (0a902, remake; measured + film, his word open) Egg creature walks on its feet, dwarf holds his belt, assassin with new clips; Kayla with the melted nose (standing, bath); staff accepted, in git with eight of the new figures.
 - 2027-01-01 (0a900, remake; pictures, loads in Godot, in no room) 14 figures after new drawings in `remake/recipes/drawn/`, 13 with skeleton and clips, film waiting for the user's OK.
 - 2027-01-01 (0a899, remake): teaser 2 done and accepted by the user; Nigel sits on the bird in the intro; Classic Heights stays the standard (user).

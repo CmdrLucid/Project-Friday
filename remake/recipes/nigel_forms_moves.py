@@ -1,4 +1,4 @@
-"""NIGEL'S TRANSFORMATIONS: how they move.  Reads forms04/<Name>.glb of nigel_forms.py and writes the clips into game/near/nigel_study/forms04/moves/<Name>.glb.
+"""NIGEL'S TRANSFORMATIONS: how they move.  Reads forms04/<Name>.glb of nigel_forms.py and writes the clips into Heart of Diamond/<Name>.glb.
     ~/Project-Friday-Test/hdvenv/bin/python remake/recipes/nigel_forms_moves.py [bird dragon beast]
 Clips (60 a second).  Loops: Stand, Walk, Run, bird also Fly and Glide: on the spot, SPEED below says how far a picture carries him.  Once: Leap (the jump attack), Attack, Ability (beast = rams with the horns, dragon = breathes fire, bird = gust of
 both wings), Hit, Appear (grows out of a curled up ball; played backwards he is gone again).  Leap and the ram of the beast really travel, the way lies in the bone Root (TRAVEL, RAM; units of the game).
@@ -12,8 +12,8 @@ from math import sin,cos,pi,radians
 from scipy.interpolate import PchipInterpolator
 from scipy.spatial.transform import Rotation as Ro
 here=Path(__file__).resolve().parent;sys.path[:0]=[str(here.parent/'tools')]
-from face_shapes import Glb,N
-SRC=Path(N)/'nigel_study/forms04';OUT=SRC/'moves'
+from face_shapes import Glb,N,A as ASSETS
+SRC=Path(N)/'nigel_study/forms04';OUT=Path(ASSETS)/'Heart of Diamond'
 FPS=60;A=lambda *x:np.array(x,float)
 C=np.array([[1,0,0,0],[0,0,1,0],[0,-1,0,0],[0,0,0,1.]])      # sculpt -> GLB
 TRAVEL={'NorthwindBird':58.,'FireDragon':50.,'ThunderBeast':72.}

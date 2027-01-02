@@ -1,5 +1,5 @@
 """THE WOODEN STAFF ROLLS ITSELF UP: the same wood as magic_staff.py (not one point of it changed at full size), on a skeleton of small joints along its middle line, with one clip 'Roll'.
-    ~/Project-Friday-Test/hdvenv/bin/python remake/recipes/magic_staff_roll.py     -> magic_staff/Magic_Staff_Roll.glb      (no Blender; magic_staff.py first)
+    ~/Project-Friday-Test/hdvenv/bin/python remake/recipes/magic_staff_roll.py     -> Heart of Diamond/Magic_Staff_Roll.glb      (no Blender; magic_staff.py first)
 User 2027-01-02, how he carries it day by day: 'Ohne Gebrauch rollt es sich ganz zu einer kleinen Holzschnecke zusammen ... Braucht er ihn, waechst der Stab in seiner Hand.' (it hangs on his belt)
 Clip Roll, 0 to 1 second = how far it has grown (not a speed): 0 = the snail, WIDE across, 1 = the staff as it was approved.  First it straightens while it is still small (the foot end first, as a fern), then it shoots up and down; so its foot does not swing across him.
 The point HELD units above the foot never moves and always points up: that is where his fist is, so nothing slides in his hand.  Origin = foot of the full staff, as in Magic_Staff.glb."""
@@ -14,7 +14,7 @@ from staff_line import mid,step
 WIDE,TURNS,NEXT=2.75,2.55,.46                    # across; how often round; the next turn is so much smaller
 HELD=17.                                      # nigel_staff.py HOLD1
 STEPS=48;BONES=52
-END=step[-1];g=Glb(str(Path(ASSETS)/'magic_staff/Magic_Staff.glb'));q=g.j['meshes'][0]['primitives'][0];P=g.get(q['attributes']['POSITION']).astype(float);P=P[:,[0,2,1]]*[1,-1,1];s_=g.get(q['attributes']['TEXCOORD_0'])[:,0]*END      # back into the room of the recipe
+END=step[-1];g=Glb(str(Path(ASSETS)/'Heart of Diamond/Magic_Staff.glb'));q=g.j['meshes'][0]['primitives'][0];P=g.get(q['attributes']['POSITION']).astype(float);P=P[:,[0,2,1]]*[1,-1,1];s_=g.get(q['attributes']['TEXCOORD_0'])[:,0]*END      # back into the room of the recipe
 w=(s_>6)&(s_<24);low=np.median(P[w,2]-np.interp(s_[w],step,mid[:,2]));line=mid.copy();line[:,2]+=low
 # ---- full size: place, direction (angle in the plane of the roll, unwound), thickness
 S=np.linspace(0,END,900);own=lambda a:PchipInterpolator(step,a)(S);X1=np.column_stack([own(line[:,0]),own(line[:,2])]);Y1=own(line[:,1]);r1=own(line[:,3]);d1=own(line[:,4]);t=np.gradient(X1,S,axis=0)
@@ -71,13 +71,13 @@ def skin(x):
 for k in (0,12,24,36,48):V=skin(key[k]);print('grown %.2f: %s wide, %s high, %s deep'%((k/STEPS,)+tuple(np.ptp(V,0).round(2))),'foot',V[:,1].min().round(2))
 V=skin(key[0]);print('full size: largest difference to the approved staff',np.abs(skin(key[-1])-gl(P)).max().round(5));X0=state(0)[0];eye=X0[-1];print('SNAIL held point',gl([X1[hold,0],Y1[hold],X1[hold,1]]).round(3).tolist(),'eye',gl([eye[0],Y1[hold],eye[1]]).round(3).tolist(),'box',V.min(0).round(2).tolist(),V.max(0).round(2).tolist())
 g.j['scenes'][0]['extras']={'held':gl([X1[hold,0],Y1[hold],X1[hold,1]]).round(4).tolist(),'eye':gl([eye[0],Y1[hold],eye[1]]).round(4).tolist()}
-o=Path(ASSETS)/'magic_staff/Magic_Staff_Roll.glb';g.save(str(o));print(o,o.stat().st_size//1000,'kB')
+o=Path(ASSETS)/'Heart of Diamond/Magic_Staff_Roll.glb';g.save(str(o));print(o,o.stat().st_size//1000,'kB')
 # ---- the thing in the menu and in a chest: the same wood, leaning; its colours as a strip of browns, for most places show no colours that lie on the points
 def item():
     import zlib,struct
-    h=Glb(str(Path(ASSETS)/'magic_staff/Magic_Staff.glb'));p=h.j['meshes'][0]['primitives'][0];c_=h.get(p['attributes']['COLOR_0'])[:,:3].astype(float);srgb=lambda v:np.where(v<=.0031308,v*12.92,1.055*np.clip(v,0,1)**(1/2.4)-.055);c_=srgb(c_);y=c_@[.3,.59,.11];lo,hi=np.percentile(y,[.5,99.5]);u=np.clip((y-lo)/(hi-lo),0,1);n=128;strip=np.array([[np.interp(k/(n-1),(np.arange(16)+.5)/16,[c_[np.clip((u*16).astype(int),0,15)==b,m].mean() if (np.clip((u*16).astype(int),0,15)==b).any() else 0 for b in range(16)]) for m in range(3)] for k in range(n)])
+    h=Glb(str(Path(ASSETS)/'Heart of Diamond/Magic_Staff.glb'));p=h.j['meshes'][0]['primitives'][0];c_=h.get(p['attributes']['COLOR_0'])[:,:3].astype(float);srgb=lambda v:np.where(v<=.0031308,v*12.92,1.055*np.clip(v,0,1)**(1/2.4)-.055);c_=srgb(c_);y=c_@[.3,.59,.11];lo,hi=np.percentile(y,[.5,99.5]);u=np.clip((y-lo)/(hi-lo),0,1);n=128;strip=np.array([[np.interp(k/(n-1),(np.arange(16)+.5)/16,[c_[np.clip((u*16).astype(int),0,15)==b,m].mean() if (np.clip((u*16).astype(int),0,15)==b).any() else 0 for b in range(16)]) for m in range(3)] for k in range(n)])
     px=(strip*255).round().astype('B');raw=b''.join(b'\0'+px.tobytes() for _ in range(4));ck=lambda t,d:struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d));png=b'\x89PNG\r\n\x1a\n'+ck(b'IHDR',struct.pack('>IIBBBBB',n,4,8,2,0,0,0))+ck(b'IDAT',zlib.compress(raw))+ck(b'IEND',b'')
     h.views.append(png);h.j['bufferViews'].append({'buffer':0,'byteLength':len(png)});h.j['images']=[{'bufferView':len(h.views)-1,'mimeType':'image/png'}];h.j['samplers']=[{'wrapS':33071,'wrapT':33071}];h.j['textures']=[{'source':0,'sampler':0}];h.j['materials'][0]['pbrMetallicRoughness']['baseColorTexture']={'index':0}
     del p['attributes']['COLOR_0'];p['attributes']['TEXCOORD_0']=h.add(np.column_stack([u*(1-1/n)+.5/n,np.full(len(u),.5)]).astype('f'),'VEC2',34962)
-    h.j['nodes']=[{'name':'Magic_Staff_Item','children':[1]},{'name':'Magic_Staff','mesh':0,'rotation':[0,0,-np.sin(.33),np.cos(.33)]}];o=Path(ASSETS)/'magic_staff/Magic_Staff_Item.glb';h.save(str(o));print(o,o.stat().st_size//1000,'kB')
+    h.j['nodes']=[{'name':'Magic_Staff_Item','children':[1]},{'name':'Magic_Staff','mesh':0,'rotation':[0,0,-np.sin(.33),np.cos(.33)]}];o=Path(ASSETS)/'Heart of Diamond/Magic_Staff_Item.glb';h.save(str(o));print(o,o.stat().st_size//1000,'kB')
 item()

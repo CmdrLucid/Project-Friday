@@ -96,14 +96,12 @@ FILES += ['mir_things/%s.glb' % f for f in ('Barrier', 'Curtain', 'Garlic', 'Hol
 FILES += ['north_gate/%s.glb' % f for f in ('North_Tower_S', 'North_Tower_N', 'Wall_Tower', 'Rock_Bridge')]
 # the wall of Mercator (630 633 636) and the gate 454 / 637 (user 2026-12-25: 'die zwei Sachen auch noch in die Sicherung')
 FILES += ['city_wall/%s.glb' % f for f in ('City_Wall_16', 'City_Wall_64', 'City_Wall_Holes', 'City_Wall_Corner', 'City_Tower', 'City_Gate', 'Bridge_Apron')] + ['gate_wall/%s.glb' % f for f in ('Guard_Gate', 'Guard_Tower', 'Guard_Wall_A', 'Guard_Wall_B')]
-# Nigel's three transformations with all their clips, version 04 (recipes/nigel_forms.py + nigel_forms_moves.py; user 2027-01-02: 'Ja, da passt jetzt so')
-FILES += [N + 'nigel_study/forms04/moves/%s.glb' % f for f in ('NorthwindBird', 'FireDragon', 'ThunderBeast')]
-# the wooden staff with which he changes (recipes/magic_staff.py; user 2027-01-02: 'Ja, finde ich gut')
-FILES += ['magic_staff/Magic_Staff.glb']
-# how he carries and lifts it: skeleton and clips only (recipes/nigel_staff.py; user 2027-01-02: 'ja', 'sieht gut aus')
-FILES += [N + 'nigel_study/staff01/Staff_Moves.glb']
-# figures after the drawings (recipes/drawn/; user 2027-01-01 'das passt so', 2027-01-02 no remark on the clips of these; the corrected ones Takeout, Dwarf_Elder, Dagger_Runner, Duke_Burnt, Kuriru, Demon_King wait for his word)
-FILES += [N + 'drawn/%s.glb' % f for f in ('Kayla_Outfit', 'Zak_Armour', 'Ice_Princess', 'Mud_Eel', 'Mute', 'Busy_Foot', 'Harpy_Drawn', 'Pale_Wasp')]
+# HEART OF DIAMOND: one folder for what belongs to the new worlds (user 2027-01-02: 'stabmodell + neu erstellte gegner und figuren + Vogel, Feuerdrache und Donnerbiest bitte in einen Unterordner namens Heart of Diamond').
+# The staff (recipes/magic_staff.py, magic_staff_roll.py = rolled up, as a thing of the menu; pack_straps.py = loop on the belt; nigel_staff.py = Nigel's clips with it), his three transformations (nigel_forms.py, nigel_forms_moves.py),
+# the 14 figures and enemies after the drawings (recipes/drawn/)
+HEART = 'Heart of Diamond/'
+FILES += [HEART + '%s.glb' % f for f in ('Magic_Staff', 'Magic_Staff_Roll', 'Magic_Staff_Item', 'Staff_Loop', 'Staff_Moves', 'NorthwindBird', 'FireDragon', 'ThunderBeast',
+    'Duke_Burnt', 'Kayla_Outfit', 'Zak_Armour', 'Ice_Princess', 'Kuriru', 'Dwarf_Elder', 'Demon_King', 'Dagger_Runner', 'Takeout', 'Mud_Eel', 'Mute', 'Busy_Foot', 'Harpy_Drawn', 'Pale_Wasp')]
 # their sounds, reckoned by recipes/forms_sounds.py, nothing of the original (user 2027-01-02: bird 'schon perfekt', 'Drache und Biest passen')
 FILES += ['forms_sounds/%s.wav' % f for f in ('beast_appear', 'beast_charge', 'beast_growl', 'beast_hurt', 'beast_ram', 'beast_roar', 'beast_scrape', 'beast_snarl', 'beast_step', 'beast_strike', 'beast_swipe', 'bird_appear', 'bird_cry', 'bird_dive', 'bird_flap', 'bird_gust', 'bird_hurt', 'bird_land', 'bird_peck', 'dragon_appear', 'dragon_fire', 'dragon_flap', 'dragon_hurt', 'dragon_inhale', 'dragon_land', 'dragon_roar', 'dragon_step', 'dragon_swipe', 'staff_lift', 'staff_light', 'staff_thud')]
 FILES += [N + 'monsters/Ghost_%s.glb' % c for c in ('Gray', 'Green', 'Blue')]

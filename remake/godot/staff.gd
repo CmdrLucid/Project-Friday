@@ -3,8 +3,8 @@ extends Node
 # Day by day it is a small wooden snail on his belt, on the right, where the sword is not (user 2027-01-02: it rolls itself up, as its wood does already; when he needs it it grows in his hand) and swings a little there.
 # Only when he has FOUND it: journey.bag.magic_staff (`found`).  place.gd hangs it on him, wardrobe.gd on the figures of the menu and of the file select.
 #   var st = preload("res://staff.gd").new(); hero.add_child(st); st.hang(hero)      -> the snail, nothing else
-#   st.give(hero)        -> his AnimationPlayer knows also StaffGrow (64 pictures: 19 his hand is on the snail, 57 the staff stands on the ground), StaffRaise from picture 40 on (64 up, 104 he changes), StaffAway (54, back on the belt)
-#                           and StaffStand, StaffWalk, StaffRun (over his shoulder, as on the cover).  Whoever plays one of them has the staff in his hand, with every other clip it hangs on the belt: nothing else is to be done.
+#   st.give(hero)        -> his AnimationPlayer knows also StaffGrow (64 pictures: 19 his hand is on the snail, 57 the staff stands on the ground), StaffShoulder (40, onto his shoulder), StaffStand, StaffWalk, StaffRun = how he RESTS and goes while it is out (user: as on the cover), StaffRaise (64 up, 104 he changes; straight after StaffGrow: from picture 40 on), StaffAway (94, off the shoulder, back on the belt).
+#                           Whoever plays one of them has the staff in his hand, with every other clip it hangs on the belt: nothing else is to be done.
 #   st.shine(front, strong, colour)      light in the gaps of the wood: front 0 = foot .. 1 = rolled up tip, so far it has come
 const ITEM := "magic_staff"
 const LIGHT := """
@@ -74,8 +74,8 @@ func hang(hero: Node3D) -> bool:
 	ap = hero.find_children("*", "AnimationPlayer", true, false).front()
 	var base: String = preload("res://where.gd").assets()
 	var st := GLTFState.new()
-	model = _load(base.path_join("magic_staff/Magic_Staff_Roll.glb"), st)
-	var loop := _load(base.path_join("magic_staff/Staff_Loop.glb"))
+	model = _load(base.path_join("Heart of Diamond/Magic_Staff_Roll.glb"), st)
+	var loop := _load(base.path_join("Heart of Diamond/Staff_Loop.glb"))
 	if model == null or loop == null or skel == null or skel.find_bone("Hips") < 0: return false
 	var e: Array = st.json.scenes[0].extras.eye
 	eye = Vector3(e[0], e[1], e[2])
@@ -200,7 +200,7 @@ func give(hero: Node3D) -> bool:
 	if model == null and not hang(hero): return false
 	if skel.find_bone("Staff") >= 0: return true
 	var st := GLTFState.new()
-	var moves := _load(preload("res://where.gd").assets().path_join("game/near/nigel_study/staff01/Staff_Moves.glb"), st)
+	var moves := _load(preload("res://where.gd").assets().path_join("Heart of Diamond/Staff_Moves.glb"), st)
 	if moves == null: return false
 	for a in st.json.animations: if a.has("extras"): extra[a.name] = a.extras
 	skel.add_bone("Staff")
@@ -227,7 +227,7 @@ func give(hero: Node3D) -> bool:
 			if c == "StaffRaise" and key in ["Determined", "Sleeve lift.R"]:
 				a.blend_shape_track_insert_key(n, 0.70 if key == "Determined" else 0.90, 0.0)
 				a.blend_shape_track_insert_key(n, 1.05, 1.0 if key == "Determined" else 0.8)
-		a.loop_mode = Animation.LOOP_NONE if c in ["StaffRaise", "StaffGrow", "StaffAway"] else Animation.LOOP_LINEAR
+		a.loop_mode = Animation.LOOP_NONE if c in ["StaffRaise", "StaffGrow", "StaffAway", "StaffShoulder"] else Animation.LOOP_LINEAR
 		if not lib.has_animation(c): lib.add_animation(c, a)
 	moves.free()
 	return true

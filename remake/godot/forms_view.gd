@@ -30,7 +30,7 @@ func _ready() -> void:
 	var form := OS.get_environment("FORM") if OS.get_environment("FORM") != "" else "dragon"
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
-	doc.append_from_file(preload("res://where.gd").assets().path_join("game/near/nigel_study/forms04/moves/%s.glb" % FILES[form]), st)
+	doc.append_from_file(preload("res://where.gd").assets().path_join("Heart of Diamond/%s.glb" % FILES[form]), st)
 	figure = doc.generate_scene(st, 60)
 	add_child(figure)
 	ap = figure.find_children("*", "AnimationPlayer", true, false).front()
@@ -132,7 +132,7 @@ func _hero() -> void:
 	hero.add_child(staff)
 	if not staff.give(hero): push_error("no staff")
 	figure.visible = false
-	steps = [["Stand", 50, 0], ["Walk", 96, 0], ["Run", 80, 0], ["Stand", 30, 0], ["StaffGrow", 72, 0], ["StaffRaise", 116, 41]]
+	steps = [["Stand", 50, 0], ["Walk", 96, 0], ["Run", 80, 0], ["Stand", 30, 0], ["StaffGrow", 72, 0], ["StaffShoulder", 41, 0], ["StaffStand", 50, 0], ["StaffWalk", 96, 0], ["StaffRun", 80, 0], ["StaffStand", 30, 0], ["StaffRaise", 116, 0]]
 	if OS.get_environment("FORM_HOLD") != "": steps = [[OS.get_environment("FORM_HOLD").get_slice(":", 0), 24, 0]]      # one clip, standing at one picture
 	elif OS.get_environment("FORM_SHORT") == "1": steps = [["Stand", 30, 0], ["StaffGrow", 72, 0], ["StaffRaise", 116, 41]]
 
@@ -153,7 +153,7 @@ func _nigel() -> void:
 		var long := hero_ap.get_animation(clip).length
 		if OS.get_environment("FORM_HOLD") != "": n_f = clampf(n_f, 0, 23)
 		if OS.get_environment("FORM_HOLD") != "": _pose(clip, float(OS.get_environment("FORM_HOLD").get_slice(":", 1)) / 60.0)
-		else: _pose(clip, minf(n_f / 60.0, long) if clip in ["StaffRaise", "StaffGrow"] else fmod(n_f / 60.0, long))
+		else: _pose(clip, minf(n_f / 60.0, long) if clip in ["StaffRaise", "StaffGrow", "StaffShoulder"] else fmod(n_f / 60.0, long))
 		hero.position.z += {"StaffWalk": 0.55, "StaffRun": 1.35, "Walk": 0.55, "Run": 1.35}.get(clip, 0.0)
 		staff.shine(0.0, 0.0, c)
 		if clip == "StaffGrow":
@@ -203,15 +203,15 @@ func _nigel() -> void:
 				hero.scale = Vector3.ONE
 				fx._dust(hero.position, 12, 0.9, Color(0.80, 0.78, 0.74), 4, 13, 0.30)
 				for i in 30: fx.puff(2, hero.position + Vector3.UP * 14 + fx._ball() * 5.0, fx._ball().normalized() * randf_range(0.5, 1.4), randf_range(20, 44), 1.8, 0.4, c, 1.0, -0.004, 0.04)
-			if n_f < 96.0: _pose("StaffRaise", 40.0 / 60.0)      # it stands beside him, then it rolls itself up again and hangs on his belt
-			elif n_f < 150.0: _pose("StaffAway", (n_f - 96.0) / 60.0)
-			else: _pose("Stand", fmod((n_f - 150.0) / 60.0, 1.0))
-			if n_f == 104: fx.sound("staff_lift")
+			if n_f < 110.0: _pose("StaffStand", fmod((n_f - 30.0) / 60.0, 1.0))      # on his shoulder, then it rolls itself up again and hangs on his belt
+			elif n_f < 204.0: _pose("StaffAway", (n_f - 110.0) / 60.0)
+			else: _pose("Stand", fmod((n_f - 204.0) / 60.0, 1.0))
+			if n_f == 152: fx.sound("staff_lift")
 			staff.shine(1.0, 1.0 - smoothstep(36, 80, n_f), c)
 			_sheen(1.0 - smoothstep(32, 52, n_f))
 		n_f += 1.0
 		_look(figure.position.z, 1.0)
-		if n_f > 215: get_tree().quit()
+		if n_f > 270: get_tree().quit()
 
 func _look(z: float, near: float) -> void:
 	if OS.get_environment("FORM_HAND") != "":      # close to his right hand, the lens goes round it: once in FORM_HAND pictures

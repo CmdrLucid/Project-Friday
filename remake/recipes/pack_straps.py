@@ -1,7 +1,7 @@
 """THE SHOULDER STRAPS OF NIGEL'S PACK, and the loop on his belt in which the rolled up magic staff hangs.
     ~/Project-Friday-Test/hdvenv/bin/python remake/recipes/pack_straps.py [IN.glb OUT.glb]
         -> Nigel.glb with one mesh more, 'Shoulder straps' (always there; user 2027-01-02: 'die Rucksackgurt-Aenderung eigentlich auch schon fuer den momentanen Nigel, die muesste man ja generell sehen'); nothing else in his file changes; run again = the old straps come out first
-        -> magic_staff/Staff_Loop.glb: ring, cord and the place of the small wooden snail, only when he has found the staff (godot/staff.gd)
+        -> Heart of Diamond/Staff_Loop.glb: ring, cord and the place of the small wooden snail, only when he has found the staff (godot/staff.gd)
 Until then his pack had straps at the back only and hung on nothing.  Laid over his real surface (rays from outside, then pulled tight as a strap is), twice: over shirt and leather harness, and over whichever of the four armours lies there = face key 'Over plate' (place.gd _wear, wardrobe.gd).
 Both ends vanish in the pack and go with it.  Room = his bind pose."""
 import sys
@@ -124,6 +124,6 @@ def write(B):
     parts,c,n,tan,s,rc=build(B);l=[(p[0],p[1]) for p in parts[:3]];V=np.concatenate([p[0] for p in l]);k=np.cumsum([0]+[len(p[0]) for p in l]);F=np.concatenate([p[1]+q for p,q in zip(l,k)]);mesh('Ring',[(0,V,F),(1,parts[3][0],parts[3][1])]);node(name='Pivot',translation=gl(rc).tolist());node(name='Out',translation=gl(n).tolist());print('belt',c.round(2),'ring',rc.round(2))
     f=unit(n+A(0,0,.12));z=A(0,0,1);x=unit(np.cross(z,-f))*-1;x=x if x[0]>0 else -x;mid=n*.80-z*1.40;o=mid+z*.70-x*.08;loop=np.array([o+f*np.cos(a)*.80+z*(np.sin(a)*(.50+(.16 if np.sin(a)>0 else 0))) for a in np.linspace(0,2*np.pi,28,endpoint=False)]);V,F,_=tube(loop,.085,8,shut=True);F=fix(V,F,np.repeat(loop,8,0)[F[:,0]]);top=min(loop,key=lambda p:np.linalg.norm(p));P=np.array([-z*.22,top*.5-z*.14,top]);V2,F2,_=tube(P,.085,8);F2=fix(V2,F2,np.repeat(P,8,0)[F2[:,0]]);mesh('Cord',[(0,np.concatenate([V,V2]),np.concatenate([F,F2+len(V)]))])
     zz=gl(f);yy=A(0,1,0);xx=unit(np.cross(yy,zz));yy=np.cross(zz,xx);node(name='Hook',translation=gl(mid).tolist(),rotation=Ro.from_matrix(np.column_stack([xx,yy,zz])).as_quat().tolist())
-    o=Path(ASSETS)/'magic_staff/Staff_Loop.glb';g.save(str(o));print(o,o.stat().st_size//1000,'kB')
+    o=Path(ASSETS)/'Heart of Diamond/Staff_Loop.glb';g.save(str(o));print(o,o.stat().st_size//1000,'kB')
 if __name__=='__main__':
     B=body();O=np.concatenate([B,plates()]);F_=sys.argv[1:3] or [N+'nigel_study/charm01/Nigel.glb']*2;into(F_[0],F_[1],B,O);write(B)

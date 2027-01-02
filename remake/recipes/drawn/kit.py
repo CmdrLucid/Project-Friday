@@ -371,7 +371,7 @@ def prepare(name, shares={}, metal=None, height=None, top=None, ground=True, wan
 PLACE = {}
 RIG = '--rig' in sys.argv                                   # the recipe builds the figure for its skeleton (arms hanging ..) and hands it to MOTION[name] of motion.py / beasts.py
 MOTION, JT = {}, {}
-GAME = base/'game/near/drawn'
+GAME = base/'Heart of Diamond'
 
 
 def finish(name, **q):

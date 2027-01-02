@@ -1,5 +1,5 @@
 extends Node3D
-# Light, fire, wind and lightning of Nigel's three transformations (user 2027-01-02: fire breath, gust, lightning, glow while he changes).  The bodies are forms04/moves/*.glb (recipes/nigel_forms_moves.py), their clips say when:
+# Light, fire, wind and lightning of Nigel's three transformations (user 2027-01-02: fire breath, gust, lightning, glow while he changes).  The bodies are Heart of Diamond/*.glb (recipes/nigel_forms_moves.py), their clips say when:
 # the numbers in step() are pictures (1/60 s) of those clips.  In no room yet; shown by forms_view.tscn.
 #   var fx = preload("res://forms_fx.gd").new(); parent.add_child(fx); fx.setup(figure, "bird" | "dragon" | "beast")
 #   once per pass: fx.step(name of the clip, picture of the clip)      it goes on by itself when the clip is over (pass "" then)

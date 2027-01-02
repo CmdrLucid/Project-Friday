@@ -1,7 +1,7 @@
 """NIGEL AND THE MAGIC STAFF (recipes/magic_staff.py): clips of his own skeleton, kept in a small file beside him, his big GLB stays as it is.
-    ~/Project-Friday-Test/hdvenv/bin/python remake/recipes/nigel_staff.py [fit]     -> game/near/nigel_study/staff01/Staff_Moves.glb (skeleton and clips only, one bone more: Staff)
+    ~/Project-Friday-Test/hdvenv/bin/python remake/recipes/nigel_staff.py [fit]     -> Heart of Diamond/Staff_Moves.glb (skeleton and clips only, one bone more: Staff)
 StaffStand / StaffWalk / StaffRun (loops) = his own Stand / Walk / Run with the staff over the right shoulder, as on the cover the user sent; StaffRaise (once) = off the shoulder, round before him, up over his head.
-StaffGrow (once, 64 pictures; user 2027-01-02) = his right hand takes the rolled up snail from his belt (right side, recipes/pack_straps.py), the staff grows in it (magic_staff_roll.py) until its foot stands on the ground = StaffRaise at picture 40.  StaffAway (54) = the way back.
+StaffGrow (once, 64 pictures; user 2027-01-02) = his right hand takes the rolled up snail from his belt (right side, recipes/pack_straps.py), the staff grows in it (magic_staff_roll.py) until its foot stands on the ground = StaffRaise at picture 40.  StaffShoulder (40) = from there onto his shoulder: with the staff out he RESTS as on the cover, StaffStand / StaffWalk / StaffRun (user 2027-01-02).  StaffAway (94) = off the shoulder, it rolls up, back on the belt.
    Their extras, a number for every picture: grown 0..1, hand 0 (on the belt) .. 1 (in his hand), fist 0..1.
 Working room: his bind pose (sculpt axes, he looks along -Y, left +X); the node Proportions stretches him UPWARDS only, 1.0757 times (SIZE); the staff is not stretched, so it is set up after that, in the room of the game.
 The fist comes from his sword stroke: how the hilt lies in his hand (GRIP) and how far the fingers are shut are read from the clip Slash."""
@@ -165,7 +165,7 @@ class Moves:
     # ---- the small snail on his belt, taken, grown, put back
     LONG_,GRAB,DONE=64,19,57                                      # pictures; the hand is there; the foot stands on the ground
     def hook(s):                                               # held point, way and side of the snail as it hangs, in his bind pose (working room)
-        g=Glb(str(Path(ASSETS)/'magic_staff/Staff_Loop.glb'));r=Glb(str(Path(ASSETS)/'magic_staff/Magic_Staff_Roll.glb')).j['scenes'][0]['extras'];q={x['name']:x for x in g.j['nodes']};Q=Ro.from_quat(q['Hook']['rotation']).as_matrix();h=A(*q['Pivot']['translation'])+A(*q['Hook']['translation'])+Q@(A(*r['held'])-A(*r['eye']));B=Ci[:3,:3];return B@h,B@Q@A(0,1,0),B@Q@A(1,0,0)
+        g=Glb(str(Path(ASSETS)/'Heart of Diamond/Staff_Loop.glb'));r=Glb(str(Path(ASSETS)/'Heart of Diamond/Magic_Staff_Roll.glb')).j['scenes'][0]['extras'];q={x['name']:x for x in g.j['nodes']};Q=Ro.from_quat(q['Hook']['rotation']).as_matrix();h=A(*q['Pivot']['translation'])+A(*q['Hook']['translation'])+Q@(A(*r['held'])-A(*r['eye']));B=Ci[:3,:3];return B@h,B@Q@A(0,1,0),B@Q@A(1,0,0)
     def gbody(s,f):
         e=s.body(40,'at 40');k=lambda n,*p:K((0,0),*p,(54,e[n]*1.0),(s.LONG_,e[n]))
         c=dict(dip=K((0,0),(10,-.25),(24,.1),(40,.15),(50,-.1),(57,-1.25),(64,e['dip'])),lean=K((0,0),(14,.07),(30,-.05),(46,-.08),(57,.15),(64,e['lean'])),twist=k('twist',(16,.10),(34,-.16)),bow=K((0,0),(13,.40),(20,.36),(34,.02),(46,-.08),(57,.16),(64,e['bow'])),aside=k('aside',(14,-.06),(32,.05)),look=K((0,0),(12,-.30),(21,-.34),(36,-.46),(50,-.34),(64,e['look'])),sw=k('sw',(18,-.10),(38,-.25)),ou=k('ou',(18,.06),(38,.24)),fx=k('fx',(20,.20),(38,.30)))
@@ -192,7 +192,7 @@ class Moves:
             fi,dd=s.arm.put(D,u);w_=fist[f];c=F.turn3(relaxed[:3,:3],s.arm.open[:3,:3],w_);p=n.p['Curl.R'];D['Curl.R']=D['Hand.R']@M(c,at(relaxed,p)*(1-w_)+at(s.arm.open,p)*w_-c@p);s.rest(D)
             sh,el,wr=[at(D[b],n.p[b]) for b in('Upper arm.R','Forearm.R','Hand.R')];q.append(angles(D,n.p,sh,el,wr,D['Hand.R']));o=s.fl.hits(s.fl.at(D),fi,dd,0,(sh,el,wr))[0];low=min(low,9-o[1]);fr.append((D,s.lay(fi,dd,A(1,0,0),HOLD1)))
         m=fr[-1][1];print('StaffGrow: arm in him at most %.2f, foot of the staff at the end %.2f high'%(9-low,m[2,3]));print('   angles',{a:(int(min(x[a] for x in q)),int(max(x[a] for x in q))) for a in q[0]})
-        s.extra={'StaffGrow':dict(grown=grown,hand=hand,fist=fist)};s.clips.append(('StaffGrow',fr));t=[s.LONG_*(1-f/54) for f in range(55)];near=[int(round(v)) for v in t];s.clips.append(('StaffAway',[fr[v] for v in near]));s.extra['StaffAway']={a:[float(np.interp(v,range(s.LONG_+1),b)) for v in t] for a,b in s.extra['StaffGrow'].items()}
+        s.extra={'StaffGrow':dict(grown=grown,hand=hand,fist=fist)};s.clips.append(('StaffGrow',fr));t=[s.LONG_*(1-f/54) for f in range(55)];near=[int(round(v)) for v in t];lift=next(x for a,x in s.clips if a=='StaffRaise');s.clips.append(('StaffShoulder',lift[40::-1]));s.clips.append(('StaffAway',lift[:40]+[fr[v] for v in near]));s.extra['StaffAway']={a:[1.]*40+[float(np.interp(v,range(s.LONG_+1),b)) for v in t] for a,b in s.extra['StaffGrow'].items()}
     def fit(s):
         """the poses between which the arm swings; prints what belongs into KEYS"""
         up=A(0,0,1);arm,fl=s.arm,s.fl;out={};deg=lambda a:{k:int(v) for k,v in a.items()}
@@ -230,7 +230,7 @@ class Moves:
                 pa=n.up_.get(ind[b]);pn=n.par.get(b);between=np.linalg.inv(rest[n.ids[n.names.index(pn)]])@rest[pa] if pn else rest[pa];L=np.array([np.linalg.inv((x[pn] if pn else np.eye(4))@between)@x[b] for x in G]);put(new[ind[b]],Ro.from_matrix(L[:,:3,:3]).as_quat(),L[:,:3,3])
             big=np.linalg.inv(rest[n.up_root]);Z=np.array([big@C@m@Ci for _,m in fr]);Z[:,:3,:3]/=np.cbrt(np.linalg.det(Z[:,:3,:3]))[:,None,None];      # his root makes everything below it 1.0757 times as large, also the place of the staff: taken out here, its size in staff.gd
             put(st,Ro.from_matrix(Z[:,:3,:3]).as_quat(),Z[:,:3,3]);g.j['animations'].append({'name':name,'channels':ch,'samplers':sa,**({'extras':{a:[round(v,4) for v in b] for a,b in s.extra[name].items()}} if name in s.extra else {})})
-        o=Path(N)/'nigel_study/staff01';o.mkdir(parents=True,exist_ok=True);g.save(str(o/'Staff_Moves.glb'));print('saved',o/'Staff_Moves.glb')
+        o=Path(ASSETS)/'Heart of Diamond';o.mkdir(parents=True,exist_ok=True);g.save(str(o/'Staff_Moves.glb'));print('saved',o/'Staff_Moves.glb')
 if __name__=='__main__':
     s=Nigel();m=Moves(s);m.extra={}
     if 'grab' in sys.argv:m.grab();sys.exit()
