@@ -2,7 +2,7 @@ extends RefCounted
 # The doors in the drawn north and west walls of the caves: a smooth round opening, as the original draws it (user 2026-12-30: 'im Original sind die nicht zackig').
 # The rock models have a ragged one (half as wide as 9 .. 14, about 41 high for a door of two cells; measured in all of them, lktest/kuppeltreppe/zungen/loch.py).  When a wall is loaded the rock round each door is laid flat and
 # everything inside the outline of the arch is cut away exactly along it; a short dark jamb leads into the black.  dungeon.gd _build_training calls smooth() for every such wall.
-const STRAIGHT := [44, 91, 110, 115, 118, 119, 120, 121, 188, 190, 197, 202, 204, 479]      # drawn with a square opening, built so already
+const STRAIGHT := [44, 91, 110, 115, 118, 119, 120, 121, 186, 188, 190, 196, 197, 202, 204, 479]      # drawn with a square opening, built so already
 const RIVER := {163: 20.0, 165: 20.0, 168: 20.0, 169: 20.0}      # half as wide, the brook of the first cave runs through (its bank stands beside it)
 const SQUARE := {163: [165], 165: [170, 171]}      # drawn with a straight lintel, in the rock (163 above the brook)
 const SIDE := 17.0                       # at the end of a wall at least so much rock stands beside the opening

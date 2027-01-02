@@ -124,6 +124,11 @@ func _headland(items: Array) -> void:      # 226: ground, trees and sea of the o
 var on_walls: Array = []
 func _show_walls(dt: float) -> void:
 	super(dt)
+	if cave != null and cave.look.get("keep", 0) == 0:      # a wall seen from behind is clear, but its upper stones hung in the air (188, user 2027-01-02)
+		for w in walls.values():
+			var on: bool = (cam.global_position - w.at).dot(w.to) > 0.0
+			w.seen = 1.0 if on else 0.0
+			for m in w.parts: if is_instance_valid(m): m.visible = on
 	for q in on_walls: q[0].visible = not walls.has(q[1]) or walls[q[1]].seen > 0.5
 
 # ---- coming in ---------------------------------------------------------------------------------------------------------
@@ -300,8 +305,24 @@ func _choose_way(d: Dictionary) -> void:
 			var c = _cell_top(d.pos.x + DIRS[d.dir].x * (d.half + 2.0), d.pos.y + DIRS[d.dir].y * (d.half + 2.0))
 			if hit == "wall" and c != null and c > d.pos.z and c - d.pos.z <= 16.0: return
 
+func _stone_door(n: Node, base: String) -> void:      # the two key doors are slabs of stone in the original, violet in 197 and blue grey in 217, no wood
+	var paint := preload("res://terrain_paint.gd")
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = paint.picture(base, "pale")
+	m.normal_enabled = true
+	m.normal_texture = paint.picture(base, "ledge_n")
+	m.normal_scale = 0.35
+	m.albedo_color = Color(.50, .55, 1.05) if number == 197 else Color(.62, .82, .86)
+	m.uv1_triplanar = true
+	m.uv1_scale = Vector3.ONE * .35
+	m.roughness = .9
+	for g in _meshes(n):
+		for i in g.mesh.get_surface_count():
+			var a = g.mesh.surface_get_material(i)
+			if a != null and a.resource_name.begins_with("shrine_log"): g.set_surface_override_material(i, m)
 func _add_thing(base: String, e: Dictionary) -> void:
 	super(base, e)
+	if int(e.type) == 108 and not things.is_empty() and things[-1].get("node") != null: _stone_door(things[-1].node, base)
 	if e.get("bare", false) and slot[int(e.i)].has("node"): slot[int(e.i)].node.get_child(0).visible = false
 	if int(e.type) == 113 and slot[int(e.i)].has("node"): slot[int(e.i)].node.get_child(0).position.y = float(e.tall)      # its zero is where he stands
 	if int(e.type) == 20 and number == 206: slot[int(e.i)].half = 12.0      # the way between the rolling balls is just as wide as he is (y 144 to 160); on the free stick of the remake it gets a little air

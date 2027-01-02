@@ -166,7 +166,7 @@ FILES += ['swamp_things/Cliff_Way.glb']      # 148: the way into the cave withou
 FILES += ['terrain_paint/%s.png' % name for name in (
     'cave_n', 'mine', 'lava', 'rust', 'cave', 'kaz',
     'ledge', 'ledge_n', 'blue', 'ochre', 'brick_red', 'pale', 'earth', 'earth_n', 'rose',
-    'clay', 'marl', 'well', 'flags', 'flags_n')]
+    'clay', 'marl', 'well', 'flags', 'flags_n', 'moss_rock', 'moss_earth')]
 BLOCKED = ('held', 'far/', 'MassanPlateau', 'MassanRidge', 'MassanTerrain')
 
 # the outdoor areas of 2026-12-26: woods and Greenmaze, Verla, Destel (user the same day: 'neue Einzelmodelle schonmal hoch'; NOT looked at by him yet, what he does not like is changed later)

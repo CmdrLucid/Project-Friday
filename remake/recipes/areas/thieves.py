@@ -9,14 +9,16 @@ from joinery import own
 BAY = 26.0
 # the plates sit where the balls come out: middle = z of the ball + 8 (197 measured on the picture of the original, was 7 too high, user 2026-12-25)
 GEMS = {197: [("N", 3, x, z) for x, z in ((7.5, 40), (10.5, 56), (13.5, 56), (16.5, 40))], 216: [("W", 13, 17.5, 192), ("W", 13, 14.5, 176), ("N", 12, 15.5, 160), ("N", 12, 18.5, 128)]}
-HEAPS = {190: [(4.6, 1.8), (5.8, 1.6), (6.9, 1.4), (8.6, 2.0), (11.2, 2.6), (3.9, 9.4), (4.6, 10.2), (9.2, 5.6), (6.2, 10.0), (8.4, 10.9), (3.4, 11.4)], 191: [(1.7, 6.0), (1.9, 7.4), (7.4, 2.6), (8.6, 2.0), (6.6, 6.0)]}
-SCREE = {189: [(7.2, 8.2), (6.8, 12.0), (7.4, 14.4), (9.2, 11.2), (11.8, 12.0), (12.4, 14.2), (14.6, 12.0), (14.2, 8.0), (15.0, 14.8), (10.8, 14.6), (13.6, 11.0)], 221: [(18.6, 3.0), (20.4, 5.2), (22.6, 4.6), (24.4, 3.0), (19.6, 8.6), (21.4, 9.6), (23.4, 10.6), (20.8, 12.6), (18.8, 13.6), (22.8, 13.2), (24.6, 12.2)]}
+HEAPS = {190: [(2.9, 3.2), (3.6, 2.8), (4.5, 2.5), (6.4, 2.8), (3.4, 4.8), (9.3, 2.8), (10.2, 2.8), (7.9, 6.1), (8.2, 5.7), (4.3, 11.8), (4.5, 10.9), (6.9, 12.1), (7.2, 11.9), (10.2, 11.8)], 191: [(2.3, 6.8), (3.3, 8.8), (7.2, 5.6), (8.3, 2.7), (8.7, 2.4)]}      # read on the ROM picture 2027-01-02
+SCREE = {189: [(8.0, 11.8), (7.0, 16.0), (14.0, 15.0), (7.2, 13.5), (7.2, 9.8), (10.3, 11.1), (14.3, 10.7), (15.0, 8.2), (15.0, 6.9), (10.8, 16.2), (12.3, 15.5), (15.1, 13.6), (15.5, 10.2)], 221: [(18.6, 3.0), (20.4, 5.2), (22.6, 4.6), (24.4, 3.0), (19.6, 8.6), (21.4, 9.6), (23.4, 10.6), (20.8, 12.6), (18.8, 13.6), (22.8, 13.2), (24.6, 12.2)]}
 
 def build(g):
     if g["ROOM"] == 226:                                  # the ground is an outdoor one (Out226): here only the vine in the hole, it winds on round the dead trunk above
         globals().update({k: g[k] for k in ("ROOM", "D", "H", "KIND", "FT", "save")}); P = Piece("Dun226_Floor", 226); T.vine(P, Matrix.Translation((272, -184, 0)) @ Matrix.Rotation(math.pi / 2, 4, "Z"), 0, -80, 92, 5); s = own(P, "th_stump", lambda: G.wood("th_stump", (150, 128, 96), 4, 9, 256, .9, 1.0)); P.tube([V3((264, -184, 58)), V3((267, -183, 76)), V3((270, -185, 94)), V3((275, -184, 101))], [3.0, 2.6, 2.2, 1.0], s, 12, vlen=32); P.tube([V3((269, -184, 88)), V3((267, -190, 96)), V3((262, -193, 97))], [1.6, 1.1, .5], s, 9, vlen=32); save(P); return
     globals().update({k: g[k] for k in ("ROOM", "D", "H", "KIND", "FT", "edges", "rects", "save", "tau", "SIDE")}); G_ = D["green"]; T.dress(); LEVEL = {tuple(int(v) for v in k.split(",")): z for k, z in D["level"].items()}; rng = np.random.default_rng(ROOM + 5)
     floor(G_, LEVEL, rng)
+    D.setdefault("candles", []); seen = {}
+    for r in sorted((r for r in D["runs"] if len(r) < 9), key=lambda r: r[2] - r[3]): seen[r[0]] = seen.get(r[0], 0) + 1; r.append(r[0] + (str(seen[r[0]]) if seen[r[0]] > 1 else ""))      # older room files have no names of the walls (184 189 194 ..): as lib/areas/thieves.py gives them
     for k, r in enumerate(D["runs"]): wall(k, r[8], G_)
     if ROOM == 203: lid(rng)
 
@@ -26,9 +28,10 @@ def place(side, line, a, b):
     L = 16 * (b - a); X, Y = 16 * line, -16 * line
     return {"N": (Matrix.Translation((16 * a, Y, 0)), lambda t: t), "S": (Matrix.Translation((16 * b, Y, 0)) @ Rz(math.pi), lambda t: L - t), "W": (Matrix.Translation((X, -16 * b, 0)) @ Rz(math.pi / 2), lambda t: L - t), "E": (Matrix.Translation((X, -16 * a, 0)) @ Rz(-math.pi / 2), lambda t: t)}[side]
 def stuff(P, G_, side, green=False):      # what the upright faces are made of; side: S and N look to the light (violet), E and W lie in the dark (drawn so in every room)
-    if G_: return C.crag_mat(P)
+    if G_: return dark_crag(P) if side in "EW" and 184 <= ROOM <= 225 else C.crag_mat(P)
     if green: return K.wall_mat(P)
     return K.block_mat(P) if side in "NS" else T.dark(P)
+def dark_crag(P): return own(P, "cave_crag_dark", lambda: G.material("cave_crag_dark", np.ones((8, 8, 3)) * np.array((24., 50, 46)), .92))      # drawn so in the green rooms too; its paint: godot/terrain_paint.gd HIDEOUT
 def edge(G_): return C.edge_mat if G_ else K.edge_mat
 
 # ---- walls --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -47,7 +50,7 @@ def wall(k, name, G_):
         C.boulders(P, 0, L, z0, top, M, ROOM * 5 + ord(side) + k, holes); [C.mouth(P, m, z, w, h, M=M, seed=int(m) % 7 + 1) for (m, z, n, _), (w, h) in zip(doors, W)]
         for t, z in lights: P.face([M @ V3(p) for p in ((t - 7, 1.5, z - 4), (t + 7, 1.5, z - 4), (t + 7, 1.5, z + 14), (t - 7, 1.5, z + 14))], [(0, 0), (1, 0), (1, 1), (0, 1)], C.void(P))
     elif kd == "M":
-        holes = [(m, z) + ((1.42,) if w else (.72,) if n == 1 else (1.25,) if n == 3 else ()) for m, z, n, w in doors]; ends = [n for n, v in zip("ab" if side in "NE" else "ba", (c0, c1)) if v]; groove = [(Tx(16 * (t - a)), w) for s, l, t, w in GROOVE.get(ROOM, []) if s == side and l == line and a <= t < b]
+        holes = [(m, z) + ((1.42,) if w or ROOM == 186 else (.72,) if n == 1 else (1.25,) if n == 3 else ()) for m, z, n, w in doors]; ends = [n for n, v in zip("ab" if side in "NE" else "ba", (c0, c1)) if v]; groove = [(Tx(16 * (t - a)), w) for s, l, t, w in GROOVE.get(ROOM, []) if s == side and l == line and a <= t < b]
         K.wall(P, L, z0, top, M, u0={"N": 0, "W": 41, "S": 77, "E": 19}[side] + ROOM * 13 + 16 * a, holes=holes, close=ends, grooves=groove); [K.mouth(P, d[0], d[1], M, r, size=(d + (1.0,))[2]) for d in holes]
         for i, h in enumerate(feet):
             if KIND.get(cs[i]) in ("o", "b", "^"): continue
@@ -79,15 +82,16 @@ def plate_mat(P, G_, kd):
     if G_: return C.floor_mat(P)
     return {"g": K.earth_mat, "s": K.floor_mat, "r": T.brick}[kd](P)
 def floor(G_, LEVEL, rng):
-    P = Piece("Dun%d_Floor" % ROOM, ROOM); BODY = body(G_, 0); wet = {c for c in KIND if KIND[c] == "b"}; hole = {c for c in KIND if KIND[c] == "o"}; spike = {c for c in KIND if KIND[c] == "^"}; wood = {c for c in KIND if KIND[c] == "w"}; slope = {c for c in KIND if KIND[c] == "m"}; dam_ = {c for c in KIND if KIND[c] == "d"}; gone = LID if ROOM == 203 else set()
-    solid = set(H) - wet - hole - wood - dam_ - gone; REC = 14.0; marks = []
+    P = Piece("Dun%d_Floor" % ROOM, ROOM); BODY = body(G_, 0); REC = {207: 0.0, 208: 0.0}.get(ROOM, 7.0 if 184 <= ROOM <= 225 else 14.0); wet = {c for c in KIND if KIND[c] == "b"}; hole = {c for c in KIND if KIND[c] == "o"}; spike = {c for c in KIND if KIND[c] == "^"}; wood = {c for c in KIND if KIND[c] == "w"}; slope = {c for c in KIND if KIND[c] == "m"}; dam_ = {c for c in KIND if KIND[c] == "d"}; gone = LID if ROOM == 203 else set()
+    solid = set(H) - wet - hole - wood - dam_ - gone; marks = []
     zt = lambda c: 16.0 * H[c] - (REC if c in spike else 0); under = {c: 16.0 * min([H[q] for q in ((c[0] + a, c[1] + b) for a in (-1, 0, 1) for b in (-1, 0, 1)) if q in solid and H[q] < H[c]] + [H[c] - 1]) for c in wood}
     for h in sorted({H[c] for c in solid}):
         for kd in "sgrm^":
             Lc = {c for c in solid if H[c] == h and KIND[c] == kd}
             if not Lc: continue
             z = 16.0 * h - (REC if kd == "^" else 0)
-            if kd == "^": [S.spikes(P, 16 * a, 16 * b, 16 * c, 16 * d, z, h=17.0) for a, b, c, d in rects(Lc)]
+            if kd == "^" and 184 <= ROOM <= 225: [cones(P, G_, 16 * a, 16 * b, 16 * c, 16 * d, z) for a, b, c, d in rects(Lc)]
+            elif kd == "^": [S.spikes(P, 16 * a, 16 * b, 16 * c, 16 * d, z, h=17.0) for a, b, c, d in rects(Lc)]
             elif kd == "m": pass
             else: C.sheet(P, [(16 * a, 16 * b, 16 * c, 16 * d) for a, b, c, d in rects(Lc)], z, plate_mat(P, G_, kd), 128.0 if kd != "r" else 32.0)
             def f(c, q):
@@ -96,14 +100,16 @@ def floor(G_, LEVEL, rng):
                 if q not in H or q in hole or q in gone: return BODY
                 if q in wet: return LEVEL[q] - 26.0 if LEVEL[q] < z - 1 else None
                 if q in wood and ROOM == 252: return BODY      # both abutments of the log bridge go down into the lava
+                if q in wood and 184 <= ROOM <= 225 and z > 8 and any((q[0] + i, q[1] + j) in wet and LEVEL[(q[0] + i, q[1] + j)] < 8 for i in (-1, 0, 1) for j in (-1, 0, 1)): return -24.0 if q[1] == 20 else under[q] if under[q] < z else None      # the landing stage: the bank goes down into the river behind it (186)
                 if q in wood: return under[q] if under[q] < z else None
                 if q in dam_: return 16.0 * h - 40
                 return zt(q) if zt(q) < z - .5 else None
             for o, a, n, zb in edges(Lc, f):
                 side = {0: "S", 90: "E", 180: "N", 270: "W"}[round(math.degrees(a)) % 360]; M = Matrix.Translation((o[0], o[1], 0)) @ Rz(a); u = C.along(o, a)
                 C.block_mat = (lambda P_: T.brick(P_)) if kd == "r" else (lambda P_: stuff(P_, G_, side, kd == "g")); big = not G_ and kd == "g" and z - max(zb, 0) > 30 and zb > BODY + 1
-                if kd == "r": T.quad(P, M, 0, n, zb, z, 0, T.brick(P), u, 32.0)
-                elif ROOM == 196 and side == "S" and h >= 3: K.wall(P, n, zb, z - 2, M, u0=u)
+                if kd == "r" and ROOM in (219, 220) and z - zb > 20: T.quad(P, M, 0, n, z - 16, z, 0, T.brick(P), u, 32.0); C.block_mat = lambda P_: stuff(P_, G_, side); C.stone_face(P, M, n, zb, z - 16, u)      # two courses of bricks, below them the rock
+                elif kd == "r": T.quad(P, M, 0, n, zb, z, 0, T.brick(P), u, 32.0)
+                elif ROOM == 196 and side == "S" and h >= 3: K.wall(P, n, zb, z - 2, M, u0=u, close=("a", "b"))
                 else: C.stone_face(P, M, n, zb, z, u)
                 if kd == "^": continue
                 if z - zb < 15 and not (z - zb > 12): continue
@@ -115,6 +121,19 @@ def floor(G_, LEVEL, rng):
     if slope: hang(P, slope)
     if dam_: q = rects(dam_)[0]; T.dam(P, 16 * q[0], 16 * q[1], 16 * q[2], 16 * q[3], 40, 16.0 * H[(q[0], q[1])])
     decor(P, G_, solid, rng, marks); save(P, marks)
+def cones(P, G_, x0, y0, x1, y1, z):
+    """the spikes as drawn: short pale cones in rows, every second row half a step on; 207 / 208 broad ones on the violet floor, in the green rooms slim ones over a black bed"""
+    if G_: s = own(P, "th_bed", lambda: G.material("th_bed", np.ones((8, 8, 3)) * np.array((9., 20, 19)), 1.0)); C.sheet(P, [(x0, y0, x1, y1)], z, s, 64.0)
+    else: C.sheet(P, [(x0, y0, x1, y1)], z, plate_mat(P, G_, "s"), 128.0)
+    m = own(P, "th_spike", lambda: G.material("th_spike", np.linspace((96., 98, 112), (236., 236, 240), 64)[:, None] * np.ones((1, 8, 1)), .45, .25)); g = np.random.default_rng(int(x0 + 3 * y0 + 5) % 99991); r, h = (1.9, 13.0) if G_ else (2.9, 11.0)
+    for j in range(int((y1 - y0) / 8)):
+        for i in range(int((x1 - x0) / 8)):
+            x, y = x0 + 8 * i + (2 if j % 2 else 6), -(y0 + 8 * j + 4); k = g.uniform(.92, 1.06); t = V3((x, y, z + h * k)); R = [V3((x + r * math.cos(math.tau * a / 7), y + r * math.sin(math.tau * a / 7), z)) for a in range(7)]
+            for a in range(7): P.face([R[a], R[(a + 1) % 7], t], [(.2, .02), (.8, .02), (.5, .98)], m)
+def spring(P, x, y, z, half, high):
+    """dark round mouth in a face that looks east, out of it comes the brook (207 under the ledge, 219 under the altar)"""
+    s = own(P, "th_hole", lambda: G.material("th_hole", np.ones((8, 8, 3)) * np.array((5., 8, 8)), 1.0)); foot = max(high - half, 0); O = [(-half, 0), (-half, foot)] + [(-half * math.cos(a), foot + min(half, high) * math.sin(a)) for a in np.linspace(0, math.pi, 11)[1:-1]] + [(half, foot), (half, 0)]
+    P.face([V3((x + .35, -y - a, z + b)) for a, b in O], [(0, 0)] * len(O), s)
 def bricks_edge(P, M, n, z, rng):
     x = 0.0
     while x < n - .5: w = min(n - x, 16.0); P.box(x + .2, x + w - .2, -.9, 7.6, z - 6.5, z + .35, .8, T.brick(P), "x", 32, off=(rng.random(), .25), M=M); x += w
@@ -123,25 +142,31 @@ def bridges(P, wood, under, G_):
     for a, b, c, d in rects(wood):
         z = 16.0 * H[(a, b)]; along = "x" if c - a > d - b or any((a - 1, y) in H and KIND[(a - 1, y)] in "sg" and H[(a - 1, y)] == H[(a, b)] for y in range(b, d)) else "y"; C.plank_bridge(P, 16 * a, 16 * b, 16 * c, 16 * d, z, along)
         if ROOM in (186, 193, 220) and c - a < 4: C.sheet(P, [(16 * a, 16 * b, 16 * c, 16 * d)], under[(a, b)], plate_mat(P, G_, "s"), 128.0)      # the dry bed runs on below
+        if ROOM in (186, 193, 220) and c - a < 4:          # its edge over the river: one looked under the bed
+            for o, t, n, zb in edges({(x, y) for x in range(a, c) for y in range(b, d)}, lambda c_, q: D["level"]["%d,%d" % q] - 26.0 if D["level"].get("%d,%d" % q, 999) < under[c_] - 1 else None): C.block_mat = lambda P_: stuff(P_, G_, "E"); C.stone_face(P, Matrix.Translation((o[0], o[1], 0)) @ Rz(t), n, zb, under[(a, b)], C.along(o, t))
         if c - a > 3:                                    # the landing stage: posts down into the river
             for x in range(16 * a + 12, 16 * c, 28):
                 for y in (16 * b + 3, 16 * d - 3): S.log(P, (x, -y, -34), (x, -y, z - 2.6), 2.1, C_plank(P), 10)
 def C_plank(P): return own(P, "cave_plank", lambda: G.wood("th_plank", (128, 112, 62), 4, 431, 512, .8, 1.0))      # olive brown as drawn; the kit's own planks are yellower
 RIVER = {185: ((41, 24), (0, 1)), 186: ((41, 24), (0, 1)), 192: ((20, 19), (1, 0)), 207: ((20, 15), (1, 0)), 219: ((30, 18), (1, 0)), 220: ((14, 12), (0, 1))}
 def water(P, wet, LEVEL, marks):
+    if 184 <= ROOM <= 225:                               # the bed below the river at the edge of the room: one looked under the water (185 219, user 2027-01-02)
+        for z in sorted({LEVEL[c] for c in wet}):
+            for o, a, n, zb in edges({c for c in wet if LEVEL[c] == z}, lambda c, q: body(False, 0) if q not in H else None): side = {0: "S", 90: "E", 180: "N", 270: "W"}[round(math.degrees(a)) % 360]; C.block_mat = lambda P_: stuff(P_, False, side); C.stone_face(P, Matrix.Translation((o[0], o[1], 0)) @ Rz(a), n, zb, z - .5, C.along(o, a))
     for z in sorted({LEVEL[c] for c in wet}):
         W = {c for c in wet if LEVEL[c] == z}; c = min(W, key=lambda q: abs(q[0] - RIVER[ROOM][0][0]) + abs(q[1] - RIVER[ROOM][0][1])); K.river(P, W | under_bridge(z, wet), float(z), (c, RIVER[ROOM][1]))
         def f(c, q): return LEVEL[q] if q in wet and LEVEL[q] < z - 4 else None
         for o, a, n, zb in edges(W, f): m = V3((o[0], o[1], 0)) + Rz(a) @ V3((n / 2, 0, 0)); d = Rz(a) @ V3((0, -4, 0)); falling(P, m.x + d.x, -(m.y + d.y), zb, n - 1, z - zb, math.degrees(a), int(m.x) % 91, zb > 0)
     if ROOM == 185: column(P, 480, 256, 22, 50, 250); falling(P, 39 * 16 + 4, 240, 2, 30, 20, 90)
     if ROOM == 192: column(P, 176, 320, 9, 40, 210); falling(P, 480 + 4, 320, -120, 31, 129, 90, pool=False)
-    if ROOM == 207: falling(P, 26 * 16 + 4, 240, -180, 60, 188, 90, pool=False)
-    if ROOM == 219: falling(P, 480, 25 * 16 + 4, -110, 126, 133, 0, pool=False); falling(P, 43 * 16 + 4, 288, -180, 46, 187, 90, pool=False); falling(P, 13 * 16 + 6, 216, 71, 26, 18, 90)
-    if ROOM == 220: falling(P, 13 * 16 + 6, 216, 71, 26, 18, 90)
+    if ROOM == 207: falling(P, 27 * 16 + 4, 240, -180, 63, 188, 90, pool=False); spring(P, 144, 272, 40, 14, 15)
+    if ROOM == 219: falling(P, 512, 25 * 16 + 4, -110, 127, 133, 0, pool=False); falling(P, 43 * 16 + 4, 296, -180, 47, 187, 90, pool=False)
+    if ROOM in (219, 220): falling(P, 13 * 16 + 6, 228, 71, 25, 21, 90); spring(P, 208, 228, 71, 14, 38)
+    if ROOM == 208: spring(P, 144, 272, 32, 14, 22)
 def under_bridge(z, wet):
     """cells of the footbridge the water of height z runs on below: only where a neighbour has THAT height (219: the two upper basins laid a sheet over the bridge as well, user 2026-12-25)"""
     if ROOM == 219: wet = {c for c in wet if D["level"]["%d,%d" % c] == z}
-    return {c for c in KIND if KIND[c] == "w" and ROOM in (185, 192, 219) and any((c[0] + a, c[1] + b) in wet for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0))) and (z > 8 if ROOM != 185 else z > 10 and c[1] < 18 or z < 10 and c[1] == 20)}
+    return {c for c in KIND if KIND[c] == "w" and ROOM in (185, 186, 192, 219) and any((c[0] + a, c[1] + b) in wet for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0))) and (z > 8 if ROOM not in (185, 186) else z > 10 and c[1] < 18 or z < 10 and c[1] == 20)}
 def ways(P, G_, BODY):
     for e in D["exits"]:
         q = e["cells"]; z = float(e["z"]); a, b, c, d = 16 * q[0][0], 16 * q[0][1], 16 * q[-1][0] + 16, 16 * q[-1][1] + 16; kd = KIND[tuple(q[0])]
@@ -168,7 +193,7 @@ def decor(P, G_, solid, rng, marks):
     L = [c for c in L if not near(c)]
     for x, y in HEAPS.get(ROOM, []): T.heap(P, 16 * x, 16 * y, 16.0 * H[(int(x), int(y))], rng)
     for i, (x, y) in enumerate(SCREE.get(ROOM, [])):
-        Q = Piece("s", i); Q.names, Q.mats = P.names, P.mats; C.scree(Q, int(rng.integers(5, 13)), rng.uniform(5, 9), i + ROOM); o = len(P.v); P.v += [(v[0] + 16 * x, v[1] - 16 * y, v[2] + 16 * H[(int(x), int(y))]) for v in Q.v]; P.f += [tuple(j + o for j in f) for f in Q.f]; P.uv += Q.uv; P.s += Q.s
+        Q = Piece("s", i); Q.names, Q.mats = P.names, P.mats; C.scree(Q, *((26, 15.0) if ROOM == 189 and i < 3 else (int(rng.integers(5, 13)), rng.uniform(5, 9))), i + ROOM); o = len(P.v); P.v += [(v[0] + 16 * x, v[1] - 16 * y, v[2] + 16 * H[(int(x), int(y))]) for v in Q.v]; P.f += [tuple(j + o for j in f) for f in Q.f]; P.uv += Q.uv; P.s += Q.s
     if not G_:
         for k in range(len(L) // 24):
             c = L[int(rng.integers(len(L)))]; x, y, z = 16 * c[0] + rng.uniform(2, 14), 16 * c[1] + rng.uniform(2, 14), 16.0 * H[c]
@@ -177,7 +202,7 @@ def decor(P, G_, solid, rng, marks):
     sign = {185: ("E", 28, 22.5, 56), 186: ("E", 28, 22.5, 56), 207: ("E", 8, 19.5, 96), 208: ("E", 8, 19.5, 96), 217: ("E", 8, 7.0, 48)}.get(ROOM)
     if sign: K.tablet(P, Matrix.Translation((16 * sign[1], -16 * sign[2], 0)) @ Rz(math.pi / 2), 0, sign[3])
     if ROOM == 186:
-        P.box(431, 448, -272, -208, 86, 127.9, .9, T.brick(P), "y", 32); [P.box(431, 440, a, b, 16, 86, .9, T.brick(P), "y", 32) for a, b in ((-272, -257), (-223, -208))]
+        P.box(431, 448, -272, -208, 88, 108, .9, T.brick(P), "y", 32); [P.box(431, 444, a, b, 16, 88, .9, T.brick(P), "y", 32) for a, b in ((-272, -257), (-223, -208))]
     if ROOM == 223: P.face([V3((272, -208, -150)), V3((304, -208, -150)), V3((304, -160, -150)), V3((272, -160, -150))], [(0, 0), (1, 0), (1, 1), (0, 1)], T.void(P))
     if ROOM == 191: T.bed(P, 16, 16, 80, 48, 16)
     if ROOM == 204: T.ladder(P, Matrix.Translation((272, -200, 0)) @ Rz(math.pi / 2), 0, 16, 96)

@@ -128,7 +128,7 @@ def altar_cloth(P, x0, x1, y0, y1, z, fall):
     n = 6; rows = [[V3((q[0] + (.25 * math.sin(i * 1.9) if j > 2 else 0), -y1 + W * i / n, q[1])) for i in range(n + 1)] for j, q in enumerate(way)]; P.grid(rows, [[(i / n, 1 - w / t[-1]) for i in range(n + 1)] for w in t], s); P.grid([r[::-1] for r in rows], [[(1 - i / n, 1 - w / t[-1]) for i in range(n + 1)] for w in t], s)
 def bed(P, x0, y0, x1, y1, z):
     """stone bench of the cell (191) with a folded sack on it"""
-    s = own(P, "th_bench", lambda: G.material("th_bench", _slab((104., 102, 122), 211), .9, normal=None)); P.box(x0 + .3, x1 - .3, -y1 + .3, -y0 - .3, -2, z - 2.2, .8, s, "x", 64); P.box(x0 - .6, x1 + .6, -y1 - .6, -y0 + .6, z - 3.4, z + .02, 1.1, s, "x", 64); c = plain(P, "th_sack", (120, 122, 96), .95, 0, .16, 76, size=16)
+    s = own(P, "th_bench", lambda: G.material("th_bench", _slab((104., 102, 122), 211), .9, normal=None)); P.box(x0 + .3, x1 - .3, -y1 + .3, -y0 - .3, -2, z - 2.2, .8, s, "x", 64); P.box(x0 - .6, x1 + .6, -y1 - .6, -y0 + .6, z - 3.4, z + .02, 1.1, s, "x", 64); c = plain(P, "th_sack", (84, 96, 76), .95, 0, .16, 76, size=16)
     P.box(x0 + 6, x0 + 25, -y1 + 6, -y0 - 5, z, z + 3.2, 1.5, c, "x", 32); P.box(x0 + 9, x0 + 23, -y1 + 9, -y0 - 8, z + 2.8, z + 4.8, 1.0, c, "y", 32)
 def _slab(col, seed): X, Y, t = K.grid(); return np.array(col) * (1 + .10 * t(16, seed) + .08 * t(5, seed + 1) + .05 * t(1.2, seed + 2))[..., None]
 def dam(P, x0, y0, x1, y1, z0, z1):

@@ -827,9 +827,11 @@ func prepare(owner_: Node) -> void:
 	if int(info.get("dome", 0)) == 1:
 		_no_stumps()
 		_nothing_below()
-		if g.number in MINE_BASINS:
+		if g.number in MINE_BASINS or g.number >= 184 and g.number <= 225:
+			# Hideout: this rock came up through the floor, as green ground between the spikes (188 194 204 ..) and as a grey block before the slope (192 193).
 			# The floor model includes the cliffs around the lava. Keep the
 			# back walls, drop the terrain inside the box below the cut.
+			if g.number not in MINE_BASINS: heights.fill(Color(info.lake - 400.0, 0, 0))
 			var first := Vector2i(int((info.box[0] - info.x) / info.res), int((info.box[1] - info.y) / info.res))
 			var last := Vector2i(int((info.box[2] - info.x) / info.res), int((info.box[3] - info.y) / info.res))
 			heights.fill_rect(Rect2i(first + Vector2i.ONE, last - first), Color(info.lake - 400.0, 0, 0))
@@ -854,7 +856,7 @@ func build(owner_: Node) -> void:
 		return
 	if g.number not in [176, 181]: # black shafts between the ledges and around the pillars
 		_rock()
-		if look.get("cloud", 0) == 0 and info.get("abyss", 0) == 0 and g.number != 177 and g.number not in MINE_BASINS: _lake()
+		if look.get("cloud", 0) == 0 and info.get("abyss", 0) == 0 and g.number != 177 and g.number not in MINE_BASINS and not (g.number >= 184 and g.number <= 225): _lake()      # the hideout stands over black, as drawn
 	_wisps()
 	_halls()
 	for q in info.falls: _fall(q)

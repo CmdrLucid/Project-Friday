@@ -24,6 +24,15 @@ const SURFACES := {
 	"ground_red": ["rose", "earth_n", Color(1.09, 1, .8)], "bank_red": ["brick_red", "ledge_n"],
 }
 const WELL := {"cave_crag": ["blue", "ledge_n"], "cave_plates": ["well", "flags_n"]}
+# The thieves' hideout in the colours of the original (measured on the ROM pictures 2027-01-02): olive and teal rock with gold moss, violet stone, dark green ground, green boulders. No picture of its own: "" = the paint of the model, only toned.
+const HIDEOUT := {
+	"th_wall": ["moss_rock", "cave_n", Color(.96, .93, 1.18)], "th_floor": ["marl", "earth_n", Color(.64, .67, 1.05)],
+	"th_block": ["pale", "ledge_n", Color(.66, .70, 1.16)], "th_earth": ["moss_earth", "earth_n", Color(1.0, .98, 1.12)],
+	"cave_bare_0": ["cave", "cave_n", Color(.72, 1.02, .84)], "cave_bare_1": ["cave", "cave_n", Color(.58, .92, .70)],
+	"cave_bare_2": ["cave", "cave_n", Color(.80, 1.18, .94)], "cave_bare_3": ["cave", "cave_n", Color(.64, .98, .70)],
+	"cave_crag_dark": ["ledge", "ledge_n", Color(.46, .66, .66)], "cave_plates": ["flags", "flags_n", Color(.84, .94, .98)],
+	"th_brick": ["", "", Color(.66, .74, .70)], "th_plank": ["", "", Color(.60, .74, .74)],
+}
 static var textures := {}
 # Exits reuse the floor paint. Keep it alive while Godot retires the previous room (370 to 377).
 static var materials := {}
@@ -46,9 +55,18 @@ static func dress(meshes: Array, base: String, area: String) -> void:
 		if m.mesh == null: continue
 		for i in m.mesh.get_surface_count():
 			var old := m.get_active_material(i) as StandardMaterial3D
-			if old == null or not SURFACES.has(old.resource_name): continue
+			if old == null: continue
 			var key := old.resource_name
-			var pair: Array = WELL[key] if area == "brunnen" and WELL.has(key) else SURFACES[key]
+			if not SURFACES.has(key) and not (area == "thieves" and HIDEOUT.has(key)): continue
+			var pair: Array = WELL[key] if area == "brunnen" and WELL.has(key) else HIDEOUT[key] if area == "thieves" and HIDEOUT.has(key) else SURFACES[key]
+			if pair[0] == "":
+				if not materials.has([area, key]):
+					var toned := old.duplicate() as StandardMaterial3D
+					toned.resource_name = key
+					toned.albedo_color *= pair[2]
+					materials[[area, key]] = toned
+				m.set_surface_override_material(i, materials[[area, key]])
+				continue
 			var colour := picture(base, pair[0])
 			var normal := picture(base, pair[1])
 			if colour == null or normal == null: continue

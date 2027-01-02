@@ -42,6 +42,7 @@ rock("mine", "M", (32, 75, 55), (10, 39, 38), (103, 114, 55))
 rock("lava", "M", (111, 40, 26), (60, 16, 20), (168, 89, 46))
 rock("rust", "M", (101, 73, 54), (54, 35, 29), (110, 123, 55))
 rock("kaz", "M", (107, 108, 57), (49, 68, 40), (157, 167, 95), (80, 105, 61))
+rock("moss_rock", "M", (39, 70, 46), (9, 38, 38), (106, 110, 66))      # the thieves' hideout: teal shadow, green, olive gold moss (measured)
 rock("ledge", "F", (75, 97, 88), (36, 58, 59), (80, 119, 68), normal=True)
 rock("blue", "F", (47, 66, 87), (27, 38, 58), (61, 93, 94))
 rock("ochre", "F", (96, 84, 57), (48, 42, 30), (116, 117, 68))
@@ -59,6 +60,16 @@ for name, base, fleck in [
     c = lay(c, .5 * crack, np.array(base) * .5)
     c = lay(c, .56 * chip, fleck)
     paint(name, c, .19 * chip - .14 * crack + .1 * fine if name == "earth" else None)
+
+# Ground of the thieves' hideout (192 196 197 207): bare mossy earth, dark green with olive and teal grains as drawn. Clay in a green tone looked like a lawn with clover (user 2027-01-02).
+grain = K.smooth(noise(.9, 131) + .55 * noise(2.1, 132), .55, 1.25)
+damp = K.smooth(noise(12, 133) + .5 * noise(4, 134), -.1, .95)
+c = dust[..., None] * np.array((42, 70, 43))
+c = lay(c, .62 * damp, (21, 50, 42))
+c = lay(c, .50 * grain, (103, 104, 68))
+c = lay(c, .5 * crack, (14, 30, 24))
+c = lay(c, .30 * chip, (84, 88, 62))
+paint("moss_earth", c)
 
 # The shrines retain their separate flags and mossy seams. Let some joints wear away.
 d, tone = cells2((x + 2.1 * noise(13, 91)) % K.S, (y + 1.8 * noise(9, 92)) % K.S, K.S, 23, 93)
