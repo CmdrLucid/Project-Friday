@@ -23,6 +23,7 @@ func _version_beside(n: int) -> int: return n
 func _read_room() -> void:
 	super()
 	for q in data.get("statues", []): if number == 373: cells[Vector2i(int(q[0]), int(q[1]))] = [64.0, true]
+	for q in data.get("reds", []) + data.get("rocks", []):      # fields of red stones beside the way (palace), masses of rock (labyrinth): nobody walks there
 		var k := Vector2i(int(q[0]), int(q[1]))
 		if not passage.has(k): cells[k] = [float(q[2]) * 16.0, true]      # below some of them the way through a door runs (126 137 138)
 
