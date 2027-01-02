@@ -3228,3 +3228,9 @@ dungeon.gd. Repeated the test followed by 235, 232 and 239 with zero errors.
 - Bosses: Quake (288) takes all three ways; Ifrit (404) and Gola (112) struck by the blade, the whirlwind always ended at something in the way; the Spinner (410) was NOT tested, he was still in his scene.
 - Ills: red worm of 331 poisoned him after about 940 passes; Restoration lifts poison and confusion, a second one is refused while only the curse is left. The blue worm stands in none of the dungeon files (outdoor rooms not searched): its bite never ran.
 - Not tested: loudness of rumble and whirlwind, own worlds, a change of room while stones or a whirlwind are in the air.
+
+## Goods of the shops are firm (2027-01-02, HANDOFF 0a926, dev d47ed11d)
+- Original, headless with `remake/tools/player_game.py` (blank save, `LANDSTALKER_WARP=517:21.08,26.00,0010` at 640, keys from 800, `GENRECOMP_DUMPRANGE` + `--ram-dump`): Nigel from x 152 against the EkeEke at 120, stops at 136; from y 264 against 224, stops at 240; 526 life stock 56, stops at 72. Boxes: FORMATS (goods of shops).
+- Ours, `goods` of robot.gd (floor in steps of 2, every ware asked with `_ware_ahead`): 517 526 596 597 598 607 608 613 615 623 660 678 695 699 701 719 721 729 733 736 745 747 749 = nothing out of reach but the life stock of 747, which only works diagonally from (3.5, 3.6). 660 with flag 20.0 only: 4 order goods in reach. Start inside the room (`LANDSTALKER_GODOT_START`), in the door 517 gives floor 1.
+- 596: lifted, carried, set down on the counter, bought for 15 golds. 517: lifted, set down beside, walked on.
+- Not tested: throwing goods onto the counter, scenes that lead people through a shop, things lying about outside of shops.

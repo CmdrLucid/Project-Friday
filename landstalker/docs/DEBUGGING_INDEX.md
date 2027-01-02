@@ -417,3 +417,4 @@
   - L3209: Struck enemies: how long they are helpless, original against remake (2027-01-02, commit fd3cdfbd)
 - L3217: The sword meets a wall (2027-01-02, HANDOFF 0a920)
 - L3224: Charged swords, breakable statues, ills (2027-01-02, HANDOFF 0a924 on, dev d172715d + 7314d840)
+- L3232: Goods of the shops are firm (2027-01-02, HANDOFF 0a926, dev d47ed11d)
