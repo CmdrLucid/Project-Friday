@@ -26,7 +26,7 @@ Details/evidence for every item below: [DEBUGGING.md](DEBUGGING.md) (chronologic
 - 2026-12-31 Five remake inventory models revised against the local sprites. The Blue Ribbon, Eye of Gola, Nail, Horn and Fang now keep their silhouettes visible in the menu.
 ## 1. Status (update this block every session)
 
-- 0a916. Ifrit burns, flies as a ball of fire and dives into the lava; Gola breathes fire, his shots are burning balls (`remake/godot/flames.gd`; pictures + robot, not played).
+- 0a916. Ifrit burns, flies as a ball of fire and dives into the lava; Gola breathes fire, his shots are burning balls (`remake/godot/flames.gd`; pictures + robot; user: "passt").
 
 - 0a915. Cave of Massan, well of Destel, lake shrine and King Nole's labyrinth compared with the original room by room, walls, colours, missing rock and things corrected (pictures + robot, not played). Palace still open.
 
