@@ -3181,3 +3181,13 @@ Closed the exposed edges, cropped water beyond the bend in 175 and removed the l
 from the shafts of 176 and 181. Rendering 177 twice in one process reproduced a covered
 stair after flag 0.0. With separate cut meshes the second visit showed steps and a down arrow.
 The multi-room test logged light and instance RID leaks on exit. No script errors.
+
+## 2027-01-02 Swamp Shrine
+
+Compared all 31 room pictures with standard camera renders. Built and packed the floors
+with ONLY=Floor. Restored the two corner ledges in 14, 26 and 29. Checked the lowered
+logs of 16, 20, 21 and 30 close up. Extended the walls of 23 below the shaft cells.
+Checked temporary switch states with _put_flag in 18, 22 and 27. The ball rolled down,
+both suspended blocks descended from 64 to 16, and the gate opened. The airborne orcs
+of 12 landed after entry. Verified the texture references of all 31 packed models.
+The final room tests had no script errors. Godot logged light and instance RID leaks on exit.

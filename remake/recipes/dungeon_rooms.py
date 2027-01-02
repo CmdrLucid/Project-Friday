@@ -160,8 +160,13 @@ STAIRS = {3: (7, 7), 9: (7, 7), 27: (7, 7), 18: (17, 17)}; HEAD = {16: (7, 7), 2
 DECK = {7, 12, 29}; WAY = {13, 22, 28}
 def falls_from(cells):
     def f(c, q):
-        if q in cells and H[q] == H[c] or WALLED(q) and q not in H: return None
-        if not (X0 <= c[0] < X1 and Y0 <= c[1] < Y1): return 16.0 * H[c] - 14 if q not in H else None      # the floor of a gateway: a slab, no pillar out of the depth
+        # Only the back walls remain in the classic view. The two near sides
+        # need the same courses of stone as the interior drops.
+        if FT.get(q) == 7: return DEEP      # the shaft has no floor at the cell height
+        if q in cells and H[q] == H[c]: return None
+        if WALLED(q) and q not in H and (q[0] < X0 or q[1] < Y0): return None
+        if c[0] >= X1 or c[1] >= Y1: return DEEP if q not in H else None
+        if c[0] < X0 or c[1] < Y0: return 16.0 * H[c] - 14 if q not in H else None
         return DEEP if q not in H else 16.0 * H[q] if H[q] < H[c] else None
     return f
 def swamp_floor():
@@ -176,11 +181,26 @@ def swamp_floor():
     if ROOM == 22: wood = {c for c in wood if sum((c[0] + a, c[1] + b) in wood for a in (-1, 0, 1) for b in (-1, 0, 1)) > 3}
     if ROOM in (1, 6): wood = {c for c in wood if H[c] > 2} | {c for c in solid if H[c] in (3, 4) and KIND[c] in "ws"}
     stone = solid - wood - rug; statue = {tuple(q[:2]) for q in PROPS.get(ROOM, {}).get("on", [])}; flat = {tuple(q) for q in PROPS.get(ROOM, {}).get("low", [])}
+    if ROOM in (14, 26, 29):
+        # The shaft pictures show broken ledges outside the falling route.
+        # The lone high cell at the west wall is part of the wall itself.
+        stone.discard((7, 20))
+        S.block(P, 112, 112, 176 if ROOM != 29 else 144, 160, DEEP, 16)
+        S.block(P, 112, 288, 128, 336, DEEP, 16)
     for h in sorted({H[c] for c in stone}):
         L = {c for c in stone if H[c] == h}
         if ROOM in (5, 15, 2, 28): L = {c for c in L if c not in statue and c not in flat}
         S.slabs(P, [(16 * a, 16 * b, 16 * c, 16 * d) for a, b, c, d in rects(L)], 16.0 * h)
         for o, a, n, z in edges(L, falls_from(solid | low)): S.drop(P, n, z, 16.0 * h, Matrix.Translation((o[0], o[1], 0)) @ Rz(a), int(o[0] + o[1]))
+    # Carry the edges under the wooden dais, the grates, spikes and carpet.
+    # Plank bridges over the shafts stay open underneath.
+    bases = {1: (wood, 32), 6: (low, 0), 21: (low, 14), 28: (rug, 0)}
+    if ROOM in bases:
+        base, top = bases[ROOM]
+        def outside(c, q):
+            if q[0] == X1 and c[0] < X1 or q[1] == Y1 and c[1] < Y1: return DEEP
+        for o, a, n, z in edges(base, outside):
+            S.drop(P, n, z, top, Matrix.Translation((o[0], o[1], 0)) @ Rz(a), int(o[0] + o[1]), cap=False)
     for x, y in statue: S.slabs(P, [(16 * x, 16 * y, 16 * x + 16, 16 * y + 16)], 16.0 * STAT[ROOM])      # floor under a statue
     for x, y in flat: S.slabs(P, [(16 * x, 16 * y, 16 * x + 16, 16 * y + 16)], 0.0)
     for e in D["exits"]:                                 # floor of the gateways in the drawn walls
@@ -190,7 +210,17 @@ def swamp_floor():
     for a, b, c, d in rects(pit): S.spikes(P, 16 * a, 16 * b, 16 * c, 16 * d, 14.0)
     if ROOM == 6: S.slabs(P, [(16 * a, 16 * b, 16 * c, 16 * d) for a, b, c, d in rects({c for c in low if FT[c] != 7})], 0.0)
     if ROOM in STAIRS: x, y = STAIRS[ROOM]; S.stairs(P, 16 * x, 16 * y, 5, 16, 32, 32.0, "E"); S.slabs(P, [(16 * x, 16 * y, 16 * x + 80, 16 * y + 32)], 32.0)
-    if ROOM in HEAD: x, y = HEAD[ROOM]; z = 16.0 * H[(x + 1, y)]; S.stairs(P, 16 * x, 16 * y, 1, 9.0, 32, z, "E"); S.slabs(P, [(16 * x, 16 * y, 16 * x + 16, 16 * y + 32)], z)
+    if ROOM in HEAD:
+        # Keep the landing level. Descend inside the two lowered exit cells,
+        # towards the camera, with the same bound logs as the stairs up.
+        x, y = HEAD[ROOM]
+        left, back = 16 * (x + 1), 16 * y
+        z = 16.0 * H[(x + 1, y)]
+        for k in range(4):
+            line = -back - 4 - 8 * k
+            mid = z + 10 - 4 * k
+            S.log(P, (left, line, mid), (left + 16, line, mid), 3.9)
+            for off in (2, 14): S.strap(P, (left + off, line, mid), (1, 0, 0), 3.9)
     if ROOM in (5, 15): S.channels(P, [(232, 232, 376, 488), (264, 264, 344, 456), (296, 296, 312, 424)], 32.0 if ROOM == 5 else 16.0 * H[(16, 20)]); balcony(P)
     for h in sorted({H[c] for c in wood}):
         L = {c for c in wood if H[c] == h}; z = 16.0 * h
@@ -371,6 +401,7 @@ NOLE_WET = (163, 165, 167, 168, 169)
 
 if D.get("area"):            # an area with files of its own (lib/areas/__init__.py)
     import importlib.util; q_ = importlib.util.spec_from_file_location("area_" + D["area"], os.path.join(HERE, "areas", D["area"] + ".py")); m_ = importlib.util.module_from_spec(q_); q_.loader.exec_module(m_); m_.build(globals())
+elif SW and os.environ.get("ONLY") == "Floor": swamp_floor()
 elif SW:
     swamp_floor()
     if D["walls"]: drawn("N"); drawn("W")

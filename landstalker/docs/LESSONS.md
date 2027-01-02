@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-103
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1311
-  - 998 entries, newest at the END; the last 12: 1299 2027-01-01 (arms of a figure): an arm whose HAN...; 1300 2027-01-02 (reading a drawing): lines in a draw...; 1301 (2027-01-01, remake) Films from the robot: what...; 1302 (2027-01-01, remake) Film and long test runs fr...; 1303 (2027-01-01, remake) A camera list with cuts (t...; 1304 (2027-01-01, remake) Nole's fight (111) starts...; 1305 2027-01-02 (Godot shaders): pow() of a negative...; 1306 2027-01-02 (something in a hand): (1) reach and...; 1307 2027-01-02 (feet of a walk): a clip played on t...; 1308 2027-01-02 (bumpy movement): soft steps between...; 1309 2027-01-02 (bones): a bone below one that is st...; 1310 2027-01-02 (welding): remove_doubles over a who...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1313
+  - 999 entries, newest at the END; the last 12: 1301 2027-01-01 (arms of a figure): an arm whose HAN...; 1302 2027-01-02 (reading a drawing): lines in a draw...; 1303 (2027-01-01, remake) Films from the robot: what...; 1304 (2027-01-01, remake) Film and long test runs fr...; 1305 (2027-01-01, remake) A camera list with cuts (t...; 1306 (2027-01-01, remake) Nole's fight (111) starts...; 1307 2027-01-02 (Godot shaders): pow() of a negative...; 1308 2027-01-02 (something in a hand): (1) reach and...; 1309 2027-01-02 (feet of a walk): a clip played on t...; 1310 2027-01-02 (bumpy movement): soft steps between...; 1311 2027-01-02 (bones): a bone below one that is st...; 1312 2027-01-02 (welding): remove_doubles over a who...
 
 <!-- /TOC -->
 
@@ -102,6 +102,8 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - 2026-12-31 Keep the whistle flag for story progress but omit the waiting actors on later visits. Check fir rows against the actual loaded island, including missing trees, and test bush landings separately.
 - 2026-12-31 The Blue Ribbon lies on its back in room 32. The three Gola relics also turn in room 421. Set their inventory tilt in menu.gd so it does not change their world orientation.
 ## 9. Fragile spots (things that may bite later) -- keep this list current
+
+- 2027-01-02. In the Swamp Shrine keep the support below exits beyond the room box. Check the underside of grates, wooden platforms, spikes and rugs separately from the stone floor. Switch bank 1 uses temporary room state.
 
 - 2027-01-01. Test both story states in one Godot process. Room 177 loads FloorShut and Floor at different times. Caching by room and mesh number alone kept the first geometry for both visits.
 - (2026-12-30) Remake contact damage belongs on the actual blocked step. Keep _npc_at and _ground_at free of damage because placement and pathfinding also call them. Use world height for enemy steps on raised floors. During _move_foe the route code temporarily stores height relative to the floor. When checking the Magic Sword trail, test only the five visible Wide meshes for colour. The old Back and Down strokes stay hidden. Use the charge recorded for the strike because the gauge is spent before its arc shows. File selection passes only the five Wide meshes from Wardrobe.arcs to Wardrobe.sweep. Gameplay holds additional inactive meshes. The Broad Sword uses an empty equipment key.
