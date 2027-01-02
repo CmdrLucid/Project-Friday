@@ -18,11 +18,14 @@ var own_lines := {}                    # "R<talk>_<page>" -> what is said
 var editor = null
 var game_title := ""                   # of the room of the game whose walls it has
 var talk_n := 1000
+var from := 0                          # number of the room of the game whose walls it has
+var kept_data = null                   # the editor's steps back (room_data.gd), kept over a test
+var hidden_piece = null                # the piece the editor has in hand
 static var boxes := {}                 # model -> AABB
 var assets_base: String = preload("res://where.gd").assets()      # as route.gd: the editor of worlds looks its models up there
 
-func _fit_spec() -> void:
-	super()
+func _fit_spec() -> void:              # not castle.gd's: what it changes belongs to the story
+	from = number
 	own = journey.get("own_room", {})
 	room = own.get("data", {})
 	if not room.has("pieces"): room.pieces = []
@@ -37,7 +40,14 @@ func _fit_spec() -> void:
 func _setup_story(_base: String, _room: int) -> void: pass      # no scenes of the room of the game
 func _setup_npcs(_base: String, _cells_path: String) -> void:      # after the walk map is read: our furniture, figures, chests
 	base_cells = cells.duplicate(true)
+	number = 100000 + int(room.get("id", 0))      # from here on no room of the game: no small game, no scene, no arrows to stairs that lead nowhere (2027-01-02: the games of Mercator started in their rooms)
 	rebuild()
+func _music_piece() -> String:         # as in the room whose walls it has
+	var n := number
+	number = from
+	var s := super()
+	number = n
+	return s
 func _setup_chests(base: String, missing: Array) -> void:
 	super(base, missing)
 	var w := base.path_join("sounds/found.wav")
@@ -71,7 +81,7 @@ func rebuild() -> void:
 	taking = null
 	opened_now = null
 	var missing := []
-	for e in room.pieces: piece_nodes.append(_own_piece(base, e, missing))
+	for e in room.pieces: piece_nodes.append(_own_piece(base, e, missing) if not is_same(e, hidden_piece) else null)
 	_recell()
 	for q in room.beings:
 		if q.is == "person": made.append([q, _person(base, q)])
@@ -170,11 +180,16 @@ func _recell() -> void:
 	for e in room.pieces: if e.has("orig") and int(e.orig) < from_game.size() and _same(e, from_game[int(e.orig)]): keep[int(e.orig)] = true
 	var inner: Array = spec.inner
 	var free := Rect2(inner[0], inner[1], inner[2] - inner[0], inner[3] - inner[1])
+	var under := {}                        # cells where furniture of the room still stands: a jar taken from the table leaves the table
+	var bare := {}                         # cell -> the height of its floor
 	for i in from_game.size():
-		if keep.has(i): continue
 		var o: Dictionary = from_game[i]
 		if o.has("wall"): continue             # on a wall, not on the floor
-		for c in _foot_cells(o): if free.has_point(Vector2(c) * 16.0 + Vector2(8, 8)): cells[c] = [float(o.get("z", 0.0)), false]
+		if keep.has(i):
+			if _box(str(o.file)).end.y * float(o.get("size", 1.0)) > 6.0: for c in _foot_cells(o): under[c] = true      # a carpet keeps nothing shut
+			continue
+		for c in _foot_cells(o): if base_cells.has(c): bare[c] = minf(float(o.get("z", 0.0)), bare.get(c, INF))
+	for c in bare: if not under.has(c): cells[c] = [bare[c], false]
 	for e in room.pieces:
 		if e.has("orig") and keep.has(int(e.orig)) or e.has("wall"): continue
 		var b := _box(str(e.file))
@@ -254,7 +269,18 @@ func _pack() -> Dictionary:
 	j.erase("room_back")
 	if own.get("edit", false): j.room_back = {"file": own.get("file", ""), "id": int(room.get("id", 0)), "data": room, "switches": own.get("switches", [])}      # what was changed goes back into the world
 	return j
-func set_down(at: Vector2) -> void:          # the editor: Nigel stands here now
+func keep_room() -> bool:                    # the editor: this room goes into the file of its world
+	var o = WorldPlay.own
+	if o == null or o.file != str(own.get("file", "")): o = WorldPlay.World.read(str(own.get("file", "")))
+	if o == null or o.room_of(int(room.get("id", 0))) == null: return false
+	WorldPlay.own = o
+	o.rooms[o.rooms.find(o.room_of(int(room.id)))] = room.duplicate(true)
+	o.switches = Array(own.get("switches", o.switches)).duplicate()
+	return o.write()
+func set_down(at: Vector2) -> void:          # the editor: Nigel stands here now; every chest of the room is full again
+	var mine := _chest_key(-1).get_base_dir() + "/"
+	for k in journey.get("chests", {}).keys(): if str(k).begins_with(mine): journey.chests.erase(k)
+	rebuild()
 	pos = Vector3(at.x, at.y, _floor(at.x, at.y))
 	prev_pos = pos
 	grounded = true

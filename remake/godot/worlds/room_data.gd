@@ -90,11 +90,4 @@ func put_piece(e: Dictionary) -> void:
 func take_piece(e: Dictionary) -> void:
 	_keep()
 	room.pieces.erase(e)
-func piece_at(at: Vector2, far := 14.0):      # the nearest piece whose foot is that near, or null
-	var best = null
-	for e in room.get("pieces", []):
-		var d := Vector2(e.x, e.y).distance_to(at)
-		if d < far:
-			far = d
-			best = e
-	return best
+

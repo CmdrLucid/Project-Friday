@@ -87,11 +87,11 @@ static func read(path: String):        # null = not a world
 	w.kind = raw.slice(n * 4, n * 5)
 	w.flags = raw.slice(n * 5)
 	for q in d.get("things", []):
-		if not q is Array or q.size() < 6: continue
+		if not q is Array or q.size() < 6 or not q.slice(1, 6).all(func(v): return v is float): continue
 		w._put(str(q[0]), float(q[1]), float(q[2]), float(q[3]), float(q[4]), float(q[5]), q.size() > 6)
 	for q in d.get("beings", []):
-		if not q is Dictionary or not q.has("file") or not q.has("x") or not q.has("y"): continue
-		for k in ["type", "id", "switch", "gold", "room", "own"]: if q.has(k): q[k] = int(q[k])      # JSON knows no whole numbers
+		if not q is Dictionary or not q.get("is") in ["person", "foe", "chest", "plate", "door"] or not q.has("file") or not q.get("x") is float or not q.get("y") is float: continue      # a file somebody else made may have faults
+		for k in ["type", "id", "switch", "gold", "room", "own", "range"]: if q.has(k): q[k] = int(q[k])      # JSON knows no whole numbers
 		w._be(q)
 	var at: Array = d.get("start", [w.size.x * 8.0, w.size.y * 8.0])
 	w.start = Vector2(at[0], at[1])
@@ -138,7 +138,7 @@ func has(c: Vector2i) -> bool: return c.x >= 0 and c.y >= 0 and c.x < size.x and
 func inside(c: Vector2i) -> bool: return c.x >= 2 and c.y >= 2 and c.x < size.x - 2 and c.y < size.y - 2      # the rim stays sea or whatever it is
 func level(c: Vector2i) -> float: return high[c.y * size.x + c.x] if has(c) else BOTTOM
 func wet(c: Vector2i) -> bool: return level(c) <= SEA + 1.0
-func ground(c: Vector2i) -> int: return kind[c.y * size.x + c.x] if has(c) else 0
+func ground(c: Vector2i) -> int: return mini(kind[c.y * size.x + c.x], KINDS.size() - 1) if has(c) else 0
 func flag(c: Vector2i) -> int: return flags[c.y * size.x + c.x] if has(c) else LEVEL
 static func cell_of(x: float, y: float) -> Vector2i: return Vector2i(floori(x / CELL), floori(y / CELL))
 static func block_of(c: Vector2i) -> Vector2i: return Vector2i(floori(float(c.x) / BLOCK), floori(float(c.y) / BLOCK))
@@ -369,7 +369,12 @@ func change(q: Dictionary) -> Dictionary:      # before a being is changed in pl
 	_dirty(c)
 	saved = false
 	return beings[b][i] if i >= 0 else q
+func door_at(c: Vector2i):             # the settings of the door in this cell, or null
+	for q in beings.get(block_of(c), []): if q.is == "door" and cell_of(float(q.x), float(q.y)) == c: return q
+	return null
 static func fix_room(r: Dictionary) -> void:      # JSON knows no whole numbers
+	for k in ["pieces", "beings"]: if not r.get(k) is Array: r[k] = []
+	if not r.has("name"): r.name = "Room %d" % int(r.id)
 	for k in ["id", "from", "next_chest"]: if r.has(k): r[k] = int(r[k])
 	for e in r.get("pieces", []): if e.has("orig"): e.orig = int(e.orig)
 	for q in r.get("beings", []): for k in ["type", "id", "switch", "gold", "range"]: if q.has(k): q[k] = int(q[k])

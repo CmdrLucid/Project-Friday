@@ -10,6 +10,9 @@ const SORTS := {"Furniture": ["castle_furniture", "town_furniture", "massan_furn
 	"Decoration": ["massan_deco", "room_things", "small_things", "sculptures", "massan_angel", "massan_stone", "klein_things", "kerker_things", "sun_lantern"], "Lamps & walls": ["lamps", "wall_things", "wall_openings"]}
 const UP := 4.0                        # one press of L1 / R1 lifts the piece so far
 static var cards_ := {}                # the furniture of all rooms of the game, by sort
+static var hang_ := {}                 # what hangs on walls in the rooms of the game: model -> [so far before the wall, so high]
+const WALL_YAW := {"N": 0.0, "W": 90.0, "S": 180.0, "E": 270.0}      # measured 2027-01-02: everything on a wall looks straight into the room, most of it 0.4 before it
+var moving = null                      # the piece the Picker took up: {"e": the piece, "at": cursor, "step": .., "over": its height over the floor}; it stays in the room (unseen) until A sets it down, B or another card leaves it where it was
 
 class Floor:                           # what the editor of worlds asks its land, in a room
 	var e
@@ -23,15 +26,18 @@ class Floor:                           # what the editor of worlds asks its land
 		return [q[0], q[1], false] if q != null else [1000.0, true, false]
 	func door_of(_f, _at, _turn, _wide) -> Dictionary: return {}
 
-func lift() -> float: return step * UP
+func lift() -> float: return moving.over if moving != null and step == moving.step else step * UP
+func _kept_as() -> String: return "room"
 static var room_plan_used := 0
 func _plan_taken() -> void: room_plan_used += 1
 func _ready() -> void:
 	layer = 21
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if not g.own.has("switches"): g.own.switches = []
-	w = RoomData.new()
-	w.setup(g.room, g, g.own.switches)
+	if g.kept_data == null:                # after a test the steps can still be taken back
+		g.kept_data = RoomData.new()
+		g.kept_data.setup(g.room, g, g.own.switches)
+	w = g.kept_data
 	land = Floor.new(self)
 	things = _cards()
 	groups = [["Inside", "Furniture"], ["Inside", "Decoration"], ["Inside", "Lamps & walls"], ["Beings", "Figures"], ["Things", "Chests"]]
@@ -40,6 +46,7 @@ func _ready() -> void:
 	windows.e = self
 	step = 0
 	zoom = 0.9
+	_recall()
 	mark = BuildMode._sheet_for(g.world)
 	cell = Vector2i(-99, -99)
 	go(Vector2(g.pos.x, g.pos.y))
@@ -57,15 +64,29 @@ func _ready() -> void:
 	plan = Array(OS.get_environment("LANDSTALKER_GODOT_ROOMPLAN").split(",", false)).slice(room_plan_used)      # test aid: the steps in the editor of a room (as LANDSTALKER_GODOT_WORLDPLAN)
 	plan_n = 0
 	g.rebuild()                            # every chest is seen in the editor
+	_in_hand()
 	_show_mark()
 	_take_pictures()
 static func _cards() -> Dictionary:
 	if cards_.is_empty():
 		var seen := {}
+		var hung := {}
 		for f in DirAccess.get_files_at("res://rooms"):
 			if not (f.begins_with("room") and f.ends_with(".json")): continue
 			var d = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/" + f))
-			if d is Dictionary: for e in d.get("pieces", []): seen[str(e.file)] = true
+			if not d is Dictionary: continue
+			for e in d.get("pieces", []):
+				seen[str(e.file)] = true
+				if not e.has("wall") or not d.has("inner"): continue
+				var way: Array = _walls_of(d).get(str(e.wall), [])
+				if way.is_empty(): continue
+				var far: float = (float(e.x if way[0] in ["W", "E"] else e.y) - way[1]) * (1.0 if way[0] in ["W", "N"] else -1.0)
+				if not hung.has(e.file): hung[e.file] = [[], []]
+				hung[e.file][0].append(far)
+				hung[e.file][1].append(float(e.get("z", 0.0)))
+		for f in hung:
+			for l in hung[f]: l.sort()
+			hang_[f] = [clampf(hung[f][0][hung[f][0].size() / 2], 0.0, 4.0), hung[f][1][hung[f][1].size() / 2]]
 		for k in SORTS: cards_[k] = []
 		var l := seen.keys()
 		l.sort()
@@ -77,18 +98,99 @@ static func _cards() -> Dictionary:
 	t.merge({"Figures": Land_.list().Figures, "Chests": Land_.list().Chests, "deck": {}, "step": {}, "afloat": [], "scatter": []})
 	return t
 
+static func _walls_of(d: Dictionary) -> Dictionary:      # name of the wall (room.gd walls) -> [side, its line, from, to]
+	var b: Array = d.inner
+	if not d.has("runs"): return {"N": ["N", float(b[1]), float(b[0]), float(b[2])], "W": ["W", float(b[0]), float(b[1]), float(b[3])], "S": ["S", float(b[3]), float(b[0]), float(b[2])], "E": ["E", float(b[2]), float(b[1]), float(b[3])]}
+	var out := {}
+	for i in d.runs.size(): out["r%d" % i] = [str(d.runs[i][0]), float(d.runs[i][1]), float(d.runs[i][2]), float(d.runs[i][3])]
+	return out
+func _hang(f: String) -> Dictionary:   # something for the wall near a wall: hangs on it, looks into the room ({} = stands free)
+	if not hang_.has(f): return {}
+	var best := {}
+	var near_ := 26.0
+	var all := _walls_of(g.spec)
+	for k in all:
+		var q: Array = all[k]
+		var side: bool = q[0] in ["W", "E"]
+		var along := at.y if side else at.x
+		var far: float = absf((at.x if side else at.y) - q[1])
+		if far >= near_ or along < q[2] - 2.0 or along > q[3] + 2.0: continue
+		near_ = far
+		var line: float = q[1] + hang_[f][0] * (1.0 if q[0] in ["W", "N"] else -1.0)
+		var a := roundf(along / 4.0) * 4.0
+		best = {"wall": k, "at": Vector2(line, a) if side else Vector2(a, line), "yaw": WALL_YAW[q[0]]}
+	return best
+func hand_turn() -> float: return fposmod(turn + float(_hang(file()).get("yaw", 0.0)), 360.0) if not beings() else turn
+func choose(to_group: int, to_card: int) -> void:
+	var was := file() if not beings() else ""
+	_leave_it()
+	super(to_group, to_card)
+	var f := file() if not beings() else ""
+	if f == was: return
+	if hang_.has(f): step = clampi(roundi(hang_[f][1] / UP), 0, 24)      # as high as it hangs in the rooms of the game
+	elif hang_.has(was): step = 0
+func _leave_it() -> void:              # the piece that was taken up is where it was
+	if moving == null: return
+	moving = null
+	g.hidden_piece = null
+	g.rebuild()
+func back(again: bool) -> void:
+	if moving != null:
+		_leave_it()
+		tool = PICKER
+		_in_hand()
+		return tell("It stays where it is")
+	super(again)
+func _piece_here():                    # the piece at the cursor: the nearest foot (what hangs outside the walls counts at the edge), else what the cursor is on
+	var r: Rect2i = w.inner
+	var low := Vector2(r.position) * 16.0 + Vector2(4, 4)
+	var high := Vector2(r.end) * 16.0 - Vector2(4, 4)
+	var best = null
+	var far := 14.0
+	for e in g.room.pieces:
+		var d := Vector2(e.x, e.y).clamp(low, high).distance_to(at)
+		if d >= far: continue
+		far = d
+		best = e
+	if best != null: return best
+	var small := INF
+	for e in g.room.pieces:
+		var b: AABB = g._box(str(e.file))
+		var s := float(e.get("size", 1.0))
+		var l: Vector2 = Land_.turned(at - Vector2(e.x, e.y), -float(e.get("yaw", 0.0))) / s
+		if l.x < b.position.x or l.x > b.end.x or l.y < b.position.z or l.y > b.end.z or b.size.x * b.size.z * s * s >= small: continue
+		small = b.size.x * b.size.z * s * s
+		best = e
+	return best
+
 # ---- setting, erasing, moving ---------------------------------------------------------------------------------------------------------------------------------------------------
-func spot() -> Vector2: return Vector2(cell) * 16.0 + Vector2(8, 8) if beings() else (at / 4.0).round() * 4.0      # furniture in steps of 4 units, as free as the rooms of the game
+func spot() -> Vector2:                # furniture in steps of 4 units, as free as the rooms of the game; what was taken up and not moved stands exactly where it was
+	if beings(): return Vector2(cell) * 16.0 + Vector2(8, 8)
+	if moving != null and at.distance_to(moving.at) < 1.0: return Vector2(moving.e.x, moving.e.y)
+	var h := _hang(file())
+	return h.at if not h.is_empty() else (at / 4.0).round() * 4.0
 func _where() -> Dictionary: return {cell: 1.0}
 func _lay(_where_: Dictionary) -> void:
 	if beings(): return _set_being()
 	if not done_cells.is_empty(): return
 	done_cells[cell] = true
-	if not w.inside(cell): return tell("Inside the walls only")
 	var p := spot()
-	var e := {"file": file(), "x": p.x, "y": p.y, "z": g._floor(p.x, p.y) + lift(), "yaw": turn}
+	if not g.base_cells.has(cell) and not (moving != null and p == Vector2(moving.e.x, moving.e.y)): return tell("There is no floor here")      # a room need not be a rectangle: behind its walls lies nothing
+	var e: Dictionary = {"file": file()} if moving == null else moving.e.duplicate(true)
+	e.merge({"x": p.x, "y": p.y, "z": g._floor(p.x, p.y) + lift(), "yaw": hand_turn()}, true)
+	if moving != null and p == Vector2(moving.e.x, moving.e.y): e.merge({"x": moving.e.x, "y": moving.e.y}, true)      # not one rounding farther each time
+	var h := _hang(file())                 # on this wall: goes with it when it makes way for the lens, and the floor before it stays free
+	if h.is_empty() and not (moving != null and p == Vector2(moving.e.x, moving.e.y)): e.erase("wall")
+	elif not h.is_empty(): e.wall = h.wall
 	if absf(large - 1.0) > 0.01: e.size = large
+	if moving != null:
+		w.take_piece(moving.e)
+		moving = null
+		g.hidden_piece = null
+		tool = PICKER                      # the next one can be taken up at once
+	elif g.room.pieces.any(func(o): return o.file == e.file and Vector2(o.x, o.y).distance_to(p) < 1.0 and absf(float(o.get("z", 0.0)) - e.z) < 1.0): return tell("It stands here already")
 	w.put_piece(e)
+	if tool == PICKER: _in_hand()
 func _erase(_where_: Dictionary) -> void:
 	if beings():
 		var of := "person" if groups[group][1] == "Figures" else "chest"
@@ -96,7 +198,9 @@ func _erase(_where_: Dictionary) -> void:
 		l.sort_custom(func(a, b): return Vector2(a.x, a.y).distance_to(at) < Vector2(b.x, b.y).distance_to(at))
 		if not l.is_empty(): w.unbe(l[0])
 		return
-	var e = w.piece_at(at, 14.0)
+	var e = moving.e if moving != null else _piece_here()
+	moving = null
+	g.hidden_piece = null
 	if e != null: w.take_piece(e)
 func _work() -> void:
 	w.begin()
@@ -110,25 +214,26 @@ func _picked() -> void:                # the Picker: a figure / chest gives its 
 		for i in groups.size():
 			if ONE_A_CELL.get(groups[i][1], "") != q.is: continue
 			var e: Array = g.kind_of(q) if q.is == "person" else things.Chests[0]
-			turn = float(q.get("turn", 0.0))
 			tool = PEN
-			return choose(i, maxi(0, things[groups[i][1]].find(e)))
-	var e = w.piece_at(at, 12.0)
+			choose(i, maxi(0, things[groups[i][1]].find(e)))
+			turn = float(q.get("turn", 0.0))
+			return
+	var e = _piece_here()
 	if e == null: return tell("Nothing stands here")
 	for i in 3:
 		for k in things[groups[i][1]].size():
 			if things[groups[i][1]][k][1] != e.file: continue
-			w.begin()
-			w.take_piece(e)
-			w.end()
-			turn = float(e.get("yaw", 0.0))
-			large = float(e.get("size", 1.0))
-			step = maxi(0, roundi((float(e.get("z", 0.0)) - g._floor(e.x, e.y)) / UP))
 			tool = PEN
 			go(Vector2(e.x, e.y))
 			choose(i, k)
+			turn = fposmod(float(e.get("yaw", 0.0)) - float(_hang(e.file).get("yaw", 0.0)), 360.0)
+			large = float(e.get("size", 1.0))
+			var over: float = float(e.get("z", 0.0)) - g._floor(e.x, e.y)
+			step = clampi(roundi(over / UP), 0, 24)
+			moving = {"e": e, "at": at, "step": step, "over": over}
+			g.hidden_piece = e
 			g.rebuild()
-			return tell("Taken up: A sets it down")
+			return tell("Taken up: A sets it down, B leaves it where it was")
 	tell("This piece has no card")
 func press(k: String) -> void:
 	if k == "r3": return                   # no map in a room
@@ -145,12 +250,23 @@ func go(to: Vector2) -> void:
 	cell = c
 	_show_mark()
 func test() -> void:                   # Start: Nigel stands at the cursor, a click of the left stick leads back
-	if land.walk_at(cell)[1]: return tell("Nobody can stand here")
-	w.write()
-	var p := Vector2(cell) * 16.0 + Vector2(8, 8)
+	var to := Vector2i(-1, -1)             # the nearest place he can stand, as in the editor of worlds
+	var far := INF
+	for c in g.cells:
+		if not w.inside(c) or g.cells[c][1] or Vector2(c - cell).length() >= far: continue
+		far = Vector2(c - cell).length()
+		to = c
+	if far == INF: return tell("Nobody can stand here")
+	if not save(): tell("Could not be saved, is the disk full?")
+	var p := Vector2(to) * 16.0 + Vector2(8, 8)
 	close()
 	g.set_down(p)
+func save() -> bool:                   # into the file of the world, not only kept in mind until he goes back there
+	_leave_it()
+	w.write()
+	return g.keep_room()
 func close() -> void:
+	_leave_it()
 	w.write()
 	super()
 
@@ -215,6 +331,9 @@ func _paint() -> void:                  # as the editor of worlds, with the word
 	plate(Rect2(0, size.y - ROW, size.x, ROW), BACK, Color(0, 0, 0, 0), 0)
 	var b := [["A", "Enter", "Set"], ["X", "X", "Erase"], ["Y", "Tab", "Tool, hold: wheel"], ["B", "Z", "Undo, hold: redo"], ["Select", "C", "Cards"], ["L3", "Esc", "Menu"]]
 	if tool == PICKER: b[0][2] = "Take"
+	elif moving != null or held != null:
+		b[0][2] = "Set down"
+		b[3][2] = "Leave it"
 	elif beings() and w.being_at(cell) != null: b[0][2] = "Edit"
 	if in_cards: b = [["D-pad", "Arrows", "Choose"], ["L1 R1", "Q E", "Category"], ["A", "Enter", "Take"]]
 	if windows.what != "": b = windows.keys()

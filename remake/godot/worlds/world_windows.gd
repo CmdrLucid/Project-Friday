@@ -106,6 +106,7 @@ func _being_rows() -> Array:           # [label, value or null, help, kind]; kin
 		out.append(["Walk range", "-" if _animal() or being.get("mode", "stand") == "stand" else str(int(being.get("range", 2))), "How many cells around its place it walks." if not _animal() else "Animals run about in their own way.", "range"])
 		for i in _pages().size(): out.append([str(i + 1), _shown(str(_pages()[i]), i), "What it says, one text box per page.", "page"])
 		if _pages().size() < PAGES: out.append(["+ New page" if not (typing and line == _pages().size()) else str(_pages().size() + 1), _shown("", _pages().size()) if typing and line == _pages().size() else null, "What it says, one text box per page.", "new"])
+	out.append(["Move elsewhere", null, "It hangs at the cursor, A sets it down with all it says and holds.", "carry"])
 	out.append([{"foe": "Delete enemy", "chest": "Delete chest", "plate": "Delete floor switch"}.get(_is(), "Delete figure"), null, "", "delete"])
 	out.append(["Done", null, "", "done"])
 	return out
@@ -178,6 +179,7 @@ func open_being(q: Dictionary) -> void:
 func _kind() -> String: return str(_being_rows()[row][3]) if row < _being_rows().size() else ""
 func _change() -> void:                # before a change of the figure: one step back takes back all of it
 	e.w.begin()
+	if _is() == "door" and e.w.door_at(e.cell) == null: e.w.be(being)      # the first change at this door (world_editor.gd _door_here)
 	being = e.w.change(being)
 func _changed() -> void:
 	e.w.end()
@@ -210,7 +212,7 @@ func press(k: String) -> void:
 	if what == "being": return _press_being(k)
 	match k:
 		"b", "l3":
-			typing = false
+			if typing: _named()
 			if what in ["settings", "worlds", "rooms"]: open("menu")
 			elif what == "templates": open("rooms")
 			elif what == "new": open("worlds")
@@ -238,6 +240,14 @@ func press(k: String) -> void:
 			if not w.write(): return _failed()
 			return open("worlds")
 		"a": _take()
+func _named() -> void:                 # the name of the world (the room) is written: never an empty one, its file and the list need it
+	typing = false
+	e.w.name = e.w.name.strip_edges()
+	if e.w.name == "": e.w.name = "World" if e.groups == e.GROUPS else "Room"
+func _free_name() -> String:           # of a new world: not one that is there already
+	var n := files.size() + 1
+	while files.any(func(f): return f[1] == "World %d" % n): n += 1
+	return "World %d" % n
 func _take() -> void:
 	Look.sound(e.get_tree(), "select")
 	match what:
@@ -280,10 +290,12 @@ func _take() -> void:
 			e.w.saved = false
 			e.g.edit_room(int(r.id), e.at)
 		"settings":
-			if row == 0: typing = not typing
+			if row == 0:
+				if typing: _named()
+				else: typing = true
 		"new":
 			if row < 2: return move(Vector2(1, 0))
-			var w = World.fresh("World %d" % (files.size() + 1), World.SIZES.values()[new_size], new_land == 0)
+			var w = World.fresh(_free_name(), World.SIZES.values()[new_size], new_land == 0)
 			_first(func(): _go(w))
 		"worlds":
 			if row == files.size(): return open("new")
@@ -316,6 +328,10 @@ func _press_being(k: String) -> void:
 					if int(being.get("switch", -1)) < 0: return move(Vector2(1, 0))
 					line = -2
 					typing = true
+				"carry":
+					var q := being
+					_being_done()
+					e.move_being(q)
 				"delete":
 					e.w.begin()
 					e.w.unbe(being)
@@ -413,11 +429,10 @@ func letter(ev: InputEventKey) -> void:      # the name, or what a person says
 		if line < 0: being.name = v
 		else: _pages()[line] = v
 		return
-	if ev.keycode in [KEY_ENTER, KEY_ESCAPE, KEY_KP_ENTER]: typing = false
+	if ev.keycode in [KEY_ENTER, KEY_ESCAPE, KEY_KP_ENTER]: return _named()
 	elif ev.keycode == KEY_BACKSPACE: e.w.name = e.w.name.left(-1)
 	elif ev.unicode >= 32 and e.w.name.length() < 28: e.w.name += char(ev.unicode)
 	e.w.saved = false
-	if e.w.name == "" and not typing: e.w.name = "World"
 
 # ---- map -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 func _draw_map() -> void:              # at most 480 points wide
@@ -435,7 +450,7 @@ func _draw_map() -> void:              # at most 480 points wide
 				img.set_pixel(x, y, Color("2f62b5"))
 				continue
 			var slope := h - w.high[maxi(0, i - by * w.size.x - by)]
-			img.set_pixel(x, y, (cols[w.kind[i]] as Color) * (0.80 + clampf(h / 480.0, 0.0, 0.35)) * (1.18 if slope > 5.0 else 0.72 if slope < -5.0 else 1.0))
+			img.set_pixel(x, y, (cols[mini(w.kind[i], 4)] as Color) * (0.80 + clampf(h / 480.0, 0.0, 0.35)) * (1.18 if slope > 5.0 else 0.72 if slope < -5.0 else 1.0))
 	for b in w.things:
 		for q in w.things[b]:
 			var p := Vector2i(int(q[1] / 16.0) / by, int(q[2] / 16.0) / by).clamp(Vector2i.ZERO, n - Vector2i.ONE)

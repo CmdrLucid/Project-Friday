@@ -67,6 +67,18 @@ var dice := RandomNumberGenerator.new()
 var took := 0.0
 var filled := 0                        # cells of the last filling
 var haze: Environment = null
+var held = null                        # "Move elsewhere" in the window of a figure, chest or floor switch: it stays where it is until A sets it down elsewhere
+static var kept := {}                  # "world" / "room" -> what was chosen when the editor was left for a test: card, tool, brush, lens stay (2027-01-02)
+const KEEP := ["group", "pick", "tool", "step", "wide", "turn", "zoom"]
+func _kept_as() -> String: return "world"
+func _recall() -> void:
+	for k in kept.get(_kept_as(), {}): set(k, kept[_kept_as()][k])
+	group = clampi(group, 0, groups.size() - 1)
+func _exit_tree() -> void:
+	if w == null: return
+	var l := {}
+	for k in KEEP: l[k] = get(k)
+	kept[_kept_as()] = l
 
 func _ready() -> void:
 	layer = 21
@@ -80,6 +92,7 @@ func _ready() -> void:
 	cell = World.cell_of(at.x, at.y)
 	z = maxf(0.0, w.level(cell))
 	step = maxi(1, roundi(z / 16.0))
+	_recall()
 	mark = preload("res://build_mode.gd")._sheet_for(g.world)
 	face = Control.new()
 	face.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -95,6 +108,7 @@ func _ready() -> void:
 	get_tree().paused = true
 	clear_veil()
 	Look.sound(get_tree(), "menu_open")
+	_in_hand()
 	_show_mark()
 	_take_pictures()
 	plan = plan.slice(plan_used)
@@ -120,15 +134,19 @@ const ONE_A_CELL := {"Figures": "person", "Enemies": "foe", "Chests": "chest", "
 func beings() -> bool: return ONE_A_CELL.has(groups[group][1])
 func choose(to_group: int, to_card: int) -> void:
 	group = posmod(to_group, groups.size())
+	var was: int = pick.get(group, -1)
 	pick[group] = clampi(to_card, 0, cards().size() - 1)
 	corner = null
+	held = null
+	large = 1.0                            # the size of a thing the Picker took does not stay for the next card (2027-01-02: houses came 1.2 times as large after a fir)
+	if was != pick[group] or int(turn) % 45 != 0: turn = fposmod(snappedf(turn, 90.0 if beings() else 45.0), 360.0)
 	_in_hand()
 	_take_pictures()
 	_show_mark()
 func _in_hand() -> void:               # the thing hangs at the cursor
 	var f := file() if not sown() and tool in [PEN] else ""
 	var key := pic_of(things[groups[group][1]][mini(pick.get(group, 0), cards().size() - 1)]) if f != "" and beings() else f
-	if key == ghost_key: return
+	if key == ghost_key and (ghost != null or f == ""): return
 	ghost_key = key
 	if ghost != null: ghost.queue_free()
 	ghost = null
@@ -183,10 +201,11 @@ func _place(where: Dictionary) -> void:
 			if not w.near(Vector2(c) * 16.0 + Vector2(8, 8), 15.0).is_empty(): continue
 			w.put(f, c.x * 16.0 + 8.0 + dice.randf_range(-2, 2), c.y * 16.0 + 8.0 + dice.randf_range(-2, 2), 0.0, dice.randf_range(0, 360), dice.randf_range(0.88, 1.22))
 		return
-	if done_cells.has(cell): return
+	if done_cells.has(cell) or not done_cells.is_empty() and groups[group][1] in ["Houses", "Large buildings"]: return      # a house: one a press, a row of houses is never meant
 	done_cells[cell] = true
 	if not w.inside(cell): return tell("The world ends here")
 	var p := spot()
+	if w.near(p, 0.6).any(func(q): return q[0] == f and (not high_up(f) or absf(q[3] - height_of(f)) < 1.0)): return tell("It stands here already")
 	if high_up(f): return w.put(f, p.x, p.y, height_of(f), turn, large, true)
 	if w.wet(cell) and not ["Reeds", "Stumps", "Dead_", "Boulder", "Bollard"].any(func(v): return f.contains(v)): return tell("Not into the water")
 	w.put(f, p.x, p.y, 0.0, turn, large)
@@ -194,7 +213,9 @@ func _set_being() -> void:             # one a press, in the middle of the cell,
 	if not done_cells.is_empty(): return
 	done_cells[cell] = true
 	if not w.inside(cell): return tell("The world ends here")
+	if held != null: return _set_held()
 	if w.being_at(cell) != null: return
+	if not _door_here().is_empty(): return tell("A door must stay free")
 	var here: Array = land.walk_at(cell)
 	if w.wet(cell): return tell("Not into the water")
 	if here[1]: return tell("Nobody can stand here")
@@ -213,19 +234,37 @@ func _set_being() -> void:             # one a press, in the middle of the cell,
 			q.merge({"switch": w.switches.size() - 1 if not w.switches.is_empty() else w.new_switch(), "kind": "stays"})
 	w.be(q)
 	if q.is in ["chest", "plate"]: open_after = q
+func _set_held() -> void:              # "Move elsewhere": it goes to this cell with its name, text, content and mark; one step back
+	var q: Dictionary = held
+	if w.being_at(cell) != null and w.being_at(cell) != q: return tell("Somebody stands here already")
+	if not _door_here().is_empty(): return tell("A door must stay free")
+	if w.wet(cell): return tell("Not into the water")
+	if land.walk_at(cell)[1] and World.cell_of(q.x, q.y) != cell: return tell("Nobody can stand here")
+	held = null
+	var to := q.duplicate(true)
+	to.x = cell.x * 16.0 + 8.0
+	to.y = cell.y * 16.0 + 8.0
+	to.turn = snappedf(turn, 90.0)
+	w.unbe(q)
+	w.be(to)
+	tell("Moved")
+func move_being(q: Dictionary) -> void:      # its window, "Move elsewhere": the card of its kind in hand, A sets it down, B leaves it where it was
+	var k := 0
+	for i in groups.size(): if ONE_A_CELL.get(groups[i][1], "") == q.is: k = i
+	tool = PEN
+	choose(k, maxi(0, things[groups[k][1]].find(g.kind_of(q))))
+	turn = float(q.get("turn", 0.0))
+	held = q
+	tell("A sets it down, B leaves it where it was")
 var open_after = null                  # the window of what was just set, once the stroke is done
 func _door_here(make := false) -> Dictionary:      # A on the door of a house (the orange cell): its window; the settings are a being "door" in that cell (undo, file), made the first time
-	var q = w.being_at(cell)
-	if q != null and q.is == "door": return q
+	var q = w.door_at(cell)
+	if q != null: return q
 	for t in w.near(at, 260.0):
 		var dd: Dictionary = land.door_of(t[0], Vector2(t[1], t[2]), t[4], t[5])
 		if dd.is_empty() or dd.cell != cell: continue
 		if not make: return {"is": "door"}
-		var d := {"is": "door", "file": t[0], "x": cell.x * 16.0 + 8.0, "y": cell.y * 16.0 + 8.0, "room": dd.room, "switch": -1}
-		w.begin()
-		w.be(d)
-		w.end()
-		return d
+		return {"is": "door", "file": t[0], "x": cell.x * 16.0 + 8.0, "y": cell.y * 16.0 + 8.0, "room": dd.room, "switch": -1}      # kept with the first change in its window (world_windows.gd _change), only looking is no step
 	return {}
 func _open_being(q: Dictionary) -> void:      # as A on a figure in the classic room editor: its window
 	if mode != "": _finish()
@@ -236,6 +275,7 @@ func _dress(m: Node3D, q: Array) -> void:
 	if q[1].ends_with("/Chest.glb"):       # a chest is box and lid (chest.gd)
 		var lid: Node3D = g._model(g.assets_base, {"file": q[1].get_base_dir().path_join("Chest_Lid.glb")})
 		if lid != null: m.add_child(lid)
+func hand_turn() -> float: return turn      # of the thing at the cursor; the room editor turns what hangs on a wall with the wall
 func high_up(f: String) -> bool: return things.deck.has(f) or f in things.afloat      # stands at the chosen height, whatever is below
 func height_of(f: String) -> float: return maxf(0.0, step * World.CELL) - float(things.deck.get(f, 0)) + (1.5 if f.contains("Log_") else 0.0)      # 1.5: as the log bridges of the island lie
 func spot() -> Vector2:                # bridges and steps: their edges on the lines of the cells, everything else in the middle of one
@@ -262,8 +302,8 @@ func _erase(where: Dictionary) -> void:
 				for q in w.near(at, 260.0): if land.tell.over({"file": q[0], "x": q[1], "y": q[2], "turn": q[4], "size": q[5]}, at): _take(q)
 func _take(q: Array) -> void:          # a thing goes; a house takes the settings of its door along
 	var dd: Dictionary = land.door_of(q[0], Vector2(q[1], q[2]), q[4], q[5])
-	var d = w.being_at(dd.cell) if not dd.is_empty() else null
-	if d != null and d.is == "door": w.unbe(d)
+	var d = w.door_at(dd.cell) if not dd.is_empty() else null
+	if d != null: w.unbe(d)
 	w.take(q)
 func _work() -> void:                  # one beat of a stroke
 	var t0 := Time.get_ticks_usec()
@@ -278,9 +318,11 @@ func press_set(what: String) -> void:
 	if tool == PICKER and what == "set": return _picked()
 	if mode != "": return
 	if beings() and tool in [RECT, FILL]: tool = PEN
-	if beings() and what == "set" and tool == PEN and w.being_at(cell) != null: return _open_being(w.being_at(cell))
+	if what == "set" and tool in [RECT, FILL] and not terrain() and not file() in things.scatter: tool = PEN      # a single thing: no corners (2027-01-02)
+	if beings() and held == null and what == "set" and tool == PEN and w.being_at(cell) != null and w.being_at(cell).is != "door": return _open_being(w.being_at(cell))
 	if groups[group][1] in ["Houses", "Large buildings"] and what == "set" and tool == PEN and not _door_here().is_empty(): return _open_being(_door_here(true))
 	if tool == ERASER: what = "erase"
+	if what == "erase": held = null
 	if tool == RECT:
 		if corner == null:
 			corner = cell
@@ -300,6 +342,7 @@ func _finish() -> void:
 	mode = ""
 	corner = null
 	if w.end(): Look.sound(get_tree(), "select")
+	if g.has_method("settle_crowd"): g.settle_crowd()
 	_show_mark()
 func _picked() -> void:                # the pipette: height, ground, thing or being
 	if beings() or w.being_at(cell) != null and w.being_at(cell).is != "door" and not terrain():
@@ -308,20 +351,22 @@ func _picked() -> void:                # the pipette: height, ground, thing or b
 		var e: Array = g.kind_of(q)
 		var k := 0
 		for i in groups.size(): if ONE_A_CELL.get(groups[i][1], "") == q.is: k = i
-		turn = float(q.get("turn", 0.0))
 		tool = PEN
-		return choose(k, maxi(0, things[groups[k][1]].find(e)))
+		choose(k, maxi(0, things[groups[k][1]].find(e)))
+		turn = float(q.get("turn", 0.0))
+		return
 	if not terrain():
 		var l := w.near(at, 40.0).filter(func(q): return Vector2(q[1], q[2]).distance_to(at) < 12.0 or land.tell.over({"file": q[0], "x": q[1], "y": q[2], "turn": q[4], "size": q[5]}, at))
 		if l.is_empty(): return tell("Nothing stands here")
 		for k in range(3, groups.size()):
 			for i in things[groups[k][1]].size():
 				if things[groups[k][1]][i][1] != l[0][0]: continue
-				turn = l[0][4]
-				large = l[0][5]
 				wide = 1.0
 				tool = PEN
-				return choose(k, i)
+				choose(k, i)
+				turn = l[0][4]
+				large = l[0][5]
+				return
 		return
 	step = maxi(0, roundi(w.level(cell) / 16.0))
 	if group == 1: pick[1] = w.ground(cell)
@@ -331,9 +376,13 @@ func _picked() -> void:                # the pipette: height, ground, thing or b
 	_show_mark()
 func back(again: bool) -> void:
 	if corner != null: corner = null
+	elif held != null:
+		held = null
+		tell("It stays where it is")
 	elif w.redo() if again else w.undo():
 		land.refresh()
 		g.crowd(at, true)
+		if g.has_method("settle_crowd"): g.settle_crowd()
 		tell("Done again" if again else "Taken back")
 		Look.sound(get_tree(), "move")
 	else: tell("Nothing to do again" if again else "Nothing to take back")
@@ -362,6 +411,7 @@ func press(k: String) -> void:
 	if k == "" or is_queued_for_deletion(): return
 	if windows.what != "": return windows.press(k)
 	if in_cards: return _press_cards(k)
+	if mode != "" and k in ["b", "redo", "y", "select", "start", "l3", "r3"]: _finish()      # a stroke that is still going on ends first, else it went on behind the window
 	match k:
 		"a": press_set("set")
 		"x": press_set("erase")
@@ -440,7 +490,7 @@ func _process(dt: float) -> void:
 	if ghost != null:
 		ghost.visible = windows.what == ""
 		var p := spot()
-		ghost.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(turn)).scaled(Vector3.ONE * large), g._at(p.x, p.y, (height_of(ghost_of) if high_up(ghost_of) else maxf(0.0, land.under(p.x, p.y))) + 2.0 + 1.2 * sin(t * 5.0)))
+		ghost.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(hand_turn())).scaled(Vector3.ONE * large), g._at(p.x, p.y, (height_of(ghost_of) if high_up(ghost_of) else maxf(0.0, land.under(p.x, p.y))) + 2.0 + 1.2 * sin(t * 5.0)))
 	face.queue_redraw()
 	_follow_plan()
 func _hands(dt: float) -> void:
@@ -610,6 +660,7 @@ func _take_pictures() -> void:
 		if m != null:
 			_dress(m, q_)
 			var pic = await preload("res://build_mode.gd")._portrait(studio, m)
+			if pic == null or not is_inside_tree(): pics.erase(f)      # left in the middle of it: the next editor takes it (2027-01-02: such a card stayed empty until the game was closed)
 			if not is_inside_tree(): return
 			pics[f] = pic
 			m.queue_free()
@@ -706,6 +757,9 @@ func _paint() -> void:
 	plate(Rect2(0, size.y - ROW, size.x, ROW), BACK, Color(0, 0, 0, 0), 0)
 	var b := [["A", "Enter", "Set" if tool != RECT else "First corner" if corner == null else "Second corner"], ["X", "X", "Erase"], ["Y", "Tab", "Tool, hold: wheel"], ["B", "Z", "Undo, hold: redo"], ["Select", "C", "Cards"], ["R3", "M", "Map"], ["L3", "Esc", "Menu"]]
 	if tool == PICKER: b[0][2] = "Take"
+	elif held != null:
+		b[0][2] = "Set down"
+		b[3][2] = "Leave it"
 	elif beings() and w.being_at(cell) != null: b[0][2] = "Edit"
 	if in_cards: b = [["D-pad", "Arrows", "Choose"], ["L1 R1", "Q E", "Category"], ["A", "Enter", "Take"]]
 	if windows.what != "": b = windows.keys()

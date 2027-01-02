@@ -179,8 +179,8 @@ func _doors_near(at: Vector2) -> void:
 	for q in own.near(at, NEAR_IN):
 		var dd: Dictionary = Land.door_of(q[0], Vector2(q[1], q[2]), q[4], q[5])
 		if dd.is_empty(): continue
-		var set = own.being_at(dd.cell)      # the window of the door: another room, opens only with a switch
-		if set != null and set.is == "door":
+		var set = own.door_at(dd.cell)      # the window of the door: another room, opens only with a switch
+		if set != null:
 			if int(set.get("switch", -1)) >= 0 and switch_on(int(set.switch)) != (str(set.get("show_when", "on")) != "off"): continue      # shut now: he stands in the doorway, nothing happens
 			dd.room = int(set.get("room", dd.room))
 			if set.has("own") and own.room_of(int(set.own)) != null: dd.own = int(set.own)
@@ -236,8 +236,7 @@ func _rise(q: Dictionary) -> Dictionary:
 	if e.is_empty(): return {}
 	var x := float(q.x)
 	var y := float(q.y)
-	var w: Array = scape.walk_at(World.cell_of(x, y))
-	var h: float = w[0] if not w[1] and not w[2] else maxf(World.SEA, scape.under(x, y))
+	var h := _stand_at(x, y)
 	var face := deg_to_rad(float(q.get("turn", 0.0)))
 	var d := {}
 	if q.is in ["chest", "plate"]: return _thing_of(q, Vector3(x, y, h), face)
@@ -274,6 +273,17 @@ func _rise(q: Dictionary) -> Dictionary:
 				ap.seek(0.0, true)
 				break
 	return d
+func _stand_at(x: float, y: float) -> float:      # what somebody at this place stands on
+	var w: Array = scape.walk_at(World.cell_of(x, y))
+	return w[0] if not w[1] and not w[2] else maxf(World.SEA, scape.under(x, y))
+func settle_crowd() -> void:           # the editor changed the land: who stands there goes up or down with it (2027-01-02: a figure stuck in the hill that was raised under it until the next test)
+	for v in live.values():
+		var d: Dictionary = v[1]
+		var h := _stand_at(float(v[0].x), float(v[0].y))
+		if absf(h - d.pos.z) < 0.05: continue
+		for k in ["pos", "prev", "home"]: if d.get(k) is Vector3: d[k].z = h
+		if d.has("floor"): d.floor = h
+		d.node.position = _at(d.pos.x, d.pos.y, h)
 func _gone(d: Dictionary) -> void:
 	things.erase(d)
 	plates.erase(d)
