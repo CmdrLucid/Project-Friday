@@ -20,7 +20,7 @@ def fetch(url, dest):
     if os.path.isfile(dest):
         return dest
     os.makedirs(os.path.dirname(dest), exist_ok=True)
-    print("download", url, flush=True)
+    print("download", url, file=sys.stderr, flush=True)   # not stdout: build.sh reads the path of zig from there (tools/find_zig.py)
     urllib.request.urlretrieve(url, dest + ".part")
     os.replace(dest + ".part", dest)
     return dest
