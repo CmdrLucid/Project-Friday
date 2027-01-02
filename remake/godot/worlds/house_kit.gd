@@ -62,11 +62,12 @@ static func _wide(h: Dictionary, what: String) -> float: return WINDOWS[what][0]
 static func eave(h: Dictionary) -> float: return 48.0 * h.h if h.kind == "town" else 50.0 + KINDS[h.kind].high * (h.h - 1)
 static func box(f: String) -> AABB:      # what it stands on, without the eaves
 	var h := read(f)
+	if h.is_empty(): return AABB(Vector3(-6, 0, -6), Vector3(12, 16, 12))      # a name that says nothing (a damaged file)
 	return AABB(Vector3(-8.0 * h.w, 0, -8.0 * h.d), Vector3(16.0 * h.w, eave(h) + 20.0, 16.0 * h.d))
 static func doors(f: String) -> Array:      # [[middle of the cell before it, the way out, "S2.0"], ..] in units from its zero
 	var h := read(f)
 	var l := []
-	for key in h.parts:
+	for key in h.get("parts", {}):
 		if h.parts[key] != "d": continue
 		var s: Array = SIDES[key.left(1)]
 		var p: Vector3 = s[1] * along(h, key.left(1), int(key.substr(1).get_slice(".", 0))) + s[0] * (8.0 * (h.d if key.left(1) in ["S", "N"] else h.w) + 8.0)
@@ -91,7 +92,7 @@ static func wall_at(h: Dictionary, p: Vector2, seen: Vector2) -> Array:      # [
 	return best
 
 # ---- the kit ------------------------------------------------------------------------------------------------------------------------------------------------------------------
-static var kit_ := {}                    # name -> mesh; "m:" + name -> material
+static var kit_ := {}                    # name -> mesh; "m:" + name -> material; "a:" + name -> [[material, points, normals, uv, corners], ..]
 static func _kit(g: Node) -> Dictionary:
 	if not kit_.is_empty(): return kit_
 	var n: Node3D = g._model(g.assets_base, {"file": KIT})
@@ -100,8 +101,12 @@ static func _kit(g: Node) -> Dictionary:
 		var name := str(m.name)
 		if name.begins_with("Mat_"): kit_["m:" + name.trim_prefix("Mat_")] = m.get_active_material(0)
 		else:
-			var mesh := m.mesh
-			kit_[name] = mesh
+			kit_[name] = m.mesh
+			var l := []
+			for s in m.mesh.get_surface_count():
+				var a: Array = m.mesh.surface_get_arrays(s)
+				l.append([m.mesh.surface_get_material(s), a[Mesh.ARRAY_VERTEX], a[Mesh.ARRAY_NORMAL], a[Mesh.ARRAY_TEX_UV], a[Mesh.ARRAY_INDEX]])
+			kit_["a:" + name] = l
 	n.queue_free()
 	return kit_
 class Cover:                              # what one material covers
@@ -110,14 +115,42 @@ class Cover:                              # what one material covers
 	var u := PackedVector2Array()
 	var i := PackedInt32Array()
 var skins := {}                          # material -> Cover
-var hung := {}                           # material -> [[mesh, surface, where], ..]
 var loose := []                          # rough: [mesh, where], hung beside each other instead of made one (a tenth of the time)
 var kit := {}
 var house := {}
 var rough := false                       # while it is being drawn out: fewer points
+static var ready_ := {}                  # made beforehand by prepare()
 static func build(g: Node, f: String, rough_ := false) -> Node3D:
+	if read(f).is_empty() or _kit(g).is_empty(): return null
 	var me = load("res://worlds/house_kit.gd").new()
-	return me._build(g, f, rough_)
+	var l: Array = ready_[f] if ready_.has(f) and not rough_ else me._shape(f, rough_)
+	if not rough_: ready_.erase(f)
+	var mesh := ArrayMesh.new()
+	for q in l:
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, q[1])
+		mesh.surface_set_material(mesh.get_surface_count() - 1, q[0])
+	var m := MeshInstance3D.new()
+	m.mesh = mesh
+	var n := Node3D.new()
+	n.add_child(m)
+	for q in me.loose:
+		var p := MeshInstance3D.new()
+		p.mesh = q[0]
+		p.transform = q[1]
+		n.add_child(p)
+	return n
+static func prepare(g: Node, names: Array) -> void:      # many houses at once, on all cores (a world is opened): only numbers are reckoned here, nothing is asked of the graphics chip
+	names = names.filter(func(f): return not read(f).is_empty())
+	if names.size() < 3 or _kit(g).is_empty(): return
+	var out := []
+	out.resize(names.size())
+	var houses := names.map(func(f): return read(f))
+	var work := func(k: int) -> void:
+		var me = load("res://worlds/house_kit.gd").new()
+		out[k] = me._shape(names[k], false, houses[k])
+	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(work, names.size()))
+	ready_.clear()
+	for k in names.size(): ready_[names[k]] = out[k]
 static func part(g: Node, kind: String, what: String) -> Node3D:      # for the cursor and the cards: its wall lies 0 behind the middle
 	var n := Node3D.new()
 	var m := MeshInstance3D.new()
@@ -128,11 +161,10 @@ static func _piece(kind: String, what: String) -> String:
 	if what in ["j", "s", "f"] and kind != "town": return "Destel_Sign_" + {"j": "jug", "s": "swords", "f": "bottle"}[what]
 	if WINDOWS.has(what): return PIECE[what]
 	return {"town": "Town_", "log": "Log_", "destel": "Destel_"}[kind] + PIECE[what]
-func _build(g: Node, f: String, rough_: bool) -> Node3D:
-	house = read(f)
-	kit = _kit(g)
+func _shape(f: String, rough_: bool, h := {}) -> Array:      # [[material, arrays], ..]
+	house = h if not h.is_empty() else read(f)
+	kit = kit_
 	rough = rough_
-	if house.is_empty() or kit.is_empty(): return null
 	match house.kind:
 		"town": _town()
 		"log": _log()
@@ -140,42 +172,23 @@ func _build(g: Node, f: String, rough_: bool) -> Node3D:
 	for key in house.parts:
 		var side: String = key.left(1)
 		_hang(_piece(house.kind, house.parts[key]), _at(side, along(house, side, int(key.substr(1).get_slice(".", 0))), 0.0, KINDS[house.kind].high * int(key.get_slice(".", 1))), SIDES[side][2])
-	var mesh := ArrayMesh.new()
-	var all := {}
-	for m in skins.keys():
-		if skins[m].v.is_empty(): skins.erase(m)      # a material that was not needed after all
-		else: all[m] = true
-	for m in hung: all[m] = true
-	for m in all:
-		var st := SurfaceTool.new()
-		if skins.has(m):
-			var a := []
-			a.resize(Mesh.ARRAY_MAX)
-			var s: Cover = skins[m]
-			a[Mesh.ARRAY_VERTEX] = s.v
-			a[Mesh.ARRAY_NORMAL] = s.n
-			a[Mesh.ARRAY_TEX_UV] = s.u
-			a[Mesh.ARRAY_INDEX] = s.i
-			if rough:
-				mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-				mesh.surface_set_material(mesh.get_surface_count() - 1, m)
-				continue
+	var l := []
+	for m in skins:
+		var s: Cover = skins[m]
+		if s.v.is_empty(): continue        # a material that was not needed after all
+		var a := []
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX] = s.v
+		a[Mesh.ARRAY_NORMAL] = s.n
+		a[Mesh.ARRAY_TEX_UV] = s.u
+		a[Mesh.ARRAY_INDEX] = s.i
+		if not rough:
+			var st := SurfaceTool.new()
 			st.create_from_arrays(a)
 			st.generate_tangents()
-		else: st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for h in hung.get(m, []): st.append_from(h[0], h[1], h[2])
-		st.set_material(m)
-		st.commit(mesh)
-	var m := MeshInstance3D.new()
-	m.mesh = mesh
-	var n := Node3D.new()
-	n.add_child(m)
-	for q in loose:
-		var p := MeshInstance3D.new()
-		p.mesh = q[0]
-		p.transform = q[1]
-		n.add_child(p)
-	return n
+			a = st.commit_to_arrays()
+		l.append([m, a])
+	return l
 
 # ---- shapes -----------------------------------------------------------------------------------------------------------------------------------------------------------------
 func _half(side: String) -> float: return 8.0 * (house.d if side in ["S", "N"] else house.w) - KINDS[house.kind]["in"]      # middle of the house to this wall
@@ -186,14 +199,21 @@ func _skin(name: String) -> Cover:
 	if not skins.has(m): skins[m] = Cover.new()
 	return skins[m]
 func _hang(name: String, at: Vector3, turn: float) -> void:
-	var mesh: Mesh = kit[name]
+	var to := Transform3D(Basis(Vector3.UP, deg_to_rad(turn)), at)
 	if rough:
-		loose.append([mesh, Transform3D(Basis(Vector3.UP, deg_to_rad(turn)), at)])
+		loose.append([kit[name], to])
 		return
-	for s in mesh.get_surface_count():
-		var m := mesh.surface_get_material(s)
-		if not hung.has(m): hung[m] = []
-		hung[m].append([mesh, s, Transform3D(Basis(Vector3.UP, deg_to_rad(turn)), at)])
+	for q in kit["a:" + name]:
+		if not skins.has(q[0]): skins[q[0]] = Cover.new()
+		var s: Cover = skins[q[0]]
+		var k := s.v.size()
+		s.v.append_array(to * q[1])
+		s.n.append_array(Transform3D(to.basis, Vector3.ZERO) * q[2])
+		s.u.append_array(q[3])
+		var l := PackedInt32Array()
+		l.resize(q[4].size())
+		for i in l.size(): l[i] = q[4][i] + k
+		s.i.append_array(l)
 func _quad(s: Cover, p: Array, n: Array, u: Array) -> void:      # four corners in a ring; it is seen from where its first normal points
 	var k: int = s.v.size()
 	for j in 4:

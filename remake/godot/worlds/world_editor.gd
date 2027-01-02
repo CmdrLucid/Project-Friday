@@ -212,7 +212,7 @@ func _place(where: Dictionary) -> void:
 	if sown():                             # a wood, a meadow of flowers: loose rows, never two in one cell
 		var apart := 2
 		for c in where:
-			if done_cells.has(c) or w.wet(c) and not f.contains("Reeds"): continue
+			if done_cells.has(c) or w.wet(c) and not f.contains("Reeds") or land.taken(c): continue      # a wood grows round a house, not through it
 			done_cells[c] = true
 			if posmod(c.x + (c.y / apart % 2), apart) != 0 or c.y % apart != 0 or dice.randf() < 0.22: continue
 			if not w.near(Vector2(c) * 16.0 + Vector2(8, 8), 15.0).is_empty(): continue
@@ -222,6 +222,7 @@ func _place(where: Dictionary) -> void:
 	done_cells[cell] = true
 	if not w.inside(cell): return tell("The world ends here")
 	if f == MOUTH: return _set_mouth()
+	if not high_up(f) and not drawn.here().is_empty(): return tell("A house stands here")
 	var p := spot()
 	if w.near(p, 0.6).any(func(q): return q[0] == f and (not high_up(f) or absf(q[3] - height_of(f)) < 1.0)): return tell("It stands here already")
 	if high_up(f): return w.put(f, p.x, p.y, height_of(f), turn, large, true)
@@ -390,13 +391,15 @@ func press_set(what: String) -> void:
 		open_after = null
 		_open_being(q)
 	if tool == FILL and filled >= World.MOST: tell("Very large: press again to go on")
+func _fallen() -> void:                # the ground was changed: the rock round a cave mouth is gone, then the mouth too, in the same step; nor does a ladder stand without its wall
+	if not land.has_method("lost_mouths") or w.step_ == null: return
+	for q in land.lost_mouths(): _take(q)
+	for b in w.step_.keys(): for q in w.beings.get(b, []).duplicate(): if q.is == "ladder" and Ladders.at_wall(land.walk_at, World.cell_of(q.x, q.y), float(q.turn)).is_empty(): w.unbe(q)
 func _finish() -> void:
 	var set_ := mode == "set"
 	mode = ""
 	corner = null
-	for q in land.lost_mouths() if group == 0 and land.has_method("lost_mouths") else []: _take(q)      # the rock round a cave mouth is gone: the mouth too, in the same step
-	if group == 0 and w.step_ != null:     # nor does a ladder stand without its wall
-		for b in w.step_.keys(): for q in w.beings.get(b, []).duplicate(): if q.is == "ladder" and Ladders.at_wall(land.walk_at, World.cell_of(q.x, q.y), float(q.turn)).is_empty(): w.unbe(q)
+	if group == 0: _fallen()
 	land.refresh()
 	if group == 0: g.crowd(at, true)
 	if w.end():

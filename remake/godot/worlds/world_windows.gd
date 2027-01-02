@@ -77,6 +77,7 @@ func _house_step(d: int) -> void:
 	var n := Kit.read(f)
 	r.size = Vector2i(n.w, n.d)
 	var no: String = e.drawn.why_not(r, home)
+	if no == "": no = e.drawn.doors_free(f, e.drawn.middle(r), e.w.level(World.cell_of(home[1], home[2])), e.drawn.cells_of(home))
 	if no != "": return e.tell(no)
 	home = e.drawn.change(home, f, e.drawn.middle(r))
 func _press_house(k: String) -> void:

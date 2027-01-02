@@ -55,7 +55,7 @@ func go() -> void:
 	change_scene_to_file("res://worlds/world_play.tscn")
 	if not await open(): return fail_all("the editor does not open")
 	var todo := OS.get_environment("CHECK").split(",", false)
-	for k in ["world", "room", "play", "hands", "list", "more", "houses", "templates", "monkey", "doors"]:
+	for k in ["world", "room", "play", "hands", "list", "more", "houses", "houses2", "templates", "monkey", "doors"]:
 		if not todo.is_empty() and not k in todo or todo.is_empty() and k == "doors": continue
 		print("--- " + k)
 		await call("check_" + k)
@@ -1498,6 +1498,255 @@ func check_houses() -> void:
 		if not await into("world_play"): return ok(false, "out of it again (%s, %s)" % [g.pos, o])
 		ok(Vector2(g.pos.x, g.pos.y).distance_to(c * 16.0) < 70.0, "out of it again before the same door (%.0f, %.0f)" % [g.pos.x, g.pos.y])
 	root.remove_meta("robot")
+func loose_doors() -> Array:            # settings of doors where no door is (any more)
+	var l := []
+	for b in e.w.beings: for d in e.w.beings[b]:
+		if d.is != "door": continue
+		var c := World.cell_of(d.x, d.y)
+		if not e.w.near(Vector2(d.x, d.y), 400.0).any(func(q): return e.land.doors_of(q[0], Vector2(q[1], q[2]), q[4], q[5]).any(func(dd): return dd.cell == c)): l.append(c)
+	return l
+func fresh_editor(called: String, size := Vector2i(256, 256)) -> bool:
+	if root.has_meta("robot"): root.remove_meta("robot")
+	Play.own = World.fresh(called, size, false)
+	Play.own.start = Vector2(size) * 16.0 - Vector2(400, 400)
+	Play.edit = true
+	paused = false
+	change_scene_to_file("res://worlds/world_play.tscn")
+	return await open()
+func check_houses2() -> void:           # second bug test (2027-01-02): real buttons, edges, water, rock, other things, own rooms behind doors of every side, many houses, damaged files
+	var Kit = load("res://worlds/house_kit.gd")
+	ok(await fresh_editor("Buttons"), "the editor")
+	card_of("Build a house", "Log house")
+	put_at(Vector2i(60, 60))
+	var n := things()
+	Input.parse_input_event(pad(JOY_BUTTON_A, true))
+	await wait(4)
+	await button(JOY_BUTTON_RIGHT_SHOULDER)
+	ok(e.drawn.busy() and e.drawn.floors == 2 and things() == n, "A held, R1: two floors, nothing set yet")
+	stick(0.0, 1.0)
+	await create_timer(0.9, true).timeout
+	stick(0.0, 0.0)
+	await wait(4)
+	var r: Rect2i = e.drawn.rect()
+	Input.parse_input_event(pad(JOY_BUTTON_A, false))
+	await wait(4)
+	ok(things() == n + 1 and not e.drawn.busy() and r.size.x >= 4 and r.size.y >= 4, "drawn with the stick, A let go: %s" % [r])
+	await button(JOY_BUTTON_B)
+	ok(things() == n, "B takes it back")
+	put_at(Vector2i(60, 60))
+	await button(JOY_BUTTON_A)
+	ok(e.drawn.busy() and things() == n, "A short: the first corner waits")
+	put_at(Vector2i(66, 65))
+	await button(JOY_BUTTON_A)
+	ok(things() == n + 1 and not e.drawn.busy(), "A short again: the second")
+	e.drawn.floors = 1
+	put_at(Vector2i(80, 60))
+	await button(JOY_BUTTON_A)
+	await button(JOY_BUTTON_Y)
+	put_at(Vector2i(86, 66))
+	await button(JOY_BUTTON_A)
+	ok(things() == n + 1 and not e.drawn.busy() or things() == n + 2, "another tool in between does not leave half a house (%s, busy %s)" % [e.TOOLS[e.tool], e.drawn.busy()])
+	e.tool = e.PEN
+	e.drawn.cancel()
+	put_at(Vector2i(90, 90))
+	await button(JOY_BUTTON_A)
+	await button(JOY_BUTTON_BACK)
+	await button(JOY_BUTTON_B)
+	ok(not e.in_cards and e.drawn.busy(), "Show all and back: the corner is still there")
+	card_of("Trees & plants", "Fir")
+	ok(not e.drawn.busy() and e.ghost != null or e.sown(), "another card: no house hangs at the cursor")
+	# the edge of the world, water
+	card_of("Build a house", "Town house")
+	put_at(Vector2i(4, 120))
+	e.press("a")
+	put_at(Vector2i(2, 124))
+	e.press("a")
+	ok(house_at(Vector2i(4, 122)).is_empty() or e.drawn.cells_of(house_at(Vector2i(4, 122))).position.x >= 2, "at the edge of the world")
+	e.drawn.cancel()
+	e.w.begin()
+	e.w.lay(e.w.box(Vector2i(20, 90), Vector2i(40, 94)), 0)
+	e.w.end()
+	e.land.refresh()
+	n = things()
+	draw("Town house", Vector2i(24, 84), Vector2i(30, 92))
+	var q := house_at(Vector2i(25, 85))
+	ok(not q.is_empty() and not e.w.wet(Vector2i(27, 92)) and e.w.wet(Vector2i(27, 93)), "a house reaching into the water stands on land of its own")
+	press_at("Door", Vector2i(27, 93))
+	ok(Kit.doors(house_at(Vector2i(25, 85))[0]).is_empty(), "no door out into the water")
+	# other things
+	q = draw("Town house", Vector2i(100, 60), Vector2i(106, 66))
+	press_at("Door", Vector2i(107, 63))
+	draw("Log house", Vector2i(107, 60), Vector2i(112, 66))
+	ok(house_at(Vector2i(109, 63)).is_empty(), "no house before the door of another")
+	e.drawn.cancel()
+	draw("Log house", Vector2i(108, 60), Vector2i(113, 66))
+	ok(not house_at(Vector2i(110, 63)).is_empty(), "one cell away it can stand")
+	e.drawn.cancel()
+	card_of("Build a house", "Town house")
+	put_at(Vector2i(103, 63))
+	e.press("a")
+	row_of("Width")
+	e.windows.move(Vector2(1, 0))
+	ok(e.drawn.cells_of(house_at(Vector2i(103, 63))).size.x == 7, "nor does it grow into its neighbour or shut its own door")
+	shut()
+	var trees := func() -> int: return e.w.within(e.w.box(Vector2i(100, 60), Vector2i(106, 66))).filter(func(v): return not Kit.is_house(v[0])).size()
+	card_of("Trees & plants", "Fir")
+	e.wide = 20.0
+	put_at(Vector2i(103, 63))
+	set_()
+	ok(trees.call() == 0, "a wood that is sown over a house grows round it (%d inside)" % trees.call())
+	e.wide = 1.0
+	card_of("Objects", e.things["Objects"][0][0])
+	put_at(Vector2i(102, 62))
+	set_()
+	ok(trees.call() == 0, "no thing inside a house")
+	# rock with a cave mouth and a ladder: both go when a house levels their rock
+	e.w.begin()
+	e.w.lay(e.w.box(Vector2i(150, 60), Vector2i(170, 70)), 6)
+	e.w.end()
+	e.land.refresh()
+	card_of("Entrances", "Cave mouth") if "Cave mouth" in e.things["Entrances"].map(func(v): return v[0]) else e.choose(group_of("Entrances"), e.things["Entrances"].map(func(v): return v[1]).find(e.MOUTH))
+	put_at(Vector2i(160, 71))
+	set_()
+	ok(e.land.mouths.size() == 1, "a cave mouth in the rock")
+	card_of("Ladders", e.things["Ladders"][0][0])
+	put_at(Vector2i(165, 71))
+	set_()
+	shut()
+	ok(e.w.being_at(Vector2i(165, 71)) != null, "a ladder before it")
+	draw("Town house", Vector2i(157, 80), Vector2i(168, 84))
+	card_of("Build a house", "Town house")
+	put_at(Vector2i(160, 82))
+	e.press("a")
+	row_of("Move elsewhere")
+	e.windows.press("a")
+	e.back(false)
+	draw("Town house", Vector2i(168, 76), Vector2i(157, 66))
+	var low := not house_at(Vector2i(160, 74)).is_empty()
+	e.back(false) if low else null
+	var steps: int = e.w.log_.size()
+	e.w.start = Vector2(3000, 3000)
+	draw("Town house", Vector2i(157, 74), Vector2i(168, 66))      # its first corner lies on the meadow: the rock under it goes
+	if house_at(Vector2i(160, 68)).is_empty(): ok(e.w.being_at(Vector2i(165, 71)) != null, "a ladder in the way: no house (%s)" % e.say)
+	e.drawn.cancel()
+	card_of("Ladders", e.things["Ladders"][0][0])
+	put_at(Vector2i(165, 71))
+	erase_()
+	ok(e.w.near(Vector2(160 * 16, 70 * 16), 60.0).any(func(v): return v[0] == e.MOUTH) and house_at(Vector2i(160, 68)).is_empty(), "nor on a cave mouth")
+	q = draw("Town house", Vector2i(149, 68), Vector2i(160, 65))
+	ok(not q.is_empty() and e.land.lost_mouths().is_empty() and e.w.near(Vector2(160 * 16, 70 * 16), 60.0).all(func(v): return v[0] != e.MOUTH), "the rock behind it is gone: no cave mouth without it (%s, %s)" % [q, e.say])
+	e.back(false)
+	ok(e.w.near(Vector2(160 * 16, 70 * 16), 60.0).any(func(v): return v[0] == e.MOUTH), "one step back: it is there again")
+	# meshes that nobody needs any more
+	var held := func() -> int: return g.land_forms.keys().filter(func(f): return Kit.is_house(f)).size() + e.land.forms_.keys().filter(func(f): return Kit.is_house(f)).size()
+	draw("Log house", Vector2i(180, 180), Vector2i(184, 184))
+	card_of("Build a house", "Log house")
+	put_at(Vector2i(182, 182))
+	e.press("a")
+	for i in 30:
+		row_of(["Width", "Depth"][i % 2])
+		e.windows.move(Vector2(1 if i < 15 else -1, 0))
+	shut()
+	var used := {}
+	for b in e.w.things: for v in e.w.things[b]: if Kit.is_house(v[0]): used[v[0]] = true
+	ok(held.call() <= used.size() * 2 + 24, "thirty changes do not keep thirty houses in memory (%d, %d in use)" % [held.call(), used.size()])
+	ok(loose_doors().is_empty(), "no settings of doors that are gone %s" % [loose_doors()])
+	# own rooms behind doors of every side, every kind, on high ground
+	ok(await fresh_editor("Sides"), "a new world")
+	var w = e.w
+	w.begin()
+	w.lay(w.box(Vector2i(40, 40), Vector2i(200, 90)), 5)
+	w.end()
+	e.land.refresh()
+	w.rooms = [{"id": 1, "name": "Hall", "from": 691, "pieces": [], "beings": [], "next_chest": 1}, {"id": 2, "name": "Cellar", "from": 0, "kind": "dungeon", "pieces": [], "beings": [], "next_chest": 1}]
+	w.next_room = 3
+	var ways := []
+	for i in 3:
+		var x := 60 + i * 30
+		var kind: String = ["Log house", "Hut of Destel", "Town house"][i]
+		q = draw(kind, Vector2i(x, 60), Vector2i(x + 6, 65))
+		ok(absf(e.land.stand(house_at(Vector2i(x + 2, 62))) - 80.0) < 0.5, "%s on high ground" % kind)
+		for d in [Vector2i(x + 3, 66), Vector2i(x + 7, 62), Vector2i(x + 3, 59), Vector2i(x - 1, 62)]:
+			press_at("Door", d)
+			press_at("Door", d)
+			if e.windows.what != "being":
+				ok(false, "%s, the door at %s: %s" % [kind, d, e.say])
+				continue
+			row_of("Inside")
+			for k in 1 + (ways.size() % 2): e.windows.move(Vector2(1, 0))
+			shut()
+			ways.append([d, {Vector2i(x + 3, 66): Vector2(0, 1), Vector2i(x + 7, 62): Vector2(1, 0), Vector2i(x + 3, 59): Vector2(0, -1), Vector2i(x - 1, 62): Vector2(-1, 0)}[d], kind, int(w.door_at(d).get("own", -1)) if w.door_at(d) != null else -9])
+	ok(ways.size() == 12 and ways.all(func(v): return v[3] > 0), "twelve doors, each leads into an own room %s" % [ways.map(func(v): return v[3])])
+	w.start = Vector2(56 * 16, 75 * 16)
+	ok(w.write(), "saved")
+	robot = load("res://robot.gd").new()
+	root.set_meta("robot", robot)
+	Play.own = World.read(w.file)
+	Play.edit = false
+	paused = false
+	change_scene_to_file("res://worlds/world_play.tscn")
+	if not await into("world_play"): return ok(false, "the world is played")
+	for v in ways:
+		var c := Vector2(v[0]) + Vector2(0.5, 0.5)
+		g.pos = Vector3((c.x + v[1].x * 2.0) * 16.0, (c.y + v[1].y * 2.0) * 16.0, 80.0)
+		await wait(20)
+		await do("door:%.1f,%.1f" % [c.x, c.y], 15.0)
+		if not await into("own_", 500):
+			ok(false, "%s, door to %s: in (he %s, houses %s)" % [v[2], v[1], g.pos, g.data.get("houses")])
+			continue
+		await wait(20)
+		var j := {"world_door": root.get_meta("journey", {}).get("world_door", {}), "from_own": -1}
+		if int(g.room.id) != v[3]: ok(false, "%s, door to %s: room %d instead of %d" % [v[2], v[1], g.room.id, v[3]])
+		var at: Array = way_out(0) if g.scene_file_path.contains("dungeon") else []
+		if at.is_empty():
+			var o: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/room691.json"))
+			var o2: Dictionary = o.out if o.has("out") else o.ways[0]
+			at = [o2.rect[0] + o2.rect[2] / 2.0 + o2.dir[0] * 8.0, o2.rect[1] + o2.rect[3] / 2.0 + o2.dir[1] * 8.0]
+		var in_ := Vector2(g.pos.x, g.pos.y) + (Vector2(g.pos.x, g.pos.y) - Vector2(at[0], at[1])).normalized() * 24.0
+		if g.scene_file_path.contains("dungeon"):      # its first door lies in the west
+			in_ = Vector2(at[0] + 48.0, at[1])
+			at = [at[0] - 16.0, at[1]]
+		await do("go:%.2f,%.2f;door:%s" % [in_.x / 16.0, in_.y / 16.0, cells_(at)], 20.0)
+		if not await into("world_play", 500):
+			ok(false, "%s, door to %s: out again (he %s, door %s)" % [v[2], v[1], g.pos, at])
+			Play.own = World.read(w.file)
+			change_scene_to_file("res://worlds/world_play.tscn")
+			await into("world_play")
+			continue
+		ok(Vector2(g.pos.x, g.pos.y).distance_to(c * 16.0) < 60.0 and absf(g.pos.z - 80.0) < 1.0 and (Vector2(g.pos.x, g.pos.y) - c * 16.0).dot(v[1]) > -9.0, "%s, door to %s: in and out (%s)" % [v[2], v[1], g.pos])
+	root.remove_meta("robot")
+	# a damaged or strange file
+	ok(await fresh_editor("Strange"), "a new world")
+	for f in ["house/town/6x5x2/E9.9w,,S1d,X2.0d,S2.0q,S2.0d,S2.0w.glb", "house/town/99x1x9/plain.glb", "house/castle/5x5x1/plain.glb", "house/town", "house/", "house/log/axbxc/S1.0d.glb", "house/log/5x5/plain.glb", "house_part/Nothing.glb"]:
+		e.w._put(f, 128.0 * 16, 128.0 * 16, 0.0, 0.0, 1.0)
+	for b in e.w.things: e.land.fill(b)
+	ok(Kit.doors("house/town/6x5x2/E9.9w,,S1d,X2.0d,S2.0q,S2.0d,S2.0w.glb").size() == 1 and Kit.read("house/town/99x1x9/plain.glb").w == Kit.MOST and not e.land.walk_at(Vector2i(10, 10))[1], "strange names do no harm")
+	card_of("Build a house", "Town house")
+	put_at(Vector2i(128, 128))
+	e.press("x")
+	card_of("Build a house", "Door")
+	e.press("a")
+	shut()
+	# many houses: how long the world takes to open
+	ok(await fresh_editor("Town", Vector2i(512, 512)), "a new world")
+	w = e.w
+	var kinds: Array = Kit.KINDS.keys()
+	for i in 60:
+		var f := "house/%s/%dx%dx%d/E1.0w,N2.0r,S2.0d.glb" % [kinds[i % 3], 5 + i % 7, 5 + (i * 3) % 5, 1 + i % 2]
+		w._put(f, (40 + (i % 10) * 24) * 16.0, (40 + (i / 10) * 24) * 16.0, 0.0, 0.0, 1.0)
+	ok(w.write(), "60 houses")
+	Play.own = World.read(w.file)
+	var t0 := Time.get_ticks_msec()
+	paused = false
+	change_scene_to_file("res://worlds/world_play.tscn")
+	ok(await open(), "open")
+	var took := Time.get_ticks_msec() - t0
+	ok(took < 4000, "a town of 60 different houses opens in %d ms" % took)
+func pad(b: int, on: bool) -> InputEventJoypadButton:
+	var ev := InputEventJoypadButton.new()
+	ev.button_index = b as JoyButton
+	ev.pressed = on
+	return ev
 func check_monkey() -> void:
 	await monkey()
 	while e.windows.what != "": e.windows.press("b")
@@ -1540,4 +1789,5 @@ func monkey() -> void:
 				if is_instance_valid(e) and not e.is_queued_for_deletion() and e.mode != "" and dice.randf() < 0.8: e._finish()
 			_: e.press(k)
 		if i % 4 == 0: await process_frame
+	if group_of("Build a house") >= 0: ok(loose_doors().is_empty(), "no settings of doors that are gone %s" % [loose_doors()])
 	ok(true, "%d presses at random, %d times out of the editor and back" % [n, tests])

@@ -90,6 +90,7 @@ func refresh() -> void:                # after a change: w.new_ground, w.new_blo
 		w.new_ground = Rect2i()
 	for b in w.new_blocks: fill(b)
 	if not w.new_blocks.is_empty() and not mouths.is_empty() or mouths_new: lay_mouths()
+	if w.new_blocks.keys().any(func(b): return w.things.get(b, []).any(func(q): return Kit.is_house(q[0]))): _forget_houses()
 	w.new_blocks = {}
 func send() -> void:                   # whole pictures: some milliseconds for a small world, 60 for a whole island; so not more often than needed (world_editor.gd)
 	if not wait_ground: return
@@ -188,7 +189,29 @@ func fill(b: Vector2i) -> void:
 			var m := _group(form, by[f])
 			root.remove_child(m)
 			node.add_child(m)
+const SPARE := 12                        # houses of earlier sizes that are kept for Undo: every change of a house is a new mesh, a large one has some megabytes
+func _house_names() -> Dictionary:
+	var l := {}
+	for b in w.things: for q in w.things[b]: if Kit.is_house(q[0]): l[q[0]] = true
+	return l
+func _forget_houses(spare := SPARE) -> void:
+	var had: Array = g.land_forms.keys().filter(func(f): return Kit.is_house(f))
+	if had.size() <= spare: return
+	var used := _house_names()
+	had = had.filter(func(f): return not used.has(f))
+	for f in had.slice(0, maxi(0, had.size() - spare)):      # the oldest first
+		g.land_forms.erase(f)
+		forms_.erase(f)
+func taken(c: Vector2i) -> bool:       # does something high stand on this cell (a house, a rock)?
+	var b := World.block_of(c)
+	for y in range(-1, 2):
+		for x in range(-1, 2):
+			var s = shut.get(b + Vector2i(x, y))
+			if s != null and s.has(c) and s[c][1] and s[c][0] >= NOBODY - 100.0: return true
+	return false
 func fill_all() -> void:
+	_forget_houses(0)
+	Kit.prepare(g, _house_names().keys().filter(func(f): return not g.land_forms.has(f)))
 	for b in w.things: fill(b)
 	lay_mouths()
 

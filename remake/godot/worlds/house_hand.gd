@@ -69,6 +69,19 @@ func why_not(r: Rect2i, but = null) -> String:      # "" = a house can stand her
 		if Kit.is_house(q[0]):
 			if cells_of(q).intersects(r): return "Another house stands here"
 		elif Vector2(q[1], q[2]).distance_to(mid) < 480.0 and e.land.tell.cells_under({"file": q[0], "x": q[1], "y": q[2], "turn": q[4], "size": q[5]}).any(func(c): return r.has_point(c)): return "Something stands here"
+	for q in w.near(mid, 520.0):
+		if but == null or not is_same(q, but): for dd in e.land.doors_of(q[0], Vector2(q[1], q[2]), q[4], q[5]): if r.has_point(dd.cell): return "A door must stay free"
+	return ""
+func before(c: Vector2i, high: float, own := Rect2i()) -> String:      # "" = somebody can come to a door through this cell; own = the cells of the house itself where it stood until now
+	var w: World = e.w
+	if not w.inside(c) or w.wet(c): return "Water is before the door"
+	if absf(w.level(c) - high) > 17.0: return "The ground before the door is not level"
+	if not own.has_point(c) and e.land.walk_at(c)[1]: return "Nobody can stand before the door"
+	return ""
+func doors_free(f: String, at: Vector2, high: float, own := Rect2i()) -> String:
+	for v in Kit.doors(f):
+		var no := before(World.cell_of(at.x + v[0].x, at.y + v[0].y), high, own)
+		if no != "": return no
 	return ""
 
 # ---- buttons -----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -107,6 +120,12 @@ func set_part() -> void:
 		return _parts(l[0], func(p): p.erase(k))
 	if was == "d": return e.tell("A door is here. X takes it away")
 	var no := Kit.why_not(h, l[1], l[2], int(k.get_slice(".", 1)), part())
+	if no == "" and part() == "d":
+		var s: Array = Kit.SIDES[l[1]]
+		var p: Vector3 = s[1] * Kit.along(h, l[1], l[2]) + s[0] * (8.0 * (h.d if l[1] in ["S", "N"] else h.w) + 8.0)
+		var c := World.cell_of(l[0][1] + p.x, l[0][2] + p.z)
+		no = before(c, e.w.level(World.cell_of(l[0][1], l[0][2])))
+		if no == "" and e.w.near(Vector2(c) * 16.0, 400.0).any(func(q): return e.land.doors_of(q[0], Vector2(q[1], q[2]), q[4], q[5]).any(func(dd): return dd.cell == c)): no = "The door of another house is here"
 	if no != "": return e.tell(no)
 	var what := part()
 	_parts(l[0], func(p): p[k] = what)
@@ -134,6 +153,7 @@ func put_down() -> void:
 	var q: Array = carry
 	var no := why_not(r, q)
 	if no == "" and e.w.wet(e.cell): no = "Not into the water"
+	if no == "": no = doors_free(q[0], middle(r), e.w.level(e.cell), cells_of(q))
 	if no != "": return e.tell(no)
 	carry = null
 	change(q, q[0], middle(r), e.w.level(e.cell))
@@ -169,6 +189,8 @@ func _ground(r: Rect2i, high: float) -> void:      # level under the house, no t
 func step(what: Callable) -> void:       # one step that can be taken back
 	e.w.begin()
 	what.call()
+	e.land.refresh()
+	e._fallen()
 	e.land.refresh()
 	if e.w.end(): Look.sound(e.get_tree(), "select")
 	e.g.crowd(e.at, true)
