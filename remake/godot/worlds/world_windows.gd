@@ -47,6 +47,35 @@ func rows() -> Array:                  # [name, value or null, help]
 		"being": return _being_rows()
 	return []
 func _foe() -> bool: return being.get("is", "") == "foe"
+func _is() -> String: return str(being.get("is", ""))
+# Chests and floor switches (2027-01-02) as in the classic room editor: a chest: Name, Facing, Content, Gold, Appears while; a floor switch: Name, Kind (Stays on / Only while pressed / Toggles), Switch.
+# The switch chooser as re_sw_step there: (no switch) -> each switch (a chest: 'is on', 'is off') -> 'New switch' makes one; going back never makes one.  A on a chosen switch: its name is written.
+const Menu := preload("res://menu.gd")
+const KINDS := {"stays": "Stays on", "while": "Only while pressed", "toggle": "Toggles"}
+static func contents() -> Array:       # what a chest can hold: gold, the things and rings of the menu that have a model, a life stock, nothing
+	var l := ["gold"]
+	for k in Menu.THINGS: if str(Menu.THINGS[k][1]) != "": l.append(k)
+	for k in Menu.RINGS: if Menu.RING_FILES.has(k): l.append(k)
+	return l + ["life_stock", ""]
+static func content_name(k: String) -> String:
+	if Menu.THINGS.has(k): return Menu.THINGS[k][0]
+	return Menu.RING_NAMES.get(k, {"gold": "Gold", "life_stock": "Life Stock", "": "Empty"}.get(k, k))
+func _sw_choices() -> Array:           # [switch, show_when] in the order of the chooser; [-2, ""] = New switch
+	var l := [[-1, ""]]
+	for n in e.w.switches.size():
+		if _is() == "chest": l.append_array([[n, "on"], [n, "off"]])
+		else: l.append([n, ""])
+	return l + [[-2, ""]]
+func _sw_now() -> Array: return [int(being.get("switch", -1)), str(being.get("show_when", "on")) if _is() == "chest" and int(being.get("switch", -1)) >= 0 else ""]
+func _sw_text() -> String:
+	var n := int(being.get("switch", -1))
+	if typing and line == -2: return _shown(e.w.switch_name(n), -2)
+	if n < 0: return "(always)" if _is() == "chest" else "(no switch)"
+	return e.w.switch_name(n) + (" is off" if str(being.get("show_when", "on")) == "off" else " is on" if _is() == "chest" else "")
+func _gold_step(d: int) -> void:       # re_goldstep: 10s below 100, 50s below 1000, then 500s and 1000s
+	var g := int(being.get("gold", 0))
+	var st := 10 if g < 100 else 50 if g < 1000 else 500 if g < 10000 else 1000
+	being.gold = clampi(g + d * st, 1, 30000)
 func _animal() -> bool: return str(being.get("mode", "")) == "roam"      # dog, hen: their own way of running about
 func _pages() -> Array: return being.get("says", [])
 func _shown(v: String, i: int) -> String:      # a line of the window: the end while it is written
@@ -55,18 +84,27 @@ func _shown(v: String, i: int) -> String:      # a line of the window: the end w
 func _being_rows() -> Array:           # [label, value or null, help, kind]; kind: name, facing, move, range, page, new, delete, done
 	var out := [["Name", _shown(str(being.get("name", "")), -1) if typing and line == -1 or str(being.get("name", "")) != "" else "-", "Used to find it again", "name"],
 		["Facing", FACING[maxi(0, TURN.find(snappedf(float(being.get("turn", 0.0)), 90.0)))], "", "facing"]]
-	if _foe():
+	if _is() == "plate":
+		out = [out[0], ["Kind", KINDS.get(str(being.get("kind", "stays")), "Stays on"), {"stays": "Once somebody stands on it, its switch stays on.", "while": "Its switch is on only as long as somebody stands on it.", "toggle": "Each step onto it turns its switch on or off."}.get(str(being.get("kind", "stays")), ""), "kind"],
+			["Switch", _sw_text(), "Chests can wait for this switch. A: its name", "switch"]]
+	elif _is() == "chest":
+		out.append(["Content", content_name(str(being.get("item", ""))), "What Nigel finds in it.", "content"])
+		out.append(["Gold", str(int(being.get("gold", 0))) if being.get("item", "") == "gold" else "-", "How many golds lie in it.", "gold"])
+		out.append(["Appears while", _sw_text(), "Always, or only while a switch is on / off. A: its name", "switch"])
+	elif _foe():
 		out.append(["Behaviour", "Fights", "Fights: it attacks.", "move"])
 	else:
 		out.append(["Movement", "Stands still" if being.get("mode", "stand") == "stand" else "Walks around", "Stands still or walks around inside its walk range.", "move"])
 		out.append(["Walk range", "-" if _animal() or being.get("mode", "stand") == "stand" else str(int(being.get("range", 2))), "How many cells around its place it walks." if not _animal() else "Animals run about in their own way.", "range"])
 		for i in _pages().size(): out.append([str(i + 1), _shown(str(_pages()[i]), i), "What it says, one text box per page.", "page"])
 		if _pages().size() < PAGES: out.append(["+ New page" if not (typing and line == _pages().size()) else str(_pages().size() + 1), _shown("", _pages().size()) if typing and line == _pages().size() else null, "What it says, one text box per page.", "new"])
-	out.append(["Delete enemy" if _foe() else "Delete figure", null, "", "delete"])
+	out.append([{"foe": "Delete enemy", "chest": "Delete chest", "plate": "Delete floor switch"}.get(_is(), "Delete figure"), null, "", "delete"])
 	out.append(["Done", null, "", "done"])
 	return out
 func title() -> String: return {"menu": "World editor", "settings": "World settings", "new": "New world", "worlds": "Worlds", "sure": ask.get("text", ""), "being": _being_name()}.get(what, "")
 func _being_name() -> String:
+	if _is() == "chest": return "Chest"
+	if _is() == "plate": return "Floor switch (%s)" % ("square" if str(being.file).contains("Square") else "round")
 	var k: Array = e.g.kind_of(being) if not being.is_empty() else []
 	return k[0] if not k.is_empty() else "Person"
 func keys() -> Array:
@@ -130,6 +168,12 @@ func _write(i: int) -> void:           # -1 the name, else a text page (a new on
 	typing = true
 func _written() -> void:
 	typing = false
+	if line == -2:                         # the name of a switch: outside undo, as the names of the classic editor
+		var n := int(being.get("switch", -1))
+		if n >= 0 and n < e.w.switches.size() and str(e.w.switches[n]).strip_edges() == "": e.w.switches[n] = "Switch %d" % (n + 1)
+		e.w.saved = false
+		line = -1
+		return
 	if line >= 0 and str(_pages()[line]).strip_edges() == "": _pages().remove_at(line)      # an empty page goes
 	_changed()
 func _being_done() -> void:
@@ -217,7 +261,12 @@ func _press_being(k: String) -> void:
 				"name": _write(-1)
 				"page": _write(int(_being_rows()[row][0]) - 1)
 				"new": _write(_pages().size())
-				"facing", "move", "range": move(Vector2(1, 0))
+				"facing", "move", "range", "kind", "content": move(Vector2(1, 0))
+				"gold": if being.get("item", "") == "gold": move(Vector2(1, 0))
+				"switch":
+					if int(being.get("switch", -1)) < 0: return move(Vector2(1, 0))
+					line = -2
+					typing = true
 				"delete":
 					e.w.begin()
 					e.w.unbe(being)
@@ -226,6 +275,33 @@ func _press_being(k: String) -> void:
 					_being_done()
 				"done": _being_done()
 func move(d: Vector2) -> void:
+	if what == "being" and d.x != 0 and not typing and _kind() in ["kind", "content", "gold", "switch"]:
+		var k := _kind()
+		if k == "gold" and being.get("item", "") != "gold": return
+		_change()
+		match k:
+			"kind":
+				var l := KINDS.keys()
+				being.kind = l[posmod(l.find(str(being.get("kind", "stays"))) + int(d.x), l.size())]
+			"content":
+				var l := contents()
+				being.item = l[posmod(l.find(str(being.get("item", ""))) + int(d.x), l.size())]
+				being.gold = 100 if being.item == "gold" and int(being.get("gold", 0)) <= 0 else int(being.get("gold", 0)) if being.item == "gold" else 0
+			"gold": _gold_step(int(d.x))
+			"switch":
+				var l := _sw_choices()
+				var i := posmod(maxi(0, l.find(_sw_now())) + int(d.x), l.size())
+				if int(d.x) < 0 and i == l.size() - 1: i = l.size() - 2      # going back never makes a new switch
+				if l[i][0] == -2:
+					being.switch = e.w.new_switch()
+					if _is() == "chest": being.show_when = "on"
+					e.tell("New switch made. A writes its name")
+				else:
+					being.switch = l[i][0]
+					if _is() == "chest": being.show_when = l[i][1] if l[i][1] != "" else "on"
+		_changed()
+		Look.sound(e.get_tree(), "move")
+		return
 	if what == "being" and d.x != 0 and not typing and _kind() in ["facing", "move", "range"]:
 		var k := _kind()
 		if k == "range" and (_animal() or being.get("mode", "stand") == "stand"): return
@@ -266,6 +342,14 @@ func tick(dt: float) -> void:
 func letter(ev: InputEventKey) -> void:      # the name, or what a person says
 	if what == "being":
 		if ev.keycode in [KEY_ENTER, KEY_ESCAPE, KEY_KP_ENTER]: return _written()
+		if line == -2:
+			var n := int(being.get("switch", -1))
+			if n < 0 or n >= e.w.switches.size(): return
+			var t := str(e.w.switches[n])
+			if ev.keycode == KEY_BACKSPACE: t = t.left(-1)
+			elif ev.unicode >= 32 and t.length() < 24: t += char(ev.unicode)
+			e.w.switches[n] = t
+			return
 		var v: String = str(being.get("name", "")) if line < 0 else str(_pages()[line])
 		if ev.keycode == KEY_BACKSPACE: v = v.left(-1)
 		elif ev.unicode >= 32 and v.length() < (24 if line < 0 else 160): v += char(ev.unicode)
@@ -354,7 +438,7 @@ func paint() -> void:
 		e.text(Vector2(r.position.x + 26, y + 29), l[i][0], 18, e.TXT, wd * 0.55)
 		if l[i][1] == null: continue
 		var v: String = l[i][1]
-		var change: bool = what == "new" or what == "settings" and i == 1 or what == "being" and l[i].size() > 3 and l[i][3] in ["facing", "move", "range"] and l[i][1] != "-" and not (l[i][3] == "move" and _foe())
+		var change: bool = what == "new" or what == "settings" and i == 1 or what == "being" and l[i].size() > 3 and l[i][3] in ["facing", "move", "range", "kind", "content", "gold", "switch"] and l[i][1] != "-" and not (l[i][3] == "move" and _foe())
 		e.text(Vector2(r.end.x - 48 - e.long_(v, 18), y + 29), v, 18, e.GOLD if i == row else e.DIM)
 		if change:
 			e.text(Vector2(r.end.x - 68 - e.long_(v, 18), y + 29), "<", 18, e.DIM)

@@ -81,6 +81,7 @@ func _physics_process(dt: float) -> void:
 	_go_along(World.cell_of(pos.x, pos.y))
 	crowd(Vector2(pos.x, pos.y))
 	super(dt)
+	if editor == null and talk_mode == "": _update_plates()
 
 # ---- the editor -----------------------------------------------------------------------------------------------------------------------------------------------------------
 func _ready() -> void:
@@ -91,6 +92,9 @@ func open_editor() -> void:
 	editor = load("res://worlds/world_editor.gd").new()
 	editor.g = self
 	add_child(editor)
+	for c in chests:                       # in the editor every chest is seen, whatever its switch
+		c.at.on = true
+		c.box.visible = true
 func _open_build() -> void: open_editor()
 func set_down(at: Vector2) -> void:    # Nigel stands here now
 	_go_along(World.cell_of(at.x, at.y), true)
@@ -103,6 +107,7 @@ func set_down(at: Vector2) -> void:    # Nigel stands here now
 	good_at = pos
 	cam_z = pos.z
 	health = roundi(_max_hearts() * 256)
+	_restart_things()
 	crowd(at, true)
 	_place_hero()
 	target = _hero_point()
@@ -111,6 +116,7 @@ func set_down(at: Vector2) -> void:    # Nigel stands here now
 # ---- figures and enemies (world.gd beings, their looks and values in things.json Figures / Enemies; names as in the classic room editor) -------------------------------------------------------------------------
 # Only those whose place lies near him are there (near the cursor while the editor is open), so a world may have as many as it likes: set up at NEAR_IN, taken away beyond NEAR_OUT.
 # Set up by the same code as on the island (route.gd _one_person, _spawn_foe): the people talk and walk, the enemies fight as there.  Beaten ones stand again once he has been far away, as in the original.
+const Menu_ := preload("res://menu.gd")
 const NEAR_IN := 40.0 * 16.0
 const NEAR_OUT := 48.0 * 16.0
 var live := {}                         # str(being) -> [being, its figure (people / foes entry)]
@@ -137,6 +143,9 @@ static func kind_of(q: Dictionary) -> Array:
 		var l: Dictionary = Land.list()
 		for e in l.Figures: kinds_["person " + e[1]] = e
 		for e in l.Enemies: kinds_["foe %s %d" % [e[1], e[2]]] = e
+		for e in l.Chests: kinds_["chest " + e[1]] = e
+		for e in l.Triggers: kinds_["plate " + e[1]] = e
+	if q.is in ["chest", "plate"]: return kinds_.get("%s %s" % [q.is, q.file], [])
 	return kinds_.get("foe %s %d" % [q.file, int(q.get("type", 0))] if q.is == "foe" else "person " + q.file, [])
 func _rise(q: Dictionary) -> Dictionary:
 	var e := kind_of(q)
@@ -147,6 +156,7 @@ func _rise(q: Dictionary) -> Dictionary:
 	var h: float = w[0] if not w[1] and not w[2] else maxf(World.SEA, scape.under(x, y))
 	var face := deg_to_rad(float(q.get("turn", 0.0)))
 	var d := {}
+	if q.is in ["chest", "plate"]: return _thing_of(q, Vector3(x, y, h), face)
 	if q.is == "foe":
 		var f: String = e[1]
 		var before := foes.size()
@@ -181,6 +191,13 @@ func _rise(q: Dictionary) -> Dictionary:
 				break
 	return d
 func _gone(d: Dictionary) -> void:
+	things.erase(d)
+	plates.erase(d)
+	for i in range(chests.size() - 1, -1, -1):
+		if is_same(chests[i].at, d):
+			if is_same(taking, chests[i]): taking = {}
+			if is_same(opened_now, chests[i]): opened_now = {}
+			chests.remove_at(i)
 	people.erase(d)
 	npcs.erase(d)
 	foes.erase(d)
@@ -191,6 +208,97 @@ func _gone(d: Dictionary) -> void:
 		talk_box.visible = false
 	for k in ["node", "cloud", "pop", "spores", "heap", "wisp", "earth", "buds"]:
 		if d.get(k) is Node and is_instance_valid(d[k]): d[k].queue_free()
+# ---- chests and floor switches (2027-01-02; world.gd beings "chest" / "plate", the window in world_windows.gd) -------------------------------------------------------------------------------------------------
+# A chest opens as on the island (hands.gd: X opens, the thing is his); its 'opened' mark is journey.chests "world/<file>/<id>".  A floor switch is the thing of the shrines (outside.gd "switch", type 84): anyone standing on it
+# presses it (acts.gd _on_top).  The switches of the world are on or off in `sw_lit`; a chest with a switch is there only while it is on (or off).  A test from the editor begins with every switch off and every chest full.
+var plates: Array = []
+var sw_lit := {}                          # switch -> true: turned on by a floor switch that stays on or toggles
+var sw_held := {}                         # switch -> true: held down just now by a floor switch 'only while pressed'
+var own_nr := 5000                     # slots of the things of the world
+func switch_on(n: int) -> bool: return sw_lit.get(n, false) or sw_held.get(n, false)
+func _there(q: Dictionary) -> bool:    # a chest: is it there now?
+	var n := int(q.get("switch", -1))
+	return n < 0 or editor != null or switch_on(n) == (str(q.get("show_when", "on")) != "off")
+func _thing_of(q: Dictionary, p: Vector3, face: float) -> Dictionary:
+	own_nr += 1
+	var chest: bool = q.is == "chest"
+	var d := {"kind": "thing", "i": own_nr, "type": 18 if chest else 84, "pos": p, "prev": p, "home": p, "half": 8.0, "tall": 16.0 if chest else 2.0, "height": 16.0 if chest else 2.0, "dir": 0, "face": face, "speed": 1.0, "prog": [["Pause", 0]], "pc": 0,
+		"left": -1.0, "on": true, "show": 1.0, "gone": false, "foe": false, "stats": [0, 1, 0], "grav": false, "fall": 0, "act": "", "lift": false, "door": false, "lock": "", "pressed": false, "flash": 0, "talk": -1, "talking": false, "mode": "thing", "q": q}
+	if chest:
+		var item := str(q.get("item", ""))
+		var inside := ""
+		if Menu_.THINGS.has(item): inside = str(Menu_.THINGS[item][1])
+		elif Menu_.RING_FILES.has(item): inside = Menu_.RING_FILES[item]
+		elif ITEMS.has(item): inside = ITEMS[item].file
+		var parts := []
+		for f in [q.file, str(q.file).get_base_dir().path_join("Chest_Lid.glb"), inside]:
+			var n := _model(assets_base, {"file": f}) if f != "" else null
+			parts.append(n if n else Node3D.new())
+		var c := Chest.new()
+		world.add_child(c)
+		var key := "world/%s/%d" % [own.file.get_file().get_basename(), int(q.get("id", 0))]
+		var was: String = journey.get("chests", {}).get(key, "")
+		c.setup(parts[0], parts[1], parts[2], item if inside != "" or item == "gold" else "", was == "empty", was == "open")
+		d.node = c
+		chests.append({"at": d, "box": c, "key": key, "gold": int(q.get("gold", 0)) if item == "gold" else 0, "q": q})
+		var called := str(Menu_.THINGS[item][0]) if Menu_.THINGS.has(item) else str(Menu_.RING_NAMES.get(item, ""))
+		if ITEMS.has(item) and item != "gold": texts["found_" + item] = {"t": ITEMS[item].text}
+		elif called != "": texts["found_" + item] = {"t": "Found %s." % called}
+		texts["found_"] = {"t": "The chest is empty."}
+		d.on = _there(q)
+		c.visible = d.on
+	else:
+		var holder := Node3D.new()
+		world.add_child(holder)
+		d.node = holder
+		for f in [q.file, str(q.file).replace(".glb", "_On.glb")]:
+			var n := _model(assets_base, {"file": f})
+			if n == null: continue
+			holder.add_child(n)
+			if holder.get_child_count() > 1: n.visible = false
+		d.how = str(q.get("kind", "stays"))
+		d.sw = int(q.get("switch", -1))
+		d.was = false
+		if d.how != "while" and sw_lit.get(d.sw, false): _press(d, true)      # it stayed down while he was far away
+		plates.append(d)
+	things.append(d)
+	d.node.position = _at(p.x, p.y, p.z)
+	d.node.rotation.y = face
+	return d
+func _update_plates() -> void:
+	var now := {}
+	for d in plates:
+		var on := _on_top(d)
+		match d.how:
+			"stays":
+				if on and not d.pressed:
+					_press(d, true)
+					if d.sw >= 0: sw_lit[d.sw] = true
+			"while":
+				_press(d, on)
+				if on and d.sw >= 0: now[d.sw] = true
+			"toggle":
+				if on and not d.was and d.sw >= 0:
+					sw_lit[d.sw] = not sw_lit.get(d.sw, false)
+					if not sw_lit[d.sw]: _play("switch")
+				_press(d, sw_lit.get(d.sw, false))
+		d.was = on
+	sw_held = now
+	for c in chests:
+		var want := _there(c.q)
+		if c.at.on == want or c.box.state in ["opening", "rising", "shown", "going"]: continue      # what he is taking just now stays
+		c.at.on = want
+		c.box.visible = want
+		if want: _play("secret")
+func _restart_things() -> void:        # a test from the editor: switches off, chests full, everybody anew
+	sw_lit.clear()
+	sw_held.clear()
+	var known: Dictionary = journey.get("chests", {})
+	for k in known.keys(): if str(k).begins_with("world/"): known.erase(k)
+	journey.chests = known
+	for k in live.keys(): _gone(live[k][1])
+	live.clear()
+
 func _message(id: String) -> String: return own_lines[id] if own_lines.has(id) else super(id)
 
 func _lies() -> void:                  # falls while testing: no game over, back to the editor, hearts full

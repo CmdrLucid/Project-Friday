@@ -8,7 +8,7 @@ const Pad := preload("res://pad.gd")
 const Look := preload("res://look.gd")
 const TOOLS := ["Pen", "Rectangle", "Fill", "Eraser", "Picker"]
 enum {PEN, RECT, FILL, ERASER, PICKER}
-const GROUPS := [["Terrain", "Heights"], ["Terrain", "Grounds"], ["Terrain", "Ways"], ["Things", "Trees & plants"], ["Things", "Flowers"], ["Things", "Rocks"], ["Things", "Houses"], ["Things", "Large buildings"], ["Things", "Walls & gates"], ["Things", "Bridges & piers"], ["Things", "Objects"], ["Beings", "Figures"], ["Beings", "Enemies"]]      # groups and the names of figures, enemies, tools, windows as in the classic room editor (user 2027-01-02)
+const GROUPS := [["Terrain", "Heights"], ["Terrain", "Grounds"], ["Terrain", "Ways"], ["Things", "Trees & plants"], ["Things", "Flowers"], ["Things", "Rocks"], ["Things", "Houses"], ["Things", "Large buildings"], ["Things", "Walls & gates"], ["Things", "Bridges & piers"], ["Things", "Objects"], ["Things", "Chests"], ["Beings", "Figures"], ["Beings", "Enemies"], ["Logic", "Triggers"]]      # groups and the names of figures, enemies, tools, windows as in the classic room editor (user 2027-01-02)
 const HEIGHTS := ["Level", "Step up", "Step down", "Hill", "Dip", "Smooth", "Flatten", "Make steps", "Water"]
 const HELP := {"Level": "Lays the chosen height (L1 / R1)", "Step up": "One step higher", "Step down": "One step lower", "Hill": "Soft hill, hold to let it grow", "Dip": "Soft hollow, hold to let it sink", "Smooth": "Takes the edges off",
 	"Flatten": "Draws all towards the chosen height", "Make steps": "Soft land becomes steps to jump on", "Water": "Open sea", "Grass": "On water: new land at the chosen height", "Path": "On water: new land at the chosen height", "Sand": "On water: new land at the chosen height",
@@ -108,7 +108,8 @@ func card() -> String: return cards()[mini(pick.get(group, 0), cards().size() - 
 func file() -> String: return things[GROUPS[group][1]][mini(pick.get(group, 0), cards().size() - 1)][1] if group > 2 else ""
 func sown() -> bool: return file() in things.scatter and (wide > 1.5 or tool in [RECT, FILL])
 func height() -> float: return step * World.CELL if step > 0 else World.BOTTOM
-func beings() -> bool: return GROUPS[group][0] == "Beings"      # figures and enemies: one a cell, set one at a time
+const ONE_A_CELL := {"Figures": "person", "Enemies": "foe", "Chests": "chest", "Triggers": "plate"}      # set one at a time, one a cell, each with its window (world.gd beings); the group of each
+func beings() -> bool: return ONE_A_CELL.has(GROUPS[group][1])
 func choose(to_group: int, to_card: int) -> void:
 	group = posmod(to_group, GROUPS.size())
 	pick[group] = clampi(to_card, 0, cards().size() - 1)
@@ -190,19 +191,30 @@ func _set_being() -> void:             # one a press, in the middle of the cell,
 	if w.wet(cell): return tell("Not into the water")
 	if here[1]: return tell("Nobody can stand here")
 	var e: Array = things[GROUPS[group][1]][mini(pick.get(group, 0), cards().size() - 1)]
-	var q := {"is": "foe" if GROUPS[group][1] == "Enemies" else "person", "file": e[1], "x": cell.x * 16.0 + 8.0, "y": cell.y * 16.0 + 8.0, "turn": snappedf(turn, 90.0), "name": ""}
-	if q.is == "foe": q.type = int(e[2])
-	else:
-		q.mode = e[4]
-		q.range = 2
-		q.says = []
+	var q := {"is": ONE_A_CELL[GROUPS[group][1]], "file": e[1], "x": cell.x * 16.0 + 8.0, "y": cell.y * 16.0 + 8.0, "turn": snappedf(turn, 90.0), "name": ""}
+	match q.is:
+		"foe": q.type = int(e[2])
+		"person":
+			q.mode = e[4]
+			q.range = 2
+			q.says = []
+		"chest":                           # as a new chest of the classic room editor: EkeEke in it, always there; its mark is never given again (saves remember it)
+			q.merge({"id": w.next_id, "item": "ekeeke", "gold": 0, "switch": -1})
+			w.next_id += 1
+		"plate":                           # a new floor switch turns the newest switch on (made for the chest set just before, as a rule), or a new one; its window opens (roomed.c: 'Floor switch set: jumping onto it turns its switch on')
+			q.merge({"switch": w.switches.size() - 1 if not w.switches.is_empty() else w.new_switch(), "kind": "stays"})
 	w.be(q)
+	if q.is in ["chest", "plate"]: open_after = q
+var open_after = null                  # the window of what was just set, once the stroke is done
 func _open_being(q: Dictionary) -> void:      # as A on a figure in the classic room editor: its window
 	if mode != "": _finish()
 	windows.open_being(q)
 func pic_of(q: Array) -> String: return q[1] + ("#%d" % int(q[2]) if q[1].begins_with("slime/") else "")      # the slimes are one model in five colours
 func _dress(m: Node3D, q: Array) -> void:
 	if q.size() > 2 and q[1].begins_with("slime/"): preload("res://slime.gd").dress(m, int(q[2]))
+	if q[1].ends_with("/Chest.glb"):       # a chest is box and lid (chest.gd)
+		var lid: Node3D = g._model(g.assets_base, {"file": q[1].get_base_dir().path_join("Chest_Lid.glb")})
+		if lid != null: m.add_child(lid)
 func high_up(f: String) -> bool: return things.deck.has(f) or f in things.afloat      # stands at the chosen height, whatever is below
 func height_of(f: String) -> float: return maxf(0.0, step * World.CELL) - float(things.deck.get(f, 0)) + (1.5 if f.contains("Log_") else 0.0)      # 1.5: as the log bridges of the island lie
 func spot() -> Vector2:                # bridges and steps: their edges on the lines of the cells, everything else in the middle of one
@@ -217,8 +229,9 @@ func _erase(where: Dictionary) -> void:
 		0: w.lay(where, 0)
 		1: w.paint(where.keys().filter(func(c): return not w.wet(c)).reduce(func(d, c): d[c] = 1.0; return d, {}), 0, 1)
 		2: w.way(where, 0)
-		_ when beings():
-			for q in w.beings_near(at, wide * 8.0 + 12.0): if where.has(World.cell_of(q.x, q.y)) or Vector2(q.x, q.y).distance_to(at) < 10.0: w.unbe(q)
+		_ when beings():                   # what belongs to this group: people and enemies together, chests, floor switches
+			var of: Array = ["person", "foe"] if GROUPS[group][0] == "Beings" else [ONE_A_CELL[GROUPS[group][1]]]
+			for q in w.beings_near(at, wide * 8.0 + 12.0): if q.is in of and (where.has(World.cell_of(q.x, q.y)) or Vector2(q.x, q.y).distance_to(at) < 10.0): w.unbe(q)
 		_:
 			for q in w.within(where): w.take(q)
 			if wide < 1.5 and tool != RECT:      # a large thing: it is enough to be on it
@@ -248,6 +261,10 @@ func press_set(what: String) -> void:
 	beat = 0.30
 	_work()
 	if tool in [RECT, FILL]: _finish()
+	if open_after != null:
+		var q = open_after
+		open_after = null
+		_open_being(q)
 	if tool == FILL and filled >= World.MOST: tell("Very large: press again to go on")
 func _finish() -> void:
 	mode = ""
@@ -259,7 +276,8 @@ func _picked() -> void:                # the pipette: height, ground, thing or b
 		var q = w.being_at(cell)
 		if q == null: return tell("Nobody stands here")
 		var e: Array = g.kind_of(q)
-		var k := GROUPS.find(["Beings", "Enemies" if q.is == "foe" else "Figures"])
+		var k := 0
+		for i in GROUPS.size(): if ONE_A_CELL.get(GROUPS[i][1], "") == q.is: k = i
 		turn = float(q.get("turn", 0.0))
 		tool = PEN
 		return choose(k, maxi(0, things[GROUPS[k][1]].find(e)))
@@ -643,7 +661,7 @@ func _paint() -> void:
 		text(Vector2(r.position.x + 90, y - 6), q[1], 17)
 		var kk: String = q[3] if by_keys else q[2]
 		key(Vector2(r.end.x - 16 - maxf(24.0, long_(kk, 14) + 14.0), y - 12), kk)
-	text(Vector2(r.position.x + 16, r.end.y - 14), "A on a figure or enemy: its window" if beings() else HELP.get(card(), "Hold A: sown wherever the brush goes" if sown() else "Stands at the chosen height (L1 / R1)" if group > 2 and high_up(file()) else ""), 13, DIM, WIDTH - 28)
+	text(Vector2(r.position.x + 16, r.end.y - 14), {"Chests": "A on a chest: its window (content, gold, when it is there)", "Triggers": "A on a floor switch: its window (which switch, how it works)"}.get(GROUPS[group][1], "A on a figure or enemy: its window") if beings() else HELP.get(card(), "Hold A: sown wherever the brush goes" if sown() else "Stands at the chosen height (L1 / R1)" if group > 2 and high_up(file()) else ""), 13, DIM, WIDTH - 28)
 	# below: the buttons
 	plate(Rect2(0, size.y - ROW, size.x, ROW), BACK, Color(0, 0, 0, 0), 0)
 	var b := [["A", "Enter", "Set" if tool != RECT else "First corner" if corner == null else "Second corner"], ["X", "X", "Erase"], ["Y", "Tab", "Tool, hold: wheel"], ["B", "Z", "Undo, hold: redo"], ["Select", "C", "Cards"], ["R3", "M", "Map"], ["L3", "Esc", "Menu"]]

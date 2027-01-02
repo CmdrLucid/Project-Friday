@@ -23,6 +23,10 @@ var kind := PackedByteArray()
 var flags := PackedByteArray()
 var things := {}                       # block -> [[file, x, y, over the ground, turn, size], ..]; a seventh value = 1: over the sea instead (bridges)
 var beings := {}                       # block -> [{"is": "person" | "foe", "file", "x", "y", "turn", "name"; person: "mode" (stand, stroll, roam), "range" (cells), "says": [pages]; foe: "type"}, ..]  (looks and values: things.json Figures / Enemies)
+#                                        chests (2027-01-02): {"is": "chest", "file", "x", "y", "turn", "name", "id" (its 'opened' mark, never given twice), "item" (menu.gd THINGS / RINGS key, "life_stock", "gold", "" = empty), "gold", "switch" (-1 = always there), "show_when" ("on" / "off")}
+#                                        floor switches: {"is": "plate", "file", "x", "y", "name", "switch" (the one it turns), "kind" ("stays" on, "while" pressed, "toggle")}
+var switches: Array = []               # the names of the switches of this world (as in the classic room editor, 'like the RPG Maker'); the number of one = its place here
+var next_id := 1                       # of the next chest
 var start := Vector2.ZERO              # units
 var music := "19"                     # number of the piece (songs.gd PIECES)
 var saved := true                      # nothing changed since
@@ -84,11 +88,13 @@ static func read(path: String):        # null = not a world
 		w._put(str(q[0]), float(q[1]), float(q[2]), float(q[3]), float(q[4]), float(q[5]), q.size() > 6)
 	for q in d.get("beings", []):
 		if not q is Dictionary or not q.has("file") or not q.has("x") or not q.has("y"): continue
-		if q.has("type"): q.type = int(q.type)      # JSON knows no whole numbers
+		for k in ["type", "id", "switch", "gold"]: if q.has(k): q[k] = int(q[k])      # JSON knows no whole numbers
 		w._be(q)
 	var at: Array = d.get("start", [w.size.x * 8.0, w.size.y * 8.0])
 	w.start = Vector2(at[0], at[1])
 	w.music = str(d.get("music", "19"))
+	w.switches = Array(d.get("switches", [])).map(func(v): return str(v))
+	w.next_id = int(d.get("next_id", 1))
 	return w
 func write() -> bool:
 	DirAccess.make_dir_recursive_absolute(folder())
@@ -99,7 +105,7 @@ func write() -> bool:
 	var z := ZIPPacker.new()
 	if z.open(file + ".new") != OK: return false
 	z.start_file("world.json")
-	z.write_file(JSON.stringify({"format": 1, "name": name, "size": [size.x, size.y], "start": [start.x, start.y], "music": music, "things": all, "beings": folk}).to_utf8_buffer())
+	z.write_file(JSON.stringify({"format": 1, "name": name, "size": [size.x, size.y], "start": [start.x, start.y], "music": music, "things": all, "beings": folk, "switches": switches, "next_id": next_id}).to_utf8_buffer())
 	z.close_file()
 	z.start_file("ground.bin")
 	z.write_file(high.to_byte_array() + kind + flags)
@@ -357,6 +363,15 @@ func change(q: Dictionary) -> Dictionary:      # before a being is changed in pl
 	_dirty(c)
 	saved = false
 	return beings[b][i] if i >= 0 else q
+func count_of(what: String) -> int:    # chests, plates
+	var n := 0
+	for b in beings: for q in beings[b]: if q.is == what: n += 1
+	return n
+func new_switch() -> int:              # its number; the names are kept out of undo, as the classic editor keeps them in switches.txt
+	switches.append("Switch %d" % (switches.size() + 1))
+	saved = false
+	return switches.size() - 1
+func switch_name(n: int) -> String: return switches[n] if n >= 0 and n < switches.size() else "(no switch)"
 func beings_near(at: Vector2, far: float) -> Array:
 	var out := []
 	var a := block_of(cell_of(at.x - far, at.y - far))
@@ -370,5 +385,5 @@ func count_beings() -> Vector2i:       # people, enemies
 	for b in beings:
 		for q in beings[b]:
 			if q.is == "foe": n.y += 1
-			else: n.x += 1
+			elif q.is == "person": n.x += 1
 	return n

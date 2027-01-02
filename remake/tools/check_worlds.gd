@@ -46,11 +46,19 @@ func _init() -> void:
 			9:
 				for k in 3: w.be({"is": "person", "file": "townsfolk/Boy.glb", "x": floorf(at.x / 16.0 + k) * 16.0 + 8.0, "y": floorf(at.y / 16.0) * 16.0 + 8.0, "turn": 90.0, "mode": "stroll", "says": ["Hello %d" % i]})
 				w.be({"is": "foe", "file": "slime/Slime.glb", "type": 61, "x": floorf(at.x / 16.0) * 16.0 + 8.0, "y": floorf(at.y / 16.0 + 2) * 16.0 + 8.0, "turn": 0.0})
+				var sw: int = w.new_switch() if i % 3 == 0 or w.switches.is_empty() else w.switches.size() - 1      # chests and floor switches (2027-01-02)
+				w.be({"is": "chest", "file": "massan_household/Chest.glb", "x": floorf(at.x / 16.0 + 1) * 16.0 + 8.0, "y": floorf(at.y / 16.0 + 2) * 16.0 + 8.0, "turn": 90.0, "name": "", "id": w.next_id, "item": "gold", "gold": 150, "switch": sw, "show_when": "off" if i % 2 else "on"})
+				w.next_id += 1
+				w.be({"is": "plate", "file": "shrine_movers/Switch_Round.glb", "x": floorf(at.x / 16.0 + 2) * 16.0 + 8.0, "y": floorf(at.y / 16.0 + 2) * 16.0 + 8.0, "turn": 0.0, "name": "", "switch": sw, "kind": "toggle"})
 			10:
 				for q in w.beings_near(at, 2000.0).slice(0, 2):
 					if q.is == "person":
 						var c: Dictionary = w.change(q)
 						c.says.append("more %d" % i)
+					elif q.is == "chest":
+						var c: Dictionary = w.change(q)
+						c.item = "ekeeke"
+						c.gold = 0
 					else: w.unbe(q)
 		if i % 20 == 19: for q in w.near(at, 400.0): w.take(q)
 		if w.end(): states.append(state(w))
@@ -62,7 +70,7 @@ func _init() -> void:
 	ok(good and not w.redo(), "all done again")
 	ok(w.write() and w.saved, "written: " + w.file)
 	var r = World.read(w.file)
-	ok(r != null and state(r) == state(w) and r.name == "Check" and r.start == w.start, "read again, the same (%d people, %d enemies)" % [w.count_beings().x, w.count_beings().y])
+	ok(r != null and state(r) == state(w) and r.name == "Check" and r.start == w.start and r.switches == w.switches and r.next_id == w.next_id, "read again, the same (%d people, %d enemies, %d chests, %d floor switches, %d switches)" % [w.count_beings().x, w.count_beings().y, w.count_of("chest"), w.count_of("plate"), w.switches.size()])
 	var one = w.beings_near(Vector2(2000, 2000), 9999.0)[0]
 	ok(w.being_at(World.cell_of(one.x, one.y)) == one and w.being_at(Vector2i(0, 0)) == null, "who stands in a cell")
 	for i in 14:
