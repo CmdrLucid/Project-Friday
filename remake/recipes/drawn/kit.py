@@ -268,7 +268,12 @@ def melt_nose(obs, wide=.16, fine=.085, grow=.55, rest=False):
     for o in obs:                                          # the face = the piece that lies behind the nose
         h = (BVHTree.FromPolygons([v.co for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons]) if rest else solid_of([o])).ray_cast(V((mid.x, lo.y-5, mid.z)), Y)          # rest = live pieces in the space of their own mesh
         if h[0] and (best is None or h[0].y < best[1]): best = (o, h[0].y, h[2])
-    o, _, face = best; bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-5); bm.faces.ensure_lookup_table(); h = BVHTree.FromBMesh(bm).ray_cast(V((mid.x, lo.y-5, mid.z)), Y); todo, skin = [bm.faces[h[2]]], {bm.faces[h[2]]}
+    o, _, face = best; bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table(); near_ = {}; [near_.setdefault(tuple(round(x, 4) for x in v.co), []).append(v) for v in bm.verts]; own = set(bm.faces[face].verts); go = list(own)
+    while go:                                              # only the skin itself is welded: the shut mouth and the teeth behind it have no height at rest, welded with the rest they were gone (2027-01-02)
+        v = go.pop()
+        for w in near_[tuple(round(x, 4) for x in v.co)]+[e.other_vert(v) for e in v.link_edges]:
+            if w not in own: own.add(w); go.append(w)
+    bmesh.ops.remove_doubles(bm, verts=list(own), dist=2e-5); bm.faces.ensure_lookup_table(); h = BVHTree.FromBMesh(bm).ray_cast(V((mid.x, lo.y-5, mid.z)), Y); todo, skin = [bm.faces[h[2]]], {bm.faces[h[2]]}
     while todo:
         for e in todo.pop().edges:
             for g in e.link_faces:

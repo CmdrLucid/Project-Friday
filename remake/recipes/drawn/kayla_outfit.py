@@ -23,7 +23,8 @@ def pose(rig, turn):
     e1 = S+V((-.80, .12, .58)).normalized()*L1; turn('Upper.R', (E-S).rotation_difference(e1-S).to_matrix()); E, W = turn.at('Fore.R'), turn.at('Hand.R')
     w1 = E+V((.72, .42, .55)).normalized()*L2; turn('Fore.R', (W-E).rotation_difference(w1-E).to_matrix()); G0['arm'] = (S.copy(), E.copy(), turn.at('Hand.R'))
 nose_ = lambda p: p['bone'] == 'Head' and 250 < p['n'] < 600 and p['col'][0] > 180 and p['hi'].y < -1.8 and p['hi'].x-p['lo'].x < .9 and 1 < p['hi'].z-p['lo'].z < 2.2
-old = borrow(MODELS/'kayla/Kayla.glb', keep, 'Kayla head', pose=pose, apart=nose_); print('nose pieces', len(APART)); melt_nose(old)
+old = borrow(MODELS/'kayla/Kayla.glb', keep, 'Kayla head', pose=pose, apart=nose_); print('nose pieces', len(APART))
+if APART: melt_nose(old)                                     # since 2027-01-02 the present Kayla has hers melted in already
 print('arm', [tuple(round(x, 2) for x in q) for q in G0['arm']])
 
 # ---- trunk of the present Kayla in Stand (x is not 0: weight on her left leg), z: x, y, half width, half depth ------------------
@@ -35,6 +36,7 @@ bust = lambda x, z: .62*exp(-((abs(x)-1.12)/.88)**2-((z-19.85)/.92)**2)
 def on_(t, z, d=0.): cx, cy, w, h = tr(z); x = (w+d)*sin(t); return V((cx+x, cy-(h+d)*cos(t)-bust(x, z)*max(0, cos(t)), z))
 group('Body'); body(SKIN, [(14.9, .74, .6, 0, 0)]+[(z, *tr(z)) for z in np.linspace(15.0, 23.5, 40)]+[(23.6, .74, .3, 0, 0)], 64, lambda i, t, p, gain: (p-V((0, bust(p.x-tr(p.z)[0], p.z)*max(0, cos(t)), 0)), gain))
 for s in sides: line(SKIND, [(*on_(s*.5, 21.55, .01), 0), (*on_(s*.24, 21.42, .03), .045), (*on_(s*.05, 21.25, .01), 0)], Y, 6, 3)                       # collar bones
+group('Neck'); limb(SKIN, [(.74, .30, 22.9, 1.12), (.74, .30, 23.9, 1.08), (.70, .28, 24.9, 1.05), (.68, .30, 25.7, 1.0)], 26, 4)          # between choker and chin (user saw none: found in the close-up of 2027-01-02)
 # bodice: shiny, V open in front, laced criss cross, narrow straps
 group('Bodice'); open_ = lambda z: .05+.17*step(17.6, 20.9, z); top = lambda t: 20.75+.55*exp(-((abs(t)-.62)/.34)**2)-.55*step(1.2, 2.2, abs(t))
 def bod(u, v): t0 = -pi+tau*v; t = t0; z = 17.15+(top(t)-17.15)*(1-u); o = open_(z); k = abs(t)/pi; return on_((1 if t > 0 else -1)*(o+(pi-o)*k), z, .13+.05*sin(pi*u))
@@ -86,7 +88,7 @@ for s in sides:
 def moves(name, k):                                        # all clips of the present Kayla, with her whip
     import transfer; man, _ = prepare(name, **dict(k, ground=False)); H_ = ['Hips', 'Chest', 'Upper.L', 'Upper.R']
     def keep_(p): return keep(p) or p['bone'] in ('Handle', 'Coil') or p['bone'].startswith('Lash') or (p['bone'] == 'Hand.R')
-    allow = {'Body': H_, 'Bodice': H_, 'Lace': ['Hips', 'Chest'], 'Sash': ['Hips', 'Chest'], 'Shorts': ['Hips', 'Thigh.L', 'Thigh.R']}
+    allow = {'Body': H_, 'Neck': ['Chest', 'Head'], 'Bodice': H_, 'Lace': ['Hips', 'Chest'], 'Sash': ['Hips', 'Chest'], 'Shorts': ['Hips', 'Thigh.L', 'Thigh.R']}
     for s_, n in ((1, '.L'), (-1, '.R')): allow.update({'Hem%d' % s_: ['Thigh'+n], 'Leg%d' % s_: ['Thigh'+n, 'Shin'+n], 'Boot%d' % s_: ['Thigh'+n, 'Shin'+n, 'Foot'+n]})
     def tweak(g, p, w):
         if g == 'Sash' and p.z < 15.6: a = .45*step(15.6, 11, p.z); return {'Hips': 1-a, 'Thigh.R': a}          # the hanging ends swing a little with the right leg

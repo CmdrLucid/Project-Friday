@@ -1,6 +1,6 @@
 """dwarf_elder.py - the OLD DWARF after the official drawing (user 2027-01-01: 'ein Zwerg'; 'bitte ueberall nochmal genau auf die Zeichnungen schauen'): stout, grey hair to the shoulders under a headband, one eye screwed up, the other
-open under a raised brow, round nose, thick moustache and a LONG POINTED beard to the breast, coat with a standing collar and shoulder pieces with long fringes, cape behind, both gloved hands close together on a short rod before the
-belly, wide breeches tied at the knee, big turned down boots.  Height 27.5 like our other dwarves.  Colours are ours.   blender -b -P recipes/drawn/dwarf_elder.py -- --preview"""
+open under a raised brow, round nose, thick moustache and a LONG POINTED beard to the breast, coat with a standing collar and shoulder pieces with long fringes, cape behind, both gloved hands hold on to HIS OWN BELT before the
+belly (user 2027-01-02: 'haelt sich einfach nur an seinem eigenen Guertel fest'; until then it was a short rod), wide breeches tied at the knee, big turned down boots.  Height 27.5 like our other dwarves.  Colours are ours.   blender -b -P recipes/drawn/dwarf_elder.py -- --preview"""
 import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kit import *
 import peoplekit as pe
@@ -49,18 +49,18 @@ HEAD_ = len(sculpt.mesh.coords)
 # ---- trunk, coat ---------------------------------------------------------------------------------------------------------------------------------------------------------
 T = Trunk([(7.6, 0, .5, 4.3, 3.8), (9.0, 0, .35, 4.35, 3.95), (11.0, 0, .1, 4.35, 4.05), (13.0, 0, .05, 4.3, 3.85), (15.0, 0, .2, 4.35, 3.35), (16.8, 0, .3, 4.3, 2.95), (18.0, 0, .35, 3.4, 2.5), (18.9, 0, .35, 2.2, 2.0), (19.8, 0, .35, 1.7, 1.7)])
 fc = furrows(7, 18, deep=.16, wide=.06, slant=.14, reach=(.4, 1.0)); hem = lambda t: 6.0+.25*sin(2*t+1)+.15*sin(5*t)
-def coat(u, v, l=0.): t = tau*v; z = 19.0+(hem(t)-19.0)*u; k = max(0, (10.5-z)/4); return T.at(t, max(z, 7.6), .10+.62*k+fc(u, t)+.12*k*sin(6*t)+l)+V((0, 0, min(0, z-7.6)))
+def coat(u, v, l=0.): t = tau*v; z = 19.0+(hem(t)-19.0)*u; k = max(0, (9.2-z)/3); return T.at(t, max(z, 7.6), .10+.75*k+fc(u, t)+.16*k*sin(6*t)+l-.38*exp(-((z-9.25)/.95)**2))+V((0, 0, min(0, z-7.6)))
 group('Coat'); sheet(CO, coat, 46, 110, .26, loop=True, lining=COD, out=(0, .2, 12), tone=lambda u, v: .96+.8*fc(u, tau*v)); line(COL, [(*(coat(.995, j/70)+Z*.1), .17, .16) for j in range(-1, 72)], Z, 8, 1)
 for a in (-.66, .66): line(COD, [(*coat(u, (a+.10*(u-.5)*(1 if a > 0 else -1))/tau % 1, .03), 0 if u in (.12, 1) else .07) for u in np.linspace(.12, 1, 14)], X, 6, 2)                         # the two long seams of the drawing
 line(COD, [(*coat(u, .0, .05), 0 if u in (.2, 1) else .08) for u in np.linspace(.2, 1, 14)], X, 6, 2)
-for z in (.62, .78): egg(GO, coat(z, .018, .16), (.30, .17, .30), n=12, r=8)
+for z in (.48, .88): egg(GO, coat(z, .018, .16), (.30, .17, .30), n=12, r=8)
 # standing collar, laid open in front: two stiff leaves
 group('Collar')
 for s in sides:
     def leaf(u, v, s=s): a = s*(.28+2.9*v); o = .15+.85*u; z = 20.9-1.9*u-.95*max(0, cos(a))*(.3+.7*u)+.35*(1-u)*(1-cos(a))/2; w = 2.0+1.55*u**.9; return V((w*sin(a), .35-(w*.92)*cos(a)-.35*max(0, cos(a))*u, z))
     sheet(CO, leaf, 12, 30, .24, lining=COL, out=(0, .3, 18), tone=lambda u, v: .95); line(GO, [(*leaf(1, v), 0 if v == 1 else .13) for v in np.linspace(0, 1, 16)], Z, 7, 2); line(GO, [(*leaf(u, 0), .13 if 0 < u < 1 else .13) for u in np.linspace(0, 1, 6)], X, 7, 2)
 # ---- arms: coming together before the belly --------------------------------------------------------------------------------------------------------------------------------------------
-SH = {s: V((4.35*s, .3, 16.6)) for s in sides}; EL = {s: V((6.0*s, .0, 11.7)) for s in sides}; WR = {1: V((3.45, -4.70, 10.9)), -1: V((-3.45, -4.70, 11.1))}; rod = V((1, 0, .05)).normalized()
+SH = {s: V((4.35*s, .3, 16.6)) for s in sides}; EL = {s: V((6.0*s, .0, 11.7)) for s in sides}; WR = {1: V((3.75, -3.55, 10.25)), -1: V((-3.75, -3.55, 10.35))}; rod = V((1, 0, .0)).normalized(); GR = {}
 for s in sides:
     a, e, w = SH[s], EL[s], WR[s]; u, fw = (e-a).normalized(), (w-e).normalized(); group('Sleeve%d' % s); fs = furrows(40+s, 24, deep=.24, wide=.032, slant=.05, reach=(.8, 1.9))
     Tube(CO, [(*(a+V((-1.6*s, 0, .7))), 1.4, 1.6), (*(a+V((-.3*s, 0, .1))), 2.0, 2.1), (*(a+u*1.6), 2.15, 2.2), (*(e-u*.6), 1.95, 2.0), (*(e+fw*.6), 1.95, 2.0), (*(e+fw*2.0), 1.62, 1.66), (*(w-fw*1.3), 1.15, 1.2)], X, 46, 8, fs)
@@ -68,9 +68,16 @@ for s in sides:
     group('Cuff%d' % s); T_, e1, e2 = frames([w-fw, w], Z)[0]; fq = furrows(50+s, 6, deep=.10, wide=.10, reach=(.4, .9)); sheet(GL, lambda q, v: w-fw*(2.7-2.5*q)+(e1*cos(tau*v)+e2*sin(tau*v))*(2.05-.85*q**.8+.12*sin(pi*q)+fq(q, tau*v)), 14, 44, .22, loop=True, lining=GLD, out=w-fw*1.5, tone=lambda q, v: .95+fq(q, tau*v)); line(GOL, [(*(w-fw*2.66+(e1*cos(tau*j/30)+e2*sin(tau*j/30))*2.03), .13, .13) for j in range(-1, 32)], fw, 7, 1)
     th = -rod*s; kn = (fw*.55+V((-.42*s, -.62, -.10))).normalized(); th = (th-kn*th.dot(kn)).normalized(); arm_ok('%+d' % s, s, a, e, w, kn, th, False)
     g = fk.fist(s, [a, e, w], V((-.62*s, -.35, .62)), V((.35*s, -.75, .35)), .42*.62, 'Hand.L' if s > 0 else 'Hand.R', .68, GL, GL); info_ = g; print('grip', s, [round(x, 2) for x in g])
-    if s > 0: G1 = g
-    else: G2 = g
-group('Rod'); d = (G1-G2).normalized(); Tube('d8c08c', [(*(G2-d*1.5), .48), (*(G2-d*.6), .52), (*((G1+G2)/2), .52), (*(G1+d*.6), .52), (*(G1+d*1.5), .48)], Z, 20, 4); ring(GO, G1+d*1.35, d, .52, .14, .12, 20, 7); ring(GO, G2-d*1.35, d, .52, .14, .12, 20, 7)
+    GR[s] = g
+# the belt: broad leather round the coat, in front drawn forward a little by the two fists; between them a plain piece of it is seen, as in the drawing
+group('Belt'); BE, BEL, BED = '6a3d1e', '9a6434', '3a1f0e'; WB = .78; P = []; N = []
+for i in range(41): t = .80+(tau-1.60)*i/40; q = T.at(t, 9.25, .12); P.append(q); N.append(q-V((0, .1, 9.25)))
+end, beg = P[-1], P[0]; front = [end, GR[-1]+V((-.95, .55, -.22)), GR[-1], GR[-1].lerp(GR[1], .5)-Y*.10, GR[1], GR[1]+V((.95, .55, -.22)), beg]; F_ = [V(q) for q in sculpt.spline(front, 7)][1:-1]; P += F_; N += [(q-V((0, -1.0, q.z))).normalized() for q in F_]
+strap(BE, P, N, WB, .17, True)
+for dz in (-1, 1): line(BEL, [(*(p+V((n.x, n.y, 0)).normalized()*.16+Z*dz*WB*.80), .075, .06) for p, n in zip(P+P[:2], N+N[:2])], Z, 7, 1)          # raised seams along both edges
+for i in range(6, 36, 5): egg(GO, P[i]+V((N[i].x, N[i].y, 0)).normalized()*.20, (.17, .17, .17), n=9, r=6)
+# index finger of the right hand, hidden in the fist until he points
+hw = (WR[-1]-EL[-1]).normalized(); FB = GR[-1]+rod*.62-hw*.25+Z*.1; group('Finger'); limb(GL, [(*FB, .44), (*(FB+hw*1.1), .43), (*(FB+hw*2.1), .36)], 14, 4)
 # ---- shoulder pieces with fringes ------------------------------------------------------------------------------------------------------------------------------------------------------------
 for s in sides:
     group('Epaulette%d' % s); c = SH[s]+V((.75*s, -.1, .55)); ax = V((.50*s, 0, .87)); ex, ey = V((.87, 0, -.50*s)), V((0, 1, 0)); R1, R2 = 2.55, 2.45
@@ -101,5 +108,5 @@ for i in range(len(co)): p = V(co[i]); up = 3.3 if i < HEAD_ else float(np.inter
 def wp(p): p = V(p); return p+V((0, 0, float(np.interp(p.z, [3.4, 7.5, 9.3, 12.2, 15.8], [0, 1.9, 2.5, 2.6, 3.3]))))
 NS = (('.L', 1), ('.R', -1)); f_ = {n: (WR[s]-EL[s]).normalized() for n, s in NS}
 JT.update(legs={n: (wp((2.1*s, .4, 7.8)), wp((2.85*s, -.25, 4.9)), V((3.05*s, .1, 2.2))) for n, s in NS}, arm={n: [wp(SH[s]), wp(EL[s]), wp(WR[s])] for n, s in NS}, hands={n: (f_[n], (V((-.62*s, -.35, .62))-f_[n]*V((-.62*s, -.35, .62)).dot(f_[n])).normalized()) for n, s in NS}, hips=wp((0, .4, 8.4)), waist=wp((0, .3, 10.6)), neck=wp((0, .2, 18.6)),
-          lid=(M.Rotation(.10, 3, 'X')@M.Rotation(-.04, 3, 'Y'))@-pe.pk.LID_OPEN*.575, cape=[wp((0, 2.9, 18.4)), wp((0, 4.4, 11.0)), wp((0, 5.2, 4.0))], beard=(wp((0, -3.0, 18.2)), wp((0, -3.9, 12.6))))
+          lid=(M.Rotation(.10, 3, 'X')@M.Rotation(-.04, 3, 'Y'))@-pe.pk.LID_OPEN*.575, cape=[wp((0, 2.9, 18.4)), wp((0, 4.4, 11.0)), wp((0, 5.2, 4.0))], beard=(wp((0, -3.0, 18.2)), wp((0, -3.9, 12.6))), grips={n: wp(GR[s]) for n, s in NS}, finger=(wp(FB), wp(FB+hw*2)))
 done('Dwarf_Elder', [('v', 4, 4, 35, (0, 0, 13.8)), ('k', 4, 3, 13.5, (0, -1, 22.4)), ('l', 50, 12, 35, (0, 0, 13.8)), ('r', 165, 14, 35, (0, 0, 13.8)), ('s', -60, 8, 35, (0, 0, 13.8))], height=27.5, want=56000)

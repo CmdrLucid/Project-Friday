@@ -52,7 +52,7 @@ def dress(name, man, path, keep, pose, allow, nose=None, skip=(), tweak=None, fi
     for o in list(taken): bpy.data.objects.remove(o)
     taken.clear(); names = {g.index: g.name for g in man.vertex_groups}; kind = [names[v.groups[0].group] for v in man.data.vertices]
     rig, obs, mv, src, acts = live(path, keep, pose, nose=nose)
-    if nose: melt_nose([o for o in obs], rest=True)
+    if nose and APART: melt_nose([o for o in obs], rest=True)
     trees = {}; W = []
     for v, g in zip(man.data.vertices, kind):
         if g.startswith(skip) if skip else False: W.append({'Hips': 1}); continue
@@ -92,6 +92,7 @@ def dress(name, man, path, keep, pose, allow, nose=None, skip=(), tweak=None, fi
     bm = bmesh.new(); bm.from_mesh(man.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.verts[i] for i in gone], context='VERTS'); bm.to_mesh(man.data); bm.free(); man.data.update()
     man.parent = rig; man.matrix_parent_inverse = M.Identity(4); man.modifiers.new('Pose', 'ARMATURE').object = rig; print(name, 'led back into the rest pose by up to %.2f' % worst, flush=True)
     rig.animation_data.action = next(a for a in acts if a.name.startswith('Stand')); bpy.context.scene.frame_set(0)
+    for o in obs: n = o.name.split('.')[0]; (bpy.data.objects[n] if n in bpy.data.objects and bpy.data.objects[n] is not o else o).name = n+' old'; o.name = n          # the game looks for the mesh called Face
     for o in bpy.data.objects: o.select_set(o in [rig, man]+obs)
     bpy.context.view_layer.objects.active = rig; GAME.mkdir(parents=True, exist_ok=True); file = GAME/(name+'.glb')
     for a in acts: a.name = a.name.split('_'+rig.name)[0]

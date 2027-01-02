@@ -37,6 +37,24 @@ def gait(f, N, G, phase, duty, lift, x, heel=.34, toe=.55, yaw=0., out_=0., y0=0
     s = (u-duty)/(1-duty); e = E_(s)*.72+s*.28; return (x+out_*sin(pi*s), y0+G*duty/2-G*duty*e, lift*sin(pi*s**.85)**1.15, yaw, toe*(1-step(0, .45, s))*(1-stiff)-heel*step(.55, 1, s))
 
 
+def slip(r, name, rate, bones=('Foot', 'Toes')):
+    """do the feet that stand go with the ground?  per foot bone side: largest and mean way (units a frame) that the best standing point leaves the ground's, lowest point, frames in the air"""
+    man = r.man; nm = {g.index: g.name for g in man.vertex_groups}; top = [nm[max(v.groups, key=lambda q: q.weight).group] if v.groups else '' for v in man.data.vertices]; sets = {}
+    for i, b in enumerate(top):
+        for q in bones:
+            if b.startswith(q): sets.setdefault(b[len(q):], []).append(i)
+    N = next(c[1] for c in r.order if c[0] == name); P = []
+    for f in range(N+1): r.show(name, f); P.append(r.shape())
+    o = {}; air = np.ones(N, bool)
+    for n, ids in sorted(sets.items()):
+        d = []
+        for f, (a, b) in enumerate(zip(P, P[1:])):
+            a, b = a[ids], b[ids]; i = np.where(np.maximum(a[:, 2], b[:, 2]) < .12)[0]
+            if len(i): d.append(float(np.hypot(b[i, 0]-a[i, 0], b[i, 1]-a[i, 1]-rate).min())); air[f] = False
+        o[n] = ('%.3f' % max(d), '%.3f' % (sum(d)/len(d)), '%d frames down' % len(d)) if d else 'never down'
+    print('SLIP', r.name, name, 'ground %.3f a frame' % rate, o, 'lowest %.2f' % min(p[:, 2].min() for p in P), 'in the air %d of %d' % (air.sum(), N), flush=True)
+
+
 class Body:
     """a Rig with the small helpers every figure here needs"""
     def __init__(self, name, man, obs, skin, extra=(), weapon=None, foot='Foot%d', sole=.8, warn=.12):
@@ -45,6 +63,21 @@ class Body:
         self.base = r.key(l=tuple(self.L0['.L']), lp=tuple(self.P0['.L']), r=tuple(self.L0['.R']), rp=tuple(self.P0['.R'])); self.clips = []; self.more = lambda m, clip, f: m
     def l(self, x=0, y=0, z=0): return tuple(self.L0['.L']+V((x, y, z)))
     def rr(self, x=0, y=0, z=0): return tuple(self.L0['.R']+V((x, y, z)))
+    def tread(self, n, u, G, duty, lift, x, heel=.3, toe=.5, yaw=0., y0=0., out_=0., up0=.60, down=.20, mid=0., curve=1.3):
+        """foot n of a walk at u = 0 .. 1 (0 = heel touches) for solve(): on the ground it ROLLS over heel, sole and toes, the ankle goes where the standing point asks, so nothing slides; through the air a curve that leaves and lands with the speed of the ground"""
+        u %= 1; key = (n, heel, toe, up0, down); roll = lambda q: -heel*(1-step(0, down, q))+toe*step(up0, 1, q)**1.15
+        W = self.__dict__.setdefault('ways', {})
+        if key not in W:
+            S = np.array([(-v.y, v.z) for v in self.r.soles[n]]); o, a, last = [], 0., None
+            for i in range(401):
+                p = roll(i/400); A = np.stack([S[:, 0]*cos(p)+S[:, 1]*sin(p), -S[:, 0]*sin(p)+S[:, 1]*cos(p)], 1); k = A[:, 1].argmin()
+                if last: a += last[1]-A[last[0], 0]
+                last = (k, A[k, 0]); o.append(a)
+            W[key] = [v-o[150] for v in o]
+        way = lambda q: float(np.interp(q*400, range(401), W[key]))
+        if u < duty: q = u/duty; return (x, y0-G*duty/2+G*u-way(q), 0., yaw, roll(q))
+        q = (u-duty)/(1-duty); e = .01; p0, p1 = y0+G*duty/2-way(1), y0-G*duty/2-way(0); v0 = (G-(way(1)-way(1-e))/e/duty)*(1-duty); v1 = (G-(way(e)-way(0))/e/duty)*(1-duty)
+        y = (2*q**3-3*q*q+1)*p0+(q**3-2*q*q+q)*v0+(3*q*q-2*q**3)*p1+(q**3-q*q)*v1; return (x+out_*sin(pi*q)**2, y, lift*sin(pi*q)**curve, yaw, (toe+(mid-toe)*step(0, .55, q)) if q < .55 else mid-(heel+mid)*step(.55, 1, q))
     def child(self, m, b, parent, turn): m[b] = m[parent]@pivot(self.at[b], turn); return m
     def add(self, name, N, pose): self.clips.append((name, N, lambda f: self.more(self.r.solve(pose(f) if callable(pose) else pose), name, f)))
     def keys(self, name, K, over=None):
@@ -52,6 +85,28 @@ class Body:
         full = [(f0, dict(self.base, **q), e) for f0, q, e in K]
         def pose(f): q = play(full, f); return dict(q, **over(f, q)) if over else q
         self.add(name, K[-1][0], pose)
+    LAG = dict(head=-1.2, headp=-1.2, hip=0., hipr=.4, chest=1.8, l=3.6, r=3.6, lp=3.6, rp=3.6, knee=0.)
+    def flow(self, name, K, over=None, lag=1.):
+        """as keys, but the movement RUNS THROUGH the keys (no stop at each of them, only where it turns back) and goes through the body: eyes first, then hips, chest, arms; a foot that changes its place on the ground is lifted and set down"""
+        full = [(f0, dict(self.base, **q)) for f0, q, *_ in K]; t = np.array([q[0] for q in full], float); N = K[-1][0]; h = np.diff(t); ch = {}
+        for q, v in full[0][1].items():
+            if not isinstance(v, (tuple, V, int, float)) or isinstance(v, bool): continue
+            Y_ = np.array([np.atleast_1d(np.array(p[q], float)) for _, p in full]); d = np.diff(Y_, axis=0)/h[:, None]; m = np.zeros_like(Y_)
+            for i in range(1, len(t)-1): a, b = d[i-1], d[i]; w1, w2 = 2*h[i]+h[i-1], h[i]+2*h[i-1]; ok = a*b > 0; m[i][ok] = (w1+w2)/(w1/a[ok]+w2/b[ok])
+            ch[q] = (Y_, m, isinstance(v, (int, float)))
+        def at(q, f):
+            Y_, m, one = ch[q]; f = min(max(f, 0), N); i = min(int(np.searchsorted(t, f, 'right'))-1, len(t)-2); H = h[i]; x = (f-t[i])/H; y = (2*x**3-3*x*x+1)*Y_[i]+(x**3-2*x*x+x)*H*m[i]+(3*x*x-2*x**3)*Y_[i+1]+(x**3-x*x)*H*m[i+1]; return float(y[0]) if one else tuple(float(c) for c in y)
+        def foot(q, f):
+            i = min(int(np.searchsorted(t, f, 'right'))-1, len(t)-2); a, b = full[i][1][q], full[i+1][1][q]; way = sqrt((b[0]-a[0])**2+(b[1]-a[1])**2)
+            if max(a[2], b[2]) > .05 or way < .15 and abs(b[3]-a[3]) < .1: return at(q, f)
+            x = (f-t[i])/h[i]; lo, hi = (.0, .62) if q == self.first(full, i) else (.38, 1.); u = min(1, max(0, (x-lo)/(hi-lo))); e = E_(u); up = min(2.4, .5+.30*way)*sin(pi*u); return (a[0]+(b[0]-a[0])*e, a[1]+(b[1]-a[1])*e, up, a[3]+(b[3]-a[3])*e, a[4]*(1-e)+b[4]*e+.30*sin(pi*u)*(1-u))
+        def pose(f):
+            env = min(1, f/6, (N-f)/6)                     # the lag fades at both ends: every clip begins and ends in its pose
+            q = {k_: (foot(k_, f) if k_ in ('fl', 'fr') else at(k_, f-lag*env*self.LAG.get(k_, 0))) if k_ in ch else full[0][1][k_] for k_ in full[0][1]}; return dict(q, **over(f, q)) if over else q
+        self.add(name, N, pose)
+    def first(self, full, i):
+        """the foot that has the longer way goes first"""
+        w = lambda q: sum((x-y)**2 for x, y in zip(full[i][1][q][:2], full[i+1][1][q][:2])); return 'fl' if w('fl') >= w('fr') else 'fr'
     def ship(self, name, scaled=(), marks={}, walk='Walk'):
         r = self.r; only = os.environ.get('ONLY')
         if only: self.clips = [c for c in self.clips if c[0] in only.split(',')]
@@ -64,6 +119,8 @@ class Body:
             soft = [max(low[max(0, i-3):i+4]) for i in range(len(low))]; soft = [sum(soft[max(0, i-3):i+4])/len(soft[max(0, i-3):i+4]) for i in range(len(soft))]; old = c[2]; new = (name_, c[1], lambda f: {q: T(V((0, 0, soft[f])))@x for q, x in old(f).items()}); act = r.clips[name_]; r.rig.animation_data.action = None; bpy.data.actions.remove(act); keep = dict(r.clips); r.bake([new], scaled); keep[name_] = r.clips[name_]; r.clips = keep; self.clips = [new if q[0] == name_ else q for q in self.clips]; print(name_, 'lifted by up to %.2f' % max(soft))
         r.order = self.clips
         if not only: r.measure(walk=None, every=6)
+        for n_, q_ in (('Walk', 'ground_units_per_second'), ('Run', 'run_units_per_second'), ('Charge', 'charge_units_per_second'), ('Skip', 'skip_units_per_second')):
+            if n_ in r.clips and q_ in marks: slip(r, n_, marks[q_]/60)
         r.save(GAME/(name+'.glb'), OUT/(name+'_rig.blend'), **marks)
 
 
@@ -111,7 +168,7 @@ def duke(name, k):
     grip['Stand'] = lambda f: (.10+.10*sin(tau*f/120)-.45*exp(-((f-150)/9)**2)+.35*exp(-((f-172)/10)**2), .25+.5*exp(-((f-150)/10)**2)); b.add('Stand', 240, stand)
     # limping walk: long on the good leg, short and stiff on the peg; he throws the peg out to the side, falls onto it and heaves himself over it
     def walk(f, N=70, G=15.0, fast=1.):
-        u = f/N; fl = gait(f, N, G, .0, .68, 1.5*fast, FX+.1, .30, .62); fr = gait(f, N, G, .60, .46, 1.25*fast, RX-.35, .0, .0, out_=-1.7, stiff=1)
+        u = f/N; fl = b.tread('.L', u, G, .68, 1.1*fast, FX+.1, .30, .50); fr = gait(f, N, G, .60, .46, 1.25*fast, RX-.35, .0, .0, out_=-1.7, stiff=1)
         on = lambda c, w: exp(-((((u-c+.5) % 1)-.5)/w)**2); peg, good = on(.83, .11), on(.35, .17); drop = on(.64, .07)          # middle of the time on the peg / on the good leg / the moment he comes down on it
         return dict(base, hip=(-.95*peg+.85*good, .1-.5*drop, -.95+.80*peg-.25*good-.35*drop), hipr=(.03, -.13*peg+.08*good, .13*good-.16*peg), chest=(.17+.10*drop+.04*good, .24*peg-.13*good, -.20*good+.22*peg), head=(-.10-.06*drop, -.15*peg+.08*good, .10*good-.12*peg), fl=fl, fr=fr, knee=(.05, -1, 0), kneer=(-.1, -1, 0),
                     l=b.l(.7+.3*peg, -.9+1.3*peg-.9*good, .7+.25*drop), r=b.rr(-1.0-1.1*peg, .1-3.0*peg+2.6*good, .8+1.2*peg))
@@ -177,7 +234,7 @@ def kuriru(name, k):
     b.more = more; st = dict(hip=(0, 0, -.06), chest=(.02, 0, 0), head=(0, 0, 0)); L = lambda x, y, z: b.l(x, y, z); R = lambda x, y, z: b.rr(-x, y, z)
     def stand(f): a = tau*f/240; h = sin(2*a); return dict(base, hip=(.22*sin(a), 0, -.08-.04*h), hipr=(0, .02*sin(a), .03*sin(a)), chest=(.01-.02*h, -.02*sin(a), 0), head=(.02*h-.05*bump(f, 120, 26), .06*sin(a)+.10*bump(f, 118, 30), .16*sin(a+.4)), l=L(.1, -.1-.1*h, .1+.08*h), r=R(.1, -.1-.1*h, .1+.08*h))
     face['Stand'] = lambda f: dict(ear=.05*sin(tau*f/120), twitch={'.L': bump(f, 92, 3)-.6*bump(f, 99, 3), '.R': bump(f, 205, 3)-.6*bump(f, 212, 3)}); b.add('Stand', 240, stand)
-    def walk(f, N=42, G=7.6, hop=.22): a = tau*f/N; return dict(base, hip=(-.20*cos(a), 0, -.18+hop*abs(sin(a))**1.2), hipr=(.02, .05*cos(a), .10*cos(a)), chest=(.05, -.05*cos(a), -.16*cos(a)), head=(-.03, .05*cos(a), .07*cos(a)), fl=gait(f, N, G, 0, .58, 1.0, X0-.1, .3, .5), fr=gait(f, N, G, .5, .58, 1.0, -X0+.1, .3, .5), l=L(.5, 1.5*cos(a), .6), r=R(.5, -1.5*cos(a), .6))
+    def walk(f, N=42, G=7.6, hop=.22): a = tau*f/N; return dict(base, hip=(-.20*cos(a), 0, -.18+hop*abs(sin(a))**1.2), hipr=(.02, .05*cos(a), .10*cos(a)), chest=(.05, -.05*cos(a), -.16*cos(a)), head=(-.03, .05*cos(a), .07*cos(a)), fl=b.tread('.L', f/N, G, .58, .8, X0-.1, .28, .45), fr=b.tread('.R', f/N+.5, G, .58, .8, -X0+.1, .28, .45), l=L(.5, 1.5*cos(a), .6), r=R(.5, -1.5*cos(a), .6))
     face['Walk'] = lambda f: dict(ear=-.05+.10*sin(2*tau*f/42-.8), sk=(.06*sin(2*tau*f/42), .06*cos(tau*f/42))); b.add('Walk', 42, lambda f: walk(f % 42))
     def skip(f):                                           # skips along: two little hops a round, arms fly
         N = 48; a = tau*f/N; u = (2*f/N) % 1; h = 1.9*sin(pi*min(1, max(0, (u-.18)/.70)))**1.0 if .18 < u < .88 else 0; sq = bump(u, .05, .09)+bump(u, 1.05, .09); q = walk(f, N, 11.0, 0); up = h/1.9
@@ -210,7 +267,8 @@ def dwarf(name, k):
             w = head_trunk('', p, wz-1.5, wz+1.5, 99, j['arm']['.L'][0].x, .30); a = .42*step(hz, hz-3.0, p.z); r = step(-2, 2, p.x); return {**{b_: x*(1-a) for b_, x in w.items()}, 'Thigh.L': a*r, 'Thigh.R': a*(1-r)}
         if g == 'Cape': return {'Chest': 1} if p.z > cp[0].z else chain(p, cp, ('Cape1', 'Cape2'), .6)
         if g.startswith('Epaulette'): return {'Upper'+n: .55, 'Chest': .45}
-        if g == 'Rod': return {'Hand.R': 1}
+        if g == 'Finger': return {'Finger': 1}
+        if g == 'Belt': w = head_trunk('', p, wz-1.5, wz+1.5, 99, 99, 0); a = step(-2.2, -4.4, p.y); return {**{b_: x*(1-a) for b_, x in w.items() if b_ in ('Hips', 'Chest')}, 'Belt': a}
         if g.startswith('Hand'): return {'Hand'+n: 1}
         if g.startswith('Cuff'): q = step(.55, .95, along(p, j['arm'][n][1], j['arm'][n][2])); return {'Fore'+n: 1-.3*q, 'Hand'+n: .3*q}
         if g.startswith('Sleeve'): return limb(p, *j['arm'][n], 'Upper'+n, 'Fore'+n, 1.3, ('Chest', -.30, .18))
@@ -218,23 +276,24 @@ def dwarf(name, k):
         if g.startswith('Breeches'): w = limb(p, H, K, A, 'Thigh'+n, 'Shin'+n, 1.1); a = .7*step(H.z-1, H.z+1.2, p.z); return {'Hips': a, 'Thigh'+n: w['Thigh'+n]*(1-a), 'Shin'+n: w['Shin'+n]*(1-a)}
         if g.startswith(('Tie', 'Bootcuff')): return {'Shin'+n: 1}
         q = step(A.z+.3, A.z+1.6, p.z); return {'Foot'+n: 1-q, 'Shin'+n: q}
-    ex = [('Lids', V((0, -3, 24)), V((0, -4, 24)), 'Head'), ('Beard', *JT['beard'], 'Head'), ('Cape1', JT['cape'][0], JT['cape'][1], 'Chest'), ('Cape2', JT['cape'][1], JT['cape'][2], 'Cape1')]
+    ex = [('Lids', V((0, -3, 24)), V((0, -4, 24)), 'Head'), ('Beard', *JT['beard'], 'Head'), ('Cape1', JT['cape'][0], JT['cape'][1], 'Chest'), ('Cape2', JT['cape'][1], JT['cape'][2], 'Cape1'), ('Belt', (JT['grips']['.L']+JT['grips']['.R'])/2, (JT['grips']['.L']+JT['grips']['.R'])/2-Y, 'Chest'), ('Finger', *JT['finger'], 'Hand.R')]; gr = {n: place(q) for n, q in JT['grips'].items()}; free, fing = {}, {}          # free = how far the right hand has left the belt, fing = finger out
     b = Body(name, man, obs, skin, ex, sole=.6, warn=.5); base = b.base; X0 = b.r.BASE['fl'][0]; lid = JT['lid']*PLACE['k']; lids, be, ca = {}, {}, {}
     def more(m, clip, f):
         m['Lids'] = m['Head']@T(lid*(lids[clip](f) if clip in lids else 0)); v = m['Chest'].to_3x3()@Z; hd = m['Head'].to_3x3()@Z
-        b.child(m, 'Beard', 'Head', rx(-.8*max(-.35, min(.55, -hd.y))+(be[clip](f) if clip in be else .03*sin(f*.05)))); a = ca[clip](f) if clip in ca else .015*sin(f*.052); b.child(m, 'Cape1', 'Chest', rx(-.75*max(-.4, min(.5, -v.y))-a)); b.child(m, 'Cape2', 'Cape1', rx(-a*1.4)); return m
+        b.child(m, 'Beard', 'Head', rx(-.8*max(-.35, min(.55, -hd.y))+(be[clip](f) if clip in be else .03*sin(f*.05)))); a = ca[clip](f) if clip in ca else .015*sin(f*.052); b.child(m, 'Cape1', 'Chest', rx(-.75*max(-.4, min(.5, -v.y))+a)); b.child(m, 'Cape2', 'Cape1', rx(a*1.4))
+        o = free[clip](f) if clip in free else 0.; dl, dr = [m['Hand'+n]@gr[n]-m['Chest']@gr[n] for n in ('.L', '.R')]; m['Belt'] = T(dl*(.5+.5*o)*(1-.45*o)+dr*.5*(1-o))@m['Chest']; z = .04+.96*(fing[clip](f) if clip in fing else 0.); q = b.at['Finger']; m['Finger'] = m['Hand.R']@T(q)@M.Scale(z, 4)@T(-q); return m          # the belt goes with the hands that hold it
     b.more = more; both = lambda x, y, z: dict(l=b.l(x, y, z), r=b.rr(-x, y, z)); st = dict(hip=(0, .1, -.12), chest=(.03, 0, 0), head=(0, 0, 0), **both(0, 0, 0))
     def stand(f):                                          # rocks from heels to toes, belly out, hums to himself
         a = tau*f/240; h = sin(2*a); rk_ = sin(a); return dict(base, hip=(.10*sin(a*1), .35*rk_, -.14+.05*h), hipr=(.03*rk_, 0, 0), chest=(.02-.03*h, .015*sin(a), .02*sin(a)), head=(.03*h-.04*rk_, .05*sin(2*a+.4), .12*sin(a+.8)), fl=(X0, .05, 0, .28, .10*max(0, -rk_)-.10*max(0, rk_)), fr=(-X0, .05, 0, -.28, .10*max(0, -rk_)-.10*max(0, rk_)), **both(0, -.05-.08*h, .10*h))
     lids['Stand'] = lambda f: blinks(f % 240, (64, 180, 192)); be['Stand'] = lambda f: .05*sin(tau*f/120-.6); b.add('Stand', 240, stand)
-    def walk(f, N=58, G=9.6): a = tau*f/N; return dict(base, hip=(-.75*cos(a), 0, -.40+.30*abs(sin(a))), hipr=(.03, .13*cos(a), .13*cos(a)), chest=(.07+.03*sin(2*a), -.17*cos(a), -.20*cos(a)), head=(-.04-.02*sin(2*a), .09*cos(a), .10*cos(a)), fl=gait(f, N, G, 0, .62, 1.3, X0, .3, .45, .22), fr=gait(f, N, G, .5, .62, 1.3, -X0, .3, .45, -.22), **both(0, -.1*sin(2*a), .22*sin(2*a)))
-    be['Walk'] = lambda f: .10*sin(2*tau*f/58-1); ca['Walk'] = lambda f: .10+.05*sin(2*tau*f/58-.8); b.add('Walk', 58, lambda f: walk(f % 58))
+    def walk(f, N=58, G=9.6): a = tau*f/N; return dict(base, hip=(-.75*cos(a), 0, -.40+.30*abs(sin(a))), hipr=(.03, .13*cos(a), .13*cos(a)), chest=(.07+.03*sin(2*a), -.17*cos(a), -.20*cos(a)), head=(-.04-.02*sin(2*a), .09*cos(a), .10*cos(a)), fl=b.tread('.L', f/N, G, .60, .9, X0, .26, .42, .22, out_=.25), fr=b.tread('.R', f/N+.5, G, .60, .9, -X0, .26, .42, -.22, out_=-.25), **both(0, -.1*sin(2*a), .22*sin(2*a)))
+    be['Walk'] = lambda f: .10*sin(2*tau*f/58-1); ca['Walk'] = lambda f: .11+.04*sin(2*tau*f/58-.8); b.add('Walk', 58, lambda f: walk(f % 58))
     bl = dict(hip=(0, .9, -.5), hipr=(-.05, 0, 0), chest=(-.20, 0, 0), head=(-.26, .05, .05), **both(.2, .3, -.1)); shake = lambda f, a, b_: step(a, a+14, f)*(1-step(b_-14, b_, f))
     b.keys('Laugh', [(0, st, 's'), (18, sw(st, chest=(.18, 0, 0), head=(.14, 0, 0), hip=(0, 0, -.5)), 's'), (36, bl, 's'), (118, bl, 's'), (146, st, 's')], lambda f, q: (lambda e, h: dict(hip=(q['hip'][0], q['hip'][1], q['hip'][2]+.20*e*h), chest=(q['chest'][0]+.07*e*h, 0, .03*e*sin(f*.19)), l=tuple(V(q['l'])+V((0, 0, .45*e*h))), r=tuple(V(q['r'])+V((0, 0, .45*e*h))), head=(q['head'][0]-.06*e*h, q['head'][1]+.05*e*sin(f*.2), q['head'][2])))(shake(f, 28, 134), sin(f*.58))); lids['Laugh'] = lambda f: shake(f, 24, 132); be['Laugh'] = lambda f: .14*sin(f*.58-1)*shake(f, 28, 134)
-    pt = dict(hip=(-.3, -.5, -.4), hipr=(0, 0, .14), chest=(.06, 0, .34), head=(-.04, 0, -.20), r=(-2.4, -7.6, 1.4), rp=(-1, .2, -.5), l=(3.0, .6, -4.9), lp=(1, .6, .3)); b.keys('Point', [(0, st, 's'), (14, sw(st, r=b.rr(-1.0, .8, 1.5), chest=(0, 0, -.12)), 's'), (26, pt, 'o'), (76, pt, 's'), (102, st, 's')], lambda f, q: (lambda e: dict(r=tuple(V(q['r'])+V((0, .35*e*sin(f*.5), .25*e*sin(f*.5)))), head=(q['head'][0]+.05*e*sin(f*.5), q['head'][1], q['head'][2])))(shake(f, 26, 78))); lids['Point'] = lambda f: blinks(f, (50,))
+    pt = dict(hip=(-.3, -.5, -.4), hipr=(0, 0, .14), chest=(.06, 0, .34), head=(-.04, 0, -.20), r=(-2.4, -7.6, 1.2), rp=(-1, .2, -.5), l=b.l(0, -.05, 0)); b.keys('Point', [(0, st, 's'), (12, sw(st, r=b.rr(-.6, -1.6, .9), chest=(0, 0, -.10)), 's'), (28, pt, 'o'), (76, pt, 's'), (92, sw(st, r=b.rr(-.5, -1.4, .7)), 's'), (104, st, 's')], lambda f, q: (lambda e: dict(r=tuple(V(q['r'])+V((0, .35*e*sin(f*.5), .25*e*sin(f*.5)))), head=(q['head'][0]+.05*e*sin(f*.5), q['head'][1], q['head'][2])))(shake(f, 26, 78))); lids['Point'] = lambda f: blinks(f, (50,)); free['Point'] = lambda f: step(4, 14, f)*(1-step(90, 102, f)); fing['Point'] = lambda f: step(12, 20, f)*(1-step(80, 90, f))
     b.keys('Grumble', [(0, st, 's'), (14, sw(st, chest=(.12, 0, 0), head=(.16, 0, .22), hip=(0, 0, -.4)), 's'), (26, sw(st, chest=(.12, 0, 0), head=(.16, 0, -.26), hip=(0, 0, -.4)), 's'), (38, sw(st, chest=(.12, 0, 0), head=(.16, 0, .22), hip=(0, 0, -.4)), 's'), (50, sw(st, hip=(.55, 0, -.2), hipr=(0, .10, 0), chest=(-.02, -.08, 0), head=(.08, 0, 0), fr=(-X0, -1.0, 2.6, -.25, -.15)), 's'), (56, sw(st, hip=(-.1, -.1, -.55), chest=(.16, 0, 0), head=(.16, 0, 0), fr=(-X0, -.9, 0, -.25, 0)), 'i'), (90, st, 's')]); be['Grumble'] = lambda f: .10*sin(f*.26)*(1-step(50, 70, f))+.18*bump(f, 59, 4)
     b.keys('Bow', [(0, st, 's'), (34, dict(hip=(0, 1.3, -.7), hipr=(.18, 0, 0), chest=(.46, 0, 0), head=(.18, 0, 0), **both(.1, .9, -.6)), 's'), (62, dict(hip=(0, 1.3, -.72), hipr=(.18, 0, 0), chest=(.47, 0, 0), head=(.19, 0, 0), **both(.1, .9, -.6)), 's'), (100, st, 's')]); lids['Bow'] = lambda f: step(8, 26, f)*(1-step(66, 84, f))
-    b.ship(name, marks=dict(ground_units_per_second=9.6/58*60, stamp_at=56/60))
+    b.ship(name, ('Finger',), marks=dict(ground_units_per_second=9.6/58*60, stamp_at=56/60))
 MOTION['Dwarf_Elder'] = dwarf
 
 
@@ -276,7 +335,7 @@ def demon(name, k):
     LS = JT['grip'].z/JT['hands']['.R'][1].z; SHz, SHy = r.arm['.R'][0].z, r.arm['.R'][0].y
     def walk(f, N=64, G=17.0):                             # strides; the staff goes forward with the left foot, is set down and stays on its place until it is behind him
         a = tau*f/N; u = (f/N-.04) % 1; hz_ = -.55+.25*abs(sin(a)); s_ = (u-.60)/.40; ty = -9.6+G*u if u < .60 else -9.6+G*.60*(1-E_(s_)); tz = 0 if u < .60 else 2.2*sin(pi*s_); gy = -6.4+.30*(ty+4.5); dx, dy = -.20, (gy-ty)/LS; dz = sqrt(1-dx*dx-dy*dy)
-        return dict(base, hip=(-.28*cos(a), 0, hz_), hipr=(.02, .03*cos(a), .10*cos(a)), chest=(.08, -.03*cos(a), -.10*cos(a)), head=(-.03, 0, .06*cos(a)), fl=gait(f, N, G, 0, .62, 1.5, X0-.4, .3, .5), fr=gait(f, N, G, .5, .62, 1.5, -X0+.4, .3, .5), l=b.l(.4, 1.9*cos(a+pi), .5), g=(G0[0], gy-SHy, tz+LS*dz-SHz-hz_), d=(dx, dy, dz), lean=.6)
+        return dict(base, hip=(-.28*cos(a), 0, hz_), hipr=(.02, .03*cos(a), .10*cos(a)), chest=(.08, -.03*cos(a), -.10*cos(a)), head=(-.03, 0, .06*cos(a)), fl=b.tread('.L', f/N, G, .62, 1.1, X0-.4, .28, .46), fr=b.tread('.R', f/N+.5, G, .62, 1.1, -X0+.4, .28, .46), l=b.l(.4, 1.9*cos(a+pi), .5), g=(G0[0], gy-SHy, tz+LS*dz-SHz-hz_), d=(dx, dy, dz), lean=.6)
     wind['Walk'] = lambda f: (.20+.05*sin(2*tau*f/64), .16+.05*sin(tau*f/64)); b.add('Walk', 64, lambda f: walk(f % 64))
     # calls the storm: staff to the sky, left claw opens, he leans back; cast_at he throws both forward
     ga = dict(hip=(0, .4, -1.0), chest=(.26, 0, -.10), head=(.20, 0, .05), l=b.l(-1.5, -2.0, 1.0), g=tuple(V(G0)+V((.8, 1.0, -1.2))), d=(-.10, .05, 1)); up = dict(hip=(0, .8, .1), chest=(-.26, 0, -.06), head=(-.30, 0, 0), l=(5.2, -2.4, 5.4), lp=(1, .6, -.5), g=(-3.0, -2.6, 9.0), d=(-.14, -.05, 1)); th = dict(hip=(0, -1.9, -1.5), chest=(.34, 0, .22), head=(-.16, 0, -.18), l=(2.2, -8.6, 1.4), lp=(1, .2, -.7), g=(-1.2, -9.0, 1.6), d=(-.10, -.80, .62), fl=(X0, 1.9, 0, .1, .2), fr=(-X0, -3.6, 0, -.1, 0))
@@ -322,33 +381,40 @@ def runner(name, k):
     b = Body(name, man, obs, skin, [('Lids', V((0, -3, 28)), V((0, -4, 28)), 'Head'), ('Pack', *JT['pack'], 'Chest')], sole=.7, warn=.9); base = b.base; X0 = b.r.BASE['fl'][0]; lid = JT['lid']*PLACE['k']; lids, pk, post = {}, {}, {}
     def more(m, clip, f):
         m['Lids'] = m['Head']@T(lid*(lids[clip](f) if clip in lids else 0)); b.child(m, 'Pack', 'Chest', rx(pk[clip](f) if clip in pk else .015*sin(f*.1)))
+        if clip == 'Run':                                  # he bends the wrists: the blades trail behind him in the line of his arms
+            for n in SIDES: W = b.r.arm[n][2]; h = m['Hand'+n].to_3x3(); th = h@b.r.hands[n][1]; to = V((.18*SIDES[n], .95, .28)).normalized(); q = (-th).rotation_difference(to); q = q if q.angle < .28 else M.Rotation(.28, 3, q.axis).to_quaternion(); m['Hand'+n] = pivot(m['Hand'+n]@W, q.to_matrix().to_4x4())@m['Hand'+n]
         if clip in post: G = post[clip](f); m = {q: G@x for q, x in m.items()}
         return m
     b.more = more; st = dict(hip=(.1, .3, -2.2), hipr=(.10, 0, -.18), chest=(.30, 0, -.14), head=(-.46, 0, .30), l=(3.6, -4.2, -4.0), lp=(1, .9, -.3), r=(-2.8, -4.6, -2.8), rp=(-1, .8, -.3), fl=(X0+.6, -2.2, 0, .15, 0), fr=(-X0-.5, 2.2, 0, -.45, .18))
     base.update(st)
+    # user 2027-01-02: 'bewegt sich nicht flink und elegant, wie man es von einem Assassinen erwarten wuerde, der Gang eher holprig': all clips made again, nothing stops between two poses (Body.flow), the feet roll (Body.tread), the head stays level while the body works under it
     def stand(f):                                          # crouched and ready, never quite still: shifts his weight, the blades circle
-        a = tau*f/160; h = sin(2*a); return dict(base, hip=(.1+.45*sin(a), .3+.25*cos(a), -2.3-.22*h), hipr=(.10, .03*sin(a), -.18+.05*sin(a)), chest=(.31-.03*h, -.04*sin(a), -.14-.06*sin(a)), head=(-.47+.02*h, .05*sin(a), .30+.08*sin(a+.7)), l=(3.6+.35*sin(2*a), -4.2+.35*cos(2*a), -4.0+.3*h), r=(-2.8-.35*cos(2*a), -4.6+.35*sin(2*a), -2.8+.35*h))
+        a = tau*f/160; h = sin(2*a); return dict(base, hip=(.1+.55*sin(a), .3+.25*cos(a), -2.2-.16*cos(2*a)), hipr=(.10, .04*sin(a), -.18+.06*sin(a)), chest=(.30-.025*sin(2*a-.5), -.05*sin(a-.3), -.14-.07*sin(a-.3)), head=(-.46+.025*sin(2*a-.5), .03*sin(a), .30+.10*sin(a+.7)), l=(3.6+.45*sin(2*a-.7), -4.2+.4*cos(2*a-.7), -4.0+.25*sin(2*a-1.1)), r=(-2.8-.45*cos(2*a-.9), -4.6+.4*sin(2*a-.9), -2.8+.25*cos(2*a-1.2)))
     lids['Stand'] = lambda f: blinks(f % 160, (104,)); b.add('Stand', 160, stand)
-    def walk(f, N=62, G=12.5):                             # stalks: low, long soft steps, toes first
-        a = tau*f/N; return dict(base, hip=(-.30*cos(a), 0, -2.6+.16*cos(2*a)), hipr=(.14, .03*cos(a), .16*cos(a)), chest=(.36, -.04*cos(a), -.24*cos(a)), head=(-.58, .03*cos(a), .10*cos(a)), fl=gait(f, N, G, 0, .62, 2.1, X0-.5, -.10, .45), fr=gait(f, N, G, .5, .62, 2.1, -X0+.5, -.10, .45), l=(3.4, -3.4+1.4*cos(a+pi)*-1, -4.2), r=(-3.4, -3.4-1.4*cos(a+pi)*-1, -4.2))
-    b.add('Walk', 62, lambda f: walk(f % 62))
-    def run(f, N=30, G=25.0):                              # the drawing: knee high, shin thrown back, blades down and out
-        a = tau*f/N; u = lambda ph: (f/N-ph) % 1; fly = .9*abs(sin(a+.55))**1.3
-        def foot(ph, x): u_ = u(ph); g = list(gait(f, N, G, ph, .34, 5.2, x, .10, .95)); s_ = (u_-.34)/.66; g[4] += .55*sin(pi*max(0, s_))**2 if u_ > .34 else 0; g[2] += fly*.5 if u_ > .34 else 0; return tuple(g)
-        return dict(base, hip=(-.16*cos(a), -.2, -1.15+fly), hipr=(.22, .03*cos(a), .22*cos(a)), chest=(.42, -.05*cos(a), -.38*cos(a)), head=(-.70, .04*cos(a), .16*cos(a)), fl=foot(0, X0-.7), fr=foot(.5, -X0+.7), l=(3.6, -1.6+4.3*cos(a), -2.6-1.3*cos(a)), lp=(1, 1, .2), r=(-3.6, -1.6-4.3*cos(a), -2.6+1.3*cos(a)), rp=(-1, 1, .2))
-    pk['Run'] = lambda f: .07*sin(2*tau*f/30-.6); b.add('Run', 30, lambda f: run(f % 30))
-    # right blade across, left blade after it, both crossed out again
-    a1 = sw(st, hip=(.2, .6, -2.0), hipr=(.05, 0, -.45), chest=(.18, 0, -.62), head=(-.18, 0, .72), r=(-6.2, 1.2, 1.6), rp=(-.5, 1, -.2), l=(2.6, -5.0, -3.2)); a2 = sw(st, hip=(-.1, -1.8, -2.7), hipr=(.12, 0, .30), chest=(.38, 0, .50), head=(-.34, 0, -.52), r=(4.2, -6.4, -3.0), rp=(-1, -.2, -.5), l=(6.2, 1.4, 1.4), lp=(.5, 1, -.2), fl=(X0+.6, 2.2, 0, .2, .3), fr=(-X0-.3, -3.8, 0, -.1, 0)); a3 = sw(a2, hip=(.1, -2.4, -2.8), hipr=(.12, 0, -.28), chest=(.40, 0, -.50), head=(-.34, 0, .50), l=(-4.2, -6.4, -3.0), lp=(1, -.2, -.5), r=(-6.2, 1.2, -1.2), rp=(-.5, 1, 0))
-    b.keys('Attack', [(0, st, 's'), (9, a1, 's'), (16, a2, 'i'), (19, sw(a2, chest=(.38, 0, .58)), 'o'), (27, a3, 'i'), (32, sw(a3, chest=(.40, 0, -.60)), 'o'), (54, st, 's')])
-    # whirl: once round himself, both blades level
-    wh = sw(st, hip=(0, 0, -1.9), hipr=(.04, 0, 0), chest=(.10, 0, 0), head=(-.10, 0, .3), l=(6.6, -1.6, .0), lp=(.3, 1, 0), r=(-6.6, -1.6, .0), rp=(-.3, 1, 0), fl=(1.3, -.4, 0, .1, .4), fr=(-1.6, 1.2, 1.8, -.2, .8)); b.keys('Spin', [(0, st, 's'), (10, sw(a1, l=(-2.2, -5.2, -1.6)), 's'), (18, wh, 's'), (38, wh, 's'), (60, st, 's')]); post['Spin'] = lambda f: rz(-2*tau*(step(9, 42, f) if f < 42 else 1))
-    # leaps on his prey: both blades over the head, down with the landing
-    cr = sw(st, hip=(0, .8, -5.2), hipr=(.25, 0, 0), chest=(.55, 0, 0), head=(-.62, 0, 0), l=(3.6, 2.6, -3.0), r=(-3.6, 2.6, -3.0), fl=(X0+.3, -.6, 0, .2, .1), fr=(-X0-.3, .8, 0, -.2, .3)); tp = sw(st, hip=(0, 0, 8.6), hipr=(-.08, 0, 0), chest=(-.16, 0, 0), head=(-.10, 0, 0), l=(2.0, -1.0, 6.4), lp=(1, .6, 0), r=(-2.0, -1.0, 6.4), rp=(-1, .6, 0), fl=(X0, 2.6, 8.0, .1, 1.0), fr=(-X0, -1.6, 9.6, -.1, .5)); ln = sw(st, hip=(0, -1.0, -5.6), hipr=(.28, 0, 0), chest=(.66, 0, 0), head=(-.66, 0, 0), l=(1.8, -6.4, -4.4), r=(-1.8, -6.4, -4.4), fl=(X0+.5, 1.8, 0, .2, .5), fr=(-X0-.4, -3.2, 0, -.15, 0))
-    b.keys('Leap', [(0, st, 's'), (13, cr, 's'), (30, tp, 'o'), (35, sw(tp, hip=(0, -.2, 8.9), chest=(-.20, 0, 0)), 's'), (47, ln, 'i'), (58, sw(ln, hip=(0, -1.0, -5.9)), 'o'), (82, st, 's')])
-    # back flip out of reach
-    cr2 = sw(cr, hip=(0, .3, -4.4), chest=(.30, 0, 0), head=(-.30, 0, 0)); tu = sw(st, hip=(0, 0, 0), hipr=(0, 0, 0), chest=(.55, 0, 0), head=(.25, 0, 0), l=(4.2, -4.6, -4.0), r=(-4.2, -4.6, -4.0), fl=(X0-.3, -4.6, 8.4, 0, .3), fr=(-X0+.3, -4.6, 8.4, 0, .3)); ce = V((0, 0, 15.0)); b.keys('Dodge', [(0, st, 's'), (9, cr2, 's'), (16, sw(st, hip=(0, .4, .2), chest=(-.20, 0, 0), head=(-.1, 0, 0), l=(3.4, -3.0, 4.4), r=(-3.4, -3.0, 4.4), fl=(X0, 0, .2, 0, .8), fr=(-X0, 0, .2, 0, .8)), 'o'), (24, tu, 's'), (32, tu, 's'), (42, sw(cr2, hip=(0, 0, -4.8)), 's'), (62, st, 's')]); post['Dodge'] = lambda f: T(V((0, 11*step(13, 42, f), 7.5*sin(pi*min(1, max(0, (f-14)/27))))))@pivot(ce, rx(-tau*step(14, 41, f)))
-    be = sw(st, hip=(.3, .2, -1.0), hipr=(0, 0, .10), chest=(.06, .05, .20), head=(-.06, .10, -.14), r=(-1.4, -7.6, .6), rp=(-1, .2, -.5), l=(4.6, 1.0, -4.2)); b.keys('Threat', [(0, st, 's'), (18, be, 's'), (74, be, 's'), (98, st, 's')], lambda f, q: (lambda e: dict(r=(q['r'][0]+1.0*e*sin(f*.20), q['r'][1]+.2*e*cos(f*.2), q['r'][2]+.35*e*sin(f*.40)), head=(q['head'][0]+.05*e*sin(f*.20), q['head'][1]+.10*e*sin(f*.10), q['head'][2])))(step(16, 26, f)*(1-step(68, 80, f))))
-    hi = sw(st, hip=(.3, 2.0, -1.6), hipr=(-.06, 0, .1), chest=(-.26, .08, .24), head=(.24, .05, -.10), l=(5.4, -2.6, 1.2), r=(-5.0, -3.0, 1.0), fr=(-X0-.5, 3.4, 0, -.3, .3), fl=(X0+.6, -1.2, .6, .1, -.3)); b.keys('Hit', [(0, st, 's'), (5, hi, 'o'), (10, sw(hi, hip=(.3, 2.1, -1.9)), 's'), (28, st, 's')])
-    fa = sw(st, hip=(0, 2.0, -11.0), hipr=(-1.35, 0, .1), chest=(-.10, .05, .15), head=(.10, .2, .3), l=(6.2, 1.2, 1.8), lp=(0, 1, .4), r=(-6.2, 1.2, -.6), rp=(0, 1, .4), fl=(X0+1.2, -9.5, 0, .4, -.9), fr=(-X0-1.0, -7.0, 0, -.3, -.2)); b.keys('Down', [(0, st, 's'), (7, hi, 'o'), (16, sw(hi, hip=(0, 2.6, -4.6), hipr=(-.5, 0, .1), fl=(X0+1, -4.5, 1.2, .2, -.5), fr=(-X0-.8, -2.6, 0, -.2, 0)), 's'), (28, fa, 'i'), (33, sw(fa, hip=(0, 2.0, -10.4)), 'o'), (38, fa, 'i'), (90, fa, 's')]); lids['Down'] = lambda f: step(36, 60, f)
-    b.lift = ['Down']; b.ship(name, marks=dict(ground_units_per_second=12.5/62*60, run_units_per_second=25.0/30*60, hit_at=15/60, hit2_at=26/60, leap_at=47/60, spin_from=12/60, spin_to=40/60))
+    def walk(f, N=50, G=17.0):                             # prowls: long soft steps on one line, ball of the foot first, hips turn into every step, the head glides along level
+        u = f/N; a = tau*u; c, d = cos(a), cos(a-.45); z = -2.15+.14*cos(2*a+.6); return dict(base, hip=(.34*sin(a-.2), -.1, z), hipr=(.12, .05*sin(a), .22*c), chest=(.30+.02*cos(2*a), -.05*sin(a-.3), -.34*cos(a-.25)), head=(-.44-.02*cos(2*a), .02*sin(a), .12*cos(a-.25)), fl=b.tread('.L', u, G, .60, 1.7, .75, -.16, .62, .04, out_=.55, up0=.52, mid=.30), fr=b.tread('.R', u+.5, G, .60, 1.7, -.75, -.16, .62, -.04, out_=-.55, up0=.52, mid=.30), l=(3.1, -1.9+1.9*d, -4.9-.5*d+.15*cos(2*a-1)), lp=(1, 1, -.1), r=(-3.1, -1.9-1.9*d, -4.9+.5*d+.15*cos(2*a-1)), rp=(-1, 1, -.1))
+    pk['Walk'] = lambda f: .025*sin(2*tau*f/50-1.); b.add('Walk', 50, lambda f: walk(f % 50))
+    RN, RG = 28, 31.0
+    def run(f, N=RN, G=RG):                                # darts: flat and far, knee high, heel to the seat, both arms swept back so that the blades trail behind him
+        u = f/N; a = tau*u; c, d = cos(a+.35), cos(a-.25); fly = .5-.5*cos(2*a+1.25)
+        def foot(n, ph, x):
+            g = list(b.tread(n, u+ph, G, .32, 4.4, x, -.06, .80, 0., y0=.6, up0=.45, mid=.75, curve=1.0)); q = ((u+ph) % 1-.32)/.68
+            if q > 0: g[4] += .75*exp(-((q-.30)/.20)**2); g[2] += 1.5*exp(-((q-.32)/.22)**2)
+            return tuple(g)
+        return dict(base, hip=(.10*sin(a), -.3, -1.75+1.15*fly), hipr=(.24, .04*sin(a), .24*c), chest=(.50+.03*cos(2*a), -.05*sin(a-.3), -.34*cos(a+.1)), head=(-.78-.03*cos(2*a), .02*sin(a), .10*cos(a+.1)), fl=foot('.L', 0, .55), fr=foot('.R', .5, -.55), l=(3.6+.2*d, 4.1+.9*d, -6.9+.35*d), lp=(.2, -.5, -.6), r=(-3.6+.2*d, 4.1-.9*d, -6.9-.35*d), rp=(-.2, -.5, -.6))
+    pk['Run'] = lambda f: .06*sin(2*tau*f/RN-.6); b.add('Run', RN, lambda f: run(f % RN))
+    # right blade across in a step, the left one out of the same turn, runs out crossed
+    a1 = sw(st, hip=(.3, 1.0, -2.2), hipr=(.05, 0, -.50), chest=(.16, 0, -.70), head=(-.18, 0, .85), r=(-6.2, -.8, 1.9), rp=(-.5, 1, -.2), l=(2.6, -5.0, -3.2)); a2 = sw(st, hip=(-.1, -2.2, -3.0), hipr=(.14, 0, .34), chest=(.40, 0, .56), head=(-.36, 0, -.60), r=(3.9, -6.5, -3.0), rp=(-1, -.2, -.5), l=(6.2, -.4, 1.5), lp=(.5, 1, -.2), fl=(X0+.5, 2.6, 0, .2, .45), fr=(-X0-.2, -4.4, 0, -.05, 0)); a3 = sw(a2, hip=(.1, -3.0, -3.2), hipr=(.14, 0, -.34), chest=(.42, 0, -.58), head=(-.34, 0, .62), l=(-3.9, -6.5, -3.0), lp=(1, -.2, -.5), r=(-6.3, -.4, -1.0), rp=(-.5, 1, 0))
+    b.flow('Attack', [(0, st), (8, a1), (15, a2), (23, a3), (29, sw(a3, hip=(.1, -2.8, -3.1), chest=(.40, 0, -.66))), (48, st)], lag=.8)
+    # whirl: on the ball of his left foot once round himself, arms open, drawn in again at the end
+    wh = sw(st, hip=(.2, 0, -1.3), hipr=(.04, 0, 0), chest=(.10, .06, 0), head=(-.12, 0, .35), l=(6.4, -1.8, .2), lp=(.3, 1, 0), r=(-6.4, -1.8, -.6), rp=(-.3, 1, 0), fl=(.25, .6, 0, .1, .55), fr=(-.9, 2.6, 4.2, -.1, 1.0)); b.flow('Spin', [(0, st), (8, sw(a1, l=(-2.2, -5.2, -1.6), fl=(.25, .2, 0, .1, .2), fr=st['fr'])), (16, wh), (30, sw(wh, hip=(.2, 0, -1.2))), (40, sw(st, hip=(.1, .2, -3.0), l=(4.6, -3.2, -2.6), r=(-4.0, -3.6, -2.2), fl=(.25, .2, 0, .1, .2), fr=st['fr'])), (56, st)], lag=.6); sp = lambda x: x*x*x*(x*(6*x-15)+10); post['Spin'] = lambda f: rz(-tau*sp(min(1, max(0, (f-6)/32))))
+    # leaps on his prey: gathers, flies stretched, both blades down with the landing, sinks and is up again
+    cr = sw(st, hip=(0, .8, -5.2), hipr=(.25, 0, 0), chest=(.55, 0, 0), head=(-.62, 0, 0), l=(4.2, -1.6, -5.4), r=(-4.2, -1.6, -5.4), fl=(X0+.3, -.6, 0, .2, .1), fr=(-X0-.3, .8, 0, -.2, .3)); up_ = sw(st, hip=(0, .2, .1), hipr=(.05, 0, 0), chest=(.05, 0, 0), head=(-.25, 0, 0), l=(3.4, -3.4, 1.0), r=(-3.4, -3.4, 1.0), lp=(1, .6, 0), rp=(-1, .6, 0), fl=(X0, .4, .3, .1, .9), fr=(-X0, 1.0, .3, -.1, .9)); tp = sw(st, hip=(0, 0, 9.0), hipr=(-.10, 0, 0), chest=(-.20, 0, 0), head=(-.10, 0, 0), l=(2.0, -1.0, 6.4), lp=(1, .6, 0), r=(-2.0, -1.0, 6.4), rp=(-1, .6, 0), fl=(X0, 3.4, 8.2, .1, 1.1), fr=(-X0, -2.0, 10.2, -.1, .5)); ln = sw(st, hip=(0, -1.0, -5.0), hipr=(.28, 0, 0), chest=(.62, 0, 0), head=(-.64, 0, 0), l=(1.8, -6.4, -4.2), r=(-1.8, -6.4, -4.2), fl=(X0+.5, 1.8, 0, .2, .5), fr=(-X0-.4, -3.2, 0, -.15, 0))
+    b.flow('Leap', [(0, st), (10, cr), (16, up_), (28, tp), (41, ln), (47, sw(ln, hip=(0, -.8, -5.9), chest=(.70, 0, 0))), (70, st)], lag=.5)
+    # back flip out of reach, lands soft and low
+    cr2 = sw(cr, hip=(0, .3, -4.4), chest=(.30, 0, 0), head=(-.30, 0, 0)); tu = sw(st, hip=(0, 0, 0), hipr=(0, 0, 0), chest=(.55, 0, 0), head=(.25, 0, 0), l=(4.2, -4.6, -4.0), r=(-4.2, -4.6, -4.0), fl=(X0-.3, -4.6, 8.4, 0, .3), fr=(-X0+.3, -4.6, 8.4, 0, .3)); ce = V((0, 0, 15.0)); b.flow('Dodge', [(0, st), (8, cr2), (15, sw(st, hip=(0, .4, .2), chest=(-.20, 0, 0), head=(-.1, 0, 0), l=(3.4, -3.0, 4.4), r=(-3.4, -3.0, 4.4), fl=(X0, 0, .2, 0, .8), fr=(-X0, 0, .2, 0, .8))), (22, tu), (30, tu), (39, sw(cr2, hip=(0, 0, -3.6), fl=(X0+.3, -.6, .2, .2, .3), fr=(-X0-.3, .8, .2, -.2, .5))), (45, sw(cr2, hip=(0, .2, -5.2))), (62, st)], lag=.4); post['Dodge'] = lambda f: T(V((0, 11*E_(min(1, max(0, (f-12)/27))), 7.5*sin(pi*min(1, max(0, (f-13)/26))))))@pivot(ce, rx(-tau*E_(min(1, max(0, (f-13)/26)))))
+    be = sw(st, hip=(.3, .2, -1.0), hipr=(0, 0, .10), chest=(.06, .05, .20), head=(-.06, .10, -.14), r=(-1.4, -7.4, .6), rp=(-1, .2, -.5), l=(4.4, .8, -4.4)); b.flow('Threat', [(0, st), (18, be), (74, be), (98, st)], lambda f, q: (lambda e: dict(r=(q['r'][0]+1.0*e*sin(f*.20), q['r'][1]+.2*e*cos(f*.2), q['r'][2]+.35*e*sin(f*.40)), head=(q['head'][0]+.05*e*sin(f*.20), q['head'][1]+.10*e*sin(f*.10), q['head'][2])))(step(14, 26, f)*(1-step(66, 78, f))))
+    hi = sw(st, hip=(.3, 2.0, -1.6), hipr=(-.06, 0, .1), chest=(-.26, .08, .24), head=(.24, .05, -.10), l=(5.2, -2.8, 1.0), r=(-4.9, -3.1, .9), fr=(-X0-.5, 3.6, 0, -.3, .3)); b.flow('Hit', [(0, st), (6, hi), (12, sw(hi, hip=(.3, 2.2, -2.2), chest=(-.12, .05, .18))), (28, st)], lag=.5)
+    fa = sw(st, hip=(0, 2.0, -11.0), hipr=(-1.35, 0, .1), chest=(-.10, .05, .15), head=(.10, .2, .3), l=(6.1, -.6, 1.8), lp=(0, 1, .4), r=(-6.1, -.8, -.6), rp=(0, 1, .4), fl=(X0+1.2, -9.5, 0, .4, -.9), fr=(-X0-1.0, -7.0, 0, -.3, -.2)); b.keys('Down', [(0, st, 's'), (7, hi, 'o'), (16, sw(hi, hip=(0, 2.6, -4.6), hipr=(-.5, 0, .1), fl=(X0+1, -4.5, 1.2, .2, -.5), fr=(-X0-.8, -2.6, 0, -.2, 0)), 's'), (28, fa, 'i'), (33, sw(fa, hip=(0, 2.0, -10.4)), 'o'), (38, fa, 'i'), (90, fa, 's')]); lids['Down'] = lambda f: step(36, 60, f)
+    b.lift = ['Down']; b.ship(name, marks=dict(ground_units_per_second=17.0/50*60, run_units_per_second=RG/RN*60, hit_at=13/60, hit2_at=22/60, leap_at=41/60, spin_from=10/60, spin_to=34/60))
 MOTION['Dagger_Runner'] = runner

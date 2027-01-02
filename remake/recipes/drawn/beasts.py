@@ -3,7 +3,7 @@ Called by kit.done when enemies.py runs with --rig.  60 frames a second, front =
 from kit import *
 from rigkit import Rig, along, play, rx, ry, rz, pivot, T
 from nigelwalk import align, joint
-from motion import chain, E_, sw, bump, blinks
+from motion import chain, E_, sw, bump, blinks, slip
 SD = {'.L': 1, '.R': -1}
 I4 = M.Identity(4)
 side = lambda g: '.R' if g.endswith('-1') else '.L'
@@ -69,7 +69,9 @@ class Beast:
             if not c: continue
             low = [max(0, .0-floor(f, name_)) for f in range(c[1]+1)]; soft = [max(low[max(0, i-2):i+3]) for i in range(len(low))]; soft = [sum(soft[max(0, i-2):i+3])/len(soft[max(0, i-2):i+3]) for i in range(len(soft))]
             new = (name_, c[1], lambda f, old=c[2], s=soft: {q: T(V((0, 0, s[f])))@x for q, x in old(f).items()}); act = r.clips[name_]; r.rig.animation_data.action = None; bpy.data.actions.remove(act); keep = dict(r.clips); r.bake([new], self.scaled); keep[name_] = r.clips[name_]; r.clips = keep; self.clips = [new if q[0] == name_ else q for q in self.clips]; print(name_, 'lifted by up to %.2f' % max(soft))
-        r.order = self.clips; print('floor', {c[0]: (round(min(l := [floor(f, c[0]) for f in range(0, c[1]+1, 4)]), 2), round(max(l), 2)) for c in self.clips}); r.save(GAME/(self.name+'.glb'), OUT/(self.name+'_rig.blend'), **marks)
+        r.order = self.clips; print('floor', {c[0]: (round(min(l := [floor(f, c[0]) for f in range(0, c[1]+1, 4)]), 2), round(max(l), 2)) for c in self.clips})
+        if 'Walk' in r.clips and 'ground_units_per_second' in marks: slip(r, 'Walk', marks['ground_units_per_second']/60)
+        r.save(GAME/(self.name+'.glb'), OUT/(self.name+'_rig.blend'), **marks)
 
 
 def turn_to(d0, u0, d1, u1):
@@ -84,27 +86,50 @@ def takeout(name, k):
         if g.startswith('Glow'): return {'Eyes': 1}
         if g == 'Shell': return {'Shell': 1}
         if g.startswith('Leg'): s = SD[n]; q = step(.55, 1.05, along(p, hp[s], an[s])); return {'Leg'+n: 1-q, 'Foot'+n: q}
-        if g.startswith('Foot'): return {'Foot'+n: 1}
+        if g.startswith('Foot'): s = SD[n]; q = step(BALL[s]-.9, BALL[s]+.9, (p-an[s]).dot(J['toe'][s].normalized())); return {'Foot'+n: 1-q, 'Toes'+n: q}
         return {'Body': 1}
-    b = Beast(name, k, [('Body', c, c+Z*4, None), ('Shell', V((0, 4.6, 12.2)), V((0, 4.6, 18)), 'Body'), ('Eyes', c+V((0, -5, .9)), c+V((0, -6, .9)), 'Body')]+[q for n, s in SD.items() for q in (('Leg'+n, hp[s], an[s], 'Body'), ('Foot'+n, an[s], an[s]+J['toe'][s]*4, 'Leg'+n))], skin, ('Body', 'Shell', 'Eyes', 'Leg.L', 'Leg.R'))
+    BALL = {-1: 6.0, 1: 6.0}; BALL_ = {s: an[s]+J['toe'][s].normalized()*BALL[s]-J['up'][s].normalized()*1.6 for s in sides}          # the feet bend at the ball, else the toes dig in when he pushes off
+    b = Beast(name, k, [('Body', c, c+Z*4, None), ('Shell', V((0, 4.6, 12.2)), V((0, 4.6, 18)), 'Body'), ('Eyes', c+V((0, -5, .9)), c+V((0, -6, .9)), 'Body')]+[q for n, s in SD.items() for q in (('Leg'+n, hp[s], an[s], 'Body'), ('Foot'+n, an[s], an[s]+J['toe'][s]*4, None), ('Toes'+n, BALL_[s], BALL_[s]+J['toe'][s]*2, 'Foot'+n))], skin, ('Body', 'Shell', 'Eyes', 'Leg.L', 'Leg.R'))
     REST = {s: dict(d=J['toe'][s], u=J['up'][s]) for s in sides}
+    SOLE_ = {}                                             # every point of a foot seen from the ankle: how far ahead, how high, beyond the ball or not
+    for s in sides:
+        d_ = V(J['toe'][s]).normalized(); u_ = V(J['up'][s]); u_ = (u_-d_*u_.dot(d_)).normalized(); tp = {g.index for g in b.r.man.vertex_groups if g.name in ('Foot'+side('%+d' % s), 'Toes'+side('%+d' % s))}
+        SOLE_[s] = np.array([((v.co-an[s]).dot(d_), (v.co-an[s]).dot(u_)) for v in b.r.man.data.vertices if v.groups and max(v.groups, key=lambda q: q.weight).group in tp])
+        q = SOLE_[s]; print('foot', s, 'from %.2f to %.2f' % (q[:, 0].min(), q[:, 0].max()), 'sole by length', [(x, round(float(q[abs(q[:, 0]-x) < .5][:, 1].min()), 2)) for x in range(int(q[:, 0].min())+1, int(q[:, 0].max()))])
+    def flat(s, p, bend):                                  # the points of the sole round the ankle at this pitch (+ = toes down) and bend of the toes (+ = up): (ahead, up)
+        A = SOLE_[s].copy(); t = A[:, 0] > BALL[s]; o = np.array([BALL[s], -1.6]); q = A[t]-o; A[t] = o+np.stack([q[:, 0]*cos(bend)-q[:, 1]*sin(bend), q[:, 0]*sin(bend)+q[:, 1]*cos(bend)], 1); return np.stack([A[:, 0]*cos(p)+A[:, 1]*sin(p), -A[:, 0]*sin(p)+A[:, 1]*cos(p)], 1)
+    def rise(s, p, bend=0.): return -flat(s, p, bend)[:, 1].min()
     def pose(q, f=0):
-        """z = middle of the body over the ground, x, y; tilt / roll / yaw; sq = squash; fl, fr = (ankle x, y, height of the sole, yaw, pitch); sh = shell lifted, op = tipped open, e = eyes (1 open)"""
+        """z = middle of the body over the ground, x, y; tilt / roll / yaw; sq = squash; fl, fr = (ankle x, y, A0 + height of the lowest point, yaw, pitch), tl, tr = toes bent up; sh = shell lifted, op = tipped open, e = eyes (1 open)"""
         sq = q['sq']; root = T(V((q['x'], q['y'], q['z']-c.z)))@pivot(c, rz(q['yaw'])@rx(q['tilt'])@ry(q['roll'])); root = root@T(c)@M.Diagonal((1+.45*sq, 1+.45*sq, 1-sq, 1))@T(-c); m = b.fk({}, root); ro = root.to_3x3()
         m['Shell'] = root@T(V((0, 0, q['sh'])))@pivot(b.at['Shell'], rx(-q['op'])); e = q['e']; m['Eyes'] = root@T(b.at['Eyes'])@M.Diagonal((1.+.3*(e-1)*(e > 1), 1, max(.05, e), 1))@T(-b.at['Eyes'])
         for n, s in SD.items():
-            x, y, h, yaw, pitch = q['fl' if s > 0 else 'fr']; d = V((s*sin(yaw)*cos(pitch), -cos(yaw)*cos(pitch), -sin(pitch))); u = V((s*sin(yaw)*sin(pitch), -cos(yaw)*sin(pitch), cos(pitch))); a = V((s*x, y, h)); H = root@hp[s]; b.to(m, 'Leg'+n, H, a); m['Foot'+n] = T(a)@turn_to(REST[s]['d'], REST[s]['u'], d, u)@T(-an[s])
+            x, y, h, yaw, pitch = q['fl' if s > 0 else 'fr']; d = V((s*sin(yaw)*cos(pitch), -cos(yaw)*cos(pitch), -sin(pitch))); u = V((s*sin(yaw)*sin(pitch), -cos(yaw)*sin(pitch), cos(pitch))); bend = q.get('tl' if s > 0 else 'tr', 0.); a = V((s*x, y, h-A0+rise(s, pitch, bend))); H = root@hp[s]; b.to(m, 'Leg'+n, H, a); m['Foot'+n] = T(a)@turn_to(REST[s]['d'], REST[s]['u'], d, u)@T(-an[s])
+            m['Toes'+n] = m['Foot'+n]@pivot(BALL_[s], M.Rotation(bend, 4, V(REST[s]['d']).normalized().cross(V(REST[s]['u']).normalized())))
         return m
-    A0 = 3.2; S0 = dict(x=0., y=0., z=9.0, tilt=0., roll=0., yaw=0., sq=0., sh=0., op=0., e=1., fl=(4.4, .9, A0, .35, 0.), fr=(4.4, .9, A0, .35, 0.)); ft = lambda x, y, h, yaw=.35, p=0.: (x, y, A0+h, yaw, p)          # A0: the ankle over a flat sole
+    A0 = 3.2; S0 = dict(x=0., y=0., z=9.0, tilt=0., roll=0., yaw=0., sq=0., sh=0., op=0., e=1., tl=0., tr=0., fl=(4.4, .9, A0, .35, 0.), fr=(4.4, .9, A0, .35, 0.)); ft = lambda x, y, h, yaw=.35, p=0.: (x, y, A0+h, yaw, p)          # A0: the ankle over a flat sole
     def stand(f): a = tau*f/150; h = sin(2*a); t = bump(f, 96, 5)-.7*bump(f, 105, 5); return pose(sw(S0, x=.35*sin(a), z=9.0+.35*h, roll=.05*sin(a), sq=-.03*h, sh=.12*max(0, h)+.9*abs(t), op=.10*max(0, t), yaw=.12*sin(a+.5)+.10*t, e=1-blinks(f, (40, 118)), fr=ft(4.4, .9, .7*max(0, sin(tau*f/25))*step(60, 64, f)*(1-step(82, 86, f)), .35, -.22*max(0, sin(tau*f/25))*step(60, 64, f)*(1-step(82, 86, f))) ), f)
     b.add('Stand', 150, lambda f: stand(f % 150))
-    def walk(f, N=36, G=17.0):                             # runs with great slapping feet, the body bobs between them
-        def foot(ph):
-            u = (f/N-ph) % 1
-            if u < .42: return ft(3.6, 1.0-G*.21+G*u, 0, .18, -.35*(1-step(0, .25, u/.42))+.7*step(.65, 1, u/.42)) if u < .30 else ft(3.6, 1.0-G*.21+G*u, 2.1*step(.30, .42, u), .18, .7*step(.27, .42, u))
-            s_ = (u-.42)/.58; return ft(3.6+1.2*sin(pi*s_), 1.0+G*.21-G*.42*E_(s_), 2.1*(1-step(0, .3, s_))+3.4*sin(pi*s_), .18+.3*sin(pi*s_), .7*(1-step(0, .5, s_))-.35*step(.6, 1, s_))
-        a = tau*f/N; return pose(sw(S0, z=9.4+.75*abs(sin(a+.5)), y=-.4, tilt=.14, roll=.15*cos(a), yaw=.14*cos(a), sq=.05*cos(2*a+1), sh=.55*abs(sin(a+.2)), fl=foot(0), fr=foot(.5)), f)
-    b.add('Walk', 36, lambda f: walk(f % 36))
+    # waddles with great slapping feet.  A foot on the ground is ROLLED: heel, whole sole, ball with the toes left lying; the ankle goes where the standing point of the sole asks (`way`), so nothing slides or dips (user 2027-01-02: 'passt der Lauf noch ueberhaupt nicht mit den Fuessen')
+    N_, G_, DU = 40, 16.0, .54
+    def roll(u):                                           # pitch and bend of the toes while it stands, u 0 .. 1
+        up = step(.58, 1, u); return -.30*(1-step(0, .20, u))+.62*up, .60*up+.10*(1-step(0, .24, u))
+    def way(s, n=480):                                     # ankle ahead of its place at u, the ground taken out: rolls on from standing point to standing point
+        x, last, o = 0., None, []
+        for i in range(n+1):
+            A = flat(s, *roll(i/n)); k = A[:, 1].argmin()
+            if last is not None: x += last[1]-A[last[0], 0]
+            last = (k, A[k, 0]); o.append(x)
+        m = o[n//3]; return [v-m for v in o]
+    WAY = {s: way(s) for s in sides}; on_way = lambda s, u: float(np.interp(u*480, range(481), WAY[s])); YB = 1.2
+    def tread(s, u):                                       # ankle y, height of the lowest point, pitch, bend
+        if u < DU: q = u/DU; return YB-G_*DU*.5+G_*u-on_way(s, q), 0., *roll(q)
+        q = (u-DU)/(1-DU); dt = 1e-3; y0, y1 = YB+G_*DU*.5-on_way(s, 1), YB-G_*DU*.5-on_way(s, 0); v0 = (G_-(on_way(s, 1)-on_way(s, 1-dt))/dt/DU)*(1-DU); v1 = (G_-(on_way(s, dt)-on_way(s, 0))/dt/DU)*(1-DU)
+        y = (2*q**3-3*q*q+1)*y0+(q**3-2*q*q+q)*v0+(3*q*q-2*q**3)*y1+(q**3-q*q)*v1; p0, b0 = roll(1); p1, b1 = roll(0); e = step(0, .62, q); return y, 2.1*sin(pi*q)**1.3, p0+(-.10-p0)*e+(p1+.10)*step(.55, 1, q), b0*(1-step(0, .45, q))+.22*sin(pi*q)+b1*step(.6, 1, q)
+    def walk(f):
+        u = f/N_; a = tau*u; L_, R_ = tread(1, u % 1), tread(-1, (u+.5) % 1); w = sin(a-.25); hop = .5-.5*cos(2*a-.5)          # his left foot stands in the first half: the egg leans over the foot that carries it
+        side_ = lambda q: 4.3+.5*q; S = lambda t: (t[0], A0+t[1]); return pose(sw(S0, z=9.5+.75*hop, x=1.15*w, y=-.2, tilt=.10+.04*cos(2*a), roll=.13*w, yaw=-.16*cos(a), sq=.05*(1-2*hop), sh=.45*max(0, sin(2*a-1.5)), op=.05*max(0, sin(2*a-1.5)), fl=(side_(L_[1]), *S(L_), .16, L_[2]), fr=(side_(R_[1]), *S(R_), .16, R_[2]), tl=L_[3], tr=R_[3]), f)
+    b.add('Walk', N_, lambda f: walk(f % N_))
     # the jump of the drawing: legs kicked out to both sides, he comes down on his prey, the shell claps
     air = dict(z=17.0, sq=-.10, sh=1.5, op=.28, e=1.4, fl=(9.0, -1.0, 15.0, 1.25, .75), fr=(8.4, -1.2, 11.5, 1.30, -.70)); b.keys('Attack', [(0, S0, 's'), (12, dict(z=6.9, sq=.20, tilt=.10, e=.5), 's'), (17, dict(z=6.5, sq=.24, tilt=.12, e=.5), 's'), (30, air, 'o'), (36, dict(air, z=17.4), 's'), (46, dict(z=6.6, y=-2.5, sq=.30, tilt=.30, sh=0., op=0., fl=(6.4, 0., A0, .9, 0.), fr=(6.4, 0., A0, .9, 0.)), 'i'), (54, dict(z=8.0, y=-2.0, sq=-.04, tilt=.10, sh=.5, fl=(5.6, .4, A0, .6, 0.), fr=(5.6, .4, A0, .6, 0.)), 'o'), (72, S0, 's')], pose)
     # snaps: the shell tips back like a mouth and bites forward
@@ -113,7 +138,7 @@ def takeout(name, k):
     egg_ = dict(z=5.6, sq=.16, e=.02, sh=-1.9, fl=(1.9, .5, 3.4, .1, .2), fr=(1.9, .5, 3.4, .1, .2)); b.keys('Hide', [(0, S0, 's'), (10, dict(z=10.4, sq=-.06, sh=1.2, e=1.4), 'o'), (24, egg_, 'i'), (30, dict(egg_, roll=.10), 'o'), (38, dict(egg_, roll=-.06), 's'), (50, egg_, 's')], pose); b.keys('Pop', [(0, dict(S0, **egg_), 's'), (16, dict(egg_, roll=.10), 's'), (22, dict(egg_, roll=-.10), 's'), (28, dict(egg_, sq=.24), 's'), (38, dict(S0, z=11.6, sq=-.12, sh=2.2, op=.3, e=1.6, fl=(5.6, .4, A0+2.4, .7, .3), fr=(5.6, .4, A0+2.4, .7, .3)), 'o'), (50, dict(S0, z=8.0, sq=.10), 'i'), (64, S0, 's')], pose)
     b.keys('Hit', [(0, S0, 's'), (6, dict(y=2.0, z=9.8, tilt=-.42, yaw=.4, sh=2.4, op=.4, e=.15, fl=(6.0, -1.6, A0+1.6, .6, -.5), fr=(4.8, 1.2, A0, .5, 0.)), 'o'), (14, dict(y=1.8, z=8.2, tilt=-.25, yaw=.25, sh=.2, op=0., sq=.10, e=.15), 's'), (34, S0, 's')], pose)
     b.keys('Down', [(0, S0, 's'), (8, dict(y=1.6, z=10.5, tilt=-.5, sh=2.2, op=.3, e=.2, fl=(6.0, -2.4, A0+2.4, .6, -.6), fr=(6.0, -2.4, A0+2.4, .6, -.6)), 'o'), (24, dict(y=3.0, z=6.0, tilt=-1.75, sq=.12, e=.04, fl=(4.2, -2.2, 10.6, .5, -1.5), fr=(4.2, -2.2, 10.6, .5, -1.5)), 'i'), (32, dict(y=3.0, z=6.8, tilt=-1.62, e=.04, fl=(4.6, -2.2, 10.9, .7, -1.3), fr=(4.6, -2.2, 10.9, .7, -1.3)), 'o'), (42, dict(y=3.0, z=6.2, tilt=-1.70, sq=.06, e=.04, fl=(5.1, -2.7, 9.8, 1.0, -1.2), fr=(5.1, -2.7, 9.8, 1.0, -1.2)), 's'), (90, dict(y=3.0, z=6.2, tilt=-1.70, sq=.06, e=.04, fl=(5.3, -2.9, 9.5, 1.1, -1.1), fr=(5.3, -2.9, 9.5, 1.1, -1.1)), 's')], pose)
-    b.ship(('Attack', 'Snap', 'Hide', 'Pop', 'Hit', 'Down', 'Walk', 'Stand'), dict(ground_units_per_second=17.0/36*60, hit_at=46/60, snap_at=27/60))
+    b.ship(('Attack', 'Snap', 'Hide', 'Pop', 'Hit', 'Down'), dict(ground_units_per_second=G_/N_*60, hit_at=46/60, snap_at=27/60))
 MOTION['Takeout'] = takeout
 
 
