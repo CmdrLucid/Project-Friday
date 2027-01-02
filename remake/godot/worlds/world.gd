@@ -28,6 +28,8 @@ var beings := {}                       # block -> [{"is": "person" | "foe", "fil
 #                                        floor switches: {"is": "plate", "file", "x", "y", "name", "switch" (the one it turns), "kind" ("stays" on, "while" pressed, "toggle")}
 var switches: Array = []               # the names of the switches of this world (as in the classic room editor, 'like the RPG Maker'); the number of one = its place here
 var next_id := 1                       # of the next chest
+var rooms: Array = []                  # own rooms (room_data.gd, own_room.gd): {"id", "name", "from", "pieces", "beings", "next_chest"}; a door takes one by its id (being "door": "own")
+var next_room := 1
 var start := Vector2.ZERO              # units
 var music := "19"                     # number of the piece (songs.gd PIECES)
 var saved := true                      # nothing changed since
@@ -89,13 +91,16 @@ static func read(path: String):        # null = not a world
 		w._put(str(q[0]), float(q[1]), float(q[2]), float(q[3]), float(q[4]), float(q[5]), q.size() > 6)
 	for q in d.get("beings", []):
 		if not q is Dictionary or not q.has("file") or not q.has("x") or not q.has("y"): continue
-		for k in ["type", "id", "switch", "gold", "room"]: if q.has(k): q[k] = int(q[k])      # JSON knows no whole numbers
+		for k in ["type", "id", "switch", "gold", "room", "own"]: if q.has(k): q[k] = int(q[k])      # JSON knows no whole numbers
 		w._be(q)
 	var at: Array = d.get("start", [w.size.x * 8.0, w.size.y * 8.0])
 	w.start = Vector2(at[0], at[1])
 	w.music = str(d.get("music", "19"))
 	w.switches = Array(d.get("switches", [])).map(func(v): return str(v))
 	w.next_id = int(d.get("next_id", 1))
+	w.rooms = Array(d.get("rooms", [])).filter(func(r): return r is Dictionary and r.has("id") and r.has("from"))
+	for r in w.rooms: fix_room(r)
+	w.next_room = int(d.get("next_room", 1))
 	return w
 func write() -> bool:
 	DirAccess.make_dir_recursive_absolute(folder())
@@ -106,7 +111,7 @@ func write() -> bool:
 	var z := ZIPPacker.new()
 	if z.open(file + ".new") != OK: return false
 	z.start_file("world.json")
-	z.write_file(JSON.stringify({"format": 1, "name": name, "size": [size.x, size.y], "start": [start.x, start.y], "music": music, "things": all, "beings": folk, "switches": switches, "next_id": next_id}).to_utf8_buffer())
+	z.write_file(JSON.stringify({"format": 1, "name": name, "size": [size.x, size.y], "start": [start.x, start.y], "music": music, "things": all, "beings": folk, "switches": switches, "next_id": next_id, "rooms": rooms, "next_room": next_room}).to_utf8_buffer())
 	z.close_file()
 	z.start_file("ground.bin")
 	z.write_file(high.to_byte_array() + kind + flags)
@@ -364,6 +369,13 @@ func change(q: Dictionary) -> Dictionary:      # before a being is changed in pl
 	_dirty(c)
 	saved = false
 	return beings[b][i] if i >= 0 else q
+static func fix_room(r: Dictionary) -> void:      # JSON knows no whole numbers
+	for k in ["id", "from", "next_chest"]: if r.has(k): r[k] = int(r[k])
+	for e in r.get("pieces", []): if e.has("orig"): e.orig = int(e.orig)
+	for q in r.get("beings", []): for k in ["type", "id", "switch", "gold", "range"]: if q.has(k): q[k] = int(q[k])
+func room_of(id: int):                 # null = there is none (any more)
+	for r in rooms: if int(r.id) == id: return r
+	return null
 func count_of(what: String) -> int:    # chests, plates
 	var n := 0
 	for b in beings: for q in beings[b]: if q.is == what: n += 1

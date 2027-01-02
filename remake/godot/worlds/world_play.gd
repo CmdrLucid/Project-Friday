@@ -18,6 +18,15 @@ func _start_room() -> int:
 	if not back_in.is_empty() and (own == null or own.file != str(back_in.file)):      # the house lay in this world (the script may have been forgotten while he was inside)
 		own = World.read(str(back_in.file))
 	for k in back_in.get("lit", {}): sw_lit[int(k)] = true
+	var rb: Dictionary = get_tree().root.get_meta("journey").get("room_back", {}) if get_tree().root.has_meta("journey") else {}
+	if not rb.is_empty() and own != null and own.file == str(rb.file):      # out of an own room that was changed: it is kept in the world, the world is saved
+		var r: Dictionary = rb.data
+		World.fix_room(r)
+		var old = own.room_of(int(rb.id))
+		if old != null: own.rooms[own.rooms.find(old)] = r
+		own.switches = Array(rb.get("switches", own.switches)).map(func(v): return str(v))
+		own.saved = false
+		if not own.write(): print("world: the room could not be saved")
 	if own == null:
 		var f := OS.get_environment("LANDSTALKER_GODOT_WORLD")      # test aid: this world file, or small / medium / large / island = a new one
 		if f.ends_with(".lkworld"): own = World.read(f)
@@ -51,6 +60,10 @@ func _build_training() -> Array:
 	return items
 func _first_at() -> Vector2: return Vector2(back_in.at[0], back_in.at[1]) if not back_in.is_empty() else own.start
 func _arrive_here() -> void:
+	if not back_in.is_empty() and back_in.get("edit", false):      # out of the editor of a room: at the cursor, the editor opens
+		pos = Vector3(back_in.at[0], back_in.at[1], 0)
+		prev_pos = pos
+		return
 	if not back_in.is_empty():             # out of a house: he comes out of its door, as on the island (route.gd)
 		_arrive(_first_at(), Vector2(back_in.dir[0], back_in.dir[1]), 22)
 		return
@@ -107,7 +120,7 @@ func _physics_process(dt: float) -> void:
 # ---- the editor -----------------------------------------------------------------------------------------------------------------------------------------------------------
 func _ready() -> void:
 	super()
-	if edit and back_in.is_empty(): open_editor.call_deferred()
+	if edit and (back_in.is_empty() or back_in.get("edit", false)): open_editor.call_deferred()      # out of the editor of a room: back into the editor of the world
 func open_editor() -> void:
 	if editor != null and is_instance_valid(editor): return
 	editor = load("res://worlds/world_editor.gd").new()
@@ -170,11 +183,37 @@ func _doors_near(at: Vector2) -> void:
 		if set != null and set.is == "door":
 			if int(set.get("switch", -1)) >= 0 and switch_on(int(set.switch)) != (str(set.get("show_when", "on")) != "off"): continue      # shut now: he stands in the doorway, nothing happens
 			dd.room = int(set.get("room", dd.room))
-		l.append({"room": dd.room, "cell": [dd.cell.x, dd.cell.y], "dir": [dd.out.x, dd.out.y], "z": scape.stand(q) + dd.up if scape != null else dd.up})
+			if set.has("own") and own.room_of(int(set.own)) != null: dd.own = int(set.own)
+		l.append({"own": dd.get("own", -1), "room": int(own.room_of(dd.own).from) if dd.has("own") else dd.room, "cell": [dd.cell.x, dd.cell.y], "dir": [dd.out.x, dd.out.y], "z": scape.stand(q) + dd.up if scape != null else dd.up})
 	data.houses = l
+var own_going := -1                    # the own room behind the door he goes through
+func _leave(scene: String, dir: Vector2) -> void:
+	own_going = -1
+	if scene == "res://room.tscn" and to_room != 0:
+		for h in data.houses:
+			if int(h.get("own", -1)) >= 0 and int(h.room) == to_room and Vector2(h.cell[0] * 16.0 + 8.0 - pos.x, h.cell[1] * 16.0 + 8.0 - pos.y).length() < 40.0:
+				own_going = int(h.own)
+				scene = "res://worlds/own_room.tscn"
+				break
+	super(scene, dir)
+func edit_room(id: int, at: Vector2) -> void:      # the editor of worlds, menu, Rooms: into the editor of this room; back out at the cursor, into the editor of the world
+	var r = own.room_of(id)
+	if r == null: return
+	if not own.write(): return editor.tell("Could not be saved, is the disk full?")
+	var j := _pack()
+	j.room = int(r.from)
+	j.from = "out%d" % number
+	j.own_room = {"file": own.file, "id": id, "data": r.duplicate(true), "switches": own.switches.duplicate(), "edit": true}
+	j.world_door = {"file": own.file, "at": [at.x, at.y], "dir": [0, 1], "lit": {}, "edit": true}
+	get_tree().paused = false
+	get_tree().root.set_meta("journey", j)
+	get_tree().change_scene_to_file("res://worlds/own_room.tscn")
 func _pack() -> Dictionary:
 	var j := super()
 	j.erase("world_door")
+	j.erase("own_room")
+	j.erase("room_back")
+	if own_going >= 0 and own.room_of(own_going) != null: j.own_room = {"file": own.file, "id": own_going, "data": own.room_of(own_going).duplicate(true), "switches": own.switches.duplicate()}
 	if to_room != 0:                       # into a house: where to come out again
 		for h in data.houses:
 			if int(h.room) != to_room or Vector2(h.cell[0] * 16.0 + 8.0 - pos.x, h.cell[1] * 16.0 + 8.0 - pos.y).length() > 40.0: continue

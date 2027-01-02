@@ -93,25 +93,33 @@ func _ready() -> void:
 		if we.environment.fog_enabled: haze = we.environment
 	if haze != null: haze.fog_enabled = false
 	get_tree().paused = true
+	clear_veil()
 	Look.sound(get_tree(), "menu_open")
 	_show_mark()
 	_take_pictures()
+	plan = plan.slice(plan_used)
+func clear_veil() -> void:             # a scene begins black and fades in while it runs; the editor stops it (out of a room it stayed black)
+	if "veil" in g and g.veil != null:
+		g.dark = 0.0
+		g.veil.color.a = 0.0
 
 # ---- what is chosen -----------------------------------------------------------------------------------------------------------------------------------------------------------
 func cards() -> Array:                 # names of the cards of the category
-	match GROUPS[group][1]:
+	match groups[group][1]:
 		"Heights": return HEIGHTS
 		"Grounds": return World.KINDS
 		"Ways": return WAYS
-	return things[GROUPS[group][1]].map(func(q): return q[0])
+	return things[groups[group][1]].map(func(q): return q[0])
 func card() -> String: return cards()[mini(pick.get(group, 0), cards().size() - 1)]
-func file() -> String: return things[GROUPS[group][1]][mini(pick.get(group, 0), cards().size() - 1)][1] if group > 2 else ""
+func file() -> String: return things[groups[group][1]][mini(pick.get(group, 0), cards().size() - 1)][1] if not terrain() else ""
 func sown() -> bool: return file() in things.scatter and (wide > 1.5 or tool in [RECT, FILL])
 func height() -> float: return step * World.CELL if step > 0 else World.BOTTOM
+var groups: Array = GROUPS              # the room editor (room_editor.gd) has its own
+func terrain() -> bool: return groups[group][0] == "Terrain"      # heights, grounds, ways: no things, no pictures
 const ONE_A_CELL := {"Figures": "person", "Enemies": "foe", "Chests": "chest", "Triggers": "plate"}      # set one at a time, one a cell, each with its window (world.gd beings); the group of each
-func beings() -> bool: return ONE_A_CELL.has(GROUPS[group][1])
+func beings() -> bool: return ONE_A_CELL.has(groups[group][1])
 func choose(to_group: int, to_card: int) -> void:
-	group = posmod(to_group, GROUPS.size())
+	group = posmod(to_group, groups.size())
 	pick[group] = clampi(to_card, 0, cards().size() - 1)
 	corner = null
 	_in_hand()
@@ -119,7 +127,7 @@ func choose(to_group: int, to_card: int) -> void:
 	_show_mark()
 func _in_hand() -> void:               # the thing hangs at the cursor
 	var f := file() if not sown() and tool in [PEN] else ""
-	var key := pic_of(things[GROUPS[group][1]][mini(pick.get(group, 0), cards().size() - 1)]) if f != "" and beings() else f
+	var key := pic_of(things[groups[group][1]][mini(pick.get(group, 0), cards().size() - 1)]) if f != "" and beings() else f
 	if key == ghost_key: return
 	ghost_key = key
 	if ghost != null: ghost.queue_free()
@@ -128,7 +136,7 @@ func _in_hand() -> void:               # the thing hangs at the cursor
 	if f == "": return
 	ghost = g._model(g.assets_base, {"file": f})
 	if ghost == null: return tell("This model is missing")
-	if beings(): _dress(ghost, things[GROUPS[group][1]][mini(pick.get(group, 0), cards().size() - 1)])
+	if beings(): _dress(ghost, things[groups[group][1]][mini(pick.get(group, 0), cards().size() - 1)])
 	g.world.add_child(ghost)
 func tell(s: String) -> void:
 	say = s
@@ -190,8 +198,8 @@ func _set_being() -> void:             # one a press, in the middle of the cell,
 	var here: Array = land.walk_at(cell)
 	if w.wet(cell): return tell("Not into the water")
 	if here[1]: return tell("Nobody can stand here")
-	var e: Array = things[GROUPS[group][1]][mini(pick.get(group, 0), cards().size() - 1)]
-	var q := {"is": ONE_A_CELL[GROUPS[group][1]], "file": e[1], "x": cell.x * 16.0 + 8.0, "y": cell.y * 16.0 + 8.0, "turn": snappedf(turn, 90.0), "name": ""}
+	var e: Array = things[groups[group][1]][mini(pick.get(group, 0), cards().size() - 1)]
+	var q := {"is": ONE_A_CELL[groups[group][1]], "file": e[1], "x": cell.x * 16.0 + 8.0, "y": cell.y * 16.0 + 8.0, "turn": snappedf(turn, 90.0), "name": ""}
 	match q.is:
 		"foe": q.type = int(e[2])
 		"person":
@@ -246,7 +254,7 @@ func _erase(where: Dictionary) -> void:
 		1: w.paint(where.keys().filter(func(c): return not w.wet(c)).reduce(func(d, c): d[c] = 1.0; return d, {}), 0, 1)
 		2: w.way(where, 0)
 		_ when beings():                   # what belongs to this group: people and enemies together, chests, floor switches
-			var of: Array = ["person", "foe"] if GROUPS[group][0] == "Beings" else [ONE_A_CELL[GROUPS[group][1]]]
+			var of: Array = ["person", "foe"] if groups[group][0] == "Beings" else [ONE_A_CELL[groups[group][1]]]
 			for q in w.beings_near(at, wide * 8.0 + 12.0): if q.is in of and (where.has(World.cell_of(q.x, q.y)) or Vector2(q.x, q.y).distance_to(at) < 10.0): w.unbe(q)
 		_:
 			for q in w.within(where): _take(q)
@@ -271,7 +279,7 @@ func press_set(what: String) -> void:
 	if mode != "": return
 	if beings() and tool in [RECT, FILL]: tool = PEN
 	if beings() and what == "set" and tool == PEN and w.being_at(cell) != null: return _open_being(w.being_at(cell))
-	if GROUPS[group][1] in ["Houses", "Large buildings"] and what == "set" and tool == PEN and not _door_here().is_empty(): return _open_being(_door_here(true))
+	if groups[group][1] in ["Houses", "Large buildings"] and what == "set" and tool == PEN and not _door_here().is_empty(): return _open_being(_door_here(true))
 	if tool == ERASER: what = "erase"
 	if tool == RECT:
 		if corner == null:
@@ -294,21 +302,21 @@ func _finish() -> void:
 	if w.end(): Look.sound(get_tree(), "select")
 	_show_mark()
 func _picked() -> void:                # the pipette: height, ground, thing or being
-	if beings() or w.being_at(cell) != null and w.being_at(cell).is != "door" and group > 2:
+	if beings() or w.being_at(cell) != null and w.being_at(cell).is != "door" and not terrain():
 		var q = w.being_at(cell)
 		if q == null: return tell("Nobody stands here")
 		var e: Array = g.kind_of(q)
 		var k := 0
-		for i in GROUPS.size(): if ONE_A_CELL.get(GROUPS[i][1], "") == q.is: k = i
+		for i in groups.size(): if ONE_A_CELL.get(groups[i][1], "") == q.is: k = i
 		turn = float(q.get("turn", 0.0))
 		tool = PEN
-		return choose(k, maxi(0, things[GROUPS[k][1]].find(e)))
-	if group > 2:
+		return choose(k, maxi(0, things[groups[k][1]].find(e)))
+	if not terrain():
 		var l := w.near(at, 40.0).filter(func(q): return Vector2(q[1], q[2]).distance_to(at) < 12.0 or land.tell.over({"file": q[0], "x": q[1], "y": q[2], "turn": q[4], "size": q[5]}, at))
 		if l.is_empty(): return tell("Nothing stands here")
-		for k in range(3, GROUPS.size()):
-			for i in things[GROUPS[k][1]].size():
-				if things[GROUPS[k][1]][i][1] != l[0][0]: continue
+		for k in range(3, groups.size()):
+			for i in things[groups[k][1]].size():
+				if things[groups[k][1]][i][1] != l[0][0]: continue
 				turn = l[0][4]
 				large = l[0][5]
 				wide = 1.0
@@ -366,7 +374,7 @@ func press(k: String) -> void:
 			step = clampi(step + (1 if k == "r" else -1), 0, World.TOP)
 			Look.sound(get_tree(), "move")
 		"l2", "r2":
-			if group > 2 and not file() in things.scatter: turn = fposmod(snappedf(turn, 90.0 if beings() else 45.0) + (1.0 if k == "l2" else -1.0) * (90.0 if beings() else 45.0), 360.0)      # figures: the four facings of the game
+			if not terrain() and not file() in things.scatter: turn = fposmod(snappedf(turn, 90.0 if beings() else 45.0) + (1.0 if k == "l2" else -1.0) * (90.0 if beings() else 45.0), 360.0)      # figures: the four facings of the game
 			else: wide = clampf(wide + (1.0 if wide < 12 else 4.0 if wide < 40 else 10.0) * (1.0 if k == "r2" else -1.0), 1.0, 80.0)
 			_in_hand()
 			_show_mark()
@@ -383,7 +391,7 @@ func _press_cards(k: String) -> void:
 			in_cards = false
 			Look.sound(get_tree(), "select")
 		"l", "l2", "r", "r2":
-			choose(group + (1 if k in ["r", "r2"] else -1), pick.get(posmod(group + (1 if k in ["r", "r2"] else -1), GROUPS.size()), 0))
+			choose(group + (1 if k in ["r", "r2"] else -1), pick.get(posmod(group + (1 if k in ["r", "r2"] else -1), groups.size()), 0))
 			Look.sound(get_tree(), "move")
 		"start": test()
 		"l3": windows.open("menu")
@@ -548,7 +556,7 @@ func _show_mark() -> void:
 		var p := Vector2(c) * 16.0
 		var r := Rect2(p, Vector2(16, thick)) if d.y < 0 else Rect2(p + Vector2(0, 16 - thick), Vector2(16, thick)) if d.y > 0 else Rect2(p, Vector2(thick, 16)) if d.x < 0 else Rect2(p + Vector2(16 - thick, 0), Vector2(thick, 16))
 		_quad(s, [g._at(r.position.x, r.position.y, h), g._at(r.end.x, r.position.y, h), g._at(r.end.x, r.end.y, h), g._at(r.position.x, r.end.y, h)], colour)
-	var area := {} if tool in [FILL, PICKER] or group > 2 and ghost != null and tool == PEN else _where()
+	var area := {} if tool in [FILL, PICKER] or not terrain() and ghost != null and tool == PEN else _where()
 	for c in area:
 		for d in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
 			if not area.has(c + d):
@@ -562,7 +570,7 @@ func _show_mark() -> void:
 				var p := Vector2(c) * 16.0 + Vector2(1, 1)
 				var h := w.level(c) + 1.0
 				_quad(s, [g._at(p.x, p.y, h), g._at(p.x + 14, p.y, h), g._at(p.x + 14, p.y + 14, h), g._at(p.x, p.y + 14, h)], Color(0.95, 0.12, 0.10, 0.36))
-	if GROUPS[group][1] in ["Houses", "Large buildings"]:      # the doors (houses.json): an orange frame, that of the house in hand too
+	if groups[group][1] in ["Houses", "Large buildings"]:      # the doors (houses.json): an orange frame, that of the house in hand too
 		var doors := []
 		for q in w.near(at, 420.0):
 			var dd: Dictionary = land.door_of(q[0], Vector2(q[1], q[2]), q[4], q[5])
@@ -584,14 +592,14 @@ static var pics := {}
 var studio: SubViewport = null
 var at_work := false
 func _take_pictures() -> void:
-	if group < 3 or at_work: return
+	if terrain() or at_work: return
 	at_work = true
 	if studio == null:
 		studio = preload("res://build_mode.gd")._studio_for(self)
 	while true:
 		var f := ""
 		var q_: Array = []
-		for q in things[GROUPS[group][1]] if group > 2 else []:
+		for q in things[groups[group][1]] if not terrain() else []:
 			if not pics.has(pic_of(q)):
 				f = pic_of(q)
 				q_ = q
@@ -639,7 +647,7 @@ func keys(l: Array, r: Rect2) -> void:      # [button, key, what]; from the left
 		x += key(Vector2(x, r.position.y + r.size.y / 2.0), q[1] if by_keys else q[0]) + 6.0
 		text(Vector2(x, r.position.y + r.size.y / 2.0 + 5), q[2], 15)
 		x += long_(q[2], 15) + gap
-func _per_row() -> int: return 3 if group > 2 else 2
+func _per_row() -> int: return 3 if not terrain() else 2
 func _paint() -> void:
 	var size := face.size
 	# above: the world, what stands at the cursor
@@ -661,12 +669,12 @@ func _paint() -> void:
 	plate(r, PANEL, Color(0, 0, 0, 0), 0)
 	plate(Rect2(r.position + Vector2(12, 12), Vector2(WIDTH - 24, 50)), CARD, GOLD if in_cards else Color(0, 0, 0, 0))
 	face.draw_rect(Rect2(r.position + Vector2(12, 18), Vector2(4, 38)), GOLD)
-	text(r.position + Vector2(28, 31), GROUPS[group][0], 13, DIM)
-	text(r.position + Vector2(28, 52), GROUPS[group][1], 19)
+	text(r.position + Vector2(28, 31), groups[group][0], 13, DIM)
+	text(r.position + Vector2(28, 52), groups[group][1], 19)
 	for q in [[WIDTH - 72, "L1" if not by_keys else "Q"], [WIDTH - 44, "R1" if not by_keys else "E"]] if in_cards else []: text(r.position + Vector2(q[0], 43), q[1], 14, GOLD)
 	var l := cards()
 	var per := _per_row()
-	var tall := 92.0 if group > 2 else 54.0
+	var tall := 92.0 if not terrain() else 54.0
 	var wd := (WIDTH - 24.0 - 8.0 * (per - 1)) / per
 	var seen := int((r.size.y - 76.0 - 150.0) / (tall + 8.0))
 	var mine: int = pick.get(group, 0)
@@ -674,8 +682,8 @@ func _paint() -> void:
 	for i in range(top * per, mini(l.size(), (top + seen) * per)):
 		var c := Rect2(r.position + Vector2(12 + (i % per) * (wd + 8.0), 74 + (i / per - top) * (tall + 8.0)), Vector2(wd, tall))
 		plate(c, CARD if i != mine else Color("454c70"), GOLD if i == mine else Color(0, 0, 0, 0))
-		if group > 2:
-			var pic = pics.get(pic_of(things[GROUPS[group][1]][i]))
+		if not terrain():
+			var pic = pics.get(pic_of(things[groups[group][1]][i]))
 			if pic != null: face.draw_texture_rect(pic, Rect2(c.position + Vector2(wd / 2.0 - 44, 3), Vector2(88, 69)), false)
 			text(c.position + Vector2(5, tall - 6), l[i], 12, TXT, wd - 8)
 		else:
@@ -686,14 +694,14 @@ func _paint() -> void:
 	# below the cards: height, brush and tool, always in the same place
 	var y := r.end.y - 140.0
 	face.draw_line(Vector2(r.position.x + 12, y), Vector2(r.end.x - 12, y), CARD, 2.0)
-	var round_: bool = group < 3 or file() in things.scatter
+	var round_: bool = terrain() or file() in things.scatter
 	for q in [["Height", "Water" if step == 0 else str(step), "L1 R1", "Q E"], ["Brush", "1 cell" if wide < 1.5 else "%d cells" % int(wide), "L2 R2", "1 2"] if round_ else ["Facing", FACINGS.get(int(snappedf(turn, 90.0)) % 360, "SW"), "L2 R2", "1 2"] if beings() else ["Turn", "%d°" % int(turn), "L2 R2", "1 2"], ["Tool", TOOLS[tool], "Y", "Tab"]]:
 		y += 32.0
 		text(Vector2(r.position.x + 16, y - 6), q[0], 16, DIM)
 		text(Vector2(r.position.x + 90, y - 6), q[1], 17)
 		var kk: String = q[3] if by_keys else q[2]
 		key(Vector2(r.end.x - 16 - maxf(24.0, long_(kk, 14) + 14.0), y - 12), kk)
-	text(Vector2(r.position.x + 16, r.end.y - 14), {"Chests": "A on a chest: its window (content, gold, when it is there)", "Triggers": "A on a floor switch: its window (which switch, how it works)"}.get(GROUPS[group][1], "A on a figure or enemy: its window") if beings() else HELP.get(card(), "Hold A: sown wherever the brush goes" if sown() else "Stands at the chosen height (L1 / R1)" if group > 2 and high_up(file()) else ("The orange cell is its door, A on it: its window" if not land.door_of(file(), Vector2.ZERO, 0.0, 1.0).is_empty() else "This one cannot be entered yet") if GROUPS[group][1] in ["Houses", "Large buildings"] else ""), 13, DIM, WIDTH - 28)
+	text(Vector2(r.position.x + 16, r.end.y - 14), {"Chests": "A on a chest: its window (content, gold, when it is there)", "Triggers": "A on a floor switch: its window (which switch, how it works)"}.get(groups[group][1], "A on a figure or enemy: its window") if beings() else HELP.get(card(), "Hold A: sown wherever the brush goes" if sown() else "Stands at the chosen height (L1 / R1)" if not terrain() and high_up(file()) else ("The orange cell is its door, A on it: its window" if not land.door_of(file(), Vector2.ZERO, 0.0, 1.0).is_empty() else "This one cannot be entered yet") if groups[group][1] in ["Houses", "Large buildings"] else ""), 13, DIM, WIDTH - 28)
 	# below: the buttons
 	plate(Rect2(0, size.y - ROW, size.x, ROW), BACK, Color(0, 0, 0, 0), 0)
 	var b := [["A", "Enter", "Set" if tool != RECT else "First corner" if corner == null else "Second corner"], ["X", "X", "Erase"], ["Y", "Tab", "Tool, hold: wheel"], ["B", "Z", "Undo, hold: redo"], ["Select", "C", "Cards"], ["R3", "M", "Map"], ["L3", "Esc", "Menu"]]
@@ -725,10 +733,13 @@ func _sign(p: Vector2, s: String) -> void:      # a small drawing for each of th
 # LANDSTALKER_GODOT_WORLDPLAN = steps of the editor one after the other: a x b redo l r l2 r2 select start l3 r3 (up = let go), up down left right, cell:x:y, line:x:y = drawn to there, group:n, card:n, tool:n, wide:n, step:n, zoom:x, shot:name, say, wait:n, type:text, quit
 var plan: Array = Array(OS.get_environment("LANDSTALKER_GODOT_WORLDPLAN").split(",", false))
 var plan_n := 0
+static var plan_used := 0              # steps taken: an editor made anew (back out of the editor of a room) goes on where the last one stopped
+func _plan_taken() -> void: plan_used += 1
 func _follow_plan() -> void:
 	plan_n += 1
 	if plan.is_empty() or plan_n < 30 or plan_n % 6 != 0: return
 	var k: String = plan.pop_front()
+	_plan_taken()
 	var q := k.split(":")
 	match q[0]:
 		"cell": go((Vector2(int(q[1]), int(q[2])) + Vector2(0.5, 0.5)) * 16.0)

@@ -39,7 +39,9 @@ func rows() -> Array:                  # [name, value or null, help]
 	var w: World = e.w
 	match what:
 		"menu": return [["Go on building", null, ""], ["Test here", null, "Saves the world, Nigel stands at the cursor. A click of the left stick leads back here"], ["Save", null, "The states before the last ten saves are kept too"], ["Start point here", null, "Where Nigel begins in this world"],
-			["World settings", null, "Name and music"], ["Worlds", null, "Another world, a new one, copy or delete"], ["Leave the editor", null, "To the file select"]]
+			["World settings", null, "Name and music"], ["Rooms", null, "Own rooms, for the doors of the houses"], ["Worlds", null, "Another world, a new one, copy or delete"], ["Leave the editor", null, "To the file select"]]
+		"rooms": return w.rooms.map(func(r): return [str(r.name), "from " + _room_name(int(r.from)), "A edits it, X deletes it. A door leads into it: A on the door of a house, Inside"]) + [["New room", null, "A copy of a room of the game: its walls, floor and light; furniture, figures and chests are yours"]]
+		"templates": return _templates().map(func(q): return [q[1], "room %d" % q[0], "Walls, floor and light come from this room of the game"])
 		"settings": return [["Name", w.name + ("_" if typing else ""), "A, then write on a keyboard (Steam button + X shows one), Enter ends"], ["Music", _song(), "Heard while this world is played"], ["Size", "%d x %d cells" % [w.size.x, w.size.y], "Chosen when a world is made"], ["Things", str(w.things.values().reduce(func(a, b): return a + b.size(), 0)), "So many things stand here"], ["People, enemies", "%d, %d" % [w.count_beings().x, w.count_beings().y], "So many stand in this world"]]
 		"new": return [["Size", "%s  (%d x %d)" % [World.SIZES.keys()[new_size], World.SIZES.values()[new_size].x, World.SIZES.values()[new_size].y], "In cells. The island of the game has 1402 x 972"], ["Begin with", ["Open sea", "Meadow"][new_land], "Open sea has a small piece of meadow in the middle"], ["Make this world", null, ""]]
 		"worlds": return files.map(func(f): return [f[1], "%d x %d" % [f[2].x, f[2].y], f[3]]) + [["New world", null, "Small up to a whole island"]]
@@ -87,7 +89,8 @@ func _being_rows() -> Array:           # [label, value or null, help, kind]; kin
 		["Facing", FACING[maxi(0, TURN.find(snappedf(float(being.get("turn", 0.0)), 90.0)))], "", "facing"]]
 	if _is() == "door":                    # the door of a house: which room is behind it, when it opens
 		var rooms: Array = _rooms()
-		return [["Inside", _room_name(int(being.get("room", 0))), "The room of the game behind this door." + (" < > chooses." if rooms.size() > 1 else ""), "room"],
+		var v := _inside()
+		return [["Inside", ("My room: " + str(e.w.room_of(-v).name)) if v < 0 else _room_name(v), "The room behind this door: of the game, or one of yours (menu, Rooms)." + (" < > chooses." if rooms.size() > 1 else ""), "room"],
 			["Opens while", _sw_text(), "Always, or only while a switch is on / off. A: its name", "switch"], ["Done", null, "", "done"]]
 	if _is() == "plate":
 		out = [out[0], ["Kind", KINDS.get(str(being.get("kind", "stays")), "Stays on"), {"stays": "Once somebody stands on it, its switch stays on.", "while": "Its switch is on only as long as somebody stands on it.", "toggle": "Each step onto it turns its switch on or off."}.get(str(being.get("kind", "stays")), ""), "kind"],
@@ -106,8 +109,18 @@ func _being_rows() -> Array:           # [label, value or null, help, kind]; kin
 	out.append([{"foe": "Delete enemy", "chest": "Delete chest", "plate": "Delete floor switch"}.get(_is(), "Delete figure"), null, "", "delete"])
 	out.append(["Done", null, "", "done"])
 	return out
-func title() -> String: return {"menu": "World editor", "settings": "World settings", "new": "New world", "worlds": "Worlds", "sure": ask.get("text", ""), "being": _being_name()}.get(what, "")
-func _rooms() -> Array: return Array(e.land.houses().get(str(being.get("file", "")), {}).get("rooms", [])).map(func(v): return int(v))      # JSON: 613.0, find() would not see 613
+func title() -> String: return {"menu": "World editor", "settings": "World settings", "new": "New world", "worlds": "Worlds", "sure": ask.get("text", ""), "being": _being_name(), "rooms": "Rooms", "templates": "New room: which walls?"}.get(what, "")
+func _rooms() -> Array: return Array(e.land.houses().get(str(being.get("file", "")), {}).get("rooms", [])).map(func(v): return int(v)) + e.w.rooms.map(func(r): return -int(r.id))      # the rooms of the game behind this door (JSON: 613.0, find() would not see 613), then the own rooms (as -id)
+func _inside() -> int: return -int(being.own) if being.has("own") and e.w.room_of(int(being.own)) != null else int(being.get("room", 0))
+static var templates_: Array = []
+static func _templates() -> Array:     # the rooms of the game with a door to the outside: [number, title], by title
+	if templates_.is_empty():
+		for f in DirAccess.get_files_at("res://rooms"):
+			if not (f.begins_with("room") and f.ends_with(".json")): continue
+			var d = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/" + f))
+			if d is Dictionary and d.has("out") and d.has("inner"): templates_.append([int(f.trim_prefix("room").trim_suffix(".json")), str(d.get("title", f))])
+		templates_.sort_custom(func(a, b): return a[1] < b[1])
+	return templates_
 static func _room_name(n: int) -> String:
 	var d = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/room%d.json" % n))
 	return str(d.get("title", "Room %d" % n)) if d is Dictionary else "Room %d" % n
@@ -121,6 +134,7 @@ func keys() -> Array:
 	match what:
 		"map": return [["Stick", "Arrows", "Move"], ["A", "Enter", "Go there"], ["B", "Z", "Back"]]
 		"worlds": return [["A", "Enter", "Open"], ["Y", "Tab", "Copy"], ["X", "X", "Delete"], ["B", "Z", "Back"]] if row < files.size() else [["A", "Enter", "Choose"], ["B", "Z", "Back"]]
+		"rooms": return [["A", "Enter", "Edit"], ["X", "X", "Delete"], ["B", "Z", "Back"]] if row < e.w.rooms.size() else [["A", "Enter", "Choose"], ["B", "Z", "Back"]]
 		"settings", "new": return [["D-pad", "Arrows", "Change"], ["A", "Enter", "Choose"], ["B", "Z", "Back"]]
 		"being": return [["Keyboard", "Keys", "Write"], ["Enter", "Enter", "Keep"]] if typing else [["<>", "<>", "Change"], ["A", "Enter", "Edit"], ["X", "X", "Delete"], ["B", "Z", "Done"]]      # wkeys of the classic room editor
 	return [["A", "Enter", "Choose"], ["B", "Z", "Back"]]
@@ -197,7 +211,8 @@ func press(k: String) -> void:
 	match k:
 		"b", "l3":
 			typing = false
-			if what in ["settings", "worlds"]: open("menu")
+			if what in ["settings", "worlds", "rooms"]: open("menu")
+			elif what == "templates": open("rooms")
 			elif what == "new": open("worlds")
 			elif what == "sure": open(ask.back)
 			else: shut()
@@ -209,6 +224,12 @@ func press(k: String) -> void:
 			return question("Delete \"%s\" for good?" % f[1], [["No", func(): open("worlds")], ["Delete", func():
 				DirAccess.remove_absolute(f[0])
 				open("worlds")]], "worlds")
+		"x" when what == "rooms" and row < e.w.rooms.size():
+			var r: Dictionary = e.w.rooms[row]
+			return question("Delete the room \"%s\" for good?" % r.name, [["No", func(): open("rooms")], ["Delete", func():
+				e.w.rooms.erase(r)
+				e.w.saved = false
+				open("rooms")]], "rooms")
 		"y" when what == "worlds" and row < files.size():
 			var w = World.read(files[row][0])
 			if w == null: return e.tell("This world cannot be read")
@@ -238,8 +259,26 @@ func _take() -> void:
 					shut()
 					e.tell("Nigel begins here")
 				4: open("settings")
-				5: open("worlds")
-				6: _first(_leave)
+				5: open("rooms")
+				6: open("worlds")
+				7: _first(_leave)
+		"rooms":
+			if row < e.w.rooms.size(): return e.g.edit_room(int(e.w.rooms[row].id), e.at)
+			open("templates")
+		"templates":                           # a new room: the walls of this room of the game, its furniture to begin with (each piece knows where it came from: own_room.gd frees the floor under what is moved away)
+			var q: Array = _templates()[row]
+			var d = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/room%d.json" % q[0]))
+			var pieces := []
+			for i in d.get("pieces", []).size():
+				var p: Dictionary = d.pieces[i].duplicate(true)
+				if p.has("when") or p.has("until"): continue      # stands there only at a point of the story
+				p.orig = i
+				pieces.append(p)
+			var r := {"id": e.w.next_room, "name": "Room %d" % e.w.next_room, "from": q[0], "pieces": pieces, "beings": [], "next_chest": 1}
+			e.w.next_room += 1
+			e.w.rooms.append(r)
+			e.w.saved = false
+			e.g.edit_room(int(r.id), e.at)
 		"settings":
 			if row == 0: typing = not typing
 		"new":
@@ -301,7 +340,11 @@ func move(d: Vector2) -> void:
 			"gold": _gold_step(int(d.x))
 			"room":
 				var l := _rooms()
-				being.room = l[posmod(l.find(int(being.get("room", 0))) + int(d.x), l.size())]
+				var v: int = l[posmod(l.find(_inside()) + int(d.x), l.size())]
+				if v < 0: being.own = -v
+				else:
+					being.erase("own")
+					being.room = v
 			"switch":
 				var l := _sw_choices()
 				var i := posmod(maxi(0, l.find(_sw_now())) + int(d.x), l.size())

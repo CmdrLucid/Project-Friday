@@ -68,9 +68,11 @@ func _init() -> void:
 	ok(good and not w.undo(), "all taken back, one by one")
 	for i in range(1, states.size()): good = w.redo() and state(w) == states[i] and good
 	ok(good and not w.redo(), "all done again")
+	w.rooms.append({"id": w.next_room, "name": "Check room", "from": 593, "pieces": [{"file": "massan_furniture/Jar.glb", "x": 88.0, "y": 41.0, "z": 0.0, "yaw": 20.0, "orig": 1}], "beings": [{"is": "chest", "file": "massan_household/Chest.glb", "x": 120.0, "y": 56.0, "turn": 0.0, "name": "", "id": 1, "item": "gold", "gold": 150, "switch": -1}], "next_chest": 2})      # an own room (2027-01-02)
+	w.next_room += 1
 	ok(w.write() and w.saved, "written: " + w.file)
 	var r = World.read(w.file)
-	ok(r != null and state(r) == state(w) and r.name == "Check" and r.start == w.start and r.switches == w.switches and r.next_id == w.next_id, "read again, the same (%d people, %d enemies, %d chests, %d floor switches, %d switches)" % [w.count_beings().x, w.count_beings().y, w.count_of("chest"), w.count_of("plate"), w.switches.size()])
+	ok(r != null and state(r) == state(w) and r.name == "Check" and r.start == w.start and r.switches == w.switches and r.next_id == w.next_id and JSON.stringify(r.rooms) == JSON.stringify(w.rooms) and r.next_room == w.next_room, "read again, the same (%d people, %d enemies, %d chests, %d floor switches, %d switches, %d rooms)" % [w.count_beings().x, w.count_beings().y, w.count_of("chest"), w.count_of("plate"), w.switches.size(), w.rooms.size()])
 	var one = w.beings_near(Vector2(2000, 2000), 9999.0)[0]
 	ok(w.being_at(World.cell_of(one.x, one.y)) == one and w.being_at(Vector2i(0, 0)) == null, "who stands in a cell")
 	for i in 14:
