@@ -766,9 +766,11 @@ func _in_options(k: String) -> void:
 						_close()
 						g._open_build()
 					"File Select":
+						g._quits()
 						get_tree().paused = false
 						get_tree().change_scene_to_file.call_deferred("res://slots.tscn")
 					"Title", "Quit":
+						g._quits()
 						get_tree().paused = false
 						Saves.leave(get_tree())
 				return

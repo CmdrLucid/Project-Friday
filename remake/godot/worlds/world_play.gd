@@ -14,6 +14,8 @@ var editor: Node = null
 
 func _start_room() -> int:
 	name = "World"
+	var top := get_tree().root
+	if not top.has_meta("journey"): top.set_meta("journey", {})      # never the game of a slot (2027-01-02: a test began with the things of slot 1)
 	if get_tree().root.has_meta("journey"): back_in = get_tree().root.get_meta("journey").get("world_door", {})
 	if not back_in.is_empty() and (own == null or own.file != str(back_in.file)):      # the house lay in this world (the script may have been forgotten while he was inside)
 		own = World.read(str(back_in.file))
@@ -26,6 +28,7 @@ func _start_room() -> int:
 			var l := World.list()
 			if not l.is_empty(): own = World.read(l[0])
 		if own == null: own = World.fresh("My World", World.SIZES.Medium, true)
+	top.set_meta("own_save", WorldSave.path(own.file, edit))      # a Record Book in one of its churches writes there, never into a slot of the game
 	return ROOM
 func _path(n: int) -> String: return "" if n == ROOM else super(n)
 func _read_room() -> void:
@@ -54,6 +57,14 @@ func _arrive_here() -> void:
 	if not back_in.is_empty() and back_in.get("edit", false):      # out of the editor of a room: at the cursor, the editor opens
 		pos = Vector3(back_in.at[0], back_in.at[1], 0)
 		prev_pos = pos
+		return
+	if not back_in.is_empty() and back_in.get("here", false):      # where he was when it was left
+		var c := World.cell_of(back_in.at[0], back_in.at[1])
+		var at := Vector2(back_in.at[0], back_in.at[1]) if own.inside(c) and not scape.walk_at(c)[1] else own.start      # the world was changed since
+		pos = Vector3(at.x, at.y, 0)
+		facing = float(back_in.get("face", 0.0))
+		prev_pos = pos
+		_go_along(World.cell_of(at.x, at.y), true)
 		return
 	if not back_in.is_empty():             # out of a house: he comes out of its door, as on the island (route.gd)
 		_arrive(_first_at(), Vector2(back_in.dir[0], back_in.dir[1]), 22)
@@ -110,6 +121,7 @@ func _physics_process(dt: float) -> void:
 	_go_along(World.cell_of(pos.x, pos.y))
 	crowd(Vector2(pos.x, pos.y))
 	super(dt)
+	_keep_now_and_then()
 	if editor == null and talk_mode == "":
 		if cast_.update(): _doors_near(cast_.at_)      # a door may open or shut with it
 		cast_.update_chests()
@@ -194,6 +206,18 @@ func edit_room(id: int, at: Vector2) -> void:      # the editor of worlds, menu,
 	get_tree().paused = false
 	get_tree().root.set_meta("journey", j)
 	get_tree().change_scene_to_file(World.scene_of(r))
+var kept_n := 0
+func _keep_now_and_then() -> void:     # played from the list of worlds: every half minute, when he stands and nobody fights him
+	kept_n += 1
+	if kept_n < 1800 or not get_tree().root.has_meta("own_played") or not grounded or talk_mode != "" or leaving != "" or walk_left > 0 or down_t >= 0 or not lock.is_empty(): return
+	if foes.any(func(f): return not _out(f) and Vector2(f.pos.x - pos.x, f.pos.y - pos.y).length() < 160.0): return
+	kept_n = 0
+	_quits()
+func _place_in_world(j: Dictionary) -> void:
+	var p: Vector3 = pos if grounded or good_at == Vector3.INF else good_at
+	var on := {}
+	for k in cast_.sw_lit: if cast_.sw_lit[k]: on[str(k)] = true
+	j.world_door = {"file": own.file, "at": [p.x, p.y], "dir": [0, 1], "lit": on, "here": true, "face": facing}
 func _pack() -> Dictionary:
 	var j := super()
 	j.erase("world_door")

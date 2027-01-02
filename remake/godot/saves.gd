@@ -24,6 +24,9 @@ static func read(slot: int) -> Dictionary:
 static func current(tree: SceneTree) -> int:
 	return clampi(int(tree.root.get_meta("slot", 1)), 1, COUNT)
 
+static func file(tree: SceneTree) -> String:      # what the game that is played writes into: its slot, in an own world (worlds/world_save.gd) a file of its own, never a slot
+	return str(tree.root.get_meta("own_save")) if tree.root.has_meta("own_save") else path(current(tree))
+
 static func place_name(room: int) -> String:      # the town, as the classic file select names it
 	for q in [[51, 130, "Mercator"], [601, 609, "Gumi"], [610, 629, "Ryuma"], [630, 710, "Mercator"], [711, 725, "Verla"], [726, 736, "Destel"], [737, 749, "Kazalt"], [750, 800, "Mir Tower"]]:      # by number: the church of Verla was called Massan (user 2027-01-01)
 		if room >= q[0] and room <= q[1]: return q[2]

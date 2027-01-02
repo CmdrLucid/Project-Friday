@@ -1,7 +1,7 @@
 extends SceneTree
 # check_editor.gd: the editors of own worlds and own rooms (godot/worlds/) used as a player does, through their buttons (press), without a picture; every line "ok" or "FAIL".  Run it after every change in godot/worlds/.
 # LANDSTALKER_REMAKE_DATA=DIR LANDSTALKER_GODOT_SAVES=DIR godot --headless --audio-driver Dummy --path remake/godot -s ../tools/check_editor.gd      (both folders empty, never the user's own; cut off as every test)
-# CHECK=world,room,play,templates,monkey (default: all; play = robot.gd walks through doors, over floor switches and fights), MONKEY=n presses at random (default 3000), SEED=n
+# CHECK=world,room,play,list,templates,monkey (default: all; list = file select, Worlds: played without the editor, kept, gone on, begun anew, a slot of the game untouched; play = robot.gd walks through doors, over floor switches and fights), MONKEY=n presses at random (default 3000), SEED=n
 const World := preload("res://worlds/world.gd")
 var bad := 0
 var e                                  # the editor that is open
@@ -55,7 +55,7 @@ func go() -> void:
 	change_scene_to_file("res://worlds/world_play.tscn")
 	if not await open(): return fail_all("the editor does not open")
 	var todo := OS.get_environment("CHECK").split(",", false)
-	for k in ["world", "room", "play", "templates", "monkey"]:
+	for k in ["world", "room", "play", "list", "templates", "monkey"]:
 		if not todo.is_empty() and not k in todo: continue
 		print("--- " + k)
 		await call("check_" + k)
@@ -597,6 +597,103 @@ func check_play() -> void:
 	Play.edit = true
 	g.open_editor()
 	ok(await open(), "the editor again")
+func is_at(what: String, limit := 600) -> bool:
+	for i in limit:
+		await process_frame
+		if current_scene != null and current_scene.is_node_ready() and current_scene.scene_file_path.contains(what): return true
+	return false
+func check_list() -> void:
+	# a slot of the game, which no own world may read or change
+	var slot := '{"armour":"steel_breast","bag":{"garlic":3},"gold":777,"room":597}'
+	var sf := OS.get_environment("LANDSTALKER_GODOT_SAVES").path_join("save1.json")
+	var a := FileAccess.open(sf, FileAccess.WRITE)
+	a.store_string(slot)
+	a.close()
+	var w = World.fresh("Wälder", Vector2i(256, 256), false)
+	w.begin()
+	w.put("town_things/Church.glb", 128 * 16 + 8, 110 * 16 + 8, 0.0, 0.0, 1.0)
+	w.be({"is": "chest", "file": "massan_household/Chest.glb", "x": 150 * 16 + 8.0, "y": 150 * 16 + 8.0, "turn": 0.0, "name": "", "id": 1, "item": "gold", "gold": 50, "switch": -1})
+	w.end()
+	w.start = Vector2(140 * 16 + 8, 140 * 16 + 8)
+	w.write()
+	DirAccess.remove_absolute(World.folder().path_join("saves/" + w.file.get_file().get_basename() + ".json"))
+	paused = false
+	if root.has_meta("journey"): root.remove_meta("journey")
+	change_scene_to_file("res://slots.tscn")
+	ok(await is_at("slots"), "the file select")
+	for k in ["right", "right", "right", "ok"]: current_scene._key(k)
+	ok(await is_at("world_list"), "Worlds: the list")
+	var l = current_scene
+	for i in l.worlds.size(): if l.worlds[i][1] == "Wälder": l.row = i
+	ok(l.worlds[l.row][3].is_empty(), "this world is new")
+	robot = load("res://robot.gd").new()
+	root.set_meta("robot", robot)
+	g = null
+	l.key("ok")
+	if not await into("world_play"): return ok(false, "it is played")
+	ok(g.editor == null and Vector2(g.pos.x, g.pos.y).distance_to(w.start) < 20.0 and g.gold == 200 and int(g.journey.get("bag", {}).get("garlic", 0)) == 0, "from its start, with nothing of the game in the slot (%d golds)" % g.gold)
+	ok(not preload("res://build_mode.gd").possible(g), "no editor while it is played")
+	g.chests[0].gold = 50
+	g.gold += 50
+	g._remember(g.chests[0], "empty")
+	g.journey.get_or_add("bag", {})["ekeeke"] = 2
+	await do("way:144,146")
+	var was := Vector2(g.pos.x, g.pos.y)
+	g._quits()
+	change_scene_to_file("res://slots.tscn")
+	ok(await is_at("slots") and current_scene.word == 3 and not root.has_meta("own_save"), "out: the file select stands on Worlds")
+	current_scene._key("ok")
+	await is_at("world_list")
+	l = current_scene
+	ok(l.worlds[l.row][1] == "Wälder" and int(l.worlds[l.row][3].get("gold", 0)) == 250, "the list shows how far he is (%s)" % [l.worlds[l.row][3].get("gold")])
+	g = null
+	l.key("ok")
+	if not await into("world_play"): return ok(false, "on in it")
+	ok(Vector2(g.pos.x, g.pos.y).distance_to(was) < 6.0 and g.gold == 250 and int(g.journey.bag.ekeeke) == 2, "on where he was, with what he had")
+	ok(g.chests.is_empty() or g.chests[0].box.state == "empty", "the chest stays empty")
+	# the church of the game behind a door: its Record Book writes into the file of the world
+	var dd: Dictionary = preload("res://worlds/world_land.gd").door_of("town_things/Church.glb", Vector2(128 * 16 + 8, 110 * 16 + 8), 0.0, 1.0)
+	g.set_down(Vector2(dd.cell) * 16.0 + Vector2(8, 8) + dd.out * 40.0)
+	await do("door:%.1f,%.1f" % [dd.cell.x + 0.5, dd.cell.y + 0.5])
+	if not await into("room.tscn"): return ok(false, "into the church (%s)" % g.pos)
+	g.journey.gold = 260
+	g._save_game()
+	ok(FileAccess.get_file_as_string(sf) == slot, "the Record Book of a church in an own world leaves the slot of the game alone")
+	var s2: Dictionary = preload("res://worlds/world_save.gd").read(w.file)
+	ok(int(s2.get("gold", 0)) == 260 and s2.has("world_door"), "it writes into the file of the world")
+	change_scene_to_file("res://worlds/world_list.tscn")
+	await is_at("world_list")
+	g = null
+	current_scene.key("ok")
+	if not await into("world_play"): return ok(false, "on after the church")
+	ok(Vector2(g.pos.x, g.pos.y).distance_to(Vector2(dd.cell) * 16.0 + Vector2(8, 8)) < 60.0 and g.gold == 260, "on before the church")
+	# falls: the file select, what was kept is still there
+	g._quits()
+	g.journey.bag.ekeeke = 0
+	g.health = 0
+	ok(await is_at("slots", 1500), "falls: the file select")
+	current_scene._key("ok")
+	await is_at("world_list")
+	current_scene.key("anew")
+	ok(current_scene.ask and not current_scene.yes, "X: begin anew? No")
+	current_scene.key("right")
+	g = null
+	current_scene.key("ok")
+	if not await into("world_play"): return ok(false, "begun anew")
+	ok(Vector2(g.pos.x, g.pos.y).distance_to(w.start) < 20.0 and g.gold == 200, "begun anew: from the start, nothing in the bag")
+	ok(FileAccess.get_file_as_string(sf) == slot, "the slot of the game is as it was")
+	root.remove_meta("robot")
+	# the game itself from its slot, as before
+	change_scene_to_file("res://slots.tscn")
+	await is_at("slots")
+	for k in ["left", "left", "left", "ok", "ok"]: current_scene._key(k)
+	ok(await is_at("room.tscn", 1500) and int(current_scene.journey.get("gold", 0)) == 777 and current_scene.number == 597 and current_scene.SAVE_FILE == sf, "Start, slot 1: the game with its own save, in its church")
+	# and the editor again
+	change_scene_to_file("res://slots.tscn")
+	await is_at("slots")
+	while current_scene.word != 4: current_scene._key("right")
+	current_scene._key("ok")
+	ok(await open() and not root.has_meta("own_played"), "Editor in the bar: the editor")
 func check_templates() -> void:        # every room of the game as walls: loads, every piece can be taken up, back
 	var l: Array = e.windows._templates().duplicate()
 	var far := []

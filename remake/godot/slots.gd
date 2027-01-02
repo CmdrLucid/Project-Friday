@@ -13,7 +13,7 @@ const GLIDE := 0.6
 const STRIKE := 70.0 / 60.0
 const DARK := 2.25                    # a little later than there (2.0): our stroke with the way back into the scabbard is longer
 const NIGEL := "nigel_study/charm01/Nigel.glb"        # massan.gd NIGEL
-const WORDS := [["Start", 39.0], ["Copy", 92.0], ["Delete", 138.0], ["Editor", 199.0], ["Title", 260.0]]      # word, left end; Editor (2027-01-01) = own worlds, as in the bar of the classic file select
+const WORDS := [["Start", 36.0], ["Copy", 82.0], ["Delete", 121.0], ["Worlds", 171.0], ["Editor", 221.0], ["Title", 268.0]]      # word, left end; Editor (2027-01-01) = own worlds, as in the bar of the classic file select
 const WHITE := Color(0.93, 0.93, 0.93)
 const GREY := Color(0.50, 0.50, 0.50)
 
@@ -53,6 +53,9 @@ func _ready() -> void:
 	preload("res://menu.gd").use_settings()
 	for i in Saves.COUNT:
 		saves.append(Saves.read(i + 1))
+	for k in ["own_save", "own_played"]: if get_tree().root.has_meta(k): get_tree().root.remove_meta(k)      # back from an own world
+	word = int(get_tree().root.get_meta("file_word", 0))
+	if get_tree().root.has_meta("file_word"): get_tree().root.remove_meta("file_word")
 	sel = clampi(int(get_tree().root.get_meta("slot", 1)) - 1, 0, Saves.COUNT - 1)
 	if get_tree().root.has_meta("journey"):
 		get_tree().root.remove_meta("journey")
@@ -179,8 +182,9 @@ func _do(k: String) -> bool:             # false: A does nothing here (an empty 
 				"right": word = posmod(word + 1, WORDS.size())
 				"back": Saves.leave(get_tree())
 				"ok":
-					if word == 4: Saves.leave(get_tree())
-					elif word == 3:
+					if word == 5: Saves.leave(get_tree())
+					elif word == 3: get_tree().change_scene_to_file.call_deferred("res://worlds/world_list.tscn")      # play an own world
+					elif word == 4:
 						var play = load("res://worlds/world_play.gd")
 						play.own = null            # the world used last
 						play.edit = true
@@ -276,7 +280,7 @@ func _draw() -> void:
 	for i in Saves.COUNT: if going == 0.0 or i != sel: _slot(i)
 	_bar(u)
 	if going > 0.0:
-		Look.arrow(self, _at(WORDS[word][1] - 1.5, 190.5), u, 0.0)
+		Look.arrow(self, _at(WORDS[word][1] - 1.5, 190.5), u * 0.62, 0.0)
 		draw_rect(Rect2(Vector2.ZERO, Vector2(get_viewport_rect().size.x, _at(0, 171).y)), Color(0, 0, 0, clampf(going / 0.65, 0.0, 1.0)))
 		draw_rect(Rect2(Vector2(0, _at(0, 171).y), get_viewport_rect().size), Color(0, 0, 0, clampf(going / 0.95, 0.0, 1.0)))
 		var o := _corner(sel) + _glided()
@@ -327,11 +331,11 @@ func _bar(u: float) -> void:
 		Look.text(self, _at(WORDS[1][1], 195), "Copy No.%d to" % (from_slot + 1), u, WHITE)
 	else:
 		for w in WORDS:
-			Look.text(self, _at(w[1], 195), "Quit" if w[0] == "Title" and not Saves.can_go_back() else w[0], u * 0.92, WHITE)      # five words: a little smaller, else the arrow lies on the word before
+			Look.text(self, _at(w[1], 195), "Quit" if w[0] == "Title" and not Saves.can_go_back() else w[0], u * 0.80, WHITE, Vector2.ONE, 0.0 if w[0] == "Worlds" else 8.0)      # six words: smaller, else the arrow lies on the word before
 
 func _draw_top() -> void:
 	var u := _unit()
 	var x: float = (232.0 if yes else 174.0) if step == "sure" else WORDS[word][1]
-	if going == 0.0: Look.arrow(top, _at(x - 1.5, 190.5), u, t if step in ["bar", "sure"] else 0.0)      # it stands still while a slot is chosen
+	if going == 0.0: Look.arrow(top, _at(x - 1.5, 190.5), u if step == "sure" else u * 0.62, t if step in ["bar", "sure"] else 0.0)      # it stands still while a slot is chosen
 	if going > 0.0:
 		top.draw_rect(get_viewport_rect(), Color(0, 0, 0, smoothstep(DARK, DARK + 0.35, going)))

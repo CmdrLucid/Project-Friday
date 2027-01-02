@@ -20,7 +20,7 @@ var dark := 0.0
 const Saves := preload("res://saves.gd")
 const Menu := preload("res://menu.gd")
 var SAVE_FILE: String:                # the slot that is played (saves.gd), written by the Record Book in the church (shop.gd _save_game)
-	get: return Saves.path(Saves.current(get_tree()))
+	get: return Saves.file(get_tree())
 
 # Places without a charge mechanic still show the equipped sword's normal sweep.
 func _tint_arc(mi: MeshInstance3D) -> void:
@@ -124,6 +124,13 @@ func _leave(scene: String, dir: Vector2) -> void:
 	walk_dir = dir
 	walk_left = FADE + 10
 
+const WorldSave := preload("res://worlds/world_save.gd")
+func _quits() -> void:                # menu.gd, File Select and Quit: an own world that is played remembers where he was; the game itself only knows the Record Books
+	if not get_tree().root.has_meta("own_played") or leaving != "" or "health" in self and int(get("health")) <= 0: return
+	var j := _pack()
+	_place_in_world(j)
+	WorldSave.keep(get_tree(), j)
+func _place_in_world(_j: Dictionary) -> void: pass      # worlds/world_play.gd; in a house and in a room it is the door he came in by (journey "world_door")
 func _going() -> void: pass          # right before the scene changes (route.gd: the land comes along)
 
 func _may_sprint() -> bool: return walk_left <= 0 and leaving == ""
@@ -471,6 +478,7 @@ func _physics_process(dt: float) -> void:
 		if left == FADE + 4:
 			get_tree().root.set_meta("journey", _pack())
 			_going()
+			if get_tree().root.has_meta("own_played"): WorldSave.keep(get_tree(), get_tree().root.get_meta("journey"))      # an own world remembers by itself at every door
 			get_tree().change_scene_to_file.call_deferred(leaving)
 	dark = clampf(dark + (1.0 if leaving != "" else -1.0) / FADE, 0.0, 1.0)
 	veil.color.a = smoothstep(0.0, 1.0, dark)

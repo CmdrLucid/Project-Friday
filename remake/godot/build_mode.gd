@@ -49,7 +49,7 @@ var mark: MeshInstance3D                   # the cursor
 var face: Control
 
 static func possible(place: Node) -> bool:
-	if place.has_method("open_editor"): return true      # an own world has an editor of its own (worlds/), for players too
+	if place.has_method("open_editor"): return not place.get_tree().root.has_meta("own_played")      # an own world has an editor of its own (worlds/), for players too, but not while it is played from the list of worlds
 	if Where.exported() or not "scape" in place: return false
 	if place.scape == null: return place.has_method("_add_thing") and "box" in place and place.data.has("as_made")
 	return place.scape.has(place.number) and place.scape.hand != null and place.has_method("_fill_part")
