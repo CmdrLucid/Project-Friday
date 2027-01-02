@@ -1308,6 +1308,8 @@ func _exits() -> void:
 				print("route: house %d is not built yet" % int(h.room))
 	for q in data.get("shafts", []):      # down the well (RoomFallDestination $00A1A8: 630 -> 663, back up by the rope); 663 is a house room; where nothing is built he stands in the dark and climbs out again
 		if not grounded or absf(pos.z - float(q.floor)) > 0.5: continue
+		var here := Vector2i(floori(pos.x / 16.0), floori(pos.y / 16.0))
+		if not q.cells.any(func(c): return absi(int(c[0]) - here.x) <= 1 and absi(int(c[1]) - here.y) <= 1): continue      # in the shaft itself: in Destel a step of the stairs is as high as the floor of the well, he fell from there into the cave (user 2027-01-02)
 		in_exit = true
 		if not armed or leaving != "" or walk_left > 0: continue
 		if _dun_built(int(q.to)):
