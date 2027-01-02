@@ -1,6 +1,8 @@
 """NIGEL AND THE MAGIC STAFF (recipes/magic_staff.py): clips of his own skeleton, kept in a small file beside him, his big GLB stays as it is.
     ~/Project-Friday-Test/hdvenv/bin/python remake/recipes/nigel_staff.py [fit]     -> game/near/nigel_study/staff01/Staff_Moves.glb (skeleton and clips only, one bone more: Staff)
-StaffStand / StaffWalk / StaffRun (loops) = his own Stand / Walk / Run with the staff over the right shoulder, as on the cover the user sent; StaffRaise (once) = off the shoulder, round before him, both hands, up over his head.
+StaffStand / StaffWalk / StaffRun (loops) = his own Stand / Walk / Run with the staff over the right shoulder, as on the cover the user sent; StaffRaise (once) = off the shoulder, round before him, up over his head.
+StaffGrow (once, 64 pictures; user 2027-01-02) = his right hand takes the rolled up snail from his belt (right side, recipes/pack_straps.py), the staff grows in it (magic_staff_roll.py) until its foot stands on the ground = StaffRaise at picture 40.  StaffAway (54) = the way back.
+   Their extras, a number for every picture: grown 0..1, hand 0 (on the belt) .. 1 (in his hand), fist 0..1.
 Working room: his bind pose (sculpt axes, he looks along -Y, left +X); the node Proportions stretches him UPWARDS only, 1.0757 times (SIZE); the staff is not stretched, so it is set up after that, in the room of the game.
 The fist comes from his sword stroke: how the hilt lies in his hand (GRIP) and how far the fingers are shut are read from the clip Slash."""
 import sys
@@ -110,6 +112,7 @@ def search(s,arm,fl,D,hold,aim,box,seed=1,rounds=220):
 # ---- found by the searches (fit() below repeats them, some minutes).  fist, way of the staff, turn of the hand about it, place of the elbow
 CARRY=dict(az=.949,ax=.322,on=A(-3.914,1.65,22.915),g=5.739,roll=-2.636,psi=.361,bow=.042,tilt=.008);HOLD0,HOLD1=12.,17.      # so far from the foot he holds it: on the shoulder, and after it has slid down through his hand
 KEYS={10:(A(-7.831,-3.620,20.653),A(.3064,.6405,.7042),-1.687,.406,12.2),20:(A(-6.580,-5.373,18.580),A(.1300,.0527,.9901),-.715,-.080,13.),40:(A(-9.291,-3.642,15.801),A(-.0162,-.0114,.9998),-1.169,-.008,17.),52:(A(-9.291,-3.642,15.801),A(-.0137,-.0099,.9999),-1.228,-.011,17.),65:(A(-6.021,-7.238,25.501),A(.0496,.2044,.9776),-.452,.042,17.)}
+GRAB_=(A(0.005,-0.003,0.007),A(0.7762,-0.5629,0.2840),-0.128,-1.509)      # hand on the hanging snail: place beside its held point, way, turn, elbow (`grab` searches it)
 class Moves:
     def __init__(s,n):
         s.n=n;s.arm=Arm(n);s.fl=Flesh(n);s.base=n.sample('Stand',0);s.clips=[];c=CARRY;s.cd=A(cos(c['az'])*cos(c['ax']),sin(c['az'])*cos(c['ax']),sin(c['ax']));s.cf=c['on']-s.cd*c['g'];B=s.base['Body'];q=s.arm.solve(B,s.cf,s.cd,c['roll'],c['psi']);s.cturn=s.arm.turns(B,q);print('carry',{k:int(v) for k,v in s.arm.angles(B,q).items()})
@@ -125,16 +128,18 @@ class Moves:
             fist,d=s.arm.put(D,s.cturn);worst=max(worst,s.fl.hits(s.fl.at(D),fist,d,HOLD0)[0][0]);fr.append((D,s.lay(fist,d,A(0,0,-1),HOLD0)))
         fr.append(fr[0]);s.clips.append(('Staff'+clip,fr));print('Staff'+clip,count,'staff in him at most',round(worst,2))
     # ---- off the shoulder, its foot on the ground, he gathers himself, up with it: 40 it stands, 64 it is up, 68 to 104 the light runs, 104 he changes
-    def body(s,f):
+    def body(s,f,c=None):
         n=s.n;b0=s.base
         dip=K((0,0),(8,-.45),(20,.10),(36,-.3),(41,-1.0),(50,-1.9),(54,-2.1),(63,.25),(68,0),(110,0));lean=K((0,0),(8,.03),(20,-.04),(41,.12),(52,.24),(64,-.14),(70,-.10),(110,-.11));twist=K((0,0),(20,-.12),(40,-.10),(52,-.16),(64,.08),(110,.06))
         bow=K((0,CARRY['bow']),(18,.0),(40,.10),(52,.36),(64,-.26),(72,-.34),(110,-.36));aside=K((0,CARRY['tilt']),(6,.24),(13,.24),(22,0),(110,0));look=K((0,0),(7,.14),(13,.10),(24,-.20),(40,-.25),(52,-.12),(66,-.22),(110,-.22));tr=.05*sin(f*2.1)*S(84,104,f);wind=S(70,90,f);back=S(42,50,f);D={}
+        sw=K((0,0),(20,-.25),(40,-.15),(52,.50),(64,-.55),(72,-.45),(110,-.50));ou=K((0,0),(20,.18),(52,.10),(64,.70),(72,.62),(110,.66));fx=K((0,0),(20,.15),(52,1.0),(64,.35),(110,.45))      # the free arm answers
+        if c=='at 40':return dict(dip=dip(40),lean=lean(40),twist=twist(40),bow=bow(40),aside=aside(40),look=look(40),sw=sw(40),ou=ou(40),fx=fx(40))
+        if c:dip,lean,twist,bow,aside,look,sw,ou,fx=(c[k] for k in('dip','lean','twist','bow','aside','look','sw','ou','fx'));tr=wind=back=0
         H=rz(twist(f)*.35)@rx(lean(f)*.25);p0=at(b0['Hips'],n.p['Hips']);D['Hips']=M(H,p0+A(0,0,dip(f))-H@p0)@b0['Hips']
         def part(b,R):q=D[n.par[b]]@np.linalg.inv(b0[n.par[b]])@b0[b];return about_(at(q,n.p[b]),R)@q
         D['Body']=part('Body',rz(twist(f)*.65)@rx(lean(f)*.75+tr*.25));D['Head']=part('Head',rz(look(f))@ry(aside(f))@rx(bow(f)+tr*.3));D['Fringe']=part('Fringe',rx(-.10*wind*(1+.5*sin(f*.9))));D['Nape']=part('Nape',rx(.16*wind*(1+.5*sin(f*.8+1))));n.D=D
         for k,sg in (('.L',1),('.R',-1)):                      # the feet stay, the right one steps back for the thrust
             bt=b0['Boot'+k];u=back*(k=='.R');ank=at(bt,n.p['Boot'+k])+A(-.9,2.9,0)*u+A(0,0,1.2*sin(pi*u));got=n.limb('Thigh'+k,'Shin'+k,n.p['Boot'+k],ank,A(sg*.25,-1,0));R=rz(-.18*u)@bt[:3,:3];D['Boot'+k]=M(R,got-R@n.p['Boot'+k])
-        sw=K((0,0),(20,-.25),(40,-.15),(52,.50),(64,-.55),(72,-.45),(110,-.50));ou=K((0,0),(20,.18),(52,.10),(64,.70),(72,.62),(110,.66));fx=K((0,0),(20,.15),(52,1.0),(64,.35),(110,.45))      # the free arm answers
         a0=D['Body']@np.linalg.inv(b0['Body'])@b0['Upper arm.L'];R=D['Body'][:3,:3]@rx(-sw(f))@ry(-ou(f))@D['Body'][:3,:3].T;D['Upper arm.L']=about_(at(a0,n.p['Upper arm.L']),R)@a0;q=D['Upper arm.L']@np.linalg.inv(b0['Upper arm.L'])@b0['Forearm.L'];D['Forearm.L']=about_(at(q,n.p['Forearm.L']),Ro.from_rotvec(-(D['Upper arm.L'][:3,:3]@A(1,0,0))*fx(f)).as_matrix())@q
         return D
     def rest(s,D):
@@ -157,6 +162,37 @@ class Moves:
             if o[0]>hits:hits,who=o[0],f
             sh,el,wr=[at(D[b],n.p[b]) for b in('Upper arm.R','Forearm.R','Hand.R')];a=angles(D,n.p,sh,el,wr,D['Hand.R']);q.append(a);fr.append((D,s.lay(fist,d,xs(f),h)))
         low=min(float(m[2,3]) for _,m in fr);s.clips.append(('StaffRaise',fr));print('StaffRaise 110: staff in him at most %.2f (picture %s), foot of the staff never below %.2f'%(hits,who,low));print('   angles over the whole clip',{k:(int(min(a[k] for a in q)),int(max(a[k] for a in q))) for k in q[0]})
+    # ---- the small snail on his belt, taken, grown, put back
+    LONG_,GRAB,DONE=64,19,57                                      # pictures; the hand is there; the foot stands on the ground
+    def hook(s):                                               # held point, way and side of the snail as it hangs, in his bind pose (working room)
+        g=Glb(str(Path(ASSETS)/'magic_staff/Staff_Loop.glb'));r=Glb(str(Path(ASSETS)/'magic_staff/Magic_Staff_Roll.glb')).j['scenes'][0]['extras'];q={x['name']:x for x in g.j['nodes']};Q=Ro.from_quat(q['Hook']['rotation']).as_matrix();h=A(*q['Pivot']['translation'])+A(*q['Hook']['translation'])+Q@(A(*r['held'])-A(*r['eye']));B=Ci[:3,:3];return B@h,B@Q@A(0,1,0),B@Q@A(1,0,0)
+    def gbody(s,f):
+        e=s.body(40,'at 40');k=lambda n,*p:K((0,0),*p,(54,e[n]*1.0),(s.LONG_,e[n]))
+        c=dict(dip=K((0,0),(10,-.25),(24,.1),(40,.15),(50,-.1),(57,-1.25),(64,e['dip'])),lean=K((0,0),(14,.07),(30,-.05),(46,-.08),(57,.15),(64,e['lean'])),twist=k('twist',(16,.10),(34,-.16)),bow=K((0,0),(13,.40),(20,.36),(34,.02),(46,-.08),(57,.16),(64,e['bow'])),aside=k('aside',(14,-.06),(32,.05)),look=K((0,0),(12,-.30),(21,-.34),(36,-.46),(50,-.34),(64,e['look'])),sw=k('sw',(18,-.10),(38,-.25)),ou=k('ou',(18,.06),(38,.24)),fx=k('fx',(20,.20),(38,.30)))
+        return s.rest(s.body(f,c))
+    def grab(s):
+        """the pose in which his fist is round the rim of the hanging snail (searched, kept in GRAB_)"""
+        h,d0,_=s.hook();D=s.gbody(s.GRAB);B=D['Body'];F0=at(D['Hips'],h);d0=D['Hips'][:3,:3]@d0;from scipy.optimize import differential_evolution;Q=s.fl.at(D)
+        def parts(x):d=A(cos(x[3])*cos(x[4]),sin(x[3])*cos(x[4]),sin(x[4]));return F0+x[:3],d,s.arm.solve(B,F0+x[:3],d,x[5],x[6])
+        def cost(x):
+            f,d,q=parts(x);c=3*strain(s.arm.angles(B,q))+40*q[4]**2+8*q[4]+14*(x[:3]@x[:3])+1.5*(1-d@d0)
+            if c>60:return c
+            o,_=s.fl.hits(Q,f,d,0,q);return c+14*o[1]+10*max(0,.9-np.linalg.norm(Q-f,axis=1).min())
+        r=differential_evolution(cost,[(-.6,.3),(-.9,.1),(-.5,.7),(0,2*pi),(-.3,1.57),(-pi,pi),(-pi,pi)],maxiter=260,popsize=18,seed=3,tol=1e-7,polish=True);f,d,q=parts(r.x);print('GRAB_=(A(%s),A(%s),%.3f,%.3f)'%(','.join('%.3f'%v for v in r.x[:3]),','.join('%.4f'%v for v in d),r.x[5],r.x[6]),'cost',round(r.fun,2),{k:int(v) for k,v in s.arm.angles(B,q).items()},'miss',round(float(q[4]),2),'lean against the hanging snail',int(np.degrees(np.arccos(np.clip(d@d0,-1,1)))));return r.x[:3],d,r.x[5],r.x[6]
+    def grow(s):
+        from scipy.spatial.transform import RotationSpline
+        n=s.n;h,_,_=s.hook();of,d,ro,ps=GRAB_ or s.grab();D0=s.gbody(0);B=D0['Body'][:3,:3];U,F_,T=(D0[b][:3,:3] for b in('Upper arm.R','Forearm.R','Hand.R'));first=(B.T@U,U.T@F_,F_.T@T);g_=s.GRAB;D=s.gbody(g_);took=s.arm.turns(D['Body'],s.arm.solve(D['Body'],at(D['Hips'],h)+of,d,ro,ps));k=KEYS[40];D=s.rest(s.body(40));last=s.arm.turns(D['Body'],s.arm.solve(D['Body'],k[0],unit(k[1]),k[2],k[3]))
+        rows=[(0,first),(2,first),(g_,took),(g_+4,took),(54,last),(s.LONG_,last)];way=[RotationSpline([r[0] for r in rows],Ro.from_matrix([r[1][q] for r in rows])) for q in range(3)];relaxed=np.linalg.inv(D0['Hand.R'])@D0['Curl.R'];fr=[];q=[];low=9
+        grown=[float(np.clip((f-28)/(s.DONE-28),0,1)) for f in range(s.LONG_+1)];grown=[v*v*(3-2*v)*.55+v*.45 for v in grown];hand=[float(S(g_,g_+5,f)) for f in range(s.LONG_+1)];fist=[float(S(g_-7,g_+2,f)) for f in range(s.LONG_+1)]
+        for f in range(s.LONG_+1):
+            D=s.gbody(f);u=[w(f).as_matrix() for w in way]
+            if f>=54:D2=D['Body'];u=s.arm.turns(D2,s.arm.solve(D2,k[0],unit(k[1]),k[2],k[3]))      # it stands: the arm gives way round it
+            elif f>44:
+                D2=D['Body'];v=s.arm.turns(D2,s.arm.solve(D2,k[0],unit(k[1]),k[2],k[3]));w_=S(44,54,f);u=[Slerp([0,1],Ro.from_matrix([a,b]))(w_).as_matrix() for a,b in zip(u,v)]
+            fi,dd=s.arm.put(D,u);w_=fist[f];c=F.turn3(relaxed[:3,:3],s.arm.open[:3,:3],w_);p=n.p['Curl.R'];D['Curl.R']=D['Hand.R']@M(c,at(relaxed,p)*(1-w_)+at(s.arm.open,p)*w_-c@p);s.rest(D)
+            sh,el,wr=[at(D[b],n.p[b]) for b in('Upper arm.R','Forearm.R','Hand.R')];q.append(angles(D,n.p,sh,el,wr,D['Hand.R']));o=s.fl.hits(s.fl.at(D),fi,dd,0,(sh,el,wr))[0];low=min(low,9-o[1]);fr.append((D,s.lay(fi,dd,A(1,0,0),HOLD1)))
+        m=fr[-1][1];print('StaffGrow: arm in him at most %.2f, foot of the staff at the end %.2f high'%(9-low,m[2,3]));print('   angles',{a:(int(min(x[a] for x in q)),int(max(x[a] for x in q))) for a in q[0]})
+        s.extra={'StaffGrow':dict(grown=grown,hand=hand,fist=fist)};s.clips.append(('StaffGrow',fr));t=[s.LONG_*(1-f/54) for f in range(55)];near=[int(round(v)) for v in t];s.clips.append(('StaffAway',[fr[v] for v in near]));s.extra['StaffAway']={a:[float(np.interp(v,range(s.LONG_+1),b)) for v in t] for a,b in s.extra['StaffGrow'].items()}
     def fit(s):
         """the poses between which the arm swings; prints what belongs into KEYS"""
         up=A(0,0,1);arm,fl=s.arm,s.fl;out={};deg=lambda a:{k:int(v) for k,v in a.items()}
@@ -193,9 +229,10 @@ class Moves:
             for b in n.names:
                 pa=n.up_.get(ind[b]);pn=n.par.get(b);between=np.linalg.inv(rest[n.ids[n.names.index(pn)]])@rest[pa] if pn else rest[pa];L=np.array([np.linalg.inv((x[pn] if pn else np.eye(4))@between)@x[b] for x in G]);put(new[ind[b]],Ro.from_matrix(L[:,:3,:3]).as_quat(),L[:,:3,3])
             big=np.linalg.inv(rest[n.up_root]);Z=np.array([big@C@m@Ci for _,m in fr]);Z[:,:3,:3]/=np.cbrt(np.linalg.det(Z[:,:3,:3]))[:,None,None];      # his root makes everything below it 1.0757 times as large, also the place of the staff: taken out here, its size in staff.gd
-            put(st,Ro.from_matrix(Z[:,:3,:3]).as_quat(),Z[:,:3,3]);g.j['animations'].append({'name':name,'channels':ch,'samplers':sa})
+            put(st,Ro.from_matrix(Z[:,:3,:3]).as_quat(),Z[:,:3,3]);g.j['animations'].append({'name':name,'channels':ch,'samplers':sa,**({'extras':{a:[round(v,4) for v in b] for a,b in s.extra[name].items()}} if name in s.extra else {})})
         o=Path(N)/'nigel_study/staff01';o.mkdir(parents=True,exist_ok=True);g.save(str(o/'Staff_Moves.glb'));print('saved',o/'Staff_Moves.glb')
 if __name__=='__main__':
-    s=Nigel();m=Moves(s)
+    s=Nigel();m=Moves(s);m.extra={}
+    if 'grab' in sys.argv:m.grab();sys.exit()
     if 'fit' in sys.argv:m.fit();sys.exit()
-    m.carry('Stand',60);m.carry('Walk',48);m.carry('Run',40);m.lift();m.save()
+    m.carry('Stand',60);m.carry('Walk',48);m.carry('Run',40);m.lift();m.grow();m.save()

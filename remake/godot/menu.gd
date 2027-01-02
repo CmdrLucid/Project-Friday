@@ -28,6 +28,7 @@ const THINGS := {
 	"pawn_ticket": ["Pawn Ticket", "klein_things/Pawn_Ticket.glb", "Turns Nigel's hearts into golds, once"],
 	"safety_pass": ["Safety Pass", "safety_pass/Safety_Pass.glb", "Allows entry to Mercator"],
 	"axe_magic": ["Axe Magic", "ost_things/Axe_Magic.glb", "Lets the sword cut sacred trees"], "whistle": ["Einstein Whistle", "ost_things/Whistle.glb", "Lets Nigel talk with dogs"],
+	"magic_staff": ["Magic Staff", "magic_staff/Magic_Staff_Item.glb", "Rolls up small and hangs on Nigel's belt"],      # only in own worlds (staff.gd)
 	"sun_stone": ["Sun Stone", "sun_lantern/Sun_Stone.glb", "The light of the lighthouse"], "saturn_stone": ["Saturn Stone", "", "A magic ring"]}
 const USABLE := ["ekeeke", "dahl", "idol_stone", "garlic", "detox_grass", "restoration", "golden_statue", "gaia_statue", "whistle", "short_cake", "spell_book", "oracle_stone", "death_statue", "lantern", "logs", "gola_eye", "pawn_ticket", "mind_repair", "anti_paralyze"]      # what place.gd _quick knows; the others tell that nothing happens
 const WORLD := ["idol_stone", "garlic", "gaia_statue", "whistle", "lantern", "logs", "gola_eye"]                         # work on the world: the menu closes first
@@ -310,7 +311,7 @@ func _pleased(sword: bool) -> void:     # he has put something on: a stroke with
 	mover.play("SlashDown", 0.08)          # from above: the sideways stroke leaves the picture
 	mover.queue("Stand")
 
-func _dress(n: Node3D, what: String) -> void: preload("res://wardrobe.gd").dress(n, what, g.journey.get("boots", ""), g.journey.get("sword", ""))
+func _dress(n: Node3D, what: String) -> void: preload("res://wardrobe.gd").dress(n, what, g.journey.get("boots", ""), g.journey.get("sword", ""), preload("res://staff.gd").found(g.journey))
 
 func _shown_armour() -> String:
 	var l := _slots()

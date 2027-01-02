@@ -116,6 +116,19 @@ func _form(f: String) -> Array:
 	else: forms_[f] = g._land_form(f).map(func(q): return [q[0], q[1], q[2], 0.0, 220.0 if q[3] else 0.0, GeometryInstance3D.SHADOW_CASTING_SETTING_ON if q[4] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF])
 	return forms_[f]
 static var list_ = null
+# ---- houses that can be entered (2027-01-02): worlds/houses.json, made by remake/tools/world_houses.py from the rooms of the island -------------------------------------------------------------
+static var houses_ = null
+static func houses() -> Dictionary:
+	if houses_ == null: houses_ = JSON.parse_string(FileAccess.get_file_as_string("res://worlds/houses.json")).houses
+	return houses_
+static func turned(v: Vector2, turn: float) -> Vector2:      # a point of a model in its turn, as Basis(UP, turn) lays it on the map (x, y)
+	var a := deg_to_rad(turn)
+	return Vector2(v.x * cos(a) + v.y * sin(a), -v.x * sin(a) + v.y * cos(a))
+static func door_of(f: String, at: Vector2, turn: float, wide: float) -> Dictionary:      # {} = no way in; else the middle of the door, its cell, the way out, how much higher than the foot, the room behind it
+	var h = houses().get(f)
+	if h == null: return {}
+	var p := at + turned(Vector2(h.door[0], h.door[1]) * wide, turn)
+	return {"at": p, "cell": World.cell_of(p.x, p.y), "out": turned(Vector2(h.out[0], h.out[1]), turn).round(), "up": float(h.up) * wide, "room": int(h.rooms[0])}
 static func list() -> Dictionary:      # worlds/things.json
 	if list_ == null: list_ = JSON.parse_string(FileAccess.get_file_as_string("res://worlds/things.json"))
 	return list_
@@ -160,6 +173,9 @@ func _shut_of(b: Vector2i) -> void:
 		if q[0] in preload("res://hand.gd").TOPS: tall = preload("res://hand.gd").TOPS[q[0]] * float(q[5])
 		var top: float = stand(q) + (NOBODY if tall > 24.0 or ["Pine.glb", "Stumps", "Signpost"].any(func(v): return q[0].contains(v)) else tall)
 		for c in tell.cells_under(what): if not out.has(c) or out[c][1] and out[c][0] < top: out[c] = [top, true]
+	for q in w.things.get(b, []):          # the cell of a door stays open, at the height of the door
+		var dd := door_of(q[0], Vector2(q[1], q[2]), q[4], q[5])
+		if not dd.is_empty(): out[dd.cell] = [stand(q) + dd.up, false]
 	if not out.is_empty(): shut[b] = out
 # where he can walk: [height, shut, the drawn land carries him]; a large thing may reach into the next block
 func walk_at(c: Vector2i) -> Array:

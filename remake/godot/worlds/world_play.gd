@@ -7,12 +7,17 @@ const ROOM := Land.ROOM
 const WINDOW := 44                     # cells round him
 static var own: World = null         # the one that is open
 static var edit := true                # the editor opens first
+var back_in := {}                      # out of a house of this world (journey "world_door"): where its door is, the switches, which world
 var window := Vector2i(1 << 20, 0)     # the cell in its middle
 var ground_soft := {}
 var editor: Node = null
 
 func _start_room() -> int:
 	name = "World"
+	if get_tree().root.has_meta("journey"): back_in = get_tree().root.get_meta("journey").get("world_door", {})
+	if not back_in.is_empty() and (own == null or own.file != str(back_in.file)):      # the house lay in this world (the script may have been forgotten while he was inside)
+		own = World.read(str(back_in.file))
+	for k in back_in.get("lit", {}): sw_lit[int(k)] = true
 	if own == null:
 		var f := OS.get_environment("LANDSTALKER_GODOT_WORLD")      # test aid: this world file, or small / medium / large / island = a new one
 		if f.ends_with(".lkworld"): own = World.read(f)
@@ -38,17 +43,33 @@ func _build_landscape() -> void:
 	scape.fill_all()
 func _build_training() -> Array:
 	books[ROOM].cells = {}
-	_go_along(World.cell_of(own.start.x, own.start.y), true)
+	var at := _first_at()
+	_go_along(World.cell_of(at.x, at.y), true)
 	var items := super()
-	_go_along(World.cell_of(own.start.x, own.start.y), true)      # now the things are there too
-	crowd(own.start, true)
+	_go_along(World.cell_of(at.x, at.y), true)      # now the things are there too
+	crowd(at, true)
 	return items
+func _first_at() -> Vector2: return Vector2(back_in.at[0], back_in.at[1]) if not back_in.is_empty() else own.start
 func _arrive_here() -> void:
+	if not back_in.is_empty():             # out of a house: he comes out of its door, as on the island (route.gd)
+		_arrive(_first_at(), Vector2(back_in.dir[0], back_in.dir[1]), 22)
+		return
 	pos = Vector3(own.start.x, own.start.y, 0)
 	prev_pos = pos
 func _over_the_border() -> int: return 0
 func _music_piece() -> String: return own.music
-func _exits() -> void: pass
+func _exits() -> void:                 # no ways to other rooms (data.exits is empty), but the doors of the houses (data.houses, _doors_near)
+	super()
+	# route.gd leads him in only while he moves towards the door.  Here the cell behind a door is a wall of the house: who stands in the doorway when a switch opens it, or stops there, presses the stick against the door and stays
+	# still; he goes in when he looks at the door and pushes (2027-01-02, found in a scripted run)
+	if leaving != "" or walk_left > 0 or not armed or _stick().length() < 0.3: return
+	for h in data.houses:
+		var d := Vector2(h.dir[0], h.dir[1])
+		var c := Vector2(h.cell[0] * 16.0 + 8.0 - pos.x, h.cell[1] * 16.0 + 8.0 - pos.y)
+		if absf(c.dot(d)) > 10.0 or absf(c.dot(Vector2(absf(d.y), absf(d.x)))) > 10.0 or absf(pos.z - h.z) > 8.0 or Vector2(sin(facing), cos(facing)).dot(-d) < 0.7: continue
+		to_room = int(h.room)
+		_leave("res://room.tscn", -d)
+		return
 
 func _one(c: Vector2i) -> void:
 	if scape == null:
@@ -86,7 +107,7 @@ func _physics_process(dt: float) -> void:
 # ---- the editor -----------------------------------------------------------------------------------------------------------------------------------------------------------
 func _ready() -> void:
 	super()
-	if edit: open_editor.call_deferred()
+	if edit and back_in.is_empty(): open_editor.call_deferred()
 func open_editor() -> void:
 	if editor != null and is_instance_valid(editor): return
 	editor = load("res://worlds/world_editor.gd").new()
@@ -138,6 +159,30 @@ func crowd(at: Vector2, anew := false) -> void:
 		if live.has(k): continue
 		var d := _rise(q)
 		if not d.is_empty(): live[k] = [q, d]
+	_doors_near(at)
+# ---- houses (2027-01-02): a house of worlds/houses.json has a door; route.gd leads him in (data "houses", room.tscn) and room.gd back out into this world (journey "world_door") ---------------------------
+func _doors_near(at: Vector2) -> void:
+	var l := []
+	for q in own.near(at, NEAR_IN):
+		var dd: Dictionary = Land.door_of(q[0], Vector2(q[1], q[2]), q[4], q[5])
+		if dd.is_empty(): continue
+		var set = own.being_at(dd.cell)      # the window of the door: another room, opens only with a switch
+		if set != null and set.is == "door":
+			if int(set.get("switch", -1)) >= 0 and switch_on(int(set.switch)) != (str(set.get("show_when", "on")) != "off"): continue      # shut now: he stands in the doorway, nothing happens
+			dd.room = int(set.get("room", dd.room))
+		l.append({"room": dd.room, "cell": [dd.cell.x, dd.cell.y], "dir": [dd.out.x, dd.out.y], "z": scape.stand(q) + dd.up if scape != null else dd.up})
+	data.houses = l
+func _pack() -> Dictionary:
+	var j := super()
+	j.erase("world_door")
+	if to_room != 0:                       # into a house: where to come out again
+		for h in data.houses:
+			if int(h.room) != to_room or Vector2(h.cell[0] * 16.0 + 8.0 - pos.x, h.cell[1] * 16.0 + 8.0 - pos.y).length() > 40.0: continue
+			var on := {}
+			for k in sw_lit: if sw_lit[k]: on[str(k)] = true
+			j.world_door = {"file": own.file, "at": [h.cell[0] * 16.0 + 8.0, h.cell[1] * 16.0 + 8.0], "dir": h.dir, "lit": on}
+			break
+	return j
 static func kind_of(q: Dictionary) -> Array:
 	if kinds_.is_empty():
 		var l: Dictionary = Land.list()
@@ -215,6 +260,7 @@ var plates: Array = []
 var sw_lit := {}                          # switch -> true: turned on by a floor switch that stays on or toggles
 var sw_held := {}                         # switch -> true: held down just now by a floor switch 'only while pressed'
 var own_nr := 5000                     # slots of the things of the world
+var lit_was := {}
 func switch_on(n: int) -> bool: return sw_lit.get(n, false) or sw_held.get(n, false)
 func _there(q: Dictionary) -> bool:    # a chest: is it there now?
 	var n := int(q.get("switch", -1))
@@ -283,6 +329,8 @@ func _update_plates() -> void:
 					if not sw_lit[d.sw]: _play("switch")
 				_press(d, sw_lit.get(d.sw, false))
 		d.was = on
+	if sw_held != now or sw_lit != lit_was: _doors_near(crowd_at)      # a door may open or shut with it
+	lit_was = sw_lit.duplicate()
 	sw_held = now
 	for c in chests:
 		var want := _there(c.q)

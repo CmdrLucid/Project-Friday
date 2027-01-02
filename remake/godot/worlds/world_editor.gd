@@ -206,6 +206,19 @@ func _set_being() -> void:             # one a press, in the middle of the cell,
 	w.be(q)
 	if q.is in ["chest", "plate"]: open_after = q
 var open_after = null                  # the window of what was just set, once the stroke is done
+func _door_here(make := false) -> Dictionary:      # A on the door of a house (the orange cell): its window; the settings are a being "door" in that cell (undo, file), made the first time
+	var q = w.being_at(cell)
+	if q != null and q.is == "door": return q
+	for t in w.near(at, 260.0):
+		var dd: Dictionary = land.door_of(t[0], Vector2(t[1], t[2]), t[4], t[5])
+		if dd.is_empty() or dd.cell != cell: continue
+		if not make: return {"is": "door"}
+		var d := {"is": "door", "file": t[0], "x": cell.x * 16.0 + 8.0, "y": cell.y * 16.0 + 8.0, "room": dd.room, "switch": -1}
+		w.begin()
+		w.be(d)
+		w.end()
+		return d
+	return {}
 func _open_being(q: Dictionary) -> void:      # as A on a figure in the classic room editor: its window
 	if mode != "": _finish()
 	windows.open_being(q)
@@ -219,6 +232,9 @@ func high_up(f: String) -> bool: return things.deck.has(f) or f in things.afloat
 func height_of(f: String) -> float: return maxf(0.0, step * World.CELL) - float(things.deck.get(f, 0)) + (1.5 if f.contains("Log_") else 0.0)      # 1.5: as the log bridges of the island lie
 func spot() -> Vector2:                # bridges and steps: their edges on the lines of the cells, everything else in the middle of one
 	var f := file()
+	var dd: Dictionary = land.door_of(f, Vector2(cell) * 16.0 + Vector2(8, 8), turn, large)
+	if not dd.is_empty():                  # a house that can be entered: moved so far that its door lies in the middle of a cell, as on the island
+		return Vector2(cell) * 16.0 + Vector2(8, 8) + Vector2(dd.cell) * 16.0 + Vector2(8, 8) - dd.at
 	if not (things.deck.has(f) or things.step.has(f)): return Vector2(cell) * 16.0 + Vector2(8, 8)
 	var b: AABB = land.tell.box_of(f)
 	var long := Vector2i(roundi(b.size.x / 16.0), roundi(b.size.z / 16.0))
@@ -233,9 +249,14 @@ func _erase(where: Dictionary) -> void:
 			var of: Array = ["person", "foe"] if GROUPS[group][0] == "Beings" else [ONE_A_CELL[GROUPS[group][1]]]
 			for q in w.beings_near(at, wide * 8.0 + 12.0): if q.is in of and (where.has(World.cell_of(q.x, q.y)) or Vector2(q.x, q.y).distance_to(at) < 10.0): w.unbe(q)
 		_:
-			for q in w.within(where): w.take(q)
+			for q in w.within(where): _take(q)
 			if wide < 1.5 and tool != RECT:      # a large thing: it is enough to be on it
-				for q in w.near(at, 260.0): if land.tell.over({"file": q[0], "x": q[1], "y": q[2], "turn": q[4], "size": q[5]}, at): w.take(q)
+				for q in w.near(at, 260.0): if land.tell.over({"file": q[0], "x": q[1], "y": q[2], "turn": q[4], "size": q[5]}, at): _take(q)
+func _take(q: Array) -> void:          # a thing goes; a house takes the settings of its door along
+	var dd: Dictionary = land.door_of(q[0], Vector2(q[1], q[2]), q[4], q[5])
+	var d = w.being_at(dd.cell) if not dd.is_empty() else null
+	if d != null and d.is == "door": w.unbe(d)
+	w.take(q)
 func _work() -> void:                  # one beat of a stroke
 	var t0 := Time.get_ticks_usec()
 	w.begin()
@@ -250,6 +271,7 @@ func press_set(what: String) -> void:
 	if mode != "": return
 	if beings() and tool in [RECT, FILL]: tool = PEN
 	if beings() and what == "set" and tool == PEN and w.being_at(cell) != null: return _open_being(w.being_at(cell))
+	if GROUPS[group][1] in ["Houses", "Large buildings"] and what == "set" and tool == PEN and not _door_here().is_empty(): return _open_being(_door_here(true))
 	if tool == ERASER: what = "erase"
 	if tool == RECT:
 		if corner == null:
@@ -272,7 +294,7 @@ func _finish() -> void:
 	if w.end(): Look.sound(get_tree(), "select")
 	_show_mark()
 func _picked() -> void:                # the pipette: height, ground, thing or being
-	if beings() or w.being_at(cell) != null and group > 2:
+	if beings() or w.being_at(cell) != null and w.being_at(cell).is != "door" and group > 2:
 		var q = w.being_at(cell)
 		if q == null: return tell("Nobody stands here")
 		var e: Array = g.kind_of(q)
@@ -540,6 +562,16 @@ func _show_mark() -> void:
 				var p := Vector2(c) * 16.0 + Vector2(1, 1)
 				var h := w.level(c) + 1.0
 				_quad(s, [g._at(p.x, p.y, h), g._at(p.x + 14, p.y, h), g._at(p.x + 14, p.y + 14, h), g._at(p.x, p.y + 14, h)], Color(0.95, 0.12, 0.10, 0.36))
+	if GROUPS[group][1] in ["Houses", "Large buildings"]:      # the doors (houses.json): an orange frame, that of the house in hand too
+		var doors := []
+		for q in w.near(at, 420.0):
+			var dd: Dictionary = land.door_of(q[0], Vector2(q[1], q[2]), q[4], q[5])
+			if not dd.is_empty(): doors.append(dd.cell)
+		if ghost != null and tool == PEN:
+			var dd: Dictionary = land.door_of(ghost_of, spot(), turn, large)
+			if not dd.is_empty(): doors.append(dd.cell)
+		for c in doors:
+			for d in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]: edge.call(c, d, line * 1.6, Color(1.0, 0.55, 0.15), 1.3)
 	var home := World.cell_of(w.start.x, w.start.y)
 	for d in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]: edge.call(home, d, line * 1.6, Color(0.25, 0.95, 0.40), 1.3)
 	for d in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
@@ -661,7 +693,7 @@ func _paint() -> void:
 		text(Vector2(r.position.x + 90, y - 6), q[1], 17)
 		var kk: String = q[3] if by_keys else q[2]
 		key(Vector2(r.end.x - 16 - maxf(24.0, long_(kk, 14) + 14.0), y - 12), kk)
-	text(Vector2(r.position.x + 16, r.end.y - 14), {"Chests": "A on a chest: its window (content, gold, when it is there)", "Triggers": "A on a floor switch: its window (which switch, how it works)"}.get(GROUPS[group][1], "A on a figure or enemy: its window") if beings() else HELP.get(card(), "Hold A: sown wherever the brush goes" if sown() else "Stands at the chosen height (L1 / R1)" if group > 2 and high_up(file()) else ""), 13, DIM, WIDTH - 28)
+	text(Vector2(r.position.x + 16, r.end.y - 14), {"Chests": "A on a chest: its window (content, gold, when it is there)", "Triggers": "A on a floor switch: its window (which switch, how it works)"}.get(GROUPS[group][1], "A on a figure or enemy: its window") if beings() else HELP.get(card(), "Hold A: sown wherever the brush goes" if sown() else "Stands at the chosen height (L1 / R1)" if group > 2 and high_up(file()) else ("The orange cell is its door, A on it: its window" if not land.door_of(file(), Vector2.ZERO, 0.0, 1.0).is_empty() else "This one cannot be entered yet") if GROUPS[group][1] in ["Houses", "Large buildings"] else ""), 13, DIM, WIDTH - 28)
 	# below: the buttons
 	plate(Rect2(0, size.y - ROW, size.x, ROW), BACK, Color(0, 0, 0, 0), 0)
 	var b := [["A", "Enter", "Set" if tool != RECT else "First corner" if corner == null else "Second corner"], ["X", "X", "Erase"], ["Y", "Tab", "Tool, hold: wheel"], ["B", "Z", "Undo, hold: redo"], ["Select", "C", "Cards"], ["R3", "M", "Map"], ["L3", "Esc", "Menu"]]

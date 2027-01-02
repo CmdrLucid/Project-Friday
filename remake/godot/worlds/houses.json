@@ -1,0 +1,539 @@
+{
+"about": "made by remake/tools/world_houses.py: house model -> its door (units from the foot, in the model's turn), the way out, how much higher than the foot, the rooms behind that door on the island (the first for a new house)",
+"houses": {
+"town_houses/House_Ryuma_Kado.glb": {
+"door": [
+-16,
+48
+],
+"out": [
+0,
+1
+],
+"up": 0,
+"rooms": [
+477
+]
+},
+"massan_homes/Massan_A.glb": {
+"door": [
+48,
+0
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+593
+]
+},
+"massan_homes/Massan_G.glb": {
+"door": [
+48,
+8
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+598
+]
+},
+"massan_homes/Massan_C.glb": {
+"door": [
+48,
+8
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+595
+]
+},
+"massan_homes/Massan_D.glb": {
+"door": [
+48,
+-8
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+594
+]
+},
+"massan_homes/Massan_E.glb": {
+"door": [
+48,
+8
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+599
+]
+},
+"massan_homes/Massan_F.glb": {
+"door": [
+48,
+0
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+596
+]
+},
+"massan_homes/Massan_B.glb": {
+"door": [
+16,
+64
+],
+"out": [
+0,
+1
+],
+"up": 0,
+"rooms": [
+597
+]
+},
+"big_things/Lighthouse.glb": {
+"door": [
+32,
+0
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+612
+]
+},
+"town_houses/House_Ryuma_Hill.glb": {
+"door": [
+56,
+40
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+623
+]
+},
+"town_houses/House_Ryuma_Left.glb": {
+"door": [
+48,
+16
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+615
+]
+},
+"town_things/Church.glb": {
+"door": [
+93,
+-2
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+613,
+699,
+721
+]
+},
+"town_houses/House_Ryuma_Right.glb": {
+"door": [
+16,
+48
+],
+"out": [
+0,
+1
+],
+"up": 0,
+"rooms": [
+622
+]
+},
+"town_houses/House_Mercator_3.glb": {
+"door": [
+40,
+-64
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+670
+]
+},
+"town_houses/House_Mercator_9.glb": {
+"door": [
+48,
+8
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+667
+]
+},
+"town_houses/House_Mercator_4.glb": {
+"door": [
+48,
+16
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+694
+]
+},
+"town_houses/House_Mercator_1.glb": {
+"door": [
+56,
+16
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+691
+]
+},
+"town_houses/House_Mercator_7.glb": {
+"door": [
+48,
+-24
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+687
+]
+},
+"town_houses/House_Mercator_2.glb": {
+"door": [
+56,
+-16
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+673
+]
+},
+"town_houses/House_Mercator_8.glb": {
+"door": [
+56,
+24
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+672
+]
+},
+"town_houses/House_Mercator_5.glb": {
+"door": [
+80,
+-8
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+676
+]
+},
+"town_houses/House_Mercator_6.glb": {
+"door": [
+80,
+16
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+695
+]
+},
+"mercator_east/House_East_A.glb": {
+"door": [
+64,
+32
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+680
+]
+},
+"mercator_east/House_East_B.glb": {
+"door": [
+64,
+24
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+678
+]
+},
+"mercator_east/House_East_C.glb": {
+"door": [
+64,
+16
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+683
+]
+},
+"mercator_east/House_East_D.glb": {
+"door": [
+64,
+24
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+675
+]
+},
+"mercator_east/House_East_F.glb": {
+"door": [
+32,
+48
+],
+"out": [
+0,
+1
+],
+"up": 0,
+"rooms": [
+685
+]
+},
+"mercator_east/House_East_E.glb": {
+"door": [
+64,
+8
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+701
+]
+},
+"mercator_east/House_East_G.glb": {
+"door": [
+64,
+24
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+681
+]
+},
+"town_houses/House_Verla_C.glb": {
+"door": [
+64,
+16
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+713
+]
+},
+"town_houses/House_Verla_E.glb": {
+"door": [
+64,
+16
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+719
+]
+},
+"town_houses/House_Verla_B.glb": {
+"door": [
+-8,
+64
+],
+"out": [
+0,
+1
+],
+"up": 0,
+"rooms": [
+722
+]
+},
+"town_houses/House_Verla_D.glb": {
+"door": [
+0,
+48
+],
+"out": [
+0,
+1
+],
+"up": 0,
+"rooms": [
+724
+]
+},
+"destel_things/House_Destel_A.glb": {
+"door": [
+48,
+-40
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+732
+]
+},
+"destel_things/House_Destel_B.glb": {
+"door": [
+48,
+0
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+735
+]
+},
+"destel_things/Inn_Destel.glb": {
+"door": [
+0,
+8
+],
+"out": [
+0,
+1
+],
+"up": 0,
+"rooms": [
+729
+]
+},
+"destel_things/House_Destel_C.glb": {
+"door": [
+48,
+0
+],
+"out": [
+1,
+0
+],
+"up": 0,
+"rooms": [
+728
+]
+},
+"destel_things/House_Destel_E.glb": {
+"door": [
+0,
+80
+],
+"out": [
+0,
+1
+],
+"up": 0,
+"rooms": [
+736
+]
+}
+}
+}

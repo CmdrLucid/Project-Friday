@@ -121,10 +121,10 @@ func _nigel() -> void:                # the real figure, walking on the spot
 func _clothes() -> void:              # he wears what the chosen slot has
 	if figure == null: return
 	var s := saves[sel]
-	var now := [str(s.get("armour", "")), str(s.get("boots", "")), str(s.get("sword", ""))]
+	var now := [str(s.get("armour", "")), str(s.get("boots", "")), str(s.get("sword", "")), preload("res://staff.gd").found(s)]
 	if str(now) == wears: return
 	wears = str(now)
-	Wardrobe.dress(figure, now[0], now[1], now[2])
+	Wardrobe.dress(figure, now[0], now[1], now[2], now[3])
 	Wardrobe.tint(trail, now[2])
 
 func _stroke(then: String) -> void:

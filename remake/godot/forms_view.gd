@@ -1,6 +1,6 @@
 extends Node3D
 # Test aid for Nigel's transformations (forms_fx.gd): one figure, its clips one after the other with fire, wind and lightning; made for --write-movie.
-# FORM_NIGEL=1: first Nigel with the staff (staff.gd): stands, walks, lifts it, changes; at the end back again.
+# FORM_NIGEL=1: first Nigel with the rolled up staff on his belt (staff.gd): stands, walks, runs, takes it, it grows, he lifts it, changes; at the end back again, and it rolls itself up.
 # FORM = bird | dragon | beast, FORM_CLIPS = Appear,Stand:40,Ability,..  (name or name:pictures), FORM_VIEW = yaw,pitch,distance,height,share of his way the lens goes along
 const LOOPS := ["Stand", "Walk", "Run", "Fly", "Glide"]
 const SPEED := {"bird": {"Walk": 0.35, "Run": 1.44, "Fly": 1.1, "Glide": 1.1}, "dragon": {"Walk": 0.38, "Run": 1.56}, "beast": {"Walk": 0.42, "Run": 2.84}}      # printed by nigel_forms_moves.py
@@ -20,7 +20,7 @@ var hero: Node3D
 var hero_ap: AnimationPlayer
 var staff
 var part := 0                           # 0 Nigel, 1 the form, 2 back again
-var steps: Array = []                   # of Nigel: [clip, pictures]
+var steps: Array = []                   # of Nigel: [clip, last picture, first picture]
 var n_at := 0
 var n_f := 0.0
 var slow: Array = []                     # [ms, clip, picture]
@@ -132,9 +132,9 @@ func _hero() -> void:
 	hero.add_child(staff)
 	if not staff.give(hero): push_error("no staff")
 	figure.visible = false
-	steps = [["StaffStand", 50], ["StaffWalk", 96], ["StaffRun", 80], ["StaffStand", 40], ["StaffRaise", 116]]
-	if OS.get_environment("FORM_HOLD") != "": steps = [[OS.get_environment("FORM_HOLD").get_slice(":", 0), 24]]      # one clip, standing at one picture
-	elif OS.get_environment("FORM_SHORT") == "1": steps = [["StaffStand", 30], ["StaffRaise", 116]]
+	steps = [["Stand", 50, 0], ["Walk", 96, 0], ["Run", 80, 0], ["Stand", 30, 0], ["StaffGrow", 72, 0], ["StaffRaise", 116, 41]]
+	if OS.get_environment("FORM_HOLD") != "": steps = [[OS.get_environment("FORM_HOLD").get_slice(":", 0), 24, 0]]      # one clip, standing at one picture
+	elif OS.get_environment("FORM_SHORT") == "1": steps = [["Stand", 30, 0], ["StaffGrow", 72, 0], ["StaffRaise", 116, 41]]
 
 func _sheen(k: float) -> void:
 	for m: MeshInstance3D in hero.find_children("*", "MeshInstance3D", true, false):
@@ -153,9 +153,15 @@ func _nigel() -> void:
 		var long := hero_ap.get_animation(clip).length
 		if OS.get_environment("FORM_HOLD") != "": n_f = clampf(n_f, 0, 23)
 		if OS.get_environment("FORM_HOLD") != "": _pose(clip, float(OS.get_environment("FORM_HOLD").get_slice(":", 1)) / 60.0)
-		else: _pose(clip, minf(n_f / 60.0, long) if clip == "StaffRaise" else fmod(n_f / 60.0, long))
-		hero.position.z += {"StaffWalk": 0.55, "StaffRun": 1.35}.get(clip, 0.0)
+		else: _pose(clip, minf(n_f / 60.0, long) if clip in ["StaffRaise", "StaffGrow"] else fmod(n_f / 60.0, long))
+		hero.position.z += {"StaffWalk": 0.55, "StaffRun": 1.35, "Walk": 0.55, "Run": 1.35}.get(clip, 0.0)
 		staff.shine(0.0, 0.0, c)
+		if clip == "StaffGrow":
+			if n_f == 21: fx.sound("staff_lift")
+			staff.shine(smoothstep(26, 56, n_f), 0.75 * smoothstep(24, 34, n_f) * (1.0 - smoothstep(54, 70, n_f)), c)      # the light runs ahead of the wood
+			if n_f == 57:
+				fx.sound("staff_thud")
+				fx._dust(Vector3(staff.foot_at().x, 0, staff.foot_at().z), 9, 0.5, Color(0.80, 0.78, 0.74), 2, 7, 0.30)
 		if clip == "StaffRaise":
 			if n_f == 8: fx.sound("staff_lift")
 			if n_f == 40:
@@ -173,7 +179,7 @@ func _nigel() -> void:
 		n_f += 1.0
 		if n_f >= steps[n_at][1]:
 			n_at += 1
-			n_f = 0.0
+			n_f = float(steps[n_at][2]) if n_at < steps.size() else 0.0
 			if n_at >= steps.size():
 				part = 1
 				hero.visible = false
@@ -197,12 +203,15 @@ func _nigel() -> void:
 				hero.scale = Vector3.ONE
 				fx._dust(hero.position, 12, 0.9, Color(0.80, 0.78, 0.74), 4, 13, 0.30)
 				for i in 30: fx.puff(2, hero.position + Vector3.UP * 14 + fx._ball() * 5.0, fx._ball().normalized() * randf_range(0.5, 1.4), randf_range(20, 44), 1.8, 0.4, c, 1.0, -0.004, 0.04)
-			_pose("StaffStand", fmod((n_f - 30.0) / 60.0, 1.0))
+			if n_f < 96.0: _pose("StaffRaise", 40.0 / 60.0)      # it stands beside him, then it rolls itself up again and hangs on his belt
+			elif n_f < 150.0: _pose("StaffAway", (n_f - 96.0) / 60.0)
+			else: _pose("Stand", fmod((n_f - 150.0) / 60.0, 1.0))
+			if n_f == 104: fx.sound("staff_lift")
 			staff.shine(1.0, 1.0 - smoothstep(36, 80, n_f), c)
 			_sheen(1.0 - smoothstep(32, 52, n_f))
 		n_f += 1.0
 		_look(figure.position.z, 1.0)
-		if n_f > 150: get_tree().quit()
+		if n_f > 215: get_tree().quit()
 
 func _look(z: float, near: float) -> void:
 	if OS.get_environment("FORM_HAND") != "":      # close to his right hand, the lens goes round it: once in FORM_HAND pictures

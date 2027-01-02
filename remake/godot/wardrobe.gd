@@ -12,7 +12,7 @@ static func _glb(rel: String) -> Node3D:
 		if doc.append_from_file(f, st, 8) == OK: return doc.generate_scene(st, 60.0, false, false) as Node3D
 	return null
 
-static func dress(n: Node3D, armour: String, boots: String, sword: String) -> void:
+static func dress(n: Node3D, armour: String, boots: String, sword: String, staff := false) -> void:
 	var place: Dictionary = load("res://place.gd").get_script_constant_map()
 	var skels := n.find_children("*", "Skeleton3D", true, false)
 	if skels.is_empty(): return
@@ -22,6 +22,7 @@ static func dress(n: Node3D, armour: String, boots: String, sword: String) -> vo
 	var plate: Node3D = _glb(place.ARMOURS[armour].file) if place.ARMOURS.has(armour) else null
 	for m in n.find_children("*", "MeshInstance3D", true, false):
 		if String(m.name).contains("Leather cuirass"): m.visible = plate == null
+	straps(n, plate != null)
 	if plate:
 		var on := BoneAttachment3D.new()
 		on.set_meta("harness", true)
@@ -30,6 +31,12 @@ static func dress(n: Node3D, armour: String, boots: String, sword: String) -> vo
 		on.add_child(plate)
 		plate.transform = sk.get_bone_global_rest(sk.find_bone("Body")).affine_inverse() * Transform3D(Basis.from_scale(Vector3.ONE / place.ARMOUR_SHOP), place.ARMOUR_BASE)
 	_blade(n, sword)
+	load("res://staff.gd").wear(n, staff)
+
+static func straps(n: Node3D, plate: bool) -> void:      # the shoulder straps of his pack lie on the shirt or on the plate (recipes/pack_straps.py)
+	for m: MeshInstance3D in n.find_children("*Shoulder straps*", "MeshInstance3D", true, false):
+		var i := m.find_blend_shape_by_name("Over plate")
+		if i >= 0: m.set_blend_shape_value(i, 1.0 if plate else 0.0)
 
 static func kind(sword: String) -> String:      # fire, bolt, ice; "" = plain steel
 	return load("res://training.gd").get_script_constant_map().KINDS_OF_SWORD.get(sword, [""])[0]

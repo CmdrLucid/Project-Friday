@@ -24,6 +24,7 @@ var flags := PackedByteArray()
 var things := {}                       # block -> [[file, x, y, over the ground, turn, size], ..]; a seventh value = 1: over the sea instead (bridges)
 var beings := {}                       # block -> [{"is": "person" | "foe", "file", "x", "y", "turn", "name"; person: "mode" (stand, stroll, roam), "range" (cells), "says": [pages]; foe: "type"}, ..]  (looks and values: things.json Figures / Enemies)
 #                                        chests (2027-01-02): {"is": "chest", "file", "x", "y", "turn", "name", "id" (its 'opened' mark, never given twice), "item" (menu.gd THINGS / RINGS key, "life_stock", "gold", "" = empty), "gold", "switch" (-1 = always there), "show_when" ("on" / "off")}
+#                                        doors of houses (made when the window of a door is opened the first time): {"is": "door", "file" (the house), "x", "y" (its cell), "room" (the one behind it), "switch", "show_when" (open while on / off)}
 #                                        floor switches: {"is": "plate", "file", "x", "y", "name", "switch" (the one it turns), "kind" ("stays" on, "while" pressed, "toggle")}
 var switches: Array = []               # the names of the switches of this world (as in the classic room editor, 'like the RPG Maker'); the number of one = its place here
 var next_id := 1                       # of the next chest
@@ -88,7 +89,7 @@ static func read(path: String):        # null = not a world
 		w._put(str(q[0]), float(q[1]), float(q[2]), float(q[3]), float(q[4]), float(q[5]), q.size() > 6)
 	for q in d.get("beings", []):
 		if not q is Dictionary or not q.has("file") or not q.has("x") or not q.has("y"): continue
-		for k in ["type", "id", "switch", "gold"]: if q.has(k): q[k] = int(q[k])      # JSON knows no whole numbers
+		for k in ["type", "id", "switch", "gold", "room"]: if q.has(k): q[k] = int(q[k])      # JSON knows no whole numbers
 		w._be(q)
 	var at: Array = d.get("start", [w.size.x * 8.0, w.size.y * 8.0])
 	w.start = Vector2(at[0], at[1])

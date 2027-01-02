@@ -28,6 +28,7 @@ static func wanted() -> bool:
 
 func _came(n: Node) -> void:
 	# the slimes are the only living ones without bones
+	if n.has_meta("rides"): return        # hangs on a figure that is stretched itself (staff.gd)
 	if (n is Skeleton3D or n is MeshInstance3D and String(n.name).begins_with("Slime")) and n.get_viewport() == get_tree().root:
 		# its own measures are written on it: a figure that comes into the tree again, or a copy of one, may be stretched already and was stretched once more (user 2027-01-01: villagers pulled long)
 		if not n.has_meta("own_size"): n.set_meta("own_size", [n.scale, n.position])

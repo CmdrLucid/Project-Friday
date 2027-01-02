@@ -903,6 +903,7 @@ func _pack() -> Dictionary:
 		j.out = int(spec.town)
 	if to_room == 0 and to_dun < 0 and spec.get("out", {}).has("at"): j.at = spec.out.at      # he comes up beside the well (663)
 	j.hearts = journey.get("hearts", 4.0)
+	if journey.has("world_door"): j.world_door = journey.world_door      # he came from an own world (worlds/world_play.gd)
 	return j
 
 # ---- the swords that take a charge, in houses and in the castle too (user 2026-12-27: there he wore the plain sword and the gauge stood still): as training.gd _fire_works, without enemies ----
@@ -981,7 +982,7 @@ func _physics_process(dt: float) -> void:
 					to_dun = fought
 					_leave(Areas.scene(fought), Vector2(w.dir[0], w.dir[1]))
 					continue
-				_leave("res://room.tscn" if to_room != 0 else w.scene, Vector2(w.dir[0], w.dir[1]))
+				_leave("res://room.tscn" if to_room != 0 else "res://worlds/world_play.tscn" if journey.has("world_door") else w.scene, Vector2(w.dir[0], w.dir[1]))      # a house of an own world: back into it (2027-01-02)
 	if not inside:
 		armed = true
 

@@ -381,6 +381,7 @@ func _hud_values() -> Array:            # life in hearts, max hearts, golds; tra
 # share = ArmourDefence $00770E of the original: enemy damage x 0.9 / 0.8 / 0.7 / 0.5 (training.gd _hurt).
 const ARMOURS := {"steel_breast": {"share": 0.9, "file": "steel_breast/Steel_Breast.glb"}, "chrome_breast": {"share": 0.8, "file": "nigel_armours/Chrome_Breast.glb"},
 	"shell_breast": {"share": 0.7, "file": "nigel_armours/Shell_Breast.glb"}, "hyper_breast": {"share": 0.5, "file": "nigel_armours/Hyper_Breast.glb"}}
+const Staff := preload("res://staff.gd")
 const ARMOUR_SHOP := 2.7
 const ARMOUR_BASE := Vector3(0, 14.55, 0.35)
 var worn := ""
@@ -403,6 +404,7 @@ func _wear(what: String) -> void:
 			leather = m
 	if leather:
 		leather.visible = true
+	load("res://wardrobe.gd").straps(hero, ARMOURS.has(what))
 	if not ARMOURS.has(what):
 		return
 	var bones: Skeleton3D = skel
@@ -435,11 +437,20 @@ func _shoes() -> void:
 	var n: int = preload("res://shoes.gd").dress(hero, want != "", want)
 	if testing: print("boots: %s, %d parts" % [want, n])
 
+var staff_on: Node3D                   # the figure that has the magic staff on his belt
+func _staff() -> void:                 # the wooden magic staff, a small snail on his belt once he has found it (staff.gd)
+	if hero == null: return
+	var has: bool = Staff.found(journey)
+	if has == (staff_on == hero): return
+	staff_on = hero if has else null
+	Staff.wear(hero, has)
+
 func _physics_process(dt: float) -> void:
 	super(dt)
 	_been_here()
 	_ill_works()
 	_shoes()
+	_staff()
 	if worn != journey.get("armour", ""):
 		var own: Array = journey.get("own", [])      # every armour he ever wore stays his (menu.gd)
 		for a in [worn, journey.get("armour", "")]:

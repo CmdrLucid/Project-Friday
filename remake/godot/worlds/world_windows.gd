@@ -63,15 +63,16 @@ static func content_name(k: String) -> String:
 func _sw_choices() -> Array:           # [switch, show_when] in the order of the chooser; [-2, ""] = New switch
 	var l := [[-1, ""]]
 	for n in e.w.switches.size():
-		if _is() == "chest": l.append_array([[n, "on"], [n, "off"]])
+		if _on_off(): l.append_array([[n, "on"], [n, "off"]])
 		else: l.append([n, ""])
 	return l + [[-2, ""]]
-func _sw_now() -> Array: return [int(being.get("switch", -1)), str(being.get("show_when", "on")) if _is() == "chest" and int(being.get("switch", -1)) >= 0 else ""]
+func _on_off() -> bool: return _is() in ["chest", "door"]      # waits for a switch on or off (a floor switch only names one)
+func _sw_now() -> Array: return [int(being.get("switch", -1)), str(being.get("show_when", "on")) if _on_off() and int(being.get("switch", -1)) >= 0 else ""]
 func _sw_text() -> String:
 	var n := int(being.get("switch", -1))
 	if typing and line == -2: return _shown(e.w.switch_name(n), -2)
-	if n < 0: return "(always)" if _is() == "chest" else "(no switch)"
-	return e.w.switch_name(n) + (" is off" if str(being.get("show_when", "on")) == "off" else " is on" if _is() == "chest" else "")
+	if n < 0: return "(always)" if _on_off() else "(no switch)"
+	return e.w.switch_name(n) + (" is off" if str(being.get("show_when", "on")) == "off" else " is on" if _on_off() else "")
 func _gold_step(d: int) -> void:       # re_goldstep: 10s below 100, 50s below 1000, then 500s and 1000s
 	var g := int(being.get("gold", 0))
 	var st := 10 if g < 100 else 50 if g < 1000 else 500 if g < 10000 else 1000
@@ -84,6 +85,10 @@ func _shown(v: String, i: int) -> String:      # a line of the window: the end w
 func _being_rows() -> Array:           # [label, value or null, help, kind]; kind: name, facing, move, range, page, new, delete, done
 	var out := [["Name", _shown(str(being.get("name", "")), -1) if typing and line == -1 or str(being.get("name", "")) != "" else "-", "Used to find it again", "name"],
 		["Facing", FACING[maxi(0, TURN.find(snappedf(float(being.get("turn", 0.0)), 90.0)))], "", "facing"]]
+	if _is() == "door":                    # the door of a house: which room is behind it, when it opens
+		var rooms: Array = _rooms()
+		return [["Inside", _room_name(int(being.get("room", 0))), "The room of the game behind this door." + (" < > chooses." if rooms.size() > 1 else ""), "room"],
+			["Opens while", _sw_text(), "Always, or only while a switch is on / off. A: its name", "switch"], ["Done", null, "", "done"]]
 	if _is() == "plate":
 		out = [out[0], ["Kind", KINDS.get(str(being.get("kind", "stays")), "Stays on"), {"stays": "Once somebody stands on it, its switch stays on.", "while": "Its switch is on only as long as somebody stands on it.", "toggle": "Each step onto it turns its switch on or off."}.get(str(being.get("kind", "stays")), ""), "kind"],
 			["Switch", _sw_text(), "Chests can wait for this switch. A: its name", "switch"]]
@@ -102,7 +107,12 @@ func _being_rows() -> Array:           # [label, value or null, help, kind]; kin
 	out.append(["Done", null, "", "done"])
 	return out
 func title() -> String: return {"menu": "World editor", "settings": "World settings", "new": "New world", "worlds": "Worlds", "sure": ask.get("text", ""), "being": _being_name()}.get(what, "")
+func _rooms() -> Array: return Array(e.land.houses().get(str(being.get("file", "")), {}).get("rooms", [])).map(func(v): return int(v))      # JSON: 613.0, find() would not see 613
+static func _room_name(n: int) -> String:
+	var d = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/room%d.json" % n))
+	return str(d.get("title", "Room %d" % n)) if d is Dictionary else "Room %d" % n
 func _being_name() -> String:
+	if _is() == "door": return "Door"
 	if _is() == "chest": return "Chest"
 	if _is() == "plate": return "Floor switch (%s)" % ("square" if str(being.file).contains("Square") else "round")
 	var k: Array = e.g.kind_of(being) if not being.is_empty() else []
@@ -261,7 +271,7 @@ func _press_being(k: String) -> void:
 				"name": _write(-1)
 				"page": _write(int(_being_rows()[row][0]) - 1)
 				"new": _write(_pages().size())
-				"facing", "move", "range", "kind", "content": move(Vector2(1, 0))
+				"facing", "move", "range", "kind", "content", "room": move(Vector2(1, 0))
 				"gold": if being.get("item", "") == "gold": move(Vector2(1, 0))
 				"switch":
 					if int(being.get("switch", -1)) < 0: return move(Vector2(1, 0))
@@ -275,8 +285,9 @@ func _press_being(k: String) -> void:
 					_being_done()
 				"done": _being_done()
 func move(d: Vector2) -> void:
-	if what == "being" and d.x != 0 and not typing and _kind() in ["kind", "content", "gold", "switch"]:
+	if what == "being" and d.x != 0 and not typing and _kind() in ["kind", "content", "gold", "switch", "room"]:
 		var k := _kind()
+		if k == "room" and _rooms().size() < 2: return
 		if k == "gold" and being.get("item", "") != "gold": return
 		_change()
 		match k:
@@ -288,17 +299,20 @@ func move(d: Vector2) -> void:
 				being.item = l[posmod(l.find(str(being.get("item", ""))) + int(d.x), l.size())]
 				being.gold = 100 if being.item == "gold" and int(being.get("gold", 0)) <= 0 else int(being.get("gold", 0)) if being.item == "gold" else 0
 			"gold": _gold_step(int(d.x))
+			"room":
+				var l := _rooms()
+				being.room = l[posmod(l.find(int(being.get("room", 0))) + int(d.x), l.size())]
 			"switch":
 				var l := _sw_choices()
 				var i := posmod(maxi(0, l.find(_sw_now())) + int(d.x), l.size())
 				if int(d.x) < 0 and i == l.size() - 1: i = l.size() - 2      # going back never makes a new switch
 				if l[i][0] == -2:
 					being.switch = e.w.new_switch()
-					if _is() == "chest": being.show_when = "on"
+					if _on_off(): being.show_when = "on"
 					e.tell("New switch made. A writes its name")
 				else:
 					being.switch = l[i][0]
-					if _is() == "chest": being.show_when = l[i][1] if l[i][1] != "" else "on"
+					if _on_off(): being.show_when = l[i][1] if l[i][1] != "" else "on"
 		_changed()
 		Look.sound(e.get_tree(), "move")
 		return
@@ -438,7 +452,7 @@ func paint() -> void:
 		e.text(Vector2(r.position.x + 26, y + 29), l[i][0], 18, e.TXT, wd * 0.55)
 		if l[i][1] == null: continue
 		var v: String = l[i][1]
-		var change: bool = what == "new" or what == "settings" and i == 1 or what == "being" and l[i].size() > 3 and l[i][3] in ["facing", "move", "range", "kind", "content", "gold", "switch"] and l[i][1] != "-" and not (l[i][3] == "move" and _foe())
+		var change: bool = what == "new" or what == "settings" and i == 1 or what == "being" and l[i].size() > 3 and (l[i][3] in ["facing", "move", "range", "kind", "content", "gold", "switch"] and l[i][1] != "-" or l[i][3] == "room" and _rooms().size() > 1) and not (l[i][3] == "move" and _foe())
 		e.text(Vector2(r.end.x - 48 - e.long_(v, 18), y + 29), v, 18, e.GOLD if i == row else e.DIM)
 		if change:
 			e.text(Vector2(r.end.x - 68 - e.long_(v, 18), y + 29), "<", 18, e.DIM)
