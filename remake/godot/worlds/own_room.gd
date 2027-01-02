@@ -75,12 +75,28 @@ func _setup_chests(base: String, missing: Array) -> void:
 		sfx["found"] = pl
 func _ready() -> void:
 	super()
+	cast_.ladders_again()
 	if own.get("edit", false): open_editor.call_deferred()
 
 # ---- building what is ours ------------------------------------------------------------------------------------------------------------------------------------------------
 func crowd(_at: Vector2, anew := false) -> void: if anew: rebuild()      # as world_play.gd: the windows of the editor call it after a change
 static func kind_of(q: Dictionary) -> Array: return Crowd.kind_of(q)
 func _stand_at(x: float, y: float) -> float: return _floor(x, y)
+func _walk(c: Vector2i) -> Array: return cells.get(c, [1000.0, true])
+func _made(l: Dictionary) -> Array: return Crowd.Ladders.MADE if l.get("own", false) else super(l)
+func _model(base: String, entry: Dictionary) -> Node3D: return Crowd.Ladders.picture(entry.file) if Crowd.Ladders.KINDS.has(str(entry.file)) else super(base, entry)
+func _ware(q: Dictionary):                   # a crate or a vase, for the hands of shop.gd
+	var n := _model(assets_base, {"file": q.file})
+	if n == null: return null
+	world.add_child(n)
+	var at := Vector3(q.x, q.y, _floor(q.x, q.y))
+	var a := deg_to_rad(float(q.get("turn", 0.0)))
+	var w := {"item": "vase", "node": n, "size": 1.0, "pot": true, "file": str(q.file), "home": at, "at": at, "home_turn": a, "turn": a, "act": "lies", "f": 0.0}
+	wares.append(w)
+	_place_ware(w)
+	return w
+func _on_top(d: Dictionary) -> bool:         # a floor switch: also a crate that stands on it
+	return super(d) or wares.any(func(w): return w.act == "lies" and absf(w.at.x - d.pos.x) < 14.0 and absf(w.at.y - d.pos.y) < 14.0 and w.at.z < d.pos.z + d.tall + 1.2 and w.at.z > d.pos.z - 1.0)
 func rebuild() -> void:
 	var base: String = preload("res://where.gd").assets()
 	for n in piece_nodes: if is_instance_valid(n): n.free()
@@ -90,21 +106,25 @@ func rebuild() -> void:
 		var d = m[1]
 		if d is Dictionary:
 			npcs.erase(d)
+			for i in range(wares.size() - 1, -1, -1): if is_same(wares[i], d): wares.remove_at(i)
 			if is_instance_valid(d.node): d.node.free()
 		elif is_instance_valid(d):
 			chests.erase(d)
 			d.free()
 	made.clear()
+	carried = {}
+	load_act = ""
 	taking = null
 	opened_now = null
 	var missing := []
 	for e in room.pieces: piece_nodes.append(_own_piece(base, e, missing) if not is_same(e, hidden_piece) else null)
 	_recell()
 	cast_.clear()
-	cast_.set_up(room.beings.filter(func(q): return q.is == "plate"), [])
+	cast_.set_up(room.beings.filter(func(q): return q.is in ["plate", "ladder"]), [])
 	for q in room.beings:
 		if q.is == "person": made.append([q, _person(base, q)])
 		elif q.is == "chest": made.append([q, _chest(base, q)])
+		elif q.is == "crate": made.append([q, _ware(q)])
 	made = made.filter(func(m): return m[1] != null)
 	_see_chests()
 	_fit_doors()
@@ -127,9 +147,10 @@ func _own_piece(base: String, e: Dictionary, missing: Array) -> Node3D:      # a
 					mat.emission_energy_multiplier = 3.2
 					m.set_surface_override_material(i, mat)
 	return n
+var floors := {}                             # cell -> its floor, without the furniture of the room of the game: its walk map has the top of a table as the height there, a figure set where the table had been hung in the air (2027-01-02)
 func _floor(x: float, y: float) -> float:
 	var c := Vector2i(floori(x / 16.0), floori(y / 16.0))
-	return float(base_cells[c][0]) if base_cells.has(c) else 0.0
+	return floors[c] if floors.has(c) else float(base_cells[c][0]) if base_cells.has(c) else 0.0
 func _person(base: String, q: Dictionary):      # as room.gd _setup_npcs, the values of the figure from things.json
 	var e := kind_of(q)
 	if e.is_empty(): return null
@@ -193,6 +214,7 @@ func _recell() -> void:
 	var free := Rect2(inner[0], inner[1], inner[2] - inner[0], inner[3] - inner[1])
 	var under := {}                        # cells where furniture of the room still stands: a jar taken from the table leaves the table
 	var bare := {}                         # cell -> the height of its floor
+	floors.clear()
 	for i in from_game.size():
 		var o: Dictionary = from_game[i]
 		if o.has("wall"): continue             # on a wall, not on the floor
@@ -200,7 +222,13 @@ func _recell() -> void:
 			if _box(str(o.file)).end.y * float(o.get("size", 1.0)) > 6.0: for c in _foot_cells(o): under[c] = true      # a carpet keeps nothing shut
 			continue
 		for c in _foot_cells(o): if base_cells.has(c): bare[c] = minf(float(o.get("z", 0.0)), bare.get(c, INF))
-	for c in bare: if not under.has(c): cells[c] = [bare[c], false]
+	for c in bare: if not under.has(c):
+		cells[c] = [bare[c], false]
+		floors[c] = bare[c]
+	for i in keep:                         # what still stands there: the floor is where it stands
+		var o: Dictionary = from_game[i]
+		if o.has("wall"): continue
+		for c in _foot_cells(o): if base_cells.has(c) and base_cells[c][1]: floors[c] = minf(float(o.get("z", 0.0)), floors.get(c, INF))
 	for e in room.pieces:
 		if e.has("orig") and keep.has(int(e.orig)) or e.has("wall"): continue
 		var b := _box(str(e.file))
@@ -276,6 +304,7 @@ func _physics_process(dt: float) -> void:
 	if editor != null or talk_mode != "" or leaving != "" or cast_.plates.is_empty(): return
 	if cast_.update():
 		_see_chests(true)
+		cast_.update_ladders()
 		_fit_doors()
 func _chest_key(i: int) -> String:           # the 'opened' mark: world, room, chest
 	var id: int = chests[i].get_meta("id", i) if i >= 0 and i < chests.size() else i

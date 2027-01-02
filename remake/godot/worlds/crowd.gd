@@ -29,14 +29,16 @@ static func kind_of(q: Dictionary) -> Array:
 		for e in l.Enemies: kinds_["foe %s %d" % [e[1], e[2]]] = e
 		for e in l.Chests: kinds_["chest " + e[1]] = e
 		for e in l.Triggers: kinds_["plate " + e[1]] = e
-	if q.is in ["chest", "plate"]: return kinds_.get("%s %s" % [q.is, q.file], [])
+		for e in l["Crates & jars"]: kinds_["crate " + e[1]] = e
+		for e in l.Ladders: kinds_["ladder " + e[1]] = e
+	if q.is in ["chest", "plate", "crate", "ladder"]: return kinds_.get("%s %s" % [q.is, q.file], [])
 	return kinds_.get("foe %s %d" % [q.file, int(q.get("type", 0))] if q.is == "foe" else "person " + str(q.get("file", "")), [])
 
 func set_up(l: Array, keep_: Array) -> void:      # l = who is to be there, keep_ = who may stay
 	var keep := {}
 	for q in keep_: keep[str(q)] = q
 	for k in live.keys():
-		if keep.has(k): continue
+		if keep.has(k) or live[k][1].get("act", "") == "held": continue      # what he carries goes along
 		gone(live[k][1])
 		live.erase(k)
 	for q in l:
@@ -56,6 +58,8 @@ func rise(q: Dictionary) -> Dictionary:
 	var face := deg_to_rad(float(q.get("turn", 0.0)))
 	var d := {}
 	if q.is in ["chest", "plate"]: return thing_of(q, Vector3(x, y, h), face)
+	if q.is == "crate": return crate_of(q, int(e[2]), Vector3(x, y, h), face)
+	if q.is == "ladder": return ladder_of(q)
 	if q.is == "foe":
 		var f: String = e[1]
 		var before: int = g.foes.size()
@@ -90,15 +94,83 @@ func rise(q: Dictionary) -> Dictionary:
 				ap.seek(0.0, true)
 				break
 	return d
-func settle() -> void:                 # the editor changed the land: who stands there goes up or down with it (2027-01-02: a figure stuck in the hill that was raised under it until the next test)
+# ---- crates and vases: things that are lifted (type 22, 17 = bursts), by hands.gd; in a house shop.gd has hands of its own (own_room.gd) ---------------------------------------------------
+func crate_of(q: Dictionary, type: int, p: Vector3, face: float) -> Dictionary:
+	var n: Node3D = g._model(g.assets_base, {"file": q.file})
+	if n == null: return {}
+	nr += 1
+	var holder := Node3D.new()
+	g.world.add_child(holder)
+	holder.add_child(n)
+	var d := {"kind": "thing", "i": nr, "type": type, "pos": p, "prev": p, "home": p, "half": 8.0, "tall": 16.0, "height": 16.0, "dir": 0, "face": face, "speed": 1.0, "prog": [["Pause", 0]], "pc": 0, "left": -1.0, "on": true, "show": 1.0, "gone": false, "foe": false,
+		"stats": [0, 1, 0], "grav": true, "fall": 0, "act": "", "lift": true, "door": false, "lock": "", "pressed": false, "flash": 0, "talk": -1, "talking": false, "mode": "thing", "q": q, "node": holder}
+	g.things.append(d)
+	holder.position = g._at(p.x, p.y, p.z)
+	holder.rotation.y = face
+	return d
+func draw_crates() -> void:            # outdoors nobody draws things that move by themselves (dungeon.gd _draw_things does)
+	var part := Engine.get_physics_interpolation_fraction()
 	for v in live.values():
 		var d: Dictionary = v[1]
+		if v[0].is != "crate" or d.act == "held" or d.gone or not is_instance_valid(d.node): continue
+		var p: Vector3 = d.prev.lerp(d.pos, part)
+		d.node.position = g._at(p.x, p.y, p.z)
+		d.node.rotation.y = d.face
+func sounds(names: Array) -> void:
+	for n in names:
+		var f: String = g.assets_base.path_join("sounds/%s.wav" % n)
+		if g.sfx.has(n) or not FileAccess.file_exists(f): continue
+		var pl := AudioStreamPlayer.new()
+		pl.stream = g._wav(f)
+		pl.volume_db = 3.0
+		g.add_child(pl)
+		g.sfx[n] = pl
+# ---- ladders (ladders.gd) ---------------------------------------------------------------------------------------------------------------------------------------------------------
+const Ladders := preload("res://worlds/ladders.gd")
+func ladder_of(q: Dictionary) -> Dictionary:
+	var h := Ladders.at_wall(g._walk, World.cell_of(float(q.x), float(q.y)), float(q.get("turn", 0.0)))
+	if h.is_empty(): return {}
+	var n := Ladders.build(str(q.file), h[1] - h[0])
+	g.world.add_child(n)
+	n.position = g._at(float(q.x), float(q.y), h[0])
+	n.rotation_degrees.y = float(q.get("turn", 0.0))
+	var d := {"node": n, "ladder": Ladders.rail(q, h), "kind": "ladder", "on": false}
+	_show_ladder(q, d)
+	return d
+func _show_ladder(q: Dictionary, d: Dictionary) -> bool:      # it may wait for a switch, or until all enemies are beaten
+	var want := there(q)
+	d.node.visible = want
+	if d.on == want or not want and is_same(g.rail, d.ladder): return false      # not from under his hands
+	d.on = want
+	if want: g.ladders.append(d.ladder)
+	else: g.ladders.erase(d.ladder)
+	return true
+func update_ladders() -> void:
+	for v in live.values(): if v[0].is == "ladder" and _show_ladder(v[0], v[1]) and v[1].on: g._play("secret")
+func ladders_again() -> void:          # room.gd empties the list while it starts
+	for v in live.values(): if v[0].is == "ladder" and v[1].on and not v[1].ladder in g.ladders: g.ladders.append(v[1].ladder)
+func settle() -> void:                 # the editor changed the land: who stands there goes up or down with it (2027-01-02: a figure stuck in the hill that was raised under it until the next test)
+	for v in live.values():
+		if v[0].is != "ladder": continue
+		gone(v[1])
+		v[1] = ladder_of(v[0])             # as high as its wall is now
+	for k in live.keys(): if live[k][1].is_empty(): live.erase(k)
+	for v in live.values():
+		var d: Dictionary = v[1]
+		if v[0].is == "ladder": continue
 		var h: float = g._stand_at(float(v[0].x), float(v[0].y))
 		if absf(h - d.pos.z) < 0.05: continue
 		for k in ["pos", "prev", "home"]: if d.get(k) is Vector3: d[k].z = h
 		if d.has("floor"): d.floor = h
 		d.node.position = g._at(d.pos.x, d.pos.y, h)
 func gone(d: Dictionary) -> void:
+	if d.has("ladder"):
+		g.ladders.erase(d.ladder)
+		if is_instance_valid(d.node): d.node.queue_free()
+		return
+	if "carry" in g and is_same(g.carry, d):
+		g.carry = {}
+		g.carry_act = ""
 	g.things.erase(d)
 	plates.erase(d)
 	if "foes" in g:
@@ -208,7 +280,10 @@ func update_chests() -> void:          # they come and go with their switch (han
 		c.at.on = want
 		c.box.visible = want
 		if want: g._play("secret")
-func all_seen() -> void:               # in the editor every chest is seen, whatever its switch
+func all_seen() -> void:
+	for v in live.values(): if v[0].is == "ladder": _show_ladder(v[0], v[1])
+	_all_chests()
+func _all_chests() -> void:               # in the editor every chest is seen, whatever its switch
 	for c in g.chests:
 		if not c.has("q"): continue
 		c.at.on = true

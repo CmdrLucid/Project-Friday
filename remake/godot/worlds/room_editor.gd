@@ -42,7 +42,7 @@ func _ready() -> void:
 	w = g.kept_data
 	land = Floor.new(self)
 	things = _cards()
-	groups = [["Inside", "Furniture"], ["Inside", "Decoration"], ["Inside", "Lamps & walls"], ["Beings", "Figures"], ["Things", "Chests"], ["Logic", "Triggers"]]
+	groups = [["Inside", "Furniture"], ["Inside", "Decoration"], ["Inside", "Lamps & walls"], ["Beings", "Figures"], ["Things", "Chests"], ["Things", "Crates & jars"], ["Things", "Ladders"], ["Logic", "Triggers"]]
 	if dungeon(): groups.insert(4, ["Beings", "Enemies"])      # nobody fights in a house
 	group = 0
 	windows = load("res://worlds/room_windows.gd").new()
@@ -98,7 +98,7 @@ static func _cards() -> Dictionary:
 			for k in SORTS:
 				if f.get_slice("/", 0) in SORTS[k]: cards_[k].append([f.get_file().get_basename().replace("_", " "), f])
 	var t := cards_.duplicate()
-	t.merge({"Figures": Land_.list().Figures, "Chests": Land_.list().Chests, "Enemies": Land_.list().Enemies, "Triggers": Land_.list().Triggers, "deck": {}, "step": {}, "afloat": [], "scatter": []})
+	t.merge({"Figures": Land_.list().Figures, "Chests": Land_.list().Chests, "Enemies": Land_.list().Enemies, "Triggers": Land_.list().Triggers, "Crates & jars": Land_.list()["Crates & jars"], "Ladders": Land_.list().Ladders, "deck": {}, "step": {}, "afloat": [], "scatter": []})
 	return t
 
 static func _walls_of(d: Dictionary) -> Dictionary:      # name of the wall (room.gd walls) -> [side, its line, from, to]
@@ -123,7 +123,7 @@ func _hang(f: String) -> Dictionary:   # something for the wall near a wall: han
 		var a := roundf(along / 4.0) * 4.0
 		best = {"wall": k, "at": Vector2(line, a) if side else Vector2(a, line), "yaw": WALL_YAW[q[0]]}
 	return best
-func hand_turn() -> float: return fposmod(turn + float(_hang(file()).get("yaw", 0.0)), 360.0) if not beings() else turn
+func hand_turn() -> float: return super() if beings() and Ladders.KINDS.has(ghost_of) else fposmod(turn + float(_hang(file()).get("yaw", 0.0)), 360.0) if not beings() else turn
 func choose(to_group: int, to_card: int) -> void:
 	var was := file() if not beings() else ""
 	_leave_it()
@@ -351,7 +351,7 @@ func _paint() -> void:                  # as the editor of worlds, with the word
 		text(Vector2(r.position.x + 90, y - 6), q[1], 17)
 		var kk: String = q[3] if by_keys else q[2]
 		key(Vector2(r.end.x - 16 - maxf(24.0, long_(kk, 14) + 14.0), y - 12), kk)
-	text(Vector2(r.position.x + 16, r.end.y - 14), "A: the window of this door" if not _door_here().is_empty() else {"Chests": "A on a chest: its window", "Figures": "A on a figure: its window", "Enemies": "A on an enemy: its window", "Triggers": "A on a floor switch: its window"}.get(groups[group][1], "Picker (Y): takes a piece to move it"), 13, DIM, WIDTH - 28)
+	text(Vector2(r.position.x + 16, r.end.y - 14), "A: the window of this door" if not _door_here().is_empty() else {"Chests": "A on a chest: its window", "Figures": "A on a figure: its window", "Enemies": "A on an enemy: its window", "Triggers": "A on a floor switch: its window", "Crates & jars": "He can lift, carry and throw them", "Ladders": "Before a wall of two steps or more"}.get(groups[group][1], "Picker (Y): takes a piece to move it"), 13, DIM, WIDTH - 28)
 	plate(Rect2(0, size.y - ROW, size.x, ROW), BACK, Color(0, 0, 0, 0), 0)
 	var b := [["A", "Enter", "Set"], ["X", "X", "Erase"], ["Y", "Tab", "Tool, hold: wheel"], ["B", "Z", "Undo, hold: redo"], ["Select", "C", "Cards"], ["L3", "Esc", "Menu"]]
 	if tool == PICKER: b[0][2] = "Take"

@@ -70,7 +70,7 @@ func _sw_choices() -> Array:           # [switch, show_when] in the order of the
 		else: l.append([n, ""])
 	return l + [[-2, ""]]
 func _can_clear() -> bool: return false      # room_windows.gd
-func _on_off() -> bool: return _is() in ["chest", "door"]      # waits for a switch on or off (a floor switch only names one)
+func _on_off() -> bool: return _is() in ["chest", "door", "ladder"]      # waits for a switch on or off (a floor switch only names one)
 func _sw_now() -> Array: return [int(being.get("switch", -1)), str(being.get("show_when", "on")) if _on_off() and (int(being.get("switch", -1)) >= 0 or str(being.get("show_when", "on")) == "clear") else ""]
 func _sw_text() -> String:
 	var n := int(being.get("switch", -1))
@@ -102,6 +102,8 @@ func _being_rows() -> Array:           # [label, value or null, help, kind]; kin
 		out.append(["Content", content_name(str(being.get("item", ""))), "What Nigel finds in it.", "content"])
 		out.append(["Gold", str(int(being.get("gold", 0))) if being.get("item", "") == "gold" else "-", "How many golds lie in it.", "gold"])
 		out.append(["Appears while", _sw_text(), "Always, or only while a switch is on / off. A: its name", "switch"])
+	elif _is() == "crate": pass
+	elif _is() == "ladder": out = [out[0], ["Appears while", _sw_text(), "Always, or only while a switch is on / off. A: its name", "switch"]]
 	elif _foe():
 		out.append(["Behaviour", "Fights", "Fights: it attacks.", "move"])
 	else:
@@ -110,7 +112,7 @@ func _being_rows() -> Array:           # [label, value or null, help, kind]; kin
 		for i in _pages().size(): out.append([str(i + 1), _shown(str(_pages()[i]), i), "What it says, one text box per page.", "page"])
 		if _pages().size() < PAGES: out.append(["+ New page" if not (typing and line == _pages().size()) else str(_pages().size() + 1), _shown("", _pages().size()) if typing and line == _pages().size() else null, "What it says, one text box per page.", "new"])
 	out.append(["Move elsewhere", null, "It hangs at the cursor, A sets it down with all it says and holds.", "carry"])
-	out.append([{"foe": "Delete enemy", "chest": "Delete chest", "plate": "Delete floor switch"}.get(_is(), "Delete figure"), null, "", "delete"])
+	out.append([{"foe": "Delete enemy", "chest": "Delete chest", "plate": "Delete floor switch", "crate": "Take away", "ladder": "Take away"}.get(_is(), "Delete figure"), null, "", "delete"])
 	out.append(["Done", null, "", "done"])
 	return out
 func title() -> String: return {"menu": "World editor", "settings": "World settings", "new": "New world", "worlds": "Worlds", "sure": ask.get("text", ""), "being": _being_name(), "rooms": "Rooms", "kinds": "New room: what kind?", "templates": sort}.get(what, "")

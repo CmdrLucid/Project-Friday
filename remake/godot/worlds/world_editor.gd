@@ -10,7 +10,7 @@ const TOOLS := ["Pen", "Rectangle", "Fill", "Eraser", "Picker"]
 const WITH_DOOR := ["Houses", "Large buildings", "Entrances"]
 const MOUTH := "opening/Cave_Mouth.glb"      # world_openings.gd: cut into the rock
 enum {PEN, RECT, FILL, ERASER, PICKER}
-const GROUPS := [["Terrain", "Heights"], ["Terrain", "Grounds"], ["Terrain", "Ways"], ["Things", "Trees & plants"], ["Things", "Flowers"], ["Things", "Rocks"], ["Things", "Houses"], ["Things", "Large buildings"], ["Things", "Entrances"], ["Things", "Walls & gates"], ["Things", "Bridges & piers"], ["Things", "Objects"], ["Things", "Chests"], ["Beings", "Figures"], ["Beings", "Enemies"], ["Logic", "Triggers"]]      # groups and the names of figures, enemies, tools, windows as in the classic room editor (user 2027-01-02)
+const GROUPS := [["Terrain", "Heights"], ["Terrain", "Grounds"], ["Terrain", "Ways"], ["Things", "Trees & plants"], ["Things", "Flowers"], ["Things", "Rocks"], ["Things", "Houses"], ["Things", "Large buildings"], ["Things", "Entrances"], ["Things", "Walls & gates"], ["Things", "Bridges & piers"], ["Things", "Objects"], ["Things", "Chests"], ["Things", "Crates & jars"], ["Things", "Ladders"], ["Beings", "Figures"], ["Beings", "Enemies"], ["Logic", "Triggers"]]      # groups and the names of figures, enemies, tools, windows as in the classic room editor (user 2027-01-02)
 const HEIGHTS := ["Level", "Step up", "Step down", "Hill", "Dip", "Smooth", "Flatten", "Make steps", "Water"]
 const HELP := {"Level": "Lays the chosen height (L1 / R1)", "Step up": "One step higher", "Step down": "One step lower", "Hill": "Soft hill, hold to let it grow", "Dip": "Soft hollow, hold to let it sink", "Smooth": "Takes the edges off",
 	"Flatten": "Draws all towards the chosen height", "Make steps": "Soft land becomes steps to jump on", "Water": "Open sea", "Grass": "On water: new land at the chosen height", "Path": "On water: new land at the chosen height", "Sand": "On water: new land at the chosen height",
@@ -132,7 +132,7 @@ func sown() -> bool: return file() in things.scatter and (wide > 1.5 or tool in 
 func height() -> float: return step * World.CELL if step > 0 else World.BOTTOM
 var groups: Array = GROUPS              # the room editor (room_editor.gd) has its own
 func terrain() -> bool: return groups[group][0] == "Terrain"      # heights, grounds, ways: no things, no pictures
-const ONE_A_CELL := {"Figures": "person", "Enemies": "foe", "Chests": "chest", "Triggers": "plate"}      # set one at a time, one a cell, each with its window (world.gd beings); the group of each
+const ONE_A_CELL := {"Figures": "person", "Enemies": "foe", "Chests": "chest", "Crates & jars": "crate", "Ladders": "ladder", "Triggers": "plate"}      # set one at a time, one a cell, each with its window (world.gd beings); the group of each
 func beings() -> bool: return ONE_A_CELL.has(groups[group][1])
 func choose(to_group: int, to_card: int) -> void:
 	var was_group := group
@@ -238,6 +238,7 @@ func _set_being() -> void:             # one a press, in the middle of the cell,
 	if w.wet(cell): return tell("Not into the water")
 	if here[1]: return tell("Nobody can stand here")
 	var e: Array = things[groups[group][1]][mini(pick.get(group, 0), cards().size() - 1)]
+	if ONE_A_CELL[groups[group][1]] == "ladder" and _ladder_turn() < 0.0: return tell("It needs a wall of two steps or more")
 	var q := {"is": ONE_A_CELL[groups[group][1]], "file": e[1], "x": cell.x * 16.0 + 8.0, "y": cell.y * 16.0 + 8.0, "turn": snappedf(turn, 90.0), "name": ""}
 	match q.is:
 		"foe": q.type = int(e[2])
@@ -245,6 +246,7 @@ func _set_being() -> void:             # one a press, in the middle of the cell,
 			q.mode = e[4]
 			q.range = 2
 			q.says = []
+		"ladder": q.merge({"turn": _ladder_turn(), "switch": -1}, true)
 		"chest":                           # as a new chest of the classic room editor: EkeEke in it, always there; its mark is never given again (saves remember it)
 			q.merge({"id": w.next_id, "item": "ekeeke", "gold": 0, "switch": -1})
 			w.next_id += 1
@@ -254,6 +256,7 @@ func _set_being() -> void:             # one a press, in the middle of the cell,
 	if q.is in ["chest", "plate"]: open_after = q
 func _set_held() -> void:              # "Move elsewhere": it goes to this cell with its name, text, content and mark; one step back
 	var q: Dictionary = held
+	if q.is == "ladder" and _ladder_turn() < 0.0: return tell("It needs a wall of two steps or more")
 	if w.being_at(cell) != null and w.being_at(cell) != q: return tell("Somebody stands here already")
 	if not _door_here().is_empty(): return tell("A door must stay free")
 	if w.wet(cell): return tell("Not into the water")
@@ -262,10 +265,12 @@ func _set_held() -> void:              # "Move elsewhere": it goes to this cell 
 	var to := q.duplicate(true)
 	to.x = cell.x * 16.0 + 8.0
 	to.y = cell.y * 16.0 + 8.0
-	to.turn = snappedf(turn, 90.0)
+	to.turn = snappedf(turn, 90.0) if q.is != "ladder" else _ladder_turn()
 	w.unbe(q)
 	w.be(to)
 	tell("Moved")
+const Ladders := preload("res://worlds/ladders.gd")
+func _ladder_turn() -> float: return Ladders.turn_for(land.walk_at, cell, turn)      # -1 = no wall here
 func move_being(q: Dictionary) -> void:      # its window, "Move elsewhere": the card of its kind in hand, A sets it down, B leaves it where it was
 	var k := 0
 	for i in groups.size(): if ONE_A_CELL.get(groups[i][1], "") == q.is: k = i
@@ -295,6 +300,7 @@ func _dress(m: Node3D, q: Array) -> void:
 		var lid: Node3D = g._model(g.assets_base, {"file": q[1].get_base_dir().path_join("Chest_Lid.glb")})
 		if lid != null: m.add_child(lid)
 func hand_turn() -> float:            # of the thing at the cursor; the room editor turns what hangs on a wall with the wall
+	if Ladders.KINDS.has(ghost_of): return _ladder_turn() if _ladder_turn() >= 0.0 else turn
 	if ghost_of != MOUTH: return turn
 	var m: Dictionary = land.Openings.place(w, cell, turn)
 	return m.turn if not m.is_empty() else turn
@@ -372,7 +378,10 @@ func _finish() -> void:
 	mode = ""
 	corner = null
 	for q in land.lost_mouths() if group == 0 and land.has_method("lost_mouths") else []: _take(q)      # the rock round a cave mouth is gone: the mouth too, in the same step
+	if group == 0 and w.step_ != null:     # nor does a ladder stand without its wall
+		for b in w.step_.keys(): for q in w.beings.get(b, []).duplicate(): if q.is == "ladder" and Ladders.at_wall(land.walk_at, World.cell_of(q.x, q.y), float(q.turn)).is_empty(): w.unbe(q)
 	land.refresh()
+	if group == 0: g.crowd(at, true)
 	if w.end(): Look.sound(get_tree(), "select")
 	if g.has_method("settle_crowd"): g.settle_crowd()
 	_show_mark()
@@ -785,7 +794,7 @@ func _paint() -> void:
 		text(Vector2(r.position.x + 90, y - 6), q[1], 17)
 		var kk: String = q[3] if by_keys else q[2]
 		key(Vector2(r.end.x - 16 - maxf(24.0, long_(kk, 14) + 14.0), y - 12), kk)
-	text(Vector2(r.position.x + 16, r.end.y - 14), {"Chests": "A on a chest: its window (content, gold, when it is there)", "Triggers": "A on a floor switch: its window (which switch, how it works)"}.get(groups[group][1], "A on a figure or enemy: its window") if beings() else HELP.get(card(), "Hold A: sown wherever the brush goes" if sown() else "Stands at the chosen height (L1 / R1)" if not terrain() and high_up(file()) else ("Set before a rock wall, then A: where it leads" if file() == MOUTH else "The orange cell is its door, A on it: its window" if not land.door_of(file(), Vector2.ZERO, 0.0, 1.0).is_empty() else "This one cannot be entered yet") if groups[group][1] in WITH_DOOR else ""), 13, DIM, WIDTH - 28)
+	text(Vector2(r.position.x + 16, r.end.y - 14), {"Chests": "A on a chest: its window (content, gold, when it is there)", "Triggers": "A on a floor switch: its window (which switch, how it works)", "Crates & jars": "He can lift, carry and throw them", "Ladders": "Before a wall of two steps or more"}.get(groups[group][1], "A on a figure or enemy: its window") if beings() else HELP.get(card(), "Hold A: sown wherever the brush goes" if sown() else "Stands at the chosen height (L1 / R1)" if not terrain() and high_up(file()) else ("Set before a rock wall, then A: where it leads" if file() == MOUTH else "The orange cell is its door, A on it: its window" if not land.door_of(file(), Vector2.ZERO, 0.0, 1.0).is_empty() else "This one cannot be entered yet") if groups[group][1] in WITH_DOOR else ""), 13, DIM, WIDTH - 28)
 	# below: the buttons
 	plate(Rect2(0, size.y - ROW, size.x, ROW), BACK, Color(0, 0, 0, 0), 0)
 	var b := [["A", "Enter", "Set" if tool != RECT else "First corner" if corner == null else "Second corner"], ["X", "X", "Erase"], ["Y", "Tab", "Tool, hold: wheel"], ["B", "Z", "Undo, hold: redo"], ["Select", "C", "Cards"], ["R3", "M", "Map"], ["L3", "Esc", "Menu"]]

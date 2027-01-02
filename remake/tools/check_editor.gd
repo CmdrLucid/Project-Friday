@@ -1,7 +1,7 @@
 extends SceneTree
 # check_editor.gd: the editors of own worlds and own rooms (godot/worlds/) used as a player does, through their buttons (press), without a picture; every line "ok" or "FAIL".  Run it after every change in godot/worlds/.
 # LANDSTALKER_REMAKE_DATA=DIR LANDSTALKER_GODOT_SAVES=DIR godot --headless --audio-driver Dummy --path remake/godot -s ../tools/check_editor.gd      (both folders empty, never the user's own; cut off as every test)
-# CHECK=world,room,play,list,templates,monkey (default: all; list = file select, Worlds: played without the editor, kept, gone on, begun anew, a slot of the game untouched; play = robot.gd walks through doors, over floor switches and fights), MONKEY=n presses at random (default 3000), SEED=n
+# CHECK=world,room,play,hands,list,templates,monkey (default: all; list = file select, Worlds: played without the editor, kept, gone on, begun anew, a slot of the game untouched; hands = ladders and crates outdoors, in a dungeon, in a house; play = robot.gd walks through doors, over floor switches and fights), MONKEY=n presses at random (default 3000), SEED=n
 const World := preload("res://worlds/world.gd")
 var bad := 0
 var e                                  # the editor that is open
@@ -55,7 +55,7 @@ func go() -> void:
 	change_scene_to_file("res://worlds/world_play.tscn")
 	if not await open(): return fail_all("the editor does not open")
 	var todo := OS.get_environment("CHECK").split(",", false)
-	for k in ["world", "room", "play", "list", "templates", "monkey"]:
+	for k in ["world", "room", "play", "hands", "list", "templates", "monkey"]:
 		if not todo.is_empty() and not k in todo: continue
 		print("--- " + k)
 		await call("check_" + k)
@@ -72,7 +72,7 @@ func check_world() -> void:
 	var base: String = g.assets_base
 	for k in t:
 		if not t[k] is Array or k in ["afloat", "scatter"]: continue
-		for q in t[k]: if q[1] != e.MOUTH and not FileAccess.file_exists(base.path_join(q[1])) and not FileAccess.file_exists(base.path_join("game/near").path_join(q[1])): gone.append(q[1])
+		for q in t[k]: if q[1] != e.MOUTH and not q[1].begins_with("ladder/") and not FileAccess.file_exists(base.path_join(q[1])) and not FileAccess.file_exists(base.path_join("game/near").path_join(q[1])): gone.append(q[1])
 	ok(gone.is_empty(), "every card has its model %s" % [gone])
 	# every thing once, with its step back
 	var c := Vector2i(30, 30)
@@ -210,6 +210,47 @@ func check_world() -> void:
 	ok(e.w.being_at(door) == null, "the house gone, its door gone too")
 	e.back(false)
 	ok(e.w.being_at(door) != null, "taken back: both there again")
+	# a ladder needs a wall, and goes with it; a crate stands anywhere
+	card_of("Ladders", "Ladder, iron")
+	put_at(Vector2i(180, 180))
+	set_()
+	ok(e.w.being_at(Vector2i(180, 180)) == null, "no ladder on flat land")
+	card_of("Heights", "Level")
+	e.step = 6
+	e.tool = e.RECT
+	put_at(Vector2i(170, 172))
+	e.press("a")
+	put_at(Vector2i(186, 179))
+	e.press("a")
+	e.tool = e.PEN
+	card_of("Ladders", "Ladder, iron")
+	put_at(Vector2i(180, 180))
+	set_()
+	ok(e.w.being_at(Vector2i(180, 180)) != null and g.ladders.size() == 1 and g.ladders[0].top == 96.0 and g.ladders[0].low == 16.0, "a ladder at the wall, as high as it is (%s)" % [g.ladders])
+	e.press("a")
+	ok(e.windows.what == "being" and row_of("Appears while"), "A on it: its window")
+	shut()
+	card_of("Heights", "Level")
+	e.step = 4
+	e.tool = e.RECT
+	put_at(Vector2i(170, 172))
+	e.press("a")
+	put_at(Vector2i(186, 179))
+	e.press("a")
+	ok(g.ladders.size() == 1 and g.ladders[0].top == 64.0, "the wall lower: the ladder shorter (%s)" % [g.ladders])
+	e.step = 1
+	put_at(Vector2i(170, 172))
+	e.press("a")
+	put_at(Vector2i(186, 179))
+	e.press("a")
+	ok(g.ladders.is_empty() and e.w.being_at(Vector2i(180, 180)) == null, "no wall, no ladder")
+	e.back(false)
+	ok(g.ladders.size() == 1 and g.ladders[0].top == 64.0, "taken back: both there")
+	e.tool = e.PEN
+	card_of("Crates & jars", "Crate")
+	put_at(Vector2i(190, 190))
+	set_()
+	ok(e.w.being_at(Vector2i(190, 190)).is == "crate" and e.windows.what == "", "a crate stands")
 	# ways in without a house: a cave mouth is cut into a rock wall
 	n0 = things()
 	card_of("Entrances", "Cave mouth")
@@ -344,6 +385,20 @@ func to_world() -> bool:
 	return await open() and "own" in g and g.own is World
 func check_room() -> void:
 	ok(await new_room(593), "a new room from House A")
+	# where a piece of furniture was taken away the floor is floor
+	var tall_: Dictionary = g.room.pieces.filter(func(p): return not p.has("wall") and float(p.get("z", 0.0)) < 1.0 and g._box(p.file).end.y > 12.0 and g._foot_cells(p).any(func(c): return g.base_cells.has(c) and g.base_cells[c][1]))[0]
+	var tc: Vector2i = g._foot_cells(tall_).filter(func(c): return g.base_cells.has(c) and g.base_cells[c][1])[0]
+	ok(g._floor(tc.x * 16.0 + 8.0, tc.y * 16.0 + 8.0) < 1.0, "under furniture lies the floor, not its top")
+	e.w.begin()
+	e.w.take_piece(tall_)
+	e.w.end()
+	g.rebuild()
+	card_of("Figures", "Villager")
+	put_at(tc)
+	set_()
+	ok(g.npcs.size() == 1 and g.npcs[0].pos.z < 1.0, "a figure where %s was stands on the floor (%s)" % [tall_.file, g.npcs.map(func(d): return d.pos.z)])
+	e.back(false)
+	e.back(false)
 	var id: int = g.room.id
 	var n: int = g.room.pieces.size()
 	ok(n > 10, "%d pieces to begin with" % n)
@@ -596,6 +651,103 @@ func check_play() -> void:
 	root.remove_meta("robot")
 	Play.edit = true
 	g.open_editor()
+	ok(await open(), "the editor again")
+# ---- ladders and crates, with his real hands and feet -------------------------------------------------------------------------------------------------------------------------------
+func at_(c: Vector2i, away := Vector2.ZERO) -> String: return "%.2f,%.2f" % [c.x + 0.5 + away.x, c.y + 0.5 + away.y]
+func side_of(d: Vector2i) -> String: return {Vector2i(0, -1): "N", Vector2i(0, 1): "S", Vector2i(1, 0): "E", Vector2i(-1, 0): "W"}[d]
+func climb_it(c: Vector2i, turn: float, where: String) -> void:      # up and down the ladder in this cell
+	var out: Vector2i = preload("res://worlds/ladders.gd").OUT[int(turn / 90.0) % 4]
+	var l: Dictionary = {}
+	for v in g.ladders: if absf(v.x - c.x * 16.0 - 8.0) < 9.0 and absf(v.y - c.y * 16.0 - 8.0) < 9.0: l = v
+	if l.is_empty(): return ok(false, where + ": the ladder is there")
+	g.set_down(Vector2(c + out) * 16.0 + Vector2(8, 8))
+	await wait(10)
+	var low: float = g.pos.z
+	await do("push:%s,%d" % [side_of(-out), int((l.top - l.low) * 2.0) + 90], 40.0)
+	ok(absf(g.pos.z - l.top) < 1.0 and g.rail.is_empty(), "%s: up the ladder, %.0f to %.0f (he at %.0f)" % [where, l.low, l.top, g.pos.z])
+	await do("push:%s,%d" % [side_of(out), int((l.top - l.low) * 2.0) + 110], 40.0)
+	ok(absf(g.pos.z - low) < 1.0 and g.rail.is_empty(), "%s: and down again (he at %.0f)" % [where, g.pos.z])
+func carry_it(c: Vector2i, plate: Vector2i, where: String) -> void:      # the crate north of him onto the floor switch north of him
+	g.set_down(Vector2(c + Vector2i(0, 2)) * 16.0 + Vector2(8, 8))
+	await wait(5)
+	await do("push:N,14;act;wait:110", 20.0)
+	var holds: bool = g.carry_act == "hold" if "carry_act" in g else g.load_act == "hold"
+	ok(holds, "%s: he lifts it" % where)
+	if not holds: print("FAIL  he (%.1f, %.1f, %.0f) %s crate %s things %s" % [g.pos.x / 16.0, g.pos.y / 16.0, g.pos.z, rad_to_deg(g.facing), c, g.things.map(func(d): return [d.type, d.pos]) if not "load_act" in g else g.wares.map(func(d): return [d.act, d.at])])
+	await do("go:%s;go:%s;act;wait:130" % [at_(plate, Vector2(0, 2.2)), at_(plate, Vector2(0, 1.2))], 30.0)
+	await do("push:S,24;wait:5", 10.0)      # not he himself stands on it
+	ok(g.cast_.switch_on(0) and (g.carry_act if "carry_act" in g else g.load_act) == "", "%s: set down on the floor switch, it stays pressed" % where)
+	if not g.cast_.switch_on(0) or (g.carry_act if "carry_act" in g else g.load_act) != "": print("FAIL  he (%.1f, %.1f, %.0f) %s plate %s things %s" % [g.pos.x / 16.0, g.pos.y / 16.0, g.pos.z, rad_to_deg(g.facing), plate, g.things.map(func(d): return [d.type, d.pos, d.act]) if not "load_act" in g else g.wares.map(func(d): return [d.act, d.at])])
+func check_hands() -> void:
+	var L = preload("res://worlds/ladders.gd")
+	var crate := func(f: String, c: Vector2i) -> Dictionary: return {"is": "crate", "file": f, "x": c.x * 16.0 + 8.0, "y": c.y * 16.0 + 8.0, "turn": 0.0, "name": ""}
+	var plate := func(c: Vector2i) -> Dictionary: return {"is": "plate", "file": "shrine_movers/Switch_Round.glb", "x": c.x * 16.0 + 8.0, "y": c.y * 16.0 + 8.0, "turn": 0.0, "name": "", "switch": 0, "kind": "while"}
+	var ladder := func(c: Vector2i, t: float) -> Dictionary: return {"is": "ladder", "file": "ladder/Iron.glb", "x": c.x * 16.0 + 8.0, "y": c.y * 16.0 + 8.0, "turn": t, "name": "", "switch": -1}
+	var w = World.fresh("Hands", Vector2i(256, 256), false)
+	w.switches = ["One"]
+	w.begin()
+	w.lay(w.box(Vector2i(110, 100), Vector2i(120, 110)), 6)
+	w.be(ladder.call(Vector2i(115, 111), 0.0))
+	w.be(ladder.call(Vector2i(121, 105), 90.0))
+	w.be(crate.call("harbour_things/Dock_Crate.glb", Vector2i(130, 130)))
+	w.be(plate.call(Vector2i(134, 126)))
+	w.end()
+	w.start = Vector2(128 * 16 + 8, 128 * 16 + 8)
+	w.write()
+	robot = load("res://robot.gd").new()
+	root.set_meta("robot", robot)
+	Play.own = w
+	Play.edit = false
+	paused = false
+	g = null
+	if root.has_meta("journey"): root.remove_meta("journey")
+	change_scene_to_file("res://worlds/world_play.tscn")
+	if not await into("world_play"): return ok(false, "the world")
+	await climb_it(Vector2i(115, 111), 0.0, "outdoors")
+	await climb_it(Vector2i(121, 105), 90.0, "outdoors, looking east")
+	await carry_it(Vector2i(130, 130), Vector2i(134, 126), "outdoors")
+	# a room of every kind with a wall high enough and free floor for the rest
+	for q in [[229, "dungeon", "the mines"], [7, "dungeon", "the shrine"], [598, "", "a house"], [676, "", "another house"]]:
+		w.rooms = [{"id": 1, "name": "R", "from": q[0], "pieces": [], "beings": [], "next_chest": 1}]
+		if q[1] != "": w.rooms[0].kind = q[1]
+		for pass_ in 2:
+			w.write()
+			Play.own = w
+			var j := {"world_door": {"file": w.file, "at": [2000, 2000], "dir": [0, 1], "lit": {}}}
+			w.lead_into(j, 1, false)
+			root.set_meta("journey", j)
+			g = null
+			change_scene_to_file(World.scene_of(w.rooms[0]))
+			if not await into("own_"): return ok(false, "%s opens" % q[2])
+			if pass_ == 1: break
+			# where: seen from the walk map
+			var b: Array = w.rooms[0].beings
+			var in_: Array = g.spec.inner
+			var free := func(c: Vector2i) -> bool: return g.base_cells.has(c) and not g._walk(c)[1] and Rect2(in_[0], in_[1], in_[2] - in_[0], in_[3] - in_[1]).has_point(Vector2(c) * 16.0 + Vector2(8, 8))
+			var all: Array = g.base_cells.keys().filter(free)
+			all.sort()
+			for c in all:
+				var t: float = L.turn_for(g._walk, c, 0.0)
+				if t < 0.0 or not free.call(c + L.OUT[int(t / 90.0) % 4]) or not free.call(c - L.OUT[int(t / 90.0) % 4]) or absf(g._walk(c + L.OUT[int(t / 90.0) % 4])[0] - g._walk(c)[0]) > 1.0: continue
+				b.append(ladder.call(c, t))
+				break
+			for c in all:
+				var z: float = g._walk(c)[0]
+				if range(0, 7).all(func(k): return range(-1, 2).all(func(x): return free.call(c + Vector2i(x, -k)) and g._walk(c + Vector2i(x, -k))[0] == z)) and not b.any(func(v): return Vector2(v.x / 16.0, v.y / 16.0).distance_to(Vector2(c)) < 8.0):
+					b.append(crate.call("massan_household/Vase.glb" if q[1] == "" else "shrine_movers/Crate_Iron.glb", c - Vector2i(0, 2)))
+					b.append(plate.call(c - Vector2i(0, 6)))
+					break
+		for v in w.rooms[0].beings:
+			var c := Vector2i(int(v.x) / 16, int(v.y) / 16)
+			if v.is == "ladder": await climb_it(c, v.turn, q[2])
+			elif v.is == "crate": await carry_it(c, c - Vector2i(0, 4), q[2])
+		print("--- %s: %s" % [q[2], w.rooms[0].beings.map(func(v): return v.is)])
+	root.remove_meta("robot")
+	Play.edit = true
+	change_scene_to_file("res://slots.tscn")
+	await is_at("slots")
+	while current_scene.word != 4: current_scene._key("right")
+	current_scene._key("ok")
 	ok(await open(), "the editor again")
 func is_at(what: String, limit := 600) -> bool:
 	for i in limit:

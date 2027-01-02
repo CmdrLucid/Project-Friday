@@ -125,10 +125,12 @@ func _physics_process(dt: float) -> void:
 	if editor == null and talk_mode == "":
 		if cast_.update(): _doors_near(cast_.at_)      # a door may open or shut with it
 		cast_.update_chests()
+		cast_.update_ladders()
 
 # ---- the editor -----------------------------------------------------------------------------------------------------------------------------------------------------------
 func _ready() -> void:
 	super()
+	cast_.sounds(["lift", "throw", "drop", "smash", "secret", "switch"])
 	if edit and (back_in.is_empty() or back_in.get("edit", false)): open_editor.call_deferred()      # out of the editor of a room: back into the editor of the world
 func open_editor() -> void:
 	if editor != null and is_instance_valid(editor): return
@@ -167,6 +169,14 @@ func crowd(at: Vector2, anew := false) -> void:
 	cast_.set_up(own.beings_near(at, Crowd.NEAR_IN), own.beings_near(at, Crowd.NEAR_OUT))
 	_doors_near(at)
 func settle_crowd() -> void: cast_.settle()
+func _walk(c: Vector2i) -> Array: return scape.walk_at(c)
+func _add_people(base: String) -> void:      # areas/out_ost.gd empties the list of ladders here
+	super(base)
+	cast_.ladders_again()
+func _made(l: Dictionary) -> Array: return Crowd.Ladders.MADE if l.get("own", false) else super(l)
+func _process(dt: float) -> void:
+	super(dt)
+	cast_.draw_crates()
 func _stand_at(x: float, y: float) -> float:      # the height somebody at this place stands at
 	var w: Array = scape.walk_at(World.cell_of(x, y))
 	return w[0] if not w[1] and not w[2] else maxf(World.SEA, scape.under(x, y))
@@ -232,7 +242,7 @@ func _pack() -> Dictionary:
 			j.world_door = {"file": own.file, "at": [h.cell[0] * 16.0 + 8.0, h.cell[1] * 16.0 + 8.0], "dir": h.dir, "lit": on}
 			break
 	return j
-func _model(base: String, entry: Dictionary) -> Node3D: return Land.Openings.picture() if str(entry.file) == Land.Openings.MOUTH else super(base, entry)
+func _model(base: String, entry: Dictionary) -> Node3D: return Land.Openings.picture() if str(entry.file) == Land.Openings.MOUTH else Crowd.Ladders.picture(entry.file) if Crowd.Ladders.KINDS.has(str(entry.file)) else super(base, entry)
 func _message(id: String) -> String: return cast_.own_lines[id] if cast_.own_lines.has(id) else super(id)
 
 func _lies() -> void:                  # falls while testing: no game over, back to the editor, hearts full

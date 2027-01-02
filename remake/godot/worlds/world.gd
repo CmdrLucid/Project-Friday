@@ -25,6 +25,7 @@ var things := {}                       # block -> [[file, x, y, over the ground,
 var beings := {}                       # block -> [{"is": "person" | "foe", "file", "x", "y", "turn", "name"; person: "mode" (stand, stroll, roam), "range" (cells), "says": [pages]; foe: "type"}, ..]  (looks and values: things.json Figures / Enemies)
 #                                        chests (2027-01-02): {"is": "chest", "file", "x", "y", "turn", "name", "id" (its 'opened' mark, never given twice), "item" (menu.gd THINGS / RINGS key, "life_stock", "gold", "" = empty), "gold", "switch" (-1 = always there), "show_when" ("on" / "off")}
 #                                        doors of houses (made when the window of a door is opened the first time): {"is": "door", "file" (the house), "x", "y" (its cell), "room" (the one behind it), "switch", "show_when" (open while on / off)}
+#                                        {"is": "crate", "file", "x", "y", "turn", "name"}: lifted, carried, thrown; {"is": "ladder", "file", "x", "y" (its foot), "turn" (away from the wall), "switch", "show_when"} (ladders.gd)
 #                                        floor switches: {"is": "plate", "file", "x", "y", "name", "switch" (the one it turns), "kind" ("stays" on, "while" pressed, "toggle")}
 var switches: Array = []               # the names of the switches of this world (as in the classic room editor, 'like the RPG Maker'); the number of one = its place here
 var next_id := 1                       # of the next chest
@@ -90,7 +91,7 @@ static func read(path: String):        # null = not a world
 		if not q is Array or q.size() < 6 or not q.slice(1, 6).all(func(v): return v is float): continue
 		w._put(str(q[0]), float(q[1]), float(q[2]), float(q[3]), float(q[4]), float(q[5]), q.size() > 6)
 	for q in d.get("beings", []):
-		if not q is Dictionary or not q.get("is") in ["person", "foe", "chest", "plate", "door"] or not q.has("file") or not q.get("x") is float or not q.get("y") is float: continue      # a file somebody else made may have faults
+		if not q is Dictionary or not q.get("is") in ["person", "foe", "chest", "plate", "door", "crate", "ladder"] or not q.has("file") or not q.get("x") is float or not q.get("y") is float: continue      # a file somebody else made may have faults
 		for k in ["type", "id", "switch", "gold", "room", "own", "range"]: if q.has(k): q[k] = int(q[k])      # JSON knows no whole numbers
 		w._be(q)
 	var at: Array = d.get("start", [w.size.x * 8.0, w.size.y * 8.0])

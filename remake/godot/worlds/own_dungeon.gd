@@ -11,13 +11,13 @@ const LEADS := 7000                    # the doors lead to the made-up room LEAD
 const SORTS := [
 	["Swamp shrine", [0, 1, 2, 4, 5, 6, 7, 8, 10, 12, 13, 17, 19, 21, 22, 24, 25]],
 	["Caves: the thieves' hideout", [186, 188, 189, 190, 191, 192, 193, 194, 195, 198, 203, 205, 206, 210, 212, 213, 214, 217, 219, 220, 221, 224]],
-	["Caves: under the well", [270, 274, 278, 283, 284, 285, 286, 287, 288]],
-	["Caves: the mines", [228, 229, 234, 236, 240, 241, 242, 245, 246, 247, 250, 252, 254, 255, 256, 258, 266, 267]],
-	["Caves: tunnels and others", [807, 155, 156, 161, 162, 171, 172, 737, 739]],
+	["Caves: under the well", [270, 273, 274, 278, 283, 284, 285, 286, 287, 288]],
+	["Caves: the mines", [228, 229, 234, 236, 238, 240, 241, 242, 245, 246, 247, 250, 252, 254, 255, 256, 258, 266, 267]],
+	["Caves: tunnels and others", [576, 807, 155, 156, 161, 162, 171, 172, 737, 739]],
 	["Castle dungeon and crypt", [37, 45, 48, 72, 79, 82, 64, 84, 90, 91, 92, 108, 646, 648, 650, 651, 653]],
 	["The tower", [755, 756, 758, 760, 761, 762, 765, 766, 771, 774, 778, 780, 784]],
 	["Lake shrine", [294, 298, 300, 301, 302, 303, 304, 306, 307, 308, 311, 314, 317, 318, 319, 323, 326, 328, 331, 334, 335, 336, 339, 341, 342, 344, 345, 347, 348, 352, 354]],
-	["Labyrinth and palace", [355, 364, 368, 372, 377, 378, 381, 386, 394, 395, 396, 397, 410, 411, 415, 416, 422, 115, 119, 127, 129, 170]]]      # what "New room" offers, by area: every door can be reached from every other, no pits, no lava, nothing that only lives from its puzzle; the same floor only once (chosen by script 2027-01-02, seen in pictures)
+	["Labyrinth and palace", [355, 364, 368, 372, 377, 378, 381, 386, 394, 395, 396, 397, 410, 411, 415, 416, 422, 115, 119, 127, 129, 135, 170]]]      # what "New room" offers, by area: every door can be reached from every other, no pits, no lava, nothing that only lives from its puzzle; the same floor only once (chosen by script 2027-01-02, seen in pictures)
 var own := {}
 var room := {}
 var spec := {}                         # what the room editor asks: inner
@@ -49,6 +49,10 @@ func _read_room() -> void:
 	for k in ["things", "hide", "held", "unlock", "as_made"]: data[k] = []
 	data.talk = {}
 	data.fall = -1
+	ladders = []                           # those that are drawn in the room itself
+	for l in data.get("ladders", []):
+		if str(l.get("flag", "")) != "" or int(l.get("up", -1)) >= 0 or int(l.get("down", -1)) >= 0: continue      # into another room of the game
+		ladders.append({"x": float(l.x), "y": float(l.y), "dir": [int(l.dir[0]), int(l.dir[1])] if l.has("dir") else [int(l.get("dx", 0)), int(l.get("dy", 0))], "low": float(l.low), "top": float(l.top), "vine": bool(l.get("vine", false)), "edge": float(l.get("edge", 10.0))})
 	for q in SORTS: if number in q[1]: game_title = q[0]
 	spec = {"inner": box.duplicate()}
 	all_doors = data.exits.duplicate()
@@ -117,6 +121,10 @@ func _floor(x: float, y: float) -> float:
 	var c := Vector2i(floori(x / 16.0), floori(y / 16.0))
 	return float(base_cells[c][0]) if base_cells.has(c) else 0.0
 func _stand_at(x: float, y: float) -> float: return _floor(x, y)
+func _walk(c: Vector2i) -> Array: return cells.get(c, [1000.0, true])
+const MADE_IN := {"mine": [18.0, 2.2, 6.8, -1.0], "labyrinth": [18.0, 2.2, 6.8, -1.0], "palace": [18.0, 2.2, 6.8, -1.0], "mir": [5.0, 2.0, 7.2, -1.0]}      # how the ladders of an area are drawn (its script, _made)
+func _made(l: Dictionary) -> Array: return Crowd.Ladders.MADE if l.get("own", false) else MADE_IN.get(str(data.get("area", "")), IRON)
+func _model(base: String, entry: Dictionary) -> Node3D: return Crowd.Ladders.picture(entry.file) if Crowd.Ladders.KINDS.has(str(entry.file)) else super(base, entry)
 func _chest_mark(id: int) -> String: return "world/%s/r%d/%d" % [str(own.get("file", "")).get_file().get_basename(), int(room.get("id", 0)), id]
 func _box(f: String) -> AABB: return Pieces.box(self, f)
 func _foot_cells(e: Dictionary) -> Array: return Pieces.foot_cells(self, e)
@@ -217,6 +225,7 @@ func _physics_process(dt: float) -> void:
 	if editor != null or talk_mode != "" or leaving != "": return
 	cast_.update()
 	cast_.update_chests()
+	cast_.update_ladders()
 	_fit_doors()
 func _message(id: String) -> String: return cast_.own_lines[id] if cast_.own_lines.has(id) else super(id)
 func _lies() -> void:                  # falls while testing: no game over, the editor of this room, hearts full
