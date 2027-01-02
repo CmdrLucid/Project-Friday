@@ -158,10 +158,12 @@ func _setup_lifts() -> void:
 		wares.append(w)
 		_place_ware(w)
 
-func _pot_at(x: float, y: float) -> Dictionary:   # a vase in the way of the box of a person
+# Everything that lies there is firm, the goods of a shop too (user 2027-01-02: 'im Original sind Gegenstaende fest'): measured in the running original (517 526): box 15 x 15, Flags1 0, Nigel stands still 16 before its
+# middle. So he also stands right for lifting it.
+func _pot_at(x: float, y: float) -> Dictionary:   # a vase or ware in the way of the box of a person
 	var best := {}
 	for w in wares:
-		if w.get("solid", w.has("pot")) and w.act == "lies" and absf(x - w.at.x) < HALF + POT and absf(y - w.at.y) < HALF + POT and (best.is_empty() or w.at.z > best.at.z):
+		if w.get("solid", true) and w.act == "lies" and absf(x - w.at.x) < HALF + POT and absf(y - w.at.y) < HALF + POT and (best.is_empty() or w.at.z > best.at.z):
 			best = w                         # of a pile the upper one
 	return best
 

@@ -23,6 +23,7 @@ extends RefCounted
 #   borders      walks over every open border between this room and those beside it, there and back (caves whose rooms go into each other)
 #   build        opens the Build Mode (LANDSTALKER_GODOT_BUILD)
 #   tall         prints how far every figure is stretched
+#   goods        prints whether every ware of a shop can be walked to and lifted
 #   walls        prints where the sword clanks at the edge of the map
 #   song         prints which music is to be heard
 #   shot:name    a picture beside the log (folder of LANDSTALKER_GODOT_ROBOTDIR)       end   closes the game
@@ -536,6 +537,42 @@ func tick(g) -> void:
 			var m = g.get("music")
 			var o = g.get("over_song")
 			print("robot: song in %d: place %s %s at %.1f, scene '%s' at %.1f" % [g.number, g._music_piece(), "-" if m == null else "silent" if m.stream_paused else "plays", 0.0 if m == null else m.get_playback_position(), g.get("over_id"), 0.0 if o == null else o.get_playback_position()])
+			_done(g, "")
+		"goods":                          # can he walk to every ware of the shop and lift it, and to which share of the floor at all?  GOODS room places reached / without the goods, and those out of reach
+			var start: Vector3 = g.pos
+			var turned: float = g.facing
+			var reach := func() -> Dictionary:
+				var seen := {Vector2i(roundi(start.x), roundi(start.y)): start.z}
+				var todo := [Vector2i(roundi(start.x), roundi(start.y))]
+				while not todo.is_empty():
+					var c: Vector2i = todo.pop_back()
+					g.pos = Vector3(c.x, c.y, seen[c])
+					for o in [Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)]:
+						if seen.has(c + o): continue
+						var h = g._ground_at(c.x + o.x, c.y + o.y, seen[c], false)
+						if h == null: continue
+						seen[c + o] = h
+						todo.append(c + o)
+				return seen
+			var firm: Dictionary = reach.call()
+			var far := []
+			var open_ := 0
+			for w in g.wares:
+				if w.act != "lies" or w.get("fixed", false) or not w.node.visible: continue
+				var ok := false
+				for c in firm:
+					if ok or absf(c.x - w.at.x) > 30.0 or absf(c.y - w.at.y) > 30.0: continue
+					g.pos = Vector3(c.x, c.y, firm[c])
+					g.facing = atan2(signf(w.at.x - c.x) if absf(w.at.x - c.x) >= absf(w.at.y - c.y) else 0.0, signf(w.at.y - c.y) if absf(w.at.x - c.x) < absf(w.at.y - c.y) else 0.0)
+					ok = is_same(g._ware_ahead(), w)
+				if ok: open_ += 1
+				else: far.append([w.item, w.at])
+			for w in g.wares: w.solid = false
+			var free_: Dictionary = reach.call()
+			for w in g.wares: w.erase("solid")
+			g.pos = start
+			g.facing = turned
+			print("GOODS %d floor %d of %d, in reach %d, out of reach %s" % [int(g.number), firm.size(), free_.size(), open_, far])
 			_done(g, "")
 		"walls":                          # where does the sword clank (massan.gd _blade_meets)?  From every free cell at the edge of the map towards the edge: WALLS room side clanks/edges, and the silent ones in the north and west
 			var was: Array = [g.pos, g.facing]
