@@ -6,7 +6,7 @@ const UP := Vector3(-272, 448, -112)   # HandleNoleStaircase $006482: from the t
 var flights: Array = []                # 421: the steps of each flight
 var flight := 0                        # 0 = the first (east), 2 = the last
 
-func _room_vars() -> Array: return super() + ["flights", "flight", "said", "free_f", "shine", "shown", "dragon_in", "burnt", "over", "rain", "riches", "ending"]
+func _room_vars() -> Array: return super() + ["flights", "flight", "said", "free_f", "shine", "shown", "dragon_in", "burnt", "over", "rain", "riches", "ending", "roast"]
 
 func _build_environment() -> void:
 	super()
@@ -256,6 +256,7 @@ func _set_boss(d: Dictionary) -> void:
 		d.pos.z = 74.0                         # keep the room placement (208, 192), just west of the duke
 		d.prev = d.pos
 		d.act = "Script"
+		_light_fire(64.0)
 
 func _down(d: Dictionary) -> bool:
 	if d.get("boss", "") == "nole": return d.act in ["Rise", "Above", "Land", "Gone", "Beaten", "Script"]
@@ -411,6 +412,7 @@ func _gola(d: Dictionary, to: Vector2) -> void:
 			d.wait = maxi(0, d.wait - 1)
 			if d.wait > 0: return
 			var k := dice.randf()
+			if only_act in ["Fan", "Ball", "Stream"]: return _goes(d, only_act, into)
 			if d.get("spat", 0) >= 8 or k > 0.97:      # eight: ours, he may not hang there for ever
 				d.spat = 0
 				_play("mir_warp")
@@ -478,20 +480,52 @@ func _spit(d: Dictionary, way: Vector2, aslant: float) -> void:
 	s.way = way + Vector2(-way.y, way.x) * aslant
 	s.pos = Vector3(d.pos.x + way.x * 26.0, d.pos.y + way.y * 26.0, 84.0)
 	s.from.stats = [d.stats[0], 20, 0]
-	s.node.scale = Vector3.ONE * 1.3
 	s.node.rotation.y = atan2(s.way.x, s.way.y) - atan2(way.x, way.y)
 	_out_of_mouth(d, s)
+	flames.comet(s, 15.0)
 
 # The fire is seen to come out of his throat and sinks to the height it flies at in the first steps (user 2026-12-28: 'Flammen nicht aus dem Maul'); what hits is s.pos as before.
 const SINKS := 14.0
-func _out_of_mouth(d: Dictionary, s: Dictionary) -> void:
-	if not d.has("bones"): return
+func _lips(d: Dictionary) -> Vector3:      # global
 	var sk: Skeleton3D = d.bones
 	var at := Vector3.ZERO
 	for q in [["Head", Vector3(0, 87, 52)], ["Jaw", Vector3(0, 84, 52)]]:      # upper and lower lip in the model at rest, a little inside
 		var id := sk.find_bone(q[0])
 		at += sk.get_bone_global_pose(id) * (sk.get_bone_global_rest(id).affine_inverse() * q[1]) * 0.5
-	s.mouth = world.global_transform.affine_inverse() * (sk.global_transform * at) - _at(s.pos.x, s.pos.y, s.pos.z)
+	return sk.global_transform * at
+
+# His breath (flames.gd): he draws it in, sparks fly into his mouth, then a burst of fire before his lips with every ball that leaves it; what hits are the balls alone.
+func _all_burns() -> void:
+	super()
+	for d in foes:
+		if d.get("boss", "") != "gola" or not d.has("lips") or not is_instance_valid(d.node) or not d.node.visible: continue
+		var into := Vector2(0, 1) if d.rim == "N" else Vector2(1, 0)
+		var lips: Vector3 = d.lips
+		var goal := _in_world(d.pos.x + into.x * 60.0, d.pos.y + into.y * 60.0, 84.0)
+		if roast > 0:                         # the duke
+			roast -= 1
+			for p in people: if p.type == 112 and p.get("node") != null:
+				var him := _in_world(p.pos.x, p.pos.y, p.pos.z + 18.0)
+				flames.jet(lips, him, 7, smoothstep(0.0, 12.0, roast), minf(70.0, lips.distance_to(him) / flames.size_ * 1.25))
+				if burnt < 46: flames.ring(_in_world(p.pos.x, p.pos.y, p.pos.z), 9.0, 3, 1.0)
+		match d.act:
+			"Fan":
+				if d.f < 25.0: flames.gather(lips, goal - lips, d.f / 25.0)
+				elif d.f < 38.0:
+					for a in [0.0, 0.75, -0.75]: flames.jet(lips, goal + Vector3(-into.y, 0, into.x) * a * 50.0 * flames.size_, 3, 1.0 - smoothstep(33.0, 38.0, d.f))
+			"Ball":
+				if d.f < 21.0: flames.gather(lips, goal - lips, d.f / 21.0)
+				elif d.f < 32.0: flames.jet(lips, goal, 6, 1.0 - smoothstep(27.0, 32.0, d.f))
+			"Stream":
+				if d.f < 22.0: flames.gather(lips, goal - lips, d.f / 22.0)
+				elif d.f < 76.0: flames.jet(lips, goal, 5, 1.0 - smoothstep(70.0, 76.0, d.f))
+				if d.f == 21.0: flames.sound("dragon_fire", -2.0)
+		if d.act in ["Fan", "Ball", "Stream"] and d.f > 30.0 and int(d.f) % 9 == 0 or d.act == "Lurk" and int(d.f) % 14 == 3: flames.smoke(lips, 1, 0.8)
+var roast := 0                         # passes the breath on the duke goes on
+
+func _out_of_mouth(d: Dictionary, s: Dictionary) -> void:
+	if not d.has("bones"): return
+	s.mouth = world.global_transform.affine_inverse() * _lips(d) - _at(s.pos.x, s.pos.y, s.pos.z)
 	s.age = 0.0
 	s.node.position = _at(s.pos.x, s.pos.y, s.pos.z) + s.mouth
 
@@ -575,6 +609,7 @@ func _draw_foe(d: Dictionary, p: Vector3) -> void:
 	for i in 6: points.append(local * base.bezier_interpolate(b, c, head, i / 5.0))
 	_gola_bend(sk, ["N0", "N1", "N2", "N3", "N4", "Head"], points)
 	_gola_aim(sk, "Head", local, head, look_ * Basis(Vector3.RIGHT, 0.18 - 0.30 * gape * (1.0 - d.up) - 0.43 * d.up), 0.85)
+	d.lips = _lips(d)                          # kept for _all_burns: in the pass itself the clip has just been laid over the neck again and it is not bent yet
 
 # Orient each bone from its rest direction, independent of the last frame.
 func _gola_bend(sk: Skeleton3D, names: Array, points: PackedVector3Array) -> void:
@@ -612,6 +647,8 @@ func _breath_on(who: Dictionary) -> void:      # CSA_0153
 	if who.is_empty(): return
 	for f in foes:
 		if f.get("boss", "") == "gola":
+			roast = 62
+			flames.sound("dragon_fire", 0.0)
 			# The duke is only 25 units away. A normal shot starts 26 units out, already past him.
 			var toward := Vector2(who.pos.x - f.pos.x, who.pos.y - f.pos.y)
 			var way := toward.normalized()

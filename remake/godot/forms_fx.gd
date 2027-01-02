@@ -479,8 +479,10 @@ func _tick() -> void:
 	var order := bits
 	if cam:                                                # far ones first, they cover each other
 		var eye := cam.global_position
-		order = bits.duplicate()
-		order.sort_custom(func(a, b): return eye.distance_squared_to(a[0]) > eye.distance_squared_to(b[0]))
+		var keys: Array = []                                  # numbers sorted by the engine itself: a function of ours called for every comparison cost more than all the rest of this
+		for i in bits.size(): keys.append(Vector2(-eye.distance_squared_to(bits[i][0]), i))
+		keys.sort()
+		order = keys.map(func(q): return bits[int(q.y)])
 	many.visible_instance_count = order.size()
 	for i in order.size():
 		var b: Array = order[i]

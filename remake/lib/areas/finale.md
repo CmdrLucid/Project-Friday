@@ -176,3 +176,4 @@ Recomputed from the ROM and the same: types and values of 111 (165 Nole 200 / 31
 - Checked in Godot with scene 83, a single skeleton, the transition to combat, attacks on both edges and the fall. The longer test protected Nigel during combat. The original sprite and room were compared locally.
 - Camera draws back when he comes and when he falls (`view`).
 - END (user: 'der Goldregen muss ringsumher neben der Plattform runterfallen, sonst passt es nicht zum Ende'): four strips of falling coins beside the edges, the heaps sink into the earth, nothing goes into the purse, no heaps in 113; words = the Japanese ending (lang/en_ending.json, `_last_words`).
+- GOLA'S FIRE (2027-01-02, 0a916): `godot/flames.gd`, `_all_burns`. What hits are only the balls (`comet`), the tongue of fire before his lips ends after about 46 units; the user wants the balls so that one can dodge. `d.lips` = his mouth after the neck is bent. `roast` = passes the breath on the duke goes on.

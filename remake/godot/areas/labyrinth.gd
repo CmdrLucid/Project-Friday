@@ -23,7 +23,8 @@ func _version_beside(n: int) -> int: return n
 func _read_room() -> void:
 	super()
 	for q in data.get("statues", []): if number == 373: cells[Vector2i(int(q[0]), int(q[1]))] = [64.0, true]
-	for q in data.get("rocks", []): cells[Vector2i(int(q[0]), int(q[1]))] = [float(q[2]) * 16.0, true]      # masses of rock nobody walks on
+		var k := Vector2i(int(q[0]), int(q[1]))
+		if not passage.has(k): cells[k] = [float(q[2]) * 16.0, true]      # below some of them the way through a door runs (126 137 138)
 
 
 func _add_person(base: String, e: Dictionary) -> void:
@@ -162,7 +163,7 @@ var plates: Array = []                 # [node, place in pads, opened by]
 const OPENS := {404: "56.5", 410: "56.0", 406: "56.0", 359: "never"}      # the plate only lies there once the boss is beaten (TileSwap 1; the one of 406 leads to 411 behind the Spinner)
 const SQUARE := [404, 410, 422]
 const PLATE := {170: "Pad_Hall", 173: "Pad_Hall", 114: "Pad_Nole", 421: "Pad_Nole"}
-func _room_vars() -> Array: return super() + ["plates"]
+func _room_vars() -> Array: return super() + ["plates", "flames"]
 func _spawn_foes(base: String) -> void:
 	super(base)
 	_water_things()
@@ -196,6 +197,7 @@ func _set_boss(d: Dictionary) -> void:
 		d.erase("script")
 		d.act = "Sink"                        # he begins with that
 		d.floor = d.pos.z
+		_burns(d)
 
 func _alive() -> int:                     # they count here: gates and chests wait for them
 	return super() + _trees() + (foes.filter(func(f): return f.get("boss", "") != "" and not _out(f) and not f.get("calm", false)).size())
@@ -315,6 +317,11 @@ func _goes(d: Dictionary, what: String, way: Vector2) -> void:
 # fire along one of the four directions, the rest three balls that fan out (B65, B66: aslant).  Unhurt while he flies or melts.
 func _ifrit(d: Dictionary, to: Vector2) -> void:
 	var way := _straight(to)
+	if only_act != "" and d.act in ["Walk", "Stand", "Hit"]:
+		if only_act != "Dash": return _goes(d, only_act, way)
+		for c in CORNERS:
+			var far := (c - Vector2(d.pos.x, d.pos.y)) as Vector2
+			if absf(far.length() - 112.0) < 8.0: return _goes(d, "Dash", far / 112.0)
 	if d.get("hurt_", false) and d.hit_f >= 14.0 and d.act in ["Walk", "Stand", "Hit", "Shot", "Three"]:
 		d.hurt_ = false
 		return _goes(d, "Sink", way)
@@ -334,6 +341,7 @@ func _ifrit(d: Dictionary, to: Vector2) -> void:
 				var here := Vector2(d.pos.x, d.pos.y)
 				var c: Vector2 = CORNERS[dice.randi_range(0, 3)]
 				if c.distance_to(here) < 8.0: c = CORNERS[(CORNERS.find(c) + 1) % 4]
+				flames.ring(_in_world(d.pos.x, d.pos.y, d.floor), 13.0, 14)      # where he was it burns on for a moment
 				d.pos.x = c.x
 				d.pos.y = c.y
 				d.prev = d.pos
@@ -356,7 +364,8 @@ func _ifrit(d: Dictionary, to: Vector2) -> void:
 			if d.f >= 43.0: _goes(d, "Walk", way)
 		"Beaten":                                  # he burns out and sinks into the lava
 			for f in fire: f.f = 999
-			if int(d.f) % 14 == 1: impact.burst(_at(d.pos.x, d.pos.y, d.pos.z + 34.0 - d.f * 0.25), Vector3(0, 1, 0), 1.8)
+			if int(d.f) % 14 == 1: flames.burst(_in_world(d.pos.x, d.pos.y, d.pos.z + 34.0 - d.f * 0.3), 10, 1.0)
+			if int(d.f) % 4 == 0: flames.smoke(_in_world(d.pos.x, d.pos.y, d.pos.z + 20.0), 1)
 			if d.f >= 100.0: _vanish(d, true)
 	d.floor = 48.0
 	d.pos.z = d.floor + (16.0 if d.act == "Dash" and d.f > 19.0 and d.f < 39.0 else 0.0)
@@ -369,6 +378,64 @@ func _flame(d: Dictionary, way: Vector2, aslant: float) -> void:
 	s.pos.z = d.floor + 32.0
 	s.from.stats = [d.stats[0], 15, 0]        # AttackStrength $0F00
 	s.node.rotation.y = atan2(s.way.x, s.way.y) - atan2(way.x, way.y)
+	s.node.position = _at(s.pos.x, s.pos.y, s.pos.z)
+	flames.comet(s, 12.0)
+
+# ---- his fire (flames.gd).  In the original he draws himself together for a flight, hangs over his pool like a mushroom, IS a ball of fire with his face (pictures 3, 4, 5 of animation 2 / 3, then 6 / 7 while he flies), and comes out of it again
+# the same way; when he melts only a heap of embers is left for a moment (picture 6 of 2 / 3).  (looked at 2027-01-02, user: 'wenn er wechselt, ist er ein Feuerball')
+const Flames := preload("res://flames.gd")
+const FIRE_R := 16.0                   # 34 picture points wide there, he himself 42
+var flames: Node3D
+var only_act := OS.get_environment("LANDSTALKER_GODOT_BOSSACT")      # test aid: Ifrit / Gola do only this one thing (Dash, Sink, Shot, Three / Fan, Ball, Stream)
+func _in_world(x: float, y: float, z: float) -> Vector3: return world.global_transform * _at(x, y, z)
+
+func _light_fire(low: float) -> void:
+	if flames != null and is_instance_valid(flames): return
+	flames = Flames.new()
+	world.add_child(flames)
+	flames.begin(world, _in_world(0, 0, low).y, _all_burns)
+
+func _burns(d: Dictionary) -> void:
+	_light_fire(d.floor)
+	d.skin = flames.skin_of(d.node, func(bone: String, _at_: Vector3, out: Vector3) -> bool: return bone == "Head" and out.z > 0.1)
+	d.ball = flames.ball_of(world)
+
+func _balled(d: Dictionary) -> float: return smoothstep(5.0, 19.0, d.f) * (1.0 - smoothstep(39.0, 51.0, d.f)) if d.act == "Dash" else 0.0      # 0 = himself, 1 = a ball
+
+func _all_burns() -> void:
+	for d in foes:
+		if d.get("boss", "") != "ifrit" or not d.has("skin"): continue
+		if d.act == "Gone" or not is_instance_valid(d.node) or not d.node.visible and _balled(d) == 0.0:
+			d.ball.visible = false
+			continue
+		var k: float = d.get("sunk", 0.0)
+		var b := _balled(d)
+		var foot := _in_world(d.pos.x, d.pos.y, d.floor)
+		flames.burn(d.skin, (2.0 if d.act == "Beaten" else 1.0) * (1.0 - k) * (1.0 - b))
+		if d.act == "Dash":
+			if b > 0.15:                          # the edge of the ball is fire, in flight it is torn off behind him
+				var go := Vector3(d.go.x, 0, d.go.y) if d.f > 20.0 and d.f <= 38.0 else Vector3.ZERO
+				var at: Vector3 = d.ball.global_position
+				for i in int(11.0 * b):
+					var out: Vector3 = flames._ball().normalized()
+					if out.dot(Vector3(d.go.x, 0, d.go.y)) > 0.55: continue      # his face stays free
+					flames.puff(0, at + out * FIRE_R * 0.98 * b * flames.size_, out * 0.16 + Vector3.UP * 0.45 + go * chance_(0.6, 2.6), chance_(14, 30), 12.0 * b, chance_(14, 22) * b, Color.WHITE, 1.0, 0.014, 0.03)
+				flames.embers(at, 1, 0.7)
+				flames.flash(at, 0.55 * b, 62)
+			if d.f < 20.0 or d.f > 38.0: flames.ring(foot, 15.0, 2, 0.6)
+			if d.f == 19.0: flames.burst(_in_world(d.pos.x, d.pos.y, d.floor + 24.0), 14, 0.9)
+			if d.f == 40.0:
+				flames.burst(_in_world(d.pos.x, d.pos.y, d.floor + 14.0), 18, 1.1, 1.3)
+				flames.ring(foot, 22.0, 14, 0.8)
+		elif d.act == "Sink":                     # the bath of fire swallows him: it splashes up round him, closes over him, and throws him out somewhere else
+			if d.f < 20.0 or d.f > 22.0: flames.ring(foot, 20.0 - 8.0 * k, 3, 0.5 + 0.5 * k)
+			if d.f == 9.0: flames.splash(foot, 20, 1.0)
+			if d.f == 17.0: flames.splash(foot, 12, 0.7)
+			if d.f == 26.0: flames.splash(foot, 24, 1.3)
+			if int(d.f) % 2 == 0: flames.embers(foot + Vector3.UP * 4.0 * flames.size_, 1, 0.6)
+		else: flames.ring(foot, 17.0, 1, 0.4)
+
+func chance_(a: float, b: float) -> float: return flames.chance.randf_range(a, b)      # not `dice`: looks must not change what he does
 
 func _show_boss(d: Dictionary) -> void:
 	if d.boss == "miro": return super(d)
@@ -386,7 +453,8 @@ func _show_boss(d: Dictionary) -> void:
 			"Shot": clip = "Attack"; f = remap(d.f, 0.0, 13.0, 16.0, 44.0) if d.f < 13.0 else remap(d.f, 13.0, 28.0, 44.0, 74.0)
 			"Three": clip = "Attack"; f = remap(d.f, 0.0, 21.0, 6.0, 44.0) if d.f < 21.0 else remap(d.f, 21.0, 43.0, 44.0, 77.0)
 			"Beaten": clip = "Hit"; f = 10.0
-		d.sunk = smoothstep(4.0, 19.0, d.f) * (1.0 - smoothstep(24.0, 39.0, d.f)) if d.act == "Sink" else clampf(d.f / 100.0, 0.0, 1.0) if d.act == "Beaten" else 0.0
+			"Sink": if d.f < 20.0: clip = "Attack"; f = remap(d.f, 0.0, 19.0, 16.0, 40.0)      # arms up, and down he goes
+		d.sunk = pow(clampf((d.f - 3.0) / 16.0, 0.0, 1.0), 1.7) * (1.0 - smoothstep(24.0, 37.0, d.f)) if d.act == "Sink" else clampf(d.f / 100.0, 0.0, 1.0) if d.act == "Beaten" else 0.0
 	if d.get("hit_f", 99.0) < 14.0 and clip in ["Stand", "Walk"]: clip = "Hit"; f = d.hit_f
 	d.ap.play(clip)
 	d.ap.seek(minf(f, d.long[clip] - 0.5) / 60.0, true)
@@ -395,7 +463,24 @@ func _draw_foe(d: Dictionary, p: Vector3) -> void:
 	super(d, p)
 	if d.get("boss", "") == "ifrit" and d.node.visible:
 		var k: float = d.get("sunk", 0.0)
-		d.node.scale = Vector3(1.0 + k * 0.25, maxf(0.03, 1.0 - k), 1.0 + k * 0.25)      # he melts into his own pool
+		d.node.scale = Vector3(1.0 - k * 0.18, 1.0 + 0.10 * sin(PI * k), 1.0 - k * 0.18)      # he dives into the bath of lava he stands in: the lava hides what is under it (user 2027-01-02: 'taucht noch nicht gut ab ins Flammenbad'; before he was pressed flat)
+		d.node.position.y -= k * 56.0
+		d.node.visible = k < 0.99 and d.act != "Gone"
+	if d.has("ball"):
+		var b := _balled(d)
+		d.ball.visible = b > 0.03 and d.act != "Gone"
+		if b > 0.0:                               # himself: drawn up into the ball; the ball: swells before his chest, a hop in flight
+			var u := clampf((d.f - 20.0) / 18.0, 0.0, 1.0)
+			var high := 27.0 - 5.0 * b + 7.0 * sin(PI * u)
+			var left := 1.0 - smoothstep(0.25, 0.95, b)
+			d.node.scale = Vector3(maxf(0.03, left * (1.0 - 0.35 * b)), maxf(0.03, 1.0 - 0.9 * smoothstep(0.35, 1.0, b)), maxf(0.03, left * (1.0 - 0.35 * b)))
+			d.node.position.y = FLOOR + d.floor + high * (1.0 - d.node.scale.y)
+			d.node.visible = b < 0.96
+			d.ball.position = _at(p.x, p.y, d.floor + high)
+			var eye: Vector3 = cam.global_position - d.ball.global_position
+			d.ball.rotation.y = lerp_angle(atan2(d.go.x, d.go.y), atan2(eye.x, eye.z), 0.55)      # he looks where he flies, but one is to see his face
+			d.ball.scale = Vector3.ONE * FIRE_R * smoothstep(0.0, 1.0, b) * (1.0 + 0.04 * sin(Engine.get_physics_frames() * 0.5))
+		else: d.node.visible = d.act != "Gone"
 
 # ---- the river: two rafts of logs carry him from 406 over the falls (407) to the island (408), and from 409 into the whirl and down to the Spinner (410) -----------------------------
 # In the original the programs only push the raft on until it falls through the floor of the room (HiCutscene 59: FallRate 16); here the same way, with the water under it.
