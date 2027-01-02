@@ -237,6 +237,12 @@ func _fix(base: String, f: Dictionary, nr: int) -> void:
 	d.step = 8.5
 	d.key = [number, nr]
 	d.land = land_movers.get([number, roundi(f.at[0]), roundi(f.at[1])])
+	if kind in ["mover", "sink"] and not is_instance_valid(d.land):      # no picture of it among the things of the land (473 478 502 503: it drove, but nobody saw it and he could not get on; user 2027-01-02)
+		d.land = _model(base, {"file": "shrine_movers/%s.glb" % str(f.get("file", "Platform_Earth"))})
+		if d.land != null:
+			if f.has("size"): d.land.scale = Vector3.ONE * float(f.size)
+			d.node.add_child(d.land)
+			d.land.global_position = world.to_global(_at(d.pos.x, d.pos.y, d.pos.z + d.up))
 	match kind:
 		"mover":
 			d.path = f.path

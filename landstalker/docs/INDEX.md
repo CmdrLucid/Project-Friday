@@ -30,7 +30,7 @@ Details/evidence for every item below: [DEBUGGING.md](DEBUGGING.md) (chronologic
 
 - 0a920. The sword stops with the clank of the original at walls, trees, fences, steps, furniture, and, more than there (user's wish), at every drawn wall of dungeons (scripted runs + pictures, not played).
 
-- 0a921. Waterfall shrine 174 .. 182: cobbles, green boulders and kerbs as drawn, clean side walls, water held by a low wall (pictures + robot, not played).
+- 0a921. Waterfall shrine 174 .. 182, lake shrine, cave of Massan and green rooms of the hideout: paving stones of different sizes, kerbs, clean side walls; crystals instead of mirrors in 354 806, wall candles on ledges (pictures + robot, not played).
 
 - 0a919. King Nole's palace and the finale (111 .. 114) compared with the original: colours measured, gold heaps only at the last fight, galleries on columns, glass path and pillars of 114, platform and broken edge of the arena, walls dressed as drawn (pictures + robot, not played by the user).
 

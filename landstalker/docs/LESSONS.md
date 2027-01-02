@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-103
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1358
-  - 1043 entries, newest at the END; the last 12: 1346 2027-01-02 (edges in 3D): what the drawing show...; 1347 2027-01-02 (sizes under world): g._at and every...; 1348 2027-01-02 (two sessions in one folder, commit...; 1349 2027-01-02 (where is a wall drawn?): ask the mo...; 1350 2027-01-02 (houses of any size): tools that bui...; 1351 2027-01-02 (parts out of an approved recipe): e...; 1352 2027-01-02 (a room looks restless): not the pat...; 1353 2027-01-02 (meshes made for the user): route.gd...; 1354 2027-01-02 (a figure stands "odd"): look at the...; 1355 2027-01-02 (horse's leg from clips made for a m...; 1356 2027-01-02 (one colour for one surface): corner...; 1357 2027-01-02 (turning eggs along a bone): the thr...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1360
+  - 1045 entries, newest at the END; the last 12: 1348 2027-01-02 (two sessions in one folder, commit...; 1349 2027-01-02 (where is a wall drawn?): ask the mo...; 1350 2027-01-02 (houses of any size): tools that bui...; 1351 2027-01-02 (parts out of an approved recipe): e...; 1352 2027-01-02 (a room looks restless): not the pat...; 1353 2027-01-02 (meshes made for the user): route.gd...; 1354 2027-01-02 (a figure stands "odd"): look at the...; 1355 2027-01-02 (horse's leg from clips made for a m...; 1356 2027-01-02 (one colour for one surface): corner...; 1357 2027-01-02 (turning eggs along a bone): the thr...; 1358 2027-01-02 (a new key in the room files): gold...; 1359 2027-01-02 (things on a wall): a light needs so...
 
 <!-- /TOC -->
 
@@ -1355,3 +1355,5 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - **2027-01-02 (horse's leg from clips made for a man's leg):** keep thigh and cannon bone parallel: the leg is then solved as two bones (thigh + cannon, gaskin), knee and hock move together. Model the leg in a rest pose close to standing, else the skin folds at the joints.
 - **2027-01-02 (one colour for one surface):** corners of two colours in one surface draw stripes (the triangle runs across the colour table): one colour, only the gain changes. Strong gain (.5 to 1) looks like a zebra in the light of the game: .76 to 1.
 - **2027-01-02 (turning eggs along a bone):** the three columns given to `Matrix(..).to_euler()` must be right handed (a x b = c), else the muscle lies across the bone without any error.
+- **2027-01-02 (a new key in the room files):** `gold` existed already with another meaning in the lake shrine; 63 files were nearly overwritten. Grep the key in rooms/, lib/areas/ and recipes/ first.
+- **2027-01-02 (things on a wall):** a light needs something to stand on and a whole wall behind it. A dark niche cut round it reads as a hole in 3D.

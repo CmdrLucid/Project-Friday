@@ -593,7 +593,11 @@ func _build_ui(missing: Array, base: String) -> void:
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	label.add_theme_constant_override("shadow_offset_x", 1)
 	label.add_theme_constant_override("shadow_offset_y", 1)
+	label.add_theme_font_size_override("font_size", 24)
+	label.add_theme_constant_override("outline_size", 6)
+	label.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.10))
 	cl.add_child(label)
+	label.add_child(preload("res://room_number.gd").new(self))      # big: to be read on a television
 	if missing.size() > 0:
 		var w := Label.new()
 		w.position = Vector2(12, 740)
