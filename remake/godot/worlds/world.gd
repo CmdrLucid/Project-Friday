@@ -377,10 +377,30 @@ static func fix_room(r: Dictionary) -> void:      # JSON knows no whole numbers
 	if not r.has("name"): r.name = "Room %d" % int(r.id)
 	for k in ["id", "from", "next_chest"]: if r.has(k): r[k] = int(r[k])
 	for e in r.get("pieces", []): if e.has("orig"): e.orig = int(e.orig)
-	for q in r.get("beings", []): for k in ["type", "id", "switch", "gold", "range"]: if q.has(k): q[k] = int(q[k])
+	for q in r.get("beings", []): for k in ["type", "id", "switch", "gold", "range", "k", "to"]: if q.has(k): q[k] = int(q[k])
 func room_of(id: int):                 # null = there is none (any more)
 	for r in rooms: if int(r.id) == id: return r
 	return null
+# An own room is a room of a house (own_room.gd) or of a dungeon ("kind": "dungeon", own_dungeon.gd: with enemies).  Its doors are beings {"is": "door", "k" (the how manieth door of the room of the game), "x", "y", "to": an own room,
+# -1 = out into the world, -2 = shut, "switch", "show_when" (on, off, clear = all enemies beaten)}; without one the first door leads out and every other is shut (2027-01-02).
+static func scene_of(r: Dictionary) -> String: return "res://worlds/own_dungeon.tscn" if str(r.get("kind", "")) == "dungeon" else "res://worlds/own_room.tscn"
+func door_room(id: int) -> int:        # what route.gd takes for the room behind a house door: one of the houses, it looks whether that is there
+	var r = room_of(id)
+	return 593 if r == null or str(r.get("kind", "")) == "dungeon" else int(r.from)
+func lead_into(j: Dictionary, id: int, edit: bool, from := -1) -> void:      # the journey into this room; from = the own room he comes from, -1 = from outside
+	var r: Dictionary = room_of(id)
+	j.room = int(r.from)
+	j.own_room = {"file": file, "id": id, "data": r.duplicate(true), "switches": switches.duplicate(), "edit": edit}
+	j.from_own = from
+func keep_room(r: Dictionary, names: Array) -> bool:      # out of the editor of a room: into the file
+	var o = room_of(int(r.get("id", 0)))
+	if o == null: return false
+	rooms[rooms.find(o)] = r.duplicate(true)
+	switches = names.map(func(v): return str(v))
+	return write()
+static func door_to(r: Dictionary, k: int, first: int) -> Dictionary:      # the settings of door k; first = the door that leads out as long as nobody said otherwise
+	for q in r.get("beings", []): if q.is == "door" and int(q.get("k", -1)) == k: return q
+	return {"is": "door", "k": k, "to": -1 if k == first else -2, "switch": -1}
 func count_of(what: String) -> int:    # chests, plates
 	var n := 0
 	for b in beings: for q in beings[b]: if q.is == what: n += 1

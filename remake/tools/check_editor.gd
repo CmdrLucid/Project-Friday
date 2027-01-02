@@ -1,7 +1,7 @@
 extends SceneTree
 # check_editor.gd: the editors of own worlds and own rooms (godot/worlds/) used as a player does, through their buttons (press), without a picture; every line "ok" or "FAIL".  Run it after every change in godot/worlds/.
 # LANDSTALKER_REMAKE_DATA=DIR LANDSTALKER_GODOT_SAVES=DIR godot --headless --audio-driver Dummy --path remake/godot -s ../tools/check_editor.gd      (both folders empty, never the user's own; cut off as every test)
-# CHECK=world,room,templates,monkey (default: all), MONKEY=n presses at random (default 3000), SEED=n
+# CHECK=world,room,play,templates,monkey (default: all; play = robot.gd walks through doors, over floor switches and fights), MONKEY=n presses at random (default 3000), SEED=n
 const World := preload("res://worlds/world.gd")
 var bad := 0
 var e                                  # the editor that is open
@@ -55,7 +55,7 @@ func go() -> void:
 	change_scene_to_file("res://worlds/world_play.tscn")
 	if not await open(): return fail_all("the editor does not open")
 	var todo := OS.get_environment("CHECK").split(",", false)
-	for k in ["world", "room", "templates", "monkey"]:
+	for k in ["world", "room", "play", "templates", "monkey"]:
 		if not todo.is_empty() and not k in todo: continue
 		print("--- " + k)
 		await call("check_" + k)
@@ -270,14 +270,14 @@ func key(ch: String, code := KEY_NONE) -> InputEventKey:
 	return ev
 
 # ---- the editor of a room ----------------------------------------------------------------------------------------------------------------------------------------------------
-func new_room(from: int) -> bool:      # menu, Rooms, New room
+func new_room(from: int, kind := "") -> bool:      # menu, Rooms, New room
 	e.press("l3")
 	row_of("Rooms")
 	e.press("a")
 	row_of("New room")
 	e.press("a")
 	var l: Array = e.windows._templates()
-	for i in l.size(): if l[i][0] == from: e.windows.row = i
+	for i in l.size(): if l[i][0] == from and l[i][2] == kind: e.windows.row = i
 	e.press("a")
 	return await open() and "room" in g and not g.room.is_empty() and int(g.room.from) == from
 func to_world() -> bool:
@@ -364,8 +364,153 @@ func check_room() -> void:
 	e.press("b")
 	shut()
 	ok(e.w.name.strip_edges() != "", "a room is never without a name")
+	# its door, a floor switch
+	var dc: Vector2i = g.room_doors()[0][1][0]
+	e.tool = e.PEN
+	card_of("Furniture", e.things["Furniture"][0][0])
+	put_at(dc)
+	steps = e.w.log_.size()
+	e.press("a")
+	ok(e.windows.title() == "Door" and str(e.windows.rows()[0][1]).begins_with("Outside"), "A before the door: its window, it leads outside")
+	shut()
+	ok(e.w.log_.size() == steps, "only looked at: no step")
+	card_of("Triggers", "Round")
+	put_at(free + Vector2i(0, 1))
+	set_()
+	ok(e.windows.what == "being" and g.cast_.plates.size() == 1, "a floor switch in a room, its window")
+	shut()
 	ok(await to_world(), "back to the world")
 	ok(e.w.room_of(id) != null and e.w.room_of(id).beings.size() == 1, "the room is kept there")
+	# a dungeon: enemies, a door to the other room that waits until they are beaten
+	ok(await new_room(0, "dungeon"), "a new room from a dungeon with four doors")
+	ok(g.room_doors().size() == 4 and g.grates.size() == 3, "four doors, three lead nowhere yet")
+	card_of("Enemies", "Orc, yellow")
+	e.tool = e.PEN
+	put_at(Vector2i(14, 14))
+	set_()
+	ok(g.foes.size() == 1, "an orc stands")
+	card_of("Furniture", "Crate Iron")
+	e.go(Vector2(180, 180))
+	set_()
+	ok(g.room.pieces.size() == 1 and g.room.pieces[0].z == 32.0 and g.cells[Vector2i(11, 11)][1], "a crate stands on the floor and in the way")
+	put_at(g.room_doors()[1][1][0])
+	e.press("a")
+	ok(e.windows.rows()[0][1] == "Shut" and e.windows.rows()[1][1] == "-", "the second door is shut")
+	e.windows.row = 0
+	e.windows.move(Vector2(1, 0))
+	e.windows.move(Vector2(1, 0))
+	ok(str(e.windows.rows()[0][1]).begins_with("My room"), "it leads into the other room: %s" % e.windows.rows()[0][1])
+	e.windows.row = 1
+	e.windows.move(Vector2(1, 0))
+	ok(e.windows.rows()[1][1] == "All enemies are beaten", "it waits until they are beaten")
+	shut()
+	var q_ = g.room.beings.filter(func(v): return v.is == "door")
+	ok(q_.size() == 1 and q_[0].to == id and q_[0].show_when == "clear" and g.grates[1].on, "a grate hangs in it")
+	for i in 3: e.back(false)
+	ok(g.room.beings.filter(func(v): return v.is == "door").is_empty(), "three steps back: as before")
+	for i in 3: e.back(true)
+	ok(g.room.beings.filter(func(v): return v.is == "door").size() == 1, "and done again")
+	put_at(Vector2i(16, 18))
+	e.press("start")
+	await wait(30)
+	ok(g.editor == null and g.foes.size() == 1 and g.grates[1].on, "Start: he is in it, the orc too")
+	g.open_editor()
+	ok(await open() and await to_world(), "and back to the world")
+# ---- played: a house in the world, behind it a room with two doors, a dungeon with enemies, a floor switch, a chest and grates, a second one behind it, and out again ------------------
+var robot
+func do(jobs: String, seconds := 40.0) -> bool:      # true = done in time
+	var here = current_scene
+	robot.jobs = Array(jobs.split(";", false))
+	robot.n = 0
+	robot.stuck = 0
+	var end := Time.get_ticks_msec() + int(seconds * 1000.0)
+	while not robot.jobs.is_empty() and Time.get_ticks_msec() < end: await physics_frame
+	return robot.jobs.is_empty()
+func into(what: String, limit := 900) -> bool:      # until this scene stands and he may walk
+	for i in limit:
+		await physics_frame
+		var s_ = current_scene
+		if s_ != null and s_.is_node_ready() and s_.scene_file_path.contains(what) and s_.leaving == "" and s_.walk_left == 0 and s_.dark < 0.1 and s_ != g:
+			g = s_
+			print("world: in at (%.0f, %.0f, %.0f)" % [g.pos.x, g.pos.y, g.pos.z])
+			return true
+	return false
+func cells_(at: Array) -> String: return "%.2f,%.2f" % [at[0] / 16.0, at[1] / 16.0]
+func way_out(k: int) -> Array:         # the middle of a door of a dungeon
+	for q in g.all_doors: if int(q.k) == k: return q.at
+	return []
+func door_by(side: String) -> int:
+	for q in g.all_doors: if q.side == side: return int(q.k)
+	return -1
+func check_play() -> void:
+	var w = World.fresh("Play", Vector2i(256, 256), false)
+	w.begin()
+	w.put("massan_homes/Massan_A.glb", 128 * 16 + 8, 120 * 16 + 8, 0.0, 0.0, 1.0)
+	w.end()
+	w.switches = ["Bridge"]
+	# the doors of the dungeon 0: W 0, N 1, E 2, S 3
+	w.rooms = [{"id": 1, "name": "Hall", "from": 691, "pieces": [], "beings": [{"is": "door", "k": 1, "x": 24.0, "y": 104.0, "to": 2, "switch": -1}, {"is": "person", "file": "townsfolk/Boy.glb", "x": 72.0, "y": 72.0, "turn": 0.0, "mode": "stand", "says": ["Hello"]}], "next_chest": 1},
+		{"id": 2, "name": "Cellar", "from": 0, "kind": "dungeon", "pieces": [{"file": "shrine_movers/Crate_Iron.glb", "x": 168.0, "y": 168.0, "z": 32.0, "yaw": 0.0}], "beings": [
+			{"is": "door", "k": 0, "x": 120.0, "y": 216.0, "to": -2, "switch": -1}, {"is": "door", "k": 3, "x": 216.0, "y": 344.0, "to": 1, "switch": -1}, {"is": "door", "k": 1, "x": 216.0, "y": 120.0, "to": 3, "switch": -1, "show_when": "clear"}, {"is": "door", "k": 2, "x": 360.0, "y": 216.0, "to": -1, "switch": 0, "show_when": "on"},
+			{"is": "foe", "file": "slime/Slime.glb", "type": 60, "x": 184.0, "y": 200.0, "turn": 0.0}, {"is": "foe", "file": "orc/Orc_yellow.glb", "type": 4, "x": 264.0, "y": 184.0, "turn": 0.0},
+			{"is": "plate", "file": "shrine_movers/Switch_Round.glb", "x": 280.0, "y": 280.0, "turn": 0.0, "switch": 0, "kind": "stays"},
+			{"is": "chest", "file": "massan_household/Chest.glb", "x": 152.0, "y": 280.0, "turn": 90.0, "id": 1, "item": "gold", "gold": 150, "switch": -1, "show_when": "clear"}], "next_chest": 2},
+		{"id": 3, "name": "Behind", "from": 8, "kind": "dungeon", "pieces": [], "beings": [{"is": "door", "k": 0, "x": 216.0, "y": 344.0, "to": 2, "switch": -1}], "next_chest": 1}]
+	w.next_room = 4
+	var dd: Dictionary = preload("res://worlds/world_land.gd").door_of("massan_homes/Massan_A.glb", Vector2(128 * 16 + 8, 120 * 16 + 8), 0.0, 1.0)
+	w.be({"is": "door", "file": "massan_homes/Massan_A.glb", "x": dd.cell.x * 16.0 + 8.0, "y": dd.cell.y * 16.0 + 8.0, "room": 593, "own": 1, "switch": -1}) if w.step_ != null else w._be({"is": "door", "file": "massan_homes/Massan_A.glb", "x": dd.cell.x * 16.0 + 8.0, "y": dd.cell.y * 16.0 + 8.0, "room": 593, "own": 1, "switch": -1})
+	w.start = Vector2(dd.cell) * 16.0 + Vector2(8, 8) + dd.out * 64.0
+	ok(w.write(), "a world with three rooms")
+	robot = load("res://robot.gd").new()
+	root.set_meta("robot", robot)
+	Play.own = w
+	Play.edit = false
+	paused = false
+	change_scene_to_file("res://worlds/world_play.tscn")
+	if not await into("world_play"): return ok(false, "the world is played")
+	await do("door:%.1f,%.1f" % [dd.cell.x + 0.5, dd.cell.y + 0.5])
+	if not await into("own_room"): return ok(false, "through the door of the house into my room (%s)" % g.pos)
+	ok(g.room.id == 1 and g.npcs.size() == 1, "through the door of the house into my room")
+	await do("go:3.5,6.5;door:-0.6,6.5")
+	if not await into("own_dungeon"): return ok(false, "by its second door into the dungeon (%s)" % g.pos)
+	ok(g.room.id == 2 and absf(g.pos.x - 224.0) < 24.0 and g.pos.y > 290.0, "by its second door into the dungeon, in by the door that leads back (%.0f, %.0f)" % [g.pos.x, g.pos.y])
+	await wait(90)
+	var n_: int = door_by("N")
+	var e_: int = door_by("E")
+	var w_: int = door_by("W")
+	ok(g.foes.size() == 2 and g.grates[n_].on and g.grates[e_].on and g.grates[w_].on and not g.grates.has(door_by("S")), "two enemies, three doors shut, the one he came by open")
+	ok(not g.chests[0].box.visible and g.cells[Vector2i(10, 10)][1], "no chest yet, the crate stands in the way")
+	await do("way:17.5,17.5", 30.0)
+	await wait(20)
+	ok(g.cast_.switch_on(0) and not g.grates[e_].on and g.grates[n_].on, "on the floor switch: the grate in the east goes up")
+	robot.tough = true
+	await do("fight:6000", 110.0)
+	robot.tough = false
+	await wait(60)
+	ok(g.cast_.all_beaten() and not g.grates[n_].on and g.chests[0].box.visible, "both beaten: the grate in the north goes up, the chest is there")
+	var purse: int = g.gold
+	await do("way:10.5,17.5;push:W,10;act;wait:200", 30.0)
+	ok(g.gold >= purse + 150 and g.gold < purse + 160, "150 golds out of the chest (%d, he at %.1f, %.1f)" % [g.gold - purse, g.pos.x / 16.0, g.pos.y / 16.0])
+	await do("way:14,9;door:%s" % cells_(way_out(n_)), 30.0)
+	if not await into("own_dungeon"): return ok(false, "north into the next dungeon (%s)" % g.pos)
+	ok(g.room.id == 3 and g.pos.y > 290.0, "north into the next dungeon")
+	await wait(30)
+	await do("go:14,19;door:%s" % cells_(way_out(door_by("S"))), 30.0)
+	if not await into("own_dungeon"): return ok(false, "and back (%s)" % g.pos)
+	await wait(90)
+	n_ = door_by("N")
+	e_ = door_by("E")
+	ok(g.room.id == 2 and g.pos.y < 190.0 and g.foes.size() == 2 and not g.grates[e_].on, "back in by the north door: the enemies stand again, the switch is still on")
+	ok(g.chests[0].box.state == "empty", "the chest stays empty")
+	robot.god = true
+	await do("way:19,14;door:%s" % cells_(way_out(e_)), 40.0)
+	if not await into("world_play"): return ok(false, "east out into the world (%s)" % g.pos)
+	ok(Vector2(g.pos.x, g.pos.y).distance_to(Vector2(dd.cell) * 16.0) < 70.0, "east out into the world, before the house")
+	# falls in the dungeon while testing: the editor of that room
+	root.remove_meta("robot")
+	Play.edit = true
+	g.open_editor()
+	ok(await open(), "the editor again")
 func check_templates() -> void:        # every room of the game as walls: loads, every piece can be taken up, back
 	var l: Array = e.windows._templates().duplicate()
 	var far := []
@@ -373,8 +518,8 @@ func check_templates() -> void:        # every room of the game as walls: loads,
 	var bare := []
 	var no_model := []
 	for q in l:
-		if not await new_room(q[0]):
-			ok(false, "room %d %s opens" % q)
+		if not await new_room(q[0], q[2]):
+			ok(false, "room %d %s opens" % [q[0], q[1]])
 			if not await open(): return
 			continue
 		for p in g.room.pieces.duplicate():
@@ -382,7 +527,7 @@ func check_templates() -> void:        # every room of the game as walls: loads,
 			if e._piece_here() == null: far.append("%d %s" % [q[0], p.file])
 			var has := false
 			for i in 3: has = has or e.things[e.groups[i][1]].any(func(v): return v[1] == p.file)
-			if not has and not p.file in no_card: no_card.append(p.file)
+			if not has and not p.file in no_card and not p.file.begins_with("massan_rooms/"): no_card.append(p.file)
 		for i in g.room.pieces.size(): if g.piece_nodes[i] == null: no_model.append(g.room.pieces[i].file)
 		var some: bool = false
 		for c in g.cells: some = some or e.w.has(c) and not g.cells[c][1]
@@ -402,6 +547,11 @@ func check_templates() -> void:        # every room of the game as walls: loads,
 
 # ---- presses at random: no fault of the script may come (look into the log), undo leads back to the beginning ----------------------------------------------------------------------
 func check_monkey() -> void:
+	await monkey()
+	while e.windows.what != "": e.windows.press("b")
+	if not "room" in g or g.room.is_empty(): ok(await new_room(5, "dungeon"), "on in a dungeon")
+	await monkey()
+func monkey() -> void:
 	var dice := RandomNumberGenerator.new()
 	dice.seed = int(OS.get_environment("SEED")) if OS.get_environment("SEED") != "" else 7
 	var n := int(OS.get_environment("MONKEY")) if OS.get_environment("MONKEY") != "" else 3000

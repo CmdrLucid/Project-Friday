@@ -5,8 +5,10 @@ extends "res://castle.gd"
 # journey "own_room": {"file" (the world), "id", "data" (the room), "switches" (names of the switches of the world), "edit" (the editor opens at once)}.
 const RoomData := preload("res://worlds/room_data.gd")
 const WorldPlay := preload("res://worlds/world_play.gd")
-const Menu_ := preload("res://menu.gd")
-const Hands := preload("res://hands.gd")
+const World := WorldPlay.World
+const Crowd := preload("res://worlds/crowd.gd")
+const Pieces := preload("res://worlds/pieces.gd")
+const Dungeon := preload("res://worlds/own_dungeon.gd")
 const DROP := ["chests", "take", "ways", "arrive", "shop", "later", "lift", "game", "fall", "hole", "rope", "signs", "open", "behind", "solid", "ladder", "town", "view", "still"]      # what belongs to the story of the room of the game
 var own := {}
 var room := {}
@@ -21,7 +23,9 @@ var talk_n := 1000
 var from := 0                          # number of the room of the game whose walls it has
 var kept_data = null                   # the editor's steps back (room_data.gd), kept over a test
 var hidden_piece = null                # the piece the editor has in hand
-static var boxes := {}                 # model -> AABB
+var cast_ = Crowd.new(self)             # the floor switches, and what the switches of the world are (figures and chests are made here as in every house)
+var doors_ := []                       # the door to the outside and the stairs to other rooms of the room of the game: {"rect", "dir", "z", "in": how he comes in by it}
+var goes_to := -3                      # the own room he goes into, -1 = out
 var assets_base: String = preload("res://where.gd").assets()      # as route.gd: the editor of worlds looks its models up there
 
 func _fit_spec() -> void:              # not castle.gd's: what it changes belongs to the story
@@ -34,7 +38,11 @@ func _fit_spec() -> void:              # not castle.gd's: what it changes belong
 	spec.pieces = []
 	spec.people = []
 	spec.talk = {}
+	_read_doors()
 	for k in DROP: spec.erase(k)
+	for k in journey.get("world_door", {}).get("lit", {}): cast_.sw_lit[int(k)] = true
+	spec.ways = []                         # those in use: _fit_doors
+	spec.in = doors_[_came_by()].in
 	game_title = str(spec.get("title", ""))
 	spec.title = str(room.get("name", game_title))
 func _setup_story(_base: String, _room: int) -> void: pass      # no scenes of the room of the game
@@ -50,6 +58,14 @@ func _music_piece() -> String:         # as in the room whose walls it has
 	return s
 func _setup_chests(base: String, missing: Array) -> void:
 	super(base, missing)
+	for k in ["switch", "secret"]:          # floor switches, a chest that comes
+		var f := base.path_join("sounds/%s.wav" % k)
+		if sfx.has(k) or not FileAccess.file_exists(f): continue
+		var pl := AudioStreamPlayer.new()
+		pl.stream = _wav(f)
+		pl.volume_db = 3.0
+		add_child(pl)
+		sfx[k] = pl
 	var w := base.path_join("sounds/found.wav")
 	if not sfx.has("found") and FileAccess.file_exists(w):      # room.gd makes the sound only when the room has chests at the start; here they may come with the editor
 		var pl := AudioStreamPlayer.new()
@@ -63,7 +79,8 @@ func _ready() -> void:
 
 # ---- building what is ours ------------------------------------------------------------------------------------------------------------------------------------------------
 func crowd(_at: Vector2, anew := false) -> void: if anew: rebuild()      # as world_play.gd: the windows of the editor call it after a change
-static func kind_of(q: Dictionary) -> Array: return WorldPlay.kind_of(q)
+static func kind_of(q: Dictionary) -> Array: return Crowd.kind_of(q)
+func _stand_at(x: float, y: float) -> float: return _floor(x, y)
 func rebuild() -> void:
 	var base: String = preload("res://where.gd").assets()
 	for n in piece_nodes: if is_instance_valid(n): n.free()
@@ -83,18 +100,19 @@ func rebuild() -> void:
 	var missing := []
 	for e in room.pieces: piece_nodes.append(_own_piece(base, e, missing) if not is_same(e, hidden_piece) else null)
 	_recell()
+	cast_.clear()
+	cast_.set_up(room.beings.filter(func(q): return q.is == "plate"), [])
 	for q in room.beings:
 		if q.is == "person": made.append([q, _person(base, q)])
 		elif q.is == "chest": made.append([q, _chest(base, q)])
 	made = made.filter(func(m): return m[1] != null)
+	_see_chests()
+	_fit_doors()
 func _own_piece(base: String, e: Dictionary, missing: Array) -> Node3D:      # as room.gd _build_room
-	var n := _put(base, e.file, missing)
-	if n == null: return null
-	n.position = _at(e.x, e.y, e.get("z", 0.0))
-	n.rotation_degrees.y = e.get("yaw", 0.0)
-	n.scale = Vector3.ONE * e.get("size", 1.0)
-	if e.has("stretch"): n.scale = Vector3(e.stretch[0], e.stretch[1], e.stretch[2])
-	if e.has("wall") and walls.has(e.wall): walls[e.wall].parts.append_array(_meshes(n))
+	var n := Pieces.set_up(self, e)
+	if n == null:
+		missing.append(e.file)
+		return null
 	if not e.get("beam", true):
 		for m in _meshes(n): m.layers = NO_BEAM
 	if str(e.file).ends_with("Fire_Pit.glb"):
@@ -144,10 +162,7 @@ func _person(base: String, q: Dictionary):      # as room.gd _setup_npcs, the va
 	return d
 func _chest(base: String, q: Dictionary):     # as room.gd _setup_chests, the contents as in a world (world_play.gd _thing_of)
 	var item := str(q.get("item", ""))
-	var inside := ""
-	if Menu_.THINGS.has(item): inside = str(Menu_.THINGS[item][1])
-	elif Menu_.RING_FILES.has(item): inside = Menu_.RING_FILES[item]
-	elif Hands.ITEMS.has(item): inside = Hands.ITEMS[item].file
+	var inside: String = Crowd.inside_of(item)
 	var parts := []
 	for f in [q.file, str(q.file).get_base_dir().path_join("Chest_Lid.glb"), inside]:
 		var n := _model(base, {"file": f}) if f != "" else null
@@ -164,13 +179,9 @@ func _chest(base: String, q: Dictionary):     # as room.gd _setup_chests, the co
 	c.rotation_degrees.y = float(q.get("turn", 0.0))
 	c.set_meta("at", Vector2(q.x, q.y))
 	c.set_meta("z", z)
-	var called := str(Menu_.THINGS[item][0]) if Menu_.THINGS.has(item) else str(Menu_.RING_NAMES.get(item, ""))
-	if item == "life_stock": texts["found_life_stock"] = {"t": "Found Life Stock."}
-	elif item == "gold": texts["found_gold"] = {"t": "Found %d golds." % int(q.get("gold", 0))}
-	elif called != "": texts["found_" + item] = {"t": "Found %s." % called}
-	texts["found_"] = {"t": "The chest is empty."}
-	var n := int(q.get("switch", -1))         # waits for a switch of the world (on / off as it was outside)
-	c.visible = n < 0 or editor != null or journey.get("world_door", {}).get("lit", {}).has(str(n)) == (str(q.get("show_when", "on")) != "off")
+	Crowd.name_texts(texts, item)
+	if item == "gold": texts["found_gold"] = {"t": "Found %d golds." % int(q.get("gold", 0))}
+	c.set_meta("q", q)
 	return c
 
 # ---- the walk map: what the room of the game had under its furniture goes with it, what we set stands in the way ------------------------------------------------------------------------
@@ -196,39 +207,76 @@ func _recell() -> void:
 		var tall: float = b.end.y * float(e.get("size", 1.0))
 		var top: float = float(e.get("z", 0.0)) + (1000.0 if tall > 24.0 else tall)
 		for c in _foot_cells(e): if free.has_point(Vector2(c) * 16.0 + Vector2(8, 8)): cells[c] = [maxf(top, cells.get(c, [0.0])[0]), true]
-	for q in room.beings: if q.is == "chest": cells[Vector2i(floori(q.x / 16.0), floori(q.y / 16.0))] = [_floor(q.x, q.y) + 16.0, true]      # as the 'solid' of room.gd
 func _same(a: Dictionary, b: Dictionary) -> bool: return a.file == b.file and absf(float(a.x) - float(b.x)) < 0.5 and absf(float(a.y) - float(b.y)) < 0.5 and absf(float(a.get("yaw", 0.0)) - float(b.get("yaw", 0.0))) < 0.5 and absf(float(a.get("z", 0.0)) - float(b.get("z", 0.0))) < 0.5
-func _foot_cells(e: Dictionary) -> Array:         # the cells whose middle lies under the foot of the piece
-	var b := _box(str(e.file))
-	var s := float(e.get("size", 1.0))
-	var a := deg_to_rad(float(e.get("yaw", 0.0)))
-	var out := []
-	var far := ceili(maxf(b.size.x, b.size.z) * s / 16.0) + 1
-	var c0 := Vector2i(floori(e.x / 16.0), floori(e.y / 16.0))
-	for y in range(-far, far + 1):
-		for x in range(-far, far + 1):
-			var c := c0 + Vector2i(x, y)
-			var d := Vector2(c) * 16.0 + Vector2(8, 8) - Vector2(e.x, e.y)
-			var l := Vector2(d.x * cos(a) - d.y * sin(a), d.x * sin(a) + d.y * cos(a)) / s      # into the turn of the model (the inverse of world_land.gd turned)
-			if l.x > b.position.x + 2.0 and l.x < b.end.x - 2.0 and l.y > b.position.z + 2.0 and l.y < b.end.z - 2.0: out.append(c)
-	return out
-func _box(f: String) -> AABB:
-	if not boxes.has(f):
-		var m: Node3D = _model(preload("res://where.gd").assets(), {"file": f})
+func _foot_cells(e: Dictionary) -> Array: return Pieces.foot_cells(self, e)
+func _box(f: String) -> AABB: return Pieces.box(self, f)
+func _see_chests(tell_ := false) -> void:      # a chest that waits for a switch of the world comes and goes with it, and stands in the way only while it is there
+	for c in chests:
+		if not c.has_meta("q"): continue
+		var q: Dictionary = c.get_meta("q")
+		var want: bool = cast_.there(q)
+		if tell_ and (c.visible == want or c.state in ["opening", "rising", "shown", "going"]): continue
+		c.visible = want
+		var at := Vector2i(floori(q.x / 16.0), floori(q.y / 16.0))
+		cells[at] = [_floor(q.x, q.y) + 16.0, true] if want else base_cells.get(at, [0.0, false]).duplicate()      # as the 'solid' of room.gd
+		if tell_ and want: _play("secret")
+
+# ---- doors: the one to the outside and the stairs to other rooms of the room of the game; each leads where the editor says (world.gd door_to) -----------------------------------------
+func _read_doors() -> void:
+	if spec.has("out") and spec.out.has("rect"): doors_.append({"rect": spec.out.rect, "dir": spec.out.dir, "z": spec.out.get("z", [-4.0, 8.0]), "in": spec.in})
+	for w in spec.get("ways", []):
+		if not w.has("rect"): continue
+		var back: Dictionary = spec.get("arrive", {}).get(("dun%d" % int(w.dun)) if w.has("dun") else "room%d%s" % [int(w.get("room", 0)), w.get("twin", "")], {})
+		if back.is_empty(): back = {"at": [w.rect[0] + w.rect[2] / 2.0, w.rect[1] + w.rect[3] / 2.0], "dir": [-w.dir[0], -w.dir[1]], "passes": 24}
+		doors_.append({"rect": w.rect, "dir": w.dir, "z": w.get("z", [-4.0, 8.0]), "in": back})
+func first_door() -> int: return 0
+func room_doors() -> Array:                       # for the editor: [which, its cells]: the floor before it, a door lies in the wall
+	var b: Array = spec.inner
+	var l := []
+	for k in doors_.size():
+		var r := Rect2(doors_[k].rect[0], doors_[k].rect[1], doors_[k].rect[2], doors_[k].rect[3])
+		var d := Vector2(doors_[k].dir[0], doors_[k].dir[1])
 		var out := []
-		if m != null:
-			_grow(m, Transform3D.IDENTITY, out)
-			m.free()
-		boxes[f] = AABB(Vector3(-6, 0, -6), Vector3(12, 16, 12)) if out.is_empty() else out[0]
-	return boxes[f]
-func _grow(m: Node, to: Transform3D, out: Array) -> void:
-	if m is VisualInstance3D:
-		var b: AABB = to * m.get_aabb()
-		if out.is_empty(): out.append(b)
-		else: out[0] = out[0].merge(b)
-	for c in m.get_children(): _grow(c, to * c.transform if c is Node3D else to, out)
+		for far in range(-1, 6):             # from behind the door into the room, the first row with floor
+			for side in [0.25, 0.75]:
+				var p := r.position + r.size * (Vector2(0.5, side) if d.x != 0 else Vector2(side, 0.5)) - d * 16.0 * far
+				var c := Vector2i(floori(p.x / 16.0), floori(p.y / 16.0))
+				if Rect2(b[0], b[1], b[2] - b[0], b[3] - b[1]).has_point(p) and base_cells.has(c) and not c in out: out.append(c)
+			if not out.is_empty(): break
+		l.append([k, out])
+	return l
+func _the_world() -> World:
+	var f := str(own.get("file", ""))
+	if WorldPlay.own == null or WorldPlay.own.file != f: WorldPlay.own = World.read(f)
+	return WorldPlay.own
+func _target(k: int) -> Dictionary:
+	var q: Dictionary = World.door_to(room, k, 0)
+	if int(q.to) >= 0 and (_the_world() == null or _the_world().room_of(int(q.to)) == null): return q.merged({"to": -2}, true)      # that room was deleted
+	return q
+func _came_by() -> int:
+	for k in doors_.size(): if int(_target(k).to) == int(journey.get("from_own", -1)): return k
+	return 0
+func _fit_doors() -> void:                   # room.gd leads him out by spec.out and spec.ways: only what is open just now
+	var l := []
+	for k in doors_.size():
+		var q := _target(k)
+		if int(q.to) != -2 and cast_.holds(q): l.append({"rect": doors_[k].rect, "dir": doors_[k].dir, "z": doors_[k].z, "scene": "res://worlds/world_play.tscn", "k": k})
+	spec.ways = l
+	if spec.has("out") and spec.out.has("rect"): spec.out.rect = [-9999.0, -9999.0, 1.0, 1.0]      # the opening with its daylight stays, the way is in the list
+func _leave(scene: String, dir: Vector2) -> void:
+	goes_to = -1
+	for w in spec.ways:
+		if scene == w.scene and Rect2(w.rect[0], w.rect[1], w.rect[2], w.rect[3]).has_point(Vector2(pos.x, pos.y)) and Vector2(w.dir[0], w.dir[1]) == dir: goes_to = int(_target(w.k).to)
+	if goes_to >= 0: scene = World.scene_of(_the_world().room_of(goes_to))
+	super(scene, dir)
 
 # ---- playing ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+func _physics_process(dt: float) -> void:
+	super(dt)
+	if editor != null or talk_mode != "" or leaving != "" or cast_.plates.is_empty(): return
+	if cast_.update():
+		_see_chests(true)
+		_fit_doors()
 func _chest_key(i: int) -> String:           # the 'opened' mark: world, room, chest
 	var id: int = chests[i].get_meta("id", i) if i >= 0 and i < chests.size() else i
 	return "world/%s/r%d/%d" % [str(own.get("file", "")).get_file().get_basename(), int(room.get("id", 0)), id]
@@ -265,21 +313,11 @@ func _update_chests() -> void:           # as room.gd, with golds (room.gd knows
 func _message(id: String) -> String: return own_lines[id] if own_lines.has(id) else super(id)
 func _pack() -> Dictionary:
 	var j := super()
-	j.erase("own_room")
-	j.erase("room_back")
-	if own.get("edit", false): j.room_back = {"file": own.get("file", ""), "id": int(room.get("id", 0)), "data": room, "switches": own.get("switches", [])}      # what was changed goes back into the world
+	Dungeon.pack_on(self, j)
 	return j
-func keep_room() -> bool:                    # the editor: this room goes into the file of its world
-	var o = WorldPlay.own
-	if o == null or o.file != str(own.get("file", "")): o = WorldPlay.World.read(str(own.get("file", "")))
-	if o == null or o.room_of(int(room.get("id", 0))) == null: return false
-	WorldPlay.own = o
-	o.rooms[o.rooms.find(o.room_of(int(room.id)))] = room.duplicate(true)
-	o.switches = Array(own.get("switches", o.switches)).duplicate()
-	return o.write()
+func keep_room() -> bool: return _the_world() != null and _the_world().keep_room(room, own.get("switches", []))      # the editor: this room goes into the file of its world
 func set_down(at: Vector2) -> void:          # the editor: Nigel stands here now; every chest of the room is full again
-	var mine := _chest_key(-1).get_base_dir() + "/"
-	for k in journey.get("chests", {}).keys(): if str(k).begins_with(mine): journey.chests.erase(k)
+	cast_.restart(_chest_key(-1).get_base_dir() + "/")
 	rebuild()
 	pos = Vector3(at.x, at.y, _floor(at.x, at.y))
 	prev_pos = pos
@@ -298,6 +336,7 @@ func open_editor() -> void:
 	editor.g = self
 	add_child(editor)
 func _open_build() -> void: open_editor()     # a click of the left stick, as in the world
+func editor_tick(dt: float) -> void: _show_walls(dt)      # the scene stands still while the editor is open: the walls give way to the lens
 func back_to_world() -> void:                # the editor: save and back to the world, where the editor of the world opens again
 	if editor != null and is_instance_valid(editor): editor.close()
 	_leave("res://worlds/world_play.tscn", Vector2.ZERO)

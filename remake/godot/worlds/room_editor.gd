@@ -1,12 +1,13 @@
 extends "res://worlds/world_editor.gd"
-# THE EDITOR OF AN OWN ROOM (2027-01-02, stage 1 of own rooms): furniture, figures with text and chests in a room whose shell, walls and walk map come from a room of the game (own_room.gd).
+# THE EDITOR OF AN OWN ROOM (2027-01-02, stage 1 of own rooms): furniture, figures with text, chests, floor switches and, in a dungeon, enemies in a room whose shell, walls and walk map come from a room of the game (own_room.gd,
+# own_dungeon.gd).  Its doors have an orange frame: A on one = its window (where it leads, what it waits for).
 # The editor of worlds with other cards and a room instead of the land (room_data.gd): the same buttons, cursor, cards, windows of a figure / chest, undo / redo; names as in the classic room editor.
 # A sets, X erases, L2 / R2 turn (furniture by 45 degrees, figures and chests to the four facings), L1 / R1 the height of the piece in hand (on tables, shelves, walls), Y: the Picker takes a piece up to move it;
 # Start = test the room from the cursor (a click of the left stick leads back), L3 menu: name of the room, back to the world (it is kept there and the world is saved).
 const RoomData := preload("res://worlds/room_data.gd")
 const BuildMode := preload("res://build_mode.gd")
 const Land_ := preload("res://worlds/world_land.gd")
-const SORTS := {"Furniture": ["castle_furniture", "town_furniture", "massan_furniture", "massan_household", "massan_inn_church", "kado", "gumi_things", "destel_things"],
+const SORTS := {"Furniture": ["castle_furniture", "town_furniture", "massan_furniture", "massan_household", "massan_inn_church", "kado", "gumi_things", "destel_things", "shrine_movers"],
 	"Decoration": ["massan_deco", "room_things", "small_things", "sculptures", "massan_angel", "massan_stone", "klein_things", "kerker_things", "sun_lantern"], "Lamps & walls": ["lamps", "wall_things", "wall_openings"]}
 const UP := 4.0                        # one press of L1 / R1 lifts the piece so far
 static var cards_ := {}                # the furniture of all rooms of the game, by sort
@@ -27,7 +28,8 @@ class Floor:                           # what the editor of worlds asks its land
 	func door_of(_f, _at, _turn, _wide) -> Dictionary: return {}
 
 func lift() -> float: return moving.over if moving != null and step == moving.step else step * UP
-func _kept_as() -> String: return "room"
+func dungeon() -> bool: return str(g.room.get("kind", "")) == "dungeon"
+func _kept_as() -> String: return "dungeon" if dungeon() else "room"
 static var room_plan_used := 0
 func _plan_taken() -> void: room_plan_used += 1
 func _ready() -> void:
@@ -40,7 +42,8 @@ func _ready() -> void:
 	w = g.kept_data
 	land = Floor.new(self)
 	things = _cards()
-	groups = [["Inside", "Furniture"], ["Inside", "Decoration"], ["Inside", "Lamps & walls"], ["Beings", "Figures"], ["Things", "Chests"]]
+	groups = [["Inside", "Furniture"], ["Inside", "Decoration"], ["Inside", "Lamps & walls"], ["Beings", "Figures"], ["Things", "Chests"], ["Logic", "Triggers"]]
+	if dungeon(): groups.insert(4, ["Beings", "Enemies"])      # nobody fights in a house
 	group = 0
 	windows = load("res://worlds/room_windows.gd").new()
 	windows.e = self
@@ -95,7 +98,7 @@ static func _cards() -> Dictionary:
 			for k in SORTS:
 				if f.get_slice("/", 0) in SORTS[k]: cards_[k].append([f.get_file().get_basename().replace("_", " "), f])
 	var t := cards_.duplicate()
-	t.merge({"Figures": Land_.list().Figures, "Chests": Land_.list().Chests, "deck": {}, "step": {}, "afloat": [], "scatter": []})
+	t.merge({"Figures": Land_.list().Figures, "Chests": Land_.list().Chests, "Enemies": Land_.list().Enemies, "Triggers": Land_.list().Triggers, "deck": {}, "step": {}, "afloat": [], "scatter": []})
 	return t
 
 static func _walls_of(d: Dictionary) -> Dictionary:      # name of the wall (room.gd walls) -> [side, its line, from, to]
@@ -193,8 +196,8 @@ func _lay(_where_: Dictionary) -> void:
 	if tool == PICKER: _in_hand()
 func _erase(_where_: Dictionary) -> void:
 	if beings():
-		var of := "person" if groups[group][1] == "Figures" else "chest"
-		var l: Array = w.beings_near(at, 12.0).filter(func(q): return q.is == of)
+		var of: Array = ["person", "foe"] if groups[group][0] == "Beings" else [ONE_A_CELL[groups[group][1]]]
+		var l: Array = w.beings_near(at, 12.0).filter(func(q): return q.is in of)
 		l.sort_custom(func(a, b): return Vector2(a.x, a.y).distance_to(at) < Vector2(b.x, b.y).distance_to(at))
 		if not l.is_empty(): w.unbe(l[0])
 		return
@@ -213,7 +216,7 @@ func _picked() -> void:                # the Picker: a figure / chest gives its 
 	if q != null:
 		for i in groups.size():
 			if ONE_A_CELL.get(groups[i][1], "") != q.is: continue
-			var e: Array = g.kind_of(q) if q.is == "person" else things.Chests[0]
+			var e: Array = g.kind_of(q)
 			tool = PEN
 			choose(i, maxi(0, things[groups[i][1]].find(e)))
 			turn = float(q.get("turn", 0.0))
@@ -235,6 +238,21 @@ func _picked() -> void:                # the Picker: a figure / chest gives its 
 			g.rebuild()
 			return tell("Taken up: A sets it down, B leaves it where it was")
 	tell("This piece has no card")
+func _door_here(_make := false) -> Dictionary:      # the settings of the door the cursor stands before; those of an untouched one come into the room with the first change (world_windows.gd _change)
+	for d in g.room_doors():
+		if not cell in d[1]: continue
+		var q: Dictionary = World.door_to(g.room, d[0], g.first_door())
+		if not q.has("x"): q.merge({"x": d[1][0].x * 16.0 + 8.0, "y": d[1][0].y * 16.0 + 8.0})
+		return q
+	return {}
+func press_set(what: String) -> void:
+	if what == "set" and tool == PEN and mode == "" and moving == null and held == null and (not beings() or w.being_at(cell) == null):
+		var d := _door_here()
+		if not d.is_empty(): return _open_being(d)
+	super(what)
+func _process(dt: float) -> void:
+	super(dt)
+	if is_instance_valid(g) and not is_queued_for_deletion(): g.editor_tick(dt)
 func press(k: String) -> void:
 	if k == "r3": return                   # no map in a room
 	if windows.what == "" and not in_cards and k in ["l", "r"]:      # the height of the piece in hand
@@ -281,6 +299,12 @@ func _show_mark() -> void:
 		var th: float = q[0]
 		for r in [Rect2(p, Vector2(16, th)), Rect2(p + Vector2(0, 16 - th), Vector2(16, th)), Rect2(p, Vector2(th, 16)), Rect2(p + Vector2(16 - th, 0), Vector2(th, 16))]:
 			_quad(s, [g._at(r.position.x, r.position.y, h), g._at(r.end.x, r.position.y, h), g._at(r.end.x, r.end.y, h), g._at(r.position.x, r.end.y, h)], q[1])
+	for d in g.room_doors():                    # the doors: an orange frame
+		for c in d[1]:
+			var z_: float = g._floor(c.x * 16.0 + 8.0, c.y * 16.0 + 8.0) + 1.3
+			var o := Vector2(c) * 16.0
+			for r in [Rect2(o, Vector2(16, line)), Rect2(o + Vector2(0, 16 - line), Vector2(16, line)), Rect2(o, Vector2(line, 16)), Rect2(o + Vector2(16 - line, 0), Vector2(line, 16))]:
+				_quad(s, [g._at(r.position.x, r.position.y, z_), g._at(r.end.x, r.position.y, z_), g._at(r.end.x, r.end.y, z_), g._at(r.position.x, r.end.y, z_)], Color(1.0, 0.55, 0.15))
 	if not beings():                       # where the piece will stand
 		var o := spot()
 		_quad(s, [g._at(o.x - 2, o.y - 2, h + 0.2), g._at(o.x + 2, o.y - 2, h + 0.2), g._at(o.x + 2, o.y + 2, h + 0.2), g._at(o.x - 2, o.y + 2, h + 0.2)], Color(1.0, 0.86, 0.30))
@@ -327,14 +351,14 @@ func _paint() -> void:                  # as the editor of worlds, with the word
 		text(Vector2(r.position.x + 90, y - 6), q[1], 17)
 		var kk: String = q[3] if by_keys else q[2]
 		key(Vector2(r.end.x - 16 - maxf(24.0, long_(kk, 14) + 14.0), y - 12), kk)
-	text(Vector2(r.position.x + 16, r.end.y - 14), {"Chests": "A on a chest: its window", "Figures": "A on a figure: its window"}.get(groups[group][1], "Picker (Y): takes a piece to move it"), 13, DIM, WIDTH - 28)
+	text(Vector2(r.position.x + 16, r.end.y - 14), "A: the window of this door" if not _door_here().is_empty() else {"Chests": "A on a chest: its window", "Figures": "A on a figure: its window", "Enemies": "A on an enemy: its window", "Triggers": "A on a floor switch: its window"}.get(groups[group][1], "Picker (Y): takes a piece to move it"), 13, DIM, WIDTH - 28)
 	plate(Rect2(0, size.y - ROW, size.x, ROW), BACK, Color(0, 0, 0, 0), 0)
 	var b := [["A", "Enter", "Set"], ["X", "X", "Erase"], ["Y", "Tab", "Tool, hold: wheel"], ["B", "Z", "Undo, hold: redo"], ["Select", "C", "Cards"], ["L3", "Esc", "Menu"]]
 	if tool == PICKER: b[0][2] = "Take"
 	elif moving != null or held != null:
 		b[0][2] = "Set down"
 		b[3][2] = "Leave it"
-	elif beings() and w.being_at(cell) != null: b[0][2] = "Edit"
+	elif beings() and w.being_at(cell) != null or tool == PEN and not _door_here().is_empty(): b[0][2] = "Edit"
 	if in_cards: b = [["D-pad", "Arrows", "Choose"], ["L1 R1", "Q E", "Category"], ["A", "Enter", "Take"]]
 	if windows.what != "": b = windows.keys()
 	keys(b, Rect2(16, size.y - ROW, size.x - 32, ROW))

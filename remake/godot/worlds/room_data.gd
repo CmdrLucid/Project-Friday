@@ -58,8 +58,7 @@ func _lay_back(s: String) -> void:     # the same Dictionary (own_room.gd holds 
 	var d: Dictionary = JSON.parse_string(s)
 	room.clear()
 	room.merge(d)
-	for q in room.get("beings", []): for k in ["type", "id", "switch", "gold", "range"]: if q.has(k): q[k] = int(q[k])      # JSON knows no whole numbers
-	for e in room.get("pieces", []): if e.has("orig"): e.orig = int(e.orig)
+	fix_room(room)                     # JSON knows no whole numbers
 	saved = false
 
 # ---- figures, chests ------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -74,7 +73,10 @@ func unbe(q: Dictionary) -> void:
 	_keep()
 	_all().erase(q)
 func being_at(c: Vector2i):
-	for q in _all(): if cell_of(float(q.x), float(q.y)) == c: return q
+	for q in _all(): if q.is != "door" and cell_of(float(q.x), float(q.y)) == c: return q
+	return null
+func door_at(c: Vector2i):
+	for q in _all(): if q.is == "door" and cell_of(float(q.x), float(q.y)) == c: return q
 	return null
 func change(q: Dictionary) -> Dictionary:
 	_keep()
