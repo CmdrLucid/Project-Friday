@@ -108,7 +108,7 @@ func _spawn_foes(base: String) -> void:
 	if lies_at.get(DOORS[number][0], Vector3.INF) == Vector3.ZERO: return      # set up beside the room behind that door: he has been through it
 	for e in data.exits:
 		if int(e.to) != DOORS[number][0]: continue
-		slab = _model(base, {"file": "palace_things/Door_Palace.glb"})
+		slab = _model(base, {"file": "palace_things/%s.glb" % ("Door_Palace" if number in [119, 121] else "Door_Demon")})
 		if slab == null: return
 		world.add_child(slab)
 		var a: Vector2 = Marks_.edge(self, e)

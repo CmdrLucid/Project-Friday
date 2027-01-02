@@ -63,4 +63,4 @@ def build(g):
         for e in D["exits"]:
             q = [tuple(c) for c in e["cells"] if tuple(c) in cs]
             if e["side"] == side and q and not e.get("pad"): u = [c[0] if side in "NS" else c[1] for c in q]; doors.append((Tx(8 * (min(u) + max(u)) + 8 - 16 * a), e["z"], 16.0 if len(q) == 1 else 30.0, 44.0))
-        TK.hewn(W, L, z0, top, M, K.brick(W), edge, 16 * a + ROOM * 13, doors); F_ = K.dress(W, M, L, z0 + 8, top, 16 * a, doors); save(W, F_ if side in 'NW' else [])
+        TK.hewn(W, L, z0, top, M, K.brick(W), edge, 16 * a + ROOM * 13, doors); plan = D.get("dress", {}).get(name); F_ = K.dress(W, M, L, z0 + 8, top, 16 * a, doors) if plan is None else K.dress_as_drawn(W, M, L, z0 + 8, top, 16 * a, doors, plan, 16.0 * min([H[c] for c in cs if c in H and KIND[c] != "o"] or [0]) if any(KIND.get(c) == "o" for c in cs) else None); save(W, F_ if side in 'NW' else [])

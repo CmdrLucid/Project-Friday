@@ -65,13 +65,13 @@ def cab(P, M, x, y, z, r, col, k=1.0, shape=None):
     C = CUT[shape or SHAPE[col]]; q = r * 1.22; P.tube([M @ V3((x + c[0] * q, y - .1, z + c[1] * q * k)) for c in C], r * .20 + .24, gold(P), 4, closed=True); P.face([M @ V3((x + c[0] * q, y + .12, z + c[1] * q * k)) for c in C], [(.5, .5)] * len(C), night(P))
     stone_at(P, lambda u, o, v: M @ V3((x + u, y - o, z + v * k)), r * 1.08, col, shape)
     if r > 1.9: [P.tube([M @ V3((x + c[0] * w, y - h, z + c[1] * w * k)) for w, h in ((q * 1.05, 0), (q * .98, r * .34), (q * .74, r * .46))], [r * .16, r * .14, r * .10], gold(P), 3) for c in C[::2]]
-def pillar(P, M, x, z0, z1, corner=False):
+def pillar(P, M, x, z0, z1, corner=False, r=4.3, stones=STONES):
     """a round golden pillar half sunk into the wall: foot, drums with a stone in a ring on each, a capital of leaves"""
-    b, au = shaft(P), gold(P); r = 4.3; z = z0; n = 10; k = 0; a_ = [math.pi * i / n for i in range(n + 1)]
+    b, au = shaft(P), gold(P); z = z0; n = 10; k = 0; a_ = [math.pi * i / n for i in range(n + 1)]
     ring = lambda R, s: P.grid([[M @ V3((x - q * math.cos(a), .6 - q * math.sin(a), w)) for a in a_] for q, w in R], [[(i / 5, j / 2) for i in range(n + 1)] for j in range(len(R))], s)
     while z < z1 - .5:
         h = min(16.0, z1 - z); ring(((r - .7, z), (r, z + .9), (r, z + h - .9), (r - .7, z + h)), b); ring(((r + .1, z + h - 1.6), (r + .7, z + h - 1.0), (r + .7, z + h - .2), (r + .1, z + h + .2)), au)
-        if h > 9: cab(P, M, x, -r + .2, z + h / 2, 1.75, STONES[(k + int(x // 64)) % 4])
+        if h > 9: cab(P, M, x, -r + .2, z + h / 2, 1.75 * r / 4.3, stones[(k + int(x // 64)) % len(stones)])
         z += h; k += 1
     ring(((r + 2.6, z0 - 1), (r + 2.6, z0 + 2.0), (r + 1.2, z0 + 3.4), (r + 1.6, z0 + 5.0), (r, z0 + 6.4)), au)
     if z1 - z0 > 40:
@@ -136,9 +136,93 @@ def dress(P, M, L, z0, z1, u0, holes):
                 t, e = spans.pop(0)
                 while spans and spans[0][0] - e < .1: e = spans.pop(0)[1]
                 P.box(t, e, -1.5, .5, lo + .8, hi - .8, .3, shaft(P), "x", 32, M=M); [P.box(t, e, -2.3, .4, q, q + 1.2, .4, au, "x", 32, M=M) for q in (lo, hi - 1.2)]
+    crown(P, M, L, z1, u0); return fires
+def turned(P, i, M, x, z, k=1.0):      # what was added since point i in the frame of a picture (a to the right, out of the wall = -y, up) goes to its place on the wall
+    for q in range(i, len(P.v)): p = P.v[q]; P.v[q] = tuple(M @ V3((x + p[0] * k, p[1], z + p[2])))
+def demon(P, M, x, z, k=1.0):
+    """the picture of 118 .. 121 and 128, 45 x 45: a horned face that looks out of the dark of a golden frame: brows like two wings, slit red eyes, a red grin; relief of slate (k = narrower, as a door)"""
+    from sculptkit import Clay, shade_uv, ramp_map
+    def lit(nm, col, e):
+        def make():
+            m = G.material(nm, np.ones((8, 8, 3)) * np.array(col, float), .15); b = m.node_tree.nodes.get("Principled BSDF"); b.inputs["Emission Color"].default_value = (*[(c / 255) ** 2.2 for c in col], 1); b.inputs["Emission Strength"].default_value = e; return m
+        return own(P, nm, make)
+    st = own(P, "pal_demon", lambda: ramp_map("pal_demon", ((20, 20, 28), (62, 64, 80), (112, 114, 138), (176, 178, 204)), .55, 851, .10, .08)); eye = lit("pal_eye", (236, 44, 20), 1.6); maw = lit("pal_maw", (168, 14, 8), .7); au, br = gold(P), bronze(P); i0 = len(P.v)
+    X = lambda s, a, y, c: V3((s * a, -y, c)); c = Clay(); b, t = c.blob, c.tube
+    c.sheet([[X(1, a, .1, w) for a in np.linspace(-19.5, 19.5, 9)] for w in np.linspace(-19.5, 19.5, 9)], 1.2)
+    b(X(1, 0, .2, -3), 1.0, (11.0, 3.0, 12.5)); b(X(1, 0, 1.4, -11.5), 1.0, (6.0, 2.6, 4.6)); b(X(1, 0, 1.0, 7), 1.0, (8.5, 2.6, 5.5))      # skull, chin, forehead
+    t([X(1, 0, 3.4, 2.5), X(1, 0, 4.4, -1.5), X(1, 0, 4.6, -4.2)], [1.0, 1.25, 1.5], smooth=5)      # nose
+    for q in (4.0, 6.2, 8.4): t([X(-1, 2.8, 2.6, q + 1.6), X(1, 0, 3.6, q - .4), X(1, 2.8, 2.6, q + 1.6)], [.3, .6, .3], smooth=4)
+    t([X(1, 7.4, 1.8, -5.2), X(1, 4.0, 3.5, -7.0), X(1, 0, 4.2, -7.6), X(1, -4.0, 3.5, -7.0), X(1, -7.4, 1.8, -5.2)], [.6, .95, 1.0, .95, .6], smooth=5); t([X(1, 6.6, 1.8, -7.8), X(1, 3.6, 3.3, -11.6), X(1, 0, 3.8, -12.8), X(1, -3.6, 3.3, -11.6), X(1, -6.6, 1.8, -7.8)], [.6, 1.0, 1.25, 1.0, .6], smooth=5)      # lips
+    for s_ in (-1, 1):
+        t([X(s_, .6, 4.0, -1.0), X(s_, 3.6, 4.6, 3.4), X(s_, 8.6, 4.4, 8.2), X(s_, 12.4, 3.2, 7.0), X(s_, 15.6, 2.0, 3.8), X(s_, 18.6, .8, 1.4)], [1.1, 1.9, 2.7, 2.4, 1.7, .5], smooth=6)      # the brow, a wing that goes up and down again
+        t([X(s_, 2.0, 3.4, 3.4), X(s_, 6.6, 3.9, 10.2), X(s_, 11.4, 2.6, 10.4), X(s_, 17.6, 1.0, 6.4)], [.7, 1.3, 1.1, .3], smooth=6)
+        t([X(s_, 9.4, 1.6, -1.6), X(s_, 7.0, 3.0, -3.4), X(s_, 4.0, 3.5, -2.6)], [.6, 1.0, .5], smooth=5); t([X(s_, 11.8, .8, -1.0), X(s_, 9.6, 2.4, -6.0), X(s_, 7.8, 2.4, -11.0), X(s_, 4.6, 2.2, -15.0)], [.9, 1.5, 1.2, .6], smooth=5)      # under the eye, cheek down to the jaw
+        for p, r in ((((2.2, 2.6, 6.6), (3.6, 3.0, 11.6), (4.4, 2.0, 15.6), (7.2, 1.0, 18.8)), 1.05), (((5.4, 2.8, 9.6), (7.6, 2.8, 13.8), (11.2, 1.8, 16.8), (14.6, .8, 18.6)), 1.15), (((9.4, 2.6, 10.0), (12.6, 2.4, 13.0), (16.2, 1.4, 14.8), (18.8, .6, 15.0)), 1.0), (((12.8, 2.0, 8.4), (15.6, 1.6, 9.8), (18.9, .7, 10.2)), .8),
+                     (((18.4, .8, -3.6), (15.4, 1.8, -7.4), (12.8, 2.0, -12.0), (12.0, .9, -18.6)), 1.25), (((18.8, .7, -8.6), (16.8, 1.5, -12.4), (15.6, 1.0, -18.8)), .95), (((10.8, 1.6, -8.4), (9.8, 2.2, -13.2), (8.2, 1.0, -18.8)), 1.0), (((3.2, 2.2, -14.6), (4.0, 1.6, -17.0), (3.2, .7, -19.0)), .7)):      # mane and beard
+            t([X(s_, *q) for q in p], [r * (.8, 1.0, .75, .4)[j] if j < len(p) - 1 else .25 for j in range(len(p))], smooth=6)
+    def push(p, nn):
+        for (a, w), (u_, v_), ang, d in [((s_ * 5.6, .9), (4.0, 1.5), math.radians(s_ * 32), 1.8) for s_ in (-1, 1)] + [((0, -9.6), (5.4, 1.7), 0, 2.4)]:
+            u, v = p.x - a, p.z - w - (abs(p.x) * .32 if d > 2 else 0); e = ((u * math.cos(ang) + v * math.sin(ang)) / u_) ** 2 + ((v * math.cos(ang) - u * math.sin(ang)) / v_) ** 2
+            if e < 2.2: p.y += d * math.exp(-e * e)
+        return p
+    c.into(P, st, .30, 3, 6000, uv=shade_uv(lambda p, nn: -.10 + .135 * max(0, -p.y) + .20 * max(0, nn.z) + .08 * max(0, -nn.y)), push=push)
+    for s_ in (-1, 1): P.tube([X(s_, a, y, w) for a, y, w in ((2.6, 2.8, -1.0), (5.4, 3.0, .7), (9.0, 1.9, 3.3))], [.3, 1.05, .2], eye, 10)
+    P.tube([X(1, a, 2.5 - abs(a) * .13, -9.9 + abs(a) * .42) for a in (-7.6, -5, -2.5, 0, 2.5, 5, 7.6)], [.2, .8, 1.1, 1.3, 1.1, .8, .2], maw, 10); f = plain(P, "pal_fang", (206, 204, 190), .45, 0, .08, 853)
+    for a, w, l in ((-4.2, -7.0, 2.6), (4.2, -7.0, 2.6), (-1.5, -7.9, 1.5), (1.5, -7.9, 1.5)): P.tube([V3((a, -3.5, w)), V3((a, -3.7, w - l * .6)), V3((a * .95, -3.3, w - l))], [.62, .42, .05], f, 8)
+    for a0, a1, w0, w1 in ((-22.5, 22.5, -22.5, -18.6), (-22.5, 22.5, 18.6, 22.5), (-22.5, -18.6, -18.6, 18.6), (18.6, 22.5, -18.6, 18.6)): P.box(a0, a1, -2.6, .6, w0, w1, .6, br, "x", 16)
+    for q, h in ((21.6, 3.3), (19.1, 3.0)):
+        for a0, a1, w0, w1 in ((-q - .6, q + .6, -q - .6, -q + .6), (-q - .6, q + .6, q - .6, q + .6), (-q - .6, -q + .6, -q, q), (q - .6, q + .6, -q, q)): P.box(a0, a1, -h, -2.2, w0, w1, .35, au, "x", 16)
+    turned(P, i0, M, x, z, k)
+def canopy(P, M, x, z1):
+    """the golden wings over the doors of 119 and 121: they spread from a green stone and hang down on both sides of the door; z1 = top of the wall"""
+    au, b = gold(P), shaft(P); at = lambda a, y, c: M @ V3((x + a, -y, z1 + c))
+    E = [(40, -7, 2.9), (42, -14, 2.9), (41, -21.5, 2.8), (38.5, -29, 2.6), (35, -36, 2.4), (30.5, -42, 2.1), (26, -46, 1.7)]
+    for s in (-1, 1):
+        for i, (a, c, r) in enumerate(E):
+            a0, c0 = 4 + 2.0 * i, -7 - 1.9 * i; m = lambda t, up: (a0 + (a - a0) * t, c0 + (c - c0) * t + up); o = 5.6 - .45 * i
+            P.tube([at(s * a0, o - 1.2, c0), at(s * m(.3, 2.6)[0], o + .7, m(.3, 2.6)[1]), at(s * m(.62, 2.4)[0], o + .4, m(.62, 2.4)[1]), at(s * m(.88, .8)[0], o - 1.0, m(.88, .8)[1]), at(s * a, o - 3.0, c)], [r * .7, r, r * 1.02, r * .7, .25], au if i % 2 == 0 else b, 10)
+            P.tube([at(s * m(.22, 3.4)[0], o + r * .95, m(.22, 3.0)[1]), at(s * m(.6, 3.0)[0], o + r * .95, m(.6, 2.8)[1]), at(s * m(.86, 1.2)[0], o - .6 + r * .5, m(.86, 1.0)[1])], [.3, .6, .15], au, 6)
+    P.blob(at(0, 4.0, -9.5), 1.0, au, wide(M, 7.2, 3.6) + (7.6,), 24, 14); cab(P, M, x, -7.2, z1 - 9.5, 4.2, "emerald")
+def dress_as_drawn(P, M, L, z0, z1, u0, holes, D, floor=None):
+    """a wall with everything where the drawing of the room has it (key dress of the room file, measured 2027-01-02 on the unrolled walls): [kind, x along the wall, height of its middle]: p pillar, s skull, j green stone between wings, r relief, d demon, c canopy.
+    Base and frieze with stones and the bowls of fire are ours (user 2026-12-27: 'mehr Gold, Juwelen und Prunk').  Gives back the flames."""
+    free = lambda x, z, w, h: all(abs(x - m) > (hw + w) / 2 + 1 or z - h / 2 > f + hh + 3 or z + h / 2 < f - 2 for m, f, hw, hh in holes); au = gold(P); fires = []; C = sorted({q[1] for q in D if q[0] == "p"}); SIZE = {"s": (32, 32), "j": (32, 16), "r": (16, 16), "d": (46, 46)}; took = []; z9 = z1
+    C = [x for x in C if free(x, (z0 + z1) / 2, 6, z1 - z0)]
+    for x in C: pillar(P, M, x, z0, z1 - 4, r=5.2, stones=("ruby",))
+    scaled = lambda f, k, x, z: (lambda i: (f(P, M @ Matrix.Translation((x, 0, z)) @ Matrix.Diagonal((k, 1.0, k, 1.0)), 0, 0), i))(0)
+    for q in sorted(D, key=lambda q: q[0]):
+        if q[0] not in SIZE: continue
+        x, z = q[1], q[2]; w, h = SIZE[q[0]]
+        if not free(x, z, w - 6, h - 4): continue
+        z = max(z, z0 + h / 2 - 1) if z - h / 2 < z0 - 1 else z
+        if z + h / 2 < z0 + 4: continue
+        took.append((x, z, w, h))
+        if q[0] == "s": scaled(skull, 1.24, x, z)
+        elif q[0] == "j": scaled(wings, 1.12, x, z - 1)
+        elif q[0] == "r": scaled(plate, 1.07, x, z)
+        else: demon(P, M, x, z)
+    for q in D:
+        if q[0] == "c": canopy(P, M, q[1], z1 - 3); took.append((q[1], z1 - 12, 88, 30))
+    inner = [x for x in C if 12 < x < L - 12]; zf = z0 if floor is None else max(z0, floor)      # the bowls hang over the floor, not down in a pit (124 130)
+    for i, x in enumerate(inner):
+        if (i + int(u0 // 64)) % 2 == 0 and z1 - z0 > 60 and z1 - zf > 54 and free(x, zf + 40, 14, 30): fires.append(sconce(P, M, x, zf + 42))
+    E = [0.0] + [v for x in C for v in (x - 5.4, x + 5.4)] + [L]
+    for a, b in zip(E[::2], E[1::2]):
+        for lo, hi, every, r in ((z0 + .6, z0 + 8.2, 14.0, 1.6), (z1 - 15.0, z1 - 6.0, 11.0, 2.1)):      # base and frieze, where nothing of the drawing hangs
+            if b - a < 9 or hi - lo < 4 or z1 - z0 < 34 and lo > z0 + 9: continue
+            k = max(1, round((b - a) / every)); e = (b - a) / k; spans = []
+            for j in range(k):
+                x = a + (j + .5) * e
+                if not free(x, (lo + hi) / 2, e, hi - lo) or any(abs(x - m) < (w + e) / 2 - 1 and abs((lo + hi) / 2 - c) < (h + hi - lo) / 2 - 1.5 for m, c, w, h in took): continue
+                if e > 6: cab(P, M, x, -1.7, (lo + hi) / 2, r, STONES[int((x + u0) // every) % 4])
+                if spans and spans[-1][1] > x - e / 2 - .1: spans[-1][1] = x + e / 2
+                else: spans.append([x - e / 2, x + e / 2])
+            for t, e in spans: P.box(t, e, -1.5, .5, lo + .8, hi - .8, .3, shaft(P), "x", 32, M=M); [P.box(t, e, -2.3, .4, q, q + 1.2, .4, au, "x", 32, M=M) for q in (lo, hi - 1.2)]
+    crown(P, M, L, z1, u0); return fires
+def crown(P, M, L, z1, u0):      # slates on top of a wall, a golden rail under them
     x = 0.0; g = np.random.default_rng(int(u0 * 3 + L) % 9973)
     while x < L - .5: w = min(L - x, g.uniform(9, 17)); w = L - x if L - x - w < 5 else w; P.box(x + .15, x + w - .15, -3.2 + g.uniform(-.3, .3), 6, z1 - 5.0, z1 + .4 + g.uniform(-.3, .3), 1.0, cornice(P, int(g.integers(2))), "x", 32, off=(g.random(), g.random()), M=M); x += w
-    P.box(0, L, -4.6, -2.6, z1 - 5.6, z1 - 3.8, .7, au, "x", 32, M=M); return fires
+    P.box(0, L, -4.6, -2.6, z1 - 5.6, z1 - 3.8, .7, gold(P), "x", 32, M=M)
 def bosses(P, x0, y0, x1, y1, z):
     """a field of red bosses: cut garnets in golden rings, one to a cell as drawn (four small ones until 2027-01-02)"""
     P.face([V3((x0, -y1, z - .2)), V3((x1, -y1, z - .2)), V3((x1, -y0, z - .2)), V3((x0, -y0, z - .2))], [(x0 / 16, -y1 / 16), (x1 / 16, -y1 / 16), (x1 / 16, -y0 / 16), (x0 / 16, -y0 / 16)], own(P, "pal_bed", lambda: G.material("pal_bed", np.full((8, 8, 3), (34., 30, 34)), .7)))

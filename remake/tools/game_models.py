@@ -119,7 +119,7 @@ FILES += [N + 'monsters/%s_%s.glb' % (f, c) for f, cs in (('Skeleton', ('White',
 # the overview of 158 models (user 2026-12-27: 'A, B, C, F, G Freigabe, H bis auf 158 und 150, Rest Freigabe'); Gaia_Statue, Golden_Statue and EkeEke (above) = Codex's new ones of the same day.
 # Second forms after his marks (user the same day: 'ja'): healing grass, logs, boots (recipes/worn_boots.py), stairs with their railing, palace door.
 FILES += ['thieves_things/Lithograph_Scene.png']      # companion to the approved relief, scene 104 of room 224
-FILES += ['room_things/Detox_Grass.glb', 'labyrinth_items/Logs.glb', 'finale_things/Stair_Step.glb', 'palace_things/Door_Palace.glb'] + ['brunnen_things/%s_Boots.glb' % f for f in ('Leather', 'Healing', 'Fireproof')] + ['labyrinth_items/%s_Boots.glb' % f for f in ('Iron', 'Spike')]
+FILES += ['room_things/Detox_Grass.glb', 'labyrinth_items/Logs.glb', 'finale_things/Stair_Step.glb', 'palace_things/Door_Palace.glb', 'palace_things/Door_Demon.glb'] + ['brunnen_things/%s_Boots.glb' % f for f in ('Leather', 'Healing', 'Fireproof')] + ['labyrinth_items/%s_Boots.glb' % f for f in ('Iron', 'Spike')]
 FILES += [N + 'monsters/%s.glb' % f for f in ('Giant_Black', 'Giant_Brown', 'Giant_Violet', 'Knight_Gold', 'Knight_Teal', 'Knight_White', 'Mimic_Black', 'Mimic_Blue', 'Mimic_Brown', 'Mummy_Green', 'Mummy_Red', 'Mummy_White', 'Bone_Heap', 'Bone_Heap_Green', 'Bone_Heap_Violet', 'Hood_Mage_Green', 'Hood_Mage_Red', 'Hood_Mage_Yellow', 'Worm_Blue', 'Worm_Green', 'Worm_Red',)]
 FILES += ['mummy_heap/%s.glb' % f for f in ('Heap_Green', 'Heap_Red', 'Heap_White',)]
 FILES += [N + 'orc/%s.glb' % f for f in ('Orc_dark_red', 'Orc_light_red', 'Orc_yellow',)]

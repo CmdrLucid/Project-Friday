@@ -71,4 +71,9 @@ def door():      # Door_Palace: the stone door between the halls (115 118 .. 121
     uv, at = list(P.uv), 0
     for q in range(f): F = P.f[q]; P.f.append([i + v for i in F]); P.s.append(P.s[q]); P.uv += uv[at:at + len(F)]; at += len(F)
     return P
+def door_demon():      # Door_Demon: the door of 115 118 120 is the picture of the horned demon (drawing of 118), both sides alike, origin as Door_Palace
+    P = Piece("Door_Demon", 24); P.box(-16.2, 16.2, -1.4, 1.4, 0, 47, .5, K.cornice(P, 1), "x", 16); D = Matrix.Diagonal((1, 1, 1.044, 1))
+    for t in (0, math.pi): K.demon(P, Matrix.Rotation(t, 4, "Z") @ Matrix.Translation((0, -.9, 23.5)) @ D, 0, 0, .72)
+    return P
+q_ = door_demon().build(44); G.export(q_, "Door_Demon")
 o = arch().build(44); G.export(o, "Arch_Palace"); d_ = door().build(44); G.export(d_, "Door_Palace"); G.group_sheet([d_], "tore", 230, (900, 760), ((-24, 20),), 24, 8, (.12, .12, .13))

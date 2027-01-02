@@ -26,7 +26,7 @@ Details/evidence for every item below: [DEBUGGING.md](DEBUGGING.md) (chronologic
 - 2026-12-31 Five remake inventory models revised against the local sprites. The Blue Ribbon, Eye of Gola, Nail, Horn and Fang now keep their silhouettes visible in the menu.
 ## 1. Status (update this block every session)
 
-- 0a919. King Nole's palace and the finale (111 .. 114) compared with the original: colours measured, gold heaps only at the last fight, galleries on columns, glass path and pillars of 114, platform and broken edge of the arena (pictures + robot, not played by the user).
+- 0a919. King Nole's palace and the finale (111 .. 114) compared with the original: colours measured, gold heaps only at the last fight, galleries on columns, glass path and pillars of 114, platform and broken edge of the arena, walls dressed as drawn (pictures + robot, not played by the user).
 
 - 0a917. Struck enemies are free again after the 16 passes of the recoil as in the original (were helpless 38 to 68), gold knight guards every stroke at its distance, Nigel blinks as soon as the recoil is over (measured against the original, not played).
 
