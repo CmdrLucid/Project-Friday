@@ -13,7 +13,7 @@ const Songs := preload("res://songs.gd")
 const THINGS := {
 	"ekeeke": ["EkeEke", "massan_items/EkeEke.glb", "Restores HP, Friday revives you"], "dahl": ["Dahl", "room_things/Dahl.glb", "Restores HP completely"],
 	"detox_grass": ["Detox Grass", "room_things/Detox_Grass.glb", "Cures poison"], "golden_statue": ["Golden Statue", "room_things/Golden_Statue.glb", "Fills the sword meter for a while"],
-	"mind_repair": ["Mind Repair", "brunnen_things/Mind_Repair.glb", "Cures confusion"], "restoration": ["Restoration", "destel_things/Restoration.glb", "Cures every bad condition"], "gaia_statue": ["Statue of Gaia", "room_things/Gaia_Statue.glb", "Earthquake hits every enemy of the room"], "key": ["Key", "shrine_key/Key.glb", "Opens locked doors"],
+	"mind_repair": ["Mind Repair", "brunnen_things/Mind_Repair.glb", "Cures confusion"], "restoration": ["Restoration", "destel_things/Restoration.glb", "Cures poison, confusion and paralysis"], "gaia_statue": ["Statue of Gaia", "room_things/Gaia_Statue.glb", "Earthquake hits every enemy of the room"], "key": ["Key", "shrine_key/Key.glb", "Opens locked doors"],
 	"idol_stone": ["Idol Stone", "gumi_things/Idol_Stone.glb", "Opens the Swamp Shrine door"], "garlic": ["Garlic", "mir_things/Garlic.glb", "Makes Miro run from Nigel"],
 	"armlet": ["Armlet", "kerker_things/Armlet.glb", "Breaks the Mir Tower barrier"], "red_jewel": ["Red Jewel", "mir_things/Red_Jewel.glb", "Jewel for the Gola Eye"],
 	"purple_jewel": ["Purple Jewel", "mir_things/Purple_Jewel.glb", "Jewel for the Gola Eye"], "lithograph": ["Lithograph", "thieves_things/Lithograph.glb", "Shows where the 5 jewels are"],

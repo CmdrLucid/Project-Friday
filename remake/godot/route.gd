@@ -2029,7 +2029,9 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 			elif d.get("with", "") == "step" and d.f < at + 4.0: _slide(d, Vector2(sin(d.face), cos(d.face)) * d.look.pace)
 			if d.f == at and d.type == 57:
 				_blow(0, 0.035, 0.2, 0.4, 0.1)
+			var hearts_ := health
 			_test_blow(d, at)
+			if health < hearts_ and d.type in [8, 9]: _worm_bites(d)
 			if d.f >= finish and not (d.get("with", "") in ["hop", "leap"] and d.f < air_time):
 				_act(d, "Stand")
 				if window.y > 0: d.wait = 0
@@ -2439,6 +2441,11 @@ func _lane_shift(d: Vector2) -> Vector2:      # who walks against the frame besi
 
 func _note(jump: bool, slash: bool) -> void:
 	super(jump, slash and sham == null)      # as Pockets he has no sword
+
+func _worm_bites(d: Dictionary) -> void:      # besides the harm: the red worm poisons 40 of 100 (EnemyAI_Worm2 $1A5A4E), the blue one 10 and else confuses (EnemyAI_Worm3 $1A5E5C; its paralysis is never reached there: the same number is asked twice)
+	var k := dice.randi_range(0, 99)
+	var what := ("poison" if k < 40 else "") if d.type == 8 else "poison" if k < 10 else "confused"
+	if what != "" and health > 0 and not journey.has(what): _strike_ill(what)
 
 func _bad_luck() -> bool:                 # the spores of the black mushrooms
 	var k := dice.randi_range(0, 99)

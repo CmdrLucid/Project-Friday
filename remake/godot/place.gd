@@ -225,7 +225,7 @@ func _gaia() -> bool: return false     # training.gd: enemies in the room; areas
 # The four bad conditions of the original (AddStatusEffect $01776C): poison (training.gd), confusion (he walks the other way round, until it is cured), curse (he cannot draw his sword, until it is cured), paralysis (20 seconds, or a blow wakes
 # him).  Black mushrooms (56) give all of them; the priest cures the first three, 10 / 50 / 50 golds.  The Mars Stone keeps poison and paralysis away, the Moon Stone the other two.
 const ILL := ["poison", "paralysed", "confused", "cursed"]
-const CURES := {"mind_repair": ["confused"], "anti_paralyze": ["paralysed"], "detox_grass": ["poison"], "restoration": ILL}
+const CURES := {"mind_repair": ["confused"], "anti_paralyze": ["paralysed"], "detox_grass": ["poison"], "restoration": ["poison", "confused", "paralysed"]}      # the curse only the priest or the Anti-Curse Book lifts (ItemUseRestoration $008A12 clears 0 1 2; user 2027-01-02: as in the original)
 const NUMB := 1600                        # passes ($04B0 = 1200 pictures there)
 func _ill(what: String) -> bool:          # does it work on him now (not in a scene that leads him)
 	return journey.has(what) and talk_mode == "" and walk_left == 0 and not ("held" in self and get("held"))
@@ -244,7 +244,22 @@ func _ill_works() -> void:
 	if journey.has("paralysed") and _ill("paralysed"):
 		journey.paralysed.n = int(journey.paralysed.n) - 1
 		if int(journey.paralysed.n) <= 0: journey.erase("paralysed")
+	_show_ails()
 	if hud: hud.show_ill(["Paralysed"] if journey.has("paralysed") else [], journey.has("confused"), journey.has("cursed"))
+
+const Ails := preload("res://ails.gd")
+var ails: Node3D
+func _show_ails() -> void:               # over his head, one pass
+	var what: String = Ails.worst(journey) if hero != null and skel != null and hero.is_visible_in_tree() else ""
+	if ails == null:
+		if what == "": return
+		ails = Ails.new()
+		world.add_child(ails)
+	ails.step(what, facing)
+
+func _place_ails() -> void:              # with the picture, he moves between two passes
+	if ails == null or not ails.visible or skel == null: return
+	ails.global_position = (skel.global_transform * skel.get_bone_global_pose(skel.find_bone("Head"))).origin
 
 func _quick(item: String) -> void:
 	var bag: Dictionary = journey.get("bag", {})
@@ -372,6 +387,7 @@ func _been_here() -> void:                # every room counts once (SetRoomVisit
 
 func _process(dt: float) -> void:
 	super(dt)
+	_place_ails()
 	journey.time = float(journey.get("time", 0.0)) + dt      # play time, shown in the save slots
 
 func _set_life(hearts: float) -> void:   # training.gd keeps its own health
