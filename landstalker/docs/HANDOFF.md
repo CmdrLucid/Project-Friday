@@ -5,16 +5,16 @@
 - 0. One-paragraph summary: lines 69-74
 - 0b. USER TEST CHECKLIST (2026-10-15 session). CONFIRMED b...: lines 2001-2014
 - 1. Where we are: lines 2015-2279
-- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 2280-2919
-- 3. How the user works (important): lines 2920-2935
-- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2936-2960
-- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2961-2969
-- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2970-2975
-- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2976-3024
-- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 3025-3034
-- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 3035-3036
-- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 3037-3039
-- NEXT STEPS, newest first: -571 2309, -573 2311, -572 2312, -569 2313, -568 2314, -567 2315, -566 2316, -565 2317, -563 2318, -562 2319
+- 2. NEXT STEPS (in this order; the user decides, ask if un...: lines 2280-2921
+- 3. How the user works (important): lines 2922-2937
+- 3a. Working DIRECTLY ON THE DECK (Claude Code CLI in Kons...: lines 2938-2962
+- 3b. END-OF-SESSION CHECKLIST (do this before the last pus...: lines 2963-2971
+- 3c. RELEASE CHECKLIST (before every tag v*; only when the...: lines 2972-2977
+- 4. Tool cheat sheet (details: INDEX section 4, tools/*/RE...: lines 2978-3026
+- 5. Root causes found (do not re-learn). Older ones: DEBUG...: lines 3027-3036
+- 6. Entity/NPC/map facts -> moved to docs/FORMATS.md (sing...: lines 3037-3038
+- 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 3039-3041
+- NEXT STEPS, newest first: -571 2311, -573 2313, -572 2314, -569 2315, -568 2316, -567 2317, -566 2318, -565 2319, -563 2320, -562 2321
 - Newest entries:
   - 0a911 line 75: 2027-01-02 (Deck, lead, classic game, dev) BRAZILIAN PORTUGUESE = pull request #38 of sousaakira merged
   - 0a910 line 107: 2027-01-02 (Deck, lead, REMAKE, on dev): BUG TEST OF THE EDITORS, then DUNGEON ROOMS WITH ENEMIES, DOORS FR...
@@ -2278,6 +2278,8 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 - 2026-12-31 Greenmaze, base 4e6e5371. Next play check is the lift between the pillars in 564. Walk close or press the action button from the adjacent tile.
 - 2026-12-31 Inventory, base b290c7e3. Check the Blue Ribbon in the castle court and the Gola relics at normal play size on the next playthrough.
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
+
+- 0a911. Portuguese: next build.sh on the Deck brings it into his own game (offered, no answer yet); his thank-you text for #38 was given to him to paste; look at the ending and Friday's hints in Portuguese once; name sousaakira in the notes of the next release.
 
 - 0a909. Same comparison for the cave of Massan, the cave below Destel, the lake shrine, King Nole's labyrinth and the palace (user's list). He plays the thieves' hideout.
 
