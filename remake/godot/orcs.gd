@@ -422,9 +422,10 @@ func _move_foe(d: Dictionary, to: Vector2) -> void:
 				_act(d, "Stand")
 				d.wait = 0 if window.y > 0 else dice.randi_range(14, 34)
 		"Hit":
-			if d.f >= ORC_LONG.Hit:
+			if _reel_ends(d, ORC_LONG.Hit):
+				if d.get("reels", false): d.chase = true
 				_act(d, "Stand")
-				d.wait = dice.randi_range(8, 30)
+				d.wait = 0 if d.get("reels", false) else dice.randi_range(8, 30)
 		"Fall":
 			if d.f == 76.0:
 				_play("land")                     # the face hits the floor
@@ -461,6 +462,7 @@ func _show_foe(d: Dictionary, now: float) -> void:
 		"Run": f = fposmod(d.walk_f, ORC_LONG.Run)
 		"Attack":
 			f = _attack_frame(d.window, now, BLOW_AT, ORC_LONG.Attack) if d.window.y > 0 else minf(now * ORC_RATE, ORC_LONG.Attack)
+		"Hit": f = _reel_frame(d, now, ORC_LONG.Hit)
 		_: f = minf(now, ORC_LONG[clip])
 	d.ap.play(clip)
 	d.ap.seek(f / 60.0, true)

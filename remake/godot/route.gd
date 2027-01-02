@@ -60,7 +60,8 @@ const BLUE_MIMIC := [["Pounce",0,80,32,0.081,""]]
 
 const KNIGHT := [["Pause",64,72,16,0.038,""], ["Flee",48,56,8,0.026,""], ["Block",0,40,16,0.151,""], ["Attack",0,32,8,1,[["hop",0.3],["",1]]]]
 const WHITE_KNIGHT := [["Pause",64,72,16,0.026,""], ["Attack",24,48,8,0.026,"leap"], ["Block",0,48,16,0.151,""], ["Attack",0,32,8,1,[["hop",0.2],["",1]]]]
-const GOLD_KNIGHT := [["Attack",48,64,16,0.019,"leap"], ["Block",32,56,8,0.019,"leap"], ["Attack",0,48,16,0.076,"step"], ["Attack",0,40,8,1,[["hop",0.1],["",1]]]]
+# The gold one answers EVERY stroke of Nigel from 32 to 56 away: behind its dice (0..18 of 1000) the jump is missing in the ROM ($1A73CC); seen in the running original too, 27 of 28 (2027-01-02).  How long its guard holds: minds.gd _guard_left
+const GOLD_KNIGHT := [["Attack",48,64,16,0.019,"leap"], ["Block",32,56,8,1,"leap"], ["Attack",0,48,16,0.076,"step"], ["Attack",0,40,8,1,[["hop",0.1],["",1]]]]
 const SKELETON := [["Rush",96,144,16,0.037,""], ["Attack",48,64,16,0.037,"leap"], ["Lunge",40,72,8,0.037,""], ["Attack",0,32,8,1,[["",0.6],["hop",1]]]]
 const VIOLET_SKELETON := [["Rush",80,112,16,0.063,"jump"], ["Block",0,80,16,0.061,""], ["Lunge",32,48,8,0.019,""], ["Attack",0,40,8,1,[["leap",0.4],["step",1]]]]
 const LAST_SKELETON := [["Rush",80,112,16,0.087,"long"], ["Block",0,80,16,0.126,""], ["Lunge",32,48,8,0.044,""], ["Attack",0,40,8,1,[["leap",0.5],["step",1]]]]
@@ -1735,6 +1736,7 @@ func _act(d: Dictionary, what: String) -> void:
 	if d.kind != "foe":
 		super(d, what)
 		return
+	if d.type == 31: what = Minds.gold_act(d, what)
 	d.act = what
 	d.f = 0.0
 	if what == "Attack": _prepare_blow(d)
@@ -2023,9 +2025,10 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 				if window.y > 0: d.wait = 0
 				else: d.wait = dice.randi_range(14, 34) if d.look.has("strikes") else dice.randi_range(45, 95)
 		"Hit":
-			if d.f >= d.long.Hit:
+			if _reel_ends(d, d.long.Hit):
+				if d.get("reels", false): d.chase = true
 				_act(d, "Stand")
-				d.wait = dice.randi_range(8, 30)
+				d.wait = 0 if d.get("reels", false) else dice.randi_range(8, 30)
 		"Lunge":                              # EnemyAI_Skeleton1 state $22: out of nowhere forward, arm and sabre stretched, and it strikes all the way
 			var ticks: int = d.rush_ticks
 			if ticks > 0:
@@ -2286,6 +2289,7 @@ func _show_foe(d: Dictionary, now: float) -> void:
 		f = _attack_frame(d.window, now, d.hit_at, d.long.Attack - 0.5)
 	elif clip == "Lunge" and d.act == "Lunge" and d.rush_ticks > 0:
 		f = remap(now, 0.0, d.rush_ticks, 6.0, d.long.Lunge - 0.5)
+	elif d.act == "Hit" and clip == "Hit": f = minf(_reel_frame(d, now, d.long.Hit), d.long.Hit - 0.5)
 	if d.act == "Cast" and clip == "Cast" and _direct(): f = minf(now * 60.0 / 45.0, d.long.Cast - 0.5)
 	var own := Minds.frame(d.act, now)
 	if own >= 0.0: f = minf(own, d.long[clip] - 0.5)

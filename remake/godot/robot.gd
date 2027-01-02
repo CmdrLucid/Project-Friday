@@ -12,6 +12,7 @@ extends RefCounted
 #   strict       from now on the first FAIL closes the game
 #   god          nothing hurts him any more, also in the next rooms      mortal       takes it back      tough = blows reach him (enemies need that to strike at all: with god they never do), but his hearts are full again at once
 #   fight:n      goes to the nearest enemy and strikes, with the real buttons, until all are down (at most n passes, 3000)      life:n   so many hearts more than the four of the start      use:n   the quick button n (place.gd QUICK)      quick:item   uses this thing
+#   duel:n,stand   n passes of pressing the sword all the time against the nearest enemy, which is healed again each time; with stand he only turns, else he goes after it. One line DUEL [..] per pass, to be laid beside the original
 #   poison       he is poisoned from now on      dies   his last heart is gone      land:x,y,r   prints the walk map and the drawn land round a cell
 #   film:name,n,k   k pictures, one every n passes, also in the middle of scenes
 #   when:i,x,y,z,r   waits until thing i is that near to a place (cells, z in units; r in units) and keeps still: platforms, balls; several at once with +
@@ -37,6 +38,8 @@ var hasty := OS.get_environment("LANDSTALKER_GODOT_HASTY") != ""      # go / way
 var god := false
 var tough := false
 var hunt: Array = []
+var duel_near := false
+var duel_way := Vector2.ZERO
 var cam_from := []
 var gone := 0                          # the scene he is leaving
 var scene := 0
@@ -428,6 +431,28 @@ func tick(g) -> void:
 				while hunt.size() > 2 and at.distance_to((Vector2(hunt[1]) + Vector2(0.5, 0.5)) * 16.0) < 4.0: hunt.pop_front()
 				if hunt.size() > 2: to = (Vector2(hunt[1]) + Vector2(0.5, 0.5)) * 16.0 - at
 				_steps(g, to, 1 if stuck > 6 and stuck % 16 < 3 else 0)
+		"duel":                           # the same way of playing as the closed loop over the original (2027-01-02, user: 'ich kann jeden Gegner stun locken')
+			var best = null
+			for f in g._fighters():
+				if g._out(f) or f.get("calm", false) or f.get("health", 1) <= 0: continue
+				if best == null or Vector2(f.pos.x, f.pos.y).distance_to(at) < Vector2(best.pos.x, best.pos.y).distance_to(at): best = f
+			if best == null or n > int(arg.get_slice(",", 0)):
+				_done(g, "" if best != null else "FAIL nobody left ")
+				return
+			best.health = 63 * 256
+			var to := Vector2(best.pos.x, best.pos.y) - at
+			var far := maxf(absf(to.x), absf(to.y))
+			var off := minf(absf(to.x), absf(to.y))
+			var along := Vector2(signf(to.x), 0) if absf(to.x) >= absf(to.y) else Vector2(0, signf(to.y))
+			var press: bool = n % 10 < 5
+			if n % 10 == 0 or duel_way == Vector2.ZERO:      # settled for ten passes, as there: he walks up to 15 units further than he would have to
+				duel_near = far <= 40.0 and off <= 10.0
+				duel_way = along if off <= 10.0 or far >= 40.0 else Vector2(0, signf(to.y)) if along.y == 0.0 else Vector2(signf(to.x), 0)
+			if arg.ends_with("stand"):
+				var turned: bool = absf(angle_difference(g.facing, atan2(along.x, along.y))) < 0.4
+				_steps(g, Vector2.ZERO if turned else along, 2 if turned and press else 0)
+			else: _steps(g, duel_way, 2 if press and duel_near else 0)
+			print("DUEL ", JSON.stringify([g.pass_no, snappedf(to.x, 0.1), snappedf(to.y, 0.1), best.act, best.f, g.swing_tick, g.safe, best.get("struck", -1), best.get("with", ""), snappedf(at.x, 0.1), snappedf(at.y, 0.1), g.hero.visible]))
 		"unlock":                          # opens every door, gate and grate of this room and of those beside it
 			var all: Array = g.things.duplicate()
 			for k in g.get("rooms_here") if "rooms_here" in g else {}: all.append_array(g.rooms_here[k].things)

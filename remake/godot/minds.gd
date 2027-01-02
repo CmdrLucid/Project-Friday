@@ -8,7 +8,7 @@ extends RefCounted
 #   Vanish Hidden Appear  spectres go out of sight, come up to him and are there again;  Cast: a shot (EnemyAI_Spectre1 $1AD352)
 #   Leap           a jump over two cells (giants, orcs.gd has its own)
 const TIME := 0.75
-const OWN := ["Pause", "Feint", "Block", "Unwind", "Grab", "Pounce", "Vanish", "Cast", "Leap", "Flee", "Rush"]
+const OWN := ["Pause", "Feint", "Block", "Unwind", "Grab", "Pounce", "Vanish", "Cast", "Leap", "Flee", "Rush", "Spring"]
 const FREE := ["Pause", "Feint", "Block", "Unwind", "Vanish", "Flee"]      # no strikes: they do not wait for the others
 const Spores := preload("res://spores.gd")
 const DOWN := 24.0
@@ -16,7 +16,8 @@ const UP := 16.0
 const FADE := 12.0
 const ON_HEAD := 15.0                 # so high its feet are when the mouth has his head: the legs hang down on him
 
-static func striking(g) -> bool: return g.cut != "" or g.stab_f >= 0.0
+static func striking(g) -> bool:      # the sword is on its way (Player_Action bits 8 to 10); the clip goes on after that, until the blade is back
+	return g._swinging() or g.stab_f >= 0.0 if g._direct() else g.cut != "" or g.stab_f >= 0.0
 static func looks_at(g, to: Vector2) -> bool: return absf(angle_difference(g.facing, atan2(-to.x, -to.y))) < 0.87
 
 static func safe(d: Dictionary) -> bool:      # no target now
@@ -85,12 +86,20 @@ static func _turn(d: Dictionary, to: Vector2, k := 0.14) -> void: d.face = lerp_
 
 static func can(g, d: Dictionary, what: String) -> bool:      # besides distance and dice
 	if what == "Block":
-		if d.type in [31, 43, 112]: return true
+		if d.type in [43, 112]: return true
 		if d.type == 42: return _opposed(g, d)
-		if d.type in [29, 30]: return striking(g)
+		if d.type in [29, 30, 31]: return striking(g)
 		return striking(g) and looks_at(g, Vector2(g.pos.x - d.pos.x, g.pos.y - d.pos.y))
 	if what == "Cast": return not d.has("wisp") or not d.wisp.visible
 	return true
+
+# The gold knight does not set its counter (+0D) back when it guards (EnemyAI_Knight3 $1A73B0; the other two do): a guard lasts only what a blow cut short has left of the 23 passes.
+# After a blow that ran its full length nothing is left: it leaps at him all the same, but the blade is not across ("Spring").
+static func _guard_left(d: Dictionary) -> int: return maxi(0, 23 - int(d.get("guard_n", 0)))
+static func gold_act(d: Dictionary, what: String) -> String:
+	if d.act == "Attack": d.guard_n = int(d.f)
+	elif d.act == "Block": d.guard_n = mini(23, int(d.get("guard_n", 0)) + int(d.f))
+	return "Spring" if what == "Block" and _guard_left(d) < 2 else what
 
 # true = that is all it does in this pass
 static func move(g, d: Dictionary, to: Vector2) -> bool:
@@ -105,14 +114,14 @@ static func move(g, d: Dictionary, to: Vector2) -> bool:
 			if d.f >= 128 or a.x < 56 or a.x > 64 or a.y > 32:
 				g._act(d, "Stand")
 				d.wait = 0
-		"Block":
+		"Block", "Spring":
 			if not g._direct(): _turn(d, to, 0.2)
 			if d.type == 31:
 				var u := minf(1, d.f / 23.0)
 				d.pos.z = g.LEAP_HIGH * 4.0 * u * (1.0 - u)
 				d.air = u < 1
 				g._slide(d, d.dir * TIME)
-			if d.f >= (40 if d.type in [42, 43, 112] else 23):
+			if d.f >= (40 if d.type in [42, 43, 112] else 23 if d.type != 31 or d.act == "Spring" else _guard_left(d)):
 				g._act(d, "Stand")
 				d.wait = 0
 		"Unwind":
@@ -343,7 +352,7 @@ static func _relocate(g, d: Dictionary) -> void:
 
 # ---- what is seen ----------------------------------------------------------------------------------------------------------------------------------------------------
 static func clip(act: String) -> String:
-	return {"Escape": "Walk", "Pause": "Stand", "Feint": "Stand", "Pursue": "Walk", "Unwind": "Stand", "Heap": "Stand", "Rise": "Stand", "Guard": "Stand", "Dodge": "Walk", "Leap": "Walk", "Pounce": "Attack", "OnHead": "Attack", "Vanish": "Stand", "Hidden": "Stand", "Appear": "Stand"}.get(act, act)
+	return {"Spring": "Walk", "Escape": "Walk", "Pause": "Stand", "Feint": "Stand", "Pursue": "Walk", "Unwind": "Stand", "Heap": "Stand", "Rise": "Stand", "Guard": "Stand", "Dodge": "Walk", "Leap": "Walk", "Pounce": "Attack", "OnHead": "Attack", "Vanish": "Stand", "Hidden": "Stand", "Appear": "Stand"}.get(act, act)
 
 static func frame(act: String, now: float) -> float:      # of the clip, -1 = as usual
 	match act:

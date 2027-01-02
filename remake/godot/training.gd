@@ -21,6 +21,11 @@ const SAFE := 63
 # Nigel's damage playback adds one more step out and one back.
 const RECOIL_STEPS := 16
 const RECOIL_SPEED := 2.0
+# So long an ordinary enemy is helpless: the sixteen steps back and no pass more. Its script ends with LoadSpecialAI ($2B), EnemyAI_*_B puts it straight into the chase, so it guards or winds up
+# a blow while Nigel is still coming (user 2027-01-02: 'ich kann jeden der Gegner stun locken'; until then the clip Hit of 28 to 36 passes and a rest of 8 to 30 more).
+const REELS := float(RECOIL_STEPS)
+static func _reel_ends(d: Dictionary, long: float) -> bool: return d.f >= (REELS if d.get("reels", false) else long)
+static func _reel_frame(d: Dictionary, now: float, long: float) -> float: return remap(minf(now, REELS), 0.0, REELS, 3.0, long - 0.5) if d.get("reels", false) else now      # the whole clip in the shorter time
 const CAVE := Rect2(419, 138, 40, 44)
 const START := Vector2(431, 160)      # in the cave mouth
 const LENGTH := {"Stand": 96, "Walk": 44, "Wobble": 64, "Jump": 68, "Hit": 34, "Burst": 12}
@@ -811,6 +816,7 @@ func _strike() -> void:
 			if regular:
 				d.push = ahead * RECOIL_SPEED
 				d.recoil_left = RECOIL_STEPS
+			d.reels = regular and _direct() and d.type != 133      # Zak staggers in his own time (out_destel.gd)
 			_act(d, "Hit")
 			if d.push == Vector2.ZERO or d.act != "Hit": d.recoil_left = 0
 		if feel.hit:                      # seen during the freeze: struck shape, flash, sparks
@@ -1043,7 +1049,7 @@ func _heal_or_fall() -> void:
 	_lies()
 	safe = maxi(0, safe - 1)
 	if hero:
-		hero.visible = safe == 0 or (safe / 4) % 2 == 0 or hurt_f >= 0.0 or down_t >= 0
+		hero.visible = safe == 0 or (safe / 4) % 2 == 0 or safe > SAFE - RECOIL_STEPS or down_t >= 0      # blinks as soon as he is no longer thrown back, 47 of the 63 passes (ProcessPlayerDamage $016420: from $11 to $3F; until 2027-01-02 only after the clip Hit, 28 passes)
 	if hurt_push.length() > 0.1:
 		var v := hurt_push * 0.2
 		hurt_push *= 0.8
