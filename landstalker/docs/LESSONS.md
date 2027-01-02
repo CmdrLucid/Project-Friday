@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-103
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1319
-  - 1004 entries, newest at the END; the last 12: 1307 (2027-01-01, remake) A camera list with cuts (t...; 1308 (2027-01-01, remake) Nole's fight (111) starts...; 1309 2027-01-02 (Godot shaders): pow() of a negative...; 1310 2027-01-02 (something in a hand): (1) reach and...; 1311 2027-01-02 (feet of a walk): a clip played on t...; 1312 2027-01-02 (bumpy movement): soft steps between...; 1313 2027-01-02 (bones): a bone below one that is st...; 1314 2027-01-02 (welding): remove_doubles over a who...; 1315 2027-01-02 (preview of a figure): Blender can l...; 1316 2027-01-02 (something hung on a figure at run t...; 1317 2027-01-02 (swinging things): pushing a hanging...; 1318 2027-01-02 (measuring a model that one changes)...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1320
+  - 1005 entries, newest at the END; the last 12: 1308 (2027-01-01, remake) Nole's fight (111) starts...; 1309 2027-01-02 (Godot shaders): pow() of a negative...; 1310 2027-01-02 (something in a hand): (1) reach and...; 1311 2027-01-02 (feet of a walk): a clip played on t...; 1312 2027-01-02 (bumpy movement): soft steps between...; 1313 2027-01-02 (bones): a bone below one that is st...; 1314 2027-01-02 (welding): remove_doubles over a who...; 1315 2027-01-02 (preview of a figure): Blender can l...; 1316 2027-01-02 (something hung on a figure at run t...; 1317 2027-01-02 (swinging things): pushing a hanging...; 1318 2027-01-02 (measuring a model that one changes)...; 1319 2027-01-02 (parallel sessions, git): all sessio...
 
 <!-- /TOC -->
 
@@ -1316,3 +1316,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - **2027-01-02 (something hung on a figure at run time):** a GLB with its own skeleton or AnimationPlayer inside Nigel is found by `find_children(...).front()` in place of his own, and flat.gd stretches every skeleton: throw the player away, set the joints from the Animation, meta `rides`.
 - **2027-01-02 (swinging things):** pushing a hanging thing out of a leg step by step lets it stick or jump; search the smallest angle at which it lies on the leg and use that as the limit of the pendulum.
 - **2027-01-02 (measuring a model that one changes):** a recipe that lays something over the surface must leave out its own result of the last run, else it grows with every run.
+- **2027-01-02 (parallel sessions, git):** all sessions on the Deck share ONE index: files staged with `git add` are swept into the commit another session makes a moment later (the houses of own worlds landed in e2347d12 about the pack straps). Commit only by naming the paths in the same command: `git commit -m ... -- PATH ...` (commits just those, whatever else is staged), never `git add` first and commit later.
