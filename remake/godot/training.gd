@@ -726,7 +726,7 @@ func _fire_works() -> void:
 		if on: blaze.be(KINDS_OF_SWORD[journey.sword][0])
 		blaze.dress(hero, on)
 	var cutting := _swinging() or stab_f >= 0.0
-	var swings: bool = stab_f >= 6.0 and stab_f < 18.0 or cut != "" and stab_f < 0.0 and cut_f > CUTS[cut]["arc"].x - 1.0 and cut_f < CUTS[cut]["arc"].y      # the blade is on its way, not on the way out of the scabbard
+	var swings: bool = stab_f >= 6.0 and stab_f < 18.0 or cut != "" and clank_f < 0 and stab_f < 0.0 and cut_f > CUTS[cut]["arc"].x - 1.0 and cut_f < CUTS[cut]["arc"].y      # the blade is on its way, not on the way out of the scabbard
 	if on and talk_mode == "" and not cutting:
 		if int(journey.get("golden", 0)) > 0:
 			journey.golden = int(journey.golden) - 1
@@ -758,6 +758,32 @@ static func _target_half(kind: int) -> float:
 		143, 144, 145, 160, 165, 167, 171: return 11.0
 		162: return 15.0
 		_: return HALF
+
+# A foe who stands nearer than the wall is struck, not the wall (massan.gd _clank).
+func _blade_meets() -> float:
+	var far := super()
+	if far == INF: return far
+	var ahead := Vector2(sin(facing), cos(facing))
+	var s: Dictionary = STROKES["Slash"]
+	for d in foes:
+		if _down(d) or pos.z >= d.pos.z + d.get("height", 30.0) or pos.z + 31.0 < d.pos.z: continue
+		var to := Vector2(d.pos.x - pos.x, d.pos.y - pos.y)
+		var half := _target_half(d.type)
+		if to.dot(ahead) - half < far - 4.0 and _inside_strike(to, ahead, s.back, s.front, s.side, half): return INF
+	return far
+
+func _clank_sparks() -> void:          # where the drawn blade goes into the wall, a little before it
+	if not feel.hit or impact == null or skel == null: return
+	var b: Transform3D = world.global_transform.affine_inverse() * skel.global_transform * skel.get_bone_global_pose(skel.find_bone("Blade"))
+	var at := b * Vector3(0, Fire.LONG, 0)
+	for i in range(3, int(Fire.LONG) + 1):
+		var p := b * Vector3(0, i, 0)
+		if not _blade_stops(Vector2(p.x + ORIGIN.x, p.z + ORIGIN.y)): continue
+		at = p
+		break
+	var back := Vector3(-sin(facing), 0, -cos(facing))
+	impact.burst(at + back * 1.5, back, 0.8, true)
+	_blow(0, 0.018, 0.2, 0.3, 0.06)
 
 func _strike() -> void:
 	var now := "Stab" if stab_f >= 0.0 else "Slash" if _swinging() else ""

@@ -199,6 +199,10 @@ func _ground_at(x: float, y: float, z: float, airborne: bool):
 
 const BANK := 17.0
 const SILL := 3.0
+func _blade_stops(at: Vector2) -> bool:      # a bank of the land that is walked up is no wall for the sword
+	var k := Vector2i(floori(at.x / 16.0), floori(at.y / 16.0))
+	if scape != null and books.has(number) and books[number].get("soft", {}).has(k) and cells.has(k) and not cells[k][1] and cells[k][0] <= pos.z + BANK: return false
+	return super(at)
 const BUSH_HIGH := 14.6
 const FIR_HIGH := 1000.0
 func _glides(ground: float) -> bool:       # down a bank he walks, he does not fall

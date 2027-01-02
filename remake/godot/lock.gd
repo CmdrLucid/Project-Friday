@@ -367,6 +367,10 @@ func _ready_sword() -> void:
 		# transition to running or jumping instead of fading in from rest.
 		sword_w = 1.0 if swing_tick == SWING else 0.0
 		return
+	if clank_f >= 0 and clank_f < 6:      # stopped by a wall: the blade stands and springs back first, then the guard takes it over
+		arm_low = 0.0
+		sword_w = 0.0
+		return
 	if sword_away and arm_low > 0.0:
 		# Meet the sheathing motion directly, without lifting back to guard first.
 		arm_low = move_toward(arm_low, 0.0, 1.0 / 6.0)
@@ -797,6 +801,12 @@ func _update_stab() -> void:
 		return
 	if stab_f == 6.0:
 		_play("sword")
+	if stab_f == STAB_OUT.y:              # the point meets a wall before it meets anybody: as with the stroke (massan.gd _blade_meets)
+		if _blade_meets() < INF:
+			stab_f = 15.0                 # its hits are over, he draws it back
+			_play("clang")
+			_clank_sparks()
+			return
 	if stab_f > STAB_OUT.x and stab_f <= STAB_OUT.y:
 		var v := stab_dir * stab_len * (smoothstep(STAB_OUT.x, STAB_OUT.y, stab_f) - smoothstep(STAB_OUT.x, STAB_OUT.y, stab_f - 1.0))
 		if _ground_at(pos.x + v.x, pos.y, pos.z, false) != null and _npc_at(pos.x + v.x, pos.y, pos.z, {}) == null: pos.x += v.x

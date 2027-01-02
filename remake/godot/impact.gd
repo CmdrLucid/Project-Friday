@@ -56,7 +56,8 @@ class Burst extends Node3D:
 		add_child(flash)
 		visible = false
 
-	func start(at: Vector3, away: Vector3, much: float, chance: RandomNumberGenerator) -> void:
+	func start(at: Vector3, away: Vector3, much: float, chance: RandomNumberGenerator, covered := false) -> void:
+		flash_mat.no_depth_test = not covered
 		position = at
 		power = much
 		t = 0.0
@@ -154,12 +155,12 @@ func _init() -> void:
 		pool.append(Burst.new())
 		add_child(pool[i])
 
-func burst(at: Vector3, away: Vector3, power: float) -> void:
+func burst(at: Vector3, away: Vector3, power: float, covered := false) -> void:      # covered = the flash does not shine through what stands before it (a stroke against a wall behind a roof)
 	var oldest := pool[0]
 	for b in pool:
 		if b.t > oldest.t:
 			oldest = b
-	oldest.start(at, away, power, chance)
+	oldest.start(at, away, power, chance, covered)
 
 func dust(at: Vector3) -> void:
 	cloud.start(at, chance)
