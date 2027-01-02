@@ -339,10 +339,7 @@ func _paint() -> void:                  # as the editor of worlds, with the word
 	var top := clampi(mine / per - seen + 2, 0, maxi(0, (l.size() - 1) / per + 1 - seen))
 	for i in range(top * per, mini(l.size(), (top + seen) * per)):
 		var c := Rect2(r.position + Vector2(12 + (i % per) * (wd + 8.0), 74 + (i / per - top) * (tall + 8.0)), Vector2(wd, tall))
-		plate(c, CARD if i != mine else Color("454c70"), GOLD if i == mine else Color(0, 0, 0, 0))
-		var pic = pics.get(pic_of(things[groups[group][1]][i]))
-		if pic != null: face.draw_texture_rect(pic, Rect2(c.position + Vector2(wd / 2.0 - 44, 3), Vector2(88, 69)), false)
-		text(c.position + Vector2(5, tall - 6), l[i], 12, TXT, wd - 8)
+		_paint_card(c, group, i, i == mine)
 	var y := r.end.y - 140.0
 	face.draw_line(Vector2(r.position.x + 12, y), Vector2(r.end.x - 12, y), CARD, 2.0)
 	for q in [["Height", "-" if beings() else "+%d" % int(lift()), "L1 R1", "Q E"], ["Facing", FACINGS.get(int(snappedf(turn, 90.0)) % 360, "SW"), "L2 R2", "1 2"] if beings() else ["Turn", "%d°" % int(turn), "L2 R2", "1 2"], ["Tool", TOOLS[tool], "Y", "Tab"]]:
@@ -353,13 +350,14 @@ func _paint() -> void:                  # as the editor of worlds, with the word
 		key(Vector2(r.end.x - 16 - maxf(24.0, long_(kk, 14) + 14.0), y - 12), kk)
 	text(Vector2(r.position.x + 16, r.end.y - 14), "A: the window of this door" if not _door_here().is_empty() else {"Chests": "A on a chest: its window", "Figures": "A on a figure: its window", "Enemies": "A on an enemy: its window", "Triggers": "A on a floor switch: its window", "Crates & jars": "He can lift, carry and throw them", "Ladders": "Before a wall of two steps or more"}.get(groups[group][1], "Picker (Y): takes a piece to move it"), 13, DIM, WIDTH - 28)
 	plate(Rect2(0, size.y - ROW, size.x, ROW), BACK, Color(0, 0, 0, 0), 0)
-	var b := [["A", "Enter", "Set"], ["X", "X", "Erase"], ["Y", "Tab", "Tool, hold: wheel"], ["B", "Z", "Undo, hold: redo"], ["Select", "C", "Cards"], ["L3", "Esc", "Menu"]]
+	var b := [["A", "Enter", "Set"], ["X", "X", "Erase"], ["Y", "Tab", "Tool, hold: wheel"], ["B", "Z", "Undo, hold: redo"], ["Select", "C", "Show all"], ["L3", "Esc", "Menu"]]
 	if tool == PICKER: b[0][2] = "Take"
 	elif moving != null or held != null:
 		b[0][2] = "Set down"
 		b[3][2] = "Leave it"
 	elif beings() and w.being_at(cell) != null or tool == PEN and not _door_here().is_empty(): b[0][2] = "Edit"
-	if in_cards: b = [["D-pad", "Arrows", "Choose"], ["L1 R1", "Q E", "Category"], ["A", "Enter", "Take"]]
+	if in_cards: b = [["D-pad", "Arrows", "Choose"], ["L1 R1", "Q E", "Category"], ["A", "Enter", "Take"], ["B", "Z", "Close"]]
+	if in_cards: _paint_all()
 	if windows.what != "": b = windows.keys()
 	keys(b, Rect2(16, size.y - ROW, size.x - 32, ROW))
 	if wheel >= 0: _paint_wheel(Vector2((size.x - WIDTH) / 2.0, size.y / 2.0))

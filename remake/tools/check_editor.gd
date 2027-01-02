@@ -969,9 +969,68 @@ func check_more() -> void:
 	ok(e.in_cards, "Select: the cards")
 	var was: int = e.pick.get(e.group, 0)
 	await button(JOY_BUTTON_DPAD_RIGHT)
-	ok(e.pick[e.group] == was + 1, "d-pad: the next card")
+	ok(e.all_card == was + 1 and e.pick[e.group] == was, "d-pad: the next card, not taken yet")
 	await button(JOY_BUTTON_A)
-	ok(not e.in_cards, "A: taken")
+	ok(not e.in_cards and e.pick[e.group] == was + 1, "A: taken")
+	# Show all: another category, B leaves all as it was, Recent, the wheel with Undo
+	var g0: int = e.group
+	var p0: int = e.pick[e.group]
+	await button(JOY_BUTTON_BACK)
+	for i in 3: await button(JOY_BUTTON_RIGHT_SHOULDER)
+	ok(e.all_group == g0 + 3 and e.group == g0, "R1: another category is shown, the one in hand stays")
+	await button(JOY_BUTTON_DPAD_DOWN)
+	await button(JOY_BUTTON_B)
+	ok(not e.in_cards and e.group == g0 and e.pick[g0] == p0 and e.w.log_.size() == n + 1, "B: nothing has changed, nothing taken back")
+	card_of("Flowers", "Tulips")
+	e.wide = 1.0
+	put_at(c)
+	set_()
+	card_of("Grounds", "Sand")
+	put_at(c + Vector2i(1, 1))
+	set_()
+	ok(e.recent().slice(0, 2) == [["Grounds", 2], ["Flowers", 2]], "Recent: what was set last stands first (%s)" % [e.recent()])
+	await button(JOY_BUTTON_BACK)
+	print("--- page of %s, %d cards a row" % [e.face.size, e._all_cols()])
+	for i in 6: if not e.in_recent: await button(JOY_BUTTON_DPAD_UP)      # without a picture the window may be narrow
+	ok(e.in_recent and e.all_card < e.recent().size(), "up from the first row: Recent")
+	while e.all_card > 0: e._card_step(Vector2(-1, 0))
+	await button(JOY_BUTTON_DPAD_RIGHT)
+	await button(JOY_BUTTON_A)
+	ok(e.card() == "Tulips" and not e.in_cards, "A: the one used before is in hand again (%s)" % e.card())
+	var most_ := true
+	for k in e.groups.size():              # every card can be reached and is in sight
+		e.choose(k, 0)
+		e.press("select")
+		for i in e.cards_of(k).size():
+			e.all_card = i
+			e._follow_all()
+			most_ = most_ and i / e._all_cols() >= e.all_top and i / e._all_cols() < e.all_top + e._all_rows()
+		e.all_card = 0
+		e._follow_all()
+		for i in 60: e._card_step(Vector2(0, 1))
+		most_ = most_ and e.all_card / e._all_cols() == (e.cards_of(k).size() - 1) / e._all_cols()
+		e.press("b")
+	ok(most_, "every card of every category comes into sight")
+	card_of("Flowers", "Tulips")
+	var n1: int = e.w.log_.size()
+	stick(-0.87, -0.5)
+	ev = InputEventJoypadButton.new()
+	ev.button_index = JOY_BUTTON_Y
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await create_timer(0.6, true).timeout
+	ok(e.wheel == 5, "Y held, the stick up to the left: Undo in the wheel (%d)" % e.wheel)
+	ev = ev.duplicate()
+	ev.pressed = false
+	Input.parse_input_event(ev)
+	stick(0.0, 0.0)
+	await wait(4)
+	ok(e.w.log_.size() == n1 - 1 and e.tool == e.PEN and e.wheel == -1, "let go: one step back, the tool stays")
+	e.back(true)
+	c = e.cell
+	card_of("Grounds", "Path")
+	put_at(c)
+	n = e.w.log_.size() - 1
 	c = e.cell
 	await button(JOY_BUTTON_DPAD_RIGHT)
 	ok(absi(e.cell.x - c.x) + absi(e.cell.y - c.y) == 1, "d-pad: one cell")

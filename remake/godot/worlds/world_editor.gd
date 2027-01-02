@@ -7,6 +7,7 @@ const World := preload("res://worlds/world.gd")
 const Pad := preload("res://pad.gd")
 const Look := preload("res://look.gd")
 const TOOLS := ["Pen", "Rectangle", "Fill", "Eraser", "Picker"]
+const WHEEL := ["Pen", "Rectangle", "Fill", "Eraser", "Picker", "Undo"]      # as the wheel of the classic editor: Undo = one step back when it is let go
 const WITH_DOOR := ["Houses", "Large buildings", "Entrances"]
 const MOUTH := "opening/Cave_Mouth.glb"      # world_openings.gd: cut into the rock
 enum {PEN, RECT, FILL, ERASER, PICKER}
@@ -380,6 +381,7 @@ func press_set(what: String) -> void:
 		_open_being(q)
 	if tool == FILL and filled >= World.MOST: tell("Very large: press again to go on")
 func _finish() -> void:
+	var set_ := mode == "set"
 	mode = ""
 	corner = null
 	for q in land.lost_mouths() if group == 0 and land.has_method("lost_mouths") else []: _take(q)      # the rock round a cave mouth is gone: the mouth too, in the same step
@@ -387,7 +389,9 @@ func _finish() -> void:
 		for b in w.step_.keys(): for q in w.beings.get(b, []).duplicate(): if q.is == "ladder" and Ladders.at_wall(land.walk_at, World.cell_of(q.x, q.y), float(q.turn)).is_empty(): w.unbe(q)
 	land.refresh()
 	if group == 0: g.crowd(at, true)
-	if w.end(): Look.sound(get_tree(), "select")
+	if w.end():
+		Look.sound(get_tree(), "select")
+		if set_: _used()
 	if g.has_method("settle_crowd"): g.settle_crowd()
 	_show_mark()
 func _picked() -> void:                # the pipette: height, ground, thing or being
@@ -476,32 +480,138 @@ func press(k: String) -> void:
 			_in_hand()
 			_show_mark()
 		"select":
-			in_cards = true
-			step_t = 0.3
-			Look.sound(get_tree(), "menu_open")
+			_show_all()
 		"start": test()
 		"l3": windows.open("menu")
 		"r3": windows.open("map")
+# ---- "Show all" (Select), as in the classic room editor (user 2027-01-02: 'ja 1 und 2 gleich'): every card of a category on one page, above them those used last ("Recent"); L1 / R1 another category, A takes, B leaves all as it was ----
+var all_group := 0                     # the category that is shown
+var all_card := 0
+var in_recent := false                 # the choice stands in the row "Recent"
+var all_top := 0                       # first row shown
+static var recent_ := {}               # "world" / "room" / "dungeon" -> [[name of the category, card], ..], the last one used first
+const RECENT := 10
+const CARD_SIZE := Vector2(118, 100)
+const GAP := 8.0
+func recent() -> Array: return recent_.get(_kept_as(), []).filter(func(q): return groups.any(func(v): return v[1] == q[0]))
+func _used() -> void:                  # the card in hand was set: to the front
+	var l: Array = recent_.get_or_add(_kept_as(), [])
+	var q := [groups[group][1], mini(pick.get(group, 0), cards().size() - 1)]
+	l.erase(q)
+	l.push_front(q)
+	if l.size() > RECENT: l.pop_back()
+func cards_of(k: int) -> Array:
+	match groups[k][1]:
+		"Heights": return HEIGHTS
+		"Grounds": return World.KINDS
+		"Ways": return WAYS
+	return things[groups[k][1]].map(func(q): return q[0])
+func _show_all() -> void:
+	in_cards = true
+	step_t = 0.3
+	all_group = group
+	all_card = mini(pick.get(group, 0), cards().size() - 1)
+	in_recent = false
+	all_top = 0
+	_follow_all()
+	_take_pictures()
+	Look.sound(get_tree(), "menu_open")
+func _all_cols() -> int: return maxi(1, int((face.size.x - 32.0 + GAP) / (CARD_SIZE.x + GAP)))
+func _all_rows() -> int: return maxi(1, int((face.size.y - ROW * 2.0 - 82.0 - (0.0 if recent().is_empty() else 34.0) + GAP) / (CARD_SIZE.y + GAP)) - (0 if recent().is_empty() else 1))
+func _all_size() -> Vector2:           # the cards fill the page
+	var rows := _all_rows() + (0 if recent().is_empty() else 1)
+	return Vector2((face.size.x - 36.0 + GAP) / _all_cols() - GAP, minf(128.0, (face.size.y - ROW * 2.0 - 82.0 - (0.0 if recent().is_empty() else 34.0) + GAP) / rows - GAP))
+func _all_y() -> float: return ROW + 74.0 + (0.0 if recent().is_empty() else _all_size().y + 34.0)      # where the grid begins
+func _follow_all() -> void:            # the chosen card stays in sight
+	var at_ := all_card / _all_cols()
+	all_top = clampi(all_top, at_ - _all_rows() + 1, at_)
 func _press_cards(k: String) -> void:
 	match k:
-		"a", "b", "select":
+		"a":
+			var q := [groups[all_group][1], all_card]
+			if in_recent: q = recent()[mini(all_card, recent().size() - 1)]
 			in_cards = false
+			for i in groups.size(): if groups[i][1] == q[0]: choose(i, q[1])
 			Look.sound(get_tree(), "select")
-		"l", "l2", "r", "r2":
-			choose(group + (1 if k in ["r", "r2"] else -1), pick.get(posmod(group + (1 if k in ["r", "r2"] else -1), groups.size()), 0))
+		"b", "select":
+			in_cards = false
 			Look.sound(get_tree(), "move")
-		"start": test()
-		"l3": windows.open("menu")
+		"l", "l2", "r", "r2":
+			all_group = posmod(all_group + (1 if k in ["r", "r2"] else -1), groups.size())
+			all_card = mini(pick.get(all_group, 0), cards_of(all_group).size() - 1)
+			in_recent = false
+			_follow_all()
+			_take_pictures()
+			Look.sound(get_tree(), "move")
+		"start":
+			in_cards = false
+			test()
+		"l3":
+			in_cards = false
+			windows.open("menu")
 func _card_step(d: Vector2) -> void:
-	var l := cards().size()
-	var per := _per_row()
-	var i: int = pick.get(group, 0) + int(d.x) + int(d.y) * per
-	if i < 0: return choose(group - 1, 999)
-	if i >= l:
-		if int(d.y) != 1 or pick.get(group, 0) / per >= (l - 1) / per: return choose(group + 1, 0)
-		i = l - 1
-	choose(group, i)
+	var n := recent().size() if in_recent else cards_of(all_group).size()
+	var per := _all_cols()
+	if d.x != 0: all_card = clampi(all_card + int(d.x), 0, n - 1)
+	elif in_recent:
+		if d.y < 0: return
+		in_recent = false                  # down into the grid, the same column
+		all_card = mini(all_top * per + all_card, cards_of(all_group).size() - 1)
+	elif d.y < 0 and all_card < per:
+		if recent().is_empty(): return
+		in_recent = true
+		all_card = mini(all_card, recent().size() - 1)
+	elif d.y < 0: all_card -= per
+	elif all_card / per < (n - 1) / per: all_card = mini(all_card + per, n - 1)
+	if not in_recent: _follow_all()
 	Look.sound(get_tree(), "move")
+func _paint_card(c: Rect2, k: int, i: int, on: bool) -> void:      # card i of category k; on = it is the one
+	var name := str(cards_of(k)[i])
+	plate(c, CARD if not on else Color("454c70"), GOLD if on else Color(0, 0, 0, 0))
+	if groups[k][0] != "Terrain":
+		var pic = pics.get(pic_of(things[groups[k][1]][i]))
+		var high := c.size.y - 23.0
+		var wd := high * 88.0 / 69.0
+		if pic != null: face.draw_texture_rect(pic, Rect2(c.position + Vector2((c.size.x - wd) / 2.0, 3), Vector2(wd, high)), false)
+		text(c.position + Vector2(5, c.size.y - 6), name, 12, TXT, c.size.x - 8)
+		return
+	var mid := Vector2(c.position.x + 24.0, c.get_center().y) if c.size.y < 70.0 else Vector2(c.get_center().x, c.position.y + 38.0)
+	var box := Rect2(mid - Vector2(16, 16), Vector2(32, 32))
+	match groups[k][1]:
+		"Grounds": plate(box, [Color("4c9a3c"), Color("bd8350"), Color("e6d596"), Color("8b7861"), Color("a3a3a8")][i], Color(0, 0, 0, 0.4), 6, 1)
+		"Heights": _sign(mid, name)
+		_: plate(box, [Color("c23a33"), Color("4c9a3c"), Color("6f7690")][i], Color(0, 0, 0, 0.4), 6, 1)
+	if c.size.y < 70.0: text(c.position + Vector2(48, 33), name, 15)
+	else: text(Vector2(c.get_center().x - long_(name, 14) / 2.0, c.end.y - 12), name, 14)
+func _paint_all() -> void:
+	var size := face.size
+	var card_ := _all_size()
+	face.draw_rect(Rect2(0, ROW, size.x, size.y - ROW * 2.0), PANEL)
+	var x := 16.0                          # the categories, the shown one in gold
+	var y := ROW + 9.0
+	for i in groups.size():
+		var wd := long_(groups[i][1], 14) + 18.0
+		if x + wd > size.x - 16.0:
+			x = 16.0
+			y += 29.0
+		plate(Rect2(x, y, wd, 24), GOLD if i == all_group else CARD, Color(0, 0, 0, 0), 7)
+		text(Vector2(x + 9, y + 17), groups[i][1], 14, BACK if i == all_group else TXT)
+		x += wd + 6.0
+	var l := recent()
+	if not l.is_empty():
+		text(Vector2(16, ROW + 84), "Recent", 14, DIM)
+		for i in mini(l.size(), _all_cols()):
+			for k in groups.size(): if groups[k][1] == l[i][0]: _paint_card(Rect2(Vector2(16 + i * (card_.x + GAP), ROW + 92), card_), k, l[i][1], in_recent and i == all_card)
+	var per := _all_cols()
+	var n := cards_of(all_group).size()
+	var rows := _all_rows()
+	for i in range(all_top * per, mini(n, (all_top + rows) * per)):
+		_paint_card(Rect2(Vector2(16 + (i % per) * (card_.x + GAP), _all_y() + (i / per - all_top) * (card_.y + GAP)), card_), all_group, i, not in_recent and i == all_card)
+	if n > rows * per:                     # how far down
+		var tall := rows * (card_.y + GAP) - GAP
+		var all := (n - 1) / per + 1
+		face.draw_rect(Rect2(size.x - 9, _all_y(), 4, tall), CARD)
+		face.draw_rect(Rect2(size.x - 9, _all_y() + tall * all_top / all, 4, tall * rows / all), GOLD)
 func dir() -> Vector2:
 	if down(JOY_BUTTON_DPAD_UP, KEY_UP): return Vector2(0, -1)
 	if down(JOY_BUTTON_DPAD_DOWN, KEY_DOWN): return Vector2(0, 1)
@@ -535,7 +645,7 @@ func _process(dt: float) -> void:
 	g.crowd(at)
 	_look()
 	if ghost != null:
-		ghost.visible = windows.what == ""
+		ghost.visible = windows.what == "" and not in_cards
 		var p := spot()
 		ghost.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(hand_turn())).scaled(Vector3.ONE * large), g._at(p.x, p.y, ghost_high(p) + 2.0 + 1.2 * sin(t * 5.0)))
 	face.queue_redraw()
@@ -550,12 +660,16 @@ func _hands(dt: float) -> void:
 			if s.length() < 0.5: s = dir()
 			if s.length() > 0.5:
 				var best := -2.0
-				for i in TOOLS.size():
-					var fit := s.normalized().dot(Vector2.from_angle(-PI / 2 + i * TAU / TOOLS.size()))
+				for i in WHEEL.size():
+					var fit := s.normalized().dot(Vector2.from_angle(-PI / 2 + i * TAU / WHEEL.size()))
 					if fit > best:
 						best = fit
 						wheel = i
-		if not held:
+		if not held and wheel == WHEEL.size() - 1:
+			wheel = -1
+			y_t = -1.0
+			back(false)
+		elif not held:
 			tool = wheel if wheel >= 0 else (tool + 1) % TOOLS.size()
 			wheel = -1
 			y_t = -1.0
@@ -686,10 +800,11 @@ func _show_mark() -> void:
 
 # ---- pictures of the things, one after the other ---------------------------------------------------------------------------------------------------------------------------------
 static var pics := {}
+func _wants_pictures() -> bool: return groups[all_group if in_cards else group][0] != "Terrain"
 var studio: SubViewport = null
 var at_work := false
 func _take_pictures() -> void:
-	if terrain() or at_work: return
+	if at_work or not _wants_pictures(): return
 	at_work = true
 	if studio == null:
 		studio = preload("res://build_mode.gd")._studio_for(self)
@@ -698,7 +813,7 @@ func _take_pictures() -> void:
 	while true:
 		var f := ""
 		var q_: Array = []
-		for q in things[groups[group][1]] if not terrain() else []:
+		for q in things[groups[all_group if in_cards else group][1]] if _wants_pictures() else []:
 			if not pics.has(pic_of(q)):
 				f = pic_of(q)
 				q_ = q
@@ -781,16 +896,7 @@ func _paint() -> void:
 	var top := clampi(mine / per - seen + 2, 0, maxi(0, (l.size() - 1) / per + 1 - seen))
 	for i in range(top * per, mini(l.size(), (top + seen) * per)):
 		var c := Rect2(r.position + Vector2(12 + (i % per) * (wd + 8.0), 74 + (i / per - top) * (tall + 8.0)), Vector2(wd, tall))
-		plate(c, CARD if i != mine else Color("454c70"), GOLD if i == mine else Color(0, 0, 0, 0))
-		if not terrain():
-			var pic = pics.get(pic_of(things[groups[group][1]][i]))
-			if pic != null: face.draw_texture_rect(pic, Rect2(c.position + Vector2(wd / 2.0 - 44, 3), Vector2(88, 69)), false)
-			text(c.position + Vector2(5, tall - 6), l[i], 12, TXT, wd - 8)
-		else:
-			if group == 1: plate(Rect2(c.position + Vector2(8, 11), Vector2(32, 32)), [Color("4c9a3c"), Color("bd8350"), Color("e6d596"), Color("8b7861"), Color("a3a3a8")][i], Color(0, 0, 0, 0.4), 6, 1)
-			elif group == 0: _sign(c.position + Vector2(24, 27), l[i])
-			else: plate(Rect2(c.position + Vector2(8, 11), Vector2(32, 32)), [Color("c23a33"), Color("4c9a3c"), Color("6f7690")][i], Color(0, 0, 0, 0.4), 6, 1)
-			text(c.position + Vector2(48, 33), l[i], 15)
+		_paint_card(c, group, i, i == mine)
 	# below the cards: height, brush and tool, always in the same place
 	var y := r.end.y - 140.0
 	face.draw_line(Vector2(r.position.x + 12, y), Vector2(r.end.x - 12, y), CARD, 2.0)
@@ -804,13 +910,14 @@ func _paint() -> void:
 	text(Vector2(r.position.x + 16, r.end.y - 14), {"Chests": "A on a chest: its window (content, gold, when it is there)", "Triggers": "A on a floor switch: its window (which switch, how it works)", "Crates & jars": "He can lift, carry and throw them", "Ladders": "Before a wall of two steps or more"}.get(groups[group][1], "A on a figure or enemy: its window") if beings() else HELP.get(card(), "Hold A: sown wherever the brush goes" if sown() else "Stands at the chosen height (L1 / R1)" if not terrain() and high_up(file()) else ("Set before a rock wall, then A: where it leads" if file() == MOUTH else "The orange cell is its door, A on it: its window" if not land.door_of(file(), Vector2.ZERO, 0.0, 1.0).is_empty() else "This one cannot be entered yet") if groups[group][1] in WITH_DOOR else ""), 13, DIM, WIDTH - 28)
 	# below: the buttons
 	plate(Rect2(0, size.y - ROW, size.x, ROW), BACK, Color(0, 0, 0, 0), 0)
-	var b := [["A", "Enter", "Set" if tool != RECT else "First corner" if corner == null else "Second corner"], ["X", "X", "Erase"], ["Y", "Tab", "Tool, hold: wheel"], ["B", "Z", "Undo, hold: redo"], ["Select", "C", "Cards"], ["R3", "M", "Map"], ["L3", "Esc", "Menu"]]
+	var b := [["A", "Enter", "Set" if tool != RECT else "First corner" if corner == null else "Second corner"], ["X", "X", "Erase"], ["Y", "Tab", "Tool, hold: wheel"], ["B", "Z", "Undo, hold: redo"], ["Select", "C", "Show all"], ["R3", "M", "Map"], ["L3", "Esc", "Menu"]]
 	if tool == PICKER: b[0][2] = "Take"
 	elif held != null:
 		b[0][2] = "Set down"
 		b[3][2] = "Leave it"
 	elif beings() and w.being_at(cell) != null: b[0][2] = "Edit"
-	if in_cards: b = [["D-pad", "Arrows", "Choose"], ["L1 R1", "Q E", "Category"], ["A", "Enter", "Take"]]
+	if in_cards: b = [["D-pad", "Arrows", "Choose"], ["L1 R1", "Q E", "Category"], ["A", "Enter", "Take"], ["B", "Z", "Close"]]
+	if in_cards: _paint_all()
 	if windows.what != "": b = windows.keys()
 	keys(b, Rect2(16, size.y - ROW, size.x - 32, ROW))
 	if wheel >= 0: _paint_wheel(Vector2((size.x - WIDTH) / 2.0, size.y / 2.0))
@@ -821,10 +928,10 @@ func _paint() -> void:
 	if windows.what != "": windows.paint()
 func _paint_wheel(mid: Vector2) -> void:
 	face.draw_circle(mid, 150.0, Color(BACK, 0.92), true, -1.0, true)
-	for i in TOOLS.size():
-		var p := mid + Vector2.from_angle(-PI / 2 + i * TAU / TOOLS.size()) * 100.0
+	for i in WHEEL.size():
+		var p := mid + Vector2.from_angle(-PI / 2 + i * TAU / WHEEL.size()) * 100.0
 		face.draw_circle(p, 38.0, GOLD if i == wheel else CARD, true, -1.0, true)
-		text(p + Vector2(-long_(TOOLS[i], 14) / 2.0, 5), TOOLS[i], 14, BACK if i == wheel else TXT)
+		text(p + Vector2(-long_(WHEEL[i], 14) / 2.0, 5), WHEEL[i], 14, BACK if i == wheel else TXT)
 func _sign(p: Vector2, s: String) -> void:      # a small drawing for each of the heights
 	var l: Array = {"Level": [[-14, 4], [14, 4]], "Step up": [[-14, 8], [0, 8], [0, -6], [14, -6]], "Step down": [[-14, -6], [0, -6], [0, 8], [14, 8]], "Hill": [[-14, 8], [-8, 5], [-3, -6], [3, -6], [8, 5], [14, 8]], "Dip": [[-14, -6], [-8, -3], [-3, 8], [3, 8], [8, -3], [14, -6]],
 		"Smooth": [[-14, 4], [-9, -2], [-4, 0], [2, 3], [8, 0], [14, -4]], "Flatten": [[-14, 2], [14, 2], [14, 5], [-14, 5]], "Make steps": [[-14, 9], [-5, 9], [-5, 1], [5, 1], [5, -7], [14, -7]], "Water": [[-14, 2], [-9, -3], [-4, 2], [1, -3], [6, 2], [11, -3], [14, 0]]}.get(s, [])
