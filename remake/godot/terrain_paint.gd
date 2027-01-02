@@ -10,6 +10,7 @@ const WALLS := {
 const SURFACES := {
 	"cave_bare_0": ["cave", "cave_n"], "cave_bare_1": ["cave", "cave_n", Color(.94, .94, .92)],
 	"cave_bare_2": ["cave", "cave_n", Color(1.05, 1.08, 1.04)], "cave_bare_3": ["cave", "cave_n", Color(.91, 1.04, .91)],
+	"cave_ledge": ["cave", "cave_n"],      # the stone under a wall candle (cavekit.candle_ledge)
 	"cave_crag": ["ledge", "ledge_n"], "cave_crag_dark": ["ledge", "ledge_n"], "cave_plates": ["flags", "flags_n"],
 	"cave_crag_dry": ["ochre", "ledge_n"], "cave_crag_hot": ["brick_red", "ledge_n"],
 	"mine_earth": ["earth", "earth_n"], "mine_earth_hot": ["rose", "earth_n"],
@@ -19,24 +20,24 @@ const SURFACES := {
 	"nole_wall": ["rust", "cave_n"], "nole_earth": ["clay", "earth_n"],
 	"th_wall": ["rust", "cave_n"], "th_floor": ["marl", "earth_n", Color(.68, .71, .99)],
 	"th_block": ["pale", "ledge_n", Color(.76, .76, 1.18)], "th_earth": ["clay", "earth_n", Color(.5, 1.12, .74)],
-	"cave_moss": ["rust", "cave_n", Color(.75, .88, .85)], "cave_red": ["lava", "cave_n", Color(1.18, 1.25, 1.5)],
+	"cave_moss": ["rust", "cave_n", Color(.75, .88, .85)], "cave_red": ["lava", "mine_n", Color(1.18, 1.25, 1.5)],
 	"ground_grey": ["marl", "earth_n"], "bank_grey": ["ochre", "ledge_n"],
 	"ground_red": ["rose", "earth_n", Color(1.09, 1, .8)], "bank_red": ["brick_red", "ledge_n"],
 }
-const WELL := {"th_wall": ["well_rock", "cave_n", Color(1.25, 1.10, .98)], "cave_plank": ["", "", Color(.42, .56, .50)], "th_plank": ["", "", Color(.42, .56, .50)], "cave_crag": ["blue", "ledge_n"], "cave_crag_dark": ["blue", "ledge_n"], "cave_plates": ["well", "flags_n"]}
+const WELL := {"th_wall": ["well_rock", "mine_n", Color(1.25, 1.10, .98)], "cave_plank": ["", "", Color(.42, .56, .50)], "th_plank": ["", "", Color(.42, .56, .50)], "cave_crag": ["blue", "ledge_n"], "cave_crag_dark": ["blue", "ledge_n"], "cave_plates": ["well", "flags_n"]}
 # The thieves' hideout in the colours of the original (measured on the ROM pictures 2027-01-02): olive and teal rock with gold moss, violet stone, dark green ground, green boulders. No picture of its own: "" = the paint of the model, only toned.
 const HIDEOUT := {
-	"th_wall": ["moss_rock", "cave_n", Color(.96, .93, 1.18)], "th_floor": ["marl", "earth_n", Color(.64, .67, 1.05)],
+	"th_wall": ["moss_rock", "mine_n", Color(.96, .93, 1.18)], "th_floor": ["marl", "earth_n", Color(.64, .67, 1.05)],
 	"th_block": ["pale", "ledge_n", Color(.66, .70, 1.16)], "th_earth": ["moss_earth", "earth_n", Color(1.0, .98, 1.12)],
-	"cave_bare_0": ["cave", "cave_n", Color(.84, 1.12, .78)], "cave_bare_1": ["cave", "cave_n", Color(.78, .98, .68)],
+	"cave_bare_0": ["cave", "cave_n", Color(.84, 1.12, .78)], "cave_ledge": ["cave", "cave_n", Color(.84, 1.12, .78)], "cave_bare_1": ["cave", "cave_n", Color(.78, .98, .68)],
 	"cave_bare_2": ["cave", "cave_n", Color(.94, 1.28, .90)], "cave_bare_3": ["cave", "cave_n", Color(.82, 1.06, .74)],
-	"cave_plates": ["flags", "flags_n", Color(.68, .77, .80)],
+	"cave_plates": ["cobble", "cobble_n"], "cave_crag": ["cobble_pale", "cobble_n"], "cave_crag_dark": ["cobble_pale", "cobble_n"],
 	"th_brick": ["", "", Color(.66, .74, .70)], "th_plank": ["", "", Color(.60, .74, .74)],
 }
 # the cave of Massan: green boulders and grey blue stone, as the green rooms of the hideout
 const GROTTO := {
-	"cave_bare_0": ["cave", "cave_n", Color(.84, 1.12, .78)], "cave_bare_1": ["cave", "cave_n", Color(.78, .98, .68)], "cave_bare_2": ["cave", "cave_n", Color(.94, 1.28, .90)], "cave_bare_3": ["cave", "cave_n", Color(.82, 1.06, .74)],
-	"cave_plates": ["flags", "flags_n", Color(.68, .77, .80)], "th_wall": ["olive_rock", "cave_n"], "tun_wall": ["olive_rock", "cave_n", Color(1.15, 1.12, 1.0)], "tun_face": ["olive_rock", "cave_n"], "tun_side": ["olive_rock", "cave_n"],
+	"cave_bare_0": ["cave", "cave_n", Color(.84, 1.12, .78)], "cave_ledge": ["cave", "cave_n", Color(.84, 1.12, .78)], "cave_bare_1": ["cave", "cave_n", Color(.78, .98, .68)], "cave_bare_2": ["cave", "cave_n", Color(.94, 1.28, .90)], "cave_bare_3": ["cave", "cave_n", Color(.82, 1.06, .74)],
+	"cave_plates": ["cobble", "cobble_n"], "cave_crag": ["cobble_pale", "cobble_n"], "cave_crag_dark": ["cobble_pale", "cobble_n"], "th_wall": ["olive_rock", "mine_n"], "tun_wall": ["olive_rock", "mine_n", Color(1.15, 1.12, 1.0)], "tun_face": ["olive_rock", "mine_n"], "tun_side": ["olive_rock", "mine_n"],
 }
 # King Nole's labyrinth keeps its own stone, only darker (user 2027-01-02: "wirkt bei uns zu hell / freundlich"; measured: floor 23,85,41, lit rock 16,58,94 with half of it 0,36,36, hot rock 36,0,0 / 144,0,0).  The rock round the rooms: cavern.gd GLOOM.
 const LABYRINTH := {
@@ -45,7 +46,7 @@ const LABYRINTH := {
 }
 # the waterfall shrine 174 .. 182 (user 2027-01-02): the green boulders behind, cobbles on the ground, the same stones paler on every upright face, cream beads along the edges
 const FALL := {
-	"cave_bare_0": ["cave", "cave_n", Color(.84, 1.12, .78)], "cave_bare_1": ["cave", "cave_n", Color(.78, .98, .68)], "cave_bare_2": ["cave", "cave_n", Color(.94, 1.28, .90)], "cave_bare_3": ["cave", "cave_n", Color(.82, 1.06, .74)],      # the same wall as in the hideout, the cave of Massan and the lake shrine (user: "die Wand haben wir schon als Textur")
+	"cave_bare_0": ["cave", "cave_n", Color(.84, 1.12, .78)], "cave_ledge": ["cave", "cave_n", Color(.84, 1.12, .78)], "cave_bare_1": ["cave", "cave_n", Color(.78, .98, .68)], "cave_bare_2": ["cave", "cave_n", Color(.94, 1.28, .90)], "cave_bare_3": ["cave", "cave_n", Color(.82, 1.06, .74)],      # the same wall as in the hideout, the cave of Massan and the lake shrine (user: "die Wand haben wir schon als Textur")
 	"cave_plates": ["cobble", "cobble_n"], "cave_crag": ["cobble_pale", "cobble_n"], "cave_crag_dark": ["cobble_pale", "cobble_n"],
 	"cave_bare_4": ["", "", Color(2.5, 1.55, 1.30)], "cave_bare_5": ["", "", Color(2.25, 1.42, 1.16)],
 }
@@ -100,12 +101,12 @@ static func dress(meshes: Array, base: String, area: String) -> void:
 			paint.heightmap_texture = null
 			paint.roughness = .94
 			if pair.size() > 2: paint.albedo_color *= pair[2]
-			if key.begins_with("cave_bare_"):
+			if key.begins_with("cave_bare_") or key == "cave_ledge":
 				paint.uv1_scale = Vector3.ONE * .125  # separate boulders use 16 units per repeat
 				if area == "brunnen": paint.albedo_color *= Color(1.04, 1.12, .92)
 			elif area == "destel":
 				paint.uv1_scale = Vector3.ONE * .25  # 32 units per old tile
-			elif key in ["th_floor", "nole_floor", "nole_earth", "th_earth"] or area == "fall":
+			elif key in ["th_floor", "nole_floor", "nole_earth", "th_earth"] or pair[0].begins_with("cobble"):
 				# Carry the tread onto rolled rims whose old UVs start over on each side.
 				paint.uv1_triplanar = true
 				paint.uv1_world_triplanar = true

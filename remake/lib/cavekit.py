@@ -222,8 +222,15 @@ def rim_drawn(P, M, L, z, light_at, e0=0.0, e1=0.0, seed=0):
         return own(P, name, make)
     g = np.random.default_rng(int(abs(M.translation.x * 7 + M.translation.y * 13 + z * 3 + seed)) % 99991); k = stone("cave_kerb", (84, 108, 101), .5, 447); pale = stone("cave_kerb_pale", (124, 134, 112), .35, 448); T = M @ Matrix.Translation((0, 0, z + (.07 if abs((M.to_3x3() @ V3((1, 0, 0))).y) > .5 else 0))); n = int(round(L / 16))      # at the corners one of the two lies on top, else they flicker
     for i in range(n):
+        if light_at(i) is None: continue
         x0, x1 = 16.0 * i - (e0 if i == 0 else 0), 16.0 * i + 16 + (e1 if i == n - 1 else 0); cut = 16 * i + 8 + g.uniform(-1.5, 1.5)
         for a_, b_ in ((x0, cut), (cut, x1)): P.box(a_ + .06, b_ - .06, -.7, CURB, -3.6, .32, .55, pale if light_at(i) else k, "x", 64, off=(g.random(), g.random()), M=T)
+def kerb(P, M, n, z, L, light, exits=()):
+    """the kerb of a whole edge n long: L = the cells of this height, light = the edges with the bright line of the drawing {(x, y, side)}; no kerb across a door (exits of the room)"""
+    door = {(*c, e["side"]) for e in exits if not e.get("pad") for c in map(tuple, e["cells"])}
+    R = M.to_3x3(); cell = lambda p: (int(p.x // 16), int(-p.y // 16)); q = R @ V3((0, -1, 0)); side = "E" if q.x > .5 else "W" if q.x < -.5 else "N" if q.y > .5 else "S"; o = R @ V3((0, 8, 0))
+    def inner(end): t = M @ V3((n + 8 if end else -8, 0, 0)); return cell(t + o) in L and cell(t - o) in L      # the edge turns round an inner corner here: the ground goes on straight ahead and beside that
+    at = lambda i: (*cell(M @ V3((16 * i + 8, 8, 0))), side); rim_drawn(P, M, n, z, lambda i: None if at(i) in door else at(i) in light, *(CURB if inner(k) else 0.0 for k in (0, 1)))
 def rock_block(P, x0, y0, x1, y1, z0, z1, golden=False, sides="NESW", top=True):
     """block of the small stones: walls with the picture of round stones, single stones along the upper edge"""
     s = block_mat(P); C = {"S": ((x0, -y1), (x1, -y1)), "E": ((x1, -y1), (x1, -y0)), "N": ((x1, -y0), (x0, -y0)), "W": ((x0, -y0), (x0, -y1))}
@@ -235,11 +242,22 @@ def steps(P, x0, y0, n, width=32.0, rise=16.0, run=16.0, z0=0.0, up="W"):
     """stairs of blocks: each step a block from the floor up; up = side they climb to (x)"""
     for k in range(n): a = x0 + run * k if up == "E" else x0 + run * (n - 1 - k); rock_block(P, a, y0, a + run, y0 + width, z0, z0 + rise * (k + 1), sides="NSEW"[0:2] + ("W" if up == "E" else "E") + (("E" if up == "E" else "W") if k == n - 1 else ""))
 def candle(P, x, z, M=I):
-    """yellow candle on a shell of drip stone in the wall; returns the place of the flame"""
-    w = plain(P, "candle_wax", (250, 214, 92), .5, 0, .05, 421, ((255, 190, 60), .8)); s = plain(P, "candle_shell", (196, 214, 170), .45, 0, .08, 422); T = M @ Matrix.Translation((x, -7.0, z)); P.lathe((0, 0, 0), [(.02, -3.6), (1.6, -3.0), (3.4, -1.4), (5.0, .2), (5.4, 1.0), (4.6, .9), (2.8, .2), (.02, .1)], s, 18, M=T, wob=lambda a, q: .06 * math.cos(7 * a) * (q > -2))
-    P.lathe((0, 0, 0), [(1.75, 0), (1.6, 1.4), (1.45, 5.6), (1.6, 6.4), (1.2, 6.9), (.7, 6.5), (.02, 6.4)], w, 14, M=T, wob=lambda a, q: .10 * math.sin(3 * a + q)); P.tube([T @ V3((0, 0, 6.4)), T @ V3((.1, 0, 7.6))], .2, void(P), 5)
+    """yellow candle in its own melted wax, on the ledge of the wall (candle_ledge); returns the place of the flame"""
+    w = plain(P, "candle_wax", (250, 214, 92), .5, 0, .05, 421, ((255, 190, 60), .8)); T = M @ Matrix.Translation((x, -5.6, z))
+    P.lathe((0, 0, 0), [(3.0, -.25), (2.9, .15), (2.3, .5), (1.8, .75), (1.62, 1.6), (1.45, 5.6), (1.6, 6.4), (1.2, 6.9), (.7, 6.5), (.02, 6.4)], w, 16, M=T, wob=lambda a, q: .10 * math.sin(3 * a + q) + (.14 * math.sin(5 * a + 1) if q < .6 else 0)); P.tube([T @ V3((0, 0, 6.4)), T @ V3((.1, 0, 7.6))], .2, void(P), 5)
     for a, h in ((.7, 3.0), (2.6, 4.0), (4.4, 2.2)): P.blob(T @ V3((1.55 * math.cos(a), 1.55 * math.sin(a), h)), .55, w, (1, 1, 2.0), 7, 5)
-    P.box(-2.2, 2.2, 0, 7.4, -3.0, -.6, .8, s, "y", 16, M=T); return T @ V3((0, 0, 7.6))
+    for a, r, l in ((4.1, 2.7, 2.1), (5.2, 2.8, 1.3)): P.blob(T @ V3((r * math.cos(a), r * math.sin(a), -.35)), .5, w, (1, 1, l), 7, 5)      # a few drops ran on over the stone
+    return T @ V3((0, 0, 7.6))
+def candle_ledge(P, x, z, M=I):
+    """the stone under a wall candle: one of the boulders stands out further and is flat on top, the wall behind it is whole (user 2027-01-02: 'die sitzen noch nicht gut, und warum ist ein Loch dahinter?'; in the drawing it stands on the boulder below it)"""
+    def make(): p = Paint(16, 16, (52, 104, 70), 14, .0, 404); t = tilenoise(p.x, p.y, 16); p.c *= (1 + .16 * t(5.3, 1) + .12 * t(1.6, 2))[..., None]; return material("cave_ledge", p.c, .9, normal=.5 * t(1.6, 2))
+    s = own(P, "cave_ledge", make); g = np.random.default_rng(int(abs(x * 31 + z * 7 + M.translation.x + M.translation.y)) % 99991); ph = g.uniform(0, tau, 3); n = 22; k = g.uniform(.92, 1.10); rows, uv = [], []
+    for r, h in ((.05, -13.5), (3.4, -12.6), (6.4, -10.2), (8.4, -6.6), (9.2, -3.2), (8.9, -1.2), (7.9, -.25), (5.4, 0.0), (.05, .12)):
+        row, tu = [], []
+        for j in range(n + 1):
+            a = tau * j / n; q = r * k * (1 + .07 * math.sin(2 * a + ph[0]) + .05 * math.sin(3 * a + ph[1]) + .03 * math.sin(7 * a + ph[2])); px_, py_ = q * math.cos(a), -2.2 + q * .86 * math.sin(a); row.append(M @ V3((x + px_, py_, z - .1 + h + (.25 * math.sin(a * 2 + ph[1]) if h < -1 else 0)))); tu.append((a * 8 / 16, h / 16) if h < -.3 else (px_ / 16, py_ / 16))
+        rows.append(row); uv.append(tu)
+    P.grid(rows, uv, s)
 def plank_bridge(P, x0, y0, x1, y1, z, along="x"):
     """small bridge of narrow boards laid across the way"""
     s = own(P, "cave_plank", lambda: G.wood("cave_plank", (160, 112, 52), 4, 431, 512, .8, 1.0)); L = x1 - x0 if along == "x" else y1 - y0; n = round(L / 3.2); g = P.rng

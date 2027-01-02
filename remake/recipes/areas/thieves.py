@@ -46,12 +46,12 @@ def wall(k, name, G_):
     for e in D["exits"]:
         q = [tuple(c) for c in e["cells"] if tuple(c) in cs] if e["z"] < top - 20 else []      # a stair up over the edge of the wall is no door (272)
         if e["side"] == side and q: u = [c[0] if side in "NS" else c[1] for c in q]; doors.append((Tx(8 * (min(u) + max(u)) + 8 - 16 * a), e["z"], len(q), KIND[q[0]] == "b"))
-    lights = [(Tx(16 * (t - a)), z) for s, l, t, z, _ in D["candles"] if s == side and l == line and a <= t < b]      # only the niche; the candle is a thing of its own with its own light (thieves.gd)
+    lights = [(Tx(16 * (t - a)), z) for s, l, t, z, _ in D["candles"] if s == side and l == line and a <= t < b]      # only the ledge; the candle is a thing of its own with its own light (thieves.gd)
     if OURS() and side in "SE" and kd in "BM": T.quad(P, M, 0, L, z0, top, 0, C.void(P)); save(P, marks); return      # ours, never shown: caves are built as in the original, nothing to the south and east
     if kd == "B":
-        W = [(20.0 if n == 1 else 30.0 if n == 2 else 40.0, 40.0 if n == 1 else 42.0) for m, z, n, w in doors]; holes = [(m - w / 2 - 2, m + w / 2 + 2, z - 2 if z - 40 > z0 else z0 - 1, z + h + 3) for (m, z, n, _), (w, h) in zip(doors, W)] + [(t - 6, t + 6, z - 3, z + 13) for t, z in lights]
+        W = [(20.0 if n == 1 else 30.0 if n == 2 else 40.0, 40.0 if n == 1 else 42.0) for m, z, n, w in doors]; holes = [(m - w / 2 - 2, m + w / 2 + 2, z - 2 if z - 40 > z0 else z0 - 1, z + h + 3) for (m, z, n, _), (w, h) in zip(doors, W)]
         (T.rocks if OURS() else C.boulders)(P, 0, L, z0, top, M, ROOM * 5 + ord(side) + k, holes); [C.mouth(P, m, z, w, h, M=M, seed=int(m) % 7 + 1) for (m, z, n, _), (w, h) in zip(doors, W)]
-        for t, z in lights: P.face([M @ V3(p) for p in ((t - 7, 1.5, z - 4), (t + 7, 1.5, z - 4), (t + 7, 1.5, z + 14), (t - 7, 1.5, z + 14))], [(0, 0), (1, 0), (1, 1), (0, 1)], own(P, "th_joint", lambda: None) if OURS() else C.void(P))
+        for t, z in lights: C.candle_ledge(P, t, z, M)
     elif kd == "M":
         holes = [(m, z) + ((1.42,) if w or ROOM == 186 else (.72,) if n == 1 else (1.25,) if n == 3 else ()) for m, z, n, w in doors]; ends = [n for n, v in zip("ab" if side in "NE" else "ba", (c0, c1)) if v]; groove = [(Tx(16 * (t - a)), w) for s, l, t, w in GROOVE.get(ROOM, []) if s == side and l == line and a <= t < b]
         K.wall(P, L, z0, top, M, u0={"N": 0, "W": 41, "S": 77, "E": 19}[side] + ROOM * 13 + 16 * a, holes=holes, close=ends, grooves=groove); [K.mouth(P, d[0], d[1], M, r, size=(d + (1.0,))[2]) for d in holes]
@@ -143,7 +143,8 @@ def floor(G_, LEVEL, rng):
                 if kd == "^": continue
                 if z - zb < 15 and not (z - zb > 12): continue
                 A, B = M @ V3((0, 0, 0)), M @ V3((n, 0, 0))
-                if G_: C.rim(P, A, B, z)
+                if G_ and not 270 <= ROOM <= 290: C.kerb(P, M, n, z, Lc, {tuple(q) for q in D.get("bright", [])}, D["exits"])      # green rooms, lake shrine, cave of Massan: the kerbs of the waterfall shrine (user 2027-01-02); the well of Destel has another ground
+                elif G_: C.rim(P, A, B, z)
                 elif kd == "r": bricks_edge(P, M, n, z, rng)
                 else: K.lip(P, A, B, z, rng, plate_mat(P, G_, kd))
     bridges(P, wood, under, G_); water(P, wet, LEVEL, marks); ways(P, G_, BODY)
@@ -197,7 +198,7 @@ def under_bridge(z, wet):
     if ROOM == 219: wet = {c for c in wet if D["level"]["%d,%d" % c] == z}
     return {c for c in KIND if KIND[c] == "w" and ROOM in (185, 186, 192, 219) and any((c[0] + a, c[1] + b) in wet for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0))) and (z > 8 if ROOM not in (185, 186) else z > 10 and c[1] < 18 or z < 10 and c[1] == 20)}
 def ways(P, G_, BODY):
-    for e in D["exits"]:
+    for e in D["exits"] if ROOM not in (305, 334) else [e for e in D["exits"] if not any(c[4] == 8 and [c[0], c[1]] in e["cells"] for c in D["cells"])]:      # a warp plate is no door: its tongue of floor stuck out behind the block
         q = e["cells"]; z = float(e["z"]); a, b, c, d = 16 * q[0][0], 16 * q[0][1], 16 * q[-1][0] + 16, 16 * q[-1][1] + 16; kd = KIND[tuple(q[0])]
         r = {"N": (a, b - BAY, c, b), "W": (a - BAY, b, a, d), "E": (c, b, c + BAY, d), "S": (a, d, c, d + BAY)}[e["side"]]
         if kd == "b": C.sheet(P, [r], 2.4, T.void(P)); continue

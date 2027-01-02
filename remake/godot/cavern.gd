@@ -209,7 +209,54 @@ uniform float lit = 1.0;         // a dark room before the Lantern (areas/labyri
 uniform float wide_mix = 0.55;
 uniform float vivid = 0.0;       // the rock keeps the colours of its picture (labyrinth)
 uniform vec3 moss_c = vec3(0.085, 0.165, 0.050);
+// The rough walls of the mines (lib/craggy.py): one picture on a flat wall looked flat (user 2027-01-02: "wirkt sehr flach").  Depth without a single polygon: the picture is pushed along the line of sight by its height (parallax), great bulges
+// lean the surface, hollows lie in the shade, and the normal map is turned the right way (`leaning`; the old frame stood wrong on the walls in the north).
+uniform sampler2D crag_h : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float craggy = 0.0;      // depth of the hollows in units, 0 = other rock
+vec3 leaning(vec3 n, vec3 bump, float k) {
+	vec3 a = abs(n);
+	vec3 r = a.y > 0.75 || a.z >= a.x ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 0.0, 1.0);
+	vec3 u = a.y > 0.75 ? vec3(0.0, 0.0, -1.0) : vec3(0.0, 1.0, 0.0);
+	return normalize(n + (r * bump.x + u * bump.y) * k * 1.5);
+}
+vec2 sunk(vec2 q, vec2 way, float lod) {      // where the line of sight meets the rock
+	way *= min(1.0, 1.6 / max(length(way), 0.001));
+	vec2 stride = way * craggy / 118.0 / 9.0;
+	float line = 1.0;
+	float before = 1.0;
+	float h = textureLod(crag_h, q, lod).r;
+	for (int i = 0; i < 9 && h < line; i++) {
+		q += stride;
+		before = line - h;
+		line -= 1.0 / 9.0;
+		h = textureLod(crag_h, q, lod).r;
+	}
+	return q - stride * clamp((h - line) / max(h - line + before, 0.001), 0.0, 1.0);
+}
+vec3 rough_at(vec3 p, vec3 n, out vec3 bump) {
+	vec3 a = abs(n);
+	vec3 v = normalize(p - lens);
+	vec2 q = a.y > 0.75 ? p.xz : a.z >= a.x ? vec2(p.x, -p.y) : vec2(p.z + 47.0, 71.0 - p.y);      // shifted: else the two walls of a corner are each other's mirror image
+	vec2 way = a.y > 0.75 ? v.xz / max(abs(v.y), 0.15) : a.z >= a.x ? vec2(v.x, -v.y) / max(abs(v.z), 0.15) : vec2(v.z, -v.y) / max(abs(v.x), 0.15);
+	q /= 118.0;
+	float lod = max(0.0, log2(max(length(fwidth(p.xz)), fwidth(p.y)) * 0.7 * 512.0 / 118.0));
+	q = sunk(q, way, lod);
+	vec3 c = textureLod(crag, q, max(0.0, lod - 0.5)).rgb;
+	bump = textureLod(crag_n, q, max(0.0, lod - 0.5)).xyz;
+	vec2 w = q * 0.27 + 0.31;                 // the same rock four times as great: bulges as wide as he is tall
+	float o = textureLod(crag_h, w, 4.0).r;
+	vec2 g = vec2(textureLod(crag_h, w + vec2(0.014, 0.0), 4.0).r - o, textureLod(crag_h, w + vec2(0.0, 0.014), 4.0).r - o);
+	bump.xy = clamp(bump.xy + vec2(-g.x, g.y) * 2.6, 0.02, 0.98);
+	float h = textureLod(crag_h, q, lod).r;
+	float over = max(textureLod(crag_h, q + vec2(-0.010, -0.016), lod).r, textureLod(crag_h, q + vec2(-0.019, -0.030), lod + 0.5).r - 0.12);      // what stands between it and the light from the upper left
+	return c * mix(0.62, 1.16, smoothstep(0.10, 0.75, h)) * (1.0 - 0.45 * smoothstep(0.05, 0.40, over - h)) * mix(0.74, 1.20, smoothstep(0.25, 0.72, o));
+}
 vec3 rock_at(vec3 p, vec3 n, out vec3 bump, out float wet) {
+	if (craggy > 0.0) {
+		vec3 rough = rough_at(p, n, bump);
+		wet = 0.0;
+		return rough * tint;
+	}
 	vec3 k = pow(abs(n), vec3(4.0));
 	k /= k.x + k.y + k.z;
 	if (plain > 0.0) {
@@ -298,7 +345,7 @@ void fragment() {
 	vec3 c = rock_at(p, n, bump, wet);
 	bump = bump * 2.0 - 1.0;
 	vec3 t = normalize(cross(vec3(0.0, 0.0, 1.0), n) + vec3(0.0001));
-	vec3 m = normalize(n + (t * bump.x + cross(n, t) * bump.y) * 0.9);
+	vec3 m = (craggy > 0.0 ? leaning(n, bump, 0.9) : normalize(n + (t * bump.x + cross(n, t) * bump.y) * 0.9));
 	NORMAL = normalize((VIEW_MATRIX * vec4(m, 0.0)).xyz);
 	float dark = hush(p.y) * smoothstep(lake - 118.0, lake - 33.0, p.y) * lit;
 	ALBEDO = c * dark;
@@ -330,7 +377,7 @@ void fragment() {
 	vec3 c = rock_at(p, n, bump, wet);
 	bump = bump * 2.0 - 1.0;
 	vec3 t = normalize(cross(vec3(0.0, 1.0, 0.0), n) + vec3(0.0001));
-	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(n + (t * bump.x + cross(n, t) * bump.y) * 0.7), 0.0)).xyz);
+	NORMAL = normalize((VIEW_MATRIX * vec4((craggy > 0.0 ? leaning(n, bump, 0.7) : normalize(n + (t * bump.x + cross(n, t) * bump.y) * 0.7)), 0.0)).xyz);
 	ALBEDO = c * hush(p.y * 0.8);
 	EMISSION = shine(p, n, c);
 	ROUGHNESS = 0.45;
@@ -360,7 +407,7 @@ void fragment() {
 	vec3 c = rock_at(p, n, bump, wet);
 	bump = bump * 2.0 - 1.0;
 	vec3 t = normalize(cross(vec3(0.0, 1.0, 0.0), n) + vec3(0.0001));
-	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(n + (t * bump.x + cross(n, t) * bump.y) * 0.7), 0.0)).xyz);
+	NORMAL = normalize((VIEW_MATRIX * vec4((craggy > 0.0 ? leaning(n, bump, 0.7) : normalize(n + (t * bump.x + cross(n, t) * bump.y) * 0.7)), 0.0)).xyz);
 	float out_ = max(max(box.x - p.x, p.x - box.z), max(box.y - p.z, p.z - box.w)) - 14.0;      // it loses itself in the shade: upwards and beyond the ends of the room
 	ALBEDO = c * (1.0 - smoothstep(0.0, deep_up, p.y - high0)) * (1.0 - smoothstep(0.0, 110.0, out_)) * smoothstep(-62.0, 4.0, p.y - ground + 6.0);
 	EMISSION = vec3(0.0);
@@ -603,7 +650,9 @@ func _both(st: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, 
 	var way := (p1 - p0).cross(p2 - p0)
 	for v in ([p0, p2, p1, p0, p3, p2] if way.dot(out_) > 0.0 else [p0, p1, p2, p0, p2, p3]): st.add_vertex(v)
 
+var rough: Array = []                  # materials of the rough walls: their depth follows the lens (rough_at)
 func _follow_screens() -> void:
+	for m in rough: m.set_shader_parameter("lens", g.cam.global_position * 16.0 + Vector3(org.x, -flo, org.y))
 	for m in [screen_mat, stone_mat]:
 		if m == null: continue
 		m.set_shader_parameter("him", (g.hero.global_position + Vector3(0, 1.0, 0)) * 16.0 + Vector3(org.x, -flo, org.y))
@@ -796,15 +845,20 @@ func _paint(code: String) -> ShaderMaterial:
 	var relief: Texture2D
 	if g.data.get("area", "") != "labyrinth" and TerrainPaint.WALLS.has(stone):
 		colour = TerrainPaint.picture(g.assets_base, TerrainPaint.WALLS[stone])
-		relief = TerrainPaint.picture(g.assets_base, "cave_n")
+		relief = TerrainPaint.picture(g.assets_base, "mine_n" if TerrainPaint.WALLS[stone] in ["mine", "lava"] else "cave_n")      # round knolls, no slabs
 	if colour == null or relief == null:
 		colour = _tex(stone + ".png")
 		relief = _tex(stone + "_n.png", true)
 	else:
 		m.set_shader_parameter("wide_mix", 0.18)
+		if TerrainPaint.WALLS[stone] in ["mine", "lava"]:
+			m.set_shader_parameter("crag_h", TerrainPaint.picture(g.assets_base, "mine_h"))
+			m.set_shader_parameter("craggy", 5.0)
+			rough.append(m)
 	for q in [["crag", colour], ["crag_n", relief], ["soft_noise", _noise()], ["lake", info.lake], ["origin", Vector3(g.ORIGIN.x, g.FLOOR, g.ORIGIN.y)]]: m.set_shader_parameter(q[0], q[1])
 	for q in ["up_c", "tint"]:
 		if look.has(q): m.set_shader_parameter(q, _v(look[q]))
+	if g.data.get("area", "") == "mine" and look.has("up_c"): m.set_shader_parameter("up_c", _v(look.up_c) * 0.42)      # the light from the lava washed the rock out to bright orange; in the drawing its foot is dark (2027-01-02)
 	var gloom: Vector3 = GLOOM.get(stone, Vector3.ONE) if g.data.get("area", "") == "labyrinth" else Vector3.ONE
 	if gloom != Vector3.ONE: m.set_shader_parameter("tint", (_v(look.tint) if look.has("tint") else Vector3.ONE) * gloom)
 	if look.get("dry", 0) != 0: m.set_shader_parameter("arid", 1.0)
@@ -1071,29 +1125,29 @@ func _lake() -> void:                  # the shader of the harbour (flow.gd); no
 
 # ---- lava (mines of Verla): a dark crust that drifts slowly, torn open along glowing seams, here and there a pool that is quite open
 const LAVA := """
+// As the original draws it (measured 2027-01-02: an even 108,0,0, a quarter of it small curled streaks of 216,72,72, a few sparks): a calm deep red sheet on which the streaks drift and bend slowly (picture: lib/craggy.py lava_map).
+// The marbled black and yellow of before was the loudest thing in every room (user: "Lavatextur ist noch nicht gut").
 shader_type spatial;
 render_mode unshaded, shadows_disabled;
 uniform sampler2D soft_noise : filter_linear_mipmap, repeat_enable;
+uniform sampler2D flow : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float bright = 1.0;
 varying vec3 at;
 void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 float n(vec2 q) { return texture(soft_noise, q).r; }
 void fragment() {
-	vec2 p = at.xz * 1.7;
 	float t = TIME;
-	vec2 bend = vec2(n(p / 31.0 + t * 0.0021), n(p / 29.0 + 0.4 - t * 0.0017)) - 0.5;
-	vec2 q = p + bend * 5.0 + vec2(t * 0.050, t * 0.032);
-	float a = abs(n(q / 13.0) - 0.5);
-	float b = abs(n(q / 9.0 + 0.37) - 0.5);
-	float c = abs(n(q / 4.2 + vec2(0.71, 0.13)) - 0.5);
-	float seam = max(1.0 - a * 9.0, 0.0) * 0.8 + max(1.0 - b * 11.0, 0.0) * 0.6 + max(1.0 - c * 9.0, 0.0) * 0.22;
-	float open_ = smoothstep(0.55, 0.74, n(p / 47.0 + vec2(t * 0.0016, 0.2)) + (n(q / 7.0) - 0.5) * 0.25);
-	float heat = clamp(seam * (0.55 + 0.45 * open_) + open_ * 0.34 + 0.04, 0.0, 1.2) * (0.90 + 0.10 * sin(t * 0.7 + n(p / 19.0) * 12.0));
-	heat *= mix(0.62, 1.0, bright);
-	vec3 col = mix(vec3(0.030, 0.008, 0.006), vec3(0.42, 0.035, 0.008), smoothstep(0.06, 0.36, heat));
-	col = mix(col, vec3(1.45, 0.30, 0.025), smoothstep(0.30, 0.66, heat));
-	col = mix(col, vec3(2.3, 1.05, 0.18), smoothstep(0.66, 1.10, heat));
-	ALBEDO = col * mix(0.45, 1.0, bright) * (0.92 + 0.16 * n(p / 2.3));
+	vec2 p = at.xz / 8.0;                                  // 8 m = 128 units = one picture
+	vec2 bend = (vec2(n(at.xz / 17.0 + t * 0.004), n(at.xz / 17.0 + 0.43 - t * 0.0035)) - 0.5) * 0.16;
+	vec3 a = texture(flow, p + bend + vec2(t * 0.0030, t * 0.0019)).rgb;
+	vec3 b = texture(flow, p.yx * 0.83 - bend * 1.3 + vec2(0.37 - t * 0.0022, 0.11 + t * 0.0027)).rgb;
+	float turn = smoothstep(0.35, 0.65, n(at.xz / 26.0 + vec2(t * 0.006, 0.0)));          // one picture goes over into the other: no streak stays for ever
+	vec3 m = mix(a, b, turn);
+	float glow = 0.85 + 0.15 * sin(t * 0.6 + n(at.xz / 20.0) * 12.0);
+	vec3 col = mix(vec3(0.105, 0.002, 0.001), vec3(0.205, 0.006, 0.002), m.b);
+	col = mix(col, vec3(0.74, 0.085, 0.030), m.r * 0.88 * glow);
+	col = mix(col, vec3(1.05, 0.52, 0.16), m.g * 0.75 * glow);
+	ALBEDO = col * mix(0.50, 1.0, bright);
 }
 """
 static var lava_shader: Shader
@@ -1104,6 +1158,7 @@ func lava(bright: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = lava_shader
 	m.set_shader_parameter("soft_noise", _noise())
+	m.set_shader_parameter("flow", TerrainPaint.picture(g.assets_base, "lava_flow"))
 	m.set_shader_parameter("bright", bright)
 	return m
 
@@ -1359,7 +1414,7 @@ void fragment() {
 	vec3 c = rock_at(p, n, bump, wet);
 	bump = bump * 2.0 - 1.0;
 	vec3 t = normalize(cross(abs(n.y) > 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0), n));
-	vec3 m = normalize(n + (t * bump.x + cross(n, t) * bump.y) * 0.8);
+	vec3 m = (craggy > 0.0 ? leaning(n, bump, 0.8) : normalize(n + (t * bump.x + cross(n, t) * bump.y) * 0.8));
 	NORMAL = normalize((VIEW_MATRIX * vec4(m, 0.0)).xyz);
 	float up = clamp((p.y - ground) / max(top_y - ground, 1.0), 0.0, 1.0);
 	float dark = mix(1.0, 0.42, smoothstep(0.35, 1.0, up)) * smoothstep(lake - 118.0, lake - 33.0, p.y) * lit;
@@ -1577,7 +1632,7 @@ void fragment() {      // as ROCK, but on a mesh of its own: runs on from the ro
 	vec3 c = rock_at(p, n, bump, wet);
 	bump = bump * 2.0 - 1.0;
 	vec3 t = normalize(cross(vec3(0.0, 0.0, 1.0), n) + vec3(0.0001));
-	vec3 m = normalize(n + (t * bump.x + cross(n, t) * bump.y) * 0.9);
+	vec3 m = (craggy > 0.0 ? leaning(n, bump, 0.9) : normalize(n + (t * bump.x + cross(n, t) * bump.y) * 0.9));
 	NORMAL = normalize((VIEW_MATRIX * vec4(m, 0.0)).xyz);
 	float dark = hush(p.y) * smoothstep(lake - 118.0, lake - 33.0, p.y) * lit;
 	ALBEDO = c * dark;
@@ -1729,7 +1784,7 @@ func _causeway(ns: bool, from: float, to: float, u: float, z: float, wide: float
 	var on := [1.0, 1.0]
 	_both_uv(tops, [place.call(from, -half, high), place.call(from, half, high), place.call(to, half, high), place.call(to, -half, high)], Vector3.UP, false, on)
 	for side in [-1.0, 1.0]:
-		_both_uv(sides, [place.call(from, half * side, high), place.call(to, half * side, high), place.call(to, half * side, deep), place.call(from, half * side, deep)], (Vector3.RIGHT if ns else Vector3.BACK) * side, true, on)
+		_both_uv(sides, [place.call(gap, half * side, high), place.call(to, half * side, high), place.call(to, half * side, deep), place.call(gap, half * side, deep)], (Vector3.RIGHT if ns else Vector3.BACK) * side, true, on)
 	_both_uv(front, [place.call(to, -half, high), place.call(to, half, high), place.call(to, half, deep), place.call(to, -half, deep)], (Vector3.BACK if ns else Vector3.RIGHT) * out, true, on)
 	var was: Array = strips.get(_strip_key(ns, u), [0, u, u])      # where the room's own piece was wider the wall of the room has a gap: closed
 	for q in [[was[1] - u - 1.0, -half], [half, was[2] - u + 1.0]]:

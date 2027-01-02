@@ -270,10 +270,9 @@ def cave_wall(name):
     if ROOM == 175 and name == "W": D_ = [(m - 16 * 22, z, e) for m, z, e in doors(side)]
     for m, z, e in D_: holes.append((T(m) - 17, T(m) + 17, z - 40 if z - 40 < z0 + 8 else z - 2, z + 45))
     lights = [(t, z) for s, t, z in CANDLES.get(ROOM, []) if s == name]
-    for t, z in lights: holes.append((T(t) - 6, T(t) + 6, z - 3, z + 13))
     C.boulders(P, 0, L, z0, top, M, ROOM * 5 + ord(side), holes)
     for m, z, e in D_: C.mouth(P, T(m), z, M=M, seed=int(m) % 7 + 1)
-    for t, z in lights: P.face([M @ V3(p) for p in ((T(t) - 7, 1.5, z - 4), (T(t) + 7, 1.5, z - 4), (T(t) + 7, 1.5, z + 14), (T(t) - 7, 1.5, z + 14))], [(0, 0), (1, 0), (1, 1), (0, 1)], C.void(P)); marks.append(("Candle", C.candle(P, T(t), z, M), 3.4))
+    for t, z in lights: C.candle_ledge(P, T(t), z, M); marks.append(("Candle", C.candle(P, T(t), z, M), 3.4))
     save(P, marks)
 CANDLES = {175: [("W2", 16 * t + 8, 58) for t in (13, 21)], 177: [("W", 32, 74)] + [("N", 48 * k + 40, 74) for k in range(8)], 178: [("W", 184, 62)], 182: [("N", 60, 128), ("N", 120, 128), ("W", 60, 128), ("W", 120, 128)]}
 if ROOM == 177: H.update({(x, 1): 1 for x in range(1, 29)}); KIND.update({(x, 1): "s" for x in range(1, 29)}); FT.update({(x, 1): 0 for x in range(1, 29)})      # the row of the statues before the wall
@@ -282,16 +281,12 @@ if ROOM == 177: H.update({(x, 1): 1 for x in range(1, 29)}); KIND.update({(x, 1)
 if ROOM == 180:
     for x, y, h, blocked, tile, kind in D["cells"]:
         if blocked and h == 0: KIND[x, y] = "b"
-GOLD = {tuple(q) for q in D.get("gold", [])}; WET = {174: 0, 175: 0, 180: 0}       # edges with the bright line of the drawing (key gold, measured): [x, y, side]; here a paler kerb
+GOLD = {tuple(q) for q in D.get("bright", [])}; WET = {174: 0, 175: 0, 180: 0}       # edges with the bright line of the drawing (key bright, measured): [x, y, side]; here a paler kerb
 LAKE = {(x, y) for x in range(X0, X1) for y in range(28 if ROOM == 175 else Y0, Y1) if (x, y) not in H and not (ROOM == 175 and y == 28 and x < 9)} if ROOM in (174, 175) else set()      # water that is no cell of the map
 if ROOM == 175: [H.pop((x, 5), None) for x in range(12, 26)]      # the shut row behind the north wall lay there as a loose strip
 BRIDGES = {174: [(10, 24, 12, 26)], 175: [(12, 39, 15, 41), (19, 24, 21, 28)]}      # the wooden footbridges of the drawing: in the map they are floor like any other
 for a_, b_, c_, d_ in BRIDGES.get(ROOM, []): KIND.update({(x, y): "w" for x in range(a_, c_) for y in range(b_, d_)})
 PILLARS = {181: [(24, 24, 8, 8), (72, 24, 8, 8), (128, 24, 16, 8), (184, 24, 8, 8), (232, 24, 8, 8), (24, 72, 8, 8), (24, 128, 8, 16), (24, 184, 8, 8), (24, 232, 8, 8), (72, 232, 8, 8), (128, 232, 16, 8), (184, 232, 8, 8), (232, 232, 8, 8)]}      # read on the original: middle, half sizes; tops at 32, feet in the dark
-def gold_edge(M, i):      # field i of an edge: which cell lies behind it, and to which side it drops
-    p = M @ V3((16 * i + 8, 8, 0)); q = M.to_3x3() @ V3((0, -1, 0)); return (int(p.x // 16), int(-p.y // 16), "E" if q.x > .5 else "W" if q.x < -.5 else "N" if q.y > .5 else "S") in GOLD
-def inner(M, n, end, L):      # does the edge turn round an inner corner at this end: the ground goes on both straight ahead and beside that
-    R = M.to_3x3(); t = M @ V3((n + 8 if end else -8, 0, 0)); o = R @ V3((0, 8, 0)); cell = lambda p: (int(p.x // 16), int(-p.y // 16)); return cell(t + o) in L and cell(t - o) in L
 def cave_floor():
     P = Piece("Dun%d_Floor" % ROOM, ROOM); wet = {c for c in H if KIND[c] == "b" and H[c] == WET.get(ROOM, -1)}; pit = {c for c in H if FT[c] == 7}; solid = set(H) - wet - pit; bridge = {c for c in solid if KIND[c] == "w"}; solid -= bridge
     for h in sorted({H[c] for c in solid}):
@@ -305,7 +300,7 @@ def cave_floor():
             return DEEP if q in pit or q not in H else 16.0 * H[q] if H[q] < h else None
         for o, a, n, z in edges(L, f):
             M = Matrix.Translation((o[0], o[1], 0)) @ Rz(a)
-            C.stone_face(P, M, n, max(z, 16 * min(H.values()) - 30.0), 16.0 * h, C.along(o, a)); C.rim_drawn(P, M, n, 16.0 * h, lambda i: gold_edge(M, i), *(C.CURB if inner(M, n, k_, L) else 0.0 for k_ in (0, 1)))
+            C.stone_face(P, M, n, max(z, 16 * min(H.values()) - 30.0), 16.0 * h, C.along(o, a)); C.kerb(P, M, n, 16.0 * h, L, GOLD, D["exits"])
     if wet or ROOM in WET:
         s = own(P, "flow_cave", lambda: G.material("flow_cave", G.Paint(4, 4, (10, 40, 90), 16, .06, 99).c, .1)); W = wet | {q for c in bridge for q in [c]}
         W |= {(x, y) for x in range(X0, X1) for y in range(Y0, Y1) if (x, y) not in H and any((x + a, y + b) in wet for a in (-2, -1, 0, 1, 2) for b in (-2, -1, 0, 1, 2))}

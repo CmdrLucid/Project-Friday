@@ -38,13 +38,8 @@ def rock(name, kind, base, shade, edge, vein=None, normal=False):
 
 # Wide strata in cave walls. Smaller breaks at the sides of paths.
 rock("cave", "M", (68, 91, 83), (34, 49, 48), (93, 123, 75), normal=True)
-rock("mine", "M", (32, 75, 55), (10, 39, 38), (103, 114, 55))
-rock("lava", "M", (111, 40, 26), (60, 16, 20), (168, 89, 46))
 rock("rust", "M", (101, 73, 54), (54, 35, 29), (110, 123, 55))
 rock("kaz", "M", (107, 108, 57), (49, 68, 40), (157, 167, 95), (80, 105, 61))
-rock("moss_rock", "M", (39, 70, 46), (9, 38, 38), (106, 110, 66))      # the thieves' hideout: teal shadow, green, olive gold moss (measured)
-rock("well_rock", "M", (47, 62, 45), (8, 34, 34), (92, 138, 100))      # the well of Destel: teal and brown rock, pale mint moss
-rock("olive_rock", "M", (54, 64, 14), (28, 28, 8), (116, 120, 34))      # 532
 rock("ledge", "F", (75, 97, 88), (36, 58, 59), (80, 119, 68), normal=True)
 rock("blue", "F", (47, 66, 87), (27, 38, 58), (61, 93, 94))
 rock("ochre", "F", (96, 84, 57), (48, 42, 30), (116, 117, 68))
@@ -110,3 +105,10 @@ for name, base, light, moss_c, much, seam_c, deep_ in [("cobble", (58, 84, 74), 
     c = lay(c, much * green, moss_c)
     c = lay(c, deep_ * joint, seam_c)
     paint(name, c, .85 * dome + .05 * fine if name == "cobble" else None)
+
+# The rough walls of the mines (green and hot), the hideout, the well, the tunnel 532, and the lava: lib/craggy.py
+import craggy
+R = craggy.rock()
+for name in craggy.WALL: paint(name, craggy.colour(R, name), .50 * R[2] if name == "mine" else None)
+paint("lava_flow", craggy.lava_map())
+paint("mine_h", craggy.height_map(R))
