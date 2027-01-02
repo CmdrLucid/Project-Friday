@@ -157,6 +157,9 @@ func _meshes(n: Node) -> Array:
 
 # the sides of the blocks of the mines: olive and dark green as drawn (72,72,36 / 0,72,36 / 0,36,36), they were brown grey (2026-12-31); the hot rooms have their own red
 const BLOCK_GREEN := Color(0.62, 0.74, 0.46)
+# As with terrain_paint.gd, keep the shared colours alive while Godot retires
+# the previous floor. Otherwise its surfaces lose their materials (257 to 262).
+static var mine_colours := {}
 func _green_blocks(n: Node3D) -> void:
 	for m in _meshes(n):
 		for i in m.mesh.get_surface_count():
@@ -164,9 +167,12 @@ func _green_blocks(n: Node3D) -> void:
 			if was == null or not was.resource_name in ["cave_crag_dry", "cave_bare_4_dry", "cave_bare_5_dry"]: continue
 			var now: Material = m.get_active_material(i)
 			if not now is BaseMaterial3D: continue
-			var own: BaseMaterial3D = now.duplicate()
-			own.albedo_color = now.albedo_color * (BLOCK_GREEN if was.resource_name == "cave_crag_dry" else BLOCK_GREEN.lerp(Color(1.0, 1.0, 0.85), 0.55))
-			m.set_surface_override_material(i, own)
+			var key := [assets_base, was.resource_name, now.albedo_color, now.normal_scale, now.uv1_scale, now.uv1_offset, now.uv1_triplanar, now.cull_mode]
+			if not mine_colours.has(key):
+				var own: BaseMaterial3D = now.duplicate()
+				own.albedo_color = now.albedo_color * (BLOCK_GREEN if was.resource_name == "cave_crag_dry" else BLOCK_GREEN.lerp(Color(1.0, 1.0, 0.85), 0.55))
+				mine_colours[key] = own
+			m.set_surface_override_material(i, mine_colours[key])
 # Rooms, neighbouring floors and the short ways out must sample the same materials.
 func _room_part(room: int, part: String) -> Node3D:
 	var n := _model(assets_base, {"file": "%s/Dun%d_%s.glb" % [Areas.folder(room), Areas.form(room), part + ("Shut" if part == "Floor" and room == number and not shut.is_empty() else "")]})

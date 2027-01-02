@@ -827,6 +827,16 @@ func prepare(owner_: Node) -> void:
 	if int(info.get("dome", 0)) == 1:
 		_no_stumps()
 		_nothing_below()
+		if g.number in MINE_BASINS:
+			# The floor model includes the cliffs around the lava. Keep the
+			# back walls, drop the terrain inside the box below the cut.
+			var first := Vector2i(int((info.box[0] - info.x) / info.res), int((info.box[1] - info.y) / info.res))
+			var last := Vector2i(int((info.box[2] - info.x) / info.res), int((info.box[3] - info.y) / info.res))
+			heights.fill_rect(Rect2i(first + Vector2i.ONE, last - first), Color(info.lake - 400.0, 0, 0))
+
+# mine.gd draws these basins on the actual lava cells. A second rectangular
+# lake covered the empty corner of the L-shaped hall in 264.
+const MINE_BASINS := [251, 263, 264]
 
 func build(owner_: Node) -> void:
 	prepare(owner_)
@@ -844,7 +854,7 @@ func build(owner_: Node) -> void:
 		return
 	if g.number not in [176, 181]: # black shafts between the ledges and around the pillars
 		_rock()
-		if look.get("cloud", 0) == 0 and info.get("abyss", 0) == 0 and g.number != 177: _lake()
+		if look.get("cloud", 0) == 0 and info.get("abyss", 0) == 0 and g.number != 177 and g.number not in MINE_BASINS: _lake()
 	_wisps()
 	_halls()
 	for q in info.falls: _fall(q)

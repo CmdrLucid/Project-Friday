@@ -95,6 +95,7 @@ def floor(G_, LEVEL, rng):
                 if c in slope: return None
                 if q not in H or q in hole or q in gone: return BODY
                 if q in wet: return LEVEL[q] - 26.0 if LEVEL[q] < z - 1 else None
+                if q in wood and ROOM == 252: return BODY      # both abutments of the log bridge go down into the lava
                 if q in wood: return under[q] if under[q] < z else None
                 if q in dam_: return 16.0 * h - 40
                 return zt(q) if zt(q) < z - .5 else None

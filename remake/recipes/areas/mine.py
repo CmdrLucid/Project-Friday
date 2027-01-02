@@ -39,10 +39,30 @@ def build(g):
     D, H, ROOM = g["D"], g["H"], g["ROOM"]; hot = int(D["hot"]); dress(hot); real = g["save"]
     def plate(P, G_, kd): return crust(P) if kd == "r" else earth(P, hot)
     T.plate_mat = plate; T.brick = T.T.brick = crust; T.bricks_edge = lambda *a: None; T.decor = lambda *a: None
+    if ROOM == 252:
+        # The crossing in the drawing has round timbers with exposed ends.
+        def crossing(P, wood, under, green):
+            for a, b, c, d in g["rects"](wood):
+                left, back, right, front = (16 * i for i in (a, b, c, d))
+                z = 16 * H[a, b]
+                for x in (left + 5, right - 5):
+                    S.log(P, (x, -front - 2, z - 10), (x, -back + 2, z - 10), 2.7, timber(P))
+                for y in range(back + 4, front, 8):
+                    S.log(P, (left, -y, z - 4), (right, -y, z - 4), 3.95, timber(P))
+        T.bridges = crossing
     def save(P, marks=()):
         if P.name.endswith("_Floor"): floor(P, D, H, ROOM, hot)
+        # The dry/hot material names differ from the kit names. Reuse each
+        # material slot or the last walls disappear on import (302 surfaces in 235).
+        slots = {}
+        remap = [slots.setdefault(m, len(slots)) for m in P.mats]
+        P.s = [remap[i] for i in P.s]
+        P.mats = list(slots)
+        P.names = [m.name for m in P.mats]
         real(P, marks)
-    T.build(dict(g, save=save))
+    # Hatches in 232 and 239 are inside the floor. Dungeon._steps_down
+    # supplies the treads. Only wall exits need a passage beyond the room.
+    T.build(dict(g, D=dict(D, exits=[e for e in D["exits"] if not e["stairs"]]), save=save))
 def floor(P, D, H, ROOM, hot):
     for e in D["exits"]:                 # a door high in the wall he only drops out of (231 from 232, user 2027-01-01): the floor inside it
         if "sill" not in e: continue
@@ -51,9 +71,6 @@ def floor(P, D, H, ROOM, hot):
         for l in (((a, -d, z), (b, -d, z), (b, -d, z + 60), (a, -d, z + 60)), ((a, -c, z), (a, -d, z), (a, -d, z + 60), (a, -c, z + 60))): P.face([V3(v) for v in l], [(0, 0), (1, 0), (1, 1), (0, 1)], C.void(P))      # dark behind it, no look at the rock of the room
     for l in D["ladders"]:
         M = Matrix.Translation((l["x"], -l["y"], 0)) @ Rz(math.pi / 2 if l["dir"][0] else 0); TK.ladder(P, M, 0, l["low"], l["top"] + 14)
-    for x0, y0, x1, y1, z, side in D["steps"]:               # hatches: steps down into the dark
-        C.sheet(P, [(16 * x0, 16 * y0, 16 * x1, 16 * y1)], z + .3, C.void(P))
-        for i in range(3): P.box(16 * x0 + .4, 16 * x1 - .4, -16 * y1 + 5 * i, -16 * y1 + 5 * (i + 1), z - 4, z + 12.6 - 4.2 * i, .6, C.edge_mat(P, i), "x", 32)
     if ROOM in (245, 262): frame(P, 256, 288, -194, 0, 250)
     if ROOM == 257: frame(P, 226, 254, -194, -170, 250)
     if ROOM in LOOSE:

@@ -3191,3 +3191,17 @@ Checked temporary switch states with _put_flag in 18, 22 and 27. The ball rolled
 both suspended blocks descended from 64 to 16, and the gate opened. The airborne orcs
 of 12 landed after entry. Verified the texture references of all 31 packed models.
 The final room tests had no script errors. Godot logged light and instance RID leaks on exit.
+
+## 2027-01-02 Verla Mines
+
+Rendered the 42 playable mine rooms with areas/mine.tscn and compared local room pictures.
+260 and 261 are shaft segments represented by lift movement. Checked 245, 257 and 262
+for movement. Compared gates in 240, 250 and 266 with flags 15.1, 15.0 and 15.2,
+also 236 and 243 before and after 40.0. Verified the golems moved aside.
+The jar puzzle cliff appeared after the imported mesh went from 256 surfaces to four.
+232 and 239 use only the runtime stairs. 252 uses transverse logs and solid abutments.
+Checked lava from above and beside the ladder in 251, the chest in 263 and the
+approach in 264. Verified packaged texture references and counts below 256 on all floors.
+In the lift test 264, 252, 245, 257, 262 the renderer reported 204 missing material
+errors while retiring the 51 surfaces of 257. Shared the dry rock tint variants in
+dungeon.gd. Repeated the test followed by 235, 232 and 239 with zero errors.

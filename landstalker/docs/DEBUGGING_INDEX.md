@@ -413,3 +413,4 @@
 - L3171: 2027-01-01 Scroll and jewel light
 - L3174: 2027-01-01 Waterfall Shrine
 - L3185: 2027-01-02 Swamp Shrine
+- L3195: 2027-01-02 Verla Mines
