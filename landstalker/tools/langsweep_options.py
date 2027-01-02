@@ -23,7 +23,7 @@ BIN = os.path.join(LS, "build/landstalker")
 SRC = os.path.join(HOME, "Documents/NonSteamGames/landstalker")
 WORK = os.path.join(HOME, "Project-Friday-Test/lktest/langsweep")
 MASSAN = os.path.join(HOME, "Project-Friday-Test/massan.txt")
-LANGS = ["en", "de", "fr", "es", "it", "ru", "uk", "ko", "en_tone", "ja"]   # ja: needs the Japanese ROM next to the ROM (copied by setup)
+LANGS = ["en", "de", "fr", "es", "it", "pt", "ru", "uk", "ko", "en_tone", "ja"]   # ja: needs the Japanese ROM next to the ROM (copied by setup)
 # ja is NOT in the default list: it needs a Japanese ROM next to the ROM (patch_lang.py LK_JPLANG), without it the menu stays English; run `langsweep_options.py ja` explicitly if one is there
 
 def read_pages():

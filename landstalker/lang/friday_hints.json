@@ -35,6 +35,9 @@
     "{=nigel}! SVEGLIATI! Il tesoro|non si trova da solo! Chiedi|in giro.",
     "Parla con tutti a Massan.|Qualcuno parla di un ponte."
    ],
+   "pt": [
+    "{=nigel}! ACORDA! O tesouro não vai se achar sozinho! Pergunte por aí."
+   ],
    "ru": [
     "{=nigel}! ПРОСНИСЬ! Клад сам|себя не найдёт! Спроси у|людей.",
     "Поговори со всеми в|Массане. Кто-то говорит про|мост."
@@ -78,6 +81,9 @@
     "Che avventura, {=nigel}! Vediamo|dove porta questa grotta!",
     "Combatti nella grotta e cerca|come proseguire."
    ],
+   "pt": [
+    "Hora da aventura, {=nigel}! Vamos ver aonde esta caverna leva!"
+   ],
    "ru": [
     "Время приключений, {=nigel}!|Куда ведёт эта пещера?",
     "Пробивайся через пещеру и|ищи путь дальше."
@@ -119,6 +125,9 @@
    "it": [
     "I Gumi hanno rotto il ponte?!|Che sfacciati! Chiediamo|in giro, {=nigel}!",
     "Guarda in ogni casa di Massan.|Forse qualcuno sa di più."
+   ],
+   "pt": [
+    "O povo de Gumi quebrou a ponte?! Que grosseria! Vamos perguntar por aí, {=nigel}!"
    ],
    "ru": [
     "Гуми сломали мост?! Как|грубо! Давай спросим,|{=nigel}!",
@@ -163,6 +172,9 @@
     "Il Tempio della Cascata! Il|suo vecchio saggio sa tutto!",
     "Va' dal vecchio saggio del|Tempio della Cascata. Chiedi!"
    ],
+   "pt": [
+    "O Santuário da Cachoeira! O velho sábio de lá deve saber algo."
+   ],
    "ru": [
     "Святилище Водопада! Старый|мудрец там знает больше.",
     "Найди старого мудреца в|Святилище Водопада, спроси."
@@ -204,6 +216,9 @@
    "it": [
     "Quei Gumi cercano guai!|Andiamo a Gumi, {=nigel}!",
     "Vai a sud, a Gumi, e guarda|in giro per il villaggio."
+   ],
+   "pt": [
+    "Esse povo de Gumi só dá problema! Vamos até Gumi, {=nigel}!"
    ],
    "ru": [
     "Эти Гуми - одни|неприятности! Идём в Гуми,|{=nigel}!",
@@ -248,6 +263,9 @@
     "I bulli di Gumi hanno preso|Fara! Dietro a loro, a Gumi!",
     "I bulli di Gumi hanno rapito|Fara. Passa il ponte per Gumi!"
    ],
+   "pt": [
+    "Os capangas de Gumi levaram a Fara! Atrás deles, {=nigel}, para Gumi!"
+   ],
    "ru": [
     "Бандиты из Гуми украли|Фэру! За ними, {=nigel}, в|Гуми!",
     "Бандиты Гуми похитили Фэру.|Перейди мост в Гуми!"
@@ -290,6 +308,9 @@
    "it": [
     "Gli Orchi ingannano i Gumi?!|Fara è in pericolo!",
     "Gli Orchi ingannano i Gumi e|Fara è in pericolo. A Gumi!"
+   ],
+   "pt": [
+    "Os orcs enganam o povo de Gumi?! Coitada da Fara, ela corre perigo!"
    ],
    "ru": [
     "Орки обманули Гуми?! Бедная|Фэра в опасности!",
@@ -334,6 +355,9 @@
     "Brrr... qui fa paura. Guarda|dappertutto, ma di nascosto!",
     "Esplora i sentieri intorno al|villaggio. Qui succede|qualcosa."
    ],
+   "pt": [
+    "Brrr... que lugar sinistro. Olhe tudo, mas sem fazer barulho!"
+   ],
    "ru": [
     "Бр-р... жутковато тут.|Смотри, но тихо!",
     "Исследуй тропы вокруг|деревни. Тут что-то|творится."
@@ -376,6 +400,9 @@
    "it": [
     "Povera Fara! Dove l'hanno|portata i Gumi? Cerchiamola!",
     "I Gumi hanno portato via Fara.|Cercala al Tempio della|Palude."
+   ],
+   "pt": [
+    "Coitada da Fara! Para onde o povo de Gumi a levou? Vamos descobrir!"
    ],
    "ru": [
     "Бедная Фэра! Куда её увели|Гуми? Узнаем!",
@@ -421,6 +448,9 @@
     "Povera Fara! A Gumi forse c'è|qualcosa che apre la porta del|tempio. Cerchiamo!",
     "Cerca nel villaggio di Gumi|ciò che apre la porta."
    ],
+   "pt": [
+    "Coitada da Fara! Talvez algo em Gumi abra a porta do santuário. Vamos procurar!"
+   ],
    "ru": [
     "Бедная Фэра! Вдруг в Гуми|есть то, что открывает|дверь? Ищем!",
     "Поищи в деревне Гуми то,|что откроет дверь|святилища."
@@ -465,6 +495,9 @@
     "Una cosa strana apre quella|porta! Troviamola!",
     "I Gumi hanno aperto la porta|con una cosa strana. Trovala!"
    ],
+   "pt": [
+    "Uma coisa esquisita abre aquela porta! Vamos achar."
+   ],
    "ru": [
     "Какая-то странная штука|открывает ту дверь! Найдём!",
     "Гуми открыли дверь чем-то|странным. Найди это!"
@@ -508,6 +541,9 @@
    "it": [
     "Mmh, qui niente Fara. Non era|stata portata alla palude?",
     "Fara non è qui. Cercala al|Tempio della Palude."
+   ],
+   "pt": [
+    "Hmm, a Fara não está aqui. Não levaram ela para o pântano?"
    ],
    "ru": [
     "Хм, Фэры тут нет. Разве её|не увели на болото?",
@@ -554,6 +590,9 @@
     "Mmh, qui niente per Fara. Non|dovevamo cercare a Gumi?",
     "Ciò che apre la porta non è|qui. Cerca nel villaggio di|Gumi."
    ],
+   "pt": [
+    "Hmm, nada aqui ajuda a Fara. A gente não ia procurar em Gumi?"
+   ],
    "ru": [
     "Хм, тут ничего для Фэры. Мы|же хотели обыскать Гуми?",
     "Ключа от двери тут нет.|Обыщи деревню Гуми."
@@ -598,6 +637,9 @@
     "Oh, che bella pietra! La porta|del tempio la adorerà.",
     "Usa la Pietra Idolo sulla|statua all'ingresso del Tempio|della Palude."
    ],
+   "pt": [
+    "Uau, que pedra bonita! Aposto que a porta do santuário vai gostar dela."
+   ],
    "ru": [
     "Ух ты, какой красивый|камень! Дверь святилища его|полюбит.",
     "Используй каменный идол на|статуе у входа в святилище."
@@ -640,6 +682,9 @@
    "it": [
     "La porta è aperta! Fara sarà|là dentro. Presto, {=nigel}!",
     "Entra e combatti fino in|fondo."
+   ],
+   "pt": [
+    "A porta abriu! A Fara deve estar lá dentro. Rápido, {=nigel}!"
    ],
    "ru": [
     "Дверь открыта! Фэра|наверняка внутри. Скорее,|{=nigel}!",
@@ -684,6 +729,9 @@
     "Fara sarà in fondo! Presto,|{=nigel}, ha bisogno di noi!",
     "Combatti fino in fondo.|Occhio alla salute!"
    ],
+   "pt": [
+    "A Fara deve estar lá no fundo! Rápido, {=nigel}, ela precisa de nós!"
+   ],
    "ru": [
     "Фэра в самом конце! Скорее,|{=nigel}, мы нужны ей!",
     "Пробейся в дальний конец.|Следи за здоровьем!"
@@ -726,6 +774,9 @@
     "Abbiamo salvato Fara! La sua|famiglia ci deve un premio...|Ehm, un grazie!",
     "Va' dal sindaco di Massan e|chiedi la tua ricompensa."
    ],
+   "pt": [
+    "Salvamos a Fara! A família dela nos deve uma recompensa... digo, um obrigado!"
+   ],
    "ru": [
     "Мы спасли Фэру! Её семья|должна нам награду... то|есть спасибо!",
     "Иди в дом старосты в|Массане и забери награду."
@@ -767,6 +818,9 @@
    "it": [
     "Massan è finita! A ovest,|{=nigel}, il tesoro non aspetta!",
     "Attraversa Gumi e segui la|strada verso ovest."
+   ],
+   "pt": [
+    "Massan já era! Para o oeste, {=nigel}, o tesouro não espera!"
    ],
    "ru": [
     "С Массаном покончено! На|запад, {=nigel}, клад не|ждёт!",
@@ -811,6 +865,9 @@
     "Rotta su Ryuma, {=nigel}! Dopo|Gumi, a sinistra, verso il|mare.",
     "Dopo Gumi la strada si divide|al mare. A sinistra, Ryuma."
    ],
+   "pt": [
+    "Para Ryuma, {=nigel}! Depois de Gumi, à esquerda no mar."
+   ],
    "ru": [
     "В Риуму, {=nigel}! Мимо|Гуми, у моря налево.",
     "За Гуми дорога делится у|моря. Налево - в Риуму."
@@ -854,6 +911,9 @@
     "Sembrano tutti spaventati!|Facciamo un giro per la città.",
     "Guarda in ogni angolo della|città e parla con tutti."
    ],
+   "pt": [
+    "Todo mundo aqui parece tão assustado! Vamos dar uma volta pela cidade."
+   ],
    "ru": [
     "Все тут такие напуганные!|Осмотрим город.",
     "Загляни в каждый уголок|города и поговори со всеми."
@@ -895,6 +955,9 @@
    "it": [
     "I ladri hanno preso il|sindaco?! La città ha bisogno|di aiuto.",
     "Parla con la gente di Ryuma|finché qualcuno chiede aiuto."
+   ],
+   "pt": [
+    "Os ladrões pegaram o prefeito?! Esta cidade precisa de ajuda. Pergunte por aí!"
    ],
    "ru": [
     "Воры схватили старосту?!|Городу нужна помощь.|Спроси!",
@@ -939,6 +1002,9 @@
     "La casa della riunione!|Torniamoci, {=nigel}!",
     "Riparla con le persone che|fanno la riunione a Ryuma."
    ],
+   "pt": [
+    "Aquela casa da reunião! Vamos voltar lá."
+   ],
    "ru": [
     "Тот дом, где собрание!|Вернёмся туда.",
     "Снова поговори с людьми,|что собрались в Риуме."
@@ -980,6 +1046,9 @@
    "it": [
     "Una grotta sul promontorio!|Con la zattera, {=nigel}!",
     "I ladri si nascondono nella|grotta del promontorio.|Attraversa con la zattera."
+   ],
+   "pt": [
+    "Uma caverna no cabo! Vamos de jangada até lá, {=nigel}!"
    ],
    "ru": [
     "Пещера на мысе! Плыви на|плоту, {=nigel}!",
@@ -1024,6 +1093,9 @@
     "Un covo di ladri! Attento,|{=nigel}, sono dappertutto!",
     "Avanza nella grotta e pensa|ai ladri."
    ],
+   "pt": [
+    "Um covil de ladrões! Cuidado, {=nigel}, eles estão por toda parte!"
+   ],
    "ru": [
     "Логово воров! Осторожно,|{=nigel}, они повсюду!",
     "Пробивайся вглубь пещеры и|разберись с ворами."
@@ -1066,6 +1138,9 @@
     "Qui abbiamo finito, {=nigel}.|Torniamo a Ryuma!",
     "Torna a Ryuma. Parla con la|gente, qualcuno ha novità."
    ],
+   "pt": [
+    "Terminamos aqui, {=nigel}. Vamos voltar para Ryuma!"
+   ],
    "ru": [
     "Тут мы закончили, {=nigel}.|Вернёмся в Риуму!",
     "Назад в Риуму. Поговори с|горожанами, у них новости."
@@ -1107,6 +1182,9 @@
    "it": [
     "Un lasciapassare! La grande|città ricca ci fa entrare.|Shopping, {=nigel}!",
     "Vai a Mercator: torna al bivio|a ovest di Gumi e prendi|l'altra strada."
+   ],
+   "pt": [
+    "Um passe! Agora aquela cidade grande e rica nos deixa entrar. Vamos às compras, {=nigel}!"
    ],
    "ru": [
     "Пропуск! Теперь богатый|город нас пустит. За|покупками!",
@@ -1151,6 +1229,9 @@
     "Wow, che città! Chiediamo in|giro, qualcuno saprà qualcosa.",
     "Parla con gli abitanti.|Qualcuno ti indicherà la via."
    ],
+   "pt": [
+    "Uau, que cidade! Vamos perguntar por aí, alguém deve saber de algo."
+   ],
    "ru": [
     "Ого, какой город! Спросим|кого-нибудь, кто-то знает.",
     "Поговори с горожанами. Кто-|то подскажет, куда идти."
@@ -1192,6 +1273,9 @@
    "it": [
     "Questa città nasconde|qualcosa. Ficchiamo il naso,|{=nigel}!",
     "Controlla ogni angolo della|città, davanti e dietro."
+   ],
+   "pt": [
+    "Esta cidade esconde alguma coisa. Vamos bisbilhotar, {=nigel}!"
    ],
    "ru": [
     "Этот город что-то скрывает.|Пошарим тут, {=nigel}!",
@@ -1235,6 +1319,9 @@
     "{=arthur} si è infilato da Madame|Yard? Andiamo a vedere!",
     "Interroga la gente da Madame|Yard. Là qualcuno sa di più."
    ],
+   "pt": [
+    "O {=arthur} foi escondido para a casa da Madame Yard? Vamos dar uma olhada!"
+   ],
    "ru": [
     "{=arthur} сбежал к мадам Ярд?|Пойдём посмотрим!",
     "Поспрашивай в доме мадам|Ярд. Там знают больше."
@@ -1276,6 +1363,9 @@
    "it": [
     "Un'indovina potrebbe aiutarci?|Oh, andiamo da lei!",
     "Trova la sua casa e fatti fare|un incantesimo. Poi vai da|Madame Yard."
+   ],
+   "pt": [
+    "Uma cartomante poderia nos ajudar? Oba, vamos falar com ela!"
    ],
    "ru": [
     "Гадалка нам поможет? Ух ты,|пойдём к ней!",
@@ -1319,6 +1409,9 @@
     "Da Madame Yard si può entrare!|Andiamo, {=nigel}!",
     "Passa la porta di Madame Yard|e guarda chi c'è."
    ],
+   "pt": [
+    "Agora a Madame Yard nos deixa entrar! Vamos, {=nigel}!"
+   ],
    "ru": [
     "Мадам Ярд нас пускает!|Идём, {=nigel}!",
     "Войди в дверь у мадам Ярд и|посмотри, кто внутри."
@@ -1360,6 +1453,9 @@
    "it": [
     "Il castello ci fa entrare!|Forza, {=nigel}!",
     "Vai al castello di Mercator|ed entra per incontrare|il Duca."
+   ],
+   "pt": [
+    "Agora podemos entrar no castelo! Vamos, {=nigel}!"
    ],
    "ru": [
     "Замок нас пускает! Ну же,|{=nigel}!",
@@ -1404,6 +1500,9 @@
     "Il Duca è qui da qualche|parte. Gran sala, gran trono,|gran ego!",
     "Il Duca è nella sala del|trono. Vai a parlargli."
    ],
+   "pt": [
+    "O Duque está em algum lugar por aqui. Sala grande, trono grande, ego enorme!"
+   ],
    "ru": [
     "Где-то тут сидит герцог.|Большой зал, трон,|самомнение!",
     "Герцог в тронном зале.|Подойди и поговори с ним."
@@ -1445,6 +1544,9 @@
    "it": [
     "Uffa, se n'è andato così!|Vediamo se i servitori|aiutano.",
     "Segui il servitore che si|offre di mostrarti una stanza."
+   ],
+   "pt": [
+    "Hmpf, ele foi embora assim, sem mais nem menos! Vamos ver se os criados ajudam."
    ],
    "ru": [
     "Хмпф, он просто ушёл!|Может, слуги помогут?",
@@ -1488,6 +1590,9 @@
     "Un vero castello, {=nigel}!|Guardiamo ovunque e|chiacchieriamo.",
     "Parla al maggiordomo e in|cucina finché annunciano la|cena."
    ],
+   "pt": [
+    "Um castelo de verdade, {=nigel}! Vamos olhar tudo e conversar com todo mundo."
+   ],
    "ru": [
     "Настоящий замок, {=nigel}!|Осмотримся и поболтаем.",
     "Говори с дворецким и|поварами, пока не объявят|ужин."
@@ -1529,6 +1634,9 @@
    "it": [
     "Il banchetto è pronto!|Vieni, muoio di fame!",
     "Vai alla sala del banchetto|del castello."
+   ],
+   "pt": [
+    "O banquete está pronto! Vamos, estou morrendo de fome!"
    ],
    "ru": [
     "Банкет готов! Идём, я|умираю с голоду!",
@@ -1573,6 +1681,9 @@
     "Il banchetto è al piano di|sopra! Vieni, muoio di fame!",
     "La sala del banchetto è al|piano di sopra del castello."
    ],
+   "pt": [
+    "O banquete é lá em cima! Vamos, estou morrendo de fome!"
+   ],
    "ru": [
     "Банкет наверху! Идём, я|умираю с голоду!",
     "Банкетный зал находится на|этаже выше."
@@ -1615,6 +1726,9 @@
     "Sono piena... Andiamo a|dormire prima di domani,|{=nigel}.",
     "Va' nella tua stanza al|castello e mettiti a letto."
    ],
+   "pt": [
+    "Comi demais... Vamos dormir um pouco antes de amanhã, {=nigel}."
+   ],
    "ru": [
     "Я так наелась... Давай|поспим до завтра, {=nigel}.",
     "Иди в свою спальню в замке|и ложись спать."
@@ -1656,6 +1770,9 @@
    "it": [
     "La Torre di Mir è appena fuori|città... Informiamoci prima!",
     "La Torre di Mir è vicino a|Mercator. Interroga la gente|del castello."
+   ],
+   "pt": [
+    "A Torre de Mir fica logo fora da cidade... Mas vamos perguntar antes!"
    ],
    "ru": [
     "Башня Мира сразу за|городом... Сперва|расспросим людей!",
@@ -1701,6 +1818,9 @@
     "Una barriera blocca la Torre|di Mir! Come la rompiamo?",
     "Una barriera blocca la porta|della Torre di Mir. Trova|un modo."
    ],
+   "pt": [
+    "Uma barreira bloqueia a Torre de Mir! Como vamos quebrar isso?"
+   ],
    "ru": [
     "Барьер перед Башней Мира!|Как его сломать?",
     "Барьер закрывает дверь|Башни Мира. Найди способ|пройти."
@@ -1744,6 +1864,9 @@
    "it": [
     "{=arthur} sa qualcosa sulla|barriera! Chiediamoglielo!",
     "Una barriera sigilla la Torre|di Mir. Interroga il Generale|{=arthur}."
+   ],
+   "pt": [
+    "O {=arthur} sabe da barreira! Vamos perguntar a ele."
    ],
    "ru": [
     "{=arthur} знает про барьер!|Спросим его!",
@@ -1789,6 +1912,9 @@
     "{=zak} e {=dexter} sono nella|cripta! Dietro a loro!",
     "{=zak} e {=dexter} sono scesi nella|cripta. Trovala!"
    ],
+   "pt": [
+    "{=zak} e {=dexter} estão na cripta! Atrás deles!"
+   ],
    "ru": [
     "{=zak} и {=dexter} в склепе! За|ними!",
     "{=zak} и {=dexter} спустились в|склеп. Найди его!"
@@ -1832,6 +1958,9 @@
    "it": [
     "{=dexter} e {=zak} sono arrivati|alla cripta prima di noi!|Presto, {=nigel}!",
     "Una barriera protegge la Torre|di Mir. Un bracciale ti|aspetta nella cripta."
+   ],
+   "pt": [
+    "{=dexter} e {=zak} chegaram antes à cripta! Rápido, {=nigel}!"
    ],
    "ru": [
     "{=dexter} и {=zak} пришли в|склеп раньше! Скорее,|{=nigel}!",
@@ -1877,6 +2006,9 @@
     "Un bracciale rompe la barriera|di Mir! È nella cripta.",
     "Prendi il bracciale nella|cripta vicino alla chiesa.|Trappole!"
    ],
+   "pt": [
+    "Um bracelete quebra a barreira de Mir! Ele está na cripta."
+   ],
    "ru": [
     "Браслет ломает барьер Мира!|Он в склепе.",
     "Возьми браслет в склепе у|церкви. Там ловушки!"
@@ -1920,6 +2052,9 @@
    "it": [
     "Attento, {=nigel}! Pensa prima di|muoverti. Questi enigmi|mordono!",
     "Risolvi le sale degli enigmi e|guarda cosa ti aspetta."
+   ],
+   "pt": [
+    "Cuidado, {=nigel}! Pense antes de pisar. Estes enigmas mordem!"
    ],
    "ru": [
     "Осторожно, {=nigel}! Думай,|куда ступаешь. Загадки|кусаются!",
@@ -1966,6 +2101,9 @@
     "Mostri furbi qui! Usa la|testa, non solo la spada!",
     "La sola spada non ti darà il|bracciale. Rifletti bene."
    ],
+   "pt": [
+    "Aqui os monstros são espertos! Use a cabeça, não só a espada!"
+   ],
    "ru": [
     "Тут умные монстры! Думай|головой, не только мечом!",
     "Одним мечом браслет не|добыть. Подумай хорошенько."
@@ -2009,6 +2147,9 @@
     "Bravo con gli enigmi! Avanti,|{=nigel}, si procede!",
     "Continua nella cripta."
    ],
+   "pt": [
+    "Mandou bem nos enigmas! Continue, {=nigel}, estamos chegando lá!"
+   ],
    "ru": [
     "Отлично решаешь загадки!|Дальше, {=nigel}, мы близко!",
     "Иди дальше по склепу."
@@ -2051,6 +2192,9 @@
    "it": [
     "Ooh, un bracciale luccicante!|Servirà a qualcosa...",
     "La Torre di Mir è vicino a|Mercator. Prova là il|bracciale."
+   ],
+   "pt": [
+    "Uau, um bracelete brilhante! Deve servir para alguma coisa..."
    ],
    "ru": [
     "Ух ты, блестящий браслет!|Он точно на что-то|годится...",
@@ -2096,6 +2240,9 @@
     "Abbiamo il bracciale! Rompiamo|la barriera di Mir!",
     "Il bracciale rompe la barriera|all'ingresso della Torre di|Mir."
    ],
+   "pt": [
+    "Pegamos o bracelete! Agora vamos quebrar a barreira de Mir!"
+   ],
    "ru": [
     "У нас браслет! Ломаем|барьер Мира!",
     "Браслет ломает барьер у|входа в Башню Мира."
@@ -2137,6 +2284,9 @@
    "it": [
     "Andiamo alla Torre di Mir,|{=nigel}! Il bracciale aiuterà?",
     "La Torre di Mir è vicino a|Mercator. Vai fino alla porta."
+   ],
+   "pt": [
+    "Vamos ver a Torre de Mir, {=nigel}! Será que o bracelete ajuda?"
    ],
    "ru": [
     "Пойдём к Башне Мира,|{=nigel}! Вдруг браслет|поможет?",
@@ -2181,6 +2331,9 @@
     "{=arthur} dice che il bracciale|rompe la barriera. Vai!",
     "Va' alla porta della Torre di|Mir. Il bracciale rompe|la barriera."
    ],
+   "pt": [
+    "O {=arthur} disse que o bracelete quebra a barreira. Vai!"
+   ],
    "ru": [
     "{=arthur} сказал, браслет|ломает барьер. Вперёд!",
     "Иди к двери Башни Мира.|Браслет ломает барьер."
@@ -2223,6 +2376,9 @@
    "it": [
     "Trappole ovunque! Attento,|io non ti porto in braccio!",
     "Sali fino in cima alla torre|e affronta Mir."
+   ],
+   "pt": [
+    "Armadilhas por toda parte! Olhe onde pisa, eu não vou carregar você!"
    ],
    "ru": [
     "Повсюду ловушки! Смотри под|ноги, на руках не понесу!",
@@ -2267,6 +2423,9 @@
     "Abbiamo il Gioiello Viola! Via|da questa torre inquietante!",
     "Torna a Mercator e riferisci|al Duca, al castello."
    ],
+   "pt": [
+    "Pegamos a Joia Roxa! Vamos sair desta torre assombrada!"
+   ],
    "ru": [
     "Пурпурный камень у нас!|Уйдём из этой жуткой башни!",
     "Вернись в Меркатор и доложи|герцогу в замке."
@@ -2308,6 +2467,9 @@
    "it": [
     "Il DUCA ci ha mentito per|tutto il tempo?! Uff! Andiamo|a dirgliene quattro!",
     "Il Duca aspetta al piano di|sopra del castello. Porta|i gioielli."
+   ],
+   "pt": [
+    "O DUQUE mentiu para nós?! Argh! Ele vai ouvir poucas e boas!"
    ],
    "ru": [
     "Герцог всё время нам врал?!|Ну всё! Пойдём, я ему всё|выскажу!",
@@ -2351,6 +2513,9 @@
    "it": [
     "Rinchiusi?! Che Duca cattivo!|Trova subito un'uscita, {=nigel}!",
     "Cerca nelle celle e nei|corridoi un'uscita. Fai|domande."
+   ],
+   "pt": [
+    "Presos?! Aquele Duque podre! Ache uma saída, {=nigel}, já!"
    ],
    "ru": [
     "Заперли?! Ах, гадкий|герцог! Ищи выход, {=nigel},|живо!",
@@ -2396,6 +2561,9 @@
     "{=lara} è rinchiusa qui!|Troviamola, {=nigel}!",
     "Il Duca tiene qui la|principessa {=lara}. Forza,|trovala!"
    ],
+   "pt": [
+    "{=lara} está presa aqui! Vamos encontrá-la, {=nigel}!"
+   ],
    "ru": [
     "{=lara} заперта тут! Найдём|её, {=nigel}!",
     "Герцог держит принцессу|Лару внизу. Вперёд, найди|её!"
@@ -2439,6 +2607,9 @@
     "Anche la principessa è qui!|Ora cerchiamo l'uscita in|alto!",
     "Segui i corridoi della|prigione verso l'alto e fuori."
    ],
+   "pt": [
+    "A princesa também está aqui! Agora vamos achar a saída lá para cima!"
+   ],
    "ru": [
     "Принцесса тоже тут! Найдём|путь наверх и наружу!",
     "Иди по коридорам подземелья|вверх и наружу."
@@ -2480,6 +2651,9 @@
    "it": [
     "{=zak} è fuggito con la principessa! Forse {=arthur} sa qualcosa...",
     "Esci dalla prigione e guarda|nel castello. Qualcuno sa di|più."
+   ],
+   "pt": [
+    "O {=zak} fugiu com a princesa! Talvez o {=arthur} saiba de algo..."
    ],
    "ru": [
     "{=zak} сбежал с принцессой! Может, {=arthur} что-то знает...",
@@ -2524,6 +2698,9 @@
     "Il Duca è scappato col NOSTRO|bottino! Nessuna nave|va al buio...",
     "{=arthur} ha detto: muro est del|castello, interruttore|nascosto, poi la Pietra|Solare."
    ],
+   "pt": [
+    "O Duque fugiu com o NOSSO tesouro! Nenhum navio zarpa no escuro..."
+   ],
    "ru": [
     "Герцог сбежал с НАШЕЙ|добычей! Корабли ночью не|ходят...",
     "{=arthur}: восточная стена|замка, тайный рычаг, потом|солнечный кристалл."
@@ -2567,6 +2744,9 @@
    "it": [
     "Un fischietto! Servirà di|certo in questa foresta.",
     "Esplora il Labirinto Verde.|Se sei bloccato, prova|il fischietto."
+   ],
+   "pt": [
+    "Um apito! Tenho certeza de que ele será útil naquela floresta."
    ],
    "ru": [
     "Свисток! Наверняка|пригодится в том лесу.",
@@ -2613,6 +2793,9 @@
     "La Pietra Solare? Equilibrio e|bei salti, {=nigel}!",
     "Per raggiungere la Pietra|Solare servono equilibrio|e bei salti."
    ],
+   "pt": [
+    "A Pedra do Sol? Equilíbrio e bons pulos, {=nigel}!"
+   ],
    "ru": [
     "Солнечный кристалл? Тут нужны|баланс и прыжки, {=nigel}!",
     "Чтобы достать солнечный|кристалл, нужны баланс и|умелые прыжки."
@@ -2657,6 +2840,9 @@
    "it": [
     "Faro spento? È colpa del|ladro, {=nigel}!",
     "La Pietra Solare è nel|Labirinto Verde, a nord del|castello."
+   ],
+   "pt": [
+    "O farol está apagado? A culpa é do ladrão, {=nigel}!"
    ],
    "ru": [
     "Тёмный маяк? Это вор|виноват, {=nigel}!",
@@ -2703,6 +2889,9 @@
     "Gol ha detto: nord-est! Gli|gnomi hanno cambiato i|sentieri...",
     "La Pietra Solare si trova nel|nord-est del Labirinto Verde."
    ],
+   "pt": [
+    "O Gol disse: nordeste! Os duendes mudaram os caminhos..."
+   ],
    "ru": [
     "Гол сказал: на северо-|восток! Гномы сдвинули|тропы...",
     "Солнечный кристалл лежит в|северо-восточной части|лабиринта."
@@ -2746,6 +2935,9 @@
     "La Pietra Solare! Ooh, è così|calda! Serve al faro, {=nigel}!",
     "Portala al guardiano del faro|a Ryuma."
    ],
+   "pt": [
+    "A Pedra do Sol! Uau, é tão quentinha! O farol precisa dela, {=nigel}!"
+   ],
    "ru": [
     "Солнечный кристалл! Ух, какой|он тёплый! Он нужен маяку!",
     "Отнеси его леснику у маяка|в Риуме."
@@ -2787,6 +2979,9 @@
    "it": [
     "Il faro brilla di nuovo! La|nave può portarci più lontano!",
     "Va' al porto di Mercator.|Forse parte una nave.|Chiedi ai marinai."
+   ],
+   "pt": [
+    "O farol voltou a brilhar! Agora o navio pode nos levar mais longe!"
    ],
    "ru": [
     "Маяк снова светит! Теперь|корабль увезёт нас дальше!",
@@ -2831,6 +3026,9 @@
     "Dove sono tutti? La città|intera è vuota!",
     "Fai domande. Qualcuno sa dove|sono andati tutti."
    ],
+   "pt": [
+    "Cadê todo mundo? A cidade inteira está vazia!"
+   ],
    "ru": [
     "А где все? Весь город пуст!",
     "Поспрашивай. Кто-то знает,|куда все ушли."
@@ -2874,6 +3072,9 @@
     "I soldati hanno portato tutti|sulle montagne?!",
     "I soldati hanno trascinato gli|abitanti sulle montagne."
    ],
+   "pt": [
+    "Os soldados levaram todo mundo para as montanhas?!"
+   ],
    "ru": [
     "Солдаты увели всех в горы?!",
     "Солдаты увели горожан в|горы."
@@ -2916,6 +3117,9 @@
    "it": [
     "Guardie dappertutto in questa|miniera! Occhio, {=nigel}!",
     "Attraversa le gallerie e cerca|i dispersi."
+   ],
+   "pt": [
+    "Tem guardas por toda parte nesta mina! Fique esperto, {=nigel}!"
    ],
    "ru": [
     "В шахте полно стражи! Будь|начеку, {=nigel}!",
@@ -2961,6 +3165,9 @@
     "Tre tunnel! Altri prigionieri|negli altri due.",
     "La miniera si divide in tre|tunnel. Esplora gli altri due."
    ],
+   "pt": [
+    "Três túneis! Há mais prisioneiros nos outros dois."
+   ],
    "ru": [
     "Три туннеля! В двух других|ещё пленники.",
     "Шахта делится на три|туннеля. Обыщи два других."
@@ -3005,6 +3212,9 @@
     "Dex è a terra! Ma questa|miniera ha ancora segreti.",
     "Continua a esplorare le|gallerie. Libera chi trovi."
    ],
+   "pt": [
+    "O Dex já era! Mas esta mina tem mais segredos."
+   ],
    "ru": [
     "Декс повержен! Но у шахты|ещё есть секреты.",
     "Исследуй туннели дальше.|Освободи найденных людей."
@@ -3046,6 +3256,9 @@
    "it": [
     "Marley è il passato! Vediamo|dove porta la miniera.",
     "Cerca come proseguire in fondo|alla miniera."
+   ],
+   "pt": [
+    "O Marley já era! Vamos ver aonde a mina leva."
    ],
    "ru": [
     "Марли побеждён! Куда ведёт|шахта?",
@@ -3090,6 +3303,9 @@
     "Un villaggio a ovest della|miniera! Il Duca è andato là.",
     "Il Duca ha portato i soldati|in un villaggio a ovest|della miniera."
    ],
+   "pt": [
+    "Uma vila a oeste da mina! O Duque foi para lá."
+   ],
    "ru": [
     "Деревня к западу от шахты!|Герцог пошёл туда.",
     "Герцог повёл солдат в|деревню к западу от шахты."
@@ -3132,6 +3348,9 @@
    "it": [
     "Destel? Solo attraverso il|tunnel della miniera!",
     "L'unica via per Destel è il|tunnel della miniera."
+   ],
+   "pt": [
+    "Destel? Só pelo túnel da mina!"
    ],
    "ru": [
     "Дестел? Только через|туннель шахты!",
@@ -3176,6 +3395,9 @@
     "Rotta su Destel! Il Duca e i|suoi soldati sono andati là.",
     "Il Duca e i suoi soldati sono|partiti per Destel. Seguili!"
    ],
+   "pt": [
+    "Para Destel! O Duque e os soldados dele foram para lá."
+   ],
    "ru": [
     "В Дестел! Герцог и его|солдаты пошли туда.",
     "Герцог с солдатами пошёл в|Дестел. Иди за ними!"
@@ -3219,6 +3441,9 @@
     "Nani brontoloni! Chiediamo se|il Duca è passato di qui.",
     "Parla con tutti a Destel.|Qualcuno ha visto dove è|andato il Duca."
    ],
+   "pt": [
+    "Que anões rabugentos! Vamos perguntar se o Duque passou por aqui."
+   ],
    "ru": [
     "Ворчливые гномы! Спросим,|не проходил ли тут герцог.",
     "Поговори со всеми в|Дестеле. Кто-то видел, куда|ушёл герцог."
@@ -3261,6 +3486,9 @@
    "it": [
     "Scappa su una zattera!|Troveremo un'altra strada,|{=nigel}!",
     "Tornato a Destel, qualcuno|conosce un'altra via|per il lago."
+   ],
+   "pt": [
+    "Ele está fugindo de jangada! Vamos achar outro caminho, {=nigel}!"
    ],
    "ru": [
     "Он уплывает на плоту!|Найдём другой путь,|{=nigel}!",
@@ -3306,6 +3534,9 @@
     "Questo pozzo porta a una|vecchia grotta! Mostri, bleah!",
     "Il pozzo di Destel porta a una|grotta antica piena di mostri."
    ],
+   "pt": [
+    "Aquele poço leva a uma caverna antiga! Monstros, ai!"
+   ],
    "ru": [
     "Колодец ведёт в старую|пещеру! Монстры, и-и-и!",
     "Колодец в Дестеле ведёт в|древнюю пещеру монстров."
@@ -3349,6 +3580,9 @@
     "Bleah, è tutto bagnato e buio!|Avanti, un'uscita ci sarà!",
     "Combatti per attraversare e|uscire fino al lago dall'altra|parte."
    ],
+   "pt": [
+    "Eca, que lugar úmido e escuro! Continue, deve haver uma saída."
+   ],
    "ru": [
     "Фу, мокро и темно! Иди|дальше, выход должен быть.",
     "Пробейся и выйди к озеру на|другой стороне."
@@ -3390,6 +3624,9 @@
    "it": [
     "Il Duca è entrato in quel|tempio! Non lasciarlo|scappare!",
     "Entra nel tempio dietro di|lui. Prenditela con calma."
+   ],
+   "pt": [
+    "O Duque entrou naquele santuário! Não deixe ele escapar!"
    ],
    "ru": [
     "Герцог зашёл в то|святилище! Не дай ему уйти!",
@@ -3434,6 +3671,9 @@
     "Quanti piani e quante chiavi!|Pazienza, {=nigel}. Salva spesso!",
     "Cerca interruttori e chiavi|per salire. Sii paziente."
    ],
+   "pt": [
+    "Quantos andares e chaves! Paciência, {=nigel}. E salve sempre!"
+   ],
    "ru": [
     "Сколько этажей и ключей!|Терпение, {=nigel}. И|сохраняйся!",
     "Ищи рычаги и ключи, чтобы|открыть путь вверх.|Терпение."
@@ -3475,6 +3715,9 @@
    "it": [
     "Grazie, Mir! Ora dalla porta|nord del castello!",
     "Mir ha detto: porta nord del|castello, poi le montagne|a nord-ovest."
+   ],
+   "pt": [
+    "Obrigada, Mir! Agora, pelo portão norte do castelo!"
    ],
    "ru": [
     "Спасибо, Мир! Теперь через|северные ворота замка!",
@@ -3518,6 +3761,9 @@
     "L'Occhio ha fatto qualcosa!|Prendiamo quel Duca!",
     "Guarda intorno a dove hai|usato l'Occhio. Il Duca è|vicino."
    ],
+   "pt": [
+    "O Olho fez alguma coisa! Agora vamos pegar aquele Duque!"
+   ],
    "ru": [
     "Глаз что-то сделал! Теперь|поймаем герцога!",
     "Осмотрись там, где ты|использовал Глаз. Герцог|близко."
@@ -3559,6 +3805,9 @@
    "it": [
     "Qualcosa si è aperto! Vediamo|dove porta!",
     "Cerca ciò che l'Occhio ha|aperto."
+   ],
+   "pt": [
+    "Alguma coisa se abriu! Vamos ver aonde leva!"
    ],
    "ru": [
     "Что-то открылось! Куда это|ведёт?",
@@ -3603,6 +3852,9 @@
     "Grotta inquietante! Attento,|{=nigel}, sento trappole!",
     "Avanza nella grotta. Cerca|come proseguire."
    ],
+   "pt": [
+    "Que caverna sinistra! Olhe onde pisa, {=nigel}, sinto cheiro de armadilha!"
+   ],
    "ru": [
     "Жуткая пещера! Смотри под|ноги, {=nigel}, тут ловушки!",
     "Пройди через пещеру. Ищи|путь дальше."
@@ -3645,6 +3897,9 @@
    "it": [
     "Una città in capo al mondo?|Riposiamo e facciamo scorta,|la fine si avvicina!",
     "Poi guarda dove porta la|strada. Il Duca non può essere|lontano."
+   ],
+   "pt": [
+    "Uma cidade neste fim de mundo? Vamos descansar e comprar provisões, o fim está perto!"
    ],
    "ru": [
     "Город в такой глуши?|Отдохнём и запасёмся, конец|близок!",
@@ -3690,6 +3945,9 @@
     "Sconfiggi tre mostri nel|labirinto per raggiungere|il palazzo!",
     "Sconfiggi i tre mostri del|labirinto per raggiungere|il palazzo."
    ],
+   "pt": [
+    "Derrote três monstros no labirinto para chegar ao palácio!"
+   ],
    "ru": [
     "Победи трёх монстров в|лабиринте, и во дворец!",
     "Победи трёх монстров|лабиринта и иди во дворец."
@@ -3732,6 +3990,9 @@
    "it": [
     "Che labirinto pazzesco!|L'incanto di Mir taglia gli|alberi sacri...",
     "Cerca qualcosa per|attraversare l'acqua. Guarda|la mappa."
+   ],
+   "pt": [
+    "Que labirinto maluco! A magia de Mir corta árvores sagradas..."
    ],
    "ru": [
     "Какой безумный лабиринт!|Заклятие Мира рубит|священные деревья...",
@@ -3776,6 +4037,9 @@
    "it": [
     "Mostri in questo labirinto!|Sconfiggili tutti e tre,|{=nigel}!",
     "Sconfiggi qui i tre mostri per|raggiungere il palazzo."
+   ],
+   "pt": [
+    "Há monstros neste labirinto! Derrote os três, {=nigel}!"
    ],
    "ru": [
     "Тут монстры! Победи всех|троих, {=nigel}!",
@@ -3822,6 +4086,9 @@
     "Una zattera per il fiume!|Prima trova il figlio del|nano.",
     "Trova il figlio del vecchio|nano e porta dei tronchi per|una zattera."
    ],
+   "pt": [
+    "Uma jangada para o rio! Primeiro, ache o filho do anão."
+   ],
    "ru": [
     "Плот для реки! Сначала|найди сына гнома.",
     "Найди сына старого гнома и|добудь брёвна для плота."
@@ -3867,6 +4134,9 @@
     "In alto! Quest'albero sarà una|bella zattera!",
     "Sali e taglia l'albero per|costruire una zattera."
    ],
+   "pt": [
+    "Vamos subir! Aquela árvore vai dar uma bela jangada!"
+   ],
    "ru": [
     "Наверх! Из того дерева|выйдет отличный плот!",
     "Поднимись наверх и срубли|дерево на плот."
@@ -3910,6 +4180,9 @@
    "it": [
     "La seconda zattera è pronta!|Forza, siamo più vicini!",
     "Segui il labirinto. Guarda la|mappa per le sale non provate."
+   ],
+   "pt": [
+    "A segunda jangada está pronta! Vamos, sinto que está quente!"
    ],
    "ru": [
     "Второй плот готов! Идём,|мы, кажется, греемся!",
@@ -3955,6 +4228,9 @@
     "Che sbruffone! Il Duca è da|qualche parte avanti.|Prendilo!",
     "Continua e tieni d'occhio|la salute."
    ],
+   "pt": [
+    "Que exibido! O Duque está logo adiante. Pegue ele!"
+   ],
    "ru": [
     "Вот хвастун! Герцог где-то|впереди. Поймай его!",
     "Иди дальше и следи за|здоровьем."
@@ -3998,6 +4274,9 @@
     "Che posto! Il tesoro deve|essere qui da qualche parte!",
     "Guardati intorno. Porte e|interruttori nascondono forse|la via."
    ],
+   "pt": [
+    "Que lugar! O tesouro deve estar em algum canto daqui!"
+   ],
    "ru": [
     "Вот это место! Клад где-то|тут, точно!",
     "Осмотрись. Двери и рычаги|могут скрывать путь вглубь."
@@ -4040,6 +4319,9 @@
    "it": [
     "Ci siamo, {=nigel}! Curati, poi|andiamo a prendere quel|tesoro!",
     "Sconfiggi il guardiano|nell'arena. Ce la puoi fare,|{=nigel}!"
+   ],
+   "pt": [
+    "É agora, {=nigel}! Recupere a vida e vamos pegar aquele tesouro!"
    ],
    "ru": [
     "Вот оно, {=nigel}!|Подлечись, и хватаем клад!",

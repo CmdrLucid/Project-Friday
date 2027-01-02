@@ -21,7 +21,7 @@ W = os.path.join(HOME, "Project-Friday-Test/lktest/langsweep")
 RDIR = os.path.join(W, "rom2")
 OUT = os.path.join(W, "screens")   # own subfolder (other sweeps share langsweep/)
 SRC = "/home/deck/Documents/NonSteamGames/landstalker/"
-LANGS = ["en", "de", "fr", "es", "it", "ru", "uk", "ko", "en_tone"]
+LANGS = ["en", "de", "fr", "es", "it", "pt", "ru", "uk", "ko", "en_tone"]
 if os.path.exists(os.path.join(ROOT, "build/lang/ja.bin")): LANGS.append("ja")
 if len(sys.argv) > 1: LANGS = sys.argv[1:]
 KEYS = ["STATE %d SAVED", "STATE %d LOADED", "STATE %d EMPTY", "CANNOT LOAD STATE %d", "NOT NOW", "NO MAP HERE", "FAST FORWARD OFF - SEE OPTIONS", "SAVE STATE OFF - SEE OPTIONS",

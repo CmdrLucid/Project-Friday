@@ -40,6 +40,11 @@ README = {
         "Al prossimo avvio il gioco dipinge ogni punto di quella superficie con essa, in pieno HD, con bordi nuovi e fini.\n"
         "_templates contiene l'ORIGINALE di ogni superficie vista dall'alto: dipingici sopra e salvala QUI con lo stesso nome. materials.json lo scrive il gioco; puoi cambiare \"contrast\" (0.8 predefinito) o \"on\".\n"
         "Immagini: PNG a 8 bit, qualsiasi dimensione. Tutte le mod di texture: Mod Workshop > Mods > Textures.\nAcqua: un'immagine la rende ferma (materiali animati in seguito).\nSuperfici:\n"),
+ 'pt': ("MATERIAIS - mods de texturas com uma imagem por superfície\n\n"
+        "Coloque nesta pasta uma imagem sem emendas de uma superfície, vista de cima, com o nome da superfície (lista abaixo), p. ex. dirt.png.\n"
+        "Na próxima vez que iniciar, o jogo pinta com ela cada lugar dessa superfície, em HD completo, com bordas novas e finas.\n"
+        "_templates contém o ORIGINAL de cada superfície visto de cima: pinte por cima e salve AQUI com o mesmo nome. materials.json é escrito pelo jogo; você pode mudar \"contrast\" (padrão 0.8) ou \"on\".\n"
+        "Imagens: PNG de 8 bits, qualquer tamanho. Todos os mods de texturas: Mod Workshop > Mods > Textures.\nÁgua: uma imagem a deixa parada (materiais animados virão depois).\nSuperfícies:\n"),
  'ru': ("МАТЕРИАЛЫ - текстурные моды из одной картинки на поверхность\n\n"
         "Положите в эту папку бесшовную картинку поверхности, вид строго сверху, с именем поверхности (список ниже), напр. dirt.png.\n"
         "При следующем запуске игра раскрасит ею каждое место этой поверхности в полном HD, с новыми тонкими краями.\n"
