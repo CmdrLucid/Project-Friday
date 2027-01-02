@@ -1,14 +1,15 @@
 """Codex's figures of 2026-12-26 (user: 'sollen die bisherigen ersetzen, sind aber noch nicht animiert') get the clips of our own ones.  Blender 5.2, factory startup;  -- [NAME ...]
-Codex kept the bones of the old models (skeleton, lizard, golem, spectre exactly; ninja and unicorn with their legs wider), so every clip is taken over frame by frame:
+Codex kept the bones of the old models (skeleton, lizard, golem, spectre exactly; ninja with its legs wider; the unicorn gets head, mane and legs of unicorn_body.py), so every clip is taken over frame by frame:
 turn of each bone against its rest pose from monsters/moves/<Name>.blend, joints from the new body, the legs solved anew so that the soles stay where the old clip has them.
 Out: game/near/monsters/<Name>.glb, monsters/codex/<Name>.blend.  Variants (WHITE golem ..) = the same body with the colours of its palette picture changed.
 The models of Codex themselves: ~/.landstalker_remake/assets/monsters/<folder>/ (study.py builds each)."""
 import sys, os
 from pathlib import Path
-from math import sqrt
-sys.path[:0] = [str(Path(__file__).resolve().parents[1]/'lib')]
+from math import pi, sin, sqrt
+sys.path[:0] = [str(Path(__file__).resolve().parents[1]/'lib'), str(Path(__file__).resolve().parent)]
 import bpy
 from mathutils import Matrix as M, Vector as V
+side_ = lambda s: 1 if s == '.L' else -1
 HOME = Path.home()/'.landstalker_remake/assets'; base = Path(os.environ.get('LANDSTALKER_REMAKE_ASSETS', HOME)); T = M.Translation
 # name -> (folder of Codex, name of his file, clips from, {} or the ramp of colours (dark, middle, light) from -> to)
 JADE = ('061318', '087453', '15946e')
@@ -62,6 +63,48 @@ def turn_sabre(rig, w):
     w.data.transform(R); w.data.update(); bpy.context.view_layer.update(); print('SABRE turned %.0f, belly now' % degrees(ang), [round(q, 2) for q in belly(w)[2]], flush=True)
 
 
+# The stance of the drawing (manual p. 22) and of the sprite (user 2027-01-02: 'dort stehen sie etwas aufrechter, unsere haben eine ulkige Haltung, wenig bedrohlich'): long, nearly stretched legs in a stride, chest up, head bowed with the horn to the front.
+# raised = how far the trunk stands higher than in Codex's figure, shank = length of thigh, gaskin and cannon bone, lift = how far the hips rise above that in a full stance (never more than the legs reach, `reach` of their length); in a blow they sink by `deep`, back = chest turned up (radians), head = head turned down again,
+# fl / fr = standing feet: (outwards, forwards, turned outwards), bob = how much higher than at his widest step he may stand in the walk (hips highest over the straight leg), kilt = longer hem, act = what is left of the lift and of the turn in the middle of a blow
+STANCE = {'Unicorn': dict(raised=3.7, shank=(5.6, 7.45, 5.4), lift=.35, reach=.925, back=.17, head=.13, fl=(-.6, 3.0, .10), fr=(.5, -2.2, .30), bob=1.5, deep=1.7, kilt=1.6, act=dict(Attack=.55, Lunge=.25))}
+
+
+def horse_leg(H, A, l, ahead):
+    """knee and hock between hip H and fetlock A: thigh and cannon bone stay parallel, so both joints open and close together; l = thigh, gaskin, cannon bone"""
+    from rigkit import joint
+    q = joint(H, A, l[0]+l[2], l[1], ahead); a, b = (q-H).normalized(), (A-q).normalized(); K = H+a*l[0]; return K, K+b*l[1]
+
+
+def raise_trunk(rig, parts, dz, hem, shank):
+    """trunk, arms and head go up by dz (the old legs are out already), the hem of the kilt stays lower; leg bones of a horse: thigh, gaskin, cannon bone `shank` long (`horse_leg`)"""
+    for o in parts:
+        name = {g.index: g.name for g in o.vertex_groups}; import unicorn_body
+        for q in unicorn_body.islands(o):
+            if any(name[g.group].startswith('Thigh') and g.weight > .2 for v in q for g in v.groups):
+                a, b = min(v.co.z for v in q), max(v.co.z for v in q); print('KILT', len(q), 'z %.1f to %.1f' % (a, b), flush=True)
+                for v in q:
+                    k = (b-v.co.z)/(b-a); v.co.z -= hem*k
+                    f = max(0, min(1, (-v.co.y-1)/3)); v.co.x *= 1+.07*min(1, 2*k); v.co.y += .6*k if v.co.y > 1 else -.95*f*min(1, 1.8*k)      # room for the thigh in the thrust
+        for v in o.data.vertices: v.co.z += dz
+        o.data.update()
+    bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode='EDIT'); E = rig.data.edit_bones
+    for b in E: b.use_connect = False
+    at = {b.name: (b.head.copy(), b.tail.copy()) for b in E}
+    for b in E:
+        if not b.name.startswith(('Thigh', 'Shin', 'Foot')): b.head, b.tail = [p+V((0, 0, dz)) for p in at[b.name]]
+    for s in ('.L', '.R'):
+        H, A = at['Thigh'+s][0]+V((0, 0, dz)), at['Foot'+s][0]; K, B = horse_leg(H, A, shank, V((side_(s)*.12, -1, 0))); print('LEG', s, 'hip to ankle %.2f of %.2f' % ((A-H).length, sum(shank)), 'knee', [round(x, 2) for x in K], 'hock', [round(x, 2) for x in B], flush=True)
+        c = E.new('Cannon'+s); c.parent = E['Shin'+s]; E['Foot'+s].parent = c
+        for n, p, q in (('Thigh', H, K), ('Shin', K, B), ('Cannon', B, A)): E[n+s].head, E[n+s].tail = p, q
+    bpy.ops.object.mode_set(mode='OBJECT')
+
+
+def soft_low(v, loop, r=7):
+    """the lowest value round each frame, then smoothed: never above v, no jump"""
+    n = len(v); at = (lambda i: v[i % (n-1)]) if loop else (lambda i: v[max(0, min(n-1, i))]); m = [min(at(i+k) for k in range(-r, r+1)) for i in range(n)]
+    mt = (lambda i: m[i % (n-1)]) if loop else (lambda i: m[max(0, min(n-1, i))]); return [sum(mt(i+k) for k in range(-r, r+1))/(2*r+1) for i in range(n)]
+
+
 def build(name):
     folder, file, ramp = FIGURES[name]
     f = base/('monsters/%s/%s.blend' % (folder, file)); bpy.ops.wm.open_mainfile(filepath=str(f if f.exists() else HOME/('monsters/%s/%s.blend' % (folder, file))))
@@ -73,35 +116,59 @@ def build(name):
     with bpy.data.libraries.load(str(moves_of(name))) as (src, dst): dst.objects = [o for o in src.objects if o.endswith('Rig')]; dst.actions = list(src.actions)
     old = next(o for o in bpy.data.objects if o not in have and o.type == 'ARMATURE'); sc.collection.objects.link(old); acts = {a.name.split('.')[0]: a for a in bpy.data.actions}
     for k, v in old.items(): rig[k] = v
+    st = STANCE.get(name.split('_')[0])
+    if st:
+        import unicorn_body as ub; skin = next(o for o in parts if not o.name.startswith('Weapon')); ub.take_out(skin); ub.slim_trunk(skin); raise_trunk(rig, parts, st['raised'], st['kilt'], st['shank']); ub.put_in(skin, name, rig, st['raised'])
     bones = [b.name for b in rig.data.bones]; up = {b.name: b.parent.name if b.parent else None for b in rig.data.bones}; order = sorted(bones, key=lambda n: len(rig.data.bones[n].parent_recursive))
-    R0 = {n: old.data.bones[n].matrix_local.copy() for n in bones}; R1 = {n: rig.data.bones[n].matrix_local.copy() for n in bones}
+    R1 = {n: rig.data.bones[n].matrix_local.copy() for n in bones}; R0 = {n: old.data.bones[n].matrix_local.copy() if n in old.data.bones else R1[n].copy() for n in bones}
     shifted = max((R0[n].translation-R1[n].translation).length for n in bones if not n.startswith('Lid')) > 1e-3; low = 0.
     SOLE = {s: [v.co.copy() for o in parts for v in o.data.vertices if any(o.vertex_groups[g.group].name == 'Foot'+s and g.weight > .9 for g in v.groups)] or [V((0, 0, 9))] for s in ('.L', '.R')}
-    def frame():
-        D = {n: old.pose.bones[n].matrix@R0[n].inverted() for n in bones}
+    def frame(clip='', lift=0., w=1.):
+        """lift, w = how much of the new stance this frame takes; lift None: only tells how far the hips may rise"""
+        D = {n: old.pose.bones[n].matrix@R0[n].inverted() for n in bones if n in old.pose.bones}
+        for n in bones: D.setdefault(n, D.get('Shin'+n[-2:]))
         if not shifted: return D
         N = {}
         for n in order:
             p = up[n]; h0, h1 = R0[n].translation, R1[n].translation
             rel = (D[p].inverted() if p else M.Identity(4))@D[n]; q = rel.to_3x3().to_4x4(); t = rel@h0-h0
+            if st and n == 'Hips': t = t+V((0, 0, lift or 0))
+            if st and n in ('Chest', 'Head'): q = M.Rotation({'Chest': -st['back'], 'Head': st['head']}[n]*w, 4, 'X')@q
             N[n] = (N[p] if p else M.Identity(4))@T(h1+t)@q@T(-h1)
+        room = 99.
         for s in ('.L', '.R'):                                                  # hip, knee, sole: the sole as in the old clip, seen from its own place
             a, b, c = 'Thigh'+s, 'Shin'+s, 'Foot'+s; A0, B0, C0 = [R1[k].translation for k in (a, b, c)]
-            A = N[a]@A0; C = C0+(D[c]@R0[c].translation-R0[c].translation); knee = N[a]@B0
-            l1, l2 = (B0-A0).length, (C0-B0).length; d = C-A; L = min(d.length, l1+l2-.01)
+            A = N[a]@A0; C = C0+(D[c]@R0[c].translation-R0[c].translation); knee = N[a]@B0; f = D[c].to_3x3()
+            l1, l2 = (B0-A0).length, (C0-B0).length
+            if st: l1, l2 = st['shank'][0]+st['shank'][2], st['shank'][1]
+            if st and clip != 'Walk':                                           # a stride instead of two hooves side by side; a foot that steps out farther by itself keeps its place
+                side = 1 if s == '.L' else -1; o_, f_, y_ = st['fl' if side > 0 else 'fr']; gone = max(0, (C0.y-C.y)*(1 if f_ > 0 else -1)); k = max(0, 1-gone/(2*abs(f_)))
+                C = C+V((side*o_*k, -f_*k, 0)); f = M.Rotation(side*y_*k, 3, 'Z')@f
+            if st:
+                far = st['reach']*(l1+l2); flat = V((C.x-A.x, C.y-A.y)).length; room = min(room, C.z+sqrt(max(0, far*far-flat*flat))-A.z)
+                if lift is None: continue
+                ahead = f@V((0, -1, 0)); ahead = (ahead+V((side_(s)*.12, -.8, 0))).normalized(); knee = A+(C-A)*.5+ahead*4
+            d = C-A; L = min(d.length, l1+l2-.01)
             if d.length > L: C = A+d.normalized()*L; d = C-A
             u = d.normalized(); x = (l1*l1-l2*l2+L*L)/(2*L); pole = knee-A; pole -= u*pole.dot(u); B = A+u*x+pole.normalized()*sqrt(max(0, l1*l1-x*x))
-            f = D[c].to_3x3()
-            for k, p0, q0, p1, q1 in ((a, A0, B0, A, B), (b, B0, C0, B, C)):
-                turn = N[k].to_3x3(); turn = (turn@(q0-p0)).rotation_difference(q1-p1).to_matrix()@turn; N[k] = T(p1)@turn.to_4x4()@T(-p0)
+            pairs = ((a, A0, B0, A, B), (b, B0, C0, B, C))
+            if st: h0 = R1['Cannon'+s].translation; kn, hk = horse_leg(A, C, st['shank'], ahead); pairs = ((a, A0, B0, A, kn), (b, B0, h0, kn, hk), ('Cannon'+s, h0, C0, hk, C))
+            for k, p0, q0, p1, q1 in pairs:
+                turn = N['Hips' if st else k].to_3x3(); turn = (turn@(q0-p0)).rotation_difference(q1-p1).to_matrix()@turn; N[k] = T(p1)@turn.to_4x4()@T(-p0)
             N[c] = T(C)@f.to_4x4()@T(-C0)
             deep = min((N[c]@v).z for v in SOLE[s]); N[c] = T(V((0, 0, max(0, -deep))))@N[c]      # a longer hoof than the old one
-        return N
+        return room if lift is None else N
     old.animation_data_create(); rig.animation_data_create(); new = []
     for clip, act in sorted(acts.items()):
         old.animation_data.action = act; old.animation_data.action_slot = next(s for s in act.slots if s.target_id_type == 'OBJECT'); f0, f1 = (int(round(v)) for v in act.frame_range); keys = []
-        for f in range(f0, f1+1):
-            sc.frame_set(f); bpy.context.view_layer.update(); keys.append((f, frame()))
+        F = range(f0, f1+1); how = [(0., 1.)]*len(F)
+        if st:                                                                  # how far he may rise in each frame
+            least = st['act'].get(clip, 1.); w = [1-(1-least)*min(1, 1.6*sin(pi*i/(len(F)-1))) for i in range(len(F))]; room = []
+            for f in F: sc.frame_set(f); bpy.context.view_layer.update(); room.append(frame(clip, None, w[f-f0]))
+            loop = clip in ('Stand', 'Walk'); up_ = [min(st['lift']-st['deep']*(1-a), b) for a, b in zip(w, soft_low(room, loop))]; up_ = soft_low([min(a, min(room)+st['bob'], st['lift']) for a in room], True, 3) if clip == 'Walk' else up_; how = list(zip(up_, w))
+            print('STANCE', clip, 'room %.2f to %.2f,' % (min(room), max(room)), 'hips rise %.2f to %.2f' % (min(up_), max(up_)), flush=True)
+        for f in F:
+            sc.frame_set(f); bpy.context.view_layer.update(); keys.append((f, frame(clip, *how[f-f0])))
         to = bpy.data.actions.new('new '+clip); to.use_fake_user = True; rig.animation_data.action = to
         for f, m in keys:
             for pb in rig.pose.bones:

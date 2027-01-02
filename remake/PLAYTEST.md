@@ -96,3 +96,4 @@ One line per point; done only with a check in motion (LESSONS). M = agent Mercat
 | L | 443 | crate cannot be lifted, platforms move unseen | done (after leaving a house); robot, wait for his look (2026-12-27) |
 | L | Mercator | drawn into houses he only passes | he has to walk towards the door; robot, wait for his look (2026-12-27) |
 | L | 630 | drawbridge only by jumping | walks over it; robot, wait for his look (2026-12-27) |
+| L | 48 and all unicorns | posture odd, not threatening beside the drawing; neck, muzzle, eyes, mane, legs | LIVE (2027-01-02, HANDOFF 0a923): rebuilt, he likes the pictures; wait for his play test |
