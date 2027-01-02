@@ -776,6 +776,13 @@ func _clank_sparks() -> void:          # where the drawn blade goes into the wal
 	if not feel.hit or impact == null or skel == null: return
 	var b: Transform3D = world.global_transform.affine_inverse() * skel.global_transform * skel.get_bone_global_pose(skel.find_bone("Blade"))
 	var at := b * Vector3(0, Fire.LONG, 0)
+	if clank_at != Vector2.INF:          # something beside him: in a narrow row that of the two the blade is at
+		var here := Vector2(pos.x, pos.y)
+		var ahead := Vector2(sin(facing), cos(facing))
+		var other := here + 2.0 * (clank_at - here).dot(ahead) * ahead - (clank_at - here)
+		var tip := Vector2(at.x + ORIGIN.x, at.z + ORIGIN.y)
+		var from := other if _blade_stops(other) and tip.distance_to(other) < tip.distance_to(clank_at) else clank_at
+		at = Vector3(from.x - ORIGIN.x, at.y, from.y - ORIGIN.y)
 	for i in range(3, int(Fire.LONG) + 1):
 		var p := b * Vector3(0, i, 0)
 		var m := Vector2(p.x + ORIGIN.x, p.z + ORIGIN.y)

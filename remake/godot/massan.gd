@@ -549,6 +549,7 @@ func _sword_pass(d: Vector2, jumping: bool) -> void:
 		cut_f = _swing_pose(swing_tick)
 		if swing_tick >= HIT_FROM and not _led():
 			var far := _blade_meets()
+			if far == INF: far = _blade_beside()
 			if far < INF: _clank(far)
 	elif clank_f >= 0:
 		cut_f = BOUNCE[clank_f]
@@ -586,7 +587,7 @@ func _sword_pass(d: Vector2, jumping: bool) -> void:
 # ---- the blade meets a wall (user 2027-01-02: 'stoppt der Schwertschlag und es ertoent ein klirrendes Geraeusch') --------------
 # As in the original: UpdateSwordChargeLevel $006B30 asks CheckPlayerFrontBlocked $006BC0 on the passes 5 .. 19 of every stroke, also in the air. Ground ahead of him that is higher than his feet = SND_SwordHit $52
 # and the stroke is over at once, it hurts nobody; he may walk and strike again. Only the height map counts there (walls, trees, rocks, furniture, steps), no figures, crates or doors that are things of their own.
-# Different here: he turns freely, so the line of the blade is asked too; the box there also reaches 16 to the side that faces the viewer, which would be felt as chance with a camera that turns; left out.
+# Different here: he turns freely, so the line of the blade is asked too.
 const BLADE := 22                      # from his middle. There 23, but his box is 15 wide there and 14 here: an enemy between him and the wall can be struck
 const BOUNCE := [6.8, 6.8, 6.6, 6.2, 5.8, 5.6, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5]      # passes of the clip: the blade stands still where it has just reached the wall (at 8 it is through a fence), springs back, lock.gd lifts it into the guard
 func _blade_stops(at: Vector2) -> bool:
@@ -600,6 +601,7 @@ func _blade_line(way: Vector2, sides: Array) -> float:
 	return INF
 
 func _blade_meets() -> float:          # how far before him, INF = nothing in the way
+	clank_at = Vector2.INF
 	if _blade_stops(Vector2(pos.x, pos.y)): return INF      # his own cell is the block over a door (dungeon.gd _look_from): the map says nothing about what is before him
 	var way := Vector2(sin(facing), cos(facing))
 	var axis := Vector2(signf(way.x), 0.0) if absf(way.x) >= absf(way.y) else Vector2(0.0, signf(way.y))
@@ -610,6 +612,23 @@ func _blade_meets() -> float:          # how far before him, INF = nothing in th
 	far = _blade_wall(way, 0.0)
 	if square: for o in [-6.0, 0.0, 6.0]: far = minf(far, _blade_wall(axis, o))
 	return far
+
+# The box of the original reaches 16 to one side as well, over its whole length: always the side that faces the viewer there (+X for NE / SW, +Y for SE / NW). So the sword catches in a narrow row of firs, whoever
+# stands before him (user 2027-01-02: 'zwischen 2 Tannen in einer engen Tannenreihe bleibt das Schwert im Original auch haengen'; first left out here). Only the height map: void has no height there.
+var clank_at := Vector2.INF              # where the thing beside him begins, for the sparks; INF = before him
+func _blade_beside() -> float:
+	if _blade_stops(Vector2(pos.x, pos.y)): return INF
+	var way := Vector2(sin(facing), cos(facing))
+	var axis := Vector2(signf(way.x), 0.0) if absf(way.x) >= absf(way.y) else Vector2(0.0, signf(way.y))
+	if way.dot(axis) <= 0.9: return INF
+	var side := Vector2(0.0, 1.0) if axis.x != 0.0 else Vector2(1.0, 0.0)
+	for off: float in [9.0, 12.0, 17.0, float(BLADE)]:
+		for far: float in [8.0, 15.0, float(BLADE), 0.0, -6.9]:
+			var at := Vector2(pos.x, pos.y) + axis * far + side * off
+			if not _blade_stops(at): continue
+			clank_at = at
+			return maxf(far, 0.0)
+	return INF
 
 # The outer walls of most dungeons are no ground at all in the map (void $4000, height 0), the original has no clank there. User 2027-01-02: every wall that is drawn shall clank. So the models are asked:
 # where the map ends before him, does a wall that is to be seen stand there? Doors are holes in them, the black in the south and east has none.
