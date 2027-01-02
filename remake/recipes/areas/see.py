@@ -19,6 +19,8 @@ def carpet(P, x0, y0, x1, y1, z):
     for u, v, w, q in ((a + 1.6, b - 1.6, c + 1.6, c + 2.7), (a + 1.6, b - 1.6, d - 2.7, d - 1.6), (a + 1.6, a + 2.7, c + 1.6, d - 1.6), (b - 2.7, b - 1.6, c + 1.6, d - 1.6)): P.box(u, v, -q, -w, z, z + .95, .1, g, "x", 16)
 def build(g):
     D, H, ROOM = g["D"], g["H"], g["ROOM"]; real = g["save"]; deep = [False]
+    glasses = [c for c in H if H[c] > 2] if ROOM == 354 else []      # the four mirrors of the hall: for the map they are blocks, drawn are upright mirrors (2027-01-02)
+    for c in glasses: H[c] = 2
     for r in D["runs"]:
         if ROOM == 348: r[7] = "F"                          # the room of the duke: hewn walls
     def face(P, M, L, z0, z1, u=0.0): deep[0] = z0 < 16.0 * min(H.values()) - 40 or z1 - z0 >= 14; FACE(P, M, L, z0, z1, u)
@@ -27,6 +29,9 @@ def build(g):
     def save(P, marks=()):
         if P.name.endswith("_Floor"):
             for q in D["carpets"]: carpet(P, *q)
+            for x, y, z in [c[:3] for c in D["cells"] if c[4] == 8 and ROOM in (305, 334)]:      # the warp plates: four black tiles, in each a small yellow light (they were not built at all, 2027-01-02)
+                k = plain(P, "see_warp_tile", (16, 30, 34), .4, .3, .08, 801); e = plain(P, "see_warp_rim", (60, 96, 100), .4, .3, .06, 802); l = plain(P, "see_warp_light", (255, 232, 110), .3, 0, .03, 803, ((255, 220, 90), 1.8)); a, b = 16 * x, -16 * y - 16
+                P.box(a + .3, a + 15.7, b + .3, b + 15.7, 16 * z - .5, 16 * z + .9, .5, e, "x", 16); P.box(a + 1.2, a + 14.8, b + 1.2, b + 14.8, 16 * z, 16 * z + 1.25, .5, k, "x", 16); P.face([V3((a + 8 + 3.4 * math.cos(math.tau * i / 16), b + 8 + 3.4 * math.sin(math.tau * i / 16), 16 * z + 1.4)) for i in range(16)], [(0, 0)] * 16, l)
             for x0, y0, x1, y1, z, side in D["steps"]:       # a stair goes down into the dark
                 C.sheet(P, [(16 * x0, 16 * y0, 16 * x1, 16 * y1)], z + .3, C.void(P))
                 for i in range(3):
@@ -37,8 +42,19 @@ def build(g):
                 for x, y in [c[:2] for c in D["cells"] if c[3]]:
                     m = V3((16 * x + 8, -16 * y - 8, 31.6)); R = [m + V3((4.0 * math.cos(math.tau * k / 8), 4.0 * math.sin(math.tau * k / 8), 0)) for k in range(8)]; t = m + V3((0, 0, 10))
                     for k in range(8): P.face([R[k], R[(k + 1) % 8], t], [(k / 8, .02), ((k + 1) / 8, .02), ((k + .5) / 8, .98)], s)
+            if glasses:
+                q_ = importlib.util.spec_from_file_location("area_klein", os.path.join(os.path.dirname(os.path.abspath(__file__)), "klein.py")); kl = importlib.util.module_from_spec(q_); q_.loader.exec_module(kl); left = set(glasses)
+                while left:
+                    st = [left.pop()]; part = list(st)
+                    while st:
+                        x, y = st.pop()
+                        for c in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                            if c in left: left.discard(c); part.append(c); st.append(c)
+                    kl.disc(P, 8 * (min(c[0] for c in part) + max(c[0] for c in part) + 1), 8 * (min(c[1] for c in part) + max(c[1] for c in part) + 1), 32)
             if ROOM == 340: C.stone_face(P, Matrix.Translation((16 * 12 - .4, -16 * 13, 0)) @ Rz(-math.pi / 2), 32.0, 32.0, 112.0)      # the back of the stair tower
             for x, y, z in [c[:3] for c in D["cells"] if c[4] == 0x2E]: P.box(16 * x + 2, 16 * x + 14, -16 * y - 14, -16 * y - 2, 16 * z - .4, 16 * z + .7, .3, gold(P), "x", 16)      # 342: two plates of gold before the goddess
             if ROOM == 338: T.falling(P, 11 * 16, 21 * 16 + 3, -110, 60, 116, 0, pool=False)
+        for m in P.mats:
+            if m.name.startswith("flow_nole"): m.name = "flow_well"      # deep blue as drawn
         real(P, marks)
     T.build(dict(g, save=save))

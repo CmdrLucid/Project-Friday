@@ -73,5 +73,9 @@
   "late_pads": [],
   "hot": 0,
   "dark": "",
-  "carpets": []
+  "carpets": [],
+  "rocks": [
+    [6,3,2,"c"]
+  ]
 }
+

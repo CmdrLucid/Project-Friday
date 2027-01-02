@@ -20,6 +20,12 @@ func _init() -> void:
 
 func _version_beside(n: int) -> int: return n
 
+func _read_room() -> void:
+	super()
+	for q in data.get("statues", []): if number == 373: cells[Vector2i(int(q[0]), int(q[1]))] = [64.0, true]
+	for q in data.get("rocks", []): cells[Vector2i(int(q[0]), int(q[1]))] = [float(q[2]) * 16.0, true]      # masses of rock nobody walks on
+
+
 func _add_person(base: String, e: Dictionary) -> void:
 	if int(e.type) < 130 or not BOSS.has(int(e.type)): return super(base, e)
 	var before := foes.size()

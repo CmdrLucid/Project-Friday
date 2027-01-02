@@ -1,6 +1,16 @@
 {
   "runs": [],
-  "props": [],
+  "props": [
+    ["sculptures/Dragon_Orb.glb",88,200,32,90,1.0],
+    ["sculptures/Dragon_Orb.glb",184,184,32,0,1.0],
+    ["sculptures/Dragon_Orb.glb",232,168,32,90,1.0],
+    ["sculptures/Dragon_Orb.glb",296,152,32,0,1.0],
+    ["sculptures/Dragon_Orb.glb",360,136,32,90,1.0],
+    ["sculptures/Dragon_Orb.glb",376,104,32,0,1.0],
+    ["sculptures/Dragon_Orb.glb",456,152,32,90,1.0],
+    ["sculptures/Dragon_Orb.glb",488,104,32,0,1.0],
+    ["sculptures/Dragon_Orb.glb",488,248,32,0,1.0]
+  ],
   "room": 374,
   "style": "nole",
   "box": [5,6,26,15,186],
@@ -352,5 +362,17 @@
   "steps": [],
   "hot": 0,
   "dark": "63.2",
-  "carpets": []
+  "carpets": [],
+  "statues": [
+    [5,12,2],
+    [11,11,2],
+    [14,10,2],
+    [18,9,2],
+    [22,8,2],
+    [23,6,2],
+    [28,9,2],
+    [30,6,2],
+    [30,15,2]
+  ]
 }
+

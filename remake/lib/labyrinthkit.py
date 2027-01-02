@@ -1,5 +1,5 @@
 """labyrinthkit.py - the stone of KING NOLE'S LABYRINTH (355 .. 423): broken blue cave rock with real relief, violet clouds and veins IN the stone (straight pillars and crystals set on it were turned down), a bright edge, green moss on top (user 2026-12-27: 'die markanten Farben, Hoehlenaesthetik'; after the first picture: 'weniger dieser Kristalle, aber ja, geht in die richtige Richtung').
-Colours measured on the pictures of the original (palette 39): blue 0 72 144, light blue 72 144 216, violet 144 72 252, dark teal 0 36 36, moss 0 72 36 / 0 144 36 / 72 72 36.  HOT = palette 41 (the shaft 399 .. 404)."""
+Colours measured on the pictures of the original (palette 39): blue 0 72 144, light blue 72 144 216, violet 144 72 252, dark teal 0 36 36, moss 0 72 36 / 0 144 36 / 72 72 36.  HOT = palette 41 (the shaft 399 .. 404): red rock, its floor olive and teal as drawn (36,36,0 / 0,72,72 / 36,72,108; brown until 2027-01-02, user: as in the original)."""
 import math
 import numpy as np
 from mathutils import Matrix, Vector as V3
@@ -8,7 +8,7 @@ from gameprop import Paint
 from groundkit import tilenoise
 from joinery import own
 TONE = {0: dict(rock=((22, 78, 142), (16, 60, 120), (30, 92, 152), (18, 70, 104)), edge=(84, 152, 214), gem=(146, 84, 250), moss=(24, 108, 42), leaf=(58, 160, 56), earth=(72, 78, 38), spike=((22, 70, 140), (206, 226, 250))),
-        1: dict(rock=((142, 46, 26), (112, 34, 24), (164, 62, 30), (100, 40, 34)), edge=(232, 132, 62), gem=(255, 190, 70), moss=(120, 62, 34), leaf=(170, 92, 42), earth=(88, 44, 30), spike=((120, 40, 20), (255, 214, 160))),
+        1: dict(rock=((142, 46, 26), (112, 34, 24), (164, 62, 30), (100, 40, 34)), edge=(232, 132, 62), gem=(255, 190, 70), moss=(36, 62, 44), leaf=(24, 96, 92), earth=(58, 56, 20), spike=((120, 40, 20), (255, 214, 160))),
         2: dict(rock=((112, 108, 50), (82, 80, 38), (134, 128, 64), (56, 72, 44)), edge=(168, 160, 92), gem=(150, 176, 104), moss=(14, 92, 74), leaf=(38, 150, 92), earth=(60, 74, 44), spike=((80, 80, 60), (220, 220, 200)))}      # 2 = Kazalt (palette 33): ochre rock, blue green grass
 hot = 0
 def _n(s): return "lab_%s%s" % (s, ("", "_hot", "_kaz")[hot])
@@ -101,3 +101,11 @@ def spikes(P, x0, y0, x1, y1, z=0.0, step=8.0, h=8.0):
             x, y = x0 + step * (i + .25 + .5 * (j % 2)) + g.uniform(-.7, .7), -y0 - step / 2 * (j + .5) + g.uniform(-.7, .7); q = h * g.uniform(.72, 1.06); r = g.uniform(1.9, 3.0); t = V3((x + g.uniform(-1.4, 1.4), y + g.uniform(-1.4, 1.4), z + q)); ph = g.uniform(0, 1); n = 5
             R = [V3((x + r * math.cos(math.tau * (k + ph) / n), y + r * math.sin(math.tau * (k + ph) / n), z)) for k in range(n)]
             for k in range(n): P.face([R[k], R[(k + 1) % n], t], [(k / n, .02), ((k + 1) / n, .02), ((k + .5) / n, .98)], s)
+
+def shards(P, x0, y0, z):
+    """broken points of the blue rock on one cell, as drawn on the hedges of stone (355 364 367 373 387): five blunt pillars that lean, no two alike, their heads paler"""
+    g = np.random.default_rng((x0 * 31 + y0 * 17) % 99991); s, e = rock(P), edge(P, 1)
+    for cx, cy in ((4, 4), (12, 4.5), (8, 8.5), (3.5, 12), (12, 12.5)):
+        x, y = x0 + cx + g.uniform(-1.3, 1.3), -(y0 + cy + g.uniform(-1.3, 1.3)); r, q = g.uniform(3.2, 4.8), g.uniform(7, 15); lx, ly = g.uniform(-1.8, 1.8, 2); ph = g.uniform(0, 1); n = 6; w = g.uniform(.82, 1.18, n); rows = []
+        for t, k in ((-.12, 1.08), (.45, .86), (.80, .52), (1.0, .14)): rows.append([V3((x + lx * t + r * k * w[i % n] * math.cos(math.tau * (i + ph) / n), y + ly * t + r * k * w[i % n] * math.sin(math.tau * (i + ph) / n), z + q * t)) for i in range(n + 1)])
+        u = g.random(); P.grid(rows[:3], [[(u + i * r / S, v.z / S) for i, v in enumerate(l)] for l in rows[:3]], s); P.grid(rows[2:], [[(i / n, k) for i in range(n + 1)] for k in range(2)], e); P.face(rows[3][:n], [(.5, .5)] * n, e)

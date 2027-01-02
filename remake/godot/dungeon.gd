@@ -230,6 +230,7 @@ func _build_training() -> Array:
 		# Cutting a door adds a surface for the inner edge. Paint it with the wall.
 		preload("res://terrain_paint.gd").dress(_meshes(n), assets_base, Areas.area(number))
 		var s: String = part[4]
+		if s in ["N", "W"] and data.get("area", "") in ["thieves", "klein", "see"]: preload("res://terrain_paint.gd").boulders(_meshes(n), Vector3(0, 0, 1) if s == "N" else Vector3(1, 0, 0), "%d/%s" % [number, part])
 		walls[part.substr(4)] = {"parts": [], "seen": 1.0, "to": {"N": Vector3(0, 0, 1), "S": Vector3(0, 0, -1), "W": Vector3(1, 0, 0), "E": Vector3(-1, 0, 0)}[s], "at": (_at(box[0], box[1], 0) if s in ["N", "W"] else _at(box[2], box[3], 0)) / CELL}
 		for m in _meshes(n):
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # the light must not change with the camera
@@ -238,7 +239,7 @@ func _build_training() -> Array:
 			var bb: AABB = _meshes(n)[0].get_aabb()
 			walls[part.substr(4)].at = (_at(0, 0, 0) + bb.position + bb.size / 2.0) / CELL
 	if cave != null and data.get("area", "") in ["mine", "klein", "labyrinth", "kazalt"]:      # built without walls: only their sides, for the gates (marks.gd)
-		for s in _door_sides(): walls[s] = {"parts": [], "seen": 1.0, "to": Vector3.ZERO, "at": Vector3.ZERO}
+		for s in _door_sides().filter(func(k): return not walls.has(k)): walls[s] = {"parts": [], "seen": 1.0, "to": Vector3.ZERO, "at": Vector3.ZERO}
 	if cave != null:
 		var dark_: bool = int(Cavern._book(Cavern.file_of(number, assets_base)).get("dark", 0)) == 1
 		for k in walls.keys() if dark_ or not cave.keeps(number, assets_base) else []:      # the cave takes their place, their doors stay (marks.gd); as in the original (cavern "dark", user 2026-12-30: 'Dungeon- und Hoehlenaufbau wie im Original') the drawn walls in the north and west stay, none in the south and east (their dark doorways stood free, 155), built rooms too

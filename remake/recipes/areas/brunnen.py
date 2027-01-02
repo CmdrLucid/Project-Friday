@@ -14,26 +14,17 @@ def dress():
     C.is_blue = True; bake, mat = C._bake, C.material
     C._bake = lambda name, c, H, px, rough, high=1.0: bake(name, blue(c, .45 if name == "cave_plates" else .8), H, px, rough, high)      # the drawn floor has hardly any moss
     C.material = lambda name, c, *a, **k: mat(name, blue(c) if name in ("cave_bare_4", "cave_bare_5") else blue(c, 1.0, WALL, WALL_MOSS) if name.startswith("cave_bare") else c, *a, **k)      # 4 5 the pale edges of steps, 0 .. 3 the boulders of the walls: brown green rock under thick moss, as drawn
-def pillars(P, r, D, H):      # 270 284 286: what the picture shows on the hewn walls: a flat pillar every third cell, a hole for whoever waits up there between them
-    side, line, a, b, top = r[:5]; M, Tx = T.place(side, line, a, b); s = C.crag_mat(P); e = C.edge_mat(P)
-    for t in ([21, 26, 31, 36, 41, 16] if D["room"] == 270 else [16, 19, 22, 25]):
-        if not a <= t < b: continue
-        x = Tx(16 * (t - a) + 8); z = 64.0 if D["room"] == 270 else 160.0; w = 7.6
-        P.box(x - w - 3, x + w + 3, -4.2, 2, z - 7, z + .2, 1.2, e, "x", 32, M=M)                                # sill
-        for q in (-1, 1): P.box(x + q * w - 2.6, x + q * w + 2.6, -3.0, 2, z, z + 34, 1.0, s, "z", 32, M=M)      # cheeks
-        P.box(x - w - 4, x + w + 4, -4.4, 2, z + 33, z + 40, 1.4, e, "x", 32, M=M); P.face([M @ V3(p) for p in ((x - w, -.6, z), (x + w, -.6, z), (x + w, -.6, z + 34), (x - w, -.6, z + 34))], [(0, 0), (1, 0), (1, 1), (0, 1)], C.void(P))
-        if z - 7 > 16.0 * min(H.values()) + 8: P.box(x - 5, x + 5, -2.4, 2, 16.0 * min(H.values()) - 2, z - 6, 1.0, s, "z", 32, M=M)
 def build(g):
     D, H, ROOM = g["D"], g["H"], g["ROOM"]; D["candles"] = []; dress(); real = g["save"]
-    if D["hall"]:
-        for r in D["runs"]:
-            r[7] = "F"
+    for r in D["runs"]: r[7] = "F" if D["hall"] else "M"      # rock with pale moss as drawn, no round boulders (2027-01-02, compared with the original)
+    T.HANG.update({275: 18.0, 279: 18.0, 280: 18.0, 272: 48.0}); T.NICHE.update({270: [64.0, 7.9, [16, 21, 26, 31, 36, 41]], 284: [160.0, 7.9, [16, 19, 22, 25]], 286: [160.0, 7.9, [16, 19, 22, 25]]})
     T.falling = lambda *a, **k: None                       # also none between two levels of a stream
     T.RIVER.update({283: ((18, 29), (0, 1)), 287: ((27, 44), (0, 1)), 289: ((20, 30), (0, 1))})
     run = {"Dun%d_Wall%s" % (ROOM, r[8]): r for r in D["runs"]}
     def save(P, marks=()):
-        if P.name in run and D["hall"] and run[P.name][7] == "F" and run[P.name][0] in "NW": pillars(P, run[P.name], D, H)
         if P.name.endswith("_Floor"): floor(P, D, H, ROOM)
+        for m in P.mats:
+            if m.name.startswith("flow_nole"): m.name = "flow_well"
         real(P, marks)
     T.build(dict(g, save=save))
 def floor(P, D, H, ROOM):

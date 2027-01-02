@@ -58,6 +58,9 @@ def mirror(P, x, y, z):
         P.box(a - .8, a + w + .8, -y + .8, -y + d, z + h - 4, z + h + .6, 1.4, C.edge_mat(P, i), "x", 32)
     for sg in (-1, 1): a = x + sg * 25; P.box(a - 7.4, a + 7.4, -y - 1.5, -y + 6, z - 1, z + 24, 1.8, s, "z", 64); P.box(a - 8, a + 8, -y - 2.2, -y + 6, z + 20.5, z + 24.6, 1.4, C.edge_mat(P, 3 + sg), "x", 32)
     P.box(x - 12, x + 12, -y - 2, -y + 5, z - 1, z + 5.4, 1.6, C.edge_mat(P, 5), "x", 32)
+    disc(P, x, y, z)
+def disc(P, x, y, z):
+    """the mirror itself: an upright oval of polished stone on a claw (806 in its niche, 354 four of them in the hall)"""
     ir = TK.iron(P); fr = plain(P, "klein_mirror_rim", (150, 176, 172), .28, .7, .05, 611); gl = own(P, "klein_mirror", glass); n = 40; R, H_ = 8.6, 21.0; cz = z + 26.5; cy = -y + 1.5
     ring = lambda r, h, yy: [V3((x + r * math.sin(math.tau * k / n), yy, cz + h * math.cos(math.tau * k / n))) for k in range(n)]
     P.tube(ring(R, H_, cy) + ring(R, H_, cy)[:2], 1.15, fr, 10)

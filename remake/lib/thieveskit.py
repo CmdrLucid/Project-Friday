@@ -31,6 +31,42 @@ def brick(P):
 def void(P): return own(P, "nole_dark", lambda: G.material("nole_dark", np.full((8, 8, 3), (7., 6, 6)), 1.0))
 def quad(P, M, a, b, c, d, y, s, u0=0.0, scale=128.0): P.face([M @ V3(q) for q in ((a, y, c), (b, y, c), (b, y, d), (a, y, d))], [((u0 + a) / scale, c / scale), ((u0 + b) / scale, c / scale), ((u0 + b) / scale, d / scale), ((u0 + a) / scale, d / scale)], s)
 
+def rocks(P, x0, x1, z0, z1, M=I, seed=1, holes=(), gap=.55):
+    """wall of boulders as drawn (green rooms of the hideout, cave of Massan, lake shrine): big and small stones fitted into each other, each one a dome of its own, between them an even black joint; holes = [(x from, to, z from, to)].
+    The older C.boulders are flat stones that lie over each other like leaves, no joint to be seen; the first version of these here stood out like balloons (user 2027-01-02: "fast ein bisschen zu plastisch"): flat and angular in the rock."""
+    g = np.random.default_rng(seed + 50); W, H = x1 - x0, z1 - z0; pts = []; XY = np.zeros((9000, 3))
+    for near, far, tries in ((18.0, 23.0, 1400), (11.5, 15.0, 3000), (7.0, 9.5, 6000)):      # big ones first, smaller ones into what is left
+        for _ in range(int(tries * max(1.0, W * H / 20000))):
+            r = g.uniform(near, far) / 2; x, z = g.uniform(-3, W + 3), g.uniform(-4, H + 1)
+            if not len(pts) or (np.hypot(x - XY[:len(pts), 0], (z - XY[:len(pts), 1]) / 1.12) > (r + XY[:len(pts), 2]) * .90).all(): XY[len(pts)] = (x, z, r); pts.append((x, z, r))
+    C_ = np.array([p[:2] for p in pts]); R_ = np.array([p[2] for p in pts]); n, m = 17, 5; back = own(P, "th_joint", lambda: G.material("th_joint", np.ones((8, 8, 3)) * np.array((6., 15, 11)), 1.0))
+    X = sorted({x0, x1} | {min(max(q, x0), x1) for h in holes for q in h[:2]})
+    for a, b in zip(X, X[1:]):
+        Z = [z0] + [q for h in sorted(holes, key=lambda h: h[2]) if h[0] <= a and b <= h[1] for q in h[2:]] + [z1 - 3]
+        for c, d in zip(Z[::2], Z[1::2]):
+            if d - c > .1: P.face([M @ V3(q) for q in ((a - 3 * (a <= x0), 1.4, c), (b + 3 * (b >= x1), 1.4, c), (b + 3 * (b >= x1), 1.4, d), (a - 3 * (a <= x0), 1.4, d))], [(0, 0), (1, 0), (1, 1), (0, 1)], back)
+    ang = np.arange(n) * tau / n; U = np.stack([np.cos(ang), np.sin(ang)], 1); hs = [(a - x0, b - x0, c - z0, d - z0) for a, b, c, d in holes]
+    for i in range(len(pts)):
+        p = C_[i]
+        if any(a - 1 < p[0] < b + 1 and c - 1 < p[1] < d + 1 for a, b, c, d in hs): continue
+        D_ = np.delete(C_, i, 0) - p; w = np.delete(R_, i); k = ((D_ ** 2).sum(1) + R_[i] ** 2 - w ** 2) / 2; f = U @ D_.T; R = np.where(f > 1e-6, k / np.maximum(f, 1e-6), 1e9).min(1)
+        R = np.minimum(R, R_[i] * 2.4)
+        with np.errstate(divide="ignore"):               # not over the foot and the ends of the wall, not into an opening
+            lim = np.minimum(np.where(U[:, 0] > 1e-6, (W + 2.5 - p[0]) / U[:, 0], np.where(U[:, 0] < -1e-6, (-2.5 - p[0]) / U[:, 0], 1e9)), np.where(U[:, 1] > 1e-6, (H + 3 - p[1]) / U[:, 1], np.where(U[:, 1] < -1e-6, (0 - p[1]) / U[:, 1], 1e9)))
+        R = np.minimum(R, np.maximum(lim, 0.0))
+        for a, b, c, d in hs:
+            if not (a - 30 < p[0] < b + 30 and c - 30 < p[1] < d + 30): continue
+            t = np.arange(0.5, 30, .5)[:, None]; x, z = p[0] + U[:, 0] * t, p[1] + U[:, 1] * t; inn = (a < x) & (x < b) & (c < z) & (z < d); R = np.minimum(R, np.where(inn.any(0), .5 + .5 * inn.argmax(0), 1e9))
+        R = R - gap; R = (.12 * np.roll(R, 1) + .76 * R + .12 * np.roll(R, -1)); R = np.minimum(R, 1.6 * R.mean())
+        if R.min() < 1.0 or R.mean() < 1.8: continue
+        tilt = g.uniform(-.13, .13, 2); deep = min(3.6, .26 * R.mean() + .9) * g.uniform(.75, 1.25); s = C.boulder_mat(P, int(g.choice(4, p=(.34, .24, .24, .18)))); uo, vo = g.random(2); ph = g.uniform(0, tau, 3); rows, uv = [], []
+        for a in range(m + 1):
+            q = (1 - (a / m)) ** .8; y = -deep * (1 - q ** 5) ** .55; row, tu = [], []
+            for j in range(n + 1):
+                j_ = j % n; e = R[j_] * q; x, z = p[0] + U[j_, 0] * e, p[1] + U[j_, 1] * e; b = .45 * math.sin(x * .55 + ph[0]) * math.sin(z * .5 + ph[1]) + .3 * math.sin(z * 1.1 + x * .4 + ph[2]) + tilt[0] * (x - p[0]) + tilt[1] * (z - p[1])
+                row.append(M @ V3((x0 + x, 1.2 + y - b * (1 - q ** 4), z0 + z))); tu.append((uo + (x - p[0]) / 16, vo + (z - p[1]) / 16))
+            rows.append(row); uv.append(tu)
+        P.grid(rows, uv, s)
 def hewn(P, L, z0, z1, M, s, edge, u0=0.0, holes=()):
     """wall of fitted or hewn stone with square doors: holes = [(middle, floor, width, height)]; a frame of worn stones round each, a dark way behind"""
     X = sorted({0.0, L} | {min(max(q, 0), L) for m, f, w, h in holes for q in (m - w / 2, m + w / 2)}); v = void(P)

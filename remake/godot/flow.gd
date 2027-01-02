@@ -500,7 +500,7 @@ static func fit(model: Node3D) -> void:
 				j.shader = stream
 				m.set_surface_override_material(i, j)
 				continue
-			if old != null and (old.resource_name == "flow_sea" or old.resource_name in ["flow_moat", "flow_brook", "flow_swamp", "flow_cave", "flow_nole", "flow_crypt", "flow_tunnel"]):
+			if old != null and (old.resource_name == "flow_sea" or old.resource_name in ["flow_moat", "flow_brook", "flow_swamp", "flow_cave", "flow_nole", "flow_crypt", "flow_tunnel", "flow_well"]):
 				if sea == null:
 					sea = Shader.new()
 					sea.code = SEA
@@ -537,6 +537,12 @@ static func fit(model: Node3D) -> void:
 					w.set_shader_parameter("glint_c", Color(0.40, 0.82, 0.95))
 					w.set_shader_parameter("calm", 0.25)
 					w.set_shader_parameter("current", 30.0)
+				if old.resource_name == "flow_well":            # the basins in the well of Destel (287 289): royal blue as drawn, calm
+					w.set_shader_parameter("deep_c", Color(0.008, 0.055, 0.175))
+					w.set_shader_parameter("mid_c", Color(0.022, 0.110, 0.290))
+					w.set_shader_parameter("swell_c", Color(0.050, 0.180, 0.370))
+					w.set_shader_parameter("glint_c", Color(0.35, 0.75, 0.92))
+					w.set_shader_parameter("calm", 0.22)
 				if old.resource_name == "flow_tunnel":          # the pools under the Greenmaze (576 583): teal as drawn, measured 0,72,72 / 36,108,144
 					w.set_shader_parameter("deep_c", Color(0.012, 0.150, 0.165))
 					w.set_shader_parameter("mid_c", Color(0.030, 0.290, 0.330))

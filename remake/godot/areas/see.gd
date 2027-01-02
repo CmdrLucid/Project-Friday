@@ -27,6 +27,20 @@ func _init() -> void:
 
 func _room_vars() -> Array: return super() + ["finds"]
 
+func under_floor(_n: int) -> Array: return []      # the rooms are built whole as drawn, with their own water (338 342) over black
+
+func _build_training() -> Array:
+	var items := super()
+	for c in data.get("candles", []):          # as tibor.gd: they belong to their wall and go with it
+		var n := _model(assets_base, {"file": "thieves_things/Wall_Candle.glb"})
+		if n == null: break
+		var t: float = c[2] * 16.0
+		n.position = _at(t, c[1] * 16.0, c[3]) if c[0] == "N" else _at(c[1] * 16.0, t, c[3])
+		n.rotation.y = 0.0 if c[0] == "N" else PI / 2
+		world.add_child(n)
+		if walls.has(c[4]): walls[c[4]].parts.append_array(_meshes(n))
+	return items
+
 func _read_room() -> void:
 	super()
 	for e in data.things:

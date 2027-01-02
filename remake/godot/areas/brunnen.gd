@@ -228,6 +228,7 @@ var boots := {}
 func _add_thing(base: String, e: Dictionary) -> void:
 	if int(e.type) != BOOTS:
 		super(base, e)
+		if int(e.type) == 108 and not things.is_empty() and things[-1].get("node") != null: preload("res://terrain_paint.gd").stone_door(_meshes(things[-1].node), base, Color(.34, .52, 1.0) if number < 291 else Color(.62, .82, .86))      # blue stone as drawn, grey in the lake shrine
 		if int(e.type) == VASE and slot.has(int(e.i)): slot[int(e.i)].merge({"lift": true, "grav": true}, true)      # 289: it holds the switch down
 		return
 	if _bag("healing_boots") > 0: return

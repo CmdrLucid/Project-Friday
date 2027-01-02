@@ -43,6 +43,8 @@ rock("lava", "M", (111, 40, 26), (60, 16, 20), (168, 89, 46))
 rock("rust", "M", (101, 73, 54), (54, 35, 29), (110, 123, 55))
 rock("kaz", "M", (107, 108, 57), (49, 68, 40), (157, 167, 95), (80, 105, 61))
 rock("moss_rock", "M", (39, 70, 46), (9, 38, 38), (106, 110, 66))      # the thieves' hideout: teal shadow, green, olive gold moss (measured)
+rock("well_rock", "M", (47, 62, 45), (8, 34, 34), (92, 138, 100))      # the well of Destel: teal and brown rock, pale mint moss
+rock("olive_rock", "M", (54, 64, 14), (28, 28, 8), (116, 120, 34))      # 532
 rock("ledge", "F", (75, 97, 88), (36, 58, 59), (80, 119, 68), normal=True)
 rock("blue", "F", (47, 66, 87), (27, 38, 58), (61, 93, 94))
 rock("ochre", "F", (96, 84, 57), (48, 42, 30), (116, 117, 68))

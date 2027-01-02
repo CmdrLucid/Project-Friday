@@ -1,7 +1,7 @@
 extends "res://AREA"
 # One inside room for compare.py (it writes the scene of the area into the first line): with the exact projection of the original (o) and from four sides (b0 .. b3), there the hollow inside of the floor is pink.
 # The background is dark red: what the original leaves black and we do not close shows at once.  LISTE=1 prints every visible piece with its box in units.
-var view: SubViewport
+var sheet_: SubViewport
 var lens: Camera3D
 var n_ := 0
 var step := 0
@@ -19,15 +19,15 @@ func _ready() -> void:
 		for q in [[x, y], [x + 16, y], [x, y + 16], [x + 16, y + 16]]:
 			us.append(q[0] - q[1] + 1184); vs.append((q[0] + q[1]) / 2 + 192 - z)
 	U = [us.min() - 40, us.max() + 40]; V = [vs.min() - 140, vs.max() + 60]
-	view = SubViewport.new()
-	view.world_3d = get_viewport().world_3d
-	view.msaa_3d = Viewport.MSAA_4X
-	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	add_child(view)
+	sheet_ = SubViewport.new()
+	sheet_.world_3d = get_viewport().world_3d
+	sheet_.msaa_3d = Viewport.MSAA_4X
+	sheet_.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(sheet_)
 	lens = Camera3D.new()
 	lens.projection = Camera3D.PROJECTION_ORTHOGONAL
 	lens.near = 0.1; lens.far = 400.0
-	view.add_child(lens)
+	sheet_.add_child(lens)
 	lens.current = true
 	for we in find_children("*", "WorldEnvironment", true, false):
 		we.environment.fog_enabled = false; we.environment.volumetric_fog_enabled = false; we.environment.glow_enabled = false
@@ -39,7 +39,7 @@ func _ready() -> void:
 func _aim_at(k: int) -> void:
 	var w: float = U[1] - U[0]; var h: float = V[1] - V[0]
 	if k == 0:
-		view.size = Vector2i(roundi(w * SC), roundi(h * SC / 0.8660254))
+		sheet_.size = Vector2i(roundi(w * SC), roundi(h * SC / 0.8660254))
 		lens.size = h / (16.0 * sqrt(1.5))
 		var uc: float = (U[0] + U[1]) / 2; var vc: float = (V[0] + V[1]) / 2 - 192
 		var t := _at(vc + (uc - 1184) / 2, vc - (uc - 1184) / 2, 0) / CELL
@@ -49,7 +49,7 @@ func _aim_at(k: int) -> void:
 		var b: Array = data.box
 		var t := _at((b[0] + b[2] / 2.0) * 16, (b[1] + b[3] / 2.0) * 16, 20) / CELL
 		var s: float = (b[2] + b[3]) * 0.75 + 4
-		view.size = Vector2i(1400, 1000)
+		sheet_.size = Vector2i(1400, 1000)
 		lens.size = s * 0.8
 		var a := deg_to_rad(45.0 + 90.0 * (k - 1))
 		lens.position = t + Vector3(sin(a) * cos(0.55), sin(0.55), cos(a) * cos(0.55)) * 120.0
@@ -90,7 +90,7 @@ func _process(dt: float) -> void:
 			var o := _at(0, 0, 0) / CELL
 			var lo := (b.position - o) * 16.0; var hi := (b.end - o) * 16.0
 			print("TEIL %s/%s x %.0f..%.0f y %.0f..%.0f z %.0f..%.0f %s" % [g.get_parent().name, g.name, lo.x, hi.x, lo.z, hi.z, lo.y, hi.y, g.get_active_material(0).resource_name if g.mesh.get_surface_count() > 0 and g.get_active_material(0) else "-"])
-	view.get_texture().get_image().save_png(OS.get_environment("OUTDIR").path_join("%d_%s.png" % [number, VIEWS[step]]))
+	sheet_.get_texture().get_image().save_png(OS.get_environment("OUTDIR").path_join("%d_%s.png" % [number, VIEWS[step]]))
 	step += 1
 	if step >= VIEWS.size(): get_tree().quit(); return
 	if step == 1 and OS.get_environment("PLAIN") == "": _paint_back()

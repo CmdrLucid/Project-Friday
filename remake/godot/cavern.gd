@@ -805,6 +805,8 @@ func _paint(code: String) -> ShaderMaterial:
 	for q in [["crag", colour], ["crag_n", relief], ["soft_noise", _noise()], ["lake", info.lake], ["origin", Vector3(g.ORIGIN.x, g.FLOOR, g.ORIGIN.y)]]: m.set_shader_parameter(q[0], q[1])
 	for q in ["up_c", "tint"]:
 		if look.has(q): m.set_shader_parameter(q, _v(look[q]))
+	var gloom: Vector3 = GLOOM.get(stone, Vector3.ONE) if g.data.get("area", "") == "labyrinth" else Vector3.ONE
+	if gloom != Vector3.ONE: m.set_shader_parameter("tint", (_v(look.tint) if look.has("tint") else Vector3.ONE) * gloom)
 	if look.get("dry", 0) != 0: m.set_shader_parameter("arid", 1.0)
 	if look.has("moss"): m.set_shader_parameter("mossy", float(look.moss))
 	if look.has("crag"):
@@ -827,7 +829,7 @@ func prepare(owner_: Node) -> void:
 	if int(info.get("dome", 0)) == 1:
 		_no_stumps()
 		_nothing_below()
-		if g.number in MINE_BASINS or g.number >= 184 and g.number <= 225:
+		if g.number in MINE_BASINS or _whole():
 			# Hideout: this rock came up through the floor, as green ground between the spikes (188 194 204 ..) and as a grey block before the slope (192 193).
 			# The floor model includes the cliffs around the lava. Keep the
 			# back walls, drop the terrain inside the box below the cut.
@@ -839,6 +841,8 @@ func prepare(owner_: Node) -> void:
 # mine.gd draws these basins on the actual lava cells. A second rectangular
 # lake covered the empty corner of the L-shaped hall in 264.
 const MINE_BASINS := [251, 263, 264]
+const GLOOM := {"labyrinth_things/lab_rock": Vector3(.40, .55, .33), "labyrinth_things/lab_rock_hot": Vector3(.40, .22, .20)}      # the rock round King Nole's labyrinth as dark as its floors' own (terrain_paint.gd LABYRINTH; user 2027-01-02)
+func _whole() -> bool: return g.number >= 184 and g.number <= 225 or g.number >= 270 and g.number <= 354 or g.number >= 803 and g.number <= 807 or g.number == 532      # built whole as drawn, with walls: no rock of ours in and under them
 
 func build(owner_: Node) -> void:
 	prepare(owner_)
@@ -856,7 +860,7 @@ func build(owner_: Node) -> void:
 		return
 	if g.number not in [176, 181]: # black shafts between the ledges and around the pillars
 		_rock()
-		if look.get("cloud", 0) == 0 and info.get("abyss", 0) == 0 and g.number != 177 and g.number not in MINE_BASINS and not (g.number >= 184 and g.number <= 225): _lake()      # the hideout stands over black, as drawn
+		if look.get("cloud", 0) == 0 and info.get("abyss", 0) == 0 and g.number != 177 and g.number not in MINE_BASINS and not (g.number >= 184 and g.number <= 225) and g.number not in [272, 275, 279, 280, 532] and not (g.number >= 291 and g.number <= 354): _lake()      # the hideout stands over black, as drawn
 	_wisps()
 	_halls()
 	for q in info.falls: _fall(q)
@@ -882,7 +886,7 @@ func build(owner_: Node) -> void:
 	if int(info.get("dark", 0)) == 0: _air()
 	_warm_light()
 	for p in info.posts:
-		if p.size() <= 3: continue        # beside the doors: nothing burns there any more (user 2026-12-27: no lanterns on stalagmites, later: no torches on the arches either)
+		if p.size() <= 3 or not g.data.get("candles", []).is_empty(): continue        # (the lake shrine has the candles of the drawing, no silver cups: see.gd) beside the doors: nothing burns there any more (user 2026-12-27: no lanterns on stalagmites, later: no torches on the arches either)
 		var n: Node3D = g._model(g.assets_base, {"file": "lamps/Fire_Cup.glb"})
 		if n == null: continue
 		root.add_child(n)
@@ -1057,6 +1061,8 @@ func _lake() -> void:                  # the shader of the harbour (flow.gd); no
 	var w := ShaderMaterial.new()
 	w.shader = Flow.sea
 	for c in [["deep_c", Color(0.015, 0.20, 0.27)], ["mid_c", Color(0.035, 0.40, 0.45)], ["swell_c", Color(0.07, 0.52, 0.55)], ["glint_c", Color(0.55, 1.0, 0.95)], ["calm", 0.22]]: w.set_shader_parameter(c[0], _c(look[c[0]]) if look.has(c[0]) else c[1])
+	if info.get("name", "") in ["well", "grotto"]:       # blue as drawn (283 805 806); it was black
+		for c in [["deep_c", Color(0.008, 0.055, 0.175)], ["mid_c", Color(0.022, 0.110, 0.290)], ["swell_c", Color(0.050, 0.180, 0.370)], ["glint_c", Color(0.35, 0.75, 0.92)]]: w.set_shader_parameter(c[0], c[1])
 	n.material_override = w if not look.has("lava") else lava(float(look.lava))
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(n)
@@ -1495,8 +1501,9 @@ func _tongues() -> void:                 # as in the original: before every way 
 		if BROOK_ENDS.has(int(g.number)):      # 167 168 169: the water falls over the edge, as drawn
 			_fall({"x": BROOK_ENDS[int(g.number)][0] + 6.0, "y": BROOK_ENDS[int(g.number)][1], "yaw": 90, "top": float(e.z) + 1.0, "size": 1.5, "stays": true})
 			continue
-		_causeway(ns, line, line + TONGUE, u, float(e.z), _strip_wide(e, wide))
+		_causeway(ns, line, line + TONGUE, u, float(e.z), _strip_wide(e, wide), 18.0 if g.number in THIN else maxf(230.0, float(e.z) - float(info.get("low", 0.0)) + 190.0) if _whole() else 230.0)
 
+const THIN := [275, 279, 280, 532]         # the floors of the well that hang free over the dark (recipes/areas/brunnen.py HANG)
 const Holes := preload("res://holes.gd")
 var secret: MeshInstance3D = null      # rock before a way nobody knows of (242)
 func rock_height(x: float, y: float) -> float:      # of the rock of the cave itself
@@ -1506,7 +1513,7 @@ func rock_height(x: float, y: float) -> float:      # of the rock of the cave it
 const BLOCKS := {180: [181], 193: [196], 283: [285], 315: [314], 350: [349]}
 const UPWARDS := {359: [356, 357], 360: [357, 358], 367: [366, 379], 369: [367], 370: [381], 374: [373], 383: [365], 393: [394], 395: [386], 397: [391], 398: [391], 401: [400], 402: [401], 403: [402], 405: [376], 412: [398], 416: [393], 422: [122, 417], 423: [413], 231: [239], 257: [232]}      # steps that end at the top of the wall (an arrow in the drawing): black beyond, no wall over them
 func _doors_behind() -> void:            # the doors in the north and west that no model of a wall has: round openings (holes.gd)
-	var bare: bool = str(g.data.get("area", "")) in ["mine", "klein", "labyrinth", "kazalt"]
+	var bare: bool = str(g.data.get("area", "")) in ["mine", "klein", "labyrinth", "kazalt"] and not _whole()
 	var stuff: Material = null
 	for e in _level_ways():
 		if not e.side in ["N", "W"]: continue

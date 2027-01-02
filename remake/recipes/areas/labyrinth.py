@@ -9,8 +9,13 @@ def build(g):
     D, H, ROOM = g["D"], g["H"], g["ROOM"]; L.hot = int(D["hot"]); L.ladders[:] = [(l["x"], l["y"], not l["dir"][0], l["low"], l["top"]) for l in D["ladders"]]; real = g["save"]
     C.stone_face = L.cliff; C.rim = L.rim; C.edge_mat = L.edge; C.floor_mat = L.moss; C.crag_mat = lambda P: L.pillar(P, 0); C.void = L.void; S.spikes = L.spikes
     T.plate_mat = lambda P, G_, kd: L.ice(P) if kd == "g" else L.moss(P); T.decor = lambda *a: None
+    for x, y, h in D.get("statues", []): H[(x, y)] = h; g["KIND"][(x, y)] = "s"      # the dragon with the blue orb stands there (373, 374: props of the room file), no block of rock
+    rocks = D.get("rocks", [])                               # the masses of rock nobody walks on, as drawn (2027-01-02, they were missing): [x, y, height, m mossy top | c broken points]
+    for x, y, h, k in rocks: H[(x, y)] = h; g["KIND"][(x, y)] = "s"
     def save(P, marks=()):
         if P.name.endswith("_Floor"):
+            for x, y, h, k in rocks:
+                if k == "c": L.shards(P, 16 * x, 16 * y, 16.0 * h)
             for l in D["ladders"]:
                 M = Matrix.Translation((l["x"], -l["y"], 0)) @ Rz(math.pi / 2 if l["dir"][0] else 0); TK.ladder(P, M, 0, l["low"], l["top"] + 14)
             for x0, y0, x1, y1, z, side in D["steps"]:       # hatches: steps down into the dark
