@@ -16,10 +16,10 @@
 - 7. FRAGILE: widescreen map-frame detection (added 2026-10...: lines 3014-3016
 - NEXT STEPS, newest first: -571 2286, -573 2288, -572 2289, -569 2290, -568 2291, -567 2292, -566 2293, -565 2294, -563 2295, -562 2296
 - Newest entries:
+  - 0a908 line 101: 2027-01-02 (Deck, lead, REMAKE, on dev): OWN ROOMS (stage 1): made from the walls of a room of the game, fu...
+  - 0a907 line 106: 2027-01-02 (Deck, lead, REMAKE, on dev): HOUSES OF OWN WORLDS CAN BE ENTERED; scripted runs + pictures, NOT...
   - 0a906 line 75: 2027-01-02 (Deck, remake, dev) Shoulder straps of the pack, the staff as a small snail on Nigel's belt
-  - 0a905 line 101: 2027-01-02 (Deck, lead, REMAKE, on dev): OWN ROOMS (stage 1): made from the walls of a room of the game, fu...
   - 0a905 line 86: 2027-01-02 (Deck, remake, dev) Verla Mines
-  - 0a904 line 106: 2027-01-02 (Deck, lead, REMAKE, on dev): HOUSES OF OWN WORLDS CAN BE ENTERED; scripted runs + pictures, NOT...
   - 0a904 line 94: 2027-01-02 (Deck, remake, dev) Swamp Shrine floors
   - 0a903 line 112: 2027-01-02 (Deck, lead, REMAKE, on dev): CHESTS AND FLOOR SWITCHES IN THE EDITOR OF OWN WORLDS; scripted ru...
   - 0a902 line 117: 2027-01-02 (Deck, remake, dev) Remarks on the new figures, Kayla's nose, staff accepted
@@ -58,7 +58,7 @@
 - All 0a entries (number line): 0a813 783, 0a814 781, 0a815 779, 0a816 777, 0a817 775, 0a818 773, 0a819 695, 0a820 771, 0a821 769, 0a822 767, 0a823 765, 0a824 763, 0a825 761, 0a826 759, 0a827 757, 0a828 755, 0a829 753, 0a830 751, 0a831 749, 0a832 747, 0a833 745, 0a834 743, 0a835 741, 0a836 739, 0a837 738, 0a838 736, 0a839 734, 0a840 728, 0a841 724, 0a842 718
 - All 0a entries (number line): 0a843 710, 0a844 705, 0a845 703, 0a846 697, 0a847 556, 0a848 551, 0a849 534, 0a850 529, 0a851 521, 0a852 515, 0a853 508, 0a854 499, 0a855 484, 0a856 480, 0a857 475, 0a858 471, 0a859 465, 0a860 459, 0a861 453, 0a862 445, 0a863 440, 0a864 427, 0a865 423, 0a866 414, 0a867 407, 0a868 401, 0a869 390, 0a870 382, 0a871 374, 0a872 364
 - All 0a entries (number line): 0a873 359, 0a874 345, 0a875 330, 0a876 324, 0a877 314, 0a878 309, 0a879 295, 0a880 285, 0a881 272, 0a882 262, 0a883 256, 0a884 245, 0a885 236, 0a886 226, 0a887 223, 0a888 220, 0a889 195, 0a890 192, 0a891 189, 0a892 186, 0a893 183, 0a894 180, 0a895 177, 0a896 170, 0a897 155, 0a898 147, 0a899 136, 0a899 141, 0a900 131, 0a901 126
-- All 0a entries (number line): 0a902 117, 0a903 112, 0a904 94, 0a904 106, 0a905 86, 0a905 101, 0a906 75
+- All 0a entries (number line): 0a902 117, 0a903 112, 0a904 94, 0a905 86, 0a906 75, 0a907 106, 0a908 101
 
 <!-- /TOC -->
 
@@ -98,12 +98,12 @@ Done so far: timing model fixed (was ~40 frames ahead of the real core), ref-vs-
 - Compared local original pictures and Godot renders. Tested switch states in 18, 22 and 27.
   Walking, collision, flags and the fall routes are unchanged. No full playthrough.
 
-## 0a905. 2027-01-02 (Deck, lead, REMAKE, on dev): OWN ROOMS (stage 1): made from the walls of a room of the game, furniture / figures / chests of our own, a door leads into them; scripted runs + pictures, NOT played by the user
+## 0a908. 2027-01-02 (Deck, lead, REMAKE, on dev): OWN ROOMS (stage 1): made from the walls of a room of the game, furniture / figures / chests of our own, a door leads into them; scripted runs + pictures, NOT played by the user
 - User: own rooms as the target of a door, as in the classic room maker; "ja, fang mit Stufe 1 an" (stage 1 = a copy of a room of the game, furnished anew; stage 2 = free shapes from a kit, later). What, how, checks: `remake/LAND.md` "Own rooms".
-- New files: `godot/worlds/own_room.gd` + `.tscn`, `room_editor.gd`, `room_data.gd`, `room_windows.gd`. world_editor.gd: the card groups are a var (`groups`, `terrain()`) so that the room editor has its own; `plan_used` lets a test plan go on in a new editor. Shared code untouched (room.gd only as in 0a904).
+- New files: `godot/worlds/own_room.gd` + `.tscn`, `room_editor.gd`, `room_data.gd`, `room_windows.gd`. world_editor.gd: the card groups are a var (`groups`, `terrain()`) so that the room editor has its own; `plan_used` lets a test plan go on in a new editor. Shared code untouched (room.gd only as in 0a907).
 - NEXT (ask him): his play test (editor of worlds and rooms); then stage 2 (free rooms: a kit of walls and floors in our style, one model at a time with his OK) or floor switches / enemies / doors inside rooms.
 
-## 0a904. 2027-01-02 (Deck, lead, REMAKE, on dev): HOUSES OF OWN WORLDS CAN BE ENTERED; scripted runs + pictures, NOT played by the user
+## 0a907. 2027-01-02 (Deck, lead, REMAKE, on dev): HOUSES OF OWN WORLDS CAN BE ENTERED; scripted runs + pictures, NOT played by the user
 - User: "ja, mach mit den Haeusern weiter". 38 house models lead into the room of the game behind the same door on the island, the door window chooses the room (churches) and a switch it waits for. What, how, checks: `remake/LAND.md` "Own worlds". Touched shared code: `room.gd` (2 lines: journey "world_door" kept, the door leads back into the world).
 - In git inside commit e2347d12 (message of the parallel session about the pack straps): it committed while these files were staged here.
 - Tests from a copy (`~/Project-Friday-Test/lktest/welt_haeuser/kopie.sh`: last commit + the files of this topic; other sessions were changing place.gd, menu.gd, slots.gd, staff.gd, flat.gd meanwhile).
@@ -2262,7 +2262,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 
 - 0a904. Check the descent through the stacked shafts during normal play.
 
-- 0a905. User plays the editor of own worlds: figures with text, enemies, chests, floor switches, houses with doors, own rooms (menu, Rooms) behind the doors; then stage 2 of own rooms (free shapes from a kit) or more inside rooms.
+- 0a908. User plays the editor of own worlds: figures with text, enemies, chests, floor switches, houses with doors, own rooms (menu, Rooms) behind the doors; then stage 2 of own rooms (free shapes from a kit) or more inside rooms.
 - 0a906. With the user: where the staff is found, which button takes it out and puts it away. His look at the new way onto the shoulder (film `lktest/stab2/Stab_am_Guertel.mp4`).
 - 0a902. The six corrected figures are in git (folder `Heart of Diamond`); he has not said anything on the film `Korrekturen_2027-01-02.mp4` itself.
 - 0a896. Check the return to the entrance after Prospero during normal play.
