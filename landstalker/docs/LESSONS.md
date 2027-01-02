@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-103
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1361
-  - 1046 entries, newest at the END; the last 12: 1349 2027-01-02 (where is a wall drawn?): ask the mo...; 1350 2027-01-02 (houses of any size): tools that bui...; 1351 2027-01-02 (parts out of an approved recipe): e...; 1352 2027-01-02 (a room looks restless): not the pat...; 1353 2027-01-02 (meshes made for the user): route.gd...; 1354 2027-01-02 (a figure stands "odd"): look at the...; 1355 2027-01-02 (horse's leg from clips made for a m...; 1356 2027-01-02 (one colour for one surface): corner...; 1357 2027-01-02 (turning eggs along a bone): the thr...; 1358 2027-01-02 (a new key in the room files): gold...; 1359 2027-01-02 (things on a wall): a light needs so...; 1360 2027-01-02 (a trigger by height): never by z al...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1362
+  - 1047 entries, newest at the END; the last 12: 1350 2027-01-02 (houses of any size): tools that bui...; 1351 2027-01-02 (parts out of an approved recipe): e...; 1352 2027-01-02 (a room looks restless): not the pat...; 1353 2027-01-02 (meshes made for the user): route.gd...; 1354 2027-01-02 (a figure stands "odd"): look at the...; 1355 2027-01-02 (horse's leg from clips made for a m...; 1356 2027-01-02 (one colour for one surface): corner...; 1357 2027-01-02 (turning eggs along a bone): the thr...; 1358 2027-01-02 (a new key in the room files): gold...; 1359 2027-01-02 (things on a wall): a light needs so...; 1360 2027-01-02 (a trigger by height): never by z al...; 1361 2027-01-02 (leaving out a part of a rule): the...
 
 <!-- /TOC -->
 
@@ -1358,3 +1358,4 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - **2027-01-02 (a new key in the room files):** `gold` existed already with another meaning in the lake shrine; 63 files were nearly overwritten. Grep the key in rooms/, lib/areas/ and recipes/ first.
 - **2027-01-02 (things on a wall):** a light needs something to stand on and a whole wall behind it. A dark niche cut round it reads as a hole in 3D.
 - **2027-01-02 (a trigger by height):** never by z alone; another place of the room has the same height. Ask for the cell too.
+- **2027-01-02 (leaving out a part of a rule):** the reach to the side was read in the disassembly, left out as 'would be felt as chance' and not told to the user; he missed it in his first narrow row of firs. A rule of the original goes in whole; what is left out on purpose belongs in the report to him, as a question.

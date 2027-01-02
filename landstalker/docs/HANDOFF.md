@@ -2384,7 +2384,7 @@ Next ideas the user agreed to (in this order): skip title logos, room name popup
 ## 2. NEXT STEPS (in this order; the user decides, ask if unsure)
 
 - 0a922. He builds a house in an own world (Editor, "Build a house") and goes through its door: is the handling as in the classic editor, are the sizes right? Then: a goal / an ending for a world, German texts of the editor.
-- 0a920. He strikes a house and a pine in Massan and a wall in a dungeon: loudness of the clank, sparks, does it disturb in fights near walls? Knobs in massan.gd: `BLADE` (reach 22), `BOUNCE`, volume of `clang` (training.gd, massan.gd).
+- 0a920. He strikes a house and a pine in Massan and a wall in a dungeon: loudness of the clank, sparks, does it disturb in fights near walls? Then a narrow row of firs in the Greenmaze (561, 570) and single trees beside him: if the one-sided clank disturbs him, `_blade_beside` only where something stands on BOTH sides (offered to him). Knobs in massan.gd: `BLADE` (reach 22), `BOUNCE`, volume of `clang` (training.gd, massan.gd).
 
 - 0a917. He fights knights (teal 203, white 316, gold 372) and orcs: do they feel as in the original now, is the faster clip Hit all right? Too hard: `REELS` in training.gd. Small question left: the white knight guards more often than there (DEBUGGING, last section).
 

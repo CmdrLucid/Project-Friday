@@ -28,7 +28,7 @@ Details/evidence for every item below: [DEBUGGING.md](DEBUGGING.md) (chronologic
 
 - 0a923. Unicorns rebuilt after the drawing of the manual: upright, head on a man's neck, new head, mane, hind legs of a horse with a hock that bends backwards (user OK on pictures; scripted fight in 48, not played).
 
-- 0a920. The sword stops with the clank of the original at walls, trees, fences, steps, furniture, and, more than there (user's wish), at every drawn wall of dungeons (scripted runs + pictures, not played).
+- 0a920. The sword stops with the clank of the original at walls, trees, fences, steps, furniture, and, more than there (user's wish), at every drawn wall of dungeons; also at what stands beside him on the viewer's side of the original, so in a narrow row of firs no stroke gets through (scripted runs + pictures, not played).
 
 - 0a921. Waterfall shrine 174 .. 182, lake shrine, cave of Massan and green rooms of the hideout: paving stones of different sizes, kerbs, clean side walls; crystals instead of mirrors in 354 806, wall candles on ledges (pictures + robot, not played).
 
