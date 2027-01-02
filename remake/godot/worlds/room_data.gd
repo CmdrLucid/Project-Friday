@@ -15,6 +15,7 @@ func setup(r: Dictionary, scene, names: Array) -> void:
 	next_id = int(r.get("next_chest", 1))
 	var b: Array = scene.spec.inner
 	inner = Rect2i(floori(b[0] / 16.0), floori(b[1] / 16.0), ceili((b[2] - b[0]) / 16.0), ceili((b[3] - b[1]) / 16.0))
+	for d in scene.room_doors(): for c in d[1]: inner = inner.merge(Rect2i(c, Vector2i.ONE))      # the front doors of a dungeon lie before its floor: the cursor has to get there (2027-01-02)
 	saved = true
 
 func has(c: Vector2i) -> bool: return inner.has_point(c)

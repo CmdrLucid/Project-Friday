@@ -49,8 +49,7 @@ func _build_training() -> Array:
 	var at := _first_at()
 	_go_along(World.cell_of(at.x, at.y), true)
 	var items := super()
-	_go_along(World.cell_of(at.x, at.y), true)      # now the things are there too
-	crowd(at, true)
+	_go_along(World.cell_of(at.x, at.y), true)      # now the things are there too; who stands there comes in _add_people
 	return items
 func _first_at() -> Vector2: return Vector2(back_in.at[0], back_in.at[1]) if not back_in.is_empty() else own.start
 func _arrive_here() -> void:
@@ -172,7 +171,8 @@ func settle_crowd() -> void: cast_.settle()
 func _walk(c: Vector2i) -> Array: return scape.walk_at(c)
 func _add_people(base: String) -> void:      # areas/out_ost.gd empties the list of ladders here
 	super(base)
-	cast_.ladders_again()
+	talk_table = {}                        # the one from before is that of Massan and cannot be written (2027-01-02: a figure with a text near the start did not appear when its world was opened)
+	crowd(_first_at(), true)
 func _made(l: Dictionary) -> Array: return Crowd.Ladders.MADE if l.get("own", false) else super(l)
 func _process(dt: float) -> void:
 	super(dt)

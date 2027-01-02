@@ -283,9 +283,9 @@ func save() -> bool:                   # into the file of the world, not only ke
 	_leave_it()
 	w.write()
 	return g.keep_room()
-func close() -> void:
+func close() -> void:                  # every way out of the editor keeps what was made (2027-01-02: "Back to the world" lost all since the last test)
 	_leave_it()
-	w.write()
+	if not w.saved and not save(): print("world: the room could not be saved")
 	super()
 
 # ---- the picture ----------------------------------------------------------------------------------------------------------------------------------------------------------------

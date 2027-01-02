@@ -82,6 +82,11 @@ func _exit_tree() -> void:
 	for k in KEEP: l[k] = get(k)
 	kept[_kept_as()] = l
 
+func save() -> bool: return w.write()
+func _notification(what: int) -> void:      # the game is closed while the editor is open: what is not saved yet is saved (the states before the last ten saves are kept beside it)
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and w != null and not w.saved:
+		if w.step_ != null: w.end()
+		save()
 func _ready() -> void:
 	layer = 21
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -688,6 +693,8 @@ func _take_pictures() -> void:
 	at_work = true
 	if studio == null:
 		studio = preload("res://build_mode.gd")._studio_for(self)
+		for i in 3: await get_tree().process_frame      # its first picture was taken before its lens stood where it should: the first card was cut off (2027-01-02)
+		if not is_inside_tree(): return
 	while true:
 		var f := ""
 		var q_: Array = []

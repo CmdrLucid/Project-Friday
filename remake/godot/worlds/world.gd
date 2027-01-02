@@ -119,6 +119,7 @@ func write() -> bool:
 	z.close_file()
 	z.close()
 	if read(file + ".new") == null: return false      # never over a good one with a broken one (disk full)
+	if not FileAccess.file_exists(file): DirAccess.remove_absolute(folder().path_join("saves/" + file.get_file().get_basename() + ".json"))      # a new world: what was remembered of one that had this file before does not count (world_save.gd; 2027-01-02)
 	_keep_old()
 	if DirAccess.rename_absolute(file + ".new", file) != OK: return false
 	saved = true

@@ -58,7 +58,7 @@ const KINDS := {"stays": "Stays on", "while": "Only while pressed", "toggle": "T
 static func contents() -> Array:       # what a chest can hold: gold, the things and rings of the menu that have a model, a life stock, nothing
 	var l := ["gold"]
 	for k in Menu.THINGS: if str(Menu.THINGS[k][1]) != "": l.append(k)
-	for k in Menu.RINGS: if Menu.RING_FILES.has(k): l.append(k)
+	for k in Menu.RINGS: if Menu.RING_FILES.has(k) and not k in l: l.append(k)
 	return l + ["life_stock", ""]
 static func content_name(k: String) -> String:
 	if Menu.THINGS.has(k): return Menu.THINGS[k][0]

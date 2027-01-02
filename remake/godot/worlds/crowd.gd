@@ -201,7 +201,7 @@ func holds(q: Dictionary) -> bool:     # what a chest or a door waits for: has i
 	return n < 0 or switch_on(n) == (str(q.get("show_when", "on")) != "off")
 func there(q: Dictionary) -> bool: return g.editor != null or holds(q)
 static func inside_of(item: String) -> String:      # the model of what lies in a chest
-	if Menu_.THINGS.has(item): return str(Menu_.THINGS[item][1])
+	if Menu_.THINGS.has(item) and str(Menu_.THINGS[item][1]) != "": return str(Menu_.THINGS[item][1])      # the Saturn Stone is among the things without a model and among the rings with one (2027-01-02: its chest was empty)
 	if Menu_.RING_FILES.has(item): return Menu_.RING_FILES[item]
 	return Hands.ITEMS[item].file if Hands.ITEMS.has(item) else ""
 static func name_texts(texts: Dictionary, item: String) -> void:

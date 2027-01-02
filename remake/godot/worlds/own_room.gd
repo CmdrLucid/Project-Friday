@@ -9,7 +9,7 @@ const World := WorldPlay.World
 const Crowd := preload("res://worlds/crowd.gd")
 const Pieces := preload("res://worlds/pieces.gd")
 const Dungeon := preload("res://worlds/own_dungeon.gd")
-const DROP := ["chests", "take", "ways", "arrive", "shop", "later", "lift", "game", "fall", "hole", "rope", "signs", "open", "behind", "solid", "ladder", "town", "view", "still"]      # what belongs to the story of the room of the game
+const DROP := ["chests", "take", "ways", "arrive", "shop", "later", "lift", "game", "fall", "hole", "rope", "signs", "open", "behind", "solid", "town", "view", "still"]      # what belongs to the story of the room of the game
 var own := {}
 var room := {}
 var from_game: Array = []              # the furniture of the room of the game, as in its file
@@ -47,9 +47,30 @@ func _fit_spec() -> void:              # not castle.gd's: what it changes belong
 	spec.title = str(room.get("name", game_title))
 func _setup_story(_base: String, _room: int) -> void: pass      # no scenes of the room of the game
 func _setup_npcs(_base: String, _cells_path: String) -> void:      # after the walk map is read: our furniture, figures, chests
+	_fill_gaps()
 	base_cells = cells.duplicate(true)
 	number = 100000 + int(room.get("id", 0))      # from here on no room of the game: no small game, no scene, no arrows to stairs that lead nowhere (2027-01-02: the games of Mercator started in their rooms)
 	rebuild()
+func _fill_gaps() -> void:             # cells the walk map of the room of the game leaves out in the middle of its floor (under the fire of house A): shut like the furniture on them, free when that goes (2027-01-02); what touches the rim is the void behind its walls
+	var b: Array = spec.inner
+	var r := Rect2i(floori(b[0] / 16.0), floori(b[1] / 16.0), ceili((b[2] - b[0]) / 16.0), ceili((b[3] - b[1]) / 16.0))
+	var done := {}
+	for y in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			if cells.has(Vector2i(x, y)) or done.has(Vector2i(x, y)): continue
+			var l := [Vector2i(x, y)]
+			done[l[0]] = true
+			var rim := false
+			var i := 0
+			while i < l.size():
+				var c: Vector2i = l[i]
+				i += 1
+				for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					if not r.has_point(c + d): rim = true
+					elif not cells.has(c + d) and not done.has(c + d):
+						done[c + d] = true
+						l.append(c + d)
+			if not rim: for c in l: cells[c] = [16.0, true]
 func _music_piece() -> String:         # as in the room whose walls it has
 	var n := number
 	number = from
@@ -119,6 +140,7 @@ func rebuild() -> void:
 	var missing := []
 	for e in room.pieces: piece_nodes.append(_own_piece(base, e, missing) if not is_same(e, hidden_piece) else null)
 	_recell()
+	_set_fire()
 	cast_.clear()
 	cast_.set_up(room.beings.filter(func(q): return q.is in ["plate", "ladder"]), [])
 	for q in room.beings:
@@ -128,6 +150,22 @@ func rebuild() -> void:
 	made = made.filter(func(m): return m[1] != null)
 	_see_chests()
 	_fit_doors()
+var from_fire = null
+var fire_at := Vector2.ZERO
+func _set_fire() -> void:                    # the glow goes with the fire place, and out with it
+	if not spec.has("fire"): return
+	if from_fire == null:
+		from_fire = spec.fire.duplicate()
+		fire_at = Vector2(from_fire[0], from_fire[2])
+	var pits: Array = room.pieces.filter(func(e): return str(e.file).ends_with("Fire_Pit.glb"))
+	for l in [fire, embers]: if l != null: l.visible = not pits.is_empty()
+	if not pits.is_empty(): spec.fire = [pits[0].x, from_fire[1], pits[0].y]
+	if pits.is_empty(): return
+	var by := Vector3(spec.fire[0] - fire_at.x, 0, spec.fire[2] - fire_at.y)      # the unseen stones that throw its shadows
+	if by != Vector3.ZERO: for n in world.get_children(): if n is MeshInstance3D and n.layers == STONES: n.position += by
+	fire_at = Vector2(spec.fire[0], spec.fire[2])
+	if fire != null: fire.position = _at(spec.fire[0], spec.fire[2], spec.fire[1])
+	if embers != null: embers.position = _at(spec.fire[0], spec.fire[2], 4.0)
 func _own_piece(base: String, e: Dictionary, missing: Array) -> Node3D:      # as room.gd _build_room
 	var n := Pieces.set_up(self, e)
 	if n == null:
@@ -222,6 +260,10 @@ func _recell() -> void:
 			if _box(str(o.file)).end.y * float(o.get("size", 1.0)) > 6.0: for c in _foot_cells(o): under[c] = true      # a carpet keeps nothing shut
 			continue
 		for c in _foot_cells(o): if base_cells.has(c): bare[c] = minf(float(o.get("z", 0.0)), bare.get(c, INF))
+	for i in from_game.size():             # and what the walk map has shut at its edge because of it
+		for c in _edge_cells().get(i, []):
+			if keep.has(i): under[c] = true
+			else: bare[c] = minf(float(from_game[i].get("z", 0.0)), bare.get(c, INF))
 	for c in bare: if not under.has(c):
 		cells[c] = [bare[c], false]
 		floors[c] = bare[c]
@@ -235,6 +277,31 @@ func _recell() -> void:
 		var tall: float = b.end.y * float(e.get("size", 1.0))
 		var top: float = float(e.get("z", 0.0)) + (1000.0 if tall > 24.0 else tall)
 		for c in _foot_cells(e): if free.has_point(Vector2(c) * 16.0 + Vector2(8, 8)): cells[c] = [maxf(top, cells.get(c, [0.0])[0]), true]
+var edge_cells = null                        # number of a piece of the room of the game -> cells it only reaches with its edge, shut in the walk map because of it: as high as it, nothing else there
+func _edge_cells() -> Dictionary:            # (2027-01-02: where a counter had been, one could not walk past its ends)
+	if edge_cells != null: return edge_cells
+	edge_cells = {}
+	var full := {}
+	for o in from_game: if not o.has("wall"): for c in _foot_cells(o): full[c] = true
+	for c in base_cells:
+		if not base_cells[c][1] or full.has(c): continue
+		var best := -1
+		var near := 8.6                        # its box reaches into this cell
+		for i in from_game.size():
+			var o: Dictionary = from_game[i]
+			var b := _box(str(o.file))
+			var s := float(o.get("size", 1.0))
+			var top := float(o.get("z", 0.0)) + b.end.y * s
+			if o.has("wall") or b.end.y * s < 6.0 or absf(top - float(base_cells[c][0])) > 20.0: continue
+			var p: Vector2 = preload("res://worlds/world_land.gd").turned(Vector2(c) * 16.0 + Vector2(8, 8) - Vector2(o.x, o.y), -float(o.get("yaw", 0.0))) / s
+			var far := Vector2(maxf(maxf(b.position.x - p.x, p.x - b.end.x), 0.0), maxf(maxf(b.position.z - p.y, p.y - b.end.z), 0.0)).length() * s
+			if far >= near: continue
+			near = far
+			best = i
+		if best < 0: continue
+		if not edge_cells.has(best): edge_cells[best] = []
+		edge_cells[best].append(c)
+	return edge_cells
 func _same(a: Dictionary, b: Dictionary) -> bool: return a.file == b.file and absf(float(a.x) - float(b.x)) < 0.5 and absf(float(a.y) - float(b.y)) < 0.5 and absf(float(a.get("yaw", 0.0)) - float(b.get("yaw", 0.0))) < 0.5 and absf(float(a.get("z", 0.0)) - float(b.get("z", 0.0))) < 0.5
 func _foot_cells(e: Dictionary) -> Array: return Pieces.foot_cells(self, e)
 func _box(f: String) -> AABB: return Pieces.box(self, f)
@@ -255,6 +322,7 @@ func _read_doors() -> void:
 	for w in spec.get("ways", []):
 		if not w.has("rect"): continue
 		var back: Dictionary = spec.get("arrive", {}).get(("dun%d" % int(w.dun)) if w.has("dun") else "room%d%s" % [int(w.get("room", 0)), w.get("twin", "")], {})
+		if back.is_empty() and doors_.is_empty() and spec.has("in"): back = spec["in"]      # upstairs in the inn: only one way in (2027-01-02: he walked against the step and was out again)
 		if back.is_empty(): back = {"at": [w.rect[0] + w.rect[2] / 2.0, w.rect[1] + w.rect[3] / 2.0], "dir": [-w.dir[0], -w.dir[1]], "passes": 24}
 		doors_.append({"rect": w.rect, "dir": w.dir, "z": w.get("z", [-4.0, 8.0]), "in": back})
 func first_door() -> int: return 0
@@ -325,7 +393,7 @@ func _update_chests() -> void:           # as room.gd, with golds (room.gd knows
 		taking.done()
 		_remember(taking, "empty")
 		if taking.item == "gold":
-			journey.gold = int(journey.get("gold", 0)) + int(taking.get_meta("gold", 0))
+			journey.gold = int(journey.get("gold", 200)) + int(taking.get_meta("gold", 0))
 			if "gold" in self: set("gold", int(journey.gold))
 			_play("gold")
 		elif taking.item == "life_stock":
@@ -366,6 +434,7 @@ func open_editor() -> void:
 	add_child(editor)
 func _open_build() -> void: open_editor()     # a click of the left stick, as in the world
 func editor_tick(dt: float) -> void: _show_walls(dt)      # the scene stands still while the editor is open: the walls give way to the lens
-func back_to_world() -> void:                # the editor: save and back to the world, where the editor of the world opens again
+func back_to_world() -> void:                # the editor: save and back to the world, where the editor of the world opens again (also when he came in by a door in a test: 2027-01-02)
+	if journey.has("world_door"): journey.world_door.edit = true
 	if editor != null and is_instance_valid(editor): editor.close()
 	_leave("res://worlds/world_play.tscn", Vector2.ZERO)

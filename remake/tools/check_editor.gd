@@ -1,7 +1,7 @@
 extends SceneTree
 # check_editor.gd: the editors of own worlds and own rooms (godot/worlds/) used as a player does, through their buttons (press), without a picture; every line "ok" or "FAIL".  Run it after every change in godot/worlds/.
 # LANDSTALKER_REMAKE_DATA=DIR LANDSTALKER_GODOT_SAVES=DIR godot --headless --audio-driver Dummy --path remake/godot -s ../tools/check_editor.gd      (both folders empty, never the user's own; cut off as every test)
-# CHECK=world,room,play,hands,list,templates,monkey (default: all; list = file select, Worlds: played without the editor, kept, gone on, begun anew, a slot of the game untouched; hands = ladders and crates outdoors, in a dungeon, in a house; play = robot.gd walks through doors, over floor switches and fights), MONKEY=n presses at random (default 3000), SEED=n
+# CHECK=world,room,play,hands,list,templates,monkey (default: all; list = file select, Worlds: played without the editor, kept, gone on, begun anew, a slot of the game untouched; hands = ladders and crates outdoors, in a dungeon, in a house; more = what chests hold, talks, real presses of a controller, in and out between editor, test and play; doors = in and out by every door of every room, 20 minutes, only when named, FROM / TO = rooms of the list; play = robot.gd walks through doors, over floor switches and fights), MONKEY=n presses at random (default 3000), SEED=n
 const World := preload("res://worlds/world.gd")
 var bad := 0
 var e                                  # the editor that is open
@@ -55,8 +55,8 @@ func go() -> void:
 	change_scene_to_file("res://worlds/world_play.tscn")
 	if not await open(): return fail_all("the editor does not open")
 	var todo := OS.get_environment("CHECK").split(",", false)
-	for k in ["world", "room", "play", "hands", "list", "templates", "monkey"]:
-		if not todo.is_empty() and not k in todo: continue
+	for k in ["world", "room", "play", "hands", "list", "more", "templates", "monkey", "doors"]:
+		if not todo.is_empty() and not k in todo or todo.is_empty() and k == "doors": continue
 		print("--- " + k)
 		await call("check_" + k)
 	print("--- %d faults" % bad)
@@ -492,7 +492,7 @@ func check_room() -> void:
 	ok(e.windows.what == "being" and g.cast_.plates.size() == 1, "a floor switch in a room, its window")
 	shut()
 	ok(await to_world(), "back to the world")
-	ok(e.w.room_of(id) != null and e.w.room_of(id).beings.size() == 1, "the room is kept there")
+	ok(e.w.room_of(id) != null and e.w.room_of(id).beings.size() == 2, "the room is kept there, also what came after the last test")      # the chest and the floor switch
 	# a dungeon: enemies, a door to the other room that waits until they are beaten
 	ok(await new_room(0, "dungeon"), "a new room from a dungeon with four doors")
 	ok(g.room_doors().size() == 4 and g.grates.size() == 3, "four doors, three lead nowhere yet")
@@ -851,6 +851,7 @@ func check_templates() -> void:        # every room of the game as walls: loads,
 	var far := []
 	var no_card := []
 	var bare := []
+	var no_door := []
 	var no_model := []
 	for q in l:
 		if not await new_room(q[0], q[2]):
@@ -869,6 +870,12 @@ func check_templates() -> void:        # every room of the game as walls: loads,
 		var some: bool = false
 		for c in g.cells: some = some or e.w.has(c) and not g.cells[c][1]
 		if not some: ok(false, "room %d has floor to stand on" % q[0])
+		for d in g.room_doors():
+			var there_ := false
+			for c in d[1]:
+				e.go(Vector2(c) * 16.0 + Vector2(8, 8))
+				there_ = there_ or int(e._door_here().get("k", -1)) == d[0]
+			if not there_: no_door.append("%d door %d %s" % [q[0], d[0], g.room_doors()])
 		var on_top: Array = g.room.pieces.filter(func(p): return not p.has("wall") and float(p.get("z", 0.0)) - g._floor(p.x, p.y) > -900.0 and g.room.pieces.any(func(o): return o != p and not o.has("wall") and float(o.get("z", 0.0)) < float(p.get("z", 0.0)) - 5.0 and g._box(o.file).end.y > 6.0 and Vector2i(int(p.x) / 16, int(p.y) / 16) in g._foot_cells(o)))
 		for p in on_top: g.room.pieces.erase(p)      # what stands on a table goes, the table stays in the way
 		g.rebuild()
@@ -877,10 +884,357 @@ func check_templates() -> void:        # every room of the game as walls: loads,
 			if g.base_cells.has(c) and g.base_cells[c][1] and not g.cells[c][1]: bare.append("%d %s" % [q[0], p.file])
 		if not await to_world(): return ok(false, "back from %d" % q[0])
 	ok(far.is_empty(), "every piece can be reached with the cursor: %s" % [far.slice(0, 12)])
+	ok(no_door.is_empty(), "every door can be reached with the cursor: %s" % [no_door.slice(0, 20)])
 	ok(bare.is_empty(), "what stood on furniture is taken away, the furniture stays in the way: %s" % [bare.slice(0, 12)])
 	ok(no_card.is_empty(), "every piece has a card: %s" % [no_card.slice(0, 12)])
 	ok(no_model.is_empty(), "every piece has a model: %s" % [no_model.slice(0, 12)])
 	print("--- %d rooms as walls" % l.size())
+
+# ---- what else can go wrong ----------------------------------------------------------------------------------------------------------------------------------------------------------
+func button(b: int, held := 4) -> void:      # a real press of the controller
+	var ev := InputEventJoypadButton.new()
+	ev.button_index = b as JoyButton
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await create_timer(held / 60.0, true).timeout
+	var u := ev.duplicate()
+	u.pressed = false
+	Input.parse_input_event(u)
+	await wait(3)
+func stick(x: float, y: float) -> void:
+	for i in 2:
+		var ev := InputEventJoypadMotion.new()
+		ev.axis = i as JoyAxis
+		ev.axis_value = [x, y][i]
+		Input.parse_input_event(ev)
+func own_scene(w, id: int, edit := false) -> bool:      # straight into a room of this world
+	Play.own = w
+	var j := {"world_door": {"file": w.file, "at": [w.start.x, w.start.y], "dir": [0, 1], "lit": {}}}
+	w.lead_into(j, id, edit)
+	root.set_meta("journey", j)
+	g = null
+	paused = false
+	change_scene_to_file(World.scene_of(w.room_of(id)))
+	return await into("own_")
+func to_editor() -> bool:
+	if root.has_meta("robot"): root.remove_meta("robot")
+	Play.edit = true
+	paused = false
+	change_scene_to_file("res://slots.tscn")
+	await is_at("slots")
+	while current_scene.word != 4: current_scene._key("right")
+	current_scene._key("ok")
+	return await open()
+func check_more() -> void:
+	# real buttons: A held paints on, B short / held, Y wheel, d-pad, Select, L3, triggers
+	ok(await to_editor(), "the editor")
+	card_of("Grounds", "Path")
+	e.tool = e.PEN
+	e.wide = 1.0
+	put_at(Vector2i(100, 100) if e.w.size.x > 120 else Vector2i(40, 40))
+	var c: Vector2i = e.cell
+	var n: int = e.w.log_.size()
+	var ev := InputEventJoypadButton.new()
+	ev.button_index = JOY_BUTTON_A
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await wait(4)
+	stick(0.0, 1.0)
+	await create_timer(0.8, true).timeout
+	stick(0.0, 0.0)
+	ev = ev.duplicate()
+	ev.pressed = false
+	Input.parse_input_event(ev)
+	await wait(4)
+	ok(e.w.log_.size() == n + 1 and e.w.ground(c) == 1 and e.cell != c and e.w.ground(e.cell) == 1 and e.mode == "", "A held and the stick: one stroke of path, one step (%d, %s to %s)" % [e.w.log_.size() - n, c, e.cell])
+	await button(JOY_BUTTON_B)
+	ok(e.w.log_.size() == n and e.w.ground(c) == 0, "B: taken back")
+	await button(JOY_BUTTON_B, 40)
+	ok(e.w.log_.size() == n + 1, "B held: done again (%d)" % (e.w.log_.size() - n))
+	await button(JOY_BUTTON_Y)
+	ok(e.tool == e.RECT, "Y: the next tool")
+	stick(0.0, -1.0)
+	ev = InputEventJoypadButton.new()
+	ev.button_index = JOY_BUTTON_Y
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await create_timer(0.6, true).timeout
+	ev = ev.duplicate()
+	ev.pressed = false
+	Input.parse_input_event(ev)
+	stick(0.0, 0.0)
+	await wait(4)
+	ok(e.tool == e.PEN and e.wheel == -1, "Y held and the stick up: the wheel, Pen")
+	await button(JOY_BUTTON_BACK)
+	ok(e.in_cards, "Select: the cards")
+	var was: int = e.pick.get(e.group, 0)
+	await button(JOY_BUTTON_DPAD_RIGHT)
+	ok(e.pick[e.group] == was + 1, "d-pad: the next card")
+	await button(JOY_BUTTON_A)
+	ok(not e.in_cards, "A: taken")
+	c = e.cell
+	await button(JOY_BUTTON_DPAD_RIGHT)
+	ok(absi(e.cell.x - c.x) + absi(e.cell.y - c.y) == 1, "d-pad: one cell")
+	await button(JOY_BUTTON_LEFT_STICK)
+	ok(e.windows.what == "menu", "L3: the menu")
+	await button(JOY_BUTTON_DPAD_DOWN)
+	ok(e.windows.row == 1, "down: the next line")
+	await button(JOY_BUTTON_B)
+	ok(e.windows.what == "" and e.w.log_.size() == n + 1, "B: shut, nothing taken back behind it")
+	await button(JOY_BUTTON_START)
+	await wait(20)
+	if g.editor != null: print("FAIL  says '%s', window '%s', cell %s %s" % [e.say, e.windows.what, e.cell, e.land.walk_at(e.cell)])
+	ok(g.editor == null, "Start: test")
+	await button(JOY_BUTTON_LEFT_STICK)
+	ok(await open(), "a click of the left stick: back")
+	# a deleted world leaves no save for the next one of the same file
+	var d = World.fresh("Gone", Vector2i(64, 64), false)
+	d.write()
+	DirAccess.make_dir_recursive_absolute(World.folder().path_join("saves"))
+	var Save = preload("res://worlds/world_save.gd")
+	var f := FileAccess.open(Save.path(d.file), FileAccess.WRITE)
+	f.store_string('{"gold":999}')
+	f.close()
+	e.press("l3")
+	row_of("Worlds")
+	e.press("a")
+	if not row_of("Gone"): print("FAIL  window '%s' %s" % [e.windows.what, e.windows.rows().map(func(v): return v[0])])
+	ok(row_of("Gone"), "the world is in the list")
+	e.press("x")
+	row_of("Delete")
+	e.press("a")
+	shut()
+	ok(not FileAccess.file_exists(d.file), "deleted")
+	d = World.fresh("Gone", Vector2i(64, 64), false)
+	d.write()
+	ok(Save.read(d.file).is_empty(), "a new world of the same name begins new")
+	# a copy is a world of its own
+	e.press("l3")
+	row_of("Worlds")
+	e.press("a")
+	row_of("Gone")
+	e.press("y")
+	shut()
+	var names: Array = World.list().map(func(v): return World.read(v).name)
+	ok("Gone 2" in names, "Y: a copy (%s)" % [names])
+	# what chests hold, in all three kinds of places
+	var W_ = preload("res://worlds/world_windows.gd")
+	var all: Array = W_.contents()
+	var w = World.fresh("More", Vector2i(256, 256), false)
+	w.rooms = [{"id": 1, "name": "H", "from": 593, "pieces": [], "beings": [], "next_chest": 1}, {"id": 2, "name": "D", "from": 0, "kind": "dungeon", "pieces": [], "beings": [], "next_chest": 1}]
+	w.next_room = 3
+	w.start = Vector2(128 * 16 + 8, 128 * 16 + 8)
+	w.begin()
+	w.be({"is": "person", "file": "townsfolk/Boy.glb", "x": 128 * 16 + 8.0, "y": 125 * 16 + 8.0, "turn": 0.0, "mode": "stand", "says": ["Grüße, Nigel! Schön, dass du da bist.", "Second page"], "name": ""})
+	w.end()
+	for r in w.rooms:
+		var at: Vector2i = Vector2i(5, 5) if r.id == 1 else Vector2i(14, 14)
+		r.beings.append({"is": "person", "file": "townsfolk/Boy.glb", "x": at.x * 16.0 + 8.0, "y": at.y * 16.0 + 8.0, "turn": 0.0, "mode": "stand", "says": ["Grüße, Nigel! Schön, dass du da bist.", "Second page"], "name": ""})
+	w.write()
+	Play.edit = false
+	robot = load("res://robot.gd").new()
+	root.set_meta("robot", robot)
+	for where in ["world", "house", "dungeon"]:
+		if where == "world":
+			Play.own = w
+			g = null
+			paused = false
+			if root.has_meta("journey"): root.remove_meta("journey")
+			change_scene_to_file("res://worlds/world_play.tscn")
+			if not await into("world_play"): return ok(false, "the world")
+		elif not await own_scene(w, 1 if where == "house" else 2): return ok(false, "the " + where)
+		var npc: Dictionary = g.npcs.filter(func(v): return v.get("talk", -1) >= 1000)[0]
+		g.set_down(Vector2(npc.pos.x, npc.pos.y + 32.0))
+		await wait(6)
+		npc = g.npcs.filter(func(v): return v.get("talk", -1) >= 1000)[0]
+		var said := []
+		robot.jobs = ["push:N,12", "act", "wait:20"]
+		robot.n = 0
+		for i in 900:
+			await physics_frame
+			var now: String = str(g.talk_text) if g.talk_mode != "" else ""
+			if now != "" and (said.is_empty() or said[-1] != now): said.append(now)
+			if robot.jobs.is_empty(): break
+		if said.is_empty(): print("FAIL  he %s %s, figures %s, ahead %s" % [g.pos, rad_to_deg(g.facing), g.npcs.map(func(v): return [v.pos, v.get("talk")]), g._person_ahead()])
+		ok(said.size() == 2 and said[0].contains("Grüße") and said[1].contains("Second"), "%s: he speaks with the figure, two pages (%s)" % [where, said])
+		var bad_ := []
+		for k in all:
+			var q := {"is": "chest", "file": "massan_household/Chest.glb", "x": npc.pos.x, "y": npc.pos.y, "turn": 0.0, "name": "", "id": 7, "item": k, "gold": 120 if k == "gold" else 0, "switch": -1}
+			g.journey.chests = {}
+			if where == "world":
+				for o in w.beings_near(Vector2(npc.pos.x, npc.pos.y), 20.0): w.beings[World.block_of(World.cell_of(o.x, o.y))].erase(o)
+				w._be(q)
+			else: g.room.beings = [q]
+			g.set_down(Vector2(npc.pos.x, npc.pos.y + 30.0))
+			await wait(3)
+			var gold_: int = g.gold if "gold" in g else int(g.journey.get("gold", 200))
+			var bag_: int = int(g.journey.get("bag", {}).get(k, 0))
+			var life_: int = int(g.journey.get("life", 0))
+			await do("push:N,10;act;wait:60", 12.0)
+			if k == "gold" and g.journey.get("chests", {}).is_empty(): print("FAIL  %s: he %s %s, chests %s, ahead %s, mode '%s'" % [where, g.pos, rad_to_deg(g.facing), g.chests.map(func(v): return [v.get_meta("at"), v.state, v.visible] if where == "house" else v.at.pos), g._chest_ahead(), g.talk_mode], " cells ", range(5, 9).map(func(y): return g.cells.get(Vector2i(5, y))), " ground ", g._ground_at(g.pos.x, g.pos.y - 3.0, g.pos.z, false), " npc ", g._npc_at(g.pos.x, g.pos.y - 3.0, g.pos.z, {}), " held ", g.held, " load '", g.load_act if "load_act" in g else "", "' wares ", g.wares.size() if "wares" in g else 0, " robot ", robot.jobs, " ", g.leaving, g.walk_left)
+			for i in 500:
+				await physics_frame
+				if g.talk_mode == "" and (g.chests.is_empty() or (g.chests[0].box if where != "house" else g.chests[0]).state in ["empty", "closed"]): break
+			var right: bool = (g.gold if "gold" in g else int(g.journey.get("gold", 200))) == gold_ + 120 if k == "gold" else int(g.journey.get("life", 0)) == life_ + 1 if k == "life_stock" else true if k == "" else int(g.journey.get("bag", {}).get(k, 0)) == bag_ + 1
+			if not right or str(g.journey.get("chests", {}).values()) != '["empty"]': bad_.append("%s %s" % [k, g.journey.get("chests", {}).values()])
+		ok(bad_.is_empty(), "%s: %d kinds of things out of a chest %s" % [where, all.size(), bad_])
+	# left inside a dungeon while it is played: on before the way in; falls there: the file select
+	root.set_meta("own_played", true)
+	root.set_meta("own_save", Save.path(w.file))
+	g._quits()
+	ok(Save.read(w.file).has("world_door"), "left in a dungeon: remembered")
+	g.journey.get_or_add("bag", {})["ekeeke"] = 0
+	g.health = 0
+	ok(await is_at("slots", 3000), "falls in a dungeon while it is played: the file select")
+	# tested from the editor of the world through a door, then the editor of the room, then back: the editor of the world
+	w = World.fresh("Ways", Vector2i(256, 256), false)
+	w.begin()
+	w.put("massan_homes/Massan_A.glb", 128 * 16 + 8, 120 * 16 + 8, 0.0, 0.0, 1.0)
+	w.end()
+	var dd: Dictionary = preload("res://worlds/world_land.gd").door_of("massan_homes/Massan_A.glb", Vector2(128 * 16 + 8, 120 * 16 + 8), 0.0, 1.0)
+	w._be({"is": "door", "file": "massan_homes/Massan_A.glb", "x": dd.cell.x * 16.0 + 8.0, "y": dd.cell.y * 16.0 + 8.0, "room": 593, "own": 1, "switch": -1})
+	w.rooms = [{"id": 1, "name": "H", "from": 593, "pieces": [], "beings": [], "next_chest": 1}]
+	w.next_room = 2
+	w.start = Vector2(dd.cell) * 16.0 + Vector2(8, 8) + dd.out * 64.0
+	w.write()
+	Play.own = w
+	Play.edit = true
+	if root.has_meta("journey"): root.remove_meta("journey")
+	change_scene_to_file("res://worlds/world_play.tscn")
+	await open()
+	e.press("start")
+	await wait(10)
+	robot.god = false
+	g.robot = robot
+	g.robot_asked = true
+	await do("door:%.1f,%.1f" % [dd.cell.x + 0.5, dd.cell.y + 0.5])
+	if not await into("own_room"): return ok(false, "through the door while testing")
+	g.open_editor()
+	ok(await open() and "room" in g, "in the room a click of the stick opens its editor")
+	card_of("Chests", "Wooden")
+	put_at(Vector2i(5, 5))
+	set_()
+	shut()
+	if g.room.beings.is_empty(): print("FAIL  nothing set: '%s' %s %s" % [e.say, e.cell, e.land.walk_at(e.cell)])
+	root.remove_meta("robot")
+	ok(await to_world(), "back to the world opens the editor of the world")
+	ok(e.w.room_of(1).beings.size() == 1, "what was set in the room is kept")
+	# every kind of change, without a test between, is there again: in the world and in its file
+	ok(await new_room(0, "dungeon"), "a dungeon")
+	var id: int = g.room.id
+	card_of("Enemies", "Orc, yellow")
+	put_at(Vector2i(12, 12))
+	set_()
+	card_of("Ladders", "Ladder, iron")
+	card_of("Crates & jars", "Vase")
+	put_at(Vector2i(14, 12))
+	set_()
+	card_of("Furniture", "Crate Iron")
+	e.go(Vector2(260, 260))
+	set_()
+	put_at(g.room_doors()[2][1][0])
+	e.press("a")
+	row_of("Leads to")
+	e.windows.move(Vector2(1, 0))
+	row_of("Opens while")
+	for i in 20:
+		if int(e.windows.being.get("switch", -1)) >= 0: break
+		e.windows.move(Vector2(1, 0))
+	shut()
+	e.press("l3")
+	row_of("Name")
+	e.press("a")
+	for i in 30: e.windows.letter(key("", KEY_BACKSPACE))
+	for ch in "Cellar": e.windows.letter(key(ch))
+	e.press("b")
+	shut()
+	var made_: String = JSON.stringify(g.room, "", true)
+	ok(await to_world(), "back")
+	var there_ = e.w.room_of(id)
+	var file_ = World.read(e.w.file).room_of(id)
+	ok(there_.name == "Cellar" and there_.beings.size() == 3 and there_.pieces.size() == 1 and e.w.switches.size() == 1, "name, orc, vase, crate, door and switch are kept (%s, %d, %d, %s)" % [there_.name, there_.beings.size(), there_.pieces.size(), e.w.switches])
+	ok(file_ != null and JSON.stringify(file_, "", true).length() == JSON.stringify(there_, "", true).length() and file_.name == "Cellar", "and they are in the file")
+	card_of("Heights", "Level")
+	e.step = 9
+	put_at(Vector2i(60, 60))
+	set_()
+	ok(not e.w.saved, "not saved")
+	e.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	ok(World.read(e.w.file).level(Vector2i(60, 60)) == 144.0, "the game closed while the editor is open: saved")
+	e.g.edit_room(id, e.at)
+	ok(await open() and g.room.name == "Cellar" and g.foes.size() == 1 and g.grates.has(2), "opened again: all there")
+	ok(await to_world(), "back again")
+
+# ---- in by every door of every room and out again -----------------------------------------------------------------------------------------------------------------------------------
+func check_doors() -> void:
+	var l: Array = load("res://worlds/world_windows.gd")._templates()
+	var a := int(OS.get_environment("FROM"))
+	var b := int(OS.get_environment("TO")) if OS.get_environment("TO") != "" else l.size()
+	robot = load("res://robot.gd").new()
+	robot.god = true
+	if root.has_meta("robot"): root.remove_meta("robot")      # he walks in by himself, robot.gd would hold him in the door
+	Play.edit = false
+	paused = false
+	var w = World.fresh("Doors%d" % a, Vector2i(64, 64), false)
+	w.rooms = [{"id": 1, "name": "R", "from": 593, "pieces": [], "beings": [], "next_chest": 1}]
+	w.write()
+	var n := 0
+	for i in range(a, mini(b, l.size())):
+		var q: Array = l[i]
+		var doors := 1
+		var k := 0
+		while k < doors:
+			w.rooms[0] = {"id": 1, "name": "R", "from": q[0], "pieces": [], "beings": [], "next_chest": 1}
+			if q[2] != "": w.rooms[0].kind = q[2]
+			else:
+				var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://rooms/room%d.json" % q[0]))      # furnished as in the game
+				for o in d.pieces.size(): if not d.pieces[o].has("when") and not d.pieces[o].has("until"): w.rooms[0].pieces.append(d.pieces[o].merged({"orig": o}))
+			for m in 12: w.rooms[0].beings.append({"is": "door", "k": m, "x": 8.0, "y": 8.0, "to": -1 if m == k else -2, "switch": -1})
+			Play.own = w
+			var j := {"world_door": {"file": w.file, "at": [512, 512], "dir": [0, 1], "lit": {}}}
+			w.lead_into(j, 1, false)
+			root.set_meta("journey", j)
+			g = null
+			change_scene_to_file(World.scene_of(w.rooms[0]))
+			var name := "%s %d door %d" % ["dungeon" if q[2] != "" else "room", q[0], k]
+			if not await into("own_"):
+				ok(false, name + ": he cannot get in")
+				break
+			doors = g.room_doors().size()
+			n += 1
+			g.robot = robot
+			g.robot_asked = true
+			robot.gone = 0
+			await wait(4)
+			var here: Vector3 = g.pos
+			var c = g.cells.get(Vector2i(floori(here.x / 16.0), floori(here.y / 16.0)))
+			if c == null or here.z < c[0] - 3.0: ok(false, name + ": he stands in the ground at (%.1f, %.1f, %.0f), cell %s" % [here.x / 16.0, here.y / 16.0, here.z, c])
+			# a few steps in, then out again
+			var way: Vector2
+			var at: Vector2
+			if q[2] != "":
+				var e_: Dictionary = g.all_doors.filter(func(v): return int(v.k) == k)[0]
+				way = Vector2(e_.dir[0], e_.dir[1])
+				at = Vector2(e_.at[0], e_.at[1])
+			else:
+				var e_: Dictionary = g.doors_[k]
+				way = -Vector2(e_.dir[0], e_.dir[1])
+				at = Vector2(e_.rect[0] + e_.rect[2] / 2.0, e_.rect[1] + e_.rect[3] / 2.0)
+			var deep: Vector2 = (at + way * 44.0) / 16.0
+			await do("go:%.2f,%.2f;wait:3" % [deep.x, deep.y], 4.0)      # jumps up the steps of a stair
+			if current_scene != g or g.leaving != "": ok(false, name + ": a step into the room leads out again")
+			else:
+				var in_: float = (Vector2(g.pos.x, g.pos.y) - at).dot(way)
+				await do("door:%.2f,%.2f" % [at.x / 16.0, at.y / 16.0], 5.0)
+				if g.leaving == "" and current_scene == g: await do("way:%.2f,%.2f" % [at.x / 16.0, at.y / 16.0], 14.0)      # down a ledge: round by the steps
+				if g.leaving == "" and current_scene == g:
+					await do("push:%s,60" % side_of(-Vector2i(way)), 10.0)
+				for f in 200:
+					await physics_frame
+					if current_scene != g: break
+				if current_scene == g or current_scene == null or not current_scene.scene_file_path.contains("world_play"): ok(false, name + ": he does not get out (he %.1f, %.1f, %.0f, door %.1f, %.1f, %.0f units in)" % [g.pos.x / 16.0, g.pos.y / 16.0, g.pos.z, at.x / 16.0, at.y / 16.0, in_])
+			k += 1
+	print("--- %d doors of %d rooms" % [n, mini(b, l.size()) - a])
 
 # ---- presses at random: no fault of the script may come (look into the log), undo leads back to the beginning ----------------------------------------------------------------------
 func check_monkey() -> void:

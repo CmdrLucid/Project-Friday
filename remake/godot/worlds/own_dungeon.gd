@@ -9,15 +9,15 @@ const WorldPlay := preload("res://worlds/world_play.gd")
 const World := WorldPlay.World
 const LEADS := 7000                    # the doors lead to the made-up room LEADS + k: route.gd finds the door, _leave here knows where it goes
 const SORTS := [
-	["Swamp shrine", [0, 1, 2, 4, 5, 6, 7, 8, 10, 12, 13, 17, 19, 21, 22, 24, 25]],
-	["Caves: the thieves' hideout", [186, 188, 189, 190, 191, 192, 193, 194, 195, 198, 203, 205, 206, 210, 212, 213, 214, 217, 219, 220, 221, 224]],
+	["Swamp shrine", [0, 2, 4, 5, 6, 7, 8, 10, 12, 17, 19, 22, 24, 25]],
+	["Caves: the thieves' hideout", [186, 189, 190, 191, 192, 193, 194, 195, 198, 203, 205, 206, 210, 212, 213, 214, 217, 219, 220, 221, 224]],
 	["Caves: under the well", [270, 273, 274, 278, 283, 284, 285, 286, 287, 288]],
 	["Caves: the mines", [228, 229, 234, 236, 238, 240, 241, 242, 245, 246, 247, 250, 252, 254, 255, 256, 258, 266, 267]],
-	["Caves: tunnels and others", [576, 807, 155, 156, 161, 162, 171, 172, 737, 739]],
+	["Caves: tunnels and others", [576, 155, 156, 161, 162, 171, 172, 737, 739]],
 	["Castle dungeon and crypt", [37, 45, 48, 72, 79, 82, 64, 84, 90, 91, 92, 108, 646, 648, 650, 651, 653]],
-	["The tower", [755, 756, 758, 760, 761, 762, 765, 766, 771, 774, 778, 780, 784]],
+	["The tower", [756, 758, 760, 761, 762, 765, 766, 771, 774, 778, 780, 784]],
 	["Lake shrine", [294, 298, 300, 301, 302, 303, 304, 306, 307, 308, 311, 314, 317, 318, 319, 323, 326, 328, 331, 334, 335, 336, 339, 341, 342, 344, 345, 347, 348, 352, 354]],
-	["Labyrinth and palace", [355, 364, 368, 372, 377, 378, 381, 386, 394, 395, 396, 397, 410, 411, 415, 416, 422, 115, 119, 127, 129, 135, 170]]]      # what "New room" offers, by area: every door can be reached from every other, no pits, no lava, nothing that only lives from its puzzle; the same floor only once (chosen by script 2027-01-02, seen in pictures)
+	["Labyrinth and palace", [355, 364, 368, 372, 377, 378, 381, 386, 394, 395, 396, 397, 410, 411, 415, 416, 422, 119, 127, 129, 135, 170]]]      # what "New room" offers, by area: every door can be reached from every other, no pits, no lava, nothing that only lives from its puzzle; the same floor only once (chosen by script 2027-01-02, seen in pictures)
 var own := {}
 var room := {}
 var spec := {}                         # what the room editor asks: inner
@@ -56,10 +56,15 @@ func _read_room() -> void:
 	for q in SORTS: if number in q[1]: game_title = q[0]
 	spec = {"inner": box.duplicate()}
 	all_doors = data.exits.duplicate()
+	var plates_: Array = JSON.parse_string(FileAccess.get_file_as_string(_path(number))).exits
 	for k in all_doors.size():
 		all_doors[k].k = k
 		all_doors[k].to = LEADS + k
 		all_doors[k].key = false
+		var raw: Dictionary = plates_[k] if k < plates_.size() else {}
+		if raw.get("pad", false):              # a warp plate works on its own cell and he stands on it when he comes (the areas have a script for it)
+			var c: Array = raw.cells[0]
+			all_doors[k].merge({"pad": true, "at": [c[0] * 16.0 + 8.0, c[1] * 16.0 + 8.0], "zone": [c[0] * 16.0 + 3.0, c[1] * 16.0 + 3.0, 10.0, 10.0], "passes": 0}, true)
 func _spawn_foes(base: String) -> void:
 	super(base)
 	base_cells = cells.duplicate(true)
@@ -151,7 +156,7 @@ func _the_world() -> World:            # the one this room lies in
 	if WorldPlay.own == null or WorldPlay.own.file != f: WorldPlay.own = World.read(f)
 	return WorldPlay.own
 func first_door() -> int:
-	for e in all_doors: if int(e.stairs) == 0: return int(e.k)
+	for e in all_doors: if int(e.stairs) == 0 and not e.get("pad", false): return int(e.k)
 	return 0
 func room_doors() -> Array:                 # for the editor: [which, its cells]
 	return all_doors.map(func(e): return [int(e.k), e.cells.map(func(c): return Vector2i(int(c[0]), int(c[1])))])
@@ -168,7 +173,7 @@ func _fit_doors(anew := false) -> void:      # which doors can be used just now;
 		var q := _target(e.k)
 		var nowhere := int(q.to) == -2
 		var open: bool = not nowhere and cast_.holds(q)
-		if int(e.stairs) != 0:             # a stair has no grate: nothing happens on it
+		if int(e.stairs) != 0 or e.get("pad", false):      # a stair, a warp plate has no grate: nothing happens on it (2027-01-02: the plates of 171 172 771 had a door in the wall beside them)
 			if open: l.append(e)
 			continue
 		l.append(e)
@@ -184,8 +189,10 @@ func _fit_doors(anew := false) -> void:      # which doors can be used just now;
 		d.lock = "own" if d.on else ""     # dungeon.gd _exits: no way through
 		if anew and (editor != null or nowhere): d.show = 1.0 if d.on else 0.0
 	data.exits = l
-func _grate(e: Dictionary, nowhere: bool) -> Dictionary:      # where those of the shrine hang (measured: one cell behind the edge of the room)
-	var p: Vector2 = {"N": Vector2(e.at[0], box[1] - 16.0), "S": Vector2(e.at[0], box[3] + 16.0), "W": Vector2(box[0] - 16.0, e.at[1]), "E": Vector2(box[2] + 16.0, e.at[1])}[e.side]
+func _grate(e: Dictionary, nowhere: bool) -> Dictionary:      # where those of the shrine hang
+	var c0: Array = e.cells[0]
+	var c1: Array = e.cells[-1]
+	var p: Vector2 = {"N": Vector2(e.at[0], c0[1] * 16.0 - 16.0), "S": Vector2(e.at[0], c1[1] * 16.0), "W": Vector2(c0[0] * 16.0 - 16.0, e.at[1]), "E": Vector2(c1[0] * 16.0, e.at[1])}[e.side]      # by its own cells: a door need not be at the edge of the room (397: the door of another way out stood in this one)
 	_add_thing(assets_base, {"i": (100 if nowhere else 60) + int(e.k), "type": 108 if nowhere else 104 if e.side in ["N", "W"] else 103, "x": p.x, "y": p.y, "z": e.z, "dir": 0 if e.side in ["N", "S"] else 3, "speed": 0, "half": 16, "tall": 56, "foe": false, "lift": false, "fly": true,
 		"hidden": not nowhere, "prog": [["Pause", 0]]})
 	return slot[(100 if nowhere else 60) + int(e.k)]
@@ -267,6 +274,7 @@ func editor_tick(dt: float) -> void:   # the scene stands still while the editor
 	_show_walls(dt)
 	_draw_things()
 func back_to_world() -> void:
+	if journey.has("world_door"): journey.world_door.edit = true      # the editor of the world opens, also when he came in by a door in a test
 	if editor != null and is_instance_valid(editor): editor.close()
 	goes_to = -1
 	_leave("res://worlds/world_play.tscn", Vector2.ZERO)
