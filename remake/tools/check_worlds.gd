@@ -1,12 +1,17 @@
 extends SceneTree
-# check_worlds.gd: own worlds (godot/worlds/world.gd) without a picture: brushes, filling, things, a hundred random steps back and again, file written and read.  Writes only into LANDSTALKER_REMAKE_DATA (set it!).
+# check_worlds.gd: own worlds (godot/worlds/world.gd) without a picture: brushes, filling, things, people and enemies, a hundred random steps back and again, file written and read.  Writes only into LANDSTALKER_REMAKE_DATA (set it!).
 # LANDSTALKER_REMAKE_DATA=DIR godot --headless --path remake/godot -s ../tools/check_worlds.gd
 const World := preload("res://worlds/world.gd")
 var bad := 0
 func ok(b: bool, s: String) -> void:
 	if not b: bad += 1
 	print("ok    " if b else "FAIL  ", s)
-func state(w) -> Array: return [w.high.duplicate(), w.kind.duplicate(), w.flags.duplicate(), things(w)]
+func state(w) -> Array: return [w.high.duplicate(), w.kind.duplicate(), w.flags.duplicate(), things(w), folk(w)]
+func folk(w) -> Array:
+	var l := []
+	for b in w.beings: for q in w.beings[b]: l.append(JSON.stringify(q, "", true))
+	l.sort()
+	return l
 func things(w) -> Array:
 	var l := []
 	for b in w.things: l.append_array(w.things[b])
@@ -28,7 +33,7 @@ func _init() -> void:
 		w.begin()
 		var at := Vector2(dice.randf_range(200, 3800), dice.randf_range(200, 3800))
 		var area: Dictionary = w.brush(at, dice.randi_range(1, 50))
-		match i % 9:
+		match i % 11:
 			0: w.lay(area, dice.randi_range(0, 9))
 			1: w.raise(area, 1)
 			2: w.raise(area, -1)
@@ -38,6 +43,15 @@ func _init() -> void:
 			6: w.paint(area, dice.randi_range(0, 4), 2)
 			7: w.way(area, World.SHUT)
 			8: for k in 20: w.put("massan_square/Pine.glb", at.x + k * 9.0, at.y, 0.0, k, 1.0)
+			9:
+				for k in 3: w.be({"is": "person", "file": "townsfolk/Boy.glb", "x": floorf(at.x / 16.0 + k) * 16.0 + 8.0, "y": floorf(at.y / 16.0) * 16.0 + 8.0, "turn": 90.0, "mode": "stroll", "says": ["Hello %d" % i]})
+				w.be({"is": "foe", "file": "slime/Slime.glb", "type": 61, "x": floorf(at.x / 16.0) * 16.0 + 8.0, "y": floorf(at.y / 16.0 + 2) * 16.0 + 8.0, "turn": 0.0})
+			10:
+				for q in w.beings_near(at, 2000.0).slice(0, 2):
+					if q.is == "person":
+						var c: Dictionary = w.change(q)
+						c.says.append("more %d" % i)
+					else: w.unbe(q)
 		if i % 20 == 19: for q in w.near(at, 400.0): w.take(q)
 		if w.end(): states.append(state(w))
 	ok(w.log_.size() == states.size() - 1, "%d steps" % w.log_.size())
@@ -48,7 +62,9 @@ func _init() -> void:
 	ok(good and not w.redo(), "all done again")
 	ok(w.write() and w.saved, "written: " + w.file)
 	var r = World.read(w.file)
-	ok(r != null and state(r) == state(w) and r.name == "Check" and r.start == w.start, "read again, the same")
+	ok(r != null and state(r) == state(w) and r.name == "Check" and r.start == w.start, "read again, the same (%d people, %d enemies)" % [w.count_beings().x, w.count_beings().y])
+	var one = w.beings_near(Vector2(2000, 2000), 9999.0)[0]
+	ok(w.being_at(World.cell_of(one.x, one.y)) == one and w.being_at(Vector2i(0, 0)) == null, "who stands in a cell")
 	for i in 14:
 		w.saved = false
 		w.write()

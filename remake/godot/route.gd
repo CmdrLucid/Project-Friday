@@ -1535,21 +1535,9 @@ func _add_people(base: String) -> void:
 	for k in data.get("talk", {}):
 		talk_table[int(k)] = data.talk[k]
 	for e in data.get("people", []):
-		var n := _model(base, {"file": e[0]})
-		if n == null:
+		var d := _one_person(base, e)
+		if d.is_empty():
 			continue
-		world.add_child(n)
-		var ap := _find_player(n)
-		if ap:
-			for c in ap.get_animation_list():
-				ap.get_animation(c).loop_mode = Animation.LOOP_LINEAR
-			ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
-			if ap.has_animation("Stand"):
-				ap.play("Stand")
-				ap.seek(dice.randf() * ap.get_animation("Stand").length, true)
-		var p := Vector3(e[1], e[2], e[3])
-		var d := {"node": n, "ap": ap, "pos": p, "prev": p, "home": p, "face": float(e[4]), "mode": e[5], "clip": "Stand", "talk": int(e[9]) if e.size() > 9 else -1, "talking": false, "speed": float(e[7]) * (0.75 if e[5] == "roam" else 1.0),
-			"target": p, "wait": dice.randi_range(30, 180), "rng": dice, "height": float(e[6]), "kind": "person", "stride": 12.8 if float(e[6]) > 14.0 else 9.6, "direction": int(e[8])}
 		if _gate_shut() and not _barred() and d.talk in [8, 9]:      # no invitation yet: the two guards stand in the way, side by side
 			d.pos.x = 445.0 if d.talk == 8 else 419.0
 			d.prev = d.pos
@@ -1562,8 +1550,26 @@ func _add_people(base: String) -> void:
 			d.target = d.pos
 		people.append(d)
 		npcs.append(d)
-		n.rotation.y = d.face
+		d.node.rotation.y = d.face
 	if told_: _setup_story(base, chapter)      # whom the story moves or hides, and what they say now (without this no town had its people: story.json knows the words of all of them)
+
+func _one_person(base: String, e: Array) -> Dictionary:      # [file, x, y, z, face, mode, height, speed, direction, talk]; own worlds (worlds/world_play.gd) set theirs up with it too
+	var n := _model(base, {"file": e[0]})
+	if n == null:
+		return {}
+	world.add_child(n)
+	var ap := _find_player(n)
+	if ap:
+		for c in ap.get_animation_list():
+			ap.get_animation(c).loop_mode = Animation.LOOP_LINEAR
+		ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
+		if ap.has_animation("Stand"):
+			ap.play("Stand")
+			ap.seek(dice.randf() * ap.get_animation("Stand").length, true)
+	var p := Vector3(e[1], e[2], e[3])
+	var d := {"node": n, "ap": ap, "pos": p, "prev": p, "home": p, "face": float(e[4]), "mode": e[5], "clip": "Stand", "talk": int(e[9]) if e.size() > 9 else -1, "talking": false, "speed": float(e[7]) * (0.75 if e[5] == "roam" else 1.0),
+		"target": p, "wait": dice.randi_range(30, 180), "rng": dice, "height": float(e[6]), "kind": "person", "stride": 12.8 if float(e[6]) > 14.0 else 9.6, "direction": int(e[8])}
+	return d
 
 func _chapter(n: int) -> int:             # which version of the room the story is in; Gumi: the ritual, afterwards, Fara is free
 	return n if n != 601 else 601 if not _flag("2.4") else 602 if not _flag("2.5") else 603

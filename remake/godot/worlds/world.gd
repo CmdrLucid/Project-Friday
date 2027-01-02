@@ -22,6 +22,7 @@ var high := PackedFloat32Array()       # a number each cell, row by row
 var kind := PackedByteArray()
 var flags := PackedByteArray()
 var things := {}                       # block -> [[file, x, y, over the ground, turn, size], ..]; a seventh value = 1: over the sea instead (bridges)
+var beings := {}                       # block -> [{"is": "person" | "foe", "file", "x", "y", "turn", "name"; person: "mode" (stand, stroll, roam), "range" (cells), "says": [pages]; foe: "type"}, ..]  (looks and values: things.json Figures / Enemies)
 var start := Vector2.ZERO              # units
 var music := "19"                     # number of the piece (songs.gd PIECES)
 var saved := true                      # nothing changed since
@@ -81,6 +82,10 @@ static func read(path: String):        # null = not a world
 	for q in d.get("things", []):
 		if not q is Array or q.size() < 6: continue
 		w._put(str(q[0]), float(q[1]), float(q[2]), float(q[3]), float(q[4]), float(q[5]), q.size() > 6)
+	for q in d.get("beings", []):
+		if not q is Dictionary or not q.has("file") or not q.has("x") or not q.has("y"): continue
+		if q.has("type"): q.type = int(q.type)      # JSON knows no whole numbers
+		w._be(q)
 	var at: Array = d.get("start", [w.size.x * 8.0, w.size.y * 8.0])
 	w.start = Vector2(at[0], at[1])
 	w.music = str(d.get("music", "19"))
@@ -89,10 +94,12 @@ func write() -> bool:
 	DirAccess.make_dir_recursive_absolute(folder())
 	var all := []
 	for b in things: all.append_array(things[b])
+	var folk := []
+	for b in beings: folk.append_array(beings[b])
 	var z := ZIPPacker.new()
 	if z.open(file + ".new") != OK: return false
 	z.start_file("world.json")
-	z.write_file(JSON.stringify({"format": 1, "name": name, "size": [size.x, size.y], "start": [start.x, start.y], "music": music, "things": all}).to_utf8_buffer())
+	z.write_file(JSON.stringify({"format": 1, "name": name, "size": [size.x, size.y], "start": [start.x, start.y], "music": music, "things": all, "beings": folk}).to_utf8_buffer())
 	z.close_file()
 	z.start_file("ground.bin")
 	z.write_file(high.to_byte_array() + kind + flags)
@@ -152,7 +159,7 @@ func end() -> bool:                    # true = something was changed
 func _box(b: Vector2i) -> Rect2i: return Rect2i(b * BLOCK, Vector2i(BLOCK, BLOCK)).intersection(Rect2i(Vector2i.ZERO, size))
 func _state(b: Vector2i) -> Array:
 	var r := _box(b)
-	return [part(high, r), part_b(kind, r), part_b(flags, r), things.get(b, []).duplicate()]
+	return [part(high, r), part_b(kind, r), part_b(flags, r), things.get(b, []).duplicate(), beings.get(b, []).duplicate(true)]
 func _touch(c: Vector2i) -> void:      # before a cell or a thing in it is changed
 	var b := block_of(c)
 	if not step_.has(b): step_[b] = _state(b)
@@ -174,6 +181,7 @@ func _swap(s: Dictionary) -> Dictionary:      # lays these states, gives back wh
 				kind[i] = q[1][k]
 				flags[i] = q[2][k]
 		things[b] = q[3].duplicate()
+		beings[b] = q[4].duplicate(true)
 		new_ground = r if not new_ground.has_area() else new_ground.merge(r)
 		new_blocks[b] = true
 	saved = false
@@ -319,3 +327,48 @@ func within(where: Dictionary) -> Array:      # the things whose foot stands in 
 	for c in where: blocks[block_of(c)] = true
 	for b in blocks: for q in things.get(b, []): if where.has(cell_of(q[1], q[2])): out.append(q)
 	return out
+
+# ---- people and enemies (one a cell; what they are is in things.json, here only where, which and what they say) -----------------------------------------------------------------
+func _be(q: Dictionary) -> void:
+	var b := block_of(cell_of(float(q.x), float(q.y)))
+	if not beings.has(b): beings[b] = []
+	beings[b].append(q)
+func be(q: Dictionary) -> void:
+	var c := cell_of(float(q.x), float(q.y))
+	if not inside(c): return
+	_touch(c)
+	_be(q)
+	_dirty(c)
+func unbe(q: Dictionary) -> void:
+	var c := cell_of(float(q.x), float(q.y))
+	_touch(c)
+	var l: Array = beings.get(block_of(c), [])
+	var i := l.find(q)
+	if i >= 0: l.remove_at(i)
+	_dirty(c)
+func being_at(c: Vector2i):            # who stands in this cell, or null
+	for q in beings.get(block_of(c), []): if cell_of(float(q.x), float(q.y)) == c: return q
+	return null
+func change(q: Dictionary) -> Dictionary:      # before a being is changed in place (inside begin / end): the same being after the state of its block was kept
+	var c := cell_of(float(q.x), float(q.y))
+	var b := block_of(c)
+	var i: int = beings.get(b, []).find(q)
+	_touch(c)
+	_dirty(c)
+	saved = false
+	return beings[b][i] if i >= 0 else q
+func beings_near(at: Vector2, far: float) -> Array:
+	var out := []
+	var a := block_of(cell_of(at.x - far, at.y - far))
+	var b := block_of(cell_of(at.x + far, at.y + far))
+	for y in range(a.y, b.y + 1):
+		for x in range(a.x, b.x + 1):
+			for q in beings.get(Vector2i(x, y), []): if Vector2(q.x, q.y).distance_to(at) <= far: out.append(q)
+	return out
+func count_beings() -> Vector2i:       # people, enemies
+	var n := Vector2i.ZERO
+	for b in beings:
+		for q in beings[b]:
+			if q.is == "foe": n.y += 1
+			else: n.x += 1
+	return n

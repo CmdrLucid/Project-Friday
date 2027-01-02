@@ -1817,7 +1817,8 @@ func _update_person(d: Dictionary) -> void:      # route.gd uses it for the peop
 				d.wait -= 1
 			elif to.length() < 1.0:
 				var r: RandomNumberGenerator = d.rng
-				d.target = d.home + Vector3(r.randi_range(-2, 2) * 16.0, r.randi_range(-2, 2) * 16.0, 0)
+				var k: int = d.get("range", 2)      # cells round its place (own worlds: 'Walk range' as in the classic room editor)
+				d.target = d.home + Vector3(r.randi_range(-k, k) * 16.0, r.randi_range(-k, k) * 16.0, 0)
 				d.wait = r.randi_range(60, 240)
 			else:
 				var st := to.normalized() * minf(d.speed, to.length())

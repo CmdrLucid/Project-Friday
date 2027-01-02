@@ -14,6 +14,13 @@ var new_land := 0
 var ask := {}                          # sure: {"text", "rows": [[name, what then]], "back": window}
 var chart: ImageTexture                # map: the world from above
 var aim := Vector2.ZERO                # map: where the cross is, cells
+var being := {}                        # being: the figure or enemy of the window (world.gd beings)
+var line := -1                         # being: what is written: -1 the name, 0 .. the text pages
+# The window of a figure / enemy as in the classic room editor (tools/modws/roomed.c, 'the FIGURE window'): one setting a line, label left, < value > right, the help below;
+# Name, Facing, Movement (enemies: Behaviour), Walk range, the text pages 1 .. 8 and '+ New page', Delete figure / Delete enemy, Done.
+const PAGES := 8                       # RE_FPG there
+const FACING := ["NE", "SE", "SW", "NW"]
+const TURN := [180.0, 90.0, 0.0, 270.0]      # world_editor.gd FACINGS
 
 func open(k: String) -> void:
 	what = k
@@ -33,17 +40,41 @@ func rows() -> Array:                  # [name, value or null, help]
 	match what:
 		"menu": return [["Go on building", null, ""], ["Test here", null, "Saves the world, Nigel stands at the cursor. A click of the left stick leads back here"], ["Save", null, "The states before the last ten saves are kept too"], ["Start point here", null, "Where Nigel begins in this world"],
 			["World settings", null, "Name and music"], ["Worlds", null, "Another world, a new one, copy or delete"], ["Leave the editor", null, "To the file select"]]
-		"settings": return [["Name", w.name + ("_" if typing else ""), "A, then write on a keyboard (Steam button + X shows one), Enter ends"], ["Music", _song(), "Heard while this world is played"], ["Size", "%d x %d cells" % [w.size.x, w.size.y], "Chosen when a world is made"], ["Things", str(w.things.values().reduce(func(a, b): return a + b.size(), 0)), "So many things stand here"]]
+		"settings": return [["Name", w.name + ("_" if typing else ""), "A, then write on a keyboard (Steam button + X shows one), Enter ends"], ["Music", _song(), "Heard while this world is played"], ["Size", "%d x %d cells" % [w.size.x, w.size.y], "Chosen when a world is made"], ["Things", str(w.things.values().reduce(func(a, b): return a + b.size(), 0)), "So many things stand here"], ["People, enemies", "%d, %d" % [w.count_beings().x, w.count_beings().y], "So many stand in this world"]]
 		"new": return [["Size", "%s  (%d x %d)" % [World.SIZES.keys()[new_size], World.SIZES.values()[new_size].x, World.SIZES.values()[new_size].y], "In cells. The island of the game has 1402 x 972"], ["Begin with", ["Open sea", "Meadow"][new_land], "Open sea has a small piece of meadow in the middle"], ["Make this world", null, ""]]
 		"worlds": return files.map(func(f): return [f[1], "%d x %d" % [f[2].x, f[2].y], f[3]]) + [["New world", null, "Small up to a whole island"]]
 		"sure": return ask.rows.map(func(q): return [q[0], null, ""])
+		"being": return _being_rows()
 	return []
-func title() -> String: return {"menu": "World editor", "settings": "World settings", "new": "New world", "worlds": "Worlds", "sure": ask.get("text", "")}.get(what, "")
+func _foe() -> bool: return being.get("is", "") == "foe"
+func _animal() -> bool: return str(being.get("mode", "")) == "roam"      # dog, hen: their own way of running about
+func _pages() -> Array: return being.get("says", [])
+func _shown(v: String, i: int) -> String:      # a line of the window: the end while it is written
+	if typing and line == i: return ("…" + v.right(33) if v.length() > 34 else v) + "_"
+	return v.left(33) + "…" if v.length() > 34 else v
+func _being_rows() -> Array:           # [label, value or null, help, kind]; kind: name, facing, move, range, page, new, delete, done
+	var out := [["Name", _shown(str(being.get("name", "")), -1) if typing and line == -1 or str(being.get("name", "")) != "" else "-", "Used to find it again", "name"],
+		["Facing", FACING[maxi(0, TURN.find(snappedf(float(being.get("turn", 0.0)), 90.0)))], "", "facing"]]
+	if _foe():
+		out.append(["Behaviour", "Fights", "Fights: it attacks.", "move"])
+	else:
+		out.append(["Movement", "Stands still" if being.get("mode", "stand") == "stand" else "Walks around", "Stands still or walks around inside its walk range.", "move"])
+		out.append(["Walk range", "-" if _animal() or being.get("mode", "stand") == "stand" else str(int(being.get("range", 2))), "How many cells around its place it walks." if not _animal() else "Animals run about in their own way.", "range"])
+		for i in _pages().size(): out.append([str(i + 1), _shown(str(_pages()[i]), i), "What it says, one text box per page.", "page"])
+		if _pages().size() < PAGES: out.append(["+ New page" if not (typing and line == _pages().size()) else str(_pages().size() + 1), _shown("", _pages().size()) if typing and line == _pages().size() else null, "What it says, one text box per page.", "new"])
+	out.append(["Delete enemy" if _foe() else "Delete figure", null, "", "delete"])
+	out.append(["Done", null, "", "done"])
+	return out
+func title() -> String: return {"menu": "World editor", "settings": "World settings", "new": "New world", "worlds": "Worlds", "sure": ask.get("text", ""), "being": _being_name()}.get(what, "")
+func _being_name() -> String:
+	var k: Array = e.g.kind_of(being) if not being.is_empty() else []
+	return k[0] if not k.is_empty() else "Person"
 func keys() -> Array:
 	match what:
 		"map": return [["Stick", "Arrows", "Move"], ["A", "Enter", "Go there"], ["B", "Z", "Back"]]
 		"worlds": return [["A", "Enter", "Open"], ["Y", "Tab", "Copy"], ["X", "X", "Delete"], ["B", "Z", "Back"]] if row < files.size() else [["A", "Enter", "Choose"], ["B", "Z", "Back"]]
 		"settings", "new": return [["D-pad", "Arrows", "Change"], ["A", "Enter", "Choose"], ["B", "Z", "Back"]]
+		"being": return [["Keyboard", "Keys", "Write"], ["Enter", "Enter", "Keep"]] if typing else [["<>", "<>", "Change"], ["A", "Enter", "Edit"], ["X", "X", "Delete"], ["B", "Z", "Done"]]      # wkeys of the classic room editor
 	return [["A", "Enter", "Choose"], ["B", "Z", "Back"]]
 
 func _pieces() -> Array: return Songs.PIECES
@@ -79,8 +110,36 @@ func _failed() -> void:
 	shut()
 	e.tell("Could not be saved, is the disk full?")
 
+func open_being(q: Dictionary) -> void:
+	open("being")
+	being = q
+func _kind() -> String: return str(_being_rows()[row][3]) if row < _being_rows().size() else ""
+func _change() -> void:                # before a change of the figure: one step back takes back all of it
+	e.w.begin()
+	being = e.w.change(being)
+func _changed() -> void:
+	e.w.end()
+	e.g.crowd(e.at, true)
+func _write(i: int) -> void:           # -1 the name, else a text page (a new one at the end)
+	_change()
+	if i >= 0:
+		var says: Array = being.get("says", []).duplicate()
+		if i >= says.size(): says.append("")
+		being.says = says
+	line = i
+	typing = true
+func _written() -> void:
+	typing = false
+	if line >= 0 and str(_pages()[line]).strip_edges() == "": _pages().remove_at(line)      # an empty page goes
+	_changed()
+func _being_done() -> void:
+	if typing: _written()
+	being = {}
+	shut()
+	e.g.crowd(e.at, true)
 func press(k: String) -> void:
 	if what == "map": return _press_map(k)
+	if what == "being": return _press_being(k)
 	match k:
 		"b", "l3":
 			typing = false
@@ -140,7 +199,48 @@ func _take() -> void:
 			if w == null: return e.tell("This world cannot be read")
 			_first(func(): _go(w))
 		"sure": ask.rows[row][1].call()
+func _press_being(k: String) -> void:
+	if typing:
+		if k in ["a", "b", "l3"]: _written()
+		return
+	match k:
+		"b", "l3": _being_done()
+		"x" when _kind() == "page":            # deletes this page
+			_change()
+			_pages().remove_at(int(_being_rows()[row][0]) - 1)
+			_changed()
+			row = mini(row, _being_rows().size() - 1)
+			Look.sound(e.get_tree(), "move")
+		"a":
+			Look.sound(e.get_tree(), "select")
+			match _kind():
+				"name": _write(-1)
+				"page": _write(int(_being_rows()[row][0]) - 1)
+				"new": _write(_pages().size())
+				"facing", "move", "range": move(Vector2(1, 0))
+				"delete":
+					e.w.begin()
+					e.w.unbe(being)
+					e.w.end()
+					e.tell("Deleted")
+					_being_done()
+				"done": _being_done()
 func move(d: Vector2) -> void:
+	if what == "being" and d.x != 0 and not typing and _kind() in ["facing", "move", "range"]:
+		var k := _kind()
+		if k == "range" and (_animal() or being.get("mode", "stand") == "stand"): return
+		if k == "move" and _foe(): return
+		_change()
+		match k:
+			"facing": being.turn = TURN[posmod(maxi(0, TURN.find(snappedf(float(being.get("turn", 0.0)), 90.0))) + int(d.x), 4)]
+			"move":                            # animals run about their way, everybody else within the walk range
+				var moving := str(being.get("mode", "stand")) == "stand"
+				var e_: Array = e.g.kind_of(being)
+				being.mode = ("roam" if not e_.is_empty() and e_[4] == "roam" else "stroll") if moving else "stand"
+			"range": being.range = clampi(int(being.get("range", 2)) + int(d.x), 1, 9)
+		_changed()
+		Look.sound(e.get_tree(), "move")
+		return
 	if what == "map":
 		aim = (aim + d * 8.0).clamp(Vector2(3, 3), Vector2(e.w.size) - Vector2(4, 4))
 		return
@@ -163,7 +263,15 @@ func tick(dt: float) -> void:
 		return
 	var d: Vector2 = e.dir()
 	if e.again(d, dt, 0.12): move(d)
-func letter(ev: InputEventKey) -> void:      # the name
+func letter(ev: InputEventKey) -> void:      # the name, or what a person says
+	if what == "being":
+		if ev.keycode in [KEY_ENTER, KEY_ESCAPE, KEY_KP_ENTER]: return _written()
+		var v: String = str(being.get("name", "")) if line < 0 else str(_pages()[line])
+		if ev.keycode == KEY_BACKSPACE: v = v.left(-1)
+		elif ev.unicode >= 32 and v.length() < (24 if line < 0 else 160): v += char(ev.unicode)
+		if line < 0: being.name = v
+		else: _pages()[line] = v
+		return
 	if ev.keycode in [KEY_ENTER, KEY_ESCAPE, KEY_KP_ENTER]: typing = false
 	elif ev.keycode == KEY_BACKSPACE: e.w.name = e.w.name.left(-1)
 	elif ev.unicode >= 32 and e.w.name.length() < 28: e.w.name += char(ev.unicode)
@@ -191,6 +299,10 @@ func _draw_map() -> void:              # at most 480 points wide
 		for q in w.things[b]:
 			var p := Vector2i(int(q[1] / 16.0) / by, int(q[2] / 16.0) / by).clamp(Vector2i.ZERO, n - Vector2i.ONE)
 			img.set_pixelv(p, Color("1f5d33") if q[0].contains("Pine") or q[0].contains("Shrub") else Color("d8503c") if q[0].contains("ouse") or q[0].contains("massan_homes") else Color("4a4038"))
+	for b in w.beings:
+		for q in w.beings[b]:
+			var p := Vector2i(int(q.x / 16.0) / by, int(q.y / 16.0) / by).clamp(Vector2i.ZERO, n - Vector2i.ONE)
+			img.set_pixelv(p, Color("ff3b30") if q.is == "foe" else Color("fff4c8"))
 	chart = ImageTexture.create_from_image(img)
 func _press_map(k: String) -> void:
 	match k:
@@ -233,6 +345,7 @@ func paint() -> void:
 	var r := Rect2((f.size.x - wd) / 2.0, (f.size.y - (118.0 + seen * 44.0)) / 2.0, wd, 118.0 + seen * 44.0)
 	e.plate(r, e.PANEL, e.CARD, 12)
 	e.text(r.position + Vector2(26, 42), title(), 22, e.GOLD, wd - 50)
+	if what == "being": e.text(r.position + Vector2(44 + e.long_(title(), 22), 42), "Cell %d,%d" % [int(being.x) / 16, int(being.y) / 16], 16, e.DIM)      # as in the classic figure window
 	for i in range(top, top + seen):
 		var y := r.position.y + 64.0 + (i - top) * 44.0
 		if i == row:
@@ -241,7 +354,7 @@ func paint() -> void:
 		e.text(Vector2(r.position.x + 26, y + 29), l[i][0], 18, e.TXT, wd * 0.55)
 		if l[i][1] == null: continue
 		var v: String = l[i][1]
-		var change: bool = what == "new" or what == "settings" and i == 1
+		var change: bool = what == "new" or what == "settings" and i == 1 or what == "being" and l[i].size() > 3 and l[i][3] in ["facing", "move", "range"] and l[i][1] != "-" and not (l[i][3] == "move" and _foe())
 		e.text(Vector2(r.end.x - 48 - e.long_(v, 18), y + 29), v, 18, e.GOLD if i == row else e.DIM)
 		if change:
 			e.text(Vector2(r.end.x - 68 - e.long_(v, 18), y + 29), "<", 18, e.DIM)
