@@ -248,7 +248,7 @@ func _ready() -> void:
 	cl.add_child(row)
 	_setup_arc(base)
 	_setup_audio(base)
-	for name in ["foe_hit", "foe_die", "die", "hurt", "gold", "found", "heal", "clang", "poison", "throw", "magic"]:   # the original effects $67 (EnemyHit1), $66 (EnemyDie1), $61 (NigelHit1), $6A (PickupMoney), tools/game_sounds.py
+	for name in ["foe_hit", "foe_die", "die", "hurt", "gold", "found", "heal", "clang", "poison", "throw", "magic", "rumble"]:   # the original effects $67 (EnemyHit1), $66 (EnemyDie1), $61 (NigelHit1), $6A (PickupMoney), tools/game_sounds.py
 		var w := base.path_join("sounds/%s.wav" % name)
 		if FileAccess.file_exists(w):
 			var pl := AudioStreamPlayer.new()
@@ -485,6 +485,8 @@ func _update_npcs() -> void:
 			_show_foe(d, d.f - 1.0 + (slow_k + 1.0) / SLOW_BY if d.f >= 1.0 else d.f)
 	ready_left = maxi(0, ready_left - 1)
 	_strike()
+	_goes_off()
+	_move_gusts()
 	_fire_works()
 	if ready_id >= 0 and ready_id != stroke_id:
 		ready_left = 0
@@ -497,6 +499,7 @@ func _update_npcs() -> void:
 
 # ---- money bags ------------------------------------------------------------------------------------------------------
 func _drop_bag(at: Vector3, worth: int, turn: float) -> void:
+	if worth <= 0: return                  # loc_162D8: who has no gold leaves nothing (the statues of 321 365 385 left an empty bag)
 	if bag_model == null:
 		bag_model = _load_glb(assets_base.path_join("money_bag/MoneyBag.glb"))
 		if bag_model == null:
@@ -720,7 +723,6 @@ func _fire_works() -> void:
 		if not on: return
 		blaze = Fire.new()
 		world.add_child(blaze)
-		blaze.skeleton = func() -> Node3D: return _foe_model(preload("res://where.gd").assets().path_join("game/near/monsters/Skeleton_White.glb"))
 	if fire_dress != journey.get("sword", "") + worn:
 		fire_dress = journey.get("sword", "") + worn
 		if on: blaze.be(KINDS_OF_SWORD[journey.sword][0])
@@ -740,6 +742,155 @@ func _fire_works() -> void:
 		d.fire_at = world.to_global(Vector3(d.pos.x - ORIGIN.x, FLOOR + d.pos.z, d.pos.y - ORIGIN.y))
 		if d.act in ["Fall", "Burst"] and int(d.burn) > 30: d.f = minf(d.f, 1.0)      # he burns first, then nothing is left of him but the cloud
 	blaze.step()
+
+# ---- what a charged blade does besides its blow (HandleAttack $015C1C, in pass 11 of the stroke, on the ground and in the air; only while an enemy is in the room that can be struck) ----
+# Gaia Sword: every enemy of the room is struck, wherever he stands, and stones fall (gaia.gd); the Statue of Gaia does the same.  Ice Sword: a whirlwind flies ahead and strikes the first one it meets.
+const Gaia := preload("res://gaia.gd")
+const Gust := preload("res://gust.gd")
+const GOES_OFF := 11.0
+const GUST_PACE := 3.0                  # 4 a picture there, times 3 / 4 as everything here (acts.gd TEMPO)
+const GUST_LONG := 48                   # passes: from him to 160 ahead, as far as there
+const GUST_UP := 16.0                   # so high over his feet: it flies over what is lower, who jumps sends it higher
+const GUST_TALL := 16.0
+var rocks: Node3D
+var gusts: Array = []                   # {node, pos, way, n, stroke, room, met}
+var magic_id := -1
+
+func _hostile() -> Array: return foes.filter(func(d): return not _down(d) and not d.get("calm", false) and not d.get("waits", false))      # sub_16076
+func _rocks_fall() -> bool: return live_gaia and is_instance_valid(rocks) and rocks.falls()
+
+func _goes_off() -> void:
+	if fire_id != stroke_id or magic_id == stroke_id or stroke_cut == "" or stroke_f < GOES_OFF or not _magic_sword(): return
+	magic_id = stroke_id
+	var kind: String = KINDS_OF_SWORD[journey.sword][0]
+	if not kind in ["gaia", "ice"] or _hostile().is_empty(): return
+	if kind == "ice": _send_gust()
+	elif not _rocks_fall(): _gaia_strikes(true)      # as in the classic game: no second quake while the stones fall
+
+func _gaia() -> bool:                    # place.gd: the Statue of Gaia; false = it is not used up
+	if _rocks_fall() or _hostile().is_empty(): return false
+	_gaia_strikes(false)
+	return true
+
+func _gaia_strikes(by_sword: bool) -> void:
+	var n := 0
+	for d in _hostile():
+		if _parried(d) or by_sword and d.struck == stroke_id: continue      # the blade had him already
+		if by_sword: d.struck = stroke_id
+		_magic_blow(d, KINDS_OF_SWORD.gaia_sword[1], -Vector2(sin(d.face), cos(d.face)), "gaia")
+		n += 1
+	print("training: pass %d Gaia strikes %d enemies, %s" % [pass_no, n, "live" if live_gaia else "everything stands"])
+	_stones_fall()
+
+func _stones_fall() -> void:
+	_play("rumble")
+	shake = 0.09
+	shake_t = 0.0
+	if feel.rumble and not testing: Input.start_joy_vibration(Pad.now(), 0.7, 0.5, 0.6)
+	if is_instance_valid(rocks): rocks.queue_free()
+	rocks = Gaia.new()
+	world.add_child(rocks)
+	rocks.start(self, live_gaia, 60 + pass_no if testing else dice.randi())
+
+func _rock_ground(x: float, y: float) -> Variant:      # where a stone lands (route.gd: on the drawn land)
+	var c = _floor_of(Vector2i(floori(x / 16.0), floori(y / 16.0)))
+	return null if c == null else c[0]
+
+# A blow without the blade: damage, reaction and looks as in _strike.
+func _magic_blow(d: Dictionary, times: float, away: Vector2, kind: String) -> void:
+	d.health -= roundi(_stroke_power(d) * times)
+	d.since = 0
+	var regular: bool = d.get("boss", "") == "" and d.type not in [112, 167]
+	d.recoil_left = 0
+	d.push = Vector2.ZERO if regular else away * 7.0
+	d.face = atan2(-away.x, -away.y)
+	_play("foe_hit")
+	if testing: print("training: pass %d %s strikes type %d at (%.1f, %.1f), health left %d" % [pass_no, kind, d.type, d.pos.x / 16.0, d.pos.y / 16.0, d.health])
+	if d.health <= 0: _fell(d)
+	else:
+		if regular:
+			d.push = away * RECOIL_SPEED
+			d.recoil_left = RECOIL_STEPS
+		d.reels = regular and _direct() and d.type != 133
+		_act(d, "Hit")
+		if d.push == Vector2.ZERO or d.act != "Hit": d.recoil_left = 0
+	if not feel.hit: return
+	d.recoil_hold = 2
+	_struck_look(d)
+	_turn_white(d)
+	if blaze != null and blaze.kind == kind:
+		d.burn = BURNS
+		d.fire_at = world.to_global(Vector3(d.pos.x - ORIGIN.x, FLOOR + d.pos.z, d.pos.y - ORIGIN.y))
+		blaze.strike(d, d.get("node"), d.fire_at, Vector3(away.x, 0, away.y), 11.0 * world.global_basis.get_scale().y, clampf(float(d.get("height", 30.0)), 26.0, 60.0) * world.global_basis.get_scale().y, BURNS)
+
+func _send_gust() -> void:
+	var way := _gust_aim(Vector2(sin(facing), cos(facing)))
+	var n := Gust.new()
+	world.add_child(n)
+	gusts.append({"node": n, "pos": Vector3(pos.x + way.x * 16.0, pos.y + way.y * 16.0, pos.z + GUST_UP), "way": way, "n": 0, "stroke": stroke_id, "room": get("number"), "met": ""})
+	_show_gust(gusts[-1])
+	if blaze != null:
+		blaze.whoosh.pitch_scale = 0.8
+		blaze.whoosh.play()
+	if testing: print("training: pass %d the whirlwind goes off at (%.1f, %.1f, %.0f)" % [pass_no, pos.x / 16.0, pos.y / 16.0, pos.z + GUST_UP])
+
+# The original knows four directions, he turns freely here: one he looks at almost exactly is met (the statues on their islands stand 130 away).
+func _gust_aim(way: Vector2) -> Vector2:
+	var best := deg_to_rad(16.0)
+	var to := way
+	for d in _hostile():
+		var v := Vector2(d.pos.x - pos.x, d.pos.y - pos.y)
+		if v.length() < 24.0 or v.length() > 168.0 or not _gust_high(d, pos.z + GUST_UP): continue
+		var off := absf(way.angle_to(v))
+		if off >= best: continue
+		best = off
+		to = v.normalized()
+	return to
+
+# The balls beside the statues of 321 365 385 are as high as it flies: only who jumps gets it over them.  8 to spare above (it is drawn down to 12 below its box): every stroke of a jump meets the statue, there it was a matter of two passes.
+func _gust_high(d: Dictionary, z: float) -> bool: return z < d.pos.z + d.get("height", 30.0) + 8.0 and z + GUST_TALL > d.pos.z
+func _gust_stops(p: Vector3) -> bool:    # ground that is higher, nothing at all, people (acts.gd: things)
+	for o in [Vector2(-6, -6), Vector2(6, -6), Vector2(-6, 6), Vector2(6, 6)]:
+		var c = _floor_of(Vector2i(floori((p.x + o.x) / 16.0), floori((p.y + o.y) / 16.0)))
+		if c == null or c[0] > p.z + 0.01: return true
+	for d in npcs:
+		if d in foes or not d.has("height") or not d.has("pos"): continue
+		if absf(p.x - d.pos.x) < 14.0 and absf(p.y - d.pos.y) < 14.0 and p.z < d.pos.z + d.height and p.z + GUST_TALL > d.pos.z: return true
+	return super(p)
+
+func _move_gusts() -> void:              # one pass
+	for q in gusts.duplicate():
+		if q.met == "":
+			q.n += 1
+			q.pos += Vector3(q.way.x, q.way.y, 0.0) * GUST_PACE
+			if q.room != get("number"): q.met = "border"
+			elif q.n >= GUST_LONG: q.met = "end"
+			else: _gust_meets(q)
+			if q.met != "":
+				q.node.ends = 0.0
+				if testing: print("training: pass %d the whirlwind is over: %s at (%.1f, %.1f, %.0f)" % [pass_no, q.met, q.pos.x / 16.0, q.pos.y / 16.0, q.pos.z])
+		if q.room == get("number"): _show_gust(q)
+		if not q.node.step():
+			q.node.queue_free()
+			gusts.erase(q)
+
+func _gust_meets(q: Dictionary) -> void:
+	for d in _hostile():
+		if d.struck == q.stroke or not _gust_high(d, q.pos.z): continue      # the blade had him: it goes on through him
+		var reach := 7.0 + maxf(_target_half(d.type), 7.0)
+		if absf(d.pos.x - q.pos.x) >= reach or absf(d.pos.y - q.pos.y) >= reach: continue
+		q.met = "type %d" % d.type
+		d.struck = q.stroke
+		if _parried(d): _play("clang")
+		else: _magic_blow(d, KINDS_OF_SWORD.ice_sword[1], q.way, "ice")
+		return
+	if _gust_stops(q.pos): q.met = "in the way"
+
+func _show_gust(q: Dictionary) -> void:
+	q.node.position = Vector3(q.pos.x - ORIGIN.x, FLOOR + q.pos.z - 12.0, q.pos.y - ORIGIN.y)
+	if blaze == null or q.met != "": return
+	var s := world.global_basis.get_scale().y
+	for i in 2: blaze._add(q.node.global_position + (blaze._ball() * Vector3(8, 0, 8) + Vector3.UP * blaze.chance.randf_range(2.0, 32.0)) * s, (blaze._ball() * 0.5 - Vector3(q.way.x, 0.2, q.way.y) * 0.5) * s, blaze.chance.randf_range(14, 30), blaze.chance.randf_range(0.8, 1.6) * s, 1.0, 0.002 * s, "ice")
 
 func _tint_arc(mi: MeshInstance3D) -> void:
 	preload("res://wardrobe.gd").tint_stroke(mi, journey.get("sword", ""), fire_id == stroke_id)

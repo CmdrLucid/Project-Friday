@@ -23,7 +23,7 @@ func _init() -> void:
 	for t in GOLEM: forms[t] = GOLEM[t]
 	forms.merge({114: "shrine_movers/Platform_Stone", 22: "shrine_movers/Crate_Iron"}, true)
 	fighters.merge({144: "monsters/Bone_Heap.glb", 145: "monsters/Bone_Heap.glb", 6: "orc", 8: "monsters/Worm_Red.glb", 24: "monsters/Ninja_Red.glb", 30: "monsters/Knight_White.glb", 40: "monsters/Unicorn_Green.glb", 45: "monsters/Mimic_Brown.glb", 56: "monsters/Mushroom_Black.glb", 60: "slime", 130: "slime",
-		131: "slime", 146: "monsters/Golem_Green.glb", 147: "monsters/Golem_White.glb", 148: "monsters/Golem_Gold.glb", 112: "duke/Duke.glb"}, true)
+		131: "slime", 139: "monsters/Golem_Green.glb", 146: "monsters/Golem_Green.glb", 147: "monsters/Golem_White.glb", 148: "monsters/Golem_Gold.glb", 112: "duke/Duke.glb"}, true)
 
 func _room_vars() -> Array: return super() + ["finds"]
 
@@ -45,8 +45,8 @@ func _read_room() -> void:
 	super()
 	for e in data.things:
 		var t := int(e.type)
-		if STONE.has(t) and not e.foe and not _wakes_later(e): e.type = STONE[t]
-		if t == 139: e.type = STONE[t] if not e.foe else 188
+		if STONE.has(t) and t != 139 and not e.foe and not _wakes_later(e): e.type = STONE[t]
+		if t == 139 and not e.foe: e.type = STONE[t]      # a hostile one (310 321 324, labyrinth 365 385) is an enemy with one heart: dungeon.gd BREAKS
 	if number == 348 and _flag("42.5"): data.things = []
 
 func _wakes_later(e: Dictionary) -> bool: return e.prog.any(func(c): return c[0] == "MakeHostile")

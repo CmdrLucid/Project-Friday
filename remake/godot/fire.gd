@@ -150,6 +150,73 @@ void fragment() {                     // only a soft glow that flickers with the
 	ALPHA = g * 0.62 * flick * (1.0 - smoothstep(0.78, 1.0, life));
 }
 """
+# The enemy under the Thunder Sword: the drawn skull of the original (SwordGfx Thunder $007DB5), the same for everybody: until 2027-01-02 the bones of our skeleton shone through him, on a mushroom
+# that made no sense (user: 'so einen schematischen Totenkopf, wie im Original', 'mehr wie ein Standard-Piratenflaggentotenkopf'): skull with eyes, nose and teeth over two crossed bones,
+# small and BLACK with white eyes (colours of the ROM: palette line 2, 1 = light grey, 13 = violet, 14 = white, 15 = black), in the middle of a white discharge with violet edges that covers him ('kleiner, so wie im Original ist das in der Mitte von einem Effekt').
+const SKULL := """
+uniform vec3 at;
+uniform float wide = 20.0;
+uniform float up = 20.0;               // its middle over his feet
+uniform float shake = 0.0;
+uniform float near = 10.0;             // so far before him: he does not cover it, who stands nearer to the lens does
+uniform float head = 1.0;              // the skull is to be seen
+uniform float beat = 0.0;
+uniform float life = 0.0;
+void vertex() {
+	vec3 mid = at + vec3(0.0, up, 0.0);
+	vec3 look = normalize(CAMERA_POSITION_WORLD - mid);
+	vec3 side = normalize(cross(vec3(0.0, 1.0, 0.0), look) + vec3(1e-5, 0.0, 0.0));
+	vec3 over = cross(look, side);
+	vec2 q = vec2(UV.x - 0.5, 0.5 - UV.y);
+	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(mid + (side * q.x + over * q.y) * wide + look * near, 1.0);
+}
+float oval(vec2 p, vec2 r) { return (length(p / r) - 1.0) * min(r.x, r.y); }
+float block(vec2 p, vec2 h, float r) { vec2 d = abs(p) - h + r; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r; }
+float melt(float a, float b, float k) { float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
+float bone(vec2 p, float way) {       // a long bone with two knobs at each end
+	p = mat2(vec2(0.875, -0.485 * way), vec2(0.485 * way, 0.875)) * p;
+	p = abs(p);
+	return melt(block(p, vec2(0.98, 0.105), 0.08), length(p - vec2(1.02, 0.125)) - 0.165, 0.05);
+}
+void fragment() {
+	vec2 v = vec2(UV.x - 0.5, 0.5 - UV.y) * 2.0;      // the discharge: bright in the middle, tongues that jump every third pass, thin bolts in them
+	float seed = floor(beat / 3.0);
+	float r = length(v);
+	vec2 to = v / max(r, 0.001);
+	float reach = 0.40 + 0.52 * pow(noise(to * 2.6 + seed * 7.13), 1.6) + 0.30 * pow(noise(to * 7.0 + seed * 3.7 + 40.0), 2.0);
+	float body = 1.0 - smoothstep(reach * 0.48, reach, r);
+	float kink = noise(to * 5.0 + vec2(r * 3.4, seed * 5.3)) + 0.45 * noise(to * 9.0 + vec2(seed * 2.1, r * 9.0));
+	float bolt = 0.020 / (abs(kink - 0.72) + 0.020) * (1.0 - smoothstep(reach * 0.85, reach + 0.16, r)) * smoothstep(0.16, 0.34, r);
+	float fade = 1.0 - smoothstep(0.74, 0.94, life);
+	float cloud = noise(v * 5.0 + seed * 1.7);
+	vec3 glow = mix(vec3(0.30, 0.07, 1.30), vec3(1.05, 0.85, 2.30), smoothstep(0.05, 0.45, body));
+	glow = mix(glow, vec3(1.9, 1.85, 2.2), smoothstep(0.42, 0.95, body - 0.22 * cloud)) + vec3(1.5, 1.3, 2.2) * clamp(bolt, 0.0, 1.0) * (1.0 - body);
+	float glows = clamp(body * 1.30 * head + bolt * mix(0.5, 0.9, head), 0.0, 0.97) * fade * (1.0 - smoothstep(0.86, 1.0, r));
+	vec2 p = v * 4.0;                     // the skull fills the middle third
+	p += vec2(p.y, -p.x) * shake;
+	float m = abs(p.x);
+	float soft = fwidth(p.x) * 1.2;
+	float d = melt(oval(p - vec2(0.0, 0.58), vec2(0.80, 0.70)), block(p - vec2(0.0, -0.12), vec2(0.46, 0.34), 0.15), 0.14);
+	vec2 e = vec2(m - 0.34, p.y - 0.42);
+	e = mat2(vec2(0.96, 0.28), vec2(-0.28, 0.96)) * e;
+	float holes = oval(e, vec2(0.25, 0.27));
+	holes = min(holes, max(m * 1.6 + (p.y - 0.20), -0.02 - p.y) * 0.6);                              // nose
+	float teeth = max(abs(p.y + 0.27) - 0.14, min(m, min(abs(m - 0.17), abs(m - 0.33))) - 0.022);
+	float skull = max(d, -min(holes, teeth));
+	vec2 b = p - vec2(0.0, -0.66);
+	float one = bone(b, 1.0), two = bone(b, -1.0);
+	vec3 gap = vec3(1.9, 1.85, 2.2), black_ = vec3(0.004, 0.002, 0.008);      // eyes and gaps are the white of the discharge
+	vec3 c = gap;
+	c = mix(c, black_, 1.0 - smoothstep(-soft, soft, one));
+	c = mix(c, gap, 1.0 - smoothstep(0.05 - soft, 0.05 + soft, two));
+	c = mix(c, black_, 1.0 - smoothstep(-soft, soft, two));
+	c = mix(c, gap, 1.0 - smoothstep(0.07 - soft, 0.07 + soft, d));
+	c = mix(c, black_, 1.0 - smoothstep(-soft, soft, skull));
+	float there = (1.0 - smoothstep(0.05, 0.09 + soft, min(d, min(one, two)))) * head * fade;
+	ALBEDO = mix(glow, c, there);
+	ALPHA = max(glows, there);
+}
+"""
 const BLADE := ["Blue steel", "Bright edge", "Fuller", "Silver bevel"]
 const LONG := 16.0                   # the blade in the units of his bones, from the guard to the tip
 
@@ -165,7 +232,6 @@ var zig := ImmediateMesh.new()
 var zig_look: StandardMaterial3D
 var zig_on := 0.0
 var zig_n := 0
-var skeleton := Callable()             # makes a skeleton for the enemy the lightning goes through (training.gd)
 var chance := RandomNumberGenerator.new()
 var shine := 0.0
 var want := 0.0
@@ -181,7 +247,7 @@ var kind := "fire"
 static func _look(name: String, blend := "blend_mix") -> ShaderMaterial:
 	if not made.has(name):
 		var sh := Shader.new()
-		var text: String = {"puff": PUFF, "flame": FLAME, "pillar": PILLAR, "shock": SHOCK}[name]
+		var text: String = {"puff": PUFF, "flame": FLAME, "pillar": PILLAR, "shock": SHOCK, "skull": SKULL}[name]
 		sh.code = MODE % blend + NOISE + FIRE_COLOR + text
 		made[name] = sh
 	var m := ShaderMaterial.new()
@@ -477,28 +543,11 @@ func _bolt_strike(p: Dictionary, half: float, tall: float) -> void:
 	p.arcs_node = _part(p.arcs, look, 0)
 	p.half = half
 	p.tall = tall
-	if not skeleton.is_valid(): return
-	var b: Node3D = skeleton.call()
-	if b == null: return
-	if b.get_parent() == null: add_child(b)
-	for ap in b.find_children("*", "AnimationPlayer", true, false):
-		if ap.has_animation("Hit"):           # shaken by the shock
-			ap.play("Hit")
-			ap.speed_scale = 0.5
-	var white := StandardMaterial3D.new()
-	white.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	white.albedo_color = Color(1.0, 1.0, 1.0)
-	white.no_depth_test = true            # it shines through him
-	white.render_priority = 6
-	var high := 0.0
-	for n: MeshInstance3D in b.find_children("*", "MeshInstance3D", true, false):
-		if n.name in ["Shade", "Contact", "Glow"]:
-			n.visible = false
-			continue
-		n.material_override = white
-		high = maxf(high, n.get_aabb().end.y)
-	b.set_meta("size", tall / maxf(high, 0.01))
-	p.bones = b
+	var skull := _look("skull")
+	skull.set_shader_parameter("wide", tall * 1.75)
+	skull.set_shader_parameter("up", tall * 0.52)
+	skull.set_shader_parameter("near", half * 1.9)
+	p.bones = _part(QuadMesh.new(), skull, 6)
 
 # ---- the enemy: a pillar of flame, he himself a black shape in it -----------------------------------------------------------------
 static var black: StandardMaterial3D
@@ -594,12 +643,14 @@ func _lightning(p: Dictionary, k: float) -> void:      # arcs that run over him 
 	if fade < 0.02: return
 	for w in p.ways: _glowing(w[0].map(func(v): return v + p.at), p.size * (0.55 + 0.75 * w[1]), fade * w[1], p.arcs)
 
-func _shock(p: Dictionary, k: float) -> void:      # by turns: his bones white in the black shape, only the black shape
+func _shock(p: Dictionary, k: float) -> void:      # by turns: the white skull in the black shape, only the black shape
 	_lightning(p, k)
 	if not p.has("bones"): return
-	var b: Node3D = p.bones
-	b.visible = int(p.f / 5.0) % 2 == 0 and k < 0.8
-	b.global_transform = Transform3D(Basis(Vector3.UP, float(p.d.get("face", 0.0))).scaled(Vector3.ONE * b.get_meta("size")), p.at)
+	p.bones.material_override.set_shader_parameter("head", 0.0 if int(p.f / 6.0) % 3 == 2 else 1.0)      # now and then his black shape alone, as there
+	p.bones.material_override.set_shader_parameter("beat", p.f)
+	p.bones.material_override.set_shader_parameter("life", k)
+	p.bones.material_override.set_shader_parameter("at", p.at)
+	p.bones.material_override.set_shader_parameter("shake", 0.10 if int(p.f / 2.0) % 2 == 0 else -0.10)
 
 func _frost(p: Dictionary, k: float) -> void:
 	p.ice.global_position = p.at

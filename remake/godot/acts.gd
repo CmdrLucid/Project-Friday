@@ -104,6 +104,11 @@ func _free_for(d: Dictionary, p: Vector3) -> String:      # "" = free, else what
 				return "person"
 	return ""
 
+func _gust_stops(p: Vector3) -> bool:      # training.gd: the whirlwind of the Ice Sword
+	for o in things:
+		if o.on and o.act == "" and o.tall > 3.0 and absf(p.x - o.pos.x) < o.half + 6.0 and absf(p.y - o.pos.y) < o.half + 6.0 and p.z < o.pos.z + o.tall - 4.0 and p.z + 16.0 > o.pos.z + 0.05: return true
+	return super(p)
+
 func _under(d: Dictionary, p: Vector3) -> float:           # what it would fall on
 	var g := -80.0
 	var r: float = d.half - 1.0

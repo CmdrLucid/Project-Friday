@@ -38,6 +38,7 @@ func _take_journey() -> void:
 	free_cam = Menu.free_camera(_test_run())
 	jump_sound = bool(Menu.settings().get("jump_sound", true))
 	drop_shadow = bool(Menu.settings().get("drop_shadow", true))
+	live_gaia = bool(Menu.settings().get("live_gaia", true))
 	Saves.adopt_old()
 	if get_tree().root.has_meta("journey"):
 		journey = get_tree().root.get_meta("journey")
@@ -217,8 +218,9 @@ func _set_flag(k: String) -> void:
 func _use_idol() -> bool:               # route.gd: before the gate in 433
 	return false
 
+func _gust_stops(_p: Vector3) -> bool: return false      # training.gd: ground and people; acts.gd: things
 func _use_here(_item: String) -> bool: return false      # King Nole's labyrinth (areas/labyrinth.gd): lantern, logs
-func _gaia() -> bool: return false     # the caves of the lake (areas/destel.gd); enemies nearby: still missing
+func _gaia() -> bool: return false     # training.gd: enemies in the room; areas/destel.gd: the lava before the Lake Shrine
 
 # The four bad conditions of the original (AddStatusEffect $01776C): poison (training.gd), confusion (he walks the other way round, until it is cured), curse (he cannot draw his sword, until it is cured), paralysis (20 seconds, or a blow wakes
 # him).  Black mushrooms (56) give all of them; the priest cures the first three, 10 / 50 / 50 golds.  The Mars Stone keeps poison and paralysis away, the Moon Stone the other two.

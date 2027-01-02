@@ -197,6 +197,10 @@ func _ground_at(x: float, y: float, z: float, airborne: bool):
 		if d.on and d.act == "" and absf(x - d.pos.x) < d.half + HALF and absf(y - d.pos.y) < d.half + HALF and d.pos.z + d.tall <= z + d.get("step", 4.0) + 0.01 and d.pos.z < z + 0.01: g = maxf(g, d.pos.z + d.tall)
 	return g
 
+func _rock_ground(x: float, y: float) -> Variant:      # training.gd: the stones of the Gaia effect
+	var g = super(x, y)
+	return g if g == null or scape == null or not books.has(number) else maxf(g, scape.lies(x, y))
+
 const BANK := 17.0
 const SILL := 3.0
 func _blade_stops(at: Vector2) -> bool:      # a bank of the land that is walked up is no wall for the sword
@@ -2127,7 +2131,7 @@ func _move_other(d: Dictionary, to: Vector2) -> void:
 				d.wait = 1
 		"Fall":                           # the clip Hit, then the dust cloud takes it away
 			if d.f == 16.0:
-				d.cloud.start(Vector3(d.pos.x - ORIGIN.x, FLOOR + d.floor, d.pos.y - ORIGIN.y), dice)
+				if not d.get("broken", false): d.cloud.start(Vector3(d.pos.x - ORIGIN.x, FLOOR + d.floor, d.pos.y - ORIGIN.y), dice)
 				_play("foe_die")
 				_blow(0, 0.04, 0.3, 0.5, 0.15)
 			if d.f >= 36.0:

@@ -877,6 +877,32 @@ func _add_fighter(base: String, e: Dictionary) -> void:
 	d.speed = float(e.speed)
 	if d.has("cloud"): d.cloud.t = 999.0
 	slot[d.i] = d
+	if t == BREAKS and e.foe:
+		d.look = {"pace": 0.0, "from": 0.0, "high": 36.0, "notice": 0.0}
+		d.height = 36.0
+		d.rooted = true
+		d.chase = false
+		d.floor = float(e.z)
+		d.drop = 0.0
+		d.statue = true
+
+# A golem of stone that can be broken (type 139 with the sign of an enemy, one heart): it counts as an enemy, so gates and switches wait for it.  In 321 365 385 it stands out of reach of the sword behind a ball: the whirlwind
+# of the Ice Sword gets there, over the ball when he jumps, or the Gaia effect.  Until 2027-01-02 it was scenery in the lake shrine and the labyrinth and these riddles were solved by themselves.
+const BREAKS := 139
+func _fell(d: Dictionary) -> void:
+	super(d)
+	if d.get("type", 0) != BREAKS or not d.has("node"): return
+	_play("smash")
+	var m := _model(assets_base, {"file": "game/near/monsters/Golem_Green_Shards.glb"})
+	if m == null: return
+	var c: Node3D = preload("res://crumble.gd").new()
+	world.add_child(c)
+	c.start(m, d.node, Vector3(sin(d.face), 0, cos(d.face)))
+	d.broken = true
+
+func _draw_foe(d: Dictionary, p: Vector3) -> void:
+	super(d, p)
+	if d.get("broken", false): d.node.visible = false
 
 func _to_stone(d: Dictionary) -> void:     # room 5: two orcs beside the entrance that never move are statues (user 2026-12-24)
 	var stone := StandardMaterial3D.new()

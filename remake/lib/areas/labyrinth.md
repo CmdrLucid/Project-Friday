@@ -174,7 +174,7 @@ Model = `~/.landstalker_remake/assets/game/near/monsters/*.glb` (or orc/, slime/
 | 34 | ghost_blue (3) | Ghost_Blue | YES (brunnen.gd row 34) |
 | 144 | ghost_spawner_gray (1) | Bone_Heap(.glb, _Green, _Violet) probably | NO mapping (143 exists) |
 | 40 | unicorn_green (3) | Unicorn_Green | YES (see.gd row 40, Minds Guard Dodge) |
-| 139 | golem_statue_2 (decor, 3: 365, 385 x2) | Golem_Green | mapped in kerker.gd (139) |
+| 139 | golem_statue_2: 365 and 385 (i 2) are ENEMIES with one heart, not decor; 385 i 8 blocks the way until all are beaten | Golem_Green | dungeon.gd BREAKS |
 | 160 | firedemon / Ifrit BOSS (100 HP) | Fire_Demon | NO boss code |
 | 157 | spinner_white BOSS (210 HP) | Spinner_White | NO boss code |
 | 159 | miro_2 BOSS (220 HP) | NONE (no Miro model found) | NO |
@@ -234,3 +234,4 @@ Cross-border gating to remember: 398 block (56.5), 390 block (14.4) / 388 block 
 - Open: the raised roof on pillars over the crossing of 357 (nobody can get up there), stairs of 421 + scenes 76 / 77 (finale), one run through the whole labyrinth in one go.
 - 405 proven by robot to the end (2026-12-27): each plate presses only the one below it, so all four go in ONE pile of four beside the stairs (28,23), the lowest 3; the last one is laid from the top step (height 96) and he steps onto it: 1.0 .. 1.3 all on, the chest appears and stays (Life Stock). While 0 / 1 / 2 are pressed a spiked ball lies on the bridge: bring all plates over first. A plate laid with its edge on the step hangs there and does not press.
 - IFRIT'S FIRE (2027-01-02, 0a916): `godot/flames.gd`. Original, sprite graphic $08 (looked at, drawn from the ROM): animation 2 / 3 = back / front, pictures 0 1 arms, 2 arms up, 3 hangs like a mushroom over his pool, 4 a ball with his face, 5 falls together, 6 a heap of embers; animation 6 / 7 = the ball in flight. QueuedAction $0300 $0400 $0500 in the flight, $0600 $0700 when he melts. Here: `_balled` (0 himself, 1 the ball) and `sunk` (goes down 56 units, the lava hides him).
+- 2027-01-02, 365 and 385: the platforms (50.5) and switch B with the golem in the way wait for ALL enemies, also for the statue on its island. A ball stands before it: whirlwind of the charged Ice Sword in a jump, or the Gaia effect. Until then the remake took it for scenery.

@@ -9,6 +9,7 @@ extends RefCounted
 #   jump:x,y     takes off at once and steers there        push:N|E|S|W,n   walks against something for n passes      act   the hands button      wait:n
 #   kill         every fighter falls                       give:item,n      puts things into the bag                  say   prints where he is, bag, flags, things that are not as at the start
 #   kill:n       only number n of the room               slash   one stroke of the sword      throw   jumps and throws what he carries
+#   airslash:n   jumps on the spot and strikes n passes later      face:g   looks that way at once (0 south, 90 east, 180 north, 270 west)
 #   strict       from now on the first FAIL closes the game
 #   god          nothing hurts him any more, also in the next rooms      mortal       takes it back      tough = blows reach him (enemies need that to strike at all: with god they never do), but his hearts are full again at once
 #   fight:n      goes to the nearest enemy and strikes, with the real buttons, until all are down (at most n passes, 3000)      life:n   so many hearts more than the four of the start      use:n   the quick button n (place.gd QUICK)      quick:item   uses this thing
@@ -249,6 +250,14 @@ func tick(g) -> void:
 		"slash":                          # one stroke of the sword
 			_steps(g, Vector2.ZERO, 2 if n < 3 else 0)
 			if n > 40: _done(g, "")
+		"airslash":                       # airslash:n  jumps on the spot and strikes n passes later
+			var late := int(arg)
+			_steps(g, Vector2.ZERO, 1 if n < 3 else 2 if n >= 3 + late and n < 6 + late else 0)
+			if n > 50 and g.grounded: _done(g, "")
+		"face":                           # face:270  looks that way at once (0 = south, 90 = east)
+			g.facing = deg_to_rad(float(arg))
+			_steps(g, Vector2.ZERO, 0)
+			if n > 2: _done(g, "")
 		"roam":                           # roam:passes,seed  runs and jumps about at random and tells where the ground is missing under him (test for borders and holes)
 			if n <= 1:
 				seed(int(arg.get_slice(",", 1)) + 1)

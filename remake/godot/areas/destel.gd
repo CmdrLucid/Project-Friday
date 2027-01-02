@@ -55,7 +55,5 @@ func _physics_process(dt: float) -> void:
 func _gaia() -> bool:
 	if number != 522 or _flag("39.2"): return super()
 	_set_flag("39.2")
-	_play("rumble")
-	shake = 0.09
-	shake_t = 0.0
+	_gaia_strikes(false)
 	return true

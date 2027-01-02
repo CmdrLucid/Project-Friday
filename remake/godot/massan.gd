@@ -2253,6 +2253,7 @@ func _setup_audio(base: String) -> void:
 			add_child(pl)
 			sfx[name] = pl
 
+static var live_gaia := true             # menu, page Options, row Gaia Effect (place.gd, training.gd): true = the game goes on while the stones fall, false = all stands still, as in the original
 static var drop_shadow := true           # menu, page Options, row Drop Shadow (place.gd, shade.gd)
 var shade = preload("res://shade.gd").new()
 static var jump_sound := true            # menu, page Options, row Jump Sound (place.gd): only his own, not that of others who leap

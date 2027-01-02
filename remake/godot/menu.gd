@@ -13,7 +13,7 @@ const Songs := preload("res://songs.gd")
 const THINGS := {
 	"ekeeke": ["EkeEke", "massan_items/EkeEke.glb", "Restores HP, Friday revives you"], "dahl": ["Dahl", "room_things/Dahl.glb", "Restores HP completely"],
 	"detox_grass": ["Detox Grass", "room_things/Detox_Grass.glb", "Cures poison"], "golden_statue": ["Golden Statue", "room_things/Golden_Statue.glb", "Fills the sword meter for a while"],
-	"mind_repair": ["Mind Repair", "brunnen_things/Mind_Repair.glb", "Cures confusion"], "restoration": ["Restoration", "destel_things/Restoration.glb", "Cures every bad condition"], "gaia_statue": ["Statue of Gaia", "room_things/Gaia_Statue.glb", "Earthquake hits monsters nearby"], "key": ["Key", "shrine_key/Key.glb", "Opens locked doors"],
+	"mind_repair": ["Mind Repair", "brunnen_things/Mind_Repair.glb", "Cures confusion"], "restoration": ["Restoration", "destel_things/Restoration.glb", "Cures every bad condition"], "gaia_statue": ["Statue of Gaia", "room_things/Gaia_Statue.glb", "Earthquake hits every enemy of the room"], "key": ["Key", "shrine_key/Key.glb", "Opens locked doors"],
 	"idol_stone": ["Idol Stone", "gumi_things/Idol_Stone.glb", "Opens the Swamp Shrine door"], "garlic": ["Garlic", "mir_things/Garlic.glb", "Makes Miro run from Nigel"],
 	"armlet": ["Armlet", "kerker_things/Armlet.glb", "Breaks the Mir Tower barrier"], "red_jewel": ["Red Jewel", "mir_things/Red_Jewel.glb", "Jewel for the Gola Eye"],
 	"purple_jewel": ["Purple Jewel", "mir_things/Purple_Jewel.glb", "Jewel for the Gola Eye"], "lithograph": ["Lithograph", "thieves_things/Lithograph.glb", "Shows where the 5 jewels are"],
@@ -174,7 +174,7 @@ func _armours() -> Array:
 
 const BuildMode := preload("res://build_mode.gd")
 func _rows() -> Array:                 # the page Options
-	return ["Continue", "Music", "Effects", "Jump Sound", "Display", "Resolution", "Camera", "Freecam", "Classic Heights", "Drop Shadow", "Vibration"] + (["Build Mode"] if BuildMode.possible(g) else []) + ["File Select", "Title" if Saves.can_go_back() else "Quit"]
+	return ["Continue", "Music", "Effects", "Jump Sound", "Display", "Resolution", "Camera", "Freecam", "Classic Heights", "Drop Shadow", "Gaia Effect", "Vibration"] + (["Build Mode"] if BuildMode.possible(g) else []) + ["File Select", "Title" if Saves.can_go_back() else "Quit"]
 
 # ---- small stages for the 3D pictures -------------------------------------------------------------------------------------
 func _stage(size: Vector2i, always: bool) -> SubViewport:
@@ -547,7 +547,7 @@ func _leather(ci: Control, r: Rect2, y: int) -> void:      # what Nigel wears fr
 func _paint_options(ci: Control) -> void:
 	var rows := _rows()
 	for i in rows.size():
-		var o := Vector2(120, 166 + i * (37 if rows.size() < 14 else 34))      # thirteen rows, with the Build Mode fourteen
+		var o := Vector2(120, 166 + i * (37 if rows.size() < 14 else 34 if rows.size() < 15 else 31))      # fourteen rows, with the Build Mode fifteen
 		var on: bool = i == at[2]
 		if on: _bar(ci, Rect2(80, o.y - 32, 720, 42))
 		Look.text(ci, o, rows[i], 2.3, Color.WHITE if on else Color(0.90, 0.89, 0.95), Vector2.ONE, 0.0)
@@ -563,6 +563,7 @@ func _paint_options(ci: Control) -> void:
 			"Classic Heights": v = "On" if Flat.on else "Off"
 			"Jump Sound": v = "On" if g.jump_sound else "Off"
 			"Drop Shadow": v = "On" if g.drop_shadow else "Off"
+			"Gaia Effect": v = "Live" if g.live_gaia else "Original"
 		if v != "": Look.text(ci, Vector2(430, o.y), v, 2.3, GOLD, Vector2.ONE, 0.0)
 		if on and (v != "" or rows[i] in LEVELS):      # can be turned with left / right
 			for d in [-1, 1]:
@@ -586,12 +587,12 @@ func _help() -> String:
 	if page == 1:
 		if not _has(eq, x): return "Not found yet"
 		match eq:
-			0: return ["The sword he came with", "Burns the enemy when charged", "Strikes the enemy with lightning when charged", "Locks the enemy in ice when charged", "Shakes the ground when charged"][x]
+			0: return ["The sword he came with", "Burns the enemy when charged", "Strikes the enemy with lightning when charged", "Sends out a whirlwind of ice when charged", "Shakes the ground when charged"][x]
 			1: return ARMOUR_NAMES[_shown_armour()][1] if _shown_armour() != "" else "What Nigel set out in"
 			2: return ["What Nigel set out in", "Heal Nigel while he walks", "Carry Nigel over lava unharmed", "Carry Nigel over spikes unharmed", "Do not slip on ice"][x]
 		return ["Keeps poison and paralysis away", "Keeps confusion and curses away", "The sword charges twice as fast", "The sword charges three times as fast"][x]
 	return {"Continue": "Back to the game", "Music": "How loud the music is", "Effects": "How loud voices and effects are", "Display": "A window, borderless or the full screen",
-		"Resolution": "Smaller runs faster, larger looks finer", "Camera": "How fast the right stick turns the view", "Freecam": "Off: view of the classic game, turn it and zoom out", "Classic Heights": "Steps, walls and houses as low as drawn in the classic game", "Drop Shadow": "A round shadow under Nigel shows where he lands", "Vibration": "The controller shakes when a blow lands", "Jump Sound": "The sound when Nigel jumps, as in the classic game",
+		"Resolution": "Smaller runs faster, larger looks finer", "Camera": "How fast the right stick turns the view", "Freecam": "Off: view of the classic game, turn it and zoom out", "Classic Heights": "Steps, walls and houses as low as drawn in the classic game", "Drop Shadow": "A round shadow under Nigel shows where he lands", "Gaia Effect": "Original: all stands still while the stones fall", "Vibration": "The controller shakes when a blow lands", "Jump Sound": "The sound when Nigel jumps, as in the classic game",
 		"Build Mode": "Change this room yourself, also with a click of the left stick", "File Select": "To the four save slots, what is not saved is lost"}.get(_rows()[at[2]], "Leave the remake, what is not saved is lost")
 
 func _paint_help(ci: Control) -> void:
@@ -745,6 +746,9 @@ func _in_options(k: String) -> void:
 			elif what == "Drop Shadow":
 				g.drop_shadow = not g.drop_shadow
 				keep("drop_shadow", g.drop_shadow)
+			elif what == "Gaia Effect":
+				g.live_gaia = not g.live_gaia
+				keep("live_gaia", g.live_gaia)
 			elif what == "Freecam":
 				g.free_cam = not g.free_cam
 				keep("free_camera", g.free_cam)
