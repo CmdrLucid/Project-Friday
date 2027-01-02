@@ -1,7 +1,7 @@
 extends "res://areas/palace.gd"
 # THE WAY TO KING NOLE: 114 the hall of glass, 421 the endless stairway, 111 the platform where Nole waits, 112 Gola, 113 the end (facts, times and places: remake/lib/areas/finale.md; rooms: lib/areas/finale.py, pieces: recipes/finale_things.py).
-const HEAPS := [[60, 560, "C", 1.3], [250, 520, "A", 1.0], [420, 470, "B", 1.2], [560, 380, "C", 1.2], [500, 160, "A", 1.4], [420, 20, "C", 1.4], [250, -20, "B", 1.4], [110, 130, "C", 1.3], [20, 300, "A", 1.3], [140, 400, "B", 1.1], [330, 420, "C", 1.1], [640, 260, "B", 1.3], [600, 560, "A", 1.3], [330, 700, "C", 1.4], [140, 720, "A", 1.3], [480, 640, "B", 1.2], [20, 40, "B", 1.4], [660, 60, "C", 1.3]]
-const POLES := [[8.0, 8.0], [8.0, 14.0], [8.0, 20.0], [26.0, 26.0], [8.0, 32.0], [14.0, 32.0], [26.0, 32.0], [26.0, 38.0], [45.0, 44.0]]      # 114: the pillars of the map (height 15); the ones of the drawing that stand in the corners of the path are ours
+const HEAPS := [[-286, -109, "A", 0.55], [-216, -114, "A", 0.51], [-181, -63, "C", 0.42], [-137, -171, "C", 0.37], [6, -303, "A", 0.6], [14, -225, "B", 0.65], [84, -220, "A", 0.48], [-86, -71, "C", 0.42], [-24, -144, "C", 0.42], [-240, 83, "C", 0.48], [-170, 66, "A", 0.55], [-121, 29, "C", 0.41], [-178, 172, "A", 0.55], [-64, 156, "A", 0.48], [-89, 223, "C", 0.37], [-75, 285, "A", 0.58], [0, 220, "B", 0.69], [-43, 339, "C", 0.48], [-40, 434, "B", 0.74], [92, 345, "B", 0.67], [-135, 366, "C", 0.42], [195, 404, "A", 0.59], [249, -147, "A", 0.45], [241, -106, "B", 0.64], [252, -42, "C", 0.42], [303, 15, "C", 0.48], [81, -120, "B", 0.7], [62, 331, "B", 0.71], [-32, 393, "C", 0.43]]      # where the drawing of 111 has them: many small ones to the left of the platform, behind it and to the right, none before it
+const POLES := [[8, 8], [8, 14], [8, 20], [8, 32], [14, 32], [26, 26], [26, 32], [26, 38], [26, 50], [32, 50], [38, 50], [44, 50], [44, 44]]      # 114: the pillars of the drawing, each on the plate at the front side of the path
 const UP := Vector3(-272, 448, -112)   # HandleNoleStaircase $006482: from the top of one flight to the foot of the next, 17 cells west, 28 south, 7 steps down
 var flights: Array = []                # 421: the steps of each flight
 var flight := 0                        # 0 = the first (east), 2 = the last
@@ -14,16 +14,16 @@ func _build_environment() -> void:
 		if n is WorldEnvironment:
 			var e: Environment = n.environment
 			e.background_mode = Environment.BG_COLOR
-			e.background_color = Color(0.004, 0.006, 0.014) if number >= 114 else Color(0.010, 0.006, 0.004)
-			e.ambient_light_color = Color(0.55, 0.78, 0.95) if number >= 114 else Color(0.92, 0.78, 0.58)
+			e.background_color = Color(0.004, 0.006, 0.014) if number >= 114 else Color(0.002, 0.002, 0.003)
+			e.ambient_light_color = Color(0.55, 0.78, 0.95) if number >= 114 else Color(0.80, 0.82, 0.88)
 			e.ambient_light_energy = 0.62 if number >= 114 else 0.66
 			e.glow_enabled = true
 			e.fog_enabled = true
 			e.fog_height_density = 0.0       # else the flights of the stairway would get darker downwards and the gold would drown
-			e.fog_light_color = Color(0.02, 0.06, 0.12) if number >= 114 else Color(0.05, 0.030, 0.010)
+			e.fog_light_color = Color(0.02, 0.06, 0.12) if number >= 114 else Color(0.010, 0.010, 0.014)
 			e.fog_density = 0.012 if number >= 114 else 0.004
 		elif n is DirectionalLight3D:
-			n.light_color = Color(0.75, 0.90, 1.0) if number >= 114 else Color(1.0, 0.86, 0.62)
+			n.light_color = Color(0.75, 0.90, 1.0) if number >= 114 else Color(1.0, 0.94, 0.84)
 			n.light_energy = 1.0
 
 func _put(file: String, p: Vector3, size := 1.0, turn := 0.0) -> Node3D:
@@ -50,7 +50,8 @@ func _spawn_foes(base: String) -> void:
 		for s in [Vector3(300, 420, -120), Vector3(120, 300, -120), Vector3(480, 300, -120), Vector3(300, 60, -120)]:      # the gold shines up at the masonry
 			var l := OmniLight3D.new()
 			l.light_color = Color(1.0, 0.72, 0.22)
-			l.light_energy = 5.0
+			l.light_energy = 2.2
+			l.light_specular = 0.0          # else every rounded stone shows a bright spot on its lower corner
 			l.omni_range = 17.0
 			l.position = _at(s.x, s.y, s.z)
 			world.add_child(l)

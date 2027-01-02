@@ -75,12 +75,18 @@ func _build_environment() -> void:
 	for n in get_children():
 		if n is WorldEnvironment:
 			n.environment.background_color = Color(0.006, 0.005, 0.004)
-			n.environment.ambient_light_color = Color(0.92, 0.80, 0.62)
-			n.environment.ambient_light_energy = 0.62
+			n.environment.ambient_light_color = Color(0.74, 0.86, 0.82)
+			n.environment.ambient_light_energy = 0.55
 			n.environment.fog_light_color = n.environment.background_color
 		elif n is DirectionalLight3D:
-			n.light_color = Color(1.0, 0.90, 0.70)
+			n.light_color = Color(0.98, 1.0, 0.86)
 			n.light_energy = 1.0
+
+func _model(base: String, p: Dictionary) -> Node3D:      # the bowls of fire on the walls: a small glow, else they paint the green gold walls and the blue slates orange (user 2027-01-02)
+	var n: Node3D = super(base, p)
+	if n != null and str(p.get("file", "")).begins_with("palace_rooms/"):
+		for l in n.get_children(): if l.get("strong") != null: l.strong *= 0.5
+	return n
 
 func _update_label() -> void:
 	super()
@@ -97,7 +103,6 @@ func _spawn_foes(base: String) -> void:
 	super(base)
 	slab = null
 	slab_up = -1.0
-	if number < 170 and number >= 115: _treasure()
 	if not DOORS.has(number) or DOORS[number][1] != "" and _flag(DOORS[number][1]): return
 	if str(journey.get("from", "")) == "dun%d" % DOORS[number][0]: return      # he comes back through that very door: it is open, else he stood fast in it (rooms alone again, 2026-12-29)
 	if lies_at.get(DOORS[number][0], Vector3.INF) == Vector3.ZERO: return      # set up beside the room behind that door: he has been through it
@@ -187,36 +192,4 @@ func _try_talk() -> void:                 # 134: the second tablet ("After a gre
 	super()
 	if number == 134 and talk_mode != "" and talk_entry.get("lines", []).has("013C"): _set_flag("56.6")
 
-# ---- the treasure lies in heaps in the deep round the rooms (user 2026-12-27: 'mehr Gold, Juwelen und Prunk') ------------------------------------------------------------------------------
-func _treasure() -> void:
-	var low := 1e9
-	for c in cells: if cells[c][0] > -40.0: low = minf(low, cells[c][0])
-	var rnd := RandomNumberGenerator.new()
-	rnd.seed = number
-	var spots: Array = []
-	var x: float = box[0] - 40.0
-	while x < box[2] + 90.0:
-		spots.append(Vector2(x, box[3] + rnd.randf_range(70.0, 110.0)))
-		x += rnd.randf_range(95.0, 130.0)
-	var y: float = box[1]
-	while y < box[3] + 40.0:
-		spots.append(Vector2(box[2] + rnd.randf_range(70.0, 110.0), y))
-		y += rnd.randf_range(95.0, 130.0)
-	for q in _rooms_beside():              # none in the rooms beside this one
-		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(assets_base.path_join("rooms/dun%d.json" % int(q[0]))))
-		var r := Rect2(d.box[0] * 16.0 + q[1], d.box[1] * 16.0 + q[2], d.box[2] * 16.0, d.box[3] * 16.0).grow(40.0)
-		spots = spots.filter(func(p): return not r.has_point(p))
-	for i in spots.size():
-		var n := _model(assets_base, {"file": "finale_things/Gold_Heap_%s.glb" % ["A", "B", "C"][i % 3]})
-		if n == null: return
-		world.add_child(n)
-		n.position = _at(spots[i].x, spots[i].y, low - 74.0)
-		n.scale = Vector3.ONE * rnd.randf_range(1.0, 1.35)
-		n.rotation.y = i * 1.9
-		if i % 2 == 0:
-			var l := OmniLight3D.new()
-			l.light_color = Color(1.0, 0.76, 0.30)
-			l.light_energy = 2.2
-			l.omni_range = 8.0
-			l.position = _at(spots[i].x, spots[i].y, low - 20.0)
-			world.add_child(l)
+# The treasure lies in heaps only round the platform of the last fight (finale.gd), not below these rooms (user 2027-01-02: "dieses Gold nur wirklich beim finalen Bossraum zeigen").

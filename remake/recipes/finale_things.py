@@ -81,7 +81,7 @@ def claw():          # a hand that grips the north edge (the arm is laid by area
             q = p + (d + V3((g.uniform(-.8, .8), g.uniform(-.1, .4), 0))).normalized() * g.uniform(6, 12); s = V3((0, 0, 1)).cross((q - p).normalized()); e = wd * .72; P.face([p - s * wd, q - s * e, q + s * e, p + s * wd], [(0, 0), (1, 0), (1, 1), (0, 1)], k); p, wd = q, e
     return P
 O = [tail().build(50), claw().build(50), step().build(46), gate().build(46), leaf("Gate_Leaf_L", 1).build(46), leaf("Gate_Leaf_R", -1).build(46)]
-p = Piece("Pillar_Glass", 8); K.pillar(p, 0, 420); O.append(p.build(46)); p = Piece("Pillar_Foot", 9); K.foot(p); O.append(p.build(46))
+p = Piece("Pillar_Glass", 8); K.pillar(p, -300, 420); O.append(p.build(46)); p = Piece("Pillar_Foot", 9); K.foot(p); O.append(p.build(46))
 for n, s, w, h in (("A", 11, 58, 26), ("B", 12, 42, 19), ("C", 13, 74, 34)): p = Piece("Gold_Heap_%s" % n, s); K.heap(p, s, w, h); O.append(p.build(46))
 for o in O: G.export(o, o.name)
 G.group_sheet(O[:2], "blatt", 480, (1500, 900), ((-24, 24),), 24, 8, (.12, .12, .13))

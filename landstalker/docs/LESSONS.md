@@ -11,8 +11,8 @@
 - 6. Cloud sandbox setup (no ROM, no SDL by default): lines 81-90
 - 7. Merge note: lines 91-93
 - 8. Roadmap after the compat work (user wishes, 2026-10-10): lines 94-103
-- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1339
-  - 1024 entries, newest at the END; the last 12: 1327 2027-01-02 (pull request of somebody else, whil...; 1328 2027-01-02 (a second kind of game in one progra...; 1329 2027-01-02 (drawn shade): the darker west walls...; 1330 2027-01-02 (walls of stones): domes that stand...; 1331 2027-01-02 (blocked cells): a reader that drops...; 1332 2027-01-02 (two Blenders at once): now and then...; 1333 2027-01-02 (how long a struck enemy is helpless...; 1334 2027-01-02 (fight the original automatically):...; 1335 2027-01-02 (pkill -f): it also hits the shell w...; 1336 2027-01-02 (effects at a bone that is posed in...; 1337 2027-01-02 (fire that hits must be countable):...; 1338 2027-01-02 (many flames over one another): fbm...
+- 9. Fragile spots (things that may bite later) -- keep this list cur...: lines 104-1343
+  - 1028 entries, newest at the END; the last 12: 1331 2027-01-02 (blocked cells): a reader that drops...; 1332 2027-01-02 (two Blenders at once): now and then...; 1333 2027-01-02 (how long a struck enemy is helpless...; 1334 2027-01-02 (fight the original automatically):...; 1335 2027-01-02 (pkill -f): it also hits the shell w...; 1336 2027-01-02 (effects at a bone that is posed in...; 1337 2027-01-02 (fire that hits must be countable):...; 1338 2027-01-02 (many flames over one another): fbm...; 1339 2027-01-02 (committing only some hunks of a sha...; 1340 2027-01-02 (colours of an area): compare the ME...; 1341 2027-01-02 (patterns on a floor): kinds of the...; 1342 2027-01-02 (bright specks on rounded stones): t...
 
 <!-- /TOC -->
 
@@ -1336,3 +1336,7 @@ Also open: optional CPU overclock (more cycles per frame) for sprite-heavy rooms
 - **2027-01-02 (effects at a bone that is posed in `_draw_foe`):** in the pass the clip has just been laid over the skeleton again, so Gola's mouth was 100 units off and his breath went up. Keep the place at the end of `_draw_foe` (`d.lips`) and read that in the pass.
 - **2027-01-02 (fire that hits must be countable):** a stream of flames looks like a dragon but nobody can dodge it. What hurts stays a clear ball as wide as its hit box; the flames that hit nobody end close to the mouth.
 - **2027-01-02 (many flames over one another):** fbm reckoned anew for every point cost 15 of 66 pictures a second; the same noise from a 256 x 256 picture made at the start looks alike. Measure old and new by turns, other sessions on the Deck halve both.
+- **2027-01-02 (committing only some hunks of a shared file):** what I staged of labyrinth.gd lacked one line, the working tree ran, a clean checkout did not. After such a commit unpack HEAD (`git archive HEAD remake/godot`) and load every area once before the push.
+- **2027-01-02 (colours of an area):** compare the MEAN of a whole room, drawing against ours, not only the brightest stones: the palace had the right bricks and was still orange, because warm light and fire lay over them.
+- **2027-01-02 (patterns on a floor):** kinds of the room file came from blocks of 2 x 2; measure every single field on the drawing (share of yellow in its diamond), else single tiles become a carpet.
+- **2027-01-02 (bright specks on rounded stones):** the mirror image of a lamp below on every bevel, not a hole; `light_specular = 0` on lamps that only give a glow.

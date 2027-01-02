@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """compare.py NAME ROOM [ROOM ..]  -- inside rooms of the remake beside the picture of the original, in the same projection (2027-01-02, user: 'abgleich der karten .. abweichungen korrigieren, auch fehler, wenn man unter den boden schauen kann').
 -> ~/Project-Friday-Test/lktest/NAME/bilder/v<ROOM>.png (original | remake, point for point the same size), r<ROOM>.png (from four sides, pink = one looks into the floor).  LOCAL, pictures of the game.
-Runs invisible on a COPY of godot/ (the working folder as it is now), cut off from controllers and saves, two at a time.  ROOMS=FOLDER another asset folder (models on trial).  LISTE=1: pieces with their boxes in runs/<ROOM>.log.  FLAGS="1.0 .." story flags."""
+Runs invisible on a COPY of godot/ (the working folder as it is now), cut off from controllers and saves, two at a time.  ROOMS=FOLDER another asset folder (models on trial).  LISTE=1: pieces with their boxes in runs/<ROOM>.log.  FLAGS="1.0 .." story flags.
+SCRIPTS=FOLDER another copy of godot/ (when a second session is changing the working folder: a half-done script of theirs fails here)."""
 import concurrent.futures as F, os, re, shutil, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); GODOT = os.path.abspath(os.path.join(HERE, "..", "..", "godot")); TOOLS = os.path.abspath(os.path.join(HERE, ".."))
 PY = os.path.expanduser("~/Project-Friday-Test/hdvenv/bin/python3")
@@ -35,7 +36,7 @@ def sheet(n, T, u0, u1, v0, v1):
 if __name__ == "__main__":
     if len(sys.argv) < 3: sys.exit(__doc__)
     T = os.path.expanduser("~/Project-Friday-Test/lktest/" + sys.argv[1]); L = [int(a) for a in sys.argv[2:]]; os.makedirs(T + "/bilder", exist_ok=True); os.makedirs(T + "/runs", exist_ok=True)
-    shutil.copytree(GODOT, T + "/godot", dirs_exist_ok=True)
+    shutil.copytree(os.environ.get("SCRIPTS") or GODOT, T + "/godot", dirs_exist_ok=True)
     for a in {area(n) for n in L}:
         k = "view_%s" % os.path.basename(a)[:-3]; open("%s/godot/areas/%s.gd" % (T, k), "w").write(open(HERE + "/view.gd").read().replace("AREA", a, 1))
         open("%s/godot/areas/%s.tscn" % (T, k), "w").write('[gd_scene load_steps=2 format=3]\n[ext_resource type="Script" path="res://areas/%s.gd" id="1"]\n[node name="Dungeon" type="Node3D"]\nscript = ExtResource("1")\n' % k)
