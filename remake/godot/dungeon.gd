@@ -178,7 +178,7 @@ func _room_part(room: int, part: String) -> Node3D:
 	var n := _model(assets_base, {"file": "%s/Dun%d_%s.glb" % [Areas.folder(room), Areas.form(room), part + ("Shut" if part == "Floor" and room == number and not shut.is_empty() else "")]})
 	if n != null and part == "Floor":
 		var area := Areas.area(room)
-		preload("res://terrain_paint.gd").dress(_meshes(n), assets_base, area)
+		preload("res://terrain_paint.gd").dress(_meshes(n), assets_base, preload("res://terrain_paint.gd").own_area(room, area))
 		if area == "mine": _green_blocks(n)
 	return n
 
@@ -228,9 +228,9 @@ func _build_training() -> Array:
 				for i in m.mesh.get_surface_count():
 					if m.mesh.surface_get_material(i) != null and m.mesh.surface_get_material(i).resource_name in ["nole_dark", "cave_void"]: m.set_surface_override_material(i, _nothing())
 		# Cutting a door adds a surface for the inner edge. Paint it with the wall.
-		preload("res://terrain_paint.gd").dress(_meshes(n), assets_base, Areas.area(number))
+		preload("res://terrain_paint.gd").dress(_meshes(n), assets_base, preload("res://terrain_paint.gd").own_area(number, Areas.area(number)))
 		var s: String = part[4]
-		if s in ["N", "W"] and data.get("area", "") in ["thieves", "klein", "see"]: preload("res://terrain_paint.gd").boulders(_meshes(n), Vector3(0, 0, 1) if s == "N" else Vector3(1, 0, 0), "%d/%s" % [number, part])
+		if s in ["N", "W"] and (data.get("area", "") in ["thieves", "klein", "see"] or number >= 174 and number <= 182): preload("res://terrain_paint.gd").boulders(_meshes(n), Vector3(0, 0, 1) if s == "N" else Vector3(1, 0, 0), "%d/%s" % [number, part])
 		walls[part.substr(4)] = {"parts": [], "seen": 1.0, "to": {"N": Vector3(0, 0, 1), "S": Vector3(0, 0, -1), "W": Vector3(1, 0, 0), "E": Vector3(-1, 0, 0)}[s], "at": (_at(box[0], box[1], 0) if s in ["N", "W"] else _at(box[2], box[3], 0)) / CELL}
 		for m in _meshes(n):
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # the light must not change with the camera
@@ -267,6 +267,10 @@ func _nothing() -> Material:
 	m.shader.code = "shader_type spatial; void fragment() { discard; }"
 	return m
 
+func _drawn_walls() -> Array:              # massan.gd _blade_wall: also those of the rooms beside this one that are to be seen
+	var out: Array = walls.values()
+	for n in rooms_here: out.append_array(rooms_here[n].walls.values())
+	return out
 func _show_walls(dt: float) -> void:
 	if cave != null:
 		cave.follow()
@@ -1217,6 +1221,10 @@ func _ready() -> void:
 	super()
 	Kept.keep = true
 	_read_borders()
+	_set_up_rooms()
+	_ready_walls()
+
+func _set_up_rooms() -> void:            # those beside this one
 	if cave == null or _rooms_beside().is_empty(): return
 	lies_at[number] = Vector3.ZERO
 	var kids := _kids()

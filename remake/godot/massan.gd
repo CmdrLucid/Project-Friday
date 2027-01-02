@@ -603,8 +603,37 @@ func _blade_meets() -> float:          # how far before him, INF = nothing in th
 	if _blade_stops(Vector2(pos.x, pos.y)): return INF      # his own cell is the block over a door (dungeon.gd _look_from): the map says nothing about what is before him
 	var way := Vector2(sin(facing), cos(facing))
 	var axis := Vector2(signf(way.x), 0.0) if absf(way.x) >= absf(way.y) else Vector2(0.0, signf(way.y))
+	var square := way.dot(axis) > 0.9
 	var far := _blade_line(way, [0.0])
-	return minf(far, _blade_line(axis, [-6.9, 0.0, 6.9])) if way.dot(axis) > 0.9 else far
+	if square: far = minf(far, _blade_line(axis, [-6.9, 0.0, 6.9]))
+	if far < INF or _drawn_walls().is_empty(): return far
+	far = _blade_wall(way, 0.0)
+	if square: for o in [-6.0, 0.0, 6.0]: far = minf(far, _blade_wall(axis, o))
+	return far
+
+# The outer walls of most dungeons are no ground at all in the map (void $4000, height 0), the original has no clank there. User 2027-01-02: every wall that is drawn shall clank. So the models are asked:
+# where the map ends before him, does a wall that is to be seen stand there? Doors are holes in them, the black in the south and east has none.
+func _drawn_walls() -> Array: return []      # room.gd, dungeon.gd: [{parts: meshes, seen: 0..1}]
+func _ready_walls() -> void:             # once on arrival: the first question of each model costs up to 40 ms, later ones nothing
+	for w in _drawn_walls(): for m in w.parts: if is_instance_valid(m) and m is MeshInstance3D and m.mesh != null: m.mesh.generate_triangle_mesh()
+func _blade_wall(way: Vector2, aside: float) -> float:
+	var from := Vector2(pos.x, pos.y) + Vector2(-way.y, way.x) * aside
+	var far := 8
+	while far <= BLADE and _floor_of(Vector2i(floori((from.x + way.x * far) / 16.0), floori((from.y + way.y * far) / 16.0))) != null: far += 2
+	if far > BLADE: return INF
+	var till := from + way * (far + 10.0)      # the stones of some walls begin a little behind the edge of the floor
+	var a := world.to_global(Vector3(from.x - ORIGIN.x, FLOOR + pos.z + 12.0, from.y - ORIGIN.y))
+	var b := world.to_global(Vector3(till.x - ORIGIN.x, FLOOR + pos.z + 12.0, till.y - ORIGIN.y))
+	for w in _drawn_walls():
+		if w.get("seen", 1.0) < 0.5: continue
+		for m in w.parts:
+			if not is_instance_valid(m) or not m is MeshInstance3D or m.mesh == null or not m.is_visible_in_tree(): continue
+			var to: Transform3D = m.global_transform.affine_inverse()
+			if not m.get_aabb().grow(0.01).intersects_segment(to * a, to * b): continue
+			var tri: TriangleMesh = m.mesh.generate_triangle_mesh()
+			var hit: Dictionary = tri.intersect_segment(to * a, to * b) if tri != null else {}
+			if not hit.is_empty() and hit.normal.dot(to.basis * (b - a)) < 0.0: return far      # not the back of a wall that belongs to the room beyond
+	return INF
 
 func _clank(far: float) -> void:
 	swing_tick = 0
@@ -2196,12 +2225,12 @@ func _setup_audio(base: String) -> void:
 			music.volume_db = song[1]
 			add_child(music)
 			music.play()
-	for name in ["sword", "land", "talk", "talk_dog", "talk_hen", "jump", "heal", "magic", "die"]:
+	for name in ["sword", "land", "talk", "talk_dog", "talk_hen", "jump", "heal", "magic", "die", "clang"]:
 		var w := base.path_join("sounds/%s.wav" % name)
 		if FileAccess.file_exists(w):
 			var pl := AudioStreamPlayer.new()
 			pl.stream = _wav(w)
-			pl.volume_db = 6.0      # the captures are quiet (peak about -18 dB)
+			pl.volume_db = 6.0 if name != "clang" else 1.0      # the captures are quiet (peak about -18 dB); clang as in training.gd
 			add_child(pl)
 			sfx[name] = pl
 

@@ -765,6 +765,7 @@ func _ready() -> void:
 	_update_label()
 	for q in Arrow.places(number): stair_arrows.append([Arrow.put(world, _at(q[0], q[1], float(q[2]) + (Arrow.UP if int(q[3]) > 0 else Arrow.DOWN)), int(q[3]) > 0), str(q[4]) if q.size() > 4 else ""])
 	_open_arrows()
+	_ready_walls()
 	print("room %d: %d pieces, %d missing, %d people, in after %d ms" % [number, spec.pieces.size(), missing.size(), npcs.size(), Time.get_ticks_msec()])
 
 # ---- chests ------------------------------------------------------------------------------------------------------------
@@ -1041,6 +1042,7 @@ func _wanted(w: Dictionary) -> bool:
 	if spec.has("behind") and w.has("to") and pos.y < float(spec.behind) and w.to.z > 0.5: return false      # 666: he is in the passage behind the north wall
 	return (cam.global_position - w.at).dot(w.to) > 0.0
 
+func _drawn_walls() -> Array: return walls.values()      # massan.gd _blade_wall
 func _show_walls(dt: float) -> void:
 	for w in walls.values():
 		w.seen = move_toward(w.seen, 1.0 if _wanted(w) else 0.0, dt * FADE_WALL)

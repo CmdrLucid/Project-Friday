@@ -58,6 +58,8 @@ class Burst extends Node3D:
 
 	func start(at: Vector3, away: Vector3, much: float, chance: RandomNumberGenerator, covered := false) -> void:
 		flash_mat.no_depth_test = not covered
+		flash_mat.proximity_fade_enabled = covered      # no hard edge where it cuts the wall
+		flash_mat.proximity_fade_distance = 0.5
 		position = at
 		power = much
 		t = 0.0

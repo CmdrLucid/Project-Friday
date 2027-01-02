@@ -778,7 +778,8 @@ func _clank_sparks() -> void:          # where the drawn blade goes into the wal
 	var at := b * Vector3(0, Fire.LONG, 0)
 	for i in range(3, int(Fire.LONG) + 1):
 		var p := b * Vector3(0, i, 0)
-		if not _blade_stops(Vector2(p.x + ORIGIN.x, p.z + ORIGIN.y)): continue
+		var m := Vector2(p.x + ORIGIN.x, p.z + ORIGIN.y)
+		if not _blade_stops(m) and _floor_of(Vector2i(floori(m.x / 16.0), floori(m.y / 16.0))) != null: continue
 		at = p
 		break
 	var back := Vector3(-sin(facing), 0, -cos(facing))

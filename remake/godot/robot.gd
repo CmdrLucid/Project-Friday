@@ -22,6 +22,7 @@ extends RefCounted
 #   borders      walks over every open border between this room and those beside it, there and back (caves whose rooms go into each other)
 #   build        opens the Build Mode (LANDSTALKER_GODOT_BUILD)
 #   tall         prints how far every figure is stretched
+#   walls        prints where the sword clanks at the edge of the map
 #   song         prints which music is to be heard
 #   shot:name    a picture beside the log (folder of LANDSTALKER_GODOT_ROBOTDIR)       end   closes the game
 # LANDSTALKER_GODOT_STRICT=1 ends the run at the first FAIL.  LANDSTALKER_GODOT_TRACE=1 prints his place every four passes.
@@ -526,6 +527,24 @@ func tick(g) -> void:
 			var m = g.get("music")
 			var o = g.get("over_song")
 			print("robot: song in %d: place %s %s at %.1f, scene '%s' at %.1f" % [g.number, g._music_piece(), "-" if m == null else "silent" if m.stream_paused else "plays", 0.0 if m == null else m.get_playback_position(), g.get("over_id"), 0.0 if o == null else o.get_playback_position()])
+			_done(g, "")
+		"walls":                          # where does the sword clank (massan.gd _blade_meets)?  From every free cell at the edge of the map towards the edge: WALLS room side clanks/edges, and the silent ones in the north and west
+			var was: Array = [g.pos, g.facing]
+			var sums := {}
+			var still := {"N": [], "W": [], "S": [], "E": []}
+			for c: Vector2i in g.cells:
+				if g.cells[c][1]: continue
+				for s in [["N", Vector2i(0, -1)], ["W", Vector2i(-1, 0)], ["S", Vector2i(0, 1)], ["E", Vector2i(1, 0)]]:
+					if g._floor_of(c + s[1]) != null: continue
+					g.pos = Vector3(c.x * 16.0 + 8.0, c.y * 16.0 + 8.0, g.cells[c][0])
+					g.facing = atan2(s[1].x, s[1].y)
+					var t: Array = sums.get_or_add(s[0], [0, 0])
+					t[1] += 1
+					if g._blade_meets() < INF: t[0] += 1
+					else: still[s[0]].append([c.x, c.y])
+			g.pos = was[0]
+			g.facing = was[1]
+			print("WALLS %d %s silent N %s W %s" % [int(g.number) if "number" in g else 0, sums, still.N, still.W])
 			_done(g, "")
 		"shot":
 			g.get_viewport().get_texture().get_image().save_png(OS.get_environment("LANDSTALKER_GODOT_ROBOTDIR").path_join(arg + ".png"))
